@@ -25152,6 +25152,12 @@ if(a&&!a.title){a.title='QR menu e automazioni';a.setAttribute('aria-label',a.ti
  function cartCount(){ var n=0; cart.forEach(function(it){ n+=Number(it.qty||0); }); return n; }
  function adopt(){
  var win=$('#p64Win'); if(!win) return;
+  /* riparazione: le sezioni nelle finestre devono restare aperte e dentro la finestra giusta (finestra Cliente vuota) */
+  try{
+   var cw=$('.p64w[data-w="cust"]',win), cu=$('#rdAccCust');
+   if(cw && cu && !cw.contains(cu)){ cw.appendChild(cu); }
+   $$('details',win).forEach(function(d){ if(!d.open) d.open=true; });
+  }catch(e){}
  var q=$('#bpoQuick'), nw=$('.p64w[data-w="note"]',win);
  if(q && nw && q.parentNode!==nw){ var t=$('.p64wt',nw); t.after(q); }
  var p=$('#bpoPills'), tw=$('.p64w[data-w="time"]',win);
