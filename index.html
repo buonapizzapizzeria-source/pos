@@ -1905,6 +1905,8 @@ h1{font-size:24px;margin:4px 0 14px}h2{font-size:18px;margin:0 0 12px}.grid{disp
 .pill.time-badge{background:#fffaeb;color:#93370d;border:1px solid #fdb022;font-weight:850}
 .pill.resto-pill{background:#ecfdf3;color:#16794b;border:1px solid #abefc6;font-weight:850}
 .order h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.order p{margin:4px 0;color:#475467;font-size:13.5px}.order a{color:inherit;text-decoration:underline}
+.order h3 .bp-ora-big{display:inline-flex;align-items:center;gap:4px;padding:1px 12px;border-radius:12px;background:#101828;color:#fff;font-weight:950;font-size:1.55em;line-height:1.25;letter-spacing:.5px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+#openOrders .order.urg-overdue h3 .bp-ora-big,.order.overdue h3 .bp-ora-big{background:#b42318}
 .order-items-box{margin:10px 0;padding:10px 12px;background:#f8f9fb;border:1px solid #eaecf0;border-radius:10px;font-size:14px}
 .order-item-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e4e7ec}.order-item-line:last-child{border-bottom:0}
 .order-note{background:#fff8eb;border:1px solid #fedf89;color:#93370d;padding:7px 10px;border-radius:8px;font-size:13px;margin-top:6px;font-weight:600}
@@ -12057,6 +12059,7 @@ function renderOrderList(id, list, isOpenTab=false){
  <div>
  <h3>
  Ordine #${o.id} · ${esc(o.customer_name||'Cliente')}
+ ${/^\d{1,2}:\d{2}$/.test(String(u.timeLabel||'')) ? '<span class="bp-ora-big" title="Ora consegna / ritiro">🕒 '+esc(u.timeLabel)+'</span>' : ''}
  <span class="pill ${stCls}">${esc(st)}</span>
  ${o.source==='online' ? '<span class="pill" style="background:#6941c6;color:#fff">🌐 Online</span>' : ''}
  ${bpTableNo(o) ? '<span class="pill" style="background:#ce2b37;color:#fff;font-weight:900">🍽️ TAVOLO '+esc(bpTableNo(o))+'</span>' : ''}
