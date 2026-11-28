@@ -14642,7 +14642,7 @@ function bpAfterLogin(user){
  Promise.resolve(sb.from('staff_profiles').select('role').ilike('email', email).limit(1)).then(function(r){
  if(!r || r.error){ console.warn('[bp] ruolo non letto da staff_profiles (controlla le policy RLS):', r && r.error); return; }
  var d = r.data; if(Array.isArray(d)) d = d[0];
- var role = (d && d.role) || 'cashier'; try{ localStorage.setItem(ck, role); }catch(e){ bpWarn(e); }
+ var role = (d && d.role) || cached || 'cashier'; /* riga non letta (RLS/rete): mantieni il ruolo già salvato, non declassare a cassiere */ if(d && d.role){ try{ localStorage.setItem(ck, role); }catch(e){ bpWarn(e); } }
  bpApplyRole(role);
  }).catch(function(){});
 }
@@ -15233,7 +15233,7 @@ el('kitchenTab').addEventListener('click', function(e){
  var put = function(id, html){ var n = el(id); if(n) n.innerHTML = html; };
  put('csCashSales', euro(st.cashTotal)); put('csCashSub', st.cashCount + ' ordini pagati in contanti');
  put('csIn', euro(c.mv.in)); put('csSpesa', euro(c.mv.spesa)); put('csPrel', euro(c.mv.prel));
- put('csExpected', euro(c.expected));
+ put('csExpected', euro(c.expected)); try{ if(window.bpCsPend) window.bpCsPend(c.expected); }catch(e){}
  var r = el('csDiff'); r.className = 'cs-result ' + d.cls; r.textContent = d.txt;
  put('csDeposit', c.deposit == null ? '—' : (c.deposit < 0 ? '<span style="color:var(--red)">' + euro(c.deposit) + ' (cassetto sotto il fondo)</span>' : euro(c.deposit)));
  put('csPosExp', euro(c.posExp));
@@ -46423,5 +46423,71 @@ try{(function(){
  #bpNav .l{font-size:10px}
 }
 </style>
+
+<style id="bpPendCss">
+.bp-pend{margin:8px 0;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#fff7e6,#fff);border:2px solid #f5c26b;color:#1d1209;font-size:14px;line-height:1.5}
+.bp-pend b.n{font-size:20px;color:#b54708}
+.bp-pend .r{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bp-pend .sub{font-size:12.5px;color:#667085;font-weight:700}
+.bp-pend .real{margin-top:6px;padding-top:6px;border-top:1px dashed #f5c26b;font-weight:900}
+.bp-pend.zero{background:#f0fdf4;border-color:#abefc6}.bp-pend.zero b.n{color:#067647}
+.bp-pend .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bp-pend .chip{padding:3px 10px;border-radius:99px;background:#fff;border:1px solid #f5c26b;font-size:12.5px;font-weight:800}
+.bp-pend .chip.d{background:#e0f2fe;border-color:#7cc4f5;color:#075985}
+</style>
+<script id="bpPendJs">
+(function(){
+ 'use strict';
+ var OPEN={'Nuovo':1,'In preparazione':1,'Pronto':1,'In consegna':1};
+ function e(i){return document.getElementById(i)}
+ function eur(n){try{return euro(n)}catch(x){return '€ '+Number(n).toFixed(2).replace('.',',')}}
+ function isDel(o){var t=String(o.order_type||'').toLowerCase();return /consegna|domicilio/.test(t)}
+ function pend(list){
+  var r={n:0,tot:0,dn:0,dt:0,on:0,ot:0,rows:[]};
+  (list||[]).forEach(function(o){
+   var st; try{st=normStatus(o.status)}catch(x){st=o.status}
+   if(!OPEN[st]) return;
+   if(!String(o.payment_method||'').toLowerCase().includes('contanti')) return;
+   var t=Number(o.total||0); r.n++; r.tot+=t;
+   if(isDel(o)){r.dn++;r.dt+=t}else{r.on++;r.ot+=t}
+   r.rows.push({o:o,t:t,d:isDel(o),st:st});
+  });
+  r.tot=Math.round(r.tot*100)/100;r.dt=Math.round(r.dt*100)/100;r.ot=Math.round(r.ot*100)/100;
+  return r;
+ }
+ function chips(r){
+  if(!r.rows.length) return '';
+  return '<div class="chips">'+r.rows.slice(0,12).map(function(x){
+   var tm=''; try{tm=splitTimeAndNotes(x.o.notes).time||''}catch(z){}
+   return '<span class="chip'+(x.d?' d':'')+'">'+(x.d?'🛵':'🛍️')+' #'+x.o.id+' · '+eur(x.t)+(tm?' · '+tm:'')+' · '+x.st+'</span>';
+  }).join('')+'</div>';
+ }
+ function body(r,expected){
+  var h='<div class="r"><span>⏳ <b>Contanti non ancora incassati</b><div class="sub">ordini in contanti non ancora Completato (non è ancora entrata la cassa)</div></span><b class="n">'+eur(r.tot)+'</b></div>';
+  h+='<div class="r sub"><span>🛵 Consegne: '+r.dn+' · '+eur(r.dt)+'</span><span>🛍️ Altri: '+r.on+' · '+eur(r.ot)+'</span></div>';
+  if(expected!=null) h+='<div class="r real"><span>💵 Nel cassetto adesso (senza questi)</span><span>'+eur(Math.round((expected-r.tot)*100)/100)+'</span></div>';
+  return h+chips(r);
+ }
+ /* ---- Cassa ---- */
+ window.bpCsPend=function(expected){
+  var hero=document.querySelector('#csClosePanel .ux-hero'); if(!hero) return;
+  var b=e('csPendBox'); if(!b){b=document.createElement('div');b.id='csPendBox';b.className='bp-pend';hero.parentNode.insertBefore(b,hero.nextSibling)}
+  var r=pend(typeof cassaDayOrders!=='undefined'?cassaDayOrders:[]);
+  b.classList.toggle('zero',!r.n);
+  b.innerHTML=r.n?body(r,expected):'✅ Nessun contante in sospeso: tutti gli ordini in contanti sono già Completati.';
+ };
+ /* ---- Storico ---- */
+ function storico(){
+  var tab=e('allTab'); if(!tab||tab.classList.contains('hidden')) return;
+  var b=e('bpPendStrip'); if(!b){var top=tab.querySelector('.topline'); if(!top) return; b=document.createElement('div');b.id='bpPendStrip';b.className='bp-pend';top.parentNode.insertBefore(b,top.nextSibling)}
+  var r=pend(typeof orders!=='undefined'?orders:[]);
+  var sig=r.n+'|'+r.tot+'|'+r.rows.map(function(x){return x.o.id+x.st}).join(',');
+  if(b.__sig===sig) return; b.__sig=sig;
+  b.classList.toggle('zero',!r.n);
+  b.innerHTML=r.n?body(r,null):'✅ Nessun contante in sospeso.';
+ }
+ setInterval(function(){try{storico()}catch(x){}},2000);
+})();
+</script>
 </body>
 </html>
