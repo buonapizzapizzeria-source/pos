@@ -18958,7 +18958,7 @@ openCartIngModal = function(key){
  function vib(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
 
  /* ---------- 1) NAVIGAZIONE A ICONE ---------- */
- var NAV = [['new','🛒','Nuovo'],['orders','📋','Ordini'],['kitchen','<img class="bp-chef" alt="" src="'+BP_IMG.chef+'">','Cucina'],['pizzaiolo','<img class="bp-chef" alt="" src="'+BP_IMG.pizzaiolo+'">','Pizzaiolo'],['plan','🧭','Piano'],['menu','🍕','Menu'],['all','🕒','Storico'],['credit','💳','Da pagare'],['drivers','🛵','Autisti'],['calls','📞','Chiamate'],['purchases','🧾','Acquisti'],['inventory','📦','Scorte'],['loyalty','👑','Clienti'],['analytics','📊','Report'],['settings','⚙️','Impostazioni'],['cassa','💰','Cassa']];
+ var NAV = [['new','🛒','Nuovo'],['orders','📋','Ordini'],['kitchen','<img class="bp-chef" alt="" src="'+BP_IMG.chef+'">','Cucina'],['pizzaiolo','<img class="bp-chef" alt="" src="'+BP_IMG.pizzaiolo+'">','Pizzaiolo'],['plan','🧭','Piano'],['cassa','💰','Cassa'],['menu','🍕','Menu'],['all','🕒','Storico'],['credit','💳','Da pagare'],['drivers','🛵','Autisti'],['calls','📞','Chiamate'],['purchases','🧾','Acquisti'],['inventory','📦','Scorte'],['loyalty','👑','Clienti'],['analytics','📊','Report'],['settings','⚙️','Impostazioni']];
  var PRIMARY = {'new':1,'orders':1,'kitchen':1,'pizzaiolo':1,'plan':1};
  var nav = document.createElement('nav'); nav.id = 'bpNav'; nav.className = 'no-print hidden';
  var more = document.createElement('div'); more.id = 'bpMore'; more.className = 'hidden no-print';
@@ -44830,12 +44830,19 @@ html body .panel.order .bp-cardresto button small{font-size:13px!important}
 #bpCallBar button{flex:1 1 140px;min-height:46px;border:0;border-radius:12px;font-size:16px;font-weight:900;padding:8px 12px;cursor:pointer;background:#2ecc71;color:#06280f}
 #bpCallBar button.bpc-alt{background:#3b4a40;color:#fff}
 #bpCallBar button.bpc-new{background:#f1c40f;color:#2b2200}
+#bpCallBar .bpc-top{position:relative}
+#bpCallBar button.bpc-min{flex:0 0 auto;min-height:38px;margin-inline-start:auto;padding:4px 12px;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
+#bpCallDot{position:fixed;inset-inline-end:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:#2ecc71;color:#06280f;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);padding:0;cursor:pointer;animation:bpCallPulse 1.6s infinite}
+#bpCallDot[hidden]{display:none}
+#bpCallDot i{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;border-radius:99px;background:#e67e22;color:#fff;font-style:normal;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+@keyframes bpCallPulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(46,204,113,.6)}50%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 12px rgba(46,204,113,0)}}
+@media (prefers-reduced-motion:reduce){#bpCallDot{animation:none}}
 #bpCallBar input{flex:1 1 140px;min-height:44px;border-radius:10px;border:0;padding:6px 10px;font-size:16px;font-weight:700;color:#111;background:#fff}
 </style>
 <script id="bpCallerJs">
 try{(function(){
  if(window.__bpCallerId) return; window.__bpCallerId=true;
- var TABLE='incoming_calls', queue=[], seen={}, cur=null, mode='main', pend=null, started=false, bar=null;
+ var TABLE='incoming_calls', queue=[], seen={}, cur=null, mode='main', pend=null, started=false, bar=null, mini=false, dot=null;
  function $(i){return document.getElementById(i)}
  function allowed(){return window.BP_ROLE==='manager'||window.BP_ROLE==='cashier'}
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -44844,9 +44851,12 @@ try{(function(){
  function busy(k){try{if(cart&&cart.size>0)return true}catch(e){} var p=$('phone');return !!(p&&p.value.trim()&&key(p.value)!==k)}
  function beep(){try{var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(function(){o.stop();a.close()},200)}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
  function getBar(){if(bar)return bar;bar=document.createElement('div');bar.id='bpCallBar';bar.hidden=true;document.body.appendChild(bar);bar.addEventListener('click',onClick);return bar}
+ function getDot(){if(dot)return dot;dot=document.createElement('button');dot.id='bpCallDot';dot.type='button';dot.hidden=true;dot.title='Chiamata in corso · مكالمة';document.body.appendChild(dot);dot.addEventListener('click',function(){mini=false;render()});return dot}
  function render(){
-  var b=getBar(); if(!cur||!allowed()){b.hidden=true;return} b.hidden=false;
-  var k=key(cur.phone), m=matches(k), h='<div class="bpc-top"><span>📞 '+esc(cur.phone)+'</span>'+(queue.length?'<span class="bpc-q">+'+queue.length+'</span>':'')+'</div>';
+  var b=getBar(), d=getDot(); if(!cur||!allowed()){b.hidden=true;d.hidden=true;mini=false;return}
+  if(mini){b.hidden=true;d.hidden=false;d.innerHTML='📞'+(queue.length?'<i>+'+queue.length+'</i>':'');return}
+  d.hidden=true; b.hidden=false;
+  var k=key(cur.phone), m=matches(k), h='<div class="bpc-top"><span>📞 '+esc(cur.phone)+'</span>'+(queue.length?'<span class="bpc-q">+'+queue.length+'</span>':'')+'<button type="button" class="bpc-min" data-a="min">▾ Riduci · تصغير</button></div>';
   if(mode==='new'){
    h+='<div class="bpc-nm">Cliente nuovo</div><div class="bpc-row"><input id="bpcName" placeholder="Nome / citofono"><input id="bpcAddr" placeholder="Indirizzo (facoltativo)"></div>'
     +'<div class="bpc-row"><button data-a="save">💾 Salva e compila</button><button class="bpc-alt" data-a="skip">✖ Annulla</button></div>';
@@ -44862,10 +44872,11 @@ try{(function(){
   }
   b.innerHTML=h; if(mode==='new'){var n=$('bpcName');if(n)n.focus()}
  }
- function next(){cur=queue.shift()||null;mode='main';pend=null;render()}
+ function next(){cur=queue.shift()||null;mode='main';pend=null;mini=false;render()}
  function doFill(c){try{switchTab('new')}catch(e){} try{applyCustomerSuggestion({name:c.name||'',phone:c.phone||'',address:c.address||''})}catch(e){console.error(e)} next()}
  function onClick(e){
   var t=e.target.closest('button[data-a]'); if(!t||!cur)return; var a=t.getAttribute('data-a'), k=key(cur.phone);
+  if(a==='min'){mini=true;return render()}
   if(a==='skip')return next();
   if(a==='back'){mode='main';pend=null;return render()}
   if(a==='fill'){var c=matches(k)[+t.getAttribute('data-i')]; if(!c)return; if(busy(k)){pend=c;mode='replace';return render()} return doFill(c)}
@@ -46403,5 +46414,14 @@ try{(function(){
 </style>
 
 <style id="bpPnThemeCard">#bpPlanCard .pn-set{border:0;border-radius:18px;background:#faf9ff}#bpPlanCard .pn-set h3{display:inline-block;margin:14px 0 4px;padding:4px 12px;border-radius:999px;background:#efeafe;color:#3b1fb0;font-size:13.5px}#bpPlanCard .pn-st{margin:8px 0;padding:10px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #e6e1f7;border:0;gap:7px;display:flex;flex-wrap:wrap}#bpPlanCard .pn-st input[type=text]{flex:1 1 100%;height:42px;border:2px solid #e6e1f7;border-radius:12px;font-weight:800;font-size:16px}#bpPlanCard .pn-rc{background:#fff;color:#6b6590;box-shadow:inset 0 0 0 2px #e6e1f7;font-weight:800}#bpPlanCard .pn-rc.on{color:#fff;box-shadow:none}#bpPlanCard .pn-rc[data-r=cassa].on{background:#ff9f1c}#bpPlanCard .pn-rc[data-r=pizza].on{background:#ef3b5d}#bpPlanCard .pn-rc[data-r=kebab].on{background:#12b37a}#bpPlanCard .pn-rc[data-r=consegne].on{background:#1f8bff}#bpPlanCard .pn-del{margin-inline-start:auto;background:#ffe0e7;color:#c21f43}</style>
+<style id="bpNavFit">
+@media(min-width:900px){
+ #bpNav{gap:3px!important;padding-top:8px!important;padding-bottom:8px!important;overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:#98a2b3 transparent}
+ #bpNav::-webkit-scrollbar{width:5px}#bpNav::-webkit-scrollbar-thumb{background:#98a2b3;border-radius:9px}
+ #bpNav .bpn-item{flex:0 0 auto;padding:5px 2px!important;gap:1px!important}
+ #bpNav .i{font-size:clamp(17px,3.3vh,23px)!important}
+ #bpNav .l{font-size:10px}
+}
+</style>
 </body>
 </html>
