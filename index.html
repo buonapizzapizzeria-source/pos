@@ -46721,7 +46721,7 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
    ("Pizzaiolo! Ordine 1007, consegna. 2 Margherita…" / "Kebab! …"). Acceso su UN solo dispositivo (quello con la cassa). */
 (function(){
  if(window.__bpAnn) return; window.__bpAnn = 1;
- var KON = 'bp_ann_on', KDONE = 'bp_ann_done', on = false, lock = null, ST = {p: false, k: false};
+ var KON = 'bp_ann_on', KDONE = 'bp_ann_done', on = false, lock = null, ST = {p: false, k: false}, LAST = {};
  try{ on = localStorage.getItem(KON) === '1'; ST.p = localStorage.getItem('bp_ann_p') === '1'; ST.k = localStorage.getItem('bp_ann_k') === '1'; }catch(e){}
  function anyOn(){ return on || ST.p || ST.k; }
  function wants(x){ return on || ST[x]; }
@@ -46756,12 +46756,22 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
    if(r.s !== 'Nuovo') return;
    var its = itemsOf(r.o), pz = its.filter(function(i){ return station(i) === 'p'; }), kb = its.filter(function(i){ return station(i) === 'k'; });
    [['p', r.benchStart, pz, 'Pizzaiolo'], ['k', r.stStart, kb, 'Kebab']].forEach(function(x){
-    var key = x[0] + r.id; if(!wants(x[0]) || (only && only !== x[0]) || D.k[key] || x[1] == null || !x[2].length || x[1] > P.now) return;
+    var key = x[0] + r.id; if(!wants(x[0]) || (only && only !== x[0]) || x[1] == null || !x[2].length || x[1] > P.now) return;
+    var late = Math.round(P.now - x[1]), nome = r.o.customer_name ? ', per ' + r.o.customer_name : '';
+    /* già annunciato ma ancora "Nuovo" (non iniziato): ripete ogni 2 minuti finché non lo inizi */
+    if(D.k[key]){
+     if(first || late < 2) return;
+     var tn = Date.now(); if(LAST[key] && tn - LAST[key] < 120000) return; LAST[key] = tn;
+     chime();
+     var m2 = x[3] + '! Ordine ' + r.id + ' in ritardo di ' + late + ' minuti. Inizia subito, ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
+     setTimeout(function(){ say(m2); }, 650);
+     try{ if(typeof bpFlash === 'function') bpFlash('⏰ ' + x[3] + ' · #' + r.id + ' +' + late + "'"); }catch(e){}
+     return;
+    }
     mark(D, key);
     if(first){ skipped++; return; }
     chime();
-    var nome = r.o.customer_name ? ', per ' + r.o.customer_name : '';
-    var msg = x[3] + '! Inizia ordine ' + r.id + ', ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
+    var msg = x[3] + '! Inizia ordine ' + r.id + (late >= 2 ? ', in ritardo di ' + late + ' minuti' : '') + ', ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
     setTimeout(function(){ say(msg); }, 650);
     try{ if(typeof bpFlash === 'function') bpFlash('🔊 ' + x[3] + ' · #' + r.id); }catch(e){}
    });
