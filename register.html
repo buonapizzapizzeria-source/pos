@@ -177,6 +177,7 @@ async function finish(res){
     console.warn('[wallet]',e);
     var n=$('noWallet');
     n.textContent='La carta è salvata. L’aggiunta al Wallet non è ancora attiva: alla cassa basta dire il tuo numero e le fette contano già.';
+    if(String(e&&e.message).indexOf('DEBUG')===0){ n.textContent=e.message; n.style.whiteSpace='pre-wrap'; n.style.wordBreak='break-all'; }
     n.hidden=false;
   }
 }
