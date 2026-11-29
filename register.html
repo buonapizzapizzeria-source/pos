@@ -85,6 +85,7 @@ input[aria-invalid=true]{border-color:var(--err)}
   <section id="stepForm">
     <h1>Crea la tua carta</h1>
     <p class="lead" id="rule">Ogni <b id="ruleEur">5</b> € di pizza ritirata in pizzeria è una fetta. Con <b id="rulePts">5</b> fette hai un regalo.</p>
+    <p class="lead" id="welcomeGift">🎁 <b>Regalo di benvenuto:</b> una lattina di Coca Cola con il tuo primo ordine da 10 € o più, in pizzeria.</p>
 
     <form id="f" novalidate>
       <label>Nome
@@ -108,6 +109,7 @@ input[aria-invalid=true]{border-color:var(--err)}
   <section id="stepDone" class="done" hidden>
     <h1 id="doneTitle">La tua carta è pronta</h1>
     <p class="lead">Aggiungila al telefono: la trovi sempre nel Wallet, con le fette aggiornate dopo ogni ordine.</p>
+    <p class="lead">🎁 Alla cassa dì il tuo numero: nel primo ordine da 10 € o più ti regaliamo una lattina di Coca Cola. Poi ogni 5 € di pizza è una fetta, e con 5 fette hai un regalo.</p>
     <a id="gwBtn" class="btn gw" href="#" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#fff"/><rect x="2" y="9" width="20" height="3" fill="#ea4335"/><rect x="2" y="12" width="20" height="3" fill="#fbbc04"/><rect x="2" y="15" width="20" height="4" rx="2" fill="#34a853"/></svg>
       Aggiungi a Google Wallet
@@ -177,7 +179,6 @@ async function finish(res){
     console.warn('[wallet]',e);
     var n=$('noWallet');
     n.textContent='La carta è salvata. L’aggiunta al Wallet non è ancora attiva: alla cassa basta dire il tuo numero e le fette contano già.';
-    if(String(e&&e.message).indexOf('DEBUG')===0){ n.textContent=e.message; n.style.whiteSpace='pre-wrap'; n.style.wordBreak='break-all'; }
     n.hidden=false;
   }
 }
