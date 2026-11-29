@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<title>Carta fedeltà · Buona Pizza</title>
+<link rel="icon" type="image/png" href="wallet-logo.png">
+<style>
+:root{
+  --bg:#fbf6ee; --card:#fff; --ink:#231815; --mut:#7a6f66; --line:#efe5d6;
+  --red:#d62b20; --red-d:#b3201a; --gold:#f7bc3e; --ok:#16794b; --err:#b42318;
+  --shadow:0 10px 30px rgba(120,40,10,.16);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1b1412; --card:#261d1a; --ink:#f6ece4; --mut:#b5a59a; --line:#3a2d28; --shadow:0 10px 30px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+main{max-width:460px;margin:0 auto}
+
+/* ---------- la carta ---------- */
+.loy{background:var(--red);color:#fff;border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.loy-top{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+.loy-top img{width:46px;height:46px;border-radius:12px;display:block}
+.loy-top b{display:block;font-size:19px;letter-spacing:.2px}
+.loy-top span{font-size:13px;opacity:.85}
+.stamps{display:flex;gap:10px;justify-content:space-between;padding:6px 18px 16px}
+.stamp{flex:1;aspect-ratio:1;max-width:64px;border-radius:50%;border:2px dashed rgba(255,255,255,.55);
+  display:grid;place-items:center;font-weight:800;font-size:15px;color:rgba(255,255,255,.75);
+  transition:background .35s,border-color .35s,color .35s,transform .35s}
+.stamp.on{background:var(--gold);border:2px solid var(--gold);color:#7a2a00;transform:scale(1.04)}
+.stamp.gift{border-style:solid;font-size:12px;letter-spacing:.2px}
+.loy-foot{background:var(--red-d);padding:12px 18px;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.loy-foot strong{font-weight:800}
+.loy-name{padding:0 18px 12px;font-size:15px;opacity:.92;min-height:1.4em}
+
+/* ---------- testo e form ---------- */
+h1{font-size:25px;line-height:1.2;margin:22px 0 6px}
+.lead{margin:0 0 18px;color:var(--mut)}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:14px}
+label small{font-weight:500;color:var(--mut)}
+input[type=text],input[type=email],input[type=tel]{font:inherit;color:inherit;background:var(--card);
+  border:1.5px solid var(--line);border-radius:14px;padding:14px 14px;width:100%;min-height:50px}
+input:focus-visible{outline:3px solid rgba(214,43,32,.35);border-color:var(--red)}
+input[aria-invalid=true]{border-color:var(--err)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--mut)}
+.chk input{width:22px;height:22px;margin-top:1px;accent-color:var(--red);flex:none}
+.privacy{font-size:13px;color:var(--mut);margin:2px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:16px;
+  font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--red);color:#fff}
+.btn.main:active{background:var(--red-d)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.gw{background:#000;color:#fff}
+.btn.gw svg{width:22px;height:22px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px}
+.msg.err{background:rgba(180,35,24,.1);color:var(--err);border:1px solid rgba(180,35,24,.3)}
+.msg.note{background:rgba(247,188,62,.18);border:1px solid rgba(247,188,62,.6)}
+.done h1{margin-top:20px}
+.done .btn{margin-top:12px}
+.hint{color:var(--mut);font-size:14px;margin-top:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.stamp{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+  <section class="loy" aria-label="La tua carta fedeltà">
+    <div class="loy-top">
+      <img src="wallet-logo.png" alt="">
+      <div><b>Buona Pizza</b><span id="progName">Carta fedeltà</span></div>
+    </div>
+    <div class="loy-name" id="cardName" aria-live="polite"></div>
+    <div class="stamps" id="stamps" role="img" aria-label="Fette raccolte"></div>
+    <div class="loy-foot"><span id="footL">Ritiro in pizzeria</span><strong id="footR"></strong></div>
+  </section>
+
+  <!-- Passo 1: registrazione -->
+  <section id="stepForm">
+    <h1>Crea la tua carta</h1>
+    <p class="lead" id="rule">Ogni <b id="ruleEur">5</b> € di pizza ritirata in pizzeria è una fetta. Con <b id="rulePts">5</b> fette hai un regalo.</p>
+
+    <form id="f" novalidate>
+      <label>Nome
+        <input id="name" type="text" autocomplete="name" required placeholder="Es. Marco Rossi">
+      </label>
+      <label>Numero di cellulare
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Es. 347 588 5867">
+        <small>Lo stesso che usi per ordinare: così le fette si aggiornano da sole.</small>
+      </label>
+      <label>Email <small>(facoltativa)</small>
+        <input id="email" type="email" autocomplete="email" placeholder="nome@email.it">
+      </label>
+      <label class="chk"><input id="mkt" type="checkbox"> <span>Voglio ricevere ogni tanto offerte della pizzeria.</span></label>
+      <div id="err" class="msg err" hidden role="alert"></div>
+      <button class="btn main" id="go" type="submit">Crea la carta</button>
+      <p class="privacy">Usiamo nome, telefono ed email solo per la tua carta fedeltà. Puoi chiederci di cancellarli quando vuoi, anche alla cassa.</p>
+    </form>
+  </section>
+
+  <!-- Passo 2: carta pronta -->
+  <section id="stepDone" class="done" hidden>
+    <h1 id="doneTitle">La tua carta è pronta</h1>
+    <p class="lead">Aggiungila al telefono: la trovi sempre nel Wallet, con le fette aggiornate dopo ogni ordine.</p>
+    <a id="gwBtn" class="btn gw" href="#" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#fff"/><rect x="2" y="9" width="20" height="3" fill="#ea4335"/><rect x="2" y="12" width="20" height="3" fill="#fbbc04"/><rect x="2" y="15" width="20" height="4" rx="2" fill="#34a853"/></svg>
+      Aggiungi a Google Wallet
+    </a>
+    <div id="noWallet" class="msg note" hidden></div>
+    <p class="hint">Alla cassa basta dire il tuo numero di cellulare.</p>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+var SB_URL='https://jfgizazsjjgzyhqfngnl.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE';
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var $=function(i){return document.getElementById(i)};
+var LS='bp_wallet_token';
+
+/* ---------- carta ---------- */
+function drawCard(loy,name){
+  var pts=(loy&&+loy.pts)||5, eur=(loy&&+loy.eur)||5;
+  var cycle=(loy&&loy.valid)?Math.max(0,Math.min(pts,+loy.cycle||0)):0;
+  var avail=(loy&&loy.valid)?(+loy.avail||0):0;
+  var box=$('stamps'); box.innerHTML='';
+  for(var i=1;i<=pts;i++){
+    var d=document.createElement('div');
+    var last=i===pts, on=(avail>0)||i<=cycle;
+    d.className='stamp'+(on?' on':'')+(last?' gift':'');
+    d.textContent=last?'Regalo':String(i);
+    box.appendChild(d);
+  }
+  box.setAttribute('aria-label',(avail>0?pts:cycle)+' fette su '+pts);
+  $('ruleEur').textContent=eur; $('rulePts').textContent=pts;
+  $('cardName').textContent=name||'';
+  if(loy&&loy.name) $('progName').textContent=loy.name;
+  if(loy&&loy.valid){
+    $('footR').textContent=avail>0?(avail===1?'Hai 1 regalo!':'Hai '+avail+' regali!'):('Ancora '+Math.max(0,+loy.to_next||0)+(+loy.to_next===1?' fetta':' fette'));
+  } else { $('footR').textContent=''; }
+}
+
+function show(step){ $('stepForm').hidden=step!=='form'; $('stepDone').hidden=step!=='done'; }
+function fail(t){ var e=$('err'); e.textContent=t; e.hidden=!t; }
+function bad(id,on){ $(id).setAttribute('aria-invalid',on?'true':'false'); }
+
+/* ---------- Google Wallet ---------- */
+async function getGoogleLink(token){
+  var r=await fetch(SB_URL+'/functions/v1/wallet-issue',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+SB_KEY,'apikey':SB_KEY},
+    body:JSON.stringify({token:token})
+  });
+  var j=await r.json().catch(function(){return null});
+  if(!r.ok||!j||!j.saveUrl) throw new Error((j&&j.error)||('HTTP '+r.status));
+  return j.saveUrl;
+}
+
+async function finish(res){
+  try{ localStorage.setItem(LS,res.token); }catch(_){}
+  drawCard(res.loyalty,res.name);
+  show('done');
+  $('doneTitle').textContent='Ciao '+(String(res.name||'').split(' ')[0]||'')+', la tua carta è pronta';
+  try{
+    var url=await getGoogleLink(res.token);
+    var a=$('gwBtn'); a.href=url; a.hidden=false;
+  }catch(e){
+    console.warn('[wallet]',e);
+    var n=$('noWallet');
+    n.textContent='La carta è salvata. L’aggiunta al Wallet non è ancora attiva: alla cassa basta dire il tuo numero e le fette contano già.';
+    n.hidden=false;
+  }
+}
+
+/* ---------- invio ---------- */
+$('f').addEventListener('submit',async function(ev){
+  ev.preventDefault(); fail('');
+  var name=$('name').value.trim(), phone=$('phone').value.trim(), email=$('email').value.trim();
+  var digits=phone.replace(/\D+/g,'');
+  bad('name',name.length<2); bad('phone',digits.length<8);
+  if(name.length<2){ fail('Scrivi il tuo nome.'); $('name').focus(); return; }
+  if(digits.length<8){ fail('Controlla il numero di cellulare.'); $('phone').focus(); return; }
+  var btn=$('go'); btn.disabled=true; btn.textContent='Creo la carta…';
+  try{
+    var r=await sb.rpc('wallet_register',{p_name:name,p_email:email,p_phone:phone,p_marketing:$('mkt').checked});
+    if(r.error) throw r.error;
+    var d=r.data||{};
+    if(!d.ok){
+      var m={name:'Scrivi il tuo nome.',phone:'Controlla il numero di cellulare.',email:'L’email non sembra corretta.'};
+      fail(m[d.error]||'Non riesco a creare la carta. Riprova.'); return;
+    }
+    await finish(d);
+  }catch(e){
+    console.error('[wallet_register]',e);
+    fail('Non riesco a creare la carta ora. Controlla la connessione e riprova.');
+  }finally{ btn.disabled=false; btn.textContent='Crea la carta'; }
+});
+
+/* ---------- avvio ---------- */
+drawCard(null,'');
+// configurazione della promo (nessun dato personale con telefono vuoto)
+sb.rpc('get_loyalty_status',{p_phone:''}).then(function(r){ if(r&&r.data) drawCard(r.data,''); },function(){});
+// chi ha già la carta la rivede subito
+try{
+  var t=localStorage.getItem(LS);
+  if(t){ sb.rpc('wallet_card_status',{p_token:t}).then(function(r){
+    var d=r&&r.data; if(d&&d.ok){ finish(d); } }, function(){}); }
+}catch(_){}
+})();
+</script>
+</body>
+</html>
