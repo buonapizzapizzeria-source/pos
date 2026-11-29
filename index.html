@@ -13027,7 +13027,7 @@ function bpKitchenEnsureCss(){
 function bpKitchenHtml(plan, mode, sections){
  bpKitchenEnsureCss();
  var kds = mode === 'kds', ci = kds ? 'k35-it' : 'kt-item', cm = kds ? 'k35-mod' : 'kt-mod';
- function line(i){
+ function line(i, sec){
  var p = splitPMR(i.product_name), isF = false;
  try{ isF = bpIsMenu(p); if(isF) p = bpMenuStrip(p); }catch(e){}
  var disp = isF ? 'Menu ' + p.baseName : p.baseName.replace(/^men[uù]\s+/i, '');
@@ -13049,12 +13049,13 @@ function bpKitchenHtml(plan, mode, sections){
  try{ if(isPizzaItem(i) && bpWorkCat(i).kebabPizza){ var tl = bpKebabTopList(i); if(tl.length) top = '<span class="kt-top">' + tl.map(esc).join(' · ') + '</span>'; } }catch(e){}
  var q = kds ? '<b class="bp-qty">' + esc(i.quantity) + '×</b> ' : '<span class="kt-q">' + i.quantity + '×</span> ';
  var maxi = String(i.size).toLowerCase() === 'maxi' ? (kds ? ' <em>MAXI</em>' : ' <span class="kt-maxi">MAXI</span>') : (String(i.size).toLowerCase() === 'baby' ? (kds ? ' <em>BABY</em>' : ' <span class="kt-maxi">BABY</span>') : '');
- return '<div class="' + ci + '">' + q + bpNameHtml(disp) + maxi + extra + top + mods + '</div>';
+ var lt = ''; try{ if(window.bpLtReg) lt = ' data-lt="' + window.bpLtReg(i) + '" data-lt-s="' + (sec || '') + '"'; }catch(e){}
+ return '<div class="' + ci + '"' + lt + '>' + q + bpNameHtml(disp) + maxi + extra + top + mods + '</div>';
  }
  var qty = function(a){ return a.reduce(function(n, i){ return n + Number(i.quantity || 1); }, 0); };
  return (sections || BP_KITCHEN_SECTIONS).map(function(sc){
  var a = plan[sc[0]]; if(!a || !a.length) return '';
- return '<div class="kt-sec"><span>' + sc[1] + ' ' + sc[2] + '</span><em>' + qty(a) + '</em></div>' + a.map(line).join('');
+ return '<div class="kt-sec"><span>' + sc[1] + ' ' + sc[2] + '</span><em>' + qty(a) + '</em></div>' + a.map(function(i){ return line(i, sc[0]); }).join('');
  }).join('');
 }
 
@@ -41856,6 +41857,7 @@ window.addEventListener('click', function(e){
   try{ onClick(e); }catch(x){ console.warn('[pz] click', x); }
 }, true);
 function onClick(e){
+  try{ if(window.bpLettura && window.bpLettura.tapPZ(e.target)) return; }catch(x){ console.warn('[lettura]', x); }
   var b = e.target.closest('[data-a]'); if(!b) return; var a = b.getAttribute('data-a');
   if(a === 't'){ var oid = b.getAttribute('data-o'), o = findOrder(oid); toggle(o ? o.id : oid, b.getAttribute('data-k')); return; }
   if(a === 'go'){ b.disabled = true; var id = b.getAttribute('data-o'), o2 = findOrder(id); setStatus(o2 ? o2.id : id, b.getAttribute('data-n')).then(function(){ paint(); }, function(){ paint(); }); return; }
@@ -46044,6 +46046,7 @@ try{(function(){
     var nm=(base+' '+(i.size||'')).toLowerCase(), maxi=String(i.size||'').toLowerCase().indexOf('maxi')>=0;
     var fd={f:0,d:0}; try{ fd=bpItemFD(i)||fd; }catch(e){}
     r.fr+=Number(fd.f)||0;
+    try{ var wc0=bpWorkCat(i); if(wc0 && wc0.k==='pizza' && wc0.fries>0) r.fr+=wc0.fries; }catch(e){}
     if(/(^|\s)(coca|fanta|sprite|acqua|birra|red bull|bibita|thè|the|aranciata)/.test(nm) && !/pizz|panin|kebab/.test(nm)) return;
     if(/patatin|fritt|supplì|supplì|nuggets|anelli|crocchette|olive ascolane/.test(nm) && !/pizz|panin|kebab|menu/.test(nm)){ r.fr+=q; return; }
     if(/met[àa]\s*met[àa]|½|calzon/.test(nm) || /pizz/.test(nm)){ if(maxi) r.fam+=q; else r.pz+=q; return; }
@@ -46717,28 +46720,48 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
 #bpAnnFab[hidden]{display:none}
 </style>
 <script id="bpAnnunci">
-/* Annunci vocali: quando il Piano dice che un ordine deve iniziare, il dispositivo con 🔊 acceso lo annuncia a voce alta
-   ("Pizzaiolo! Ordine 1007, consegna. 2 Margherita…" / "Kebab! …"). Acceso su UN solo dispositivo (quello con la cassa). */
+/* Annunci vocali (Piano): Pizzaiolo, Kebab/fritti e Consegna. Ogni dispositivo ha i suoi interruttori e le sue impostazioni (⚙️):
+   ripetizione, soglia di ritardo e cosa viene detto. */
 (function(){
  if(window.__bpAnn) return; window.__bpAnn = 1;
- var KON = 'bp_ann_on', KDONE = 'bp_ann_done', on = false, lock = null, ST = {p: false, k: false}, LAST = {};
- try{ on = localStorage.getItem(KON) === '1'; ST.p = localStorage.getItem('bp_ann_p') === '1'; ST.k = localStorage.getItem('bp_ann_k') === '1'; }catch(e){}
- function anyOn(){ return on || ST.p || ST.k; }
- function wants(x){ return on || ST[x]; }
+ var KON = 'bp_ann_on', KDONE = 'bp_ann_done', KCFG = 'bp_ann_cfg', on = false, lock = null, ST = {p: false, k: false, c: false}, LAST = {};
+ var DEF = {rep: 2, from: 2, sNew: 1, sPrep: 0, nP: 'Pizzaiolo', nK: 'Kebab', nC: 'Consegna', num: 1, tipo: 1, nome: 1, righe: 1, fries: 1, late: 1, addr: 1};
+ var CFG = Object.assign({}, DEF);
+ try{
+  on = localStorage.getItem(KON) === '1'; ST.p = localStorage.getItem('bp_ann_p') === '1'; ST.k = localStorage.getItem('bp_ann_k') === '1'; ST.c = localStorage.getItem('bp_ann_c') === '1';
+  var c0 = JSON.parse(localStorage.getItem(KCFG) || 'null'); if(c0) Object.keys(DEF).forEach(function(k){ if(c0[k] !== undefined) CFG[k] = c0[k]; });
+ }catch(e){}
+ function nameOf(x){ var v = String(CFG['n' + x.toUpperCase()] || '').replace(/[<>]/g, '').trim(); return v || {p: 'Pizzaiolo', k: 'Kebab', c: 'Consegna'}[x]; }
+ function saveCfg(){ try{ localStorage.setItem(KCFG, JSON.stringify(CFG)); }catch(e){} }
+ function anyOn(){ return on || ST.p || ST.k || ST.c; }
+ function wants(x){ return x === 'c' ? ST.c : (on || ST[x]); }
  function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
  function done(){ try{ var o = JSON.parse(localStorage.getItem(KDONE) || '{}'); return o.d === today() ? o : {d: today(), k: {}}; }catch(e){ return {d: today(), k: {}}; } }
  function mark(D, k){ D.k[k] = 1; try{ localStorage.setItem(KDONE, JSON.stringify(D)); }catch(e){} }
  function chime(){ try{ var a = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach(function(t, i){ var o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = [880, 1175, 1568][i]; g.gain.value = .25; o.start(a.currentTime + t); o.stop(a.currentTime + t + .15); }); setTimeout(function(){ try{ a.close(); }catch(e){} }, 1200); }catch(e){} }
+ function voiceFor(l){ try{ var vs = speechSynthesis.getVoices() || [], re = l === 'ar' ? /^ar/i : /^it/i, v = null;
+   if(l === 'ar') v = vs.filter(function(x){ return /^ar[-_]EG/i.test(x.lang); })[0]; if(!v) v = vs.filter(function(x){ return re.test(x.lang); })[0]; return v || null; }catch(e){ return null; } }
  function say(txt){
   try{
+   var segs = Array.isArray(txt) ? txt : [{l: 'it', t: txt}];
+   if(window.bpLettura && window.bpLettura.cfg.src === 'az' && window.bpVoce){ window.bpVoce.play(segs, .95, device); return; }
+   device(segs);
+  }catch(e){ console.warn('[annunci]', e); }
+ }
+ function device(segs){
+  try{
    if(!window.speechSynthesis) return;
-   var u = new SpeechSynthesisUtterance(txt); u.lang = 'it-IT'; u.rate = .95; u.volume = 1;
-   var v = (speechSynthesis.getVoices() || []).filter(function(x){ return /^it/i.test(x.lang); })[0]; if(v) u.voice = v;
-   speechSynthesis.speak(u);
+   segs.forEach(function(g){
+    if(!g || !String(g.t || '').trim()) return;
+    var u = new SpeechSynthesisUtterance(String(g.t)), v = voiceFor(g.l);
+    u.lang = v ? v.lang : (g.l === 'ar' ? 'ar-EG' : 'it-IT'); u.rate = .95; u.volume = 1; if(v) u.voice = v;
+    speechSynthesis.speak(u);
+   });
   }catch(e){ console.warn('[annunci]', e); }
  }
  function itemsOf(o){ try{ return (itemsByOrder.get(o.id) || []).filter(function(i){ return !bpIsSvc(i.product_name); }); }catch(e){ return []; } }
  function line(i){
+  if(i && i.__fries) return i.__fries + ' patatine fritte';
   var q = Number(i.quantity || 1), p = {baseName: i.product_name, mods: []};
   try{ p = splitProductAndMods(i.product_name); }catch(e){}
   var nm = String(p.baseName || '').replace(/[½¼⅓]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -46748,35 +46771,110 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
  }
  function station(i){ var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} if(w.k === 'pizza') return 'p'; if(w.k === 'panino' || w.k === 'fritto') return 'k'; return ''; }
  function tipo(o){ try{ var k = bpOrderKind(o); if(k === 'tavolo'){ var t = ''; try{ t = bpTableNo(o); }catch(e){} return 'tavolo' + (t ? ' ' + t : ''); } return k; }catch(e){ return ''; } }
+ function isAr(t){ return /[\u0600-\u06FF]/.test(String(t || '')); }
+ function tipoAr(t){ t = String(t || '').toLowerCase(); if(/^tavolo/.test(t)) return 'طاولة' + t.replace(/^tavolo/, ''); if(/consegna|domicilio/.test(t)) return 'توصيل'; if(/ritiro|asporto/.test(t)) return 'استلام'; return ''; }
+ /* costruisce la frase in base alle impostazioni. ctx: {id, late, rep, prep, tipo, nome, items[], fn}. Se il nome chiamato e' in arabo, la cornice e' in arabo (voce araba), i nomi dei piatti restano in italiano */
+ function egMode(who){ return isAr(who) || !!(window.bpLettura && window.bpLettura.cfg.lang === 'ar'); }
+ function lineEg(x){
+  var parts = String(x).split(/,\s*/), m = /^(\d+)\s+(.*)$/.exec(parts[0]), n = m ? +m[1] : 0, nm = m ? m[2] : parts[0], out = [];
+  var NUM = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'], mx = / maxi$/i.test(nm);
+  if(n) out.push({l: 'ar', t: NUM[n] || String(n)});
+  out.push({l: 'it', t: nm.replace(/ maxi$/i, '') + '.'}); if(mx) out.push({l: 'ar', t: 'ماكسي'});
+  parts.slice(1).forEach(function(p){ var s = /^senza\s+(.*)$/i.exec(p); if(s) out.push({l: 'ar', t: 'من غير'}); out.push({l: 'it', t: (s ? s[1] : p) + '.'}); });
+  return out;
+ }
+ function build(who, ctx){
+  var segs = [], lines = (ctx.items || []).slice(); if(ctx.fn) lines.push(ctx.fn + ' patatine fritte');
+  if(egMode(who)){
+   var n = CFG.num ? ' رقم ' + ctx.id : '', t;
+   if(ctx.prep) t = 'أوردر' + n + ' شغّال' + (CFG.late ? ' ومتأخر ' + ctx.late + ' دقيقة' : '') + '، جهّزه دلوقتي';
+   else if(ctx.rep) t = 'أوردر' + n + (CFG.late ? ' متأخر ' + ctx.late + ' دقيقة' : ' لسه ما بدأش') + '، ابدأ دلوقتي';
+   else t = 'ابدأ أوردر' + n + (CFG.late && ctx.late >= 2 ? '، متأخر ' + ctx.late + ' دقيقة' : '');
+   var ta = CFG.tipo ? tipoAr(ctx.tipo) : '';
+   if(!isAr(who)) segs.push({l: 'it', t: who + '!'});
+   segs.push({l: 'ar', t: (isAr(who) ? who + '! ' : '') + t + (ta ? '، ' + ta : '')});
+   if(CFG.nome && ctx.nome){ segs.push({l: 'ar', t: 'للعميل'}); segs.push({l: 'it', t: ctx.nome}); }
+   (ctx.items || []).forEach(function(x){ segs = segs.concat(lineEg(x)); });
+   if(ctx.fn) segs.push({l: 'ar', t: 'وبطاطس عدد ' + ctx.fn});
+   return segs;
+  }
+  var num = CFG.num ? ' ' + ctx.id : '', t2;
+  if(ctx.prep) t2 = 'Ordine' + num + ' in preparazione' + (CFG.late ? ', in ritardo di ' + ctx.late + ' minuti' : '') + '. Preparare subito';
+  else if(ctx.rep) t2 = 'Ordine' + num + (CFG.late ? ' in ritardo di ' + ctx.late + ' minuti' : ' ancora da iniziare') + '. Inizia subito';
+  else t2 = 'Inizia ordine' + num + (CFG.late && ctx.late >= 2 ? ', in ritardo di ' + ctx.late + ' minuti' : '');
+  var ex = []; if(CFG.tipo && ctx.tipo) ex.push(ctx.tipo); if(CFG.nome && ctx.nome) ex.push('per ' + ctx.nome);
+  return [{l: 'it', t: who + '! ' + t2 + (ex.length ? ', ' + ex.join(', ') : '') + (lines.length ? '. ' + lines.join('. ') : '') + '.'}];
+ }
+ function buildC(o, rep){
+  var who = nameOf('c');
+  if(egMode(who)){
+   var segs = [{l: 'ar', t: (isAr(who) ? who + '! ' : '') + 'أوردر' + (CFG.num ? ' رقم ' + o.id : '') + (rep ? ' جاهز ومستني يتوصّل' : ' جاهز للتوصيل')}];
+   if(!isAr(who)) segs.unshift({l: 'it', t: who + '!'});
+   if(CFG.nome && o.customer_name){ segs.push({l: 'ar', t: 'للعميل'}); segs.push({l: 'it', t: String(o.customer_name)}); }
+   if(CFG.addr && o.address) segs.push({l: 'it', t: String(o.address)});
+   return segs;
+  }
+  var p = [rep ? 'Ordine' + (CFG.num ? ' ' + o.id : '') + ' ancora pronto, aspetta di partire' : 'Ordine' + (CFG.num ? ' ' + o.id : '') + ' pronto da consegnare'];
+  if(CFG.nome && o.customer_name) p.push('per ' + o.customer_name);
+  if(CFG.addr && o.address) p.push(String(o.address));
+  return [{l: 'it', t: who + '! ' + p.join(', ') + '.'}];
+ }
  function check(first, only){
-  if(!anyOn() || !window.bpPiano) return;
+  if(!(on || ST.p || ST.k) || !window.bpPiano) return;
   var P; try{ P = window.bpPiano.plan(); }catch(e){ return; }
   var D = done(), skipped = 0;
   P.rows.forEach(function(r){
-   if(r.s !== 'Nuovo') return;
+   var prep = r.s === 'In preparazione';
+   if(r.s === 'Nuovo' ? !CFG.sNew : (prep ? !CFG.sPrep : true)) return;
    var its = itemsOf(r.o), pz = its.filter(function(i){ return station(i) === 'p'; }), kb = its.filter(function(i){ return station(i) === 'k'; });
-   [['p', r.benchStart, pz, 'Pizzaiolo'], ['k', r.stStart, kb, 'Kebab']].forEach(function(x){
+   var fn = 0; its.forEach(function(i){ try{ if(station(i) !== 'p') return; var w = bpWorkCat(i), fd = bpItemFD(i); fn += (fd && fd.menu ? (Number(fd.f) || 0) : 0) + (Number(w.fries) || 0); }catch(e){} });
+   if(fn > 0) kb = kb.concat([{__fries: fn}]);
+   [['p', prep ? r.start : r.benchStart, pz, 'Pizzaiolo'], ['k', prep ? r.start : r.stStart, kb, 'Kebab']].forEach(function(x){
     var key = x[0] + r.id; if(!wants(x[0]) || (only && only !== x[0]) || x[1] == null || !x[2].length || x[1] > P.now) return;
-    var late = Math.round(P.now - x[1]), nome = r.o.customer_name ? ', per ' + r.o.customer_name : '';
-    /* già annunciato ma ancora "Nuovo" (non iniziato): ripete ogni 2 minuti finché non lo inizi */
+    var late = Math.round(P.now - x[1]), lines = [];
+    if(prep && late < (+CFG.from || 1)) return;
+    var fnn = 0;
+    x[2].forEach(function(i){ if(i.__fries) fnn = i.__fries; else if(CFG.righe) lines.push(line(i)); });
+    var ctx = {id: r.id, late: late, prep: prep, rep: false, tipo: tipo(r.o), nome: r.o.customer_name || '', items: lines, fn: CFG.fries ? fnn : 0};
+    /* già annunciato ma ancora "Nuovo": ripete secondo le impostazioni finché non lo inizi */
     if(D.k[key]){
-     if(first || late < 2) return;
-     var tn = Date.now(); if(LAST[key] && tn - LAST[key] < 120000) return; LAST[key] = tn;
-     chime();
-     var m2 = x[3] + '! Ordine ' + r.id + ' in ritardo di ' + late + ' minuti. Inizia subito, ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
+     if(first || !(+CFG.rep > 0) || late < (+CFG.from || 1)) return;
+     var tn = Date.now(); if(LAST[key] && tn - LAST[key] < CFG.rep * 60000) return; LAST[key] = tn;
+     ctx.rep = true; chime();
+     var m2 = build(nameOf(x[0]), ctx);
      setTimeout(function(){ say(m2); }, 650);
-     try{ if(typeof bpFlash === 'function') bpFlash('⏰ ' + x[3] + ' · #' + r.id + ' +' + late + "'"); }catch(e){}
+     try{ if(typeof bpFlash === 'function') bpFlash('⏰ ' + nameOf(x[0]) + ' · #' + r.id + ' +' + late + "'"); }catch(e){}
      return;
     }
-    mark(D, key);
+    mark(D, key); LAST[key] = Date.now();
     if(first){ skipped++; return; }
     chime();
-    var msg = x[3] + '! Inizia ordine ' + r.id + (late >= 2 ? ', in ritardo di ' + late + ' minuti' : '') + ', ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
+    var msg = build(nameOf(x[0]), ctx);
     setTimeout(function(){ say(msg); }, 650);
-    try{ if(typeof bpFlash === 'function') bpFlash('🔊 ' + x[3] + ' · #' + r.id); }catch(e){}
+    try{ if(typeof bpFlash === 'function') bpFlash('🔊 ' + nameOf(x[0]) + ' · #' + r.id); }catch(e){}
    });
   });
-  if(first) say(skipped ? 'Annunci attivi. Ci sono ' + skipped + ' preparazioni già da iniziare: guardate il Piano.' : 'Annunci vocali attivi.');
+  if(first) say(egMode('') ? [{l: 'ar', t: skipped ? 'الإعلانات اشتغلت. فيه ' + skipped + ' تحضيرات لازم تبدأ، بصّوا على الخطة.' : 'الإعلانات الصوتية اشتغلت.'}] : (skipped ? 'Annunci attivi. Ci sono ' + skipped + ' preparazioni già da iniziare: guardate il Piano.' : 'Annunci vocali attivi.'));
+ }
+ /* Consegna: ordini a domicilio "Pronto" non ancora partiti ("In consegna"). Ripete finché cambiano stato */
+ function stOf(o){ try{ return normStatus(o.status); }catch(e){ return String(o.status || ''); } }
+ function checkC(first){
+  if(!ST.c) return;
+  var D = done(), t = Date.now(), n = 0, cut = t - 18 * 3600000, list = [];
+  try{ list = (typeof orders !== 'undefined' && orders) ? orders : []; }catch(e){}
+  list.forEach(function(o){
+   if(!/consegna|domicilio/i.test(String(o.order_type || '')) || stOf(o) !== 'Pronto') return;
+   var ca = o.created_at ? +new Date(o.created_at) : t; if(ca < cut) return;
+   var key = 'c' + o.id, seen = !!D.k[key], rep = false;
+   if(first){ n++; if(!seen) mark(D, key); LAST[key] = t; return; }
+   if(seen){ if(!(+CFG.rep > 0)) return; if(LAST[key] && t - LAST[key] < CFG.rep * 60000) return; rep = true; }
+   else mark(D, key);
+   LAST[key] = t; chime();
+   var m = buildC(o, rep);
+   setTimeout(function(){ say(m); }, 650);
+   try{ if(typeof bpFlash === 'function') bpFlash('🛵 Consegna · #' + o.id); }catch(e){}
+  });
+  if(first) say(egMode('') ? [{l: 'ar', t: n ? 'إعلانات التوصيل اشتغلت. فيه ' + n + ' أوردرات جاهزة للتوصيل.' : 'إعلانات التوصيل اشتغلت.'}] : (n ? 'Annunci consegna attivi. Ci sono ' + n + ' ordini pronti da consegnare.' : 'Annunci consegna attivi.'));
  }
  async function wake(){ try{ if(anyOn() && navigator.wakeLock && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', function(){ lock = null; }); } }catch(e){} }
  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') wake(); });
@@ -46785,26 +46883,34 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
   if(v){ check(true); wake(); } else stopAll();
   paintBtn(); paintFab();
  }
- function stopAll(){ if(anyOn()) return; try{ speechSynthesis.cancel(); }catch(e){} try{ if(lock) lock.release(); }catch(e){} lock = null; }
- /* postazioni: Pizzaiolo e Cucina (kebab) hanno il loro interruttore, salvato su quel dispositivo */
+ function stopAll(){ if(anyOn()) return; try{ window.bpVoce.stop(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} try{ if(lock) lock.release(); }catch(e){} lock = null; }
  function setSt(x, v){
   ST[x] = v; try{ localStorage.setItem('bp_ann_' + x, v ? '1' : '0'); }catch(e){}
-  if(v){ check(true, x); wake(); } else stopAll();
+  if(v){ if(x === 'c') checkC(true); else check(true, x); wake(); } else stopAll();
   paintFab();
  }
  function vis(e){ try{ return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('hidden'); }catch(er){ return false; } }
- function curSt(){ if(vis(document.getElementById('bpPZ'))) return 'p'; if(vis(document.getElementById('kitchenTab'))) return 'k'; return ''; }
+ function curSt(){
+  if(vis(document.getElementById('bpPZ'))) return 'p';
+  if(vis(document.getElementById('kitchenTab'))) return 'k';
+  try{ if(document.body.getAttribute('data-role') === 'driver') return 'c'; }catch(e){}
+  return '';
+ }
+ var NAMES = {p: 'Annunci Pizza', k: 'Annunci Kebab', c: 'Annunci Consegna'};
  function paintFab(){
-  var x = curSt(), f = document.getElementById('bpAnnFab');
-  if(!x){ if(f) f.hidden = true; return; }
+  var x = curSt(), f = document.getElementById('bpAnnFab'), g = document.getElementById('bpAnnCfgBtn');
+  if(!x){ if(f) f.hidden = true; if(g) g.hidden = true; return; }
   if(!f){ f = document.createElement('button'); f.type = 'button'; f.id = 'bpAnnFab';
    f.onclick = function(e){ e.stopPropagation(); var s2 = f.getAttribute('data-st'); if(s2) setSt(s2, !ST[s2]); };
    document.body.appendChild(f); }
-  f.hidden = false; f.setAttribute('data-st', x); f.classList.toggle('on', !!ST[x]);
-  f.textContent = (ST[x] ? '🔊 ' : '🔇 ') + (x === 'p' ? 'Annunci Pizza' : 'Annunci Kebab') + (ST[x] ? ' · ON' : ' · OFF');
+  if(!g){ g = document.createElement('button'); g.type = 'button'; g.id = 'bpAnnCfgBtn'; g.textContent = '⚙️'; g.title = 'Impostazioni annunci · إعدادات الإعلان';
+   g.style.cssText = 'position:fixed;inset-inline-start:12px;bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#344054;color:#fff;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer';
+   g.onclick = function(e){ e.stopPropagation(); openCfg(); };
+   document.body.appendChild(g); }
+  f.hidden = false; g.hidden = false; f.setAttribute('data-st', x); f.classList.toggle('on', !!ST[x]);
+  f.textContent = (ST[x] ? '🔊 ' : '🔇 ') + NAMES[x] + (ST[x] ? ' · ON' : ' · OFF');
  }
  setInterval(paintFab, 800);
- /* Android: la voce parte solo dopo un tocco: il primo tocco sblocca l'audio */
  document.addEventListener('pointerdown', function unl(){ if(!anyOn()) return; try{ var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){} wake(); document.removeEventListener('pointerdown', unl, true); }, true);
  function paintBtn(){
   var top = document.querySelector('#bpPn .pn-top'); if(!top) return;
@@ -46813,11 +46919,369 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
    b.onclick = function(e){ e.stopPropagation(); setOn(!on); };
    var x = top.querySelector('.pn-x'); top.insertBefore(b, x || null); }
   b.classList.toggle('on', on); b.textContent = on ? '🔊 ON' : '🔇 OFF';
+  if(!document.getElementById('bpAnnCfgTop')){
+   var g = document.createElement('button'); g.type = 'button'; g.id = 'bpAnnCfgTop'; g.className = 'pn-ann'; g.textContent = '⚙️'; g.title = 'Impostazioni annunci · إعدادات الإعلان';
+   g.onclick = function(e){ e.stopPropagation(); openCfg(); };
+   top.insertBefore(g, b.nextSibling);
+  }
  }
  setInterval(paintBtn, 700);
- setInterval(function(){ try{ check(false); }catch(e){ console.warn('[annunci]', e); } }, 10000);
- if(anyOn()) setTimeout(function(){ check(true); wake(); }, 4000);
- window.bpAnnunci = {on: function(){ setOn(true); }, off: function(){ setOn(false); }, test: function(){ chime(); setTimeout(function(){ say('Pizzaiolo! Inizia ordine 1007, consegna. 2 Margherita. 1 Diavola, senza cipolla.'); }, 650); }};
+ /* ---------- impostazioni (⚙️) ---------- */
+ function openCfg(){
+  var old = document.getElementById('bpAnnCfg'); if(old){ old.remove(); return; }
+  if(!document.getElementById('bpAnnCfgCss')){ var cs = document.createElement('style'); cs.id = 'bpAnnCfgCss';
+   cs.textContent = `
+§{position:fixed;inset:0;z-index:2147483300;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:10px;zoom:1;font-family:inherit}
+§ *{box-sizing:border-box}
+§ .bx{width:min(96vw,620px);max-height:94vh;display:flex;flex-direction:column;background:#f4f5fb;color:#101828;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+§ .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#1e1b4b,#6d28d9 60%,#db2777);color:#fff}
+§ .hd div{flex:1;display:flex;flex-direction:column;gap:2px}§ .hd b{font-size:18px}§ .hd small{font-size:13px;opacity:.85}
+§ .hd .x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer;flex:none}
+§ .bd{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+§ .cd{background:#fff;border-radius:16px;padding:10px 12px 8px;border-inline-start:5px solid var(--ac);box-shadow:0 2px 8px rgba(16,24,40,.06)}
+§ .cd h4{margin:0 0 4px;font-size:14px;color:var(--ac);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}§ .cd h4 small{font-size:12px;color:#667085;font-weight:600}
+§ .c1{--ac:#2563eb}§ .c2{--ac:#7c3aed}§ .c3{--ac:#f79009}§ .c4{--ac:#0891b2}§ .c5{--ac:#16a34a}§ .c6{--ac:#db2777}§ .ltb{width:100%;min-height:42px;border:0;border-radius:12px;background:#db2777;color:#fff;font:inherit;font-weight:900;margin:4px 0;cursor:pointer}
+§ .rw{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid #eef0f4;cursor:pointer;margin:0}
+§ .cd > .rw:first-of-type{border-top:0}
+§ .gr2 .rw{border:1px solid #eef0f4;border-radius:12px;padding:8px 10px;background:#fafbfe}
+§ .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}§ .tx b{font-size:14px;font-weight:800;line-height:1.25}§ .tx small{font-size:12px;color:#667085;line-height:1.3;font-weight:600}
+§ .ic{width:34px;height:34px;border-radius:10px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+§ .sw{-webkit-appearance:none;appearance:none;width:46px;height:26px;border-radius:13px;background:#cfd4dc;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;border:0;padding:0}
+§ .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:inset-inline-start .2s}
+§ .sw:checked{background:var(--ac,#16a34a)}§ .sw:checked::after{inset-inline-start:23px}
+§ .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+§ .gr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px;margin-top:6px}
+§ .fv{display:flex;flex-direction:column;gap:4px;margin:0}§ .fv span{font-size:13px;font-weight:800}§ .fv span small{font-size:11px;color:#667085;font-weight:600}
+§ .fv input,§ .fv select{width:100%;font:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;color:#101828;min-height:42px;margin:0}
+§ .fv input:focus,§ .fv select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+§ .hn{font-size:12px;color:#667085;line-height:1.5;margin:8px 2px 4px}
+§ .ft{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e4e7ec}
+§ .ft button{flex:1;min-height:46px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;color:#fff}
+§ .ft .pr{background:#344054}§ .ft .ok{background:linear-gradient(135deg,#16a34a,#15803d)}`.replace(/§/g, '#bpAnnCfg');
+   document.head.appendChild(cs); }
+  var w = document.createElement('div'); w.id = 'bpAnnCfg';
+  function L(it, ar){ return '<span class="tx"><b>' + it + '</b><small>' + ar + '</small></span>'; }
+  function sw(attr, k, v){ return '<input type="checkbox" class="sw" ' + attr + '="' + k + '"' + (v ? ' checked' : '') + '>'; }
+  function chk(k, it, ar){ return '<label class="rw">' + L(it, ar) + sw('data-c', k, CFG[k]) + '</label>'; }
+  function dev(k, ic, it, ar){ return '<label class="rw"><span class="ic">' + ic + '</span>' + L(it, ar) + sw('data-s', k, ST[k]) + '</label>'; }
+  function txt(k, lab){ return '<label class="fv"><span>' + lab + '</span><input type="text" data-t="' + k + '" value="' + String(CFG[k] || '').replace(/"/g, '&quot;') + '" maxlength="30" autocomplete="off"></label>'; }
+  function sel(k, lab, opts){ return '<label class="fv"><span>' + lab + '</span><select data-n="' + k + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (+CFG[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
+  function ltch(k, it, ar){ return '<label class="rw">' + L(it, ar) + sw('data-l', k, window.bpLettura.cfg[k]) + '</label>'; }
+  function ltsel(k, lab, opts){ return '<label class="fv"><span>' + lab + '</span><select data-ls="' + k + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(window.bpLettura.cfg[k]) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
+  function card(c, it, ar, body){ return '<section class="cd ' + c + '"><h4>' + it + ' <small>' + ar + '</small></h4>' + body + '</section>'; }
+  w.innerHTML = '<div class="bx">' +
+   '<div class="hd"><div><b>🔊 Annunci e lettura</b><small>إعدادات الإعلان والقراءة بالصوت</small></div><button type="button" class="x" data-a="close">✕</button></div>' +
+   '<div class="bd">' +
+   card('c1', 'Questo dispositivo annuncia', 'الجهاز ده بينده على', dev('p', '🍕', 'Pizzaiolo', 'البيتزايولو') + dev('k', '🥙', 'Kebab + fritti', 'الكباب والمقليات') + dev('c', '🛵', 'Consegna', 'التوصيل')) +
+   (window.bpLettura ? card('c6', '🗣️ Lettura al tocco', 'تلمس الصنف أو الأوردر فيقراه', ltch('onP', '🍕 Schermo pizzaiolo', 'شاشة البيتزايولو') + ltch('onK', '🥙 Schermo cucina / kebab', 'شاشة الكباب والمطبخ') + '<div class="gr" style="grid-template-columns:minmax(0,1fr)">' + ltsel('one', 'Tocco su un prodotto · صنف واحد', [['ing', 'Con ingredienti · بالمكونات'], ['name', 'Solo nome · الاسم بس']]) + ltsel('ord', 'Tocco su un ordine · أوردر كامل', [['ing', 'Con ingredienti · بالمكونات'], ['name', 'Solo nomi · الأسماء بس']]) + ltsel('lang', 'الكلام (الأصناف والمكونات دايماً إيطالي)', [['ar', 'عربي مصري'], ['it', 'Italiano']]) + ltsel('src', 'Voce · الصوت منين', [['dev', 'صوت الجهاز'], ['az', 'مصري أونلاين (Azure)']]) + ltsel('voce', 'الصوت المصري', [['ar-EG-ShakirNeural', 'شاكر (راجل)'], ['ar-EG-SalmaNeural', 'سلمى (ست)']]) + ltsel('rate', 'Velocità · السرعة', [[0.9, 'Normale · عادي'], [0.7, 'Lenta · بطيء'], [1.1, 'Veloce · سريع']]) + '</div>' + ltch('senza', 'Di\u2019 i «senza»', 'ينطق اللي من غير') + ltch('extra', 'Di\u2019 le aggiunte', 'ينطق الإضافات') + ltch('note', 'Di\u2019 le note', 'ينطق الملاحظات') + '<div class="hn">Nella schermata pizzaiolo il quadratino segna «fatto», il resto della riga legge.<br>في شاشة البيتزايولو المربع بيعلّم «خلصت»، وباقي السطر بيقرا. أي لمسة بتوقف الصوت.</div><button type="button" class="ltb" data-a="lttest">▶ Prova lettura · جرّب القراءة</button>') : '') +
+   card('c2', 'Nome chiamato', 'الاسم اللي يتنادى بيه', '<div class="gr">' + txt('nP', '🍕 Pizzaiolo') + txt('nK', '🥙 Kebab') + txt('nC', '🛵 Consegna') + '</div><div class="hn">Nome italiano: scrivilo come si pronuncia (es. «Maamud»). Nome arabo (es. «يا عم أحمد»): frase in arabo con voce araba, piatti in italiano.<br>اكتب الاسم عربي أو إيطالي، وهيتقال الأول.</div>') +
+   card('c3', 'Stati da controllare', 'الحالات اللي ينبّه فيها', chk('sNew', 'Nuovo', 'لسه ما بدأش') + chk('sPrep', 'In preparazione', 'شغّال بس متأخر (لو الكاشير ما ضغطش)')) +
+   card('c4', 'Ritardo e ripetizione', 'التأخير والتكرار', '<div class="gr">' + sel('rep', 'Ripeti · التكرار', [[0, 'Mai · بدون'], [1, 'Ogni 1 min · كل دقيقة'], [2, 'Ogni 2 min · كل 2'], [3, 'Ogni 3 min · كل 3'], [5, 'Ogni 5 min · كل 5']]) + sel('from', 'Dopo · بعد', [[1, '1 min di ritardo'], [2, '2 min di ritardo'], [3, '3 min di ritardo'], [5, '5 min di ritardo']]) + '</div>') +
+   card('c5', 'Cosa dire', 'يقول إيه', '<div class="gr2">' + chk('num', 'Numero ordine', 'رقم الأوردر') + chk('tipo', 'Tipo (consegna/tavolo)', 'النوع') + chk('nome', 'Nome cliente', 'اسم العميل') + chk('righe', 'Cosa preparare', 'الأصناف') + chk('fries', 'Patatine per il kebab', 'البطاطس للكباب') + chk('late', 'Minuti di ritardo', 'دقايق التأخير') + chk('addr', 'Indirizzo (Consegna)', 'العنوان') + '</div>') +
+   '</div><div class="ft"><button type="button" class="pr" data-a="test">▶ Prova · جرّب</button><button type="button" class="ok" data-a="close">Salva · تمام</button></div></div>';
+  document.documentElement.appendChild(w);
+  w.addEventListener('input', function(e){ var t = e.target; if(t && t.hasAttribute && t.hasAttribute('data-t')){ CFG[t.getAttribute('data-t')] = String(t.value || '').slice(0, 30); saveCfg(); } });
+  w.addEventListener('change', function(e){
+   var t = e.target; if(!t || !t.getAttribute) return;
+   if(t.hasAttribute('data-l')){ window.bpLettura.set(t.getAttribute('data-l'), t.checked ? 1 : 0); }
+   else if(t.hasAttribute('data-ls')){ var lk = t.getAttribute('data-ls'); window.bpLettura.set(lk, lk === 'rate' ? +t.value : t.value); }
+   else if(t.hasAttribute('data-c')){ CFG[t.getAttribute('data-c')] = t.checked ? 1 : 0; saveCfg(); }
+   else if(t.hasAttribute('data-n')){ CFG[t.getAttribute('data-n')] = +t.value; saveCfg(); }
+   else if(t.hasAttribute('data-t')){ CFG[t.getAttribute('data-t')] = String(t.value || '').slice(0, 30); saveCfg(); }
+   else if(t.hasAttribute('data-s')){ setSt(t.getAttribute('data-s'), t.checked); }
+  });
+  w.addEventListener('click', function(e){
+   if(e.target === w){ w.remove(); return; }
+   var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
+   if(a === 'close') w.remove(); else if(a === 'test') testAnn(); else if(a === 'lttest') window.bpLettura.test();
+  });
+ }
+ function testAnn(){
+  chime();
+  var c1 = {id: 1007, late: 6, rep: false, tipo: 'consegna', nome: 'Subito', items: CFG.righe ? ['2 Margherita', '1 Diavola, senza cipolla'] : [], fn: CFG.fries ? 2 : 0};
+  var c2 = Object.assign({}, c1, {rep: true, late: 9});
+  setTimeout(function(){ say(build(nameOf('p'), c1)); say(build(nameOf('k'), c2)); say(buildC({id: 1007, customer_name: 'Subito', address: 'Via Roma 5'}, false)); }, 650);
+ }
+ setInterval(function(){ try{ check(false); checkC(false); }catch(e){ console.warn('[annunci]', e); } }, 10000);
+ if(anyOn()) setTimeout(function(){ check(true); if(ST.c) checkC(true); wake(); }, 4000);
+ window.bpAnnunci = {on: function(){ setOn(true); }, off: function(){ setOn(false); }, test: testAnn, cfg: openCfg};
+})();
+</script>
+<style id="bpLtCss">
+#bpPZ.lt-on .pz-row .pz-pill::after{content:" 🔊";font-size:.75em}
+#bpPZ.lt-on .pz-ln .l b::before,#bpPZ.lt-on .pz-gn>b::before{content:"🔊 ";font-size:.7em}
+#bpPZ.lt-on .pz-gh,#bpPZ.lt-on .pz-card,#kitchenTab.lt-on [data-lt],#bp35KDS.lt-on [data-lt],#kitchenTab.lt-on .k35-t,#bp35KDS.lt-on .k35-t{cursor:pointer}
+#bpPZ.lt-on .pz-box{width:3em;height:3em}
+#kitchenTab.lt-on [data-lt] .bp-qty::before,#bp35KDS.lt-on [data-lt] .bp-qty::before{content:"🔊 "}
+.lt-now{outline:3px solid #facc15!important;outline-offset:-2px}
+html.bp-pz-on body #bpAnnFab,html.bp-pz-on body #bpAnnCfgBtn,html.bp-pz-on body #bpLtFab{z-index:2147483646!important}
+html.bp-pz-on #bpAnnCfg{z-index:2147483647!important}
+html.bp-pz-on body #bpAnnCfgBtn{inset-inline-start:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+html.bp-pz-on body #bpLtFab{inset-inline-start:64px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+html.bp-pz-on body #bpAnnFab{inset-inline-start:150px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;min-height:46px;height:46px;font-size:14px;padding:0 12px}
+html.bp-pz-on #bpPZ .pz-body{padding-bottom:6em}
+html.bp35-kds-on body #bpAnnFab,html.bp35-kds-on body #bpAnnCfgBtn,html.bp35-kds-on body #bpLtFab{z-index:2147483646!important}
+html.bp35-kds-on #bpAnnCfg{z-index:2147483647!important}
+#bpLtFab{position:fixed;inset-inline-start:66px;bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:2147483100;min-width:46px;height:46px;padding:0 12px;border-radius:999px;border:3px solid #fff;background:#475467;color:#fff;font:900 14px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#bpLtFab.on{background:#16a34a}
+#bpLtFab[hidden]{display:none}
+</style>
+<script id="bp-voce-js">
+/* Voce egiziana online: chiede l'audio alla Edge Function «tts-eg», lo salva sul dispositivo e lo riusa.
+   Se qualcosa non va, legge con la voce del dispositivo. */
+(function(){
+ if(window.bpVoce) return;
+ var CACHE = 'bp-tts-v1', MAX = 400, gen = 0, chain = Promise.resolve(), audio = null, warned = 0, lastError = '';
+ function hash(s){ var a = 5381, b = 52711; for(var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 ^ c) >>> 0; } return a.toString(36) + b.toString(36) + s.length; }
+ async function store(){ try{ return window.caches ? await caches.open(CACHE) : null; }catch(e){ return null; } }
+ async function fetchAudio(body){
+  var key = 'https://bp-tts.local/' + hash(body), c = await store();
+  if(c){ try{ var hit = await c.match(key); if(hit) return await hit.blob(); }catch(e){} }
+  var tok = ''; try{ var s = await sb.auth.getSession(); tok = (s.data && s.data.session) ? s.data.session.access_token : ''; }catch(e){}
+  if(!tok) throw new Error('لازم تعمل Login');
+  var base = (el('sbUrl').value || '').trim().replace(/\/$/, ''), anon = (el('sbKey').value || '').trim();
+  var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if(ctl) ctl.abort(); }, 7000);
+  try{
+   var r = await fetch(base + '/functions/v1/tts-eg', {method: 'POST', signal: ctl ? ctl.signal : undefined, headers: {'Content-Type': 'application/json', 'apikey': anon, 'Authorization': 'Bearer ' + tok}, body: body});
+   if(!r.ok){ var msg = ''; try{ var j = await r.json(); msg = j.error || j.message || ''; }catch(e){} throw new Error(r.status === 404 ? 'الدالة tts-eg لسه ما اتنشرتش' : (r.status + ' ' + msg)); }
+   var blob = await r.blob(); if(!blob.size) throw new Error('رد فاضي');
+   if(c){ try{ await c.put(key, new Response(blob, {headers: {'Content-Type': 'audio/mpeg'}})); var ks = await c.keys(); for(var i = 0; i < ks.length - MAX; i++) await c.delete(ks[i]); }catch(e){} }
+   return blob;
+  } finally { clearTimeout(to); }
+ }
+ function playBlob(blob){
+  return new Promise(function(res, rej){
+   var url = URL.createObjectURL(blob); audio = audio || new Audio();
+   function end(){ audio.onended = audio.onerror = audio.onpause = null; URL.revokeObjectURL(url); }
+   audio.onended = audio.onpause = function(){ end(); res(); };
+   audio.onerror = function(){ end(); rej(new Error('الصوت ما اشتغلش')); };
+   audio.src = url;
+   var p = audio.play(); if(p && p.catch) p.catch(function(e){ end(); rej(e); });
+  });
+ }
+ /* segs = [{l:'ar'|'it', t}] ; fallback = lettura con la voce del dispositivo. Le richieste si accodano. */
+ function play(segs, rate, fallback){
+  var my = gen, cfg = (window.bpLettura && window.bpLettura.cfg) || {};
+  var list = segs.filter(function(g){ return g && String(g.t || '').trim(); }).map(function(g){ return {l: g.l === 'ar' ? 'ar' : 'it', t: String(g.t)}; });
+  var parts = [], cur = [], n = 0;
+  list.forEach(function(g){ g.t = g.t.slice(0, 600); if(cur.length >= 30 || n + g.t.length > 1200){ parts.push(cur); cur = []; n = 0; } cur.push(g); n += g.t.length; });
+  if(cur.length) parts.push(cur);
+  chain = chain.then(async function(){
+   for(var i = 0; i < parts.length; i++){
+    if(my !== gen) return;
+    try{
+     var blob = await fetchAudio(JSON.stringify({segs: parts[i], voice: cfg.voce, rate: rate}));
+     if(my !== gen) return;
+     await playBlob(blob); lastError = '';
+    }catch(e){
+     if(my !== gen) return;
+     lastError = String(e && e.name === 'AbortError' ? 'النت بطيء' : (e && e.message) || e); console.warn('[voce]', e);
+     if(Date.now() - warned > 30000){ warned = Date.now(); try{ bpFlash('⚠️ الصوت المصري مش شغال: ' + lastError + ' — بقرا بصوت الجهاز'); }catch(x){} }
+     var rest = []; parts.slice(i).forEach(function(p){ rest = rest.concat(p); });
+     if(fallback) fallback(rest); return;
+    }
+   }
+  }).catch(function(e){ console.warn('[voce]', e); });
+  return chain;
+ }
+ function stop(){ gen++; chain = Promise.resolve(); try{ if(audio && !audio.paused) audio.pause(); }catch(e){} }
+ /* come per la voce del dispositivo: un tocco ferma la lettura */
+ document.addEventListener('pointerdown', stop, {capture: true, passive: true});
+ window.bpVoce = {play: play, stop: stop, error: function(){ return lastError; }};
+})();
+</script>
+<script id="bp-lettura-js">
+/* Lettura al tocco (Pizzaiolo e Cucina): tocchi una pizza / un panino / un ordine e il telefono lo legge a voce,
+   con ingredienti, SENZA, aggiunte e note. Ogni dispositivo ha le sue impostazioni (⚙️ annunci). */
+(function(){
+ if(window.bpLettura) return;
+ var KEY = 'bp_lt_cfg';
+ var CFG = {onP: 0, onK: 0, ord: 'ing', one: 'ing', senza: 1, extra: 1, note: 1, lang: 'ar', rate: 0.9, src: 'dev', voce: 'ar-EG-ShakirNeural', v: 2};
+ try{ var c0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if(c0){ if(c0.v !== 2) delete c0.lang; Object.keys(CFG).forEach(function(k){ if(c0[k] !== undefined) CFG[k] = c0[k]; }); } }catch(e){}
+ function set(k, v){ CFG[k] = v; try{ localStorage.setItem(KEY, JSON.stringify(CFG)); }catch(e){} if((k === 'onP' || k === 'onK') && !v) stop(); paint(); }
+ var W = {
+  it: {senza: 'Senza', extra: 'Aggiunta', note: 'Nota', order: 'Ordine', solo: 'Solo carne', and: 'e', menu: 'Menu con patatine e bibita', half: 'Metà', part: 'Gusto', top: 'Sopra', warn: 'Attenzione, ci sono modifiche', fries: 'Patatine fritte per', bread: 'Pane da preparare', done: 'Tutto fatto'},
+  ar: {senza: 'من غير', extra: 'وزيادة', note: 'وملاحظة', order: 'أوردر رقم', solo: 'لحمة بس', and: 'و', menu: 'مينيو، ومعاه بطاطس وحاجة ساقعة', half: 'النص', part: 'الجزء', top: 'يتحط فوقها', warn: 'خلي بالك، فيه تعديلات', fries: 'بطاطس مع', bread: 'العيش المطلوب', done: 'كله خلص'}
+ };
+ function w(k){ return (W[CFG.lang] || W.it)[k]; }
+ var NUM = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'], NTH = ['الأول', 'التاني', 'التالت', 'الرابع'];
+ function isEg(){ return CFG.lang === 'ar'; }
+ function ar(out, t){ out.push({l: 'ar', t: t, f: true}); }
+ function qty(out, n){ if(isEg()) ar(out, NUM[n] || String(n)); else it(out, String(n)); }
+ function ordNo(out, id){ frame(out, 'order'); if(isEg()) ar(out, id + '.'); else it(out, id + '.'); }
+ function ingList(out, list){ if(!list.length) return; if(isEg()) ar(out, 'المكونات'); it(out, list.join(', ') + '.'); }
+ function isAr(t){ return /[؀-ۿ]/.test(String(t || '')); }
+ function clean(t){ return String(t || '').replace(/[½¼⅓⅔¾]/g, ' ').replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+ /* una frase = lista di pezzi {l: lingua, t: testo}; le parole di collegamento possono essere in arabo, i piatti restano in italiano */
+ function frame(out, k){ out.push({l: CFG.lang, t: w(k), f: k !== 'warn' && k !== 'menu' && k !== 'done'}); }
+ function it(out, t){ t = clean(t); if(t) out.push({l: isAr(t) ? 'ar' : 'it', t: t}); }
+ function norm(s){ try{ return ingNorm(s); }catch(e){ return String(s || '').toLowerCase().trim(); } }
+ function full(s){ return String(s).replace(/^pom\.?$/i, 'pomodoro').replace(/^mozz\.?$/i, 'mozzarella'); }
+ function ingsOf(name){
+  var n = String(name || '').replace(/^men[uù]\s+/i, '').trim(), p = null;
+  try{ p = bpRcFindProd(n) || bpRcFindProd(name); }catch(e){}
+  if(!p) return [];
+  try{ return parseIngredients(p.description).map(full); }catch(e){ return []; }
+ }
+ function splitMods(mods){
+  var r = {rem: [], add: [], note: []};
+  (mods || []).forEach(function(m){
+   m = String(m).trim(); if(!m || /^\+?\s*solo\b/i.test(m)) return;
+   if(/^senza\s+/i.test(m)) r.rem.push(m.replace(/^senza\s+/i, ''));
+   else if(/^nota\s*:/i.test(m)) r.note.push(m.replace(/^nota\s*:\s*/i, ''));
+   else if(m.charAt(0) === '+') r.add.push(m.replace(/^\+\s*/, ''));
+   else r.note.push(m);
+  });
+  return r;
+ }
+ function sayMods(out, m, solo){
+  /* glutine e lattosio si dicono sempre, anche con «senza» spento */
+  var rem = (solo ? [] : m.rem).filter(function(x){ return CFG.senza || /glutin|gluten|lattos/i.test(x); });
+  if(rem.length){ frame(out, 'senza'); it(out, rem.join(', ') + '.'); }
+  var add = m.add.filter(function(x){ return CFG.extra || /glutin|gluten|lattos|integrale/i.test(x); });
+  if(add.length){ frame(out, 'extra'); it(out, add.join(', ') + '.'); }
+  if(CFG.note && m.note.length){ frame(out, 'note'); it(out, m.note.join(', ') + '.'); }
+ }
+ /* un articolo dell'ordine. withIng = dire anche gli ingredienti */
+ function describe(item, withIng, kitchen){
+  var out = [];
+  var shown = splitProductAndMods(item.product_name), orig = shown;
+  try{ orig = splitPMR(item.product_name); }catch(e){}
+  var isMenu = false;
+  try{ if(bpIsMenu(orig)){ isMenu = true; orig = bpMenuStrip(orig); shown = bpMenuStrip(shown); } }catch(e){}
+  var size = String(item.size || '').toLowerCase(), q = Number(item.quantity || 1);
+  var gusti = null; try{ gusti = bpGustiInfo(shown.baseName); }catch(e){}
+  var name = gusti ? gusti.label.toLowerCase().replace(/^(\d)\s*/, '$1 ') : String(shown.baseName || '').replace(/^men[uù]\s+/i, '');
+  if(isEg()){
+   qty(out, q);
+   if(gusti) out.push({l: 'ar', t: (gusti.unit === 'METÀ' ? 'بيتزا نص ونص' : 'بيتزا ' + (NUM[gusti.parts.length] || gusti.parts.length) + ' أطعمة') + '.'}); else it(out, name + '.');
+   if(size === 'maxi' || size === 'baby') out.push({l: 'ar', t: (size === 'maxi' ? 'ماكسي' : 'بيبي') + '.'});
+  } else it(out, q + ' ' + (gusti ? 'pizza ' : '') + name + (size === 'maxi' ? ', maxi' : size === 'baby' ? ', baby' : '') + '.');
+  var solo = null; try{ solo = bpSoloKeepOf(orig); }catch(e){}
+  var m = splitMods(orig.mods);
+  if(isMenu){ frame(out, 'menu'); m.add = m.add.filter(function(x){ return !/^(bibita|patatine)$/i.test(x.trim()); }); }
+  if(gusti){
+   gusti.parts.forEach(function(nm, i){
+    frame(out, gusti.unit === 'METÀ' ? 'half' : 'part'); if(isEg()){ ar(out, NTH[i] || String(i + 1)); it(out, nm + '.'); } else it(out, (i + 1) + ': ' + nm + '.');
+    var pm = splitMods((gusti.mods && gusti.mods[i]) || []);
+    if(withIng) ingList(out, without(ingsOf(nm), pm.rem));
+    sayMods(out, pm, false);
+   });
+  } else if(solo !== null){
+   frame(out, 'solo'); if(solo.length) it(out, solo.join(', ') + '.');
+  } else if(withIng){
+   var pizzaKebab = false; if(kitchen){ try{ pizzaKebab = isPizzaItem(item) && bpWorkCat(item).kebabPizza; }catch(e){} }
+   if(pizzaKebab){ var top = bpKebabTopList(item).map(full); if(top.length){ frame(out, 'top'); it(out, top.join(', ') + '.'); m.add = []; } }
+   else ingList(out, without(ingsOf(orig.baseName), m.rem));
+  }
+  sayMods(out, m, solo !== null);
+  return out;
+ }
+ function without(list, rem){ var r = rem.map(norm); return list.filter(function(x){ return r.indexOf(norm(x)) < 0; }); }
+ function orderNote(out, o){
+  if(!CFG.note || !o) return;
+  var n = ''; try{ n = String(splitTimeAndNotes(o.notes).cleanNotes || '').trim(); }catch(e){}
+  if(n){ frame(out, 'note'); it(out, n); }
+ }
+ /* ---------- voce ---------- */
+ var timer = 0, last = [];
+ function voiceFor(l){ try{ var vs = speechSynthesis.getVoices() || [], v = null; if(l === 'ar') v = vs.filter(function(x){ return /^ar[-_]EG/i.test(x.lang); })[0]; if(!v) v = vs.filter(function(x){ return (l === 'ar' ? /^ar/i : /^it/i).test(x.lang); })[0]; return v || null; }catch(e){ return null; } }
+ function stop(){ clearTimeout(timer); try{ window.bpVoce.stop(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+ function speak(segs){
+  last = segs;
+  if(CFG.src !== 'az' && !window.speechSynthesis){ try{ bpFlash('🔇 Questo browser non ha la voce'); }catch(e){} return; }
+  stop();
+  /* unisce i pezzi vicini nella stessa lingua: lettura più fluida */
+  var m = [];
+  segs.forEach(function(g){ var p = m[m.length - 1]; if(p && p.l === g.l){ p.t += (p.f || /[.,:!?]$/.test(p.t) ? ' ' : '. ') + g.t; p.f = g.f; } else m.push({l: g.l, t: g.t, f: g.f}); });
+  if(CFG.src === 'az'){ window.bpVoce.play(m, +CFG.rate || 0.9, device); return; }
+  timer = setTimeout(function(){ device(m); }, 80);
+ }
+ function device(m){
+  m.forEach(function(g){ try{ var u = new SpeechSynthesisUtterance(g.t), v = voiceFor(g.l); u.lang = v ? v.lang : (g.l === 'ar' ? 'ar-EG' : 'it-IT'); if(v) u.voice = v; u.rate = +CFG.rate || 0.9; u.volume = 1; speechSynthesis.speak(u); }catch(e){ console.warn('[lettura]', e); } });
+ }
+ function mark(el){ try{ el.classList.add('lt-now'); setTimeout(function(){ el.classList.remove('lt-now'); }, 1200); }catch(e){} }
+ function findOrder(id){ var s = String(id).replace('#', '').trim(); try{ return orders.filter(function(o){ return String(o.id) === s; })[0] || null; }catch(e){ return null; } }
+ /* ---------- pizzaiolo: richiamata dai tocchi della schermata. true = tocco usato per leggere ---------- */
+ function tapPZ(target){
+  if(!CFG.onP) return false;
+  var H = window.__pz && window.__pz.h; if(!H || !target.closest) return false;
+  var b = target.closest('[data-a]'), a = b && b.getAttribute('data-a');
+  if(a === 't'){
+   if(target.closest('.pz-box')) return false; /* il quadratino segna «fatto» come sempre */
+   var o = H.findOrder(b.getAttribute('data-o')); if(!o) return false;
+   var key = b.getAttribute('data-k'), out = [];
+   if(key === 'pane'){ frame(out, 'bread'); var t = b.querySelector('.q, .l b'); if(t) it(out, t.textContent.replace(/PANE\s*·/i, '')); }
+   else {
+    var item = H.pzLines(o).filter(function(i, n){ return H.lineKey(i, n) === key; })[0]; if(!item) return false;
+    out = describe(item, CFG.one === 'ing', false);
+   }
+   mark(b); speak(out); return true;
+  }
+  if(b) return false;
+  var gh = target.closest('.pz-gh');
+  if(gh){
+   var rows = Array.prototype.slice.call(gh.parentNode.querySelectorAll('[data-a="t"]')); if(!rows.length) return false;
+   var tot = gh.querySelector('.pz-qty'), items = [];
+   rows.forEach(function(r){ var o2 = H.findOrder(r.getAttribute('data-o')); if(!o2) return; H.pzLines(o2).forEach(function(i, n){ if(H.lineKey(i, n) === r.getAttribute('data-k')) items.push(i); }); });
+   if(!items.length) return false;
+   var base = splitProductAndMods(items[0].product_name).baseName, n2 = parseInt(tot && tot.textContent.replace('×', ''), 10) || 0;
+   var g = describe({product_name: base, quantity: n2 || items[0].quantity}, CFG.one === 'ing', false);
+   if(items.some(function(i){ return splitProductAndMods(i.product_name).mods.length; })) frame(g, 'warn');
+   mark(gh); speak(g); return true;
+  }
+  var card = target.closest('.pz-card');
+  if(card){
+   var pill = card.querySelector('.pz-pill'), o3 = pill && H.findOrder(pill.textContent.replace('#', '').trim()); if(!o3) return false;
+   var done = H.doneArr(o3), all = H.pzLines(o3).map(function(i, n){ return {i: i, d: done.indexOf(H.lineKey(i, n)) >= 0}; });
+   var left = all.filter(function(x){ return !x.d; }), s = [];
+   ordNo(s, o3.id);
+   (left.length ? left : all).forEach(function(x){ s = s.concat(describe(x.i, CFG.ord === 'ing', false)); });
+   orderNote(s, o3); mark(card); speak(s); return true;
+  }
+  return false;
+ }
+ /* ---------- cucina (scheda Cucina e schermo grande) ---------- */
+ var REG = {};
+ window.bpLtReg = function(i){ var k = [i.order_id, i.id, i.size, i.quantity, i.product_name].join('|'), h = 0; for(var x = 0; x < k.length; x++) h = (h * 31 + k.charCodeAt(x)) | 0; var id = 'l' + (h >>> 0).toString(36); REG[id] = i; return id; };
+ window.addEventListener('click', function(e){
+  if(!CFG.onK || !e.target.closest) return;
+  var box = e.target.closest('#kitchenTab, #bp35KDS'); if(!box || e.target.closest('button, select, input, a')) return;
+  var row = e.target.closest('[data-lt]');
+  if(row){
+   var item = REG[row.getAttribute('data-lt')]; if(!item) return;
+   var sec = row.getAttribute('data-lt-s'), out = [];
+   if(/^(menuFr|pzFr)$/.test(sec)){ frame(out, 'fries'); var n = 0; try{ n = sec === 'pzFr' ? krTopFries(item) : bpMenuUnits(item); }catch(x){} if(n) qty(out, n); it(out, splitProductAndMods(item.product_name).baseName + '.'); }
+   else out = describe(item, CFG.one === 'ing', true);
+   mark(row); speak(out); return;
+  }
+  var card = e.target.closest('.k35-t'); if(!card) return;
+  var b = card.querySelector('.k35-th b'), o = b && findOrder(b.textContent); if(!o) return;
+  var items = []; try{ items = (itemsByOrder.get(o.id) || []).filter(function(i){ return !bpIsSvc(i.product_name); }); }catch(x){}
+  var P = bpCucinaPlan(items), seen = [], s = [];
+  ordNo(s, o.id);
+  ['kebabPz', 'panino', 'single', 'otherFr', 'dolce'].forEach(function(g){ P[g].forEach(function(i){ if(seen.indexOf(i) < 0){ seen.push(i); s = s.concat(describe(i, CFG.ord === 'ing' && g !== 'dolce', true)); } }); });
+  ['menuFr', 'pzFr'].forEach(function(g){ P[g].forEach(function(i){ var n = 0; try{ n = g === 'pzFr' ? krTopFries(i) : bpMenuUnits(i); }catch(x){} frame(s, 'fries'); if(n) qty(s, n); it(s, splitProductAndMods(i.product_name).baseName + '.'); }); });
+  orderNote(s, o); mark(card); speak(s);
+ }, true);
+ /* ---------- pulsante rapido sulle schermate Pizzaiolo e Cucina ---------- */
+ function vis(e){ try{ return !!e && e.getClientRects().length > 0 && !e.classList.contains('hidden'); }catch(x){ return false; } }
+ function station(){ if(vis(document.getElementById('bpPZ'))) return 'onP'; if(document.getElementById('bp35KDS') || vis(document.getElementById('kitchenTab'))) return 'onK'; return ''; }
+ function paint(){
+  var p = document.getElementById('bpPZ'); if(p) p.classList.toggle('lt-on', !!CFG.onP);
+  ['kitchenTab', 'bp35KDS'].forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.toggle('lt-on', !!CFG.onK); });
+  var k = station(), f = document.getElementById('bpLtFab');
+  if(!k){ if(f) f.hidden = true; return; }
+  if(!f){ f = document.createElement('button'); f.type = 'button'; f.id = 'bpLtFab'; f.title = 'Lettura al tocco · قراءة باللمس';
+   f.onclick = function(e){ e.stopPropagation(); var s = f.getAttribute('data-k'), v = CFG[s] ? 0 : 1; set(s, v); if(v) speak([isEg() ? {l: 'ar', t: 'القراءة اشتغلت. المس أي سطر وأنا أقولك فيه إيه.'} : {l: 'it', t: 'Lettura attiva. Tocca una riga per ascoltare.'}]); };
+   document.body.appendChild(f); }
+  f.hidden = false; f.setAttribute('data-k', k); f.classList.toggle('on', !!CFG[k]); f.textContent = CFG[k] ? '🗣️ ON' : '🗣️ OFF';
+ }
+ setInterval(paint, 700);
+ function test(){
+  speak(describe({product_name: 'Diavola (Senza cipolla, +funghi)', quantity: 2}, CFG.one === 'ing', false));
+ }
+ window.bpLettura = {cfg: CFG, set: set, tapPZ: tapPZ, describe: describe, speak: speak, stop: stop, test: test, paint: paint, last: function(){ return last; }};
 })();
 </script>
 </body>
