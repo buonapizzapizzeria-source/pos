@@ -11981,10 +11981,10 @@ function renderOrderItemLineWithIcons(i){
    PIZZE / PANINI / DOLCI / BUSTINE / FRITTI / BEVANDE (con conteggio) + extra/servizio + CONTROLLO BORSA */
 function bpCardGroupedItems(items){
  try{
-  var G = {pizza: [], panino: [], dolce: [], bustina: [], fritto: [], bevanda: [], servizio: []};
+  var G = {pizza: [], panino: [], box: [], dolce: [], bustina: [], fritto: [], bevanda: [], servizio: []};
   items.forEach(function(i){
    var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){}
-   var k = w.panz ? 'fritto' : (G[w.k] ? w.k : 'panino');
+   var k = w.panz ? 'fritto' : (w.box ? 'box' : (G[w.k] ? w.k : 'panino'));
    G[k].push(i);
   });
   var q = function(a){ return a.reduce(function(n, i){ return n + Number(i.quantity||1); }, 0); };
@@ -12000,6 +12000,7 @@ function bpCardGroupedItems(items){
   var out = '';
   out += sec('🍕', 'PIZZE', q(G.pizza), G.pizza);
   out += sec('🥙', 'PANINI &amp; PIADINE', q(G.panino), G.panino);
+  out += sec('🥡', 'VASCHETTE &amp; BOX', q(G.box), G.box);
   out += sec('🍰', 'DOLCI', q(G.dolce), G.dolce);
   out += sec('🧂', 'BUSTINE', q(G.bustina), G.bustina);
   if(G.fritto.length || fxt) out += sec('🍟', 'FRITTI · DA FRIGGERE', (FP.total || q(G.fritto)), G.fritto, fxt);
@@ -12374,12 +12375,15 @@ function bpSvcSplit(items){
 }
 function bpUnitPrice(i){ var u = Number(i.unit_price); if(isFinite(u) && u > 0) return u; return Number(i.line_total || 0) / Math.max(1, Number(i.quantity || 1)); }
 /* pane da preparare per panini / piadine (lo fa il pizzaiolo) */
+/* pane/piadine preparati prima del servizio: niente "PANE DA PREPARARE" e niente passo "pane" al Pizzaiolo. Per riattivarlo: true */
+window.BP_PANE_PREP = false;
 function bpBreadCount(items){
  var r = {pan: 0, pia: 0};
+ if(!window.BP_PANE_PREP) return r;
  (items || []).forEach(function(i){
  try{
  if(bpIsSvc(i.product_name)) return;
- var w = bpWorkCat(i); if(w.k !== 'panino') return;
+ var w = bpWorkCat(i); if(w.k !== 'panino' || w.box) return;
  var b = splitPMR(i.product_name).baseName.toLowerCase().replace(/^men[uù]\s+/, ''), q = Number(i.quantity || 1);
  if(/piadin|durum/.test(b)) r.pia += q;
  else if(/panin|kebab|kebap|burger|hot\s*dog|hotdog|shawarma|falafel|wrap|gyros/.test(b)) r.pan += q;
@@ -12393,7 +12397,7 @@ window.bpGoSummary = function(items){
   var out = [];
   try{
     var list = (items || []).filter(function(i){ return !bpIsSvc(i.product_name); });
-    var pz = {n: 0, maxi: 0, fam: 0, picc: 0}, pia = 0, pan = 0, dol = 0, bevQ = 0, bus = 0, panz = 0;
+    var pz = {n: 0, maxi: 0, fam: 0, picc: 0}, pia = 0, pan = 0, vas = 0, box = 0, dol = 0, bevQ = 0, bus = 0, panz = 0;
     list.forEach(function(i){
       var q = Number(i.quantity || 1), w = bpWorkCat(i);
       var nm = String(splitPMR(i.product_name).baseName || '').toLowerCase().replace(/^men[u\u00f9]\s+/, ''), sz = String(i.size || '').toLowerCase();
@@ -12403,7 +12407,8 @@ window.bpGoSummary = function(items){
         else if(/piccol|baby|mini/.test(nm + ' ' + sz)) pz.picc += q;
         else pz.n += q;
       } else if(w.k === 'panino'){
-        if(/piadin|durum/.test(nm)) pia += q; else pan += q;
+        if(w.box){ if(w.boxNm === 'box') box += q; else vas += q; }
+        else if(/piadin|durum/.test(nm)) pia += q; else pan += q;
       } else if(w.k === 'bustina') bus += q;
       else if(w.k === 'fritto' && w.panz) panz += q;
       else if(w.k === 'dolce') dol += q;
@@ -12419,11 +12424,13 @@ window.bpGoSummary = function(items){
     add(pz.picc, 'Pizza Piccola', 'Pizze Piccole');
     add(pia, 'Piadina', 'Piadine');
     add(pan, 'Panino', 'Panini');
+    add(vas, 'Vaschetta', 'Vaschette');
+    add(box, 'Box', 'Box');
     add(panz, 'Panzerotto', 'Panzerotti');
     add(bus, 'Bustina', 'Bustine');
     add(dol, 'Dolce', 'Dolci');
     add(fries, 'Patatine', 'Patatine');
-    add(drinks, 'Bibita', 'Bibite');
+    add(drinks, 'Bevanda', 'Bevande');
   }catch(e){}
   return out;
 };
@@ -12521,8 +12528,8 @@ function buildReceiptHtml(o, items){
  // v38: ricevuta principale (consegna/cassa): PIZZE / PANINI & PIADINE / DOLCI / FRITTI / BEVANDE, ognuna con conteggio
  let itemsHtml = '<p class="muted">Nessun prodotto registrato.</p>', checkHtml = '';
  if(items.length){
- let G = {pizza: [], panino: [], dolce: [], fritto: [], bevanda: [], servizio: [], bustina: [], panz: []};
- items.forEach(function(i){ let w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} (w.panz ? G.panz : (G[w.k] || G.panino)).push(i); });
+ let G = {pizza: [], panino: [], box: [], dolce: [], fritto: [], bevanda: [], servizio: [], bustina: [], panz: []};
+ items.forEach(function(i){ let w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} (w.panz ? G.panz : (w.box ? G.box : (G[w.k] || G.panino))).push(i); });
  const q = (arr)=>arr.reduce((n, i)=>n + Number(i.quantity||1), 0);
  let fd = {fri: 0, bib: 0, menu: 0};
  try{ fd = bpFryDrink(items); }catch(e){}
@@ -12541,6 +12548,7 @@ function buildReceiptHtml(o, items){
  if(G.pizza.length) out += sec('🍕', 'PIZZE', q(G.pizza), G.pizza, '', pzNoteHtml).replace(/<\/div>$/, breadHtml + '</div>');
  else if(breadHtml) out += breadHtml;
  if(G.panino.length) out += sec('🥙', 'PANINI &amp; PIADINE', q(G.panino), G.panino, '');
+ if(G.box.length) out += sec('🥡', 'VASCHETTE &amp; BOX', q(G.box), G.box, '');
  if(G.dolce.length) out += sec('🍰', 'DOLCI', q(G.dolce), G.dolce, '');
  if(G.bustina.length) out += sec('🧂', 'BUSTINE', q(G.bustina), G.bustina, '');
  out += bpFriedHtml(items, false, true);
@@ -13623,7 +13631,7 @@ try{
  kpill("🥙", "Pizza Kebab Normale", "kn") + kpill("🥙", "Pizza Kebab Famiglia", "kf") +
  kpill("🥟", "Calzoni", "cz") + kpill("🥪", "Panini", "panino") + kpill("🫓", "Piadine", "piadina") +
  (counts.fritti ? '<span class="bp22-k-pill">🍟 Fritti: ' + counts.fritti + '</span>' : '') +
- (counts.bibite ? '<span class="bp22-k-pill">🥤 Bibite: ' + counts.bibite + '</span>' : '') +
+ (counts.bibite ? '<span class="bp22-k-pill">🥤 Bevande: ' + counts.bibite + '</span>' : '') +
  '</div>' +
  '</div>' +
  (topItems ? '<div class="bp22-k-details">' + topItems + '</div>' : '');
@@ -17082,6 +17090,7 @@ el('kitchenTab').addEventListener('click', function(e){
  } else if(!fdr.menu && fdr.f > 0){ r.k = 'fritto'; }
  else if(!fdr.menu && (fdr.d > 0 || st === 'bevande')){ r.k = 'bevanda'; }
  else if(/dolc|dessert|tiramis|cannol|gelat|nutell|torta|panna cotta|cheesecake|baklava/.test(low)){ r.k = 'dolce'; }
+ if(r.k === 'panino' && /vaschett|\bbox\b/.test(low)){ r.box = true; r.boxNm = /\bbox\b/.test(raw.toLowerCase()) ? 'box' : 'vaschetta'; }
  }catch(e){}
  return r;
  };
@@ -28837,8 +28846,8 @@ function vsDoc(d, VS, title){
  };
  if(!items.length){ d.p('Nessun prodotto registrato.', {a: 'c'}); }
  else {
- var G = {pizza: [], panino: [], dolce: [], fritto: [], bevanda: [], servizio: [], bustina: [], panz: []};
- items.forEach(function(i){ var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} (w.panz ? G.panz : (G[w.k] || G.panino)).push(i); });
+ var G = {pizza: [], panino: [], box: [], dolce: [], fritto: [], bevanda: [], servizio: [], bustina: [], panz: []};
+ items.forEach(function(i){ var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} (w.panz ? G.panz : (w.box ? G.box : (G[w.k] || G.panino))).push(i); });
  var fd = {fri: 0, bib: 0, menu: 0}; try{ fd = bpFryDrink(items); }catch(e){}
  var pzF = 0; G.pizza.forEach(function(i){ try{ pzF += bpWorkCat(i).fries || 0; }catch(e){} });
  var FP = {total: 0, single: {n: 0, rows: []}, menu: {n: 0, rows: []}, pizza: {n: 0, rows: []}, other: {n: 0, rows: []}}; try{ FP = bpFriedPlan(items); }catch(e){}
@@ -28887,6 +28896,7 @@ function vsDoc(d, VS, title){
  }
  if(__breadLeft && __breadFn) __breadFn();
  if(G.panino.length) sec('PANINI & PIADINE', qtyOf(G.panino), G.panino);
+ if(G.box.length) sec('VASCHETTE & BOX', qtyOf(G.box), G.box);
  if(G.dolce.length) sec('DOLCI', qtyOf(G.dolce), G.dolce);
  if(G.bustina.length) sec('BUSTINE', qtyOf(G.bustina), G.bustina, '');
  var __FP = FP;
@@ -44846,6 +44856,10 @@ html body .panel.order .bp-cardresto button small{font-size:13px!important}
 #bpCallDot i{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;border-radius:99px;background:#e67e22;color:#fff;font-style:normal;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
 @keyframes bpCallPulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(46,204,113,.6)}50%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 12px rgba(46,204,113,0)}}
 @media (prefers-reduced-motion:reduce){#bpCallDot{animation:none}}
+#bpCallBar .bpc-f{position:relative;flex:1 1 140px;display:flex;min-width:0}
+#bpCallBar .bpc-f input{flex:1 1 auto;width:100%;padding-inline-end:58px!important}
+#bpCallBar button.mic-btn{position:absolute;right:4px;top:50%;margin-top:-19px;bottom:auto;flex:none;width:44px;height:38px;min-height:0;padding:0;border-radius:10px;background:#175cd3;color:#fff;font-size:20px}
+#bpCallBar button.mic-btn.on{background:#d92d20}
 #bpCallBar input{flex:1 1 140px;min-height:44px;border-radius:10px;border:0;padding:6px 10px;font-size:16px;font-weight:700;color:#111;background:#fff}
 </style>
 <script id="bpCallerJs">
@@ -44867,7 +44881,7 @@ try{(function(){
   d.hidden=true; b.hidden=false;
   var k=key(cur.phone), m=matches(k), h='<div class="bpc-top"><span>📞 '+esc(cur.phone)+'</span>'+(queue.length?'<span class="bpc-q">+'+queue.length+'</span>':'')+'<button type="button" class="bpc-min" data-a="min">▾ Riduci · تصغير</button></div>';
   if(mode==='new'){
-   h+='<div class="bpc-nm">Cliente nuovo</div><div class="bpc-row"><input id="bpcName" placeholder="Nome / citofono"><input id="bpcAddr" placeholder="Indirizzo (facoltativo)"></div>'
+   h+='<div class="bpc-nm">Cliente nuovo</div><div class="bpc-row"><span class="bpc-f"><input id="bpcName" placeholder="Nome / citofono"></span><span class="bpc-f"><input id="bpcAddr" placeholder="Indirizzo (facoltativo)"></span></div>'
     +'<div class="bpc-row"><button data-a="save">💾 Salva e compila</button><button class="bpc-alt" data-a="skip">✖ Annulla</button></div>';
   }else if(mode==='replace'){
    h+='<div class="bpc-nm">C\'è un ordine in corso</div><div class="bpc-sub">Sostituire i dati con '+esc(pend.name||pend.phone)+'?</div>'
@@ -44879,7 +44893,7 @@ try{(function(){
   }else{
    h+='<div class="bpc-nm">Numero sconosciuto</div><div class="bpc-row"><button class="bpc-new" data-a="new">➕ Cliente nuovo</button><button class="bpc-alt" data-a="skip">✖ Ignora</button></div>';
   }
-  b.innerHTML=h; if(mode==='new'){var n=$('bpcName');if(n)n.focus()}
+  b.innerHTML=h; if(mode==='new'){try{if(typeof attachMic==='function'){attachMic('bpcName','name');attachMic('bpcAddr','text')}}catch(e){console.warn('[caller-mic]',e)} var n=$('bpcName');if(n)n.focus()}
  }
  function next(){cur=queue.shift()||null;mode='main';pend=null;mini=false;render()}
  function doFill(c){try{switchTab('new')}catch(e){} try{applyCustomerSuggestion({name:c.name||'',phone:c.phone||'',address:c.address||''})}catch(e){console.error(e)} next()}
@@ -46592,5 +46606,66 @@ try{(function(){
 @media(min-width:900px){#callsTab{padding-bottom:24px}}
 @media(min-width:1400px){#callsTab #clList{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}}
 </style>
+
+<!-- ===== Regalo di benvenuto (Coca Cola): primo ordine >= 10 EUR, solo in negozio, solo con carta registrata ===== -->
+<script id="bp-welcome-gift">
+try{(function(){
+  var WEL_NOTE='Regalo benvenuto', WEL_NAME='Coca Cola';
+  var st={k:'',ok:false,min:10,t:0}, tm=null;
+  function ph(){ var e=el('phone'); return e?String(e.value||''):''; }
+  function ty(){ var e=el('type'); return e?String(e.value||''):''; }
+  function inCart(){ var n=0; cart.forEach(function(v){ if(String(v.itemNote||'').indexOf(WEL_NOTE)>=0) n+=Number(v.qty||1); }); return n; }
+  function total(){ var t=0; cart.forEach(function(v){ if(/^\s*Regalo/i.test(String(v.itemNote||''))) return; t+=Number(v.price||0)*Number(v.qty||1); }); return t; }
+  function eur(n){ return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' \u20AC'; }
+  function coke(){
+    var list=allMenu||[], want=WEL_NAME.toLowerCase();
+    return list.find(function(m){ return String(m.name||'').trim().toLowerCase()===want; })
+        || list.find(function(m){ var n=String(m.name||''); return /^coca[\s-]*cola/i.test(n) && !/zero|1[.,]?5|litro|\bl\b/i.test(n); })
+        || null;
+  }
+  function box(){
+    var c=el('cart'); if(!c) return null;
+    var w=el('bpWelcomeGift');
+    if(!w){ w=document.createElement('div'); w.id='bpWelcomeGift'; w.style.cssText='margin:6px 0'; c.parentNode.insertBefore(w,c); }
+    return w;
+  }
+  function paint(){
+    var w=box(); if(!w) return;
+    var h='', box_='background:#fff7e6;border:2px solid #f0b429;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-weight:700';
+    if(inCart()){
+      h='<div style="'+box_+'">\uD83C\uDF81 Regalo di benvenuto nel carrello \u2713</div>';
+    } else if(st.ok && !/consegna/i.test(ty())){
+      var t=total();
+      if(t>=st.min) h='<div style="'+box_+'"><span>\uD83C\uDF81 Regalo di benvenuto disponibile (prima volta)</span><button type="button" class="green btn-sm" data-welgift>\uD83C\uDF81 Aggiungi '+WEL_NAME+'</button></div>';
+      else h='<div style="'+box_+'">\uD83C\uDF81 Regalo di benvenuto: mancano '+eur(st.min-t)+' per la '+WEL_NAME+'</div>';
+    }
+    w.innerHTML=h;
+  }
+  async function refresh(){
+    var k=normalizePhoneKey(ph());
+    if(k.length<8 || /consegna/i.test(ty())){ st={k:k,ok:false,min:10,t:Date.now()}; paint(); return; }
+    if(st.k===k && Date.now()-st.t<60000){ paint(); return; }
+    try{
+      var r=await sb.rpc('wallet_welcome_status',{p_phone:ph()});
+      if(r && !r.error && r.data) st={k:k,ok:!!r.data.eligible,min:Number(r.data.min)||10,t:Date.now()};
+      else { st={k:k,ok:false,min:10,t:Date.now()}; if(r&&r.error) console.warn('[welcome]',r.error.message||r.error); }
+    }catch(e){ st={k:k,ok:false,min:10,t:Date.now()}; console.warn('[welcome]',e); }
+    paint();
+  }
+  function sched(ms){ clearTimeout(tm); tm=setTimeout(refresh,ms||300); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-welgift]'); if(!b) return;
+    e.preventDefault();
+    if(inCart()) return;
+    var m=coke(); if(!m){ alert('Coca Cola non trovata nel menu: controlla il nome del prodotto.'); return; }
+    cart.set('welcome-'+m.id+'-'+Date.now(),{menu_id:m.id,name:m.name,category:m.category||'',baseDesc:m.description||'',size:'Normale',basePrice:0,extraPrice:0,price:0,qty:1,removedIngs:[],addedIngs:[],itemNote:WEL_NOTE});
+    renderCart();
+  });
+  document.addEventListener('input',function(e){ if(e.target&&e.target.id==='phone') sched(700); });
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='type') sched(100); });
+  var _rc=renderCart; renderCart=function(){ var r=_rc.apply(this,arguments); if(!cart.size) st.t=0; sched(300); return r; };
+  setTimeout(refresh,1500);
+})();}catch(e){ console.warn('[welcome] non attivo',e); }
+</script>
 </body>
 </html>

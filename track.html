@@ -390,7 +390,7 @@ function render(o){
      '<h1 style="text-align:center">'+esc(h[1])+'</h1>'+
      '<p class="sub" style="text-align:center">'+(o.first_name?'Ciao '+esc(o.first_name)+'. ':'')+esc(h[2])+'</p>'+
      '<p class="eta" id="eta">'+eta+'</p>'+
-     list+(st==='Completato'?'<a class="rb" href="rate.html?t='+encodeURIComponent(token)+'">⭐ Valuta il tuo ordine</a>':'')+
+     list+(st==='Completato'?'<a class="rb" href="rate.html?t='+encodeURIComponent(token)+'">⭐ Valuta il tuo ordine</a><a class="rb" style="background:#1a73e8" target="_blank" rel="noopener" href="https://search.google.com/local/writereview?placeid=ChIJDQv27rAsgUcRLVWzwXo5kzY">📍 Lascia una recensione su Google</a>':'')+
    '</div>';
   document.getElementById('root2').innerHTML =
    '<div class="card"><strong>Ordine #'+esc(o.id)+'</strong>'+
