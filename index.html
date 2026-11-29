@@ -6163,6 +6163,29 @@ let customerDirectory = [];
 let knownStreets = new Set(DEFAULT_LODI_VECCHIO_STREETS);
 
 const ALL_STATUSES=['Nuovo','In preparazione','Pronto','In consegna','Completato','Annullato'];
+/* Nomi degli stati per tipo di ordine: nel database resta sempre lo stato originale (tracking, online, statistiche invariati).
+   Asporto: Pronto -> Pronto da ritirare, Completato -> Ritirato, In consegna nascosto.
+   Tavolo: In consegna -> Servito (sta mangiando, non ha pagato), Completato -> Chiuso (ha pagato). */
+function bpOrderKind(o){
+ var t = String((o && o.order_type) || '').toLowerCase(), tb = '';
+ try{ tb = bpTableNo(o); }catch(e){}
+ if(/consegna|domicilio/.test(t) && !tb) return 'consegna';
+ if(tb || /tavol/.test(t)) return 'tavolo';
+ return 'asporto';
+}
+function bpStLabel(o, s){
+ var k = bpOrderKind(o);
+ var ico = {'Nuovo':'🔵','In preparazione':'👨‍🍳','Pronto':'✅','In consegna':'🛵','Completato':'🏁','Annullato':'❌'}[s] || '', lab = s, hide = false;
+ if(k === 'asporto'){
+  if(s === 'Pronto') lab = 'Pronto da ritirare';
+  else if(s === 'Completato'){ ico = '🛍️'; lab = 'Ritirato'; }
+  else if(s === 'In consegna') hide = true;
+ } else if(k === 'tavolo'){
+  if(s === 'In consegna'){ ico = '🍽️'; lab = 'Servito'; }
+  else if(s === 'Completato'){ ico = '💶'; lab = 'Chiuso'; }
+ }
+ return {ico: ico, lab: lab, hide: hide};
+}
 const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n||0));
 
 function toLocalDateStr(d){
@@ -12045,8 +12068,8 @@ function renderOrderList(id, list, isOpenTab=false){
 
  let statusButtonsHtml=ALL_STATUSES.map(s=>{
  let activeCls=(s===st)?`active-${s.replace(/\s+/g,'-')}`:'';
- let icons={'Nuovo':'🔵','In preparazione':'👨‍🍳','Pronto':'✅','In consegna':'🛵','Completato':'🏁','Annullato':'❌'};
- return `<button type="button" class="status-btn ${activeCls}" data-set-status="${s}">${icons[s]||''} ${s}</button>`;
+ let L=bpStLabel(o,s); if(L.hide && s!==st) return '';
+ return `<button type="button" class="status-btn ${activeCls}" data-set-status="${s}">${L.ico} ${esc(L.lab)}</button>`;
  }).join('');
 
  let canAddRoute = Boolean(o.address && String(o.address).trim());
@@ -12061,7 +12084,7 @@ function renderOrderList(id, list, isOpenTab=false){
  <h3>
  Ordine #${o.id} · ${esc(o.customer_name||'Cliente')}
  ${/^\d{1,2}:\d{2}$/.test(String(u.timeLabel||'')) ? '<span class="bp-ora-big" title="Ora consegna / ritiro">🕒 '+esc(u.timeLabel)+'</span>' : ''}
- <span class="pill ${stCls}">${esc(st)}</span>
+ <span class="pill ${stCls}">${esc(bpStLabel(o,st).lab)}</span>
  ${o.source==='online' ? '<span class="pill" style="background:#6941c6;color:#fff">🌐 Online</span>' : ''}
  ${bpTableNo(o) ? '<span class="pill" style="background:#ce2b37;color:#fff;font-weight:900">🍽️ TAVOLO '+esc(bpTableNo(o))+'</span>' : ''}
  ${formatScheduledBadge(o)}
@@ -25145,7 +25168,7 @@ if(a&&!a.title){a.title='QR menu e automazioni';a.setAttribute('aria-label',a.ti
  cb.onclick=function(){ setScreen('ticket'); };
  // pulsante assistente nella barra menu
  var top=$('#bpMenu .bpm-top');
- if(top && !$('#p64Voice')){ var vbn=document.createElement('button'); vbn.type='button'; vbn.id='p64Voice'; vbn.className='bpm-ib'; vbn.textContent='🤖'; vbn.title='Foto / vocale / testo'; vbn.onclick=function(){ var on=root.classList.toggle('p64-voice'); if(on){ var ra=$('#rdAccVoice'); if(ra) ra.open=true; var vt=$('#voiceOrderBox .voice-top'); if(vt) vt.classList.add('hidden'); } }; top.appendChild(vbn); }
+ if(top && !$('#p64Voice')){ var vbn=document.createElement('button'); vbn.type='button'; vbn.id='p64Voice'; vbn.className='bpm-ib'; vbn.innerHTML='<span class="p64v-ic">🤖</span><span class="p64v-tx">Smart</span>'; vbn.title='Foto / vocale / testo'; vbn.onclick=function(){ var on=root.classList.toggle('p64-voice'); if(on){ var ra=$('#rdAccVoice'); if(ra) ra.open=true; var vt=$('#voiceOrderBox .voice-top'); if(vt) vt.classList.add('hidden'); } }; top.appendChild(vbn); }
  // interruttore layout
  var ub=$('#userBar');
  if(ub && !$('#p64Toggle')){ var t=document.createElement('button'); t.type='button'; t.id='p64Toggle'; t.className='secondary'; t.textContent='▦'; t.title='Finestre/piastrelle ⇄ vecchio layout'; t.onclick=function(){ var on=root.classList.toggle('pos64'); try{localStorage.setItem('pos64_off',on?'0':'1')}catch(e){} t.classList.toggle('on',on); measure(); }; t.classList.toggle('on',root.classList.contains('pos64')); ub.insertBefore(t,ub.firstChild); }
@@ -44484,7 +44507,15 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "patatine-da-3", re: /\bpatatin[iea]\s+da\s+3(?:\s*(?:€|euro))?\b/gi, to: "Patatine Fritte", src: "لوج 19:11:05 (patatine da €3)"},
     {id: "patatine-da-9", re: /\bpatatin[iea]\s+da\s+9(?:\s*(?:€|euro))?\b/gi, to: "Tonno patatine", src: "سعر 9€ = Tonno patatine في المنيو"},
     {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+)\bpatatin[ie]\b(?!\s+da\s+[39]\b)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
-    {id: "patatine-plural", re: /\bpatatin[ia]\b/gi, to: "patatine", src: "لوج 00:14 و19:11"}
+    {id: "patatine-plural", re: /\bpatatin[ia]\b/gi, to: "patatine", src: "لوج 00:14 و19:11"},
+    {id: "sesta-sei-stagioni", re: /\bsest[ae]\s+stagion[ei]\b/gi, to: "Sei Stagioni", src: "لوج 27/11 20:27 (sesta stagione)"},
+    {id: "napoletana-napoli", re: /\b(?:pizza\s+)?napoletana\b/gi, to: "Napoli", src: "لوج 25/11 18:43 (pizza napoletana → Bismark)"},
+    {id: "minuto-menu", re: /\b(un|uno)\s+minuto\s+(?=panin|piadin|pizz|kebab)/gi, to: "un menù ", src: "لوج 26/11 19:10 (un minuto panino kebab)"},
+    {id: "maximita", re: /\bmaxi\s*mi?t[aà](?![a-zà-ù])/gi, to: "maxi metà", src: "لوج 28/11 18:26 و19:02 (maximità)"},
+    {id: "meta-zola", re: /\bmet[aà]\s+(?:gorgonzola|zola|isola)\b/gi, to: "metà Margherita più Zola", src: "لوج 28/11 19:02-19:12 (metà Zola)"},
+    {id: "atollo-tonno", re: /\b(?:un\s+)?atoll[oi]\b/gi, to: "una tonno", src: "لوج 28/11 13:05 (un atollo cipolle)"},
+    {id: "pineta-patatine", re: /\bcon\s+pinet[ae]\b/gi, to: "con patatine", src: "لوج 25/11 15:37 و20:34 (con Pineta)"},
+    {id: "beccati-piccante", re: /\bsenza\s+(?:beccat[ie]|piccanti)\b/gi, to: "senza piccante", src: "لوج 27/11 12:38 (senza beccati)"}
   ];
   window.bpAsrAliases = function(t){
     var x = String(t || '');
@@ -46666,6 +46697,118 @@ try{(function(){
   var _rc=renderCart; renderCart=function(){ var r=_rc.apply(this,arguments); if(!cart.size) st.t=0; sched(300); return r; };
   setTimeout(refresh,1500);
 })();}catch(e){ console.warn('[welcome] non attivo',e); }
+</script>
+
+<!-- ===== Smart 🤖 in evidenza + Annunci vocali (Piano) ===== -->
+<style id="bpSmartBig">
+/* lo zoom cede una colonna, il 🤖 la prende: stessa riga, layout invariato */
+html.pos64 body #bpMenu .bpm-top:not(.sx) .bpm-zoom{grid-column:span 2!important}
+html body #bpMenu .bpm-top #p64Voice{grid-column:span 2;width:100%!important;height:auto!important;min-height:52px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px!important;border-radius:16px!important;border:2px solid #fff!important;background:linear-gradient(135deg,#7c3aed,#2563eb 60%,#06b6d4)!important;color:#fff!important;box-shadow:0 0 0 2px #7c3aed,0 6px 18px rgba(124,58,237,.45)!important;position:relative;overflow:hidden;animation:bpSmGlow 2.4s ease-in-out infinite}
+html body #bpMenu .bpm-top #p64Voice .p64v-ic{font-size:26px;line-height:1}
+html body #bpMenu .bpm-top #p64Voice .p64v-tx{font-size:16px;font-weight:900;letter-spacing:.3px;white-space:nowrap}
+html body #bpMenu .bpm-top #p64Voice::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:bpSmShine 3.2s ease-in-out infinite}
+html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Voice:active{background:linear-gradient(135deg,#16a34a,#15803d)!important;box-shadow:0 0 0 2px #15803d,0 6px 18px rgba(22,163,74,.45)!important}
+@keyframes bpSmGlow{0%,100%{box-shadow:0 0 0 2px #7c3aed,0 6px 18px rgba(124,58,237,.45)}50%{box-shadow:0 0 0 2px #7c3aed,0 6px 26px rgba(37,99,235,.75)}}
+@keyframes bpSmShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){html body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Voice::after{animation:none}}
+#bpPn .pn-ann{background:#344054;color:#fff}#bpPn .pn-ann.on{background:#f79009;color:#1d1209}
+#bpAnnFab{position:fixed;inset-inline-start:12px;bottom:calc(110px + env(safe-area-inset-bottom,0px));z-index:2147483100;min-height:50px;padding:0 16px;border-radius:999px;border:3px solid #fff;background:#475467;color:#fff;font:inherit;font-size:16px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#bpAnnFab.on{background:#f79009;color:#1d1209}
+#bpAnnFab[hidden]{display:none}
+</style>
+<script id="bpAnnunci">
+/* Annunci vocali: quando il Piano dice che un ordine deve iniziare, il dispositivo con 🔊 acceso lo annuncia a voce alta
+   ("Pizzaiolo! Ordine 1007, consegna. 2 Margherita…" / "Kebab! …"). Acceso su UN solo dispositivo (quello con la cassa). */
+(function(){
+ if(window.__bpAnn) return; window.__bpAnn = 1;
+ var KON = 'bp_ann_on', KDONE = 'bp_ann_done', on = false, lock = null, ST = {p: false, k: false};
+ try{ on = localStorage.getItem(KON) === '1'; ST.p = localStorage.getItem('bp_ann_p') === '1'; ST.k = localStorage.getItem('bp_ann_k') === '1'; }catch(e){}
+ function anyOn(){ return on || ST.p || ST.k; }
+ function wants(x){ return on || ST[x]; }
+ function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+ function done(){ try{ var o = JSON.parse(localStorage.getItem(KDONE) || '{}'); return o.d === today() ? o : {d: today(), k: {}}; }catch(e){ return {d: today(), k: {}}; } }
+ function mark(D, k){ D.k[k] = 1; try{ localStorage.setItem(KDONE, JSON.stringify(D)); }catch(e){} }
+ function chime(){ try{ var a = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach(function(t, i){ var o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = [880, 1175, 1568][i]; g.gain.value = .25; o.start(a.currentTime + t); o.stop(a.currentTime + t + .15); }); setTimeout(function(){ try{ a.close(); }catch(e){} }, 1200); }catch(e){} }
+ function say(txt){
+  try{
+   if(!window.speechSynthesis) return;
+   var u = new SpeechSynthesisUtterance(txt); u.lang = 'it-IT'; u.rate = .95; u.volume = 1;
+   var v = (speechSynthesis.getVoices() || []).filter(function(x){ return /^it/i.test(x.lang); })[0]; if(v) u.voice = v;
+   speechSynthesis.speak(u);
+  }catch(e){ console.warn('[annunci]', e); }
+ }
+ function itemsOf(o){ try{ return (itemsByOrder.get(o.id) || []).filter(function(i){ return !bpIsSvc(i.product_name); }); }catch(e){ return []; } }
+ function line(i){
+  var q = Number(i.quantity || 1), p = {baseName: i.product_name, mods: []};
+  try{ p = splitProductAndMods(i.product_name); }catch(e){}
+  var nm = String(p.baseName || '').replace(/[½¼⅓]/g, ' ').replace(/\s+/g, ' ').trim();
+  var sz = String(i.size || '').toLowerCase() === 'maxi' ? ' maxi' : '';
+  var md = (p.mods || []).filter(function(m){ return /^\s*(senza|no|-)/i.test(m); }).map(function(m){ return String(m).replace(/^\s*-\s*/, 'senza '); });
+  return q + ' ' + nm + sz + (md.length ? ', ' + md.join(', ') : '');
+ }
+ function station(i){ var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){} if(w.k === 'pizza') return 'p'; if(w.k === 'panino' || w.k === 'fritto') return 'k'; return ''; }
+ function tipo(o){ try{ var k = bpOrderKind(o); if(k === 'tavolo'){ var t = ''; try{ t = bpTableNo(o); }catch(e){} return 'tavolo' + (t ? ' ' + t : ''); } return k; }catch(e){ return ''; } }
+ function check(first, only){
+  if(!anyOn() || !window.bpPiano) return;
+  var P; try{ P = window.bpPiano.plan(); }catch(e){ return; }
+  var D = done(), skipped = 0;
+  P.rows.forEach(function(r){
+   if(r.s !== 'Nuovo') return;
+   var its = itemsOf(r.o), pz = its.filter(function(i){ return station(i) === 'p'; }), kb = its.filter(function(i){ return station(i) === 'k'; });
+   [['p', r.benchStart, pz, 'Pizzaiolo'], ['k', r.stStart, kb, 'Kebab']].forEach(function(x){
+    var key = x[0] + r.id; if(!wants(x[0]) || (only && only !== x[0]) || D.k[key] || x[1] == null || !x[2].length || x[1] > P.now) return;
+    mark(D, key);
+    if(first){ skipped++; return; }
+    chime();
+    var nome = r.o.customer_name ? ', per ' + r.o.customer_name : '';
+    var msg = x[3] + '! Inizia ordine ' + r.id + ', ' + tipo(r.o) + nome + '. ' + x[2].map(line).join('. ') + '.';
+    setTimeout(function(){ say(msg); }, 650);
+    try{ if(typeof bpFlash === 'function') bpFlash('🔊 ' + x[3] + ' · #' + r.id); }catch(e){}
+   });
+  });
+  if(first) say(skipped ? 'Annunci attivi. Ci sono ' + skipped + ' preparazioni già da iniziare: guardate il Piano.' : 'Annunci vocali attivi.');
+ }
+ async function wake(){ try{ if(anyOn() && navigator.wakeLock && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', function(){ lock = null; }); } }catch(e){} }
+ document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') wake(); });
+ function setOn(v){
+  on = v; try{ localStorage.setItem(KON, v ? '1' : '0'); }catch(e){}
+  if(v){ check(true); wake(); } else stopAll();
+  paintBtn(); paintFab();
+ }
+ function stopAll(){ if(anyOn()) return; try{ speechSynthesis.cancel(); }catch(e){} try{ if(lock) lock.release(); }catch(e){} lock = null; }
+ /* postazioni: Pizzaiolo e Cucina (kebab) hanno il loro interruttore, salvato su quel dispositivo */
+ function setSt(x, v){
+  ST[x] = v; try{ localStorage.setItem('bp_ann_' + x, v ? '1' : '0'); }catch(e){}
+  if(v){ check(true, x); wake(); } else stopAll();
+  paintFab();
+ }
+ function vis(e){ try{ return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('hidden'); }catch(er){ return false; } }
+ function curSt(){ if(vis(document.getElementById('bpPZ'))) return 'p'; if(vis(document.getElementById('kitchenTab'))) return 'k'; return ''; }
+ function paintFab(){
+  var x = curSt(), f = document.getElementById('bpAnnFab');
+  if(!x){ if(f) f.hidden = true; return; }
+  if(!f){ f = document.createElement('button'); f.type = 'button'; f.id = 'bpAnnFab';
+   f.onclick = function(e){ e.stopPropagation(); var s2 = f.getAttribute('data-st'); if(s2) setSt(s2, !ST[s2]); };
+   document.body.appendChild(f); }
+  f.hidden = false; f.setAttribute('data-st', x); f.classList.toggle('on', !!ST[x]);
+  f.textContent = (ST[x] ? '🔊 ' : '🔇 ') + (x === 'p' ? 'Annunci Pizza' : 'Annunci Kebab') + (ST[x] ? ' · ON' : ' · OFF');
+ }
+ setInterval(paintFab, 800);
+ /* Android: la voce parte solo dopo un tocco: il primo tocco sblocca l'audio */
+ document.addEventListener('pointerdown', function unl(){ if(!anyOn()) return; try{ var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){} wake(); document.removeEventListener('pointerdown', unl, true); }, true);
+ function paintBtn(){
+  var top = document.querySelector('#bpPn .pn-top'); if(!top) return;
+  var b = document.getElementById('bpAnnBtn');
+  if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'bpAnnBtn'; b.className = 'pn-ann'; b.title = 'Annunci vocali · إعلان بالصوت';
+   b.onclick = function(e){ e.stopPropagation(); setOn(!on); };
+   var x = top.querySelector('.pn-x'); top.insertBefore(b, x || null); }
+  b.classList.toggle('on', on); b.textContent = on ? '🔊 ON' : '🔇 OFF';
+ }
+ setInterval(paintBtn, 700);
+ setInterval(function(){ try{ check(false); }catch(e){ console.warn('[annunci]', e); } }, 10000);
+ if(anyOn()) setTimeout(function(){ check(true); wake(); }, 4000);
+ window.bpAnnunci = {on: function(){ setOn(true); }, off: function(){ setOn(false); }, test: function(){ chime(); setTimeout(function(){ say('Pizzaiolo! Inizia ordine 1007, consegna. 2 Margherita. 1 Diavola, senza cipolla.'); }, 650); }};
+})();
 </script>
 </body>
 </html>
