@@ -10495,6 +10495,51 @@ function connect(){
  try{
  if(!c.url || !c.key){ setMsg('loginMsg','أدخل رابط ومفتاح Supabase أولاً (الإعدادات ← قاعدة البيانات)','error'); return false; }
  sb = window.supabase.createClient(c.url, c.key, { realtime: { params: { eventsPerSecond: 40 }, heartbeatIntervalMs: 15000 } });
+ /* ===== BP-RT-HUB: una sola sottoscrizione Realtime per bp36_data (prima ~12 per dispositivo = ~12x messaggi/egress) ===== */
+ try{
+  (function(client){
+   if(client.__bpHub) return; client.__bpHub = true;
+   var rawChannel = client.channel.bind(client), hub = null, subs = [];
+   function hubInit(){
+    if(hub) return;
+    hub = rawChannel('bp36-hub');
+    hub.on('postgres_changes', {event: '*', schema: 'public', table: 'bp36_data'}, function(p){
+     var k = ''; try{ k = String((p && p.new && p.new.key) || (p && p.old && p.old.key) || ''); }catch(e){}
+     subs.slice().forEach(function(x){
+      if(x.ev !== '*' && p && p.eventType && x.ev !== p.eventType) return;
+      if(x.key !== null && x.key !== k) return;
+      try{ x.cb(p); }catch(e){ console.warn('[bp-hub]', e); }
+     });
+    });
+    hub.subscribe();
+   }
+   client.channel = function(){
+    var ch = rawChannel.apply(null, arguments), origOn = ch.on.bind(ch), origSub = ch.subscribe.bind(ch), origUnsub = ch.unsubscribe.bind(ch);
+    var mine = [], realOn = 0;
+    ch.on = function(type, cfg, cb){
+     if(type === 'postgres_changes' && cfg && cfg.table === 'bp36_data' && (!cfg.schema || cfg.schema === 'public') && typeof cb === 'function'){
+      var m = /^key=eq\.(.+)$/.exec(String(cfg.filter || ''));
+      mine.push({ev: cfg.event || '*', key: m ? m[1] : (cfg.filter ? undefined : null), cb: cb});
+      return ch;
+     }
+     realOn++; return origOn.apply(null, arguments);
+    };
+    ch.subscribe = function(cb){
+     if(mine.length){
+      mine.forEach(function(x){ if(x.key === undefined) x.key = null; if(subs.indexOf(x) < 0) subs.push(x); });
+      hubInit();
+      if(!realOn){ if(typeof cb === 'function') setTimeout(function(){ try{ cb('SUBSCRIBED'); }catch(e){} }, 0); return ch; }
+     }
+     return origSub.apply(null, arguments);
+    };
+    ch.unsubscribe = function(){
+     mine.forEach(function(x){ var i = subs.indexOf(x); if(i >= 0) subs.splice(i, 1); });
+     return origUnsub.apply(null, arguments);
+    };
+    return ch;
+   };
+  })(sb);
+ }catch(e){ console.warn('[bp-hub] non attivo', e); }
  return true;
  }catch(e){
  setMsg('loginMsg','Errore client Supabase: '+e.message,'error');
@@ -36808,10 +36853,12 @@ body.qs-lock{overflow:hidden}
   new Set(Object.keys(a||{}).concat(Object.keys(b||{}))).forEach(function(pid){
    var x=(a&&a[pid])||{c:{},e:{}},y=(b&&b[pid])||{c:{},e:{}},o={c:{},e:{}};
    [x,y].forEach(function(z){
-    Object.keys(z.c||{}).forEach(function(sg){var c=z.c[sg];if(!o.c[sg])o.c[sg]={n:c.n||0,rem:(c.rem||[]).slice(),add:(c.add||[]).slice()};else o.c[sg].n=Math.max(o.c[sg].n,c.n||0);});
+    Object.keys(z.c||{}).forEach(function(sg){var c=z.c[sg];if(!o.c[sg])o.c[sg]={n:c.n||0,rem:(c.rem||[]).slice(),add:(c.add||[]).slice()};else{o.c[sg].n=Math.max(o.c[sg].n,c.n||0);o.c[sg].rem=o.c[sg].rem.concat(c.rem||[]);o.c[sg].add=o.c[sg].add.concat(c.add||[]);}});
     Object.keys(z.e||{}).forEach(function(n){o.e[n]=Math.max(o.e[n]||0,z.e[n]||0);});
    });
-   var ks=Object.keys(o.c);if(ks.length>14){ks.sort(function(p,q){return o.c[p].n-o.c[q].n;});ks.slice(0,ks.length-14).forEach(function(k){delete o.c[k];});}
+   function U(a){var t={};(a||[]).forEach(function(x){t[JSON.stringify(x)]=x;});return Object.keys(t).sort().slice(0,30).map(function(k){return t[k];});}
+   Object.keys(o.c).forEach(function(sg){o.c[sg].rem=U(o.c[sg].rem);o.c[sg].add=U(o.c[sg].add);});
+   var ks=Object.keys(o.c);if(ks.length>14){ks.sort(function(p,q){return (o.c[p].n-o.c[q].n)||(p<q?-1:p>q?1:0);});ks.slice(0,ks.length-14).forEach(function(k){delete o.c[k];});}
    m[pid]=o;});return m;}
  var PF=mkStore('cust_prefs','bp_cust_prefs_v1',mergeU,function(){paint(true);});
  var SC=mkStore('search_shortcuts','bp_search_sc_v1',mergeU,null);
