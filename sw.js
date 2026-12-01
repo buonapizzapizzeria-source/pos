@@ -1,4 +1,4 @@
-const CACHE = 'bp-pos-v272';
+const CACHE = 'bp-pos-v273';
 // v272: تثبيت @supabase/supabase-js@2.119.2 وتحديث كاش الأوفلاين لبيلد b36
 const ASSETS = ['images.js', 'manifest.json', 'apple-touch-icon.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
