@@ -200,6 +200,7 @@ $('f').addEventListener('submit',async function(ev){
       var m={name:'Scrivi il tuo nome.',phone:'Controlla il numero di cellulare.',email:'L’email non sembra corretta.'};
       fail(m[d.error]||'Non riesco a creare la carta. Riprova.'); return;
     }
+    if(d.existing){ fail('Questo numero ha già una carta. Riaprila dallo stesso telefono con cui l’hai creata; se hai cambiato telefono, chiedi in cassa.'); return; }
     await finish(d);
   }catch(e){
     console.error('[wallet_register]',e);
