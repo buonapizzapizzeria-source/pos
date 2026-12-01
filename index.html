@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
+<!-- BUILD: voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
 <script>window.BP_BUILD="voice-v2026-12-01-b36";</script>
 <html lang="it">
  <head>
@@ -13613,6 +13613,9 @@ try{
  var bar=document.createElement('div'); bar.className='panel'; bar.id='storBar';
  bar.innerHTML='<div class="topline"><button type="button" class="secondary btn-sm" id="stPrev">◀</button><strong id="stTitle"></strong><button type="button" class="secondary btn-sm" id="stNext">▶</button></div><div class="sg" id="stGrid"></div>';
  document.querySelector('#allTab .topline').after(bar);
+ var sbox=document.createElement('div'); sbox.id='storSearch'; sbox.className='panel';
+ sbox.innerHTML='<div style="display:flex;gap:8px;align-items:center"><input id="storQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Cerca nome, telefono, indirizzo o n° ordine" style="flex:1;min-width:0;min-height:48px;font-size:16px;padding:0 14px;border:2px solid #d0d5dd;border-radius:14px"><button type="button" id="storQX" class="secondary btn-sm" style="min-height:48px;display:none">✕</button></div><div id="storQMsg" class="muted" style="margin-top:6px"></div>';
+ document.querySelector('#allTab .topline').after(sbox);
  var tot=document.createElement('div'); tot.id='storTotal'; bar.after(tot);
 var payF='all', dayList=[];
  var pfBar=document.createElement('div'); pfBar.id='storPayFilter';
@@ -13675,12 +13678,44 @@ var payF='all', dayList=[];
  window.__storDayCount=list.length;
  dayList=list; drawPayF(); showList();
  }
- window.__storReload=function(){ if(!el('allTab').classList.contains('hidden')) loadDay(sel); };
+ var qIn=el('storQ'), qX=el('storQX'), qMsg=el('storQMsg'), qOn=false, qSeq=0, qTm=null;
+ function qVis(on){ [bar,tot,pfBar].forEach(function(n){ n.style.display=on?'none':''; }); }
+ async function runSearch(){
+  var raw=(qIn.value||'').trim(), my=++qSeq;
+  qX.style.display=raw?'':'none';
+  if(raw.length<2){ if(qOn){ qOn=false; qVis(false); qMsg.textContent=''; loadDay(sel); } return; }
+  qOn=true; qVis(true); qMsg.textContent='🔎 Cerco…';
+  var t=raw.replace(/[,()*%"'\\]/g,' ').replace(/\s+/g,' ').trim();
+  var dg=raw.replace(/\D/g,''), onlyNum=/^[\d\s+\-.]+$/.test(raw), f=[];
+  if(onlyNum){ if(dg.length>=3) f.push('phone.ilike.*'+dg+'*'); if(dg.length>=1 && dg.length<=7) f.push('id.eq.'+parseInt(dg,10)); }
+  else { if(t) f.push('customer_name.ilike.*'+t+'*','address.ilike.*'+t+'*'); if(dg.length>=6) f.push('phone.ilike.*'+dg+'*'); }
+  if(!f.length){ qMsg.textContent='🔎 Nessun risultato'; return; }
+  try{
+   var r=await sb.from('orders').select('*').or(f.join(',')).order('created_at',{ascending:false}).limit(100);
+   if(my!==qSeq) return;
+   if(r.error){ qMsg.textContent='⚠️ Errore ricerca: '+(r.error.message||''); return; }
+   var list=r.data||[], ids=list.map(function(o){return o.id;});
+   if(ids.length){
+    var ri=await sb.from('order_items').select('*').in('order_id',ids);
+    if(my!==qSeq) return;
+    (ri.data||[]).forEach(function(i){
+     if(!itemsByOrder.has(i.order_id)) itemsByOrder.set(i.order_id,[]);
+     var a=itemsByOrder.get(i.order_id); if(!a.some(function(x){return x.id===i.id;})) a.push(i);
+    });
+   }
+   qMsg.textContent=list.length?('🔎 '+list.length+(list.length>=100?'+':'')+' risultati · tutte le date'):'🔎 Nessun risultato';
+   window.__storDayCount=list.length; window.__stor=1; _rol('allOrders',list,false);
+  }catch(e){ bpWarn(e); if(my===qSeq) qMsg.textContent='⚠️ Errore ricerca'; }
+ }
+ qIn.addEventListener('input',function(){ qX.style.display=qIn.value?'':'none'; clearTimeout(qTm); qTm=setTimeout(runSearch,350); });
+ qIn.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(qTm); runSearch(); } });
+ qX.onclick=function(){ qIn.value=''; runSearch(); qIn.focus(); };
+ window.__storReload=function(){ if(el('allTab').classList.contains('hidden')) return; if(qOn) runSearch(); else loadDay(sel); };
  el('stPrev').onclick=function(){m--;if(m<0){m=11;y--;}loadMonth();};
  el('stNext').onclick=function(){m++;if(m>11){m=0;y++;}loadMonth();};
  el('stGrid').onclick=function(e){var b=e.target.closest('[data-d]'); if(b) loadDay(b.getAttribute('data-d'));};
 
- if(typeof bpAddTabLayer === 'function') bpAddTabLayer(10, function(t, next){ next(t); if(t==='all'){ loadMonth(); loadDay(sel); } });
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(10, function(t, next){ next(t); if(t==='all'){ loadMonth(); if(qOn) runSearch(); else loadDay(sel); } });
  else console.error('[bp] bpAddTabLayer mancante: Storico (tab all) non attivo');
 })();
 }catch(e){ console.error("[bp] sezione non caricata: blocco 2", e); }
@@ -36322,7 +36357,7 @@ body.qs-lock{overflow:hidden}
   if(typeof editingOrderId !== 'undefined' && editingOrderId) return;
   setTimeout(function(){ tidyField(id); try{ enrichFieldsFromCustomerDirectory(); }catch(_){} }, 150);
  });
- window.__bpc = {tidyName: tidyName, tidyPhone: tidyPhone, tidyAddr: tidyAddr, rank: rank, suggestStreets: suggestStreets};
+ window.__bpc = {splitAddr: splitAddr, tidyName: tidyName, tidyPhone: tidyPhone, tidyAddr: tidyAddr, rank: rank, suggestStreets: suggestStreets};
 })();
 </script>
 <script id="bpb-js">
@@ -45293,9 +45328,16 @@ html body .panel.order .bp-cardresto button small{font-size:13px!important}
 @keyframes bpCallPulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(46,204,113,.6)}50%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 12px rgba(46,204,113,0)}}
 @media (prefers-reduced-motion:reduce){#bpCallDot{animation:none}}
 #bpCallBar .bpc-f{position:relative;flex:1 1 140px;display:flex;min-width:0}
-#bpCallBar .bpc-f input{flex:1 1 auto;width:100%;padding-inline-end:58px!important}
+#bpCallBar .bpc-f input{flex:1 1 auto;width:100%;padding-inline-end:100px!important}
 #bpCallBar button.mic-btn{position:absolute;right:4px;top:50%;margin-top:-19px;bottom:auto;flex:none;width:44px;height:38px;min-height:0;padding:0;border-radius:10px;background:#175cd3;color:#fff;font-size:20px}
 #bpCallBar button.mic-btn.on{background:#d92d20}
+#bpCallBar button.mic-btn.clr{right:52px;width:38px;background:#f2f4f7;color:#b42318;font-size:16px}
+#bpCallBar .bpc-sug{position:absolute;top:100%;left:0;right:0;z-index:5;margin-top:3px;background:#fff;color:#111;border:2px solid #175cd3;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.35);max-height:220px;overflow-y:auto}
+#bpCallBar .bpc-sug[hidden]{display:none}
+#bpCallBar .bpc-sug div{padding:10px 12px;border-bottom:1px solid #eaecf0;font-weight:800;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#bpCallBar .bpc-sug div:last-child{border-bottom:0}
+#bpCallBar .bpc-sug div:active{background:#eff8ff}
+#bpCallBar .bpc-sug small{background:#e0f2fe;color:#175cd3;border-radius:99px;padding:2px 9px;font-weight:900;font-size:12px;white-space:nowrap}
 #bpCallBar input{flex:1 1 140px;min-height:44px;border-radius:10px;border:0;padding:6px 10px;font-size:16px;font-weight:700;color:#111;background:#fff}
 </style>
 <script id="bpCallerJs">
@@ -45329,7 +45371,33 @@ try{(function(){
   }else{
    h+='<div class="bpc-nm">Numero sconosciuto</div><div class="bpc-row"><button class="bpc-new" data-a="new">➕ Cliente nuovo</button><button class="bpc-alt" data-a="skip">✖ Ignora</button></div>';
   }
-  b.innerHTML=h; if(mode==='new'){try{if(typeof attachMic==='function'){attachMic('bpcName','name');attachMic('bpcAddr','text')}}catch(e){console.warn('[caller-mic]',e)} var n=$('bpcName');if(n)n.focus()}
+  b.innerHTML=h; if(mode==='new'){try{if(typeof attachMic==='function'){attachMic('bpcName','name');attachMic('bpcAddr','text')}}catch(e){console.warn('[caller-mic]',e)} try{addrSug()}catch(e){console.warn('[caller-addr]',e)} var n=$('bpcName');if(n)n.focus()}
+ }
+
+ /* v-addr: suggerimenti via per l'indirizzo (come nella scheda Cliente): digiti/detti "man" -> Via Manzoni, tocchi e aggiungi il civico */
+ function addrSug(){
+  var a=$('bpcAddr'), n=$('bpcName'); if(!a||a.getAttribute('data-sug'))return; a.setAttribute('data-sug','1');
+  var box=document.createElement('div'); box.className='bpc-sug'; box.hidden=true; a.parentNode.appendChild(box);
+  var items=[];
+  function hide(){box.hidden=true;box.innerHTML=''}
+  function show(){
+   var B=window.__bpc, v=(a.value||'').trim(); if(!B||!v||!B.suggestStreets||!B.splitAddr){return hide()}
+   var sp=B.splitAddr(v), civ=sp[1]||'', sts=[]; try{sts=B.suggestStreets(sp[0])||[]}catch(e){}
+   items=sts.map(function(x){return x.b+(civ?(civ.charAt(0)===','?'':' ')+civ:' ')});
+   if(!items.length)return hide();
+   box.innerHTML=sts.map(function(x,i){return '<div data-i=\"'+i+'\"><span>🛣️ '+esc(x.b)+'</span><small>📍 Usa Via</small></div>'}).join('');
+   box.hidden=false;
+  }
+  box.addEventListener('pointerdown',function(e){
+   var d=e.target.closest('div[data-i]'); if(!d)return; e.preventDefault();
+   a.value=items[+d.getAttribute('data-i')]; hide(); a.focus();
+   try{a.setSelectionRange(a.value.length,a.value.length)}catch(er){}
+  });
+  a.addEventListener('input',show); a.addEventListener('focus',show);
+  a.addEventListener('blur',function(){setTimeout(hide,200)});
+  /* quando il testo arriva dal microfono (evento input sintetico) lo show() parte già; a fine dettatura sistema maiuscole/abbreviazioni */
+  a.addEventListener('change',function(){try{if(window.__bpc&&window.__bpc.tidyAddr)a.value=window.__bpc.tidyAddr(a.value)}catch(e){}});
+  if(n)n.addEventListener('change',function(){try{if(window.__bpc&&window.__bpc.tidyName)n.value=window.__bpc.tidyName(n.value)}catch(e){}});
  }
  function next(){cur=queue.shift()||null;mode='main';pend=null;mini=false;render()}
  function doFill(c){try{switchTab('new')}catch(e){} try{applyCustomerSuggestion({name:c.name||'',phone:c.phone||'',address:c.address||''})}catch(e){console.error(e)} next()}
@@ -45343,6 +45411,7 @@ try{(function(){
   if(a==='new'){mode='new';return render()}
   if(a==='save'){
    var nm=($('bpcName').value||'').trim(), ad=($('bpcAddr').value||'').trim(); if(!nm){$('bpcName').focus();return}
+   try{if(window.__bpc){nm=window.__bpc.tidyName(nm);ad=window.__bpc.tidyAddr(ad)}}catch(er){}
    try{upsertCustomerProfile(nm,k,ad,false);saveCustomerDirectoryToStorage()}catch(er){console.error(er)}
    try{sb.from('customers').upsert({name:nm,phone:k,address:ad},{onConflict:'phone'}).then(function(){})}catch(er){}
    var pf={name:nm,phone:k,address:ad}; if(busy(k)){pend=pf;mode='replace';return render()} return doFill(pf);
