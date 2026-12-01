@@ -12,20 +12,46 @@ h1{font-size:20px;margin:0 0 4px}.mut{color:var(--mut);font-size:13px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
 .big{font-size:22px;font-weight:800;padding:16px;border-radius:12px;text-align:center}
 .ok{background:var(--okb);color:var(--ok)}.bad{background:var(--badb);color:var(--bad)}.warn{background:var(--warnb);color:var(--warn)}
-button{font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;border:0;background:#175cd3;color:#fff;width:100%}
+button,.btn{font:inherit;font-weight:700;padding:14px 18px;border-radius:10px;border:0;background:#175cd3;color:#fff;width:100%;display:block;text-align:center;cursor:pointer}
+.btn.off{opacity:.55;pointer-events:none}
+button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:500;font-size:13px;padding:10px;margin-top:10px}
 ul{margin:6px 0;padding-inline-start:20px}li{margin:4px 0;word-break:break-word}
 code{font-family:ui-monospace,Menlo,monospace;font-size:12px;direction:ltr;unicode-bidi:embed}
 iframe{position:absolute;width:390px;height:800px;left:-9999px;top:0;border:0}
+
+.tabs{display:flex;gap:8px;margin:12px 0 0}.tabs button{width:auto;flex:1;background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:600;padding:10px}
+.tabs button.on{background:#175cd3;color:#fff;border-color:#175cd3}
+button:disabled{opacity:.5;cursor:default}
+.pickrow{margin:8px 0}.pickrow .nm{display:block;margin-top:4px;font-size:13px;color:var(--mut);word-break:break-all}
+.tag{display:inline-block;font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;margin-top:10px}
+.tag.bad{background:var(--badb);color:var(--bad)}.tag.ok{background:var(--okb);color:var(--ok)}.tag.warn{background:var(--warnb);color:var(--warn)}
+#cmpOut button{margin-top:12px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <h1>🧪 فحص البيلد قبل الرفع</h1>
-<div class="mut">بيفتح <code>index.html</code> في صندوق معزول (من غير تسجيل دخول ومن غير ما يلمس بيانات الجهاز) ويدوّر على أخطاء JavaScript.</div>
-<div class="card"><button id="go">ابدأ الفحص</button></div>
+<div class="mut">اختار أي ملف HTML من التليفون، وبيتفتح في صندوق معزول (من غير تسجيل دخول ومن غير ما يلمس بيانات الجهاز) ويدوّر على أخطاء JavaScript.</div>
+<div class="tabs"><button id="tabCheck" class="on">🧪 فحص ملف</button><button id="tabCmp">🔀 مقارنة بيلدين</button></div>
+<div id="secCheck">
+<div class="card"><label class="btn" id="pickLbl"><input type="file" id="pick" hidden><span id="pickTxt">📂 اختر الملف وافحصه</span></label>
+<button class="sec" id="site">أو افحص الملف من نفس الموقع (<span dir="ltr">index.html</span>)</button></div>
 <div id="out"></div>
+</div>
+<div id="secCmp" hidden>
+<div class="mut" style="margin-top:12px">بتقارن ملفين بالتحليل النصي (من غير ما تشغّل حاجة): الدوال، المؤقتات، عناصر الصفحة، الأزرار، ومفاتيح التخزين. بتحذّرك لو حاجة اتشالت ولسه الكود بيستخدمها.</div>
+<div class="card">
+<div class="pickrow"><label class="btn" style="background:#475467"><input type="file" id="pa" hidden>📁 الملف القديم (اللي شغال)</label><span class="nm" id="nma"></span>
+<button class="sec" id="siteOld">أو خد القديم من الموقع (<span dir="ltr">index.html</span>)</button></div>
+<div class="pickrow"><label class="btn"><input type="file" id="pb" hidden>📂 الملف الجديد (اللي هترفعه)</label><span class="nm" id="nmb"></span></div>
+<button id="goCmp" disabled>🔀 قارن</button>
+</div>
+<div id="cmpOut"></div>
+</div>
 <script>
 (function(){
-var TARGET = new URLSearchParams(location.search).get('f') || 'index.html';
+var QF = new URLSearchParams(location.search).get('f');
+var TARGET = QF || 'index.html';
 var WAIT = 9000;
 var out = document.getElementById('out');
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
@@ -47,10 +73,26 @@ var POST = '<script>setTimeout(function(){var f=["renderCart","loadOrders","doSa
  'var miss=f.filter(function(n){try{return typeof window[n]!=="function"}catch(e){return true}});'+
  'parent.postMessage({bpchk:1,t:"done",build:window.BP_BUILD||"",miss:miss,login:!!document.getElementById("loginScreen"),app:!!document.getElementById("app")},"*")},'+WAIT+');<\/script>';
 
-document.getElementById('go').onclick = function(){
- this.disabled = true; this.textContent = '⏳ جاري الفحص (حوالي 15 ثانية)…'; out.innerHTML='';
- fetch(TARGET+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(run).catch(function(e){
-  out.innerHTML='<div class="big bad">❌ مش قادر أفتح '+esc(TARGET)+'<br><small>'+esc(e.message)+'</small></div>';});
+var pick=document.getElementById('pick'), lbl=document.getElementById('pickLbl'), txt=document.getElementById('pickTxt'), site=document.getElementById('site');
+function busy(on){
+ lbl.classList.toggle('off',on); site.disabled=on;
+ txt.textContent = on ? '⏳ جاري الفحص (حوالي 15 ثانية)…' : '📂 اختر ملف تاني وافحصه';
+}
+function fail(e){ out.innerHTML='<div class="big bad">❌ مش قادر أفتح '+esc(TARGET)+'<br><small>'+esc(e&&e.message||e)+'</small></div>'; busy(false); }
+function start(getter){ busy(true); out.innerHTML=''; var p; try{ p=getter(); }catch(e){ return fail(e); } p.then(run).catch(fail); }
+function readFile(f){
+ if(f.text) return f.text();
+ return new Promise(function(ok,no){ var r=new FileReader(); r.onload=function(){ok(r.result)}; r.onerror=function(){no(new Error('القراءة فشلت'))}; r.readAsText(f); });
+}
+pick.onchange=function(){
+ var f=pick.files&&pick.files[0]; if(!f) return;
+ TARGET=f.name;
+ start(function(){ return readFile(f); });
+ try{ pick.value=''; }catch(e){}
+};
+site.onclick=function(){
+ TARGET=QF||'index.html';
+ start(function(){ return fetch(TARGET+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status+' — الملف مش موجود جنب check.html. استخدم زرار «اختر الملف».'); return r.text(); }); });
 };
 
 function run(html){
@@ -90,16 +132,209 @@ function run(html){
   var bad = syn.length || real.length || !d || (d.miss&&d.miss.length);
   var warn = !bad && (res.length || net.length);
   out.innerHTML = '<div class="big '+(bad?'bad':warn?'warn':'ok')+'">'+(bad?'❌ في مشاكل، ما ترفعش':warn?'⚠️ سليم، بس في ملاحظات':'✅ سليم، جاهز للرفع')+'</div>';
-  card('', '📦 البيلد: '+esc(d&&d.build||'؟')+' · الحجم '+size+' MB · '+n+' سكريبت · '+sec+' ث');
+  card('', '📄 الملف: '+esc(TARGET)+' · 📦 البيلد: '+esc(d&&d.build||'؟')+' · الحجم '+size+' MB · '+n+' سكريبت · '+sec+' ث');
   card(syn.length?'bad':'ok', (syn.length?'❌ أخطاء صياغة: ':'✅ الصياغة سليمة في كل السكريبتات')+(syn.length||''), syn);
   if(!d) card('bad','❌ الصفحة ما خلصتش تحميل في الوقت');
   else card(d.miss.length?'bad':'ok', d.miss.length?'❌ دوال أساسية ناقصة':'✅ الدوال الأساسية موجودة (السلة، الطلبات، الحفظ، الطباعة، المنيو)', d.miss);
   card(real.length?'bad':'ok', real.length?('❌ أخطاء وقت التشغيل: '+real.length+(secFail?(' (منها '+secFail+' قسم ما اتحملش)'):'')):'✅ مفيش أخطاء وقت التشغيل', real.slice(0,25));
   if(res.length) card('warn','⚠️ ملفات خارجية ما اتحملتش (ممكن تكون ناقصة على GitHub)', res);
   if(net.length) card('warn','ℹ️ أخطاء شبكة/صندوق معزول (عادي في الفحص)', net.slice(0,10));
-  var b=document.getElementById('go'); b.disabled=false; b.textContent='🔁 افحص تاني';
+  busy(false);
  }
 }
+})();
+</script>
+<script>
+/*CORE*/
+var CMP=(function(){
+var LIM=400000;
+function skipStr(s,i){var q=s[i],n=s.length;i++;
+ while(i<n){var c=s[i];
+  if(c==='\\'){i+=2;continue}
+  if(q==='`'&&c==='$'&&s[i+1]==='{'){var e=matchBr(s,i+1,LIM);if(e<0)return n;i=e+1;continue}
+  if(c===q)return i+1;
+  if(c==='\n'&&q!=='`')return i+1;
+  i++}
+ return n}
+function isReStart(s,i){var j=i-1;while(j>=0&&(s[j]===' '||s[j]==='\t'||s[j]==='\n'||s[j]==='\r'))j--;
+ if(j<0)return true;var p=s[j];
+ if('(,=:[!&|?{};+-*%<>~^'.indexOf(p)>=0)return true;
+ if(/[\w$]/.test(p)){var w=s.slice(Math.max(0,j-8),j+1).match(/[A-Za-z]+$/);return !!w&&/^(return|typeof|case|in|of|else|do|void|delete|throw|new)$/.test(w[0])}
+ return false}
+function skipRe(s,i){var j=i+1,cl=false,n=s.length;
+ while(j<n){var c=s[j];
+  if(c==='\n')return i+1;
+  if(c==='\\'){j+=2;continue}
+  if(c==='[')cl=true;else if(c===']')cl=false;
+  else if(c==='/'&&!cl){j++;while(j<n&&/[a-z]/.test(s[j]))j++;return j}
+  j++}
+ return i+1}
+function matchBr(s,i,lim){var d=0,n=s.length,end=lim?Math.min(n,i+lim):n;
+ while(i<end){var c=s.charCodeAt(i);
+  if(c===34||c===39||c===96){i=skipStr(s,i);continue}
+  if(c===47){var d2=s.charCodeAt(i+1);
+   if(d2===47){i=s.indexOf('\n',i);if(i<0)return -1;continue}
+   if(d2===42){i=s.indexOf('*/',i+2);if(i<0)return -1;i+=2;continue}
+   if(isReStart(s,i)){i=skipRe(s,i);continue}}
+  if(c===40||c===91||c===123)d++;
+  else if(c===41||c===93||c===125){d--;if(d===0)return i}
+  i++}
+ return -1}
+function splitTop(s){var out=[],d=0,st=0,i=0,n=s.length;
+ while(i<n){var c=s.charCodeAt(i);
+  if(c===34||c===39||c===96){i=skipStr(s,i);continue}
+  if(c===47){var d2=s.charCodeAt(i+1);
+   if(d2===47){var e=s.indexOf('\n',i);if(e<0)break;i=e;continue}
+   if(d2===42){var e2=s.indexOf('*/',i+2);if(e2<0)break;i=e2+2;continue}
+   if(isReStart(s,i)){i=skipRe(s,i);continue}}
+  if(c===40||c===91||c===123)d++;
+  else if(c===41||c===93||c===125)d--;
+  else if(c===44&&d===0){out.push(s.slice(st,i));st=i+1}
+  i++}
+ out.push(s.slice(st));return out}
+function fnv(t){t=t.replace(/\s+/g,' ');var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+t.length}
+function hashOnly(x){return x.split(':')[0]}
+function lenOf(x){return +x.split(':')[1]||0}
+
+function scripts(html){var a=[],re=/<script([^>]*)>([\s\S]*?)<\/script>/gi,m;
+ while((m=re.exec(html))){var at=m[1];if(/\bsrc=/.test(at)||/type=["']?(application\/ld\+json|text\/template|application\/json)/i.test(at))continue;a.push(m[2])}
+ return a}
+
+function fnsOf(s,out){
+ function add(n,body){(out[n]=out[n]||[]).push(fnv(body))}
+ function bodyAt(k,fallbackTo){while(k<s.length&&/\s/.test(s[k]))k++;
+  if(s[k]==='{'){var e=matchBr(s,k,LIM);return e<0?s.slice(k,k+400):s.slice(k,e+1)}
+  return s.slice(k,k+(fallbackTo||300))}
+ var m,re=/(^|[^\w$.])(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/g;
+ while((m=re.exec(s))){var po=m.index+m[0].length-1,pc=matchBr(s,po,8000);if(pc<0)continue;add(m[2],bodyAt(pc+1))}
+ var re2=/(^|[^\w$.])(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?function\b\s*\*?\s*[\w$]*\s*\(/g;
+ while((m=re2.exec(s))){var po2=m.index+m[0].length-1,pc2=matchBr(s,po2,8000);if(pc2<0)continue;add(m[2],bodyAt(pc2+1))}
+ var re3=/(^|[^\w$.])(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*/g;
+ while((m=re3.exec(s))){add(m[2],bodyAt(m.index+m[0].length,300))}
+}
+function timersOf(s,out){
+ var re=/(^|[^\w$.])(setInterval|setTimeout|bpSlow2?)\s*\(/g,m;
+ while((m=re.exec(s))){
+  if(/function\s*$/.test(s.slice(Math.max(0,m.index-12),m.index+(m[1]?1:0))))continue;
+  var po=m.index+m[0].length-1,pc=matchBr(s,po,LIM);if(pc<0)continue;
+  var args=splitTop(s.slice(po+1,pc));if(args.length<1)continue;
+  var cb=args[0].replace(/\s+/g,' ').trim(),iv=args.length>1?args[args.length-1].replace(/\s+/g,' ').trim().slice(0,40):'—';
+  out.push({t:m[2],iv:iv,h:fnv(m[2]+'|'+cb),label:cb.slice(0,80)})}
+ var re2=/bpTimerFor\(\s*['"]([\w-]+)['"]\s*\)\s*\(/g;
+ while((m=re2.exec(s))){var p2=m.index+m[0].length-1,c2=matchBr(s,p2,LIM);if(c2<0)continue;
+  var a2=splitTop(s.slice(p2+1,c2)),cb2=(a2[0]||'').replace(/\s+/g,' ').trim(),iv2=a2.length>1?a2[a2.length-1].replace(/\s+/g,' ').trim().slice(0,40):'—';
+  out.push({t:'bpTimerFor('+m[1]+')',iv:iv2,h:fnv('tf'+m[1]+'|'+cb2),label:cb2.slice(0,80)})}
+}
+function analyze(html){
+ var sc=scripts(html),fn={},tm=[];
+ for(var i=0;i<sc.length;i++){fnsOf(sc[i],fn);timersOf(sc[i],tm)}
+ var text=sc.join('\n'),m,ids={},re=/\bid\s*=\s*\\?["']([\w:.-]+)\\?["']/g;
+ while((m=re.exec(html)))ids[m[1]]=1;
+ var hd={},re4=/\bon(click|change|input|submit|keydown|keyup|blur|focus)\s*=\s*\\?["']([^"'<>]{1,200})/g;
+ while((m=re4.exec(html))){var cr=/([A-Za-z_$][\w$.]*)\s*\(/g,c;
+  while((c=cr.exec(m[2]))){var nm=c[1];if(/^(event|this|return|if|function|window|document|console)(\.|$)/.test(nm))continue;var k=m[1]+':'+nm;hd[k]=(hd[k]||0)+1}}
+ var keys={},re5=/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(['"])([^'"]+)\1/g;
+ while((m=re5.exec(html)))keys[m[2]]=1;
+ var re6=/localStorage\[\s*(['"])([^'"]+)\1/g;while((m=re6.exec(html)))keys[m[2]]=1;
+ var re7=/['"](bp[A-Z_][\w-]*)['"]/g;while((m=re7.exec(text)))keys[m[1]]=1;
+ var b=(html.match(/BP_BUILD\s*=\s*['"]([^'"]+)['"]/)||[])[1]||'؟';
+ var slow=(text.match(/BP_TIMER_SLOW\s*=\s*(?:window\.BP_TIMER_SLOW\s*\|\|\s*)?([\d.]+)/)||[])[1]||'؟';
+ var on=(text.match(/BP_TIMER_ON\s*=\s*(?:window\.BP_TIMER_ON\s*\|\|\s*)?(\{[^}]*\})/)||[])[1];on=on?on.replace(/\s+/g,' '):'؟';
+ return {size:html.length,build:b,n:sc.length,fn:fn,tm:tm,ids:ids,hd:hd,keys:keys,slow:slow,on:on,text:text,html:html}}
+
+function esr(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function compare(A,B){
+ var R=[],danger=0,diff=0;
+ function sec(title,rem,add,chg){R.push({title:title,rem:rem,add:add,chg:chg});diff+=rem.length+add.length+chg.length}
+ /* functions */
+ var rem=[],add=[],chg=[],n,checks=0;
+ for(n in A.fn){if(!(n in B.fn)){var used=false;
+   if(checks++<250){try{used=new RegExp('(^|[^\\w$.])'+esr(n)+'(?![\\w$])').test(B.text)}catch(e){}}
+   rem.push((used?'⚠️ ':'')+n+(used?'   ← لسه بيتنادى عليها في الجديد':''));if(used)danger++}
+  else if(A.fn[n].join()!==B.fn[n].join()){
+   var la=A.fn[n].reduce(function(s,x){return s+lenOf(x)},0),lb=B.fn[n].reduce(function(s,x){return s+lenOf(x)},0);
+   var cnt=A.fn[n].length!==B.fn[n].length?(' [التعريفات '+A.fn[n].length+'→'+B.fn[n].length+']'):'';
+   chg.push(n+'  ('+(lb-la>=0?'+':'')+(lb-la)+' حرف)'+cnt)}}
+ for(n in B.fn)if(!(n in A.fn))add.push(n);
+ sec('الدوال',rem.sort(),add.sort(),chg.sort());
+ /* timers */
+ function grp(T){var g={};T.forEach(function(x){var k=x.h;(g[k]=g[k]||{ivs:[],label:x.label,t:x.t}).ivs.push(x.iv)});return g}
+ var ga=grp(A.tm),gb=grp(B.tm);rem=[];add=[];chg=[];
+ for(var h in ga){var L=ga[h].t+' '+ga[h].label;
+  if(!(h in gb))rem.push(ga[h].ivs.join('/')+'ms · '+L);
+  else{var x=ga[h].ivs.slice().sort().join('/'),y=gb[h].ivs.slice().sort().join('/');if(x!==y)chg.push(x+' ← → '+y+' · '+L)}}
+ for(h in gb)if(!(h in ga))add.push(gb[h].ivs.join('/')+'ms · '+gb[h].t+' '+gb[h].label);
+ sec('المؤقتات (setInterval / setTimeout / bpSlow)  ·  '+A.tm.length+' ← '+B.tm.length,rem,add,chg);
+ var cc=[];if(A.slow!==B.slow)cc.push('BP_TIMER_SLOW: '+A.slow+' → '+B.slow);if(A.on!==B.on)cc.push('BP_TIMER_ON: '+A.on+' → '+B.on);
+ sec('مفاتيح التحكم في المؤقتات',[],[],cc);
+ /* ids */
+ rem=[];add=[];var cid=0;
+ for(n in A.ids)if(!(n in B.ids)){var u=B.html.indexOf('"'+n+'"')>=0||B.html.indexOf("'"+n+"'")>=0||B.html.indexOf('#'+n)>=0;
+  rem.push((u?'⚠️ ':'')+n+(u?'   ← لسه متذكور في الكود الجديد':''));if(u)danger++}
+ for(n in B.ids)if(!(n in A.ids))add.push(n);
+ sec('عناصر الصفحة (id)  ·  '+Object.keys(A.ids).length+' ← '+Object.keys(B.ids).length,rem.sort(),add.sort(),[]);
+ /* handlers (buttons) */
+ rem=[];add=[];chg=[];
+ for(n in A.hd){if(!(n in B.hd)){var fnn=n.split(':')[1];var nobody=!(fnn in B.fn);rem.push(n+(A.hd[n]>1?' ×'+A.hd[n]:''))}
+  else if(A.hd[n]!==B.hd[n])chg.push(n+'  '+A.hd[n]+' → '+B.hd[n])}
+ for(n in B.hd)if(!(n in A.hd)){var f2=n.split(':')[1];add.push(n+(B.hd[n]>1?' ×'+B.hd[n]:'')+(f2 in B.fn||f2.indexOf('.')>=0?'':'   ← الدالة مش معرّفة'))}
+ sec('أزرار وأحداث الصفحة (onclick وأخواتها)',rem.sort(),add.sort(),chg.sort());
+ /* storage keys */
+ rem=[];add=[];
+ for(n in A.keys)if(!(n in B.keys))rem.push(n);for(n in B.keys)if(!(n in A.keys))add.push(n);
+ sec('مفاتيح التخزين (localStorage)  ·  '+Object.keys(A.keys).length+' ← '+Object.keys(B.keys).length,rem.sort(),add.sort(),[]);
+ return {sections:R,danger:danger,diff:diff}}
+return {analyze:analyze,compare:compare,scripts:scripts}
+})();
+/*ENDCORE*/
+
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var F={a:null,b:null},busy=false,lastReport='';
+/* tabs */
+function tab(w){$('secCheck').hidden=w!=='check';$('secCmp').hidden=w!=='cmp';$('tabCheck').classList.toggle('on',w==='check');$('tabCmp').classList.toggle('on',w==='cmp')}
+$('tabCheck').onclick=function(){tab('check')};$('tabCmp').onclick=function(){tab('cmp')};
+function rd(f){if(f.text)return f.text();return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(new Error('القراءة فشلت'))};r.readAsText(f)})}
+function upd(){
+ ['a','b'].forEach(function(k){$('nm'+k).textContent=F[k]?('✔ '+F[k].name+' · '+(F[k].text.length/1048576).toFixed(2)+' MB'):'لسه ما اتحددش'});
+ $('goCmp').disabled=busy||!(F.a&&F.b)}
+function bind(id,k){$(id).onchange=function(){var f=this.files&&this.files[0],el=this;if(!f)return;
+ rd(f).then(function(t){F[k]={name:f.name,text:t};upd()}).catch(function(e){$('cmpOut').innerHTML='<div class="big bad">❌ '+esc(e.message||e)+'</div>'});try{el.value=''}catch(e){}}}
+bind('pa','a');bind('pb','b');
+$('siteOld').onclick=function(){
+ fetch('index.html?nocache='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' — index.html مش جنب check.html');return r.text()})
+ .then(function(t){F.a={name:'index.html (من الموقع)',text:t};upd()})
+ .catch(function(e){$('cmpOut').innerHTML='<div class="big bad">❌ '+esc(e.message||e)+'</div>'})};
+function lst(cls,icon,label,arr,rep){
+ if(!arr.length)return '';
+ var cap=80,sh=arr.slice(0,cap);
+ rep.push('  '+icon+' '+label+' ('+arr.length+')');arr.slice(0,cap).forEach(function(x){rep.push('    - '+x)});if(arr.length>cap)rep.push('    … و'+(arr.length-cap)+' كمان');
+ return '<div class="tag '+cls+'">'+icon+' '+label+' · '+arr.length+'</div><ul>'+sh.map(function(x){return'<li><code>'+esc(x)+'</code></li>'}).join('')+(arr.length>cap?'<li class="mut">… و'+(arr.length-cap)+' كمان (كلهم في التقرير المنسوخ)</li>':'')+'</ul>'}
+function go(){
+ busy=true;upd();var o=$('cmpOut');o.innerHTML='<div class="card mut">⏳ بحلّل الملفين (ممكن ياخد كام ثانية)…</div>';
+ setTimeout(function(){
+  try{
+   var A=CMP.analyze(F.a.text),B=CMP.analyze(F.b.text),R=CMP.compare(A,B),rep=[];
+   var cls=R.danger?'bad':R.diff?'warn':'ok';
+   var h='<div class="big '+cls+'">'+(R.danger?'❌ في '+R.danger+' حاجة اتشالت ولسه مستخدمة':R.diff?'🔎 في '+R.diff+' فرق، راجعهم':'✅ مفيش أي فرق في الدوال والمؤقتات والعناصر والمفاتيح')+'</div>';
+   rep.push('مقارنة: '+F.a.name+'  ←  '+F.b.name);
+   rep.push('البيلد: '+A.build+'  ←  '+B.build+' | الحجم: '+(A.size/1048576).toFixed(2)+' ← '+(B.size/1048576).toFixed(2)+' MB | السكريبتات: '+A.n+' ← '+B.n);
+   rep.push('الخلاصة: '+R.diff+' فرق، '+R.danger+' محتاج مراجعة عاجلة (⚠️)');
+   h+='<div class="card"><b>القديم:</b> <code>'+esc(F.a.name)+'</code><br><span class="mut">بيلد '+esc(A.build)+' · '+(A.size/1048576).toFixed(2)+' MB · '+A.n+' سكريبت · '+Object.keys(A.fn).length+' دالة</span><br><b>الجديد:</b> <code>'+esc(F.b.name)+'</code><br><span class="mut">بيلد '+esc(B.build)+' · '+(B.size/1048576).toFixed(2)+' MB · '+B.n+' سكريبت · '+Object.keys(B.fn).length+' دالة</span></div>';
+   R.sections.forEach(function(s){
+    var n=s.rem.length+s.add.length+s.chg.length;rep.push('');rep.push((n?'▸ ':'✓ ')+s.title+(n?'':' — مفيش فرق'));
+    if(!n){h+='<div class="card"><b class="ok" style="background:none">✅ '+esc(s.title)+'</b><div class="mut">مفيش فرق</div></div>';return}
+    h+='<div class="card"><b>'+esc(s.title)+'</b>'+lst('bad','➖','اتشال',s.rem,rep)+lst('ok','➕','اتضاف',s.add,rep)+lst('warn','✏️','اتغيّر',s.chg,rep)+'</div>'});
+   lastReport=rep.join('\n');
+   h+='<button id="cpRep">📋 انسخ التقرير</button>';
+   o.innerHTML=h;
+   $('cpRep').onclick=function(){var b=this;function done(){b.textContent='✔ اتنسخ'}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lastReport).then(done,fb);else fb();
+    function fb(){var t=document.createElement('textarea');t.value=lastReport;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}}
+  }catch(e){o.innerHTML='<div class="big bad">❌ فشلت المقارنة<br><small>'+esc(e&&e.message||e)+'</small></div>'}
+  busy=false;upd()},60)}
+$('goCmp').onclick=go;upd();
 })();
 </script>
 </body>
