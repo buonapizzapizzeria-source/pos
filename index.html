@@ -5657,6 +5657,22 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  <button class="secondary btn-sm" onclick="playOrderChime(true)">🔊 Test</button>
  </div>
  <div class="bp-set-row">
+ <span>🗣️ Risposta vocale «Ho capito…»</span>
+ <button class="bp-set-switch" id="setVoiceReplyBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>📢 Annunci vocali Piano (Pizzaiolo + Kebab)</span>
+ <button class="bp-set-switch" id="setAnnOnBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🛵 Annunci vocali Consegna</span>
+ <button class="bp-set-switch" id="setAnnCBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>⚙️ Opzioni annunci (ripetizione, cosa dire)</span>
+ <button class="secondary btn-sm" id="setAnnCfgBtn" type="button">⚙️ Apri</button>
+ </div>
+ <div class="bp-set-row">
  <span>📲 Notifiche sul telefono</span>
  <button class="bp-set-switch" id="setPushBtn" onclick="bpTogglePush()">📲 Notifiche</button>
  </div>
@@ -6143,7 +6159,7 @@ let ddAddedIngs = new Set();
 let modalIngArray = [];
 let activeCartKey = null, tempRemovedIngs = new Set(), tempAddedIngs = new Set();
 let selectedRouteOrderIds = [];
-let soundEnabled = localStorage.getItem('bp_sound_off') !== '1';
+let soundEnabled = localStorage.getItem('bp_sound_off') === '0';
 let knownOrderIds = new Set();
 let firstOrdersLoadDone = false;
 let audioCtx = null;
@@ -40242,12 +40258,16 @@ html body #allTab .bpf-bar .bpf-vie:empty{display:none}
 
 
 @media (min-width:900px){
- html body #allTab:not(.hidden){display:grid!important;grid-template-columns:minmax(320px,420px) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:14px;align-items:start}
+ html body #allTab:not(.hidden){display:grid!important;grid-template-columns:minmax(320px,420px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:14px;align-items:start}
  html body #allTab:not(.hidden)>.topline{grid-column:1/-1;grid-row:1}
- html body #allTab:not(.hidden)>#storBar{grid-column:1;grid-row:2/span 2;position:static;align-self:start}
- html body #allTab:not(.hidden)>#storTotal{grid-column:2;grid-row:2;font-size:15px!important}
- html body #allTab:not(.hidden)>#storPayFilter{grid-column:2;grid-row:3;flex-wrap:wrap!important;overflow:visible!important}
- html body #allTab:not(.hidden)>#bpAccAll{grid-column:1/-1;grid-row:4}
+ html body #allTab:not(.hidden)>#storBar{grid-column:1;grid-row:2/span 3;position:static;align-self:start}
+ html body #allTab:not(.hidden)>#storSearch{grid-column:2;grid-row:2;margin:0 0 8px!important;padding:8px 10px!important;border-radius:14px!important}
+ html body #allTab:not(.hidden)>#storSearch #storQ{min-height:44px!important}
+ html body #allTab:not(.hidden)>#storSearch #storQX{min-height:44px!important}
+ html body #allTab:not(.hidden)>#storSearch #storQMsg:empty{display:none}
+ html body #allTab:not(.hidden)>#storTotal{grid-column:2;grid-row:3;font-size:15px!important}
+ html body #allTab:not(.hidden)>#storPayFilter{grid-column:2;grid-row:4;flex-wrap:wrap!important;overflow:visible!important}
+ html body #allTab:not(.hidden)>#bpAccAll{grid-column:1/-1;grid-row:5}
  html body #allTab:not(.hidden)::after{grid-column:1/-1}
  html body #storBar .sd{min-height:42px!important}
  
@@ -44055,7 +44075,7 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
     ["learn", "📚 Impara dalle correzioni", "quando correggi un nome nella schermata di controllo, lo ricorda e lo condivide tra i dispositivi", 1],
     ["confColors", "🚦 Righe sicure compatte nel controllo", "nella schermata di controllo mostra solo le righe da controllare (verde ripiegato)", 1],
     ["errLog", "📊 Registro delle frasi che sbagliano", "salva le frasi corrette dopo averle capite, per migliorare il lettore", 1],
-    ["voiceReply", "🔊 Risposta vocale breve «Ho capito: …»", "dopo il microfono rosso ripete a voce cosa ha aggiunto (es. «Ho capito: 2 Diavola, 1 Margherita senza basilico»). Se non capisce, resta zitto", 1]
+    ["voiceReply", "🔊 Risposta vocale breve «Ho capito: …»", "dopo il microfono rosso ripete a voce cosa ha aggiunto (es. «Ho capito: 2 Diavola, 1 Margherita senza basilico»). Se non capisce, resta zitto", 0]
   ];
   window.bpFeat = function(n){ try{ var v = localStorage.getItem("bp_feat_" + n); if(v === null){ for(var i = 0; i < F.length; i++) if(F[i][0] === n) return F[i][3] === 1; return true; } return v === "1"; }catch(e){ return true; } };
   window.bpFeatSet = function(n, on){ try{ localStorage.setItem("bp_feat_" + n, on ? "1" : "0"); }catch(e){} };
@@ -47430,6 +47450,21 @@ html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Vo
   }
  }
  setInterval(paintBtn, 700);
+ /* pulsanti in ⚙️ Impostazioni -> Audio & Notifiche */
+ function setSw(b, v){ if(!b) return; b.textContent = v ? '🔊 ON' : '🔇 OFF'; b.style.background = v ? '#16794b' : '#b42318'; b.style.color = '#fff'; }
+ function paintSet(){
+  setSw(document.getElementById('setVoiceReplyBtn'), !!(window.bpFeat && bpFeat('voiceReply')));
+  setSw(document.getElementById('setAnnOnBtn'), on);
+  setSw(document.getElementById('setAnnCBtn'), ST.c);
+ }
+ (function(){
+  var a = document.getElementById('setVoiceReplyBtn'), b = document.getElementById('setAnnOnBtn'), c = document.getElementById('setAnnCBtn'), g = document.getElementById('setAnnCfgBtn');
+  if(a) a.onclick = function(){ try{ bpFeatSet('voiceReply', !bpFeat('voiceReply')); }catch(e){} paintSet(); };
+  if(b) b.onclick = function(){ setOn(!on); paintSet(); };
+  if(c) c.onclick = function(){ setSt('c', !ST.c); paintSet(); };
+  if(g) g.onclick = function(){ openCfg(); };
+  paintSet(); setInterval(paintSet, 700);
+ })();
  /* ---------- impostazioni (⚙️) ---------- */
  function openCfg(){
   var old = document.getElementById('bpAnnCfg'); if(old){ old.remove(); return; }
