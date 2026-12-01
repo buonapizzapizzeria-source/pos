@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-11-26-b13";try{document.title=(document.title||"").replace(/\s*·\s*b\d+$/,"")+" · b12";}catch(e){}</script>
+<!-- BUILD: voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
+<script>window.BP_BUILD="voice-v2026-12-01-b36";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1026,15 +1026,14 @@ window.setInterval=function(fn,d){
       : null;
   }
   function wrapSave() {
-    var orig = global.doSaveOrder;
-    if (typeof orig !== 'function' || orig.__ops) return;
-    var wrapped = function () {
+    if (OPS.saveLayer) return;
+    if (typeof global.bpAddSaveLayer !== 'function') { console.error('[bp] bpAddSaveLayer mancante: blocco tavolo occupato non attivo'); return; }
+    OPS.saveLayer = true;
+    global.bpAddSaveLayer(80, function (next) {
       var reason = saveBlockReason();
       if (reason) { global.alert(reason); return; }
-      return orig.apply(this, arguments);
-    };
-    wrapped.__ops = true;
-    global.doSaveOrder = wrapped;
+      return next();
+    });
   }
 
   /* ---------- شريط الفلترة والترتيب ---------- */
@@ -1742,7 +1741,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- Buona Pizza · POS Pro v94
+ Buona Pizza · POS Pro v94 · b36
  </title>
  <style id="consolidated-styles">
  
@@ -2417,7 +2416,6 @@ html:not(.x) body :is(button,select,input:not([type=checkbox])){min-height:44px}
 @media (prefers-reduced-motion:reduce){.pk-curtain{transition:none}}
 
 #cart{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-inline-end:2px}
-#bpCartCompactBtn{width:100%;margin:4px 0 6px}
 #cart .cartrow{padding:4px 8px!important;margin-bottom:4px!important;border-radius:12px!important;border-left-width:4px!important;gap:6px!important;box-shadow:none!important}
 #cart .cartrow .muted{font-size:calc(var(--fs) - 6px)!important;margin:0!important}
 #cart .cartrow>div:first-child>strong:first-child{font-size:calc(var(--fs)*1.05)!important}
@@ -2427,16 +2425,8 @@ html:not(.x) body :is(button,select,input:not([type=checkbox])){min-height:44px}
 html:not(.x) body #cart .qty button{width:36px!important;height:36px!important;min-height:36px!important}
 #cart .cartrow .qty strong{font-size:calc(var(--fs)*1.1)!important;min-width:22px}
 #cart .cartrow .pill{font-size:10px!important;padding:1px 6px!important}
-body.bp-cart-ultra #cart{max-height:62vh}
 
-#cart,body.bp-cart-ultra #cart,html.pos64 #cart{max-height:none!important;overflow:visible!important}
-body.bp-cart-ultra #cart .cartrow{padding:2px 6px!important;margin-bottom:2px!important;border-radius:9px!important}
-body.bp-cart-ultra #cart .cartrow>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
-body.bp-cart-ultra #cart .cartrow>div:first-child>.muted{display:inline!important}
-body.bp-cart-ultra #cart .cartrow>div:first-child>div[style*='flex']{display:inline-flex!important;margin:0!important}
-body.bp-cart-ultra #cart .cart-mods{margin:0!important}
-body.bp-cart-ultra #cart .cart-mod-btn{min-height:26px!important}
-html:not(.x) body.bp-cart-ultra #cart .qty button{width:32px!important;height:32px!important;min-height:32px!important}
+#cart,html.pos64 #cart{max-height:none!important;overflow:visible!important}
 
 :root{--fs:calc(clamp(13px,3.3vw + 2px,19px) * var(--ui))}
 html,body{max-width:100%;overflow-x:hidden}
@@ -2867,7 +2857,7 @@ html:not(.x) body :is(.btn-sm){min-height:42px}
 .rd-acc>summary::before{color:var(--bp-mute)!important}
 .rd-acc-sum{color:var(--bp-mute)!important}
 .rd-voiceacc{border:1px dashed var(--bp-line)!important;background:linear-gradient(135deg,rgba(91,141,239,.08),rgba(217,45,32,.06))!important}
-#bpCartCompactBtn,.crm-bar{display:none!important}
+.crm-bar{display:none!important}
 #newTab .grid>section.panel:nth-child(2) > h2{display:none}
 @media(min-width:1000px){#newTab .grid>section.panel:nth-child(2){top:calc(var(--bp-hdr,60px) + 14px)!important;max-height:calc(100vh - var(--bp-hdr,60px) - 28px)!important}}
 
@@ -3981,7 +3971,7 @@ html.pos64 #p64Bar button.on{border-color:var(--bp-brand,#d92d20)!important;back
 html.pos64 #p64Bar button.dot::after{content:"";position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--bp-ok,#16794b)}
 html.pos64 #p64Mid{display:block;position:relative;flex:1 1 0;min-height:0;margin:6px 0}
 html.pos64 #p64Mid>#bpAccCart{height:100%;overflow-y:auto;margin:0!important;border:0!important;background:transparent!important;-webkit-overflow-scrolling:touch}
-html.pos64 #bpAccCart>summary,html.pos64 #bpCartCompactBtn{display:none!important}
+html.pos64 #bpAccCart>summary{display:none!important}
 html.pos64 #bpAccCart .rd-acc-body{padding:0!important}
 html.pos64 #p64Win{display:none;position:absolute;inset:0;z-index:5;overflow-y:auto;background:var(--bp-card,#fff);border:2px solid var(--bp-brand,#d92d20);border-radius:16px;padding:8px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
 html.pos64 #p64Win[data-open]{display:block}
@@ -6050,7 +6040,7 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  </div>
  </div>
  </div>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2">
  </script>
  <script id="consolidated-scripts">
 /* ===== صور مشتركة (b8): كل صورة مرة واحدة بدل ما تتكرر في الملف ===== */
@@ -6075,22 +6065,23 @@ window.bpTimerFor = function(k){ return (window.BP_TIMER_ON && window.BP_TIMER_O
  * Sezioni 2-23: estensioni, ognuna isolata in try/catch (un errore non ferma le altre)
  * Funzioni ancora "avvolte" da piu sezioni (debito tecnico, da fondere):
  * buildReceiptHtml <- (v33: unificata in un'unica definizione)
- * doDirectEnter <- v25-pin: staff PIN login (Supabase Auth), session is remembered, v26-offline: work without internet (cache + local order queue + auto sync), blocco 21
+ * doDirectEnter <- b34: entry point + bpAddDirectEnterLayer (10 PIN, 20 offline, 30 email staff) + base bpDoDirectEnterBase
  * doLogout <- blocco 21
- * doSaveOrder <- (v33: base + anti doppio salvataggio unificati) + v26-offline (con avviso duplicato)
+ * doSaveOrder <- b23: entry point + livelli bpAddSaveLayer (10 offline, 20 ieri, 30 pulizia box, 40 non disponibili, 50 esauriti, 60 tavoli, 70 conferma, 80 Ops, 90 cliente) sopra bpDoSaveOrderBase
  * getGrandTotal <- (v33: unificata)
  * getItemsSubtotal <- (v33: unificata)
  * getOrderUrgencyMeta <- (v33: unificata)
  * loadMenu <- v26-offline: work without internet (cache + local order queue + auto sync)
  * loadOrders <- (v33: base + debounce unificati) + v26-offline
- * printReceiptWindow <- (v33: unificata)
+ * getAllKnownIngredients <- b33: entry point + bpAddKnownIngLayer (10 custom, 20 layout, 30 dedupe) + base bpGetAllKnownIngredientsBase
+ * printReceiptWindow <- b35: entry point + bpAddPrintReceiptLayer (10 RawBT, 20 ESC/POS, 30 numero/COPIA) + base bpPrintReceiptWindowBase
  * renderCart <- 1. شريط الأصناف السريعة بضغطة واحدة (Quick Tap Top 12)
  * renderOrderList <- blocco 2
- * renderOrders <- (v33: base + __renderOrdersHooks: radar cucina, pulsanti stato, WhatsApp, pagamento, rider)
+ * renderOrders <- b21: entry point (bpAddOrdersFilter: accesso -> autista -> viewer) + core bpRenderOrdersCore (+ __renderOrdersHooks); wrapper esterni: stabilita, Ops, freeze, Giri
  * showApp <- v25-customers: shared customer book from the database (optional table)
  * switchTab <- (v33: unificata) + blocco 2 (Storico)
  * triggerNewOrderNotification <- (v33: unificata)
- * updateOrderStatus <- (v33: unificata) + v26-offline
+ * updateOrderStatus <- b22: entry point + livelli bpAddStatusLayer (10 offline, 20 WhatsApp, 30 pizzaiolo) sopra bpUpdateOrderStatusBase (= _updateOrderStatusCore + Storico)
  * ===================================================================== */
 
 function el(id){return document.getElementById(id);}
@@ -6423,7 +6414,19 @@ function buildExtrasOptionsHtml(p, baseIngs){
  });
  return html;
 }
-function getAllKnownIngredients(){
+/* b33: getAllKnownIngredients = punto d'ingresso + livelli ordinati (bpAddKnownIngLayer, sync, runner senza argomenti bpKnownIngRun) sopra bpGetAllKnownIngredientsBase:
+   30 niente doppioni (dedupe, dentro S()), 20 aggiunte del layout (L.add), 10 ingredienti personalizzati (Gestione Aggiunte, C.custom).
+   Un livello e' function(next): chiama `next()` una volta e ritorna la lista. Ogni next ricorda la sua posizione (from(k)).
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base (che ritorna sempre un array nuovo). I livelli si registrano al caricamento, nello stesso ordine delle vecchie 3 avvolgenti. */
+var bpKnownIngLayers = [];
+function bpAddKnownIngLayer(at, fn){ bpLayerAdd(bpKnownIngLayers, at, fn); }
+function bpKnownIngRun(){
+ var ls = bpKnownIngLayers.slice();
+ function from(k){ return function(){ return k < 0 ? bpGetAllKnownIngredientsBase() : ls[k].fn(from(k - 1)); }; }
+ return from(ls.length - 1)();
+}
+function getAllKnownIngredients(){ return bpKnownIngRun(); }
+function bpGetAllKnownIngredientsBase(){
  let set = new Set(COMMON_INGREDIENTS);
  allMenu.forEach(p => {
  parseIngredients(p.description).forEach(ing => set.add(ing));
@@ -8341,24 +8344,54 @@ function bpGustiIng(name){
  return p ? parseIngredients(p.description).join(', ') : '';
  }catch(e){ return ''; }
 }
-function bpGustiHtml(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '', h = '<div class="gx"><div class="gx-h"><span class="gx-pie" style="background:' + bpGustiPie(g.parts.length) + '"></span>🍕 ' + esc(g.label) + ' · ' + g.parts.length + ' ' + (g.unit === 'METÀ' ? 'METÀ' : 'GUSTI') + '</div>';
+/* b27: bpGustiHtml / bpGustiPrintHtml = punti d'ingresso + livelli ordinati (bpAddGustiLayer / bpAddGustiPrintLayer, sync): 30 gusti uguali raggruppati,
+   20 patatine, 10 logo ingredienti (solo schermo e stampa, stessi numeri) sopra le basi bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45).
+   Un livello e' function(g, next): next(g2) esegue i livelli piu' interni e la base; si puo' chiamare PIU' VOLTE (il livello 30 lo fa se il conteggio non torna).
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. */
+var bpGustiLayers = [], bpGustiPrintLayers = [];
+function bpLayerAdd(list, at, fn){
+ var i = 0; while(i < list.length && list[i].at <= at) i++;
+ list.splice(i, 0, {at: at, fn: fn});
+}
+function bpLayerRun(list, base, g){
+ var ls = list.slice();
+ function from(k){ return function(g2){ return k < 0 ? base(g2) : ls[k].fn(g2, from(k - 1)); }; } /* ogni next ricorda la sua posizione: richiamarlo non salta livelli */
+ return from(ls.length - 1)(g);
+}
+function bpAddGustiLayer(at, fn){ bpLayerAdd(bpGustiLayers, at, fn); }
+function bpAddGustiPrintLayer(at, fn){ bpLayerAdd(bpGustiPrintLayers, at, fn); }
+function bpGustiHtml(g){ return bpLayerRun(bpGustiLayers, bpGustiHtmlBase, g); }
+function bpGustiPrintHtml(g){ return bpLayerRun(bpGustiPrintLayers, bpGustiPrintHtmlBase, g); }
+ function bpGustiModHtml(t){
+ var l = t.toLowerCase();
+ if(l.indexOf('senza') === 0) return '<span class="gx-m rm">🚫 SENZA ' + esc(t.replace(/^senza\s+/i, '').toUpperCase()) + '</span>';
+ if(t.charAt(0) === '+') return '<span class="gx-m ex">➕ EXTRA ' + esc(t.replace(/^\+\s*/, '').toUpperCase()) + '</span>';
+ return '<span class="gx-m">📝 ' + esc(t) + '</span>';
+ }
+ function bpGustiHtmlBase(g){
+ var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
+ var h = '<div class="gx"><div class="gx-h"><span class="gx-pie" style="background:' + bpGustiPie(g.parts.length) + '"></span>' + esc(g.label) + '</div>';
  g.parts.forEach(function(nm, i){
- var ing = bpGustiIng(nm);
- if(i) h += '<div class="gx-sep"><i></i><b>/</b><i></i></div>';
- h += '<div class="gx-p"><span class="gx-f">' + fr + '</span><div><div class="gx-n"><em>' + g.unit + ' ' + (i + 1) + '</em> ' + esc(nm.toUpperCase()) + '</div>' + (ing ? '<small>' + esc(ing) + '</small>' : '') + '</div></div>';
+ var ing = bpGustiIng(nm), md = (g.mods && g.mods[i]) || [];
+ if(i) h += '<div class="gx-sep"><i></i></div>';
+ h += '<div class="gx-p"><span class="gx-f">' + fr + '</span><div><div class="gx-n"><em>' + g.unit + ' ' + (i + 1) + '</em>' + esc(nm.toUpperCase()) + '</div>' +
+ (ing ? '<small>' + esc(ing) + '</small>' : '') + md.map(bpGustiModHtml).join('') + '</div></div>';
  });
  return h + '</div>';
-}
-function bpGustiPrintHtml(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '', h = '<div style="font-size:15px;font-weight:900;margin:2px 0">🍕 ' + esc(g.label) + '</div>';
+ }
+ function bpGustiPrintHtmlBase(g){
+ var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
+ var circ = 'display:inline-block;flex:none;width:19px;height:19px;line-height:17px;border:1.5px solid #000;border-radius:50%;text-align:center;font-size:12px;font-weight:900';
+ var h = '<div style="font-size:11px;font-weight:900;letter-spacing:.08em;margin:2px 0 2px;border-left:3px solid #000;padding-left:6px">🍕 ' + esc(g.label) + '</div>';
  g.parts.forEach(function(nm, i){
- if(i) h += '<div style="text-align:center;font-size:30px;font-weight:900;line-height:.9;border-top:3px dashed #000;margin:4px 0">/</div>';
- h += '<div style="font-size:18px;font-weight:900">' + fr + ' ' + g.unit + ' ' + (i + 1) + ': ' + esc(nm.toUpperCase()) + '</div>';
- var ing = bpGustiIng(nm); if(ing) h += '<div style="font-size:12px;font-weight:700;margin-left:18px">' + esc(ing) + '</div>';
+ if(i) h += '<div style="border-top:1px dashed #000;margin:2px 0 2px 28px"></div>';
+ var ing = bpGustiIng(nm), md = (g.mods && g.mods[i]) || [];
+ h += '<div style="display:flex;align-items:flex-start;gap:6px;border-left:3px solid #000;padding-left:6px"><span style="' + circ + '">' + fr + '</span><div><div style="font-size:15px;font-weight:900;line-height:1.15">' + esc(nm.toUpperCase()) + '</div>' +
+ (ing ? '<div style="font-size:10.5px;font-weight:700;line-height:1.15">' + esc(ing) + '</div>' : '') +
+ md.map(function(t){ var l = t.toLowerCase(); return '<div style="font-size:12px;font-weight:900;line-height:1.2">' + (l.indexOf('senza') === 0 ? '🚫 SENZA ' + esc(t.replace(/^senza\s+/i, '').toUpperCase()) : t.charAt(0) === '+' ? '➕ EXTRA ' + esc(t.replace(/^\+\s*/, '').toUpperCase()) : '📝 ' + esc(t)) + '</div>'; }).join('') + '</div></div>';
  });
  return h;
-}
+ }
 function bpNameHtml(baseName){ var g = bpGustiInfo(baseName); return g ? bpGustiHtml(g) : esc(baseName); }
 
 /* ================= CALCOLO AUTOMATICO CONSEGNA E RESTO CLIENTE ================= */
@@ -10051,7 +10084,14 @@ let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__befo
  );
 }
 
-async function runFullOrderExtraction(useAi=false){
+/* b28: runFullOrderExtraction = punto d'ingresso + livelli ordinati (bpAddExtractLayer, su bpLayerRun): 70 controllo cliente (registrato dal timer),
+   60 solo percorso tavolo/banco (taglia), 50 risposta vocale, 40 noteSaid, 30 registro voicelog, 20 snapshot "indietro" + openSmart,
+   10 nome dal testo + renderCart, sopra bpExtractBase. Un livello e' function(useAi, next) e chiama `next(useAi)` una volta, oppure ritorna senza chiamarlo.
+   La parte prima del primo await di ogni livello (e della base) gira subito, nella stessa chiamata. */
+var bpExtractLayers = [];
+function bpAddExtractLayer(at, fn){ bpLayerAdd(bpExtractLayers, at, fn); }
+function runFullOrderExtraction(useAi){ return bpLayerRun(bpExtractLayers, bpExtractBase, useAi); }
+async function bpExtractBase(useAi=false){
  let text = el('voiceSmartInput').value.trim();
  if(!text){
  el('voiceSmartInput').focus();
@@ -10073,7 +10113,14 @@ async function runFullOrderExtraction(useAi=false){
  }
 }
 
-function extractCustomerAndDeliveryFromText(raw){
+/* b30: extractCustomerAndDeliveryFromText = punto d'ingresso + livelli ordinati (bpAddExtractCustomerLayer, sync, su bpLayerRun):
+   40 percorso tavolo/banco (testo ripulito prima, applyRoute dopo), 30 dati dalla stessa frase (fillAr/fillIt), 20 telefono + pagamento/PAGATO/note/civico/nome in fondo/piattaforma,
+   10 telefono + "sporto" + tavolo/piattaforma/findName, sopra bpExtractCustomerBase. Un livello e' function(raw, next): chiama `next(raw2)` una volta e ritorna il suo risultato (extractedSummary).
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. I livelli si registrano al caricamento, nello stesso ordine delle vecchie 4 avvolgenti. */
+var bpExtractCustomerLayers = [];
+function bpAddExtractCustomerLayer(at, fn){ bpLayerAdd(bpExtractCustomerLayers, at, fn); }
+function extractCustomerAndDeliveryFromText(raw){ return bpLayerRun(bpExtractCustomerLayers, bpExtractCustomerBase, raw); }
+function bpExtractCustomerBase(raw){
  let text = String(raw||'');
  let extractedSummary = [];
 
@@ -10273,7 +10320,26 @@ function extractModsFromSegment(segText, prodHint){
  return __res;
 }
 
-function processSpokenOrder(transcript, isAuto=false){
+/* b24: processSpokenOrder = punto d'ingresso + livelli ordinati (bpAddSpokenLayer, sync): 100 correzioni apprese (prep), 90 dati arabi fuori dagli articoli (stripAr),
+   80 alias appresi, 70 comandi di correzione (cmd, taglia), 60 registro voicelog, 50 sconto/totale piattaforma, 40 snapshot "indietro",
+   30 avviso esauriti, 20 percorso tavolo/asporto/consegna (taglia), 10 pulizia testo + lettore arabo (arProcess) sopra bpProcessSpokenBase.
+   Un livello e' function(t, isAuto, next): chiama `return next(t2, isAuto2)` (una sola volta, anche con testo modificato) per passare al livello piu' interno, oppure ritorna senza chiamarlo.
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. */
+var bpSpokenLayers = [];
+function bpAddSpokenLayer(at, fn){
+ var i = 0; while(i < bpSpokenLayers.length && bpSpokenLayers[i].at <= at) i++;
+ bpSpokenLayers.splice(i, 0, {at: at, fn: fn});
+}
+function bpSpokenRun(t, isAuto){
+ var ls = bpSpokenLayers.slice().reverse(), k = 0;
+ function next(t2, a2){
+  if(k < ls.length){ var l = ls[k++]; return l.fn(t2, a2, next); }
+  return bpProcessSpokenBase(t2, a2);
+ }
+ return next(t, isAuto);
+}
+function processSpokenOrder(t, isAuto){ return bpSpokenRun(t, isAuto); }
+function bpProcessSpokenBase(transcript, isAuto=false){
  let raw = String(transcript||'').trim();
  if(!raw) return false;
 
@@ -10576,7 +10642,18 @@ async function doSignIn(){
  }
 }
 
-function doDirectEnter(){
+/* b34: doDirectEnter = punto d'ingresso + livelli ordinati (bpAddDirectEnterLayer) sopra bpDoDirectEnterBase.
+   Un livello e' async function(next). Dall'esterno all'interno: 30 email dipendente, 20 ingresso offline,
+   10 login con PIN (NON chiama next: sostituisce la base). La base gira solo se il livello 10 non e' installato. */
+var bpDirectEnterLayers = [];
+function bpAddDirectEnterLayer(at, fn){ bpLayerAdd(bpDirectEnterLayers, at, fn); }
+function bpDoDirectEnterRun(){
+var ls = bpDirectEnterLayers.slice();
+function from(k){ return function(){ return k < 0 ? bpDoDirectEnterBase() : ls[k].fn(from(k - 1)); }; }
+return from(ls.length - 1)();
+}
+function doDirectEnter(){ return bpDoDirectEnterRun(); }
+function bpDoDirectEnterBase(){
  doSaveConfig();
  if(!connect())return;
  showApp({email: el('email').value.trim() || 'Cassa Staff'});
@@ -10598,6 +10675,22 @@ async function doSignUp(){
  }
 }
 
+/* b16: registry for post-login timers (replaces 3 wrapper layers of showApp) */
+window.__bpShowAppHooks = window.__bpShowAppHooks || [];
+window.__bpShowAppRan = window.__bpShowAppRan || false;
+function bpRunShowAppHooks(){
+  window.__bpShowAppHooks.forEach(function(h){
+    setTimeout(function(){ try{ h.fn(); }catch(e){ bpWarn(e); } }, h.delay);
+  });
+}
+window.bpOnShowApp = function(fn, delay){
+  if(typeof fn!=='function') return;
+  window.__bpShowAppHooks.push({fn:fn, delay:delay});
+  // late registration: showApp already ran in this session, so start this hook now too
+  if(window.__bpShowAppRan){
+    setTimeout(function(){ try{ fn(); }catch(e){ bpWarn(e); } }, delay);
+  }
+};
 function showApp(user){
  el('loginScreen').classList.add('hidden');
  el('app').classList.remove('hidden');
@@ -10630,6 +10723,8 @@ function showApp(user){
  .on('postgres_changes',{event:'*',schema:'public',table:'menu'},()=>{ clearTimeout(window.__bpMenuT); window.__bpMenuT = setTimeout(function(){ loadMenu(); }, 300); })
  .subscribe(function(status){ window.__bpRtStatus = status; });
  }catch(e){ bpWarn(e); }
+ window.__bpShowAppRan = true;
+ bpRunShowAppHooks();
 }
 
 function doLogout(){
@@ -10651,7 +10746,26 @@ function lockCassaView(){
  el('cassaLockedView').classList.remove('hidden');
 }
 
-function switchTab(tabName){
+/* b25: switchTab = punto d'ingresso + livelli ordinati (bpAddTabLayer, sync): 130 tab Piano (taglia), 120 chiamate, 110 fattorini, 100 crediti, 90 cucina (ridisegno),
+   80 chiusura Strumenti, 70 fit (solo se BP_PERF.fit !== 0), 60 cronologia tab (Indietro/pushState: legge curTab() PRIMA), 50 traduzione differita, 40 focus #b52Line (puntatore preciso),
+   30 focus riquadro ordine, 20 barra nav + scroll in alto, 10 Storico (tab all) sopra bpSwitchTabBase.
+   Un livello e' function(name, next): chiama `return next(name)` (una sola volta) per passare al livello piu' interno, oppure ritorna senza chiamarlo.
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base; le azioni "dopo" girano in ordine inverso. window.switchTab e switchTab sono lo stesso binding (nessuna riassegnazione). */
+var bpTabLayers = [];
+function bpAddTabLayer(at, fn){
+ var i = 0; while(i < bpTabLayers.length && bpTabLayers[i].at <= at) i++;
+ bpTabLayers.splice(i, 0, {at: at, fn: fn});
+}
+function bpTabRun(name){
+ var ls = (bpTabLayers || []).slice().reverse(), k = 0;
+ function next(n2){
+  if(k < ls.length){ var l = ls[k++]; return l.fn(n2, next); }
+  return bpSwitchTabBase(n2);
+ }
+ return next(name);
+}
+function switchTab(tabName){ return bpTabRun(tabName); }
+function bpSwitchTabBase(tabName){
  document.querySelectorAll('[data-tab]').forEach(b=>{
  b.classList.toggle('active', b.getAttribute('data-tab')===tabName);
  });
@@ -10732,7 +10846,7 @@ function toggleAddress(){
 }
 
 /* ================= CARICAMENTO E MENU A TENDINA CATEGORIE & PRODOTTI ================= */
-async function loadMenu(){
+async function bpLoadMenuCore(){
  if(!sb)return;
  try{
  let {data,error}=await sb.from('menu').select('*').order('category').order('name');
@@ -10746,6 +10860,14 @@ async function loadMenu(){
  populateProductDropdown();
  renderAdminMenu();
  }catch(e){ bpWarn(e); }
+}
+
+/* b19: loadMenu: caricamento core + hook dopo il caricamento (ex wrapper: hydrate offline / saveCaches) */
+window.bpLoadMenuAfter = window.bpLoadMenuAfter || [];
+async function loadMenu(){
+  await bpLoadMenuCore();
+  var hs=window.bpLoadMenuAfter;
+  for(var i=0;i<hs.length;i++){ try{ hs[i](); }catch(e){ bpWarn(e); } }
 }
 
 function getActiveMenu(){return allMenu.filter(x=>x.active!==false);}
@@ -10788,7 +10910,7 @@ function updateMobileCartBar(){
  el('mcbText').textContent = n + ' pz · ' + euro(getGrandTotal());
  bar.classList.toggle('show', onNew && n > 0);
 }
-function renderCart(){
+function bpCartBase(){
  let box=el('cart');box.innerHTML='';
  if(!cart.size){box.innerHTML='<p class="muted">Usa i menu a tendina qui a sinistra o l\'estrattore da Testo/Foto 📞📷.</p>';}
  cart.forEach((it,key)=>{
@@ -10860,6 +10982,16 @@ function renderCart(){
  el('total').textContent = euro(grandTotal);
  updateMobileCartBar();
  updateRestoUI(grandTotal);
+}
+/* b15: renderCart = before hooks (newest first) + base + after hooks (oldest first) */
+function bpCartBefore(f){ (window.bpCartPre = window.bpCartPre || []).push(f); }
+function bpCartAfter(f){ (window.bpCartPost = window.bpCartPost || []).push(f); }
+function renderCart(){
+ var b = (window.bpCartPre || []).slice(), a = (window.bpCartPost || []).slice(), i;
+ for(i = b.length - 1; i >= 0; i--) b[i]();
+ var r = bpCartBase.apply(this, arguments);
+ for(i = 0; i < a.length; i++) a[i]();
+ return r;
 }
 
 function openCartIngModal(key){
@@ -11216,10 +11348,27 @@ async function _doSaveOrderCore(){
  el('saveOrder').disabled=false;
 }
 
-/* doSaveOrder = _doSaveOrderCore + anti doppio salvataggio + id salvato (ex patch v24-a) */
+/* b23: doSaveOrder = punto d'ingresso + livelli ordinati (bpAddSaveLayer: 10 offline, 20 ordine di ieri (v38), 30 pulizia box (v39), 40 articoli non disponibili,
+   50 ingredienti esauriti, 60 prenotazioni tavoli, 70 schermata di conferma, 80 tavolo occupato (Ops), 90 cliente senza dati) sopra bpDoSaveOrderBase.
+   Un livello e' async function(next): chiama `await next()` (una sola volta) per passare al livello piu' interno, oppure ritorna senza chiamarlo.
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. Nessun chiamante passa argomenti a doSaveOrder. */
+var bpSaveLayers = [];
+function bpAddSaveLayer(at, fn){
+ var i = 0; while(i < bpSaveLayers.length && bpSaveLayers[i].at <= at) i++;
+ bpSaveLayers.splice(i, 0, {at: at, fn: fn});
+}
+function bpSaveRun(){
+ var ls = bpSaveLayers.slice().reverse(), k = 0;
+ function next(){
+  if(k < ls.length){ var l = ls[k++]; return l.fn(next); }
+  return bpDoSaveOrderBase();
+ }
+ return next();
+}
+/* base = _doSaveOrderCore + anti doppio salvataggio + id salvato (ex patch v24-a) */
 var __saveInFlight = false;
 window.__lastSavedOrderId = null;
-async function doSaveOrder(){
+async function bpDoSaveOrderBase(){
  if(__saveInFlight) return null;
  __saveInFlight = true;
  var wasEdit = editingOrderId;
@@ -11229,6 +11378,7 @@ async function doSaveOrder(){
  if(wasEdit) return (editingOrderId == null) ? wasEdit : null;
  return (cart.size === 0 && window.__lastSavedOrderId) ? window.__lastSavedOrderId : null;
 }
+async function doSaveOrder(){ return bpSaveRun(); }
 
 /* Avviso ordine duplicato (ex patch v31): true = si puo' salvare, false = utente ha annullato */
 function bpCheckCreditOrder(){
@@ -11878,7 +12028,7 @@ async function _loadOrdersNow(){
  }catch(e){ bpWarn(e); }
 }
 
-/* loadOrders = _loadOrdersNow con raggruppamento delle chiamate ravvicinate (ex patch v25-debounce) */
+/* b20: bpLoadOrdersCore = _loadOrdersNow con raggruppamento delle chiamate ravvicinate (ex patch v25-debounce); loadOrders e' il punto d'ingresso piu' sotto */
 var __loWaiters = [], __loTimer = null, __loRunning = false, __loRerun = false;
 function __loSchedule(){ if(__loTimer) clearTimeout(__loTimer); __loTimer = setTimeout(__loFlush, 150); }
 function __loFlush(){
@@ -11890,7 +12040,15 @@ function __loFlush(){
  if(__loRerun || __loWaiters.length){ __loRerun = false; __loSchedule(); }
  });
 }
-function loadOrders(){ return new Promise(function(res){ __loWaiters.push(res); __loSchedule(); }); }
+function bpLoadOrdersCore(){ return new Promise(function(res){ __loWaiters.push(res); __loSchedule(); }); }
+
+/* b20: loadOrders: punto d'ingresso unico = core (raggruppamento 150 ms) + hook dopo il caricamento (ex wrapper: hydrate offline / saveCaches) */
+window.bpLoadOrdersAfter = window.bpLoadOrdersAfter || [];
+async function loadOrders(){
+  await bpLoadOrdersCore();
+  var hs=window.bpLoadOrdersAfter;
+  for(var i=0;i<hs.length;i++){ try{ hs[i](); }catch(e){ bpWarn(e); } }
+}
 
 function normStatus(s){
  let v=String(s||'Nuovo').trim().toLowerCase();
@@ -11953,6 +12111,35 @@ function renderStatusFilters(openList){
 /* Estensioni che disegnano elementi extra dopo renderOrders (radar cucina, pulsanti stato, WhatsApp, pagamento, rider) */
 var __renderOrdersHooks = [];
 
+/* b21: filtri della lista ordini (prima erano 3 wrapper: accesso staff -> autista -> viewer).
+   bpAddOrdersFilter(at, fn): fn(list) ritorna undefined (nessun effetto) oppure {orders?, post?, leave?}.
+   Ordine fisso per `at` (10 accesso, 20 autista, 30 viewer). post() gira dopo il core (in ordine inverso),
+   leave() sempre nel finally (in ordine inverso), poi `orders` torna alla lista completa. */
+var bpRenderOrdersFilters = [];
+function bpAddOrdersFilter(at, fn){
+ var i = 0; while(i < bpRenderOrdersFilters.length && bpRenderOrdersFilters[i].at <= at) i++;
+ bpRenderOrdersFilters.splice(i, 0, {at: at, fn: fn});
+}
+var __bpRoIn = 0;
+function renderOrders(){
+ if(__bpRoIn) return bpRenderOrdersCore.apply(this, arguments); /* chiamata annidata: come prima, nessun filtro */
+ var full = orders, done = [];
+ __bpRoIn++;
+ try{
+  for(var i = 0; i < bpRenderOrdersFilters.length; i++){
+   var t = bpRenderOrdersFilters[i].fn(orders);
+   if(t){ done.push(t); if(Array.isArray(t.orders)) orders = t.orders; }
+  }
+  var rv = bpRenderOrdersCore.apply(this, arguments);
+  for(var j = done.length - 1; j >= 0; j--){ if(done[j].post){ try{ done[j].post(); }catch(e){ console.warn('[bp] renderOrders post', e); } } }
+  return rv;
+ } finally {
+  orders = full;
+  for(var k = done.length - 1; k >= 0; k--){ if(done[k].leave){ try{ done[k].leave(); }catch(e){ console.warn('[bp] renderOrders leave', e); } } }
+  __bpRoIn--;
+ }
+}
+
 function formatScheduledBadge(o){
   if((o.is_scheduled || o.isScheduled) && o.scheduled_at){
     var d = new Date(o.scheduled_at);
@@ -11962,7 +12149,7 @@ function formatScheduledBadge(o){
   return '';
 }
 
-function renderOrders(){
+function bpRenderOrdersCore(){
  let rawOpenList = orders.filter(o=>!['Completato','Annullato'].includes(normStatus(o.status)));
  let sortedOpenList = sortOpenOrdersList(rawOpenList);
 
@@ -12080,7 +12267,7 @@ function bpCardGroupedItems(items){
  }catch(e){ try{ bpWarn(e); }catch(_){} return ''; }
 }
 
-function renderOrderList(id, list, isOpenTab=false){
+function bpOrderListCore(id, list, isOpenTab=false){
  let box=el(id);box.innerHTML='';
  /* v101: ruolo "viewer" (pizzaiolo / kebabbaro): solo ordini del giorno corrente (il giorno cambia alle 05:00) */
  if(window.bpAccFilter) list=window.bpAccFilter(list);
@@ -12182,6 +12369,38 @@ function renderOrderList(id, list, isOpenTab=false){
  });
 }
 
+/* b17: punto d'ingresso unico di renderOrderList (ex 3 wrapper: tab nascosto, skip allOrders, hook dopo il rendering) */
+window.__bpOrdersDirty = window.__bpOrdersDirty || false;
+window.bpOrderListAfter = window.bpOrderListAfter || [];
+function bpOrdersTabHidden(){ var t=document.getElementById('ordersTab'); return !!(t&&t.classList.contains('hidden')); }
+/* b18: chiavi e impronte delle card (ex bpMorph; nomi con prefisso per non toccare keyOf dei clienti) */
+function bpOrderKey(n){ if(!n||n.nodeType!==1) return null; var h=n.querySelector('h3'); var m=h&&/#(\d+)/.exec(h.textContent); return m?m[1]:null; }
+function bpOrderSig(n,k,byId){ var raw=n.outerHTML; if(k&&byId[k]){ try{ raw+='|'+JSON.stringify(byId[k])+'|'+JSON.stringify((typeof itemsByOrder!=='undefined'&&itemsByOrder.get(byId[k].id))||[]); }catch(e){} } return raw; }
+
+/* corpo di renderOrderList: punto d'ingresso unico (tab nascosto, skip allOrders, hook dopo il rendering) */
+function bpRenderOrderListBody(id, list, isOpenTab){
+  if((id==='allOrders'||id==='openOrders') && bpOrdersTabHidden()){ window.__bpOrdersDirty=true; return; }
+  if(id!=='allOrders') bpOrderListCore(id, list, isOpenTab);
+  var hooks=window.bpOrderListAfter;
+  for(var i=0;i<hooks.length;i++){ try{ hooks[i](id, list, isOpenTab); }catch(e){ bpWarn(e); } }
+}
+
+/* b18: renderOrderList: istantanea -> corpo -> riconciliazione delle card (ex bpMorph) */
+function renderOrderList(id, list, isOpenTab=false){
+  var box=document.getElementById(id);
+  if(!box) return bpRenderOrderListBody(id, list, isOpenTab);
+  var oldKeyed={},oldRaw={};
+  Array.prototype.forEach.call(box.children,function(n){ if(n.__sig){ var k=bpOrderKey(n); if(k) oldKeyed[k]=n; else (oldRaw[n.__sig]=oldRaw[n.__sig]||[]).push(n); } });
+  var byId={}; (list||[]).forEach(function(o){ byId[o.id]=o; });
+  bpRenderOrderListBody(id, list, isOpenTab);
+  Array.prototype.slice.call(box.children).forEach(function(n){
+   var k=bpOrderKey(n), sig=bpOrderSig(n,k,byId), old=null;
+   if(k){ old=oldKeyed[k]; if(old && old.__sig===sig){ box.replaceChild(old,n); return; } if(old){ try{ var hh=old.__h||old.offsetHeight; if(hh>40){ n.style.minHeight=hh+'px'; n.__h=hh; setTimeout(function(){ n.style.minHeight=''; },4000); } }catch(e){} } }
+   else { var a=oldRaw[sig]; if(a && a.length){ old=a.shift(); box.replaceChild(old,n); return; } }
+   n.__sig=sig;
+  });
+}
+
 /* ===== v53: link tracking ordine per il cliente (richiede 01_tracking.sql + track.html) ===== */
 function bpTableNo(o){
  if(!o) return '';
@@ -12238,11 +12457,31 @@ async function _updateOrderStatusCore(orderId,newStatus){
  }
 }
 
-/* updateOrderStatus = _updateOrderStatusCore + aggiornamento elenco Storico (ex patch v24-b) */
-async function updateOrderStatus(id, st){
+/* b22: updateOrderStatus = punto d'ingresso + livelli ordinati (bpAddStatusLayer: 10 offline, 20 WhatsApp, 30 pizzaiolo) sopra bpUpdateOrderStatusBase.
+   Un livello e' async function(id, st, next): chiama `await next()` (una sola volta) per passare al livello piu' interno, oppure ritorna senza chiamarlo.
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. bpStatusRun(below, id, st) esegue solo i livelli con at < below
+   (serve al pizzaiolo: setStatus salta il proprio livello, come prima). */
+var bpStatusLayers = [];
+function bpAddStatusLayer(at, fn){
+ var i = 0; while(i < bpStatusLayers.length && bpStatusLayers[i].at <= at) i++;
+ bpStatusLayers.splice(i, 0, {at: at, fn: fn});
+}
+function bpStatusRun(below, id, st){
+ var ls = [];
+ for(var i = bpStatusLayers.length - 1; i >= 0; i--){ if(bpStatusLayers[i].at < below) ls.push(bpStatusLayers[i]); }
+ var k = 0;
+ function next(){
+  if(k < ls.length){ var l = ls[k++]; return l.fn(id, st, next); }
+  return bpUpdateOrderStatusBase(id, st);
+ }
+ return next();
+}
+/* base = _updateOrderStatusCore + aggiornamento elenco Storico (ex patch v24-b) */
+async function bpUpdateOrderStatusBase(id, st){
  await _updateOrderStatusCore(id, st);
  try{ if(window.__storReload) window.__storReload(); }catch(e){ bpWarn(e); }
 }
+async function updateOrderStatus(id, st){ return bpStatusRun(Infinity, id, st); }
 
 /* ================= COSTRUZIONE RICEVUTA / COMANDA PROFESSIONALE v11 ================= */
 function splitProductAndMods(rawName){
@@ -13225,7 +13464,19 @@ async function showDetails(o, quiet){
 
 /* ================= STAMPA DIRETTA SENZA PAGINA BIANCA (80mm & A4) ================= */
 var currentPrintedOrder = null;
-function printReceiptWindow(format){
+/* b35: printReceiptWindow = punto d'ingresso + livelli ordinati (bpAddPrintReceiptLayer) sopra bpPrintReceiptWindowBase.
+   Un livello e' function(format, next). Dall'esterno all'interno: 30 numero/copia (COPIA?; se rifiuti NON chiama next),
+   20 stampa diretta ESC/POS (se attiva NON chiama next; se fallisce richiama la base direttamente, non next),
+   10 termica RawBT (se attiva e non occupata; se fallisce richiama la base). La base e' window.print(). */
+var bpPrintReceiptLayers = [];
+function bpAddPrintReceiptLayer(at, fn){ bpLayerAdd(bpPrintReceiptLayers, at, fn); }
+function bpPrintReceiptWindowRun(format){
+var ls = bpPrintReceiptLayers.slice();
+function from(k){ return function(f){ return k < 0 ? bpPrintReceiptWindowBase(f) : ls[k].fn(f, from(k - 1)); }; }
+return from(ls.length - 1)(format);
+}
+function printReceiptWindow(format){ return bpPrintReceiptWindowRun(format); }
+function bpPrintReceiptWindowBase(format){
  // formato pagina (ex v25-print)
  var st = document.getElementById('bpPageStyle');
  if(!st){ st = document.createElement('style'); st.id = 'bpPageStyle'; document.head.appendChild(st); }
@@ -13355,25 +13606,6 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 })();
 /* ===== v19 END ===== */
 
-/* ---------- SEZIONE 2: blocco 1 ---------- */
-try{
-(function bpV20(){
- if(window.__bpV20) return; window.__bpV20 = true;
- var k = "bp_cart_ultra", u = false;
- try{ u = localStorage.getItem(k) === "1"; }catch(e){ bpWarn(e); }
- var cart = document.getElementById("cart"); if(!cart) return;
- var btn = document.createElement("button");
- btn.type = "button"; btn.id = "bpCartCompactBtn"; btn.className = "secondary btn-sm";
- function apply(){
- document.body.classList.toggle("bp-cart-ultra", u);
- btn.textContent = u ? "↕️ Espandi carrello" : "🗜️ Comprimi carrello";
- }
- btn.onclick = function(){ u = !u; try{ localStorage.setItem(k, u ? "1" : "0"); }catch(e){ bpWarn(e); } apply(); };
- cart.parentNode.insertBefore(btn, cart);
- apply();
-})();
-}catch(e){ console.error("[bp] sezione non caricata: blocco 1", e); }
-
 /* ---------- SEZIONE 3: blocco 2 ---------- */
 try{
 (function(){
@@ -13402,8 +13634,7 @@ var payF='all', dayList=[];
  }
  pfBar.onclick=function(e){ var b=e.target.closest('[data-pf]'); if(!b) return; payF=b.getAttribute('data-pf'); drawPayF(); showList(); };
 
- var _rol=renderOrderList;
- renderOrderList=function(id,l,o){ if(id==='allOrders') return; _rol(id,l,o); };
+ var _rol=bpOrderListCore;
 
  function draw(){
  var first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
@@ -13449,8 +13680,8 @@ var payF='all', dayList=[];
  el('stNext').onclick=function(){m++;if(m>11){m=0;y++;}loadMonth();};
  el('stGrid').onclick=function(e){var b=e.target.closest('[data-d]'); if(b) loadDay(b.getAttribute('data-d'));};
 
- var _sw=switchTab;
- switchTab=function(t){ _sw(t); if(t==='all'){ loadMonth(); loadDay(sel); } };
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(10, function(t, next){ next(t); if(t==='all'){ loadMonth(); loadDay(sel); } });
+ else console.error('[bp] bpAddTabLayer mancante: Storico (tab all) non attivo');
 })();
 }catch(e){ console.error("[bp] sezione non caricata: blocco 2", e); }
 
@@ -13759,14 +13990,14 @@ try{
 
  /* 7. فتح السلة تلقائياً + اختصارات لوحة المفاتيح */
  if(has("autoCartAndKeys")){
- var _origRenderCart = renderCart;
- renderCart = function(){
- _origRenderCart();
+ 
+ bpCartAfter(function(){
+ 
  if(cart.size > 0){
  var accC = el("bpAccCart");
  if(accC && !accC.open) accC.open = true;
  }
- };
+ });
  var accP = el("bpAccProd");
  if(accP) accP.open = true;
 
@@ -14035,16 +14266,6 @@ try{
 })();
 }catch(e){ console.error("[bp] sezione non caricata: حساب تكلفة الإضافات تلقائياً بنفس منطق الكاشير اليدوي", e); }
 
-/* ---------- SEZIONE 6: v23 ULTRA PRO / v24-b -> integrata in updateOrderStatus ---------- */
-
-/* ---------- SEZIONE 7: v24-a -> integrata in doSaveOrder ---------- */
-
-/* ---------- SEZIONE 8: v24-e -> integrata in triggerNewOrderNotification ---------- */
-
-/* ---------- SEZIONE 9: v24-c -> integrata in getOrderUrgencyMeta ---------- */
-
-/* ---------- SEZIONE 10: v24-d -> integrata in getItemsSubtotal/getGrandTotal ---------- */
-
 /* ---------- SEZIONE 11: v25-pin: staff PIN login (Supabase Auth), session is remembered ---------- */
 try{
 /* v25-pin: staff PIN login (Supabase Auth), session is remembered */
@@ -14055,7 +14276,8 @@ try{
  var box = document.createElement('div'); box.className = 'field'; box.style.margin = '0 0 10px';
  box.innerHTML = '<label>🔐 PIN staff</label><input id="staffPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN staff">';
  btn.parentNode.insertBefore(box, btn);
- doDirectEnter = async function(){
+ if(typeof bpAddDirectEnterLayer !== 'function') console.error('[bp] bpAddDirectEnterLayer mancante: accesso con PIN non attivo');
+ else bpAddDirectEnterLayer(10, async function(next){
  doSaveConfig(); if(!connect()) return;
  try{
  var cur = await sb.auth.getSession();
@@ -14074,7 +14296,7 @@ try{
  localStorage.setItem('bp_staff_email', email); localStorage.setItem('bp_require_pin', '1');
  el('staffPin').value = '';
  showApp(r.data.user);
- };
+ });
 })();
 }catch(e){ console.error("[bp] sezione non caricata: v25-pin: staff PIN login (Supabase Auth), session is remembered", e); }
 
@@ -14199,12 +14421,9 @@ try{
  saveCustomerDirectoryToStorage();
  }catch(e){ bpWarn(e); }
  }
- var orig = showApp;
- showApp = function(u){ orig(u); setTimeout(load, 800); };
+ bpOnShowApp(load, 800);
 })();
 }catch(e){ console.error("[bp] sezione non caricata: v25-customers: shared customer book from the database (optional table)", e); }
-
-/* ---------- SEZIONE 15: v25-debounce -> integrata in loadOrders ---------- */
 
 /* ---------- SEZIONE 16: v25-wake: keep screen on, vibrate on new order, unlock audio ---------- */
 try{
@@ -14231,8 +14450,6 @@ try{
  bpTimerFor('s16_wake')(function(){ if(!lock) acquire(); }, 60000);
 })();
 }catch(e){ console.error("[bp] sezione non caricata: v25-wake: keep screen on, vibrate on new order, unlock audio", e); }
-
-/* ---------- SEZIONE 17: v25-print -> integrata in printReceiptWindow ---------- */
 
 /* ---------- SEZIONE 18: v25-sw: register the optional service worker (sw.js next to the page) ---------- */
 try{
@@ -14290,10 +14507,10 @@ try{
  }
  }catch(e){ bpWarn(e); }
  }
- var lm = loadMenu;
- loadMenu = async function(){ await lm(); if(!allMenu.length){ if(!online) hydrate(); } else saveCaches(); };
- var lo = loadOrders;
- loadOrders = async function(){ await lo(); if(!orders.length){ if(!online) hydrate(); } else saveCaches(); };
+ window.bpLoadMenuAfter = window.bpLoadMenuAfter || [];
+ window.bpLoadMenuAfter.push(function(){ if(!allMenu.length){ if(!online) hydrate(); } else saveCaches(); });
+ window.bpLoadOrdersAfter = window.bpLoadOrdersAfter || [];
+ window.bpLoadOrdersAfter.push(function(){ if(!orders.length){ if(!online) hydrate(); } else saveCaches(); });
 
  /* ---------- local order queue ---------- */
  function qGet(){ return jget(QK, []); }
@@ -14343,22 +14560,22 @@ try{
  setMsg('orderMsg', '📴 Ordine ' + q.local_id + ' salvato OFFLINE (' + euro(q.total) + '). Sarà inviato appena torna la connessione.', 'success');
  return q.local_id;
  }
- var ds = doSaveOrder;
- doSaveOrder = async function(){
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(10, async function(next){
  if(!bpConfirmDuplicateOrder()) return; // avviso duplicato (ex patch v31)
- if(!cart.size) return ds();
+ if(!cart.size) return next();
  if(editingOrderId && !online){ setMsg('orderMsg', '📴 Modifica non disponibile offline: riprova quando torna la connessione.', 'error'); return null; }
  if(!editingOrderId && !online){
- if(el('type').value === 'Consegna' && !el('address').value.trim()) return ds();
+ if(el('type').value === 'Consegna' && !el('address').value.trim()) return next();
  return enqueueCurrent();
  }
- var r = await ds();
+ var r = await next();
  if(cart.size && !editingOrderId && /fetch|network|load failed|timeout|ERR_/i.test((el('orderMsg').textContent || ''))){
  check();
  return enqueueCurrent();
  }
  return r;
- };
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: salvataggio offline non attivo');
  var spb = el('savePrintOrderBtn');
  if(spb) spb.onclick = async function(){
  if(!cart.size){ setMsg('orderMsg', 'Aggiungi almeno un prodotto.', 'error'); return; }
@@ -14403,15 +14620,15 @@ try{
  }
 
  /* ---------- status changes while offline ---------- */
- var us = updateOrderStatus;
- updateOrderStatus = async function(id, st){
+ if(typeof bpAddStatusLayer === 'function') bpAddStatusLayer(10, async function(id, st, next){
  if(!online){
  var p = jget(SK, {}); p[id] = st; jset(SK, p);
  var t = orders.find(function(x){ return x.id === id; }); if(t) t.status = st;
  renderOrders(); toast('📴 Stato salvato offline', 'Verrà inviato appena torna la connessione'); return;
  }
- return us(id, st);
- };
+ return next();
+ });
+ else console.error('[bp] bpAddStatusLayer mancante: stato offline non attivo');
 
  /* ---------- sync ---------- */
  async function flushStatus(){
@@ -14500,8 +14717,8 @@ try{
  }catch(e){ bpWarn(e); }
  return null;
  }
- var dde = doDirectEnter;
- doDirectEnter = async function(){
+ if(typeof bpAddDirectEnterLayer !== 'function') console.error('[bp] bpAddDirectEnterLayer mancante: ingresso offline non attivo');
+ else bpAddDirectEnterLayer(20, async function(next){
  if(Date.now() - lastProbe > 8000) await check();
  if(!online){
  var s = storedSession();
@@ -14509,8 +14726,8 @@ try{
  setMsg('loginMsg', '📴 Nessuna connessione e nessun accesso salvato su questo dispositivo: collegati almeno una volta online con il PIN.', 'error');
  return;
  }
- return dde();
- };
+ return next();
+ });
 
  window.__bpOff = {check: check, setOnline: setOnline, flush: flushQueue, syncPending: syncPending, qGet: qGet, hydrate: hydrate, saveCaches: saveCaches, jget: jget};
  renderQueue(); if(!online) hydrate(); check();
@@ -14681,21 +14898,19 @@ try{
  inp.value = localStorage.getItem('bp_staff_email') || list()[0] || '';
  function mirror(){ var m = el('email'); if(m) m.value = inp.value.trim(); }
  inp.addEventListener('input', mirror); mirror();
- var orig = doDirectEnter;
- doDirectEnter = async function(){
+ if(typeof bpAddDirectEnterLayer !== 'function') console.error('[bp] bpAddDirectEnterLayer mancante: email dipendente non memorizzata');
+ else bpAddDirectEnterLayer(30, async function(next){
  mirror();
- var r = await orig.apply(this, arguments);
+ var r = await next();
  try{ if(!el('app').classList.contains('hidden')){ remember(inp.value); fill(); } }catch(e){ bpWarn(e); }
  return r;
- };
+ });
  var lo = document.querySelector('#userBar button[onclick*="doLogout"]');
  if(lo) lo.textContent = '🔄 Cambia utente';
  var ol = doLogout;
  doLogout = function(){ try{ el('staffPin').value = ''; }catch(e){ bpWarn(e); } return ol.apply(this, arguments); };
 })();
 }catch(e){ console.error("[bp] sezione non caricata: blocco 21", e); }
-
-/* ---------- SEZIONE 23: v29-updater -> integrata in buildReceiptHtml ---------- */
 
 /* ---------- SEZIONE 24: ruoli, storia ordine, schermata cucina (v31) ---------- */
 try{
@@ -17779,7 +17994,14 @@ window.bpHalfAsk = function(it){
   };
   step(0);
 };
-function arParseOrder(text){
+/* b31: arParseOrder = punto d'ingresso + livelli ordinati (bpAddArParseLayer, sync, su bpLayerRun):
+   40 correzioni apprese (__arOriginal, alias ASR, __arRawSpoken, prep), 30 lattosio/glutine nella stessa frase (richiama next piu' volte), 20 alias appresi (gemAliasRewrite),
+   10 pulizia testo + note cottura/solo/extra kebab/piu', sopra bpArParseBase. Un livello e' function(text, next): next(text2) esegue i livelli piu' interni e la base; ritorna l'array items (con .unparsed).
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. I livelli si registrano al caricamento, nello stesso ordine delle vecchie 4 avvolgenti. */
+var bpArParseLayers = [];
+function bpAddArParseLayer(at, fn){ bpLayerAdd(bpArParseLayers, at, fn); }
+function arParseOrder(text){ return bpLayerRun(bpArParseLayers, bpArParseBase, text); }
+function bpArParseBase(text){
  var __rawToks = String(window.__arRawSpoken || text || "").toLowerCase().replace(/[.,;:!?'"]/g, " ").split(/\s+/).filter(Boolean);
  var pendSz = null, pendBaby = false, __hh = [], toks = window.bpHalfPre(arTok(text).filter(function(w){ return w !== "e" && w !== "ed" && w !== "اي"; }), __hh), items = [], cur = null, mode = null, pq = null, last = -1, solo = false, pendMenu = false, all = ingUnique(getAllKnownIngredients()); AR_HINT = null;
  for(var i = 0; i < toks.length; i++){
@@ -17883,7 +18105,25 @@ function bpVoiceIsFullOrder(text){
  return false;
 }
 window.bpVoiceIsFullOrder = bpVoiceIsFullOrder;
-function bpVoiceSmartFinal(text){
+/* b26: bpVoiceSmartFinal = punto d'ingresso + livelli ordinati (bpAddVoiceLayer, sync): 50 risposta vocale, 40 riserva Gemini ("search" -> "order"),
+   30 comandi di correzione (cmd, taglia), 20 registro voicelog, 10 percorso tavolo/asporto/consegna (taglia) sopra bpVoiceSmartFinalBase.
+   Un livello e' function(text, next): chiama `return next(text)` (una sola volta) per passare al livello piu' interno, oppure ritorna senza chiamarlo.
+   Il valore di ritorno resta "order" | "add" | "search". Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. */
+var bpVoiceLayers = [];
+function bpAddVoiceLayer(at, fn){
+  var i = 0; while(i < bpVoiceLayers.length && bpVoiceLayers[i].at <= at) i++;
+  bpVoiceLayers.splice(i, 0, {at: at, fn: fn});
+}
+function bpVoiceRun(text){
+  var ls = bpVoiceLayers.slice().reverse(), k = 0;
+  function next(t2){
+   if(k < ls.length){ var l = ls[k++]; return l.fn(t2, next); }
+   return bpVoiceSmartFinalBase(t2);
+  }
+  return next(text);
+}
+function bpVoiceSmartFinal(text){ return bpVoiceRun(text); }
+function bpVoiceSmartFinalBase(text){
  /* ritorna: "order" | "add" | "search" */
  text = String(text || "").trim(); if(!text) return "search";
  if(bpVoiceIsFullOrder(text)){
@@ -17914,7 +18154,19 @@ function bpmVoiceAdd(text){
  if(!go) return false;
  return arProcess(text, false);
 }
-function arProcess(text, auto){
+/* b32: arProcess = punto d'ingresso + livelli ordinati (bpAddArProcessLayer, sync, runner a 2 argomenti bpArProcessRun) sopra bpArProcessBase:
+   30 registro "miss" (bpLog) se il risultato e' false, 20 snapshot "indietro" (snap prima, pop se false), 10 protezione errori (try/catch -> console.error + toast + false).
+   Un livello e' function(text, auto, next): chiama `next(text2, auto2)` una volta e ritorna il suo risultato (true/false). Ogni next ricorda la sua posizione (from(k)).
+   Esecuzione dal valore `at` piu' alto (esterno) al piu' basso, poi la base. I livelli si registrano al caricamento, nello stesso ordine delle vecchie 3 avvolgenti. */
+var bpArProcessLayers = [];
+function bpAddArProcessLayer(at, fn){ bpLayerAdd(bpArProcessLayers, at, fn); }
+function bpArProcessRun(text, auto){
+ var ls = bpArProcessLayers.slice();
+ function from(k){ return function(t2, a2){ return k < 0 ? bpArProcessBase(t2, a2) : ls[k].fn(t2, a2, from(k - 1)); }; }
+ return from(ls.length - 1)(text, auto);
+}
+function arProcess(text, auto){ return bpArProcessRun(text, auto); }
+function bpArProcessBase(text, auto){
  var items = arParseOrder(text), ar = bpVoiceLang() === "ar-EG", msg;
  /* v-unk2: parole non riconosciute -> il Cassiere deve confermare, altrimenti l'ordine NON viene aggiunto */
  if(items.unparsed && items.unparsed.length && items.length){
@@ -17993,8 +18245,8 @@ window.bpCleanOrderText = function(raw){
   try{ var cn = (document.getElementById('customer') || {}).value; if(cn && cn.trim().length >= 3){ t = t.split(new RegExp(cn.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi")).join(" "); } }catch(e){}
   return t.replace(/\s*,\s*(?:,\s*)+/g, ", ").replace(/\s+/g, " ").trim();
 };
-var _psoOrig = processSpokenOrder;
-processSpokenOrder = function(t, isAuto){ var tt = String(t || ""); try{ tt = window.bpCleanOrderText(tt) || tt; }catch(e){ bpWarn(e); } var hit = false; try{ hit = AR_RX.test(tt) || arParseOrder(tt).length > 0; }catch(e){ hit = AR_RX.test(tt); } return hit ? arProcess(tt, isAuto) : _psoOrig(tt, isAuto); };
+if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(10, function(t, isAuto, next){ var tt = String(t || ""); try{ tt = window.bpCleanOrderText(tt) || tt; }catch(e){ bpWarn(e); } var hit = false; try{ hit = AR_RX.test(tt) || arParseOrder(tt).length > 0; }catch(e){ hit = AR_RX.test(tt); } return hit ? arProcess(tt, isAuto) : next(tt, isAuto); });
+else console.error('[bp] bpAddSpokenLayer mancante: lettore arabo / pulizia testo non attivi');
 /* v-route: voce -> tipo ordine. "tavolo" senza numero = primo tavolo libero; "asporto" = ritiro; "consegna" = domicilio + apre la scheda Cliente. Funziona anche con le parole in lettere arabe (تافولو / داسبورتو / كونسينيا) */
 var BP_ROUTE_NUMS = {uno:1, una:1, un:1, due:2, tre:3, quattro:4, cinque:5, sei:6, sette:7, otto:8, nove:9, dieci:10, undici:11, dodici:12, "واحد":1, "اتنين":2, "اثنين":2, "تلاتة":3, "ثلاثة":3, "اربعة":4, "أربعة":4, "خمسة":5, "ستة":6, "سبعة":7, "تمانية":8, "ثمانية":8, "تسعة":9, "عشرة":10};
 var BP_ROUTE_FILL = {}; ("per il la lo le un una uno ok okay grazie prego allora ecco vorrei voglio e ed di da a al alla numero n nr num سلام شكرا لو سمحت") .split(" ").forEach(function(w){ BP_ROUTE_FILL[w] = 1; });
@@ -18055,11 +18307,10 @@ window.bpVoiceRouteFlow = function(text){
  if(r.type === "Consegna") window.bpVoiceApplyRoute(r);
  return true;
 };
-var __bsf0 = bpVoiceSmartFinal;
-bpVoiceSmartFinal = function(text){ try{ if(window.bpVoiceRouteFlow(text)) return "add"; }catch(e){ bpWarn(e); } return __bsf0(text); };
-window.bpVoiceSmartFinal = bpVoiceSmartFinal;
-var __pso2 = processSpokenOrder;
-processSpokenOrder = function(t, isAuto){ try{ if(window.bpVoiceRouteFlow(t)) return true; }catch(e){ bpWarn(e); } return __pso2(t, isAuto); };
+if(typeof bpAddVoiceLayer === 'function') bpAddVoiceLayer(10, function(text, next){ try{ if(window.bpVoiceRouteFlow(text)) return "add"; }catch(e){ bpWarn(e); } return next(text); });
+else console.error('[bp] bpAddVoiceLayer mancante: percorso voce (microfono menu) tavolo/asporto/consegna non attivo');
+if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(20, function(t, isAuto, next){ try{ if(window.bpVoiceRouteFlow(t)) return true; }catch(e){ bpWarn(e); } return next(t, isAuto); });
+else console.error('[bp] bpAddSpokenLayer mancante: percorso voce tavolo/asporto/consegna non attivo');
 
 function ssParseTime(t){
  var s = bpArDigits(t).toLowerCase();
@@ -18766,7 +19017,7 @@ openCartIngModal = function(key){
  if(window.__bpExtras)return;window.__bpExtras=1;
  var KEY='bp_extras_cfg_v1',C={ov:{},groups:{},gp:{},custom:[]},PP0=Object.assign({},PK_PRICE),sel=new Set();
  try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)C=Object.assign(C,r);}catch(e){}
- var _ig=ingGroup,_ip=ingPrice,_gk=getAllKnownIngredients;
+ var _ig=ingGroup,_ip=ingPrice;
  var appG=[];
  function apply(){
  appG.forEach(function(g){if(!C.groups[g]){delete PKG_LABEL[g];Object.keys(PKG_ORDER).forEach(function(k){PKG_ORDER[k]=PKG_ORDER[k].filter(function(x){return x!==g;});});}});appG=Object.keys(C.groups);
@@ -18776,7 +19027,8 @@ openCartIngModal = function(key){
  function save(){if(BP_ROLE!=='manager')return;try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}apply();push();}
  ingGroup=function(i){var o=C.ov[ingNorm(i)];return o&&o.g&&PKG_LABEL[o.g]?o.g:_ig(i);};
  ingPrice=function(i){var o=C.ov[ingNorm(i)];return o&&o.p!=null?o.p:_ip(i);};
- getAllKnownIngredients=function(){var l=_gk(),sn=new Set(l.map(ingNorm));C.custom.forEach(function(n){if(!sn.has(ingNorm(n))){sn.add(ingNorm(n));l.push(n);}});return l;};
+ if(typeof bpAddKnownIngLayer==='function')bpAddKnownIngLayer(10,function(next){var l=next(),sn=new Set(l.map(ingNorm));C.custom.forEach(function(n){if(!sn.has(ingNorm(n))){sn.add(ingNorm(n));l.push(n);}});return l;});
+ else console.error('[bp] bpAddKnownIngLayer mancante: ingredienti personalizzati non attivi');
  apply();
 
  var remote='unknown',SQL="create table if not exists extras_config (id int primary key, data jsonb not null default '{}', updated_at timestamptz default now());\nalter table extras_config enable row level security;\ndrop policy if exists \"extras_all\" on extras_config;\ncreate policy \"extras_read\" on extras_config for select using (true);\ncreate policy \"extras_write\" on extras_config for all to authenticated using (exists (select 1 from staff_profiles s where lower(s.email)=lower(auth.jwt()->>'email') and s.role='manager')) with check (exists (select 1 from staff_profiles s where lower(s.email)=lower(auth.jwt()->>'email') and s.role='manager'));\nalter publication supabase_realtime add table extras_config;";
@@ -19082,8 +19334,8 @@ openCartIngModal = function(key){
  if(g){ more.classList.add('hidden'); safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); }
  else if(e.target === more) more.classList.add('hidden');
  };
- var _sw = switchTab;
- switchTab = function(){ var r = _sw.apply(this, arguments); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; };
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
+ else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  bpEvery(function(){ safe(syncNav); }, 600);
 
  /* ---------- 2) TITOLI E PULSANTI A ICONE ---------- */
@@ -19433,7 +19685,7 @@ openCartIngModal = function(key){
  initSortUI(); safe(padInit);
  renderMenu(); return true;
  }
- var _rc = renderCart; renderCart = function(){ var r = _rc.apply(this, arguments); sched(); return r; };
+ bpCartAfter(function(){  sched(); });
  bpEvery(function(){ safe(function(){ if(!$('#bpMenu')) buildMenu(); else if(M.sig !== sigNow()) renderMenu(); }); }, 900);
  safe(buildMenu);
 
@@ -21923,17 +22175,17 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  document.body.appendChild(o);
  });
  }
- var _ds = doSaveOrder;
- doSaveOrder = async function(){
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(20, async function(next){
  if(!editingOrderId && cart.size){
  var info = null; try{ info = await yesterdayInfo(); }catch(e){ warn(e); }
  if(info){ var ch = await askYesterday(info); if(ch === 'x') return null; if(ch === 'y') window.__bpOrderTs = info.ts; }
  }
- var r; try{ r = await _ds(); }finally{ window.__bpOrderTs = null; }
+ var r; try{ r = await next(); }finally{ window.__bpOrderTs = null; }
  if(r && String(r).indexOf('OFF-') !== 0){ try{ markMine(r); }catch(e){} }
  if(cfg().stockOn) setTimeout(function(){ reconcile(true); }, 400);
  return r;
- };
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: ordine di ieri / marcatura non attivi');
 
  window.bpV38 = {open: openR, reconcile: reconcile, report: report, usageFor: usageFor, sql: SQL38};
 })();
@@ -21986,9 +22238,8 @@ try{
  function cancelledList(){ return orders.filter(function(o){ return normStatus(o.status) === 'Annullato'; }); }
 
  /* pulsante 🗑️ su ogni ordine annullato dello Storico */
- var _rol = renderOrderList;
- renderOrderList = function(id, list, isOpenTab){
- var r = _rol.apply(this, arguments);
+ window.bpOrderListAfter = window.bpOrderListAfter || [];
+ window.bpOrderListAfter.push(function(id, list, isOpenTab){
  try{
  if(id === 'allOrders' && canDelete()){
  var box = el(id);
@@ -22003,8 +22254,7 @@ try{
  });
  }
  }catch(e){ warn(e); }
- return r;
- };
+ });
 
  /* pulsante «Elimina tutti gli annullati» nello Storico */
  function paintBulk(){
@@ -22035,14 +22285,14 @@ try{
  if(e.key === 'F2'){ var nt2 = el('newTab'); if(nt2 && !nt2.classList.contains('hidden')){ e.preventDefault(); focusBox(); } }
  }catch(er){ warn(er); }
  });
- var _st = switchTab;
- switchTab = function(name){ var r = _st.apply(this, arguments); if(name === 'new') setTimeout(focusBox, 80); return r; };
- var _ds = doSaveOrder;
- doSaveOrder = async function(){
- var r = await _ds.apply(this, arguments);
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(30, function(name, next){ var r = next(name); if(name === 'new') setTimeout(focusBox, 80); return r; });
+ else console.error('[bp] bpAddTabLayer mancante: focus riquadro ordine non attivo');
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(30, async function(next){
+ var r = await next();
  if(r){ try{ box().value = ''; el('voiceTranscriptBar').classList.add('hidden'); }catch(e){} setTimeout(focusBox, 250); }
  return r;
- };
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: pulizia box inserimento non attiva');
  setTimeout(paintBulk, 1500);
 })();
 
@@ -22342,8 +22592,8 @@ try{
  }
  var _umc = updateMobileCartBar;
  updateMobileCartBar = function(){ var r = _umc.apply(this, arguments); paintAct(); return r; };
- var _rc = renderCart;
- renderCart = function(){ var r = _rc.apply(this, arguments); try{ drawQuick(); paintAct(); }catch(e){ warn(e); } return r; };
+ 
+ bpCartAfter(function(){  try{ drawQuick(); paintAct(); }catch(e){ warn(e); } });
  document.addEventListener('change', function(e){ if(e.target && (e.target.id === 'type' || e.target.id === 'payment')) paintAct(); });
 
  /* ---------- note rapide modificabili ---------- */
@@ -22380,13 +22630,21 @@ try{
  }
 
  /* ---------- 4) nome dalla riga libera + telefono → cliente ---------- */
+ /* b29 (Q11): parole d'ordine/pagamento e parole d'indirizzo non sono nomi. Le parole d'ordine in testa o in coda si tolgono (consegna Marco via Roma 10 -> Marco); se non resta nulla, nessun nome. Una parola d'indirizzo come PRIMA parola scarta tutto (via Roma 10); come seconda no (cognomi tipo Corso). */
+ var BP_NAME_ORD = '(?:consegna|asporto|oggi|adesso|subito|carta|pos|pagato|da\\s+pagare|citofono|campanello|numero|civico)';
+ var BP_NAME_ORD_LEAD = new RegExp('^(?:' + BP_NAME_ORD + '\\s+)+', 'i');
+ var BP_NAME_ORD_TAIL = new RegExp('(?:\\s+' + BP_NAME_ORD + ')+$', 'i');
+ var BP_NAME_ORD_ALL = new RegExp('^' + BP_NAME_ORD + '$', 'i');
+ var BP_NAME_ADDR = /^(?:via|viale|piazza|corso|vicolo|cascina|strada)$/i;
  function guessName(text){
  try{
  if(el('customer').value.trim()) return;
  var stop = {}; getActiveMenu().forEach(function(p){ String(p.name).toLowerCase().split(/\s+/).forEach(function(w){ if(w.length >= 3) stop[w] = 1; }); });
  var m = String(text).trim().match(/^([A-Za-zÀ-ÿ\u0600-\u06FF'’]{2,}(?:\s+[A-Za-zÀ-ÿ\u0600-\u06FF'’]{2,})?)(?=\s*[,;\n]|\s+\d|\s+(?:via|viale|piazza|corso|vicolo|cascina|strada|tel|ore|alle|per|asporto|consegna)\b)/i);
  if(!m) return;
- var name = m[1].trim(), ok = name.toLowerCase().split(/\s+/).every(function(w){
+ var cand = m[1].trim().replace(BP_NAME_ORD_LEAD, '').replace(BP_NAME_ORD_TAIL, '');
+ if(!cand || BP_NAME_ORD_ALL.test(cand) || BP_NAME_ADDR.test(cand.split(/\s+/)[0])) return;
+ var name = cand, ok = name.toLowerCase().split(/\s+/).every(function(w){
  return !stop[w] && !/^(un|una|uno|due|tre|quattro|cinque|sei|pizza|pizze|ordine|ciao|buonasera|buongiorno|vorrei|volevo)$/.test(w);
  });
  if(!ok) return;
@@ -22394,14 +22652,14 @@ try{
  enrichFieldsFromCustomerDirectory();
  }catch(e){ warn(e); }
  }
- var _rfe = runFullOrderExtraction;
- runFullOrderExtraction = async function(useAi){
+ if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(10, async function(useAi, next){
  var text = ''; try{ text = el('voiceSmartInput').value; }catch(e){}
- var r = await _rfe.apply(this, arguments);
+ var r = await next(useAi);
  guessName(text);
  try{ renderCart(); }catch(e){ warn(e); }
  return r;
- };
+ });
+ else console.error('[bp] bpAddExtractLayer mancante: nome dal testo + renderCart non attivo');
  document.addEventListener('input', function(e){
  if(e.target && e.target.id === 'phone'){
  try{ if(normalizePhoneKey(e.target.value).length >= 9) enrichFieldsFromCustomerDirectory(); }catch(er){ warn(er); }
@@ -22622,12 +22880,13 @@ try{
  function addEntry(orig){ var k = ingNorm(orig); return L.add.filter(function(x){ return ingNorm(x.n) === k; })[0] || null; }
  function disp(orig){ var a = L.alias[ingNorm(orig)]; return a && a.a ? a.a : orig; }
 
- var _gk = getAllKnownIngredients, _ip = ingPrice, _ig = ingGroup, _is = ingSections;
- getAllKnownIngredients = function(){
- var l = _gk.apply(this, arguments).slice(), sn = {}; l.forEach(function(x){ sn[ingNorm(x)] = 1; });
+ var _ip = ingPrice, _ig = ingGroup, _is = ingSections;
+ if(typeof bpAddKnownIngLayer === 'function') bpAddKnownIngLayer(20, function(next){
+ var l = next().slice(), sn = {}; l.forEach(function(x){ sn[ingNorm(x)] = 1; });
  L.add.forEach(function(x){ if(!sn[ingNorm(x.n)]){ sn[ingNorm(x.n)] = 1; l.push(x.n); } });
  return l;
- };
+ });
+ else console.error('[bp] bpAddKnownIngLayer mancante: aggiunte del layout non attive');
  ingGroup = function(i){
  var o = origOf(i), k = ingNorm(o), mv = L.move[k], ad = addEntry(o);
  if(mv && PKG_LABEL[mv]) return mv;
@@ -22784,36 +23043,6 @@ try{
  '.receipt-card .gx-sep i{flex:1;border-top:1px dashed #000}.receipt-card .gx-sep b{font-size:10px;line-height:1;font-weight:900}' +
  '@media print{body.bp23-kitchen-print .receipt-card .gx{font-size:13px}body.bp23-kitchen-print .receipt-card .gx-n{font-size:16px}body.bp23-kitchen-print .receipt-card .gx-f{width:21px;height:21px;font-size:13px}body.bp23-kitchen-print .receipt-card .gx small{font-size:11px}}';
  document.head.appendChild(css);
-
- /* intestazione senza ripetizioni («METÀ METÀ · 2 METÀ» -> «METÀ METÀ») */
- if(typeof bpGustiHtml === 'function'){
- bpGustiHtml = function(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
- var h = '<div class="gx"><div class="gx-h"><span class="gx-pie" style="background:' + bpGustiPie(g.parts.length) + '"></span>' + esc(g.label) + '</div>';
- g.parts.forEach(function(nm, i){
- var ing = bpGustiIng(nm);
- if(i) h += '<div class="gx-sep"><i></i></div>';
- h += '<div class="gx-p"><span class="gx-f">' + fr + '</span><div><div class="gx-n"><em>' + g.unit + ' ' + (i + 1) + '</em>' + esc(nm.toUpperCase()) + '</div>' + (ing ? '<small>' + esc(ing) + '</small>' : '') + '</div></div>';
- });
- return h + '</div>';
- };
- }
-
- /* ticket cucina automatico (finestra di stampa 80mm) */
- if(typeof bpGustiPrintHtml === 'function'){
- bpGustiPrintHtml = function(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
- var circ = 'display:inline-block;flex:none;width:19px;height:19px;line-height:17px;border:1.5px solid #000;border-radius:50%;text-align:center;font-size:12px;font-weight:900';
- var h = '<div style="font-size:11px;font-weight:900;letter-spacing:.08em;margin:2px 0 2px;border-left:3px solid #000;padding-left:6px">🍕 ' + esc(g.label) + '</div>';
- g.parts.forEach(function(nm, i){
- if(i) h += '<div style="border-top:1px dashed #000;margin:2px 0 2px 28px"></div>';
- var ing = bpGustiIng(nm);
- h += '<div style="display:flex;align-items:flex-start;gap:6px;border-left:3px solid #000;padding-left:6px"><span style="' + circ + '">' + fr + '</span><div><div style="font-size:15px;font-weight:900;line-height:1.15">' + esc(nm.toUpperCase()) + '</div>' +
- (ing ? '<div style="font-size:10.5px;font-weight:700;line-height:1.15">' + esc(ing) + '</div>' : '') + '</div></div>';
- });
- return h;
- };
- }
 })();
 
 }catch(e){ console.error("[bp] v44", e); }
@@ -22846,36 +23075,6 @@ try{
  });
  if(parts.length < 2) return null;
  return {label: m[1].toUpperCase(), parts: parts, mods: mods, unit: /metà/i.test(m[1]) ? 'METÀ' : 'GUSTO'};
- };
- function modHtml(t){
- var l = t.toLowerCase();
- if(l.indexOf('senza') === 0) return '<span class="gx-m rm">🚫 SENZA ' + esc(t.replace(/^senza\s+/i, '').toUpperCase()) + '</span>';
- if(t.charAt(0) === '+') return '<span class="gx-m ex">➕ EXTRA ' + esc(t.replace(/^\+\s*/, '').toUpperCase()) + '</span>';
- return '<span class="gx-m">📝 ' + esc(t) + '</span>';
- }
- bpGustiHtml = function(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
- var h = '<div class="gx"><div class="gx-h"><span class="gx-pie" style="background:' + bpGustiPie(g.parts.length) + '"></span>' + esc(g.label) + '</div>';
- g.parts.forEach(function(nm, i){
- var ing = bpGustiIng(nm), md = (g.mods && g.mods[i]) || [];
- if(i) h += '<div class="gx-sep"><i></i></div>';
- h += '<div class="gx-p"><span class="gx-f">' + fr + '</span><div><div class="gx-n"><em>' + g.unit + ' ' + (i + 1) + '</em>' + esc(nm.toUpperCase()) + '</div>' +
- (ing ? '<small>' + esc(ing) + '</small>' : '') + md.map(modHtml).join('') + '</div></div>';
- });
- return h + '</div>';
- };
- bpGustiPrintHtml = function(g){
- var fr = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '';
- var circ = 'display:inline-block;flex:none;width:19px;height:19px;line-height:17px;border:1.5px solid #000;border-radius:50%;text-align:center;font-size:12px;font-weight:900';
- var h = '<div style="font-size:11px;font-weight:900;letter-spacing:.08em;margin:2px 0 2px;border-left:3px solid #000;padding-left:6px">🍕 ' + esc(g.label) + '</div>';
- g.parts.forEach(function(nm, i){
- if(i) h += '<div style="border-top:1px dashed #000;margin:2px 0 2px 28px"></div>';
- var ing = bpGustiIng(nm), md = (g.mods && g.mods[i]) || [];
- h += '<div style="display:flex;align-items:flex-start;gap:6px;border-left:3px solid #000;padding-left:6px"><span style="' + circ + '">' + fr + '</span><div><div style="font-size:15px;font-weight:900;line-height:1.15">' + esc(nm.toUpperCase()) + '</div>' +
- (ing ? '<div style="font-size:10.5px;font-weight:700;line-height:1.15">' + esc(ing) + '</div>' : '') +
- md.map(function(t){ var l = t.toLowerCase(); return '<div style="font-size:12px;font-weight:900;line-height:1.2">' + (l.indexOf('senza') === 0 ? '🚫 SENZA ' + esc(t.replace(/^senza\s+/i, '').toUpperCase()) : t.charAt(0) === '+' ? '➕ EXTRA ' + esc(t.replace(/^\+\s*/, '').toUpperCase()) : '📝 ' + esc(t)) + '</div>'; }).join('') + '</div></div>';
- });
- return h;
  };
 })();
 
@@ -22922,10 +23121,10 @@ function warnOff(list){var u=[],seen={};list.forEach(function(p){if(!seen[p.id])
  var m='⛔ Non disponibile: '+u.map(function(p){var a=alts(p);return p.name+(a.length?' (alt: '+a.join(', ')+')':'')}).join(' · ');toast(m,true);S(function(){setVoiceMsg(m,'error')});vib([180,80,180])}
 function offIn(text){var t=' '+N(D(text))+' ';return off().filter(function(p){var n=N(p.name).replace(/^(pizza|panino|piadina) /,'');return n.length>=3&&t.indexOf(' '+n)>=0})}
 function cartOff(){var r=[];cart.forEach(function(it){var p=allMenu.filter(function(x){return String(x.id)===String(it.menu_id)})[0];if((p&&p.active===false)||(!p&&isOff(it.name)))r.push(it.name)});return r}
-var _ds=doSaveOrder;doSaveOrder=async function(){var o=cartOff();if(o.length){setMsg('orderMsg','⛔ Esaurito: '+o.join(', ')+' — toglilo dal carrello','error');vib([180,80,180]);return null}return _ds.apply(this,arguments)};
+if(typeof bpAddSaveLayer==='function')bpAddSaveLayer(40,async function(next){var o=cartOff();if(o.length){setMsg('orderMsg','⛔ Esaurito: '+o.join(', ')+' — toglilo dal carrello','error');vib([180,80,180]);return null}return next()});else console.error('[bp] bpAddSaveLayer mancante: controllo articoli non disponibili non attivo');
 var _aq=addQuick;addQuick=function(p){if(p&&p.active===false){toast('⛔ '+p.name+' non disponibile',true);return}return _aq.apply(this,arguments)};
 var _ro=repeatOrderIntoCart;repeatOrderIntoCart=function(o,items,f){var bad=[];var ok=(items||[]).filter(function(i){if(!bpIsSvc(i.product_name)&&isOff(i.product_name)){bad.push(base(i.product_name));return false}return true});if(bad.length)toast('⛔ Non disponibile, saltato: '+bad.join(', '),true);return _ro.call(this,o,ok,f)};
-var _ps=processSpokenOrder;processSpokenOrder=function(t){S(function(){warnOff(offIn(t))});return _ps.apply(this,arguments)};
+if(typeof bpAddSpokenLayer==='function')bpAddSpokenLayer(30,function(t,a,next){S(function(){warnOff(offIn(t))});return next(t,a)});else console.error('[bp] bpAddSpokenLayer mancante: avviso esauriti (voce) non attivo');
 var _gp=gemBuildPrompt;gemBuildPrompt=function(){var s=_gp.apply(this,arguments),o=off();return o.length?s+'\n\nPRODOTTI ESAURITI OGGI (non disponibili): '+o.map(function(p){return p.name}).join(', ')+'. Se il cliente ne chiede uno, riportalo in righe con il suo nome ESATTO come scritto qui.':s};
 var _ae=applyExtractedOrderObject;applyExtractedOrderObject=function(parsed){S(function(){var hit=[];((parsed&&parsed.items)||[]).forEach(function(it){var nm=it.name||it.rawText||'',mi=gemMatchInfo(nm,getActiveMenu()),mo=gemMatchInfo(nm,off());if(mo.prod&&(!mi.prod||(!mi.sure&&mo.sure)))hit.push(mo.prod)});if(hit.length){parsed.__off=hit;warnOff(hit)}});return _ae.apply(this,arguments)};
 var _gs=gemShowReview;gemShowReview=function(parsed){var r=_gs.apply(this,arguments);S(function(){var m=$('#gemReview');if(m&&parsed&&parsed.__off&&parsed.__off.length){var d=document.createElement('div');d.className='gem-warn red';d.innerHTML='⛔ Non disponibile: '+parsed.__off.map(function(p){return esc(p.name)}).join(', ');m.insertBefore(d,m.children[1]||null)}});return r};
@@ -23063,7 +23262,7 @@ function mount(){
  var oc=$('#bpOrder')||$('#rdAccTime .rd-acc-body');if(oc&&!$('#b52Time')){var t=document.createElement('div');t.id='b52Time';t.onclick=function(e){var bt=e.target.closest('[data-t]');if(!bt)return;setDeliveryTimeDropdown(bt.getAttribute('data-t'));S(refreshTimeBtn);S(rdAccRefresh);$('#b52Time').removeAttribute('data-s')};oc.appendChild(t)}}
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='b52Line'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='phone')S(recog)});
-var _st=switchTab;switchTab=function(n){var r=_st.apply(this,arguments);if(n==='new'&&window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(function(){var i=$('#b52Line');if(i)i.focus()},160);return r};
+if(typeof bpAddTabLayer==='function')bpAddTabLayer(40,function(n,next){var r=next(n);if(n==='new'&&window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(function(){var i=$('#b52Line');if(i)i.focus()},160);return r});else console.error('[bp] bpAddTabLayer mancante: focus #b52Line non attivo');
 setInterval(function(){if(document.hidden)return;var a=el('app');if(a&&a.classList.contains('hidden'))return;S(mount);S(recog);S(paintCust);S(paintTime);S(paint)},700);
 })()}catch(e){console.error('[bp] v52',e)}
 
@@ -23277,13 +23476,13 @@ async function onStatus(id,newSt,oldSt){
  var msg=hi+body+(link&&newSt!=='Pronto'?' Seguilo qui: '+link:'')+promoLine();
  toast('st:'+o.id+':'+newSt,'#'+o.id+' → '+newSt+' · '+(n||o.phone),'📲 Invia',function(){wa(o,msg)});
 }
-var _u=updateOrderStatus;
-updateOrderStatus=async function(id,st){
+if(typeof bpAddStatusLayer === 'function') bpAddStatusLayer(20, async function(id,st,next){
  var o=(orders||[]).filter(function(x){return String(x.id)===String(id)})[0], old=o?o.status:null;
- var r=await _u.apply(this,arguments);
+ var r=await next();
  try{onStatus(id,st,old)}catch(e){console.warn(e)}
  return r;
-};
+});
+else console.error('[bp] bpAddStatusLayer mancante: notifica WhatsApp di stato non attiva');
 
 /* ---------- 2) recensione dopo consegna ---------- */
 function sentSet(){try{return JSON.parse(localStorage.getItem(SENT)||'[]')}catch(e){return[]}}
@@ -23755,7 +23954,7 @@ function schedule(n){
  if(window.BP_PERF && BP_PERF.trans !== 0){ var ht = hiddenTab(n); if(ht){ DEF.add(ht); return; } }
  pend.push(n); if(!raf) raf = requestAnimationFrame(flush);
 }
-try{ var _swTr = window.switchTab; if(typeof _swTr === 'function'){ window.switchTab = function(){ var r = _swTr.apply(this, arguments); try{ if(on) flushDef(); }catch(e){} return r; }; try{ switchTab = window.switchTab; }catch(e){} } }catch(e){}
+try{ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(50, function(name, next){ var r = next(name); try{ if(on) flushDef(); }catch(e){} return r; }); else console.error('[bp] bpAddTabLayer mancante: traduzione differita (cambio tab) non attiva'); }catch(e){}
 function startObs(){
  if(!obs){
  obs = new MutationObserver(function(recs){
@@ -24011,7 +24210,7 @@ function card(st){
   +'<div class="lr">'+r+'</div><div class="lf"><div><small>Premio</small><b>'+esc(giftLabel())+'</b></div><div><small>Mancanti</small><b>'+st.toNext+'</b></div><div><small>Cliente</small><b>'+esc(nm)+'</b></div></div></div>';
 }
 function sched(ms){ clearTimeout(tm); tm=setTimeout(paint,ms||300); }
-var _rc=renderCart; renderCart=function(){ var r=_rc.apply(this,arguments); if(!cart.size) cache={}; sched(300); return r; };
+bpCartAfter(function(){  if(!cart.size) cache={}; sched(300); });
 document.addEventListener('input',function(e){ if(e.target&&(e.target.id==='phone'||e.target.id==='customer')) sched(700); });
 document.addEventListener('change',function(e){ if(e.target&&e.target.id==='type') sched(100); });
 
@@ -24221,7 +24420,7 @@ document.addEventListener('click',function(e){
  cart.set('pgift-'+m.id+'-'+Date.now(),{menu_id:m.id,name:m.name,category:m.category||'',baseDesc:m.description||'',size:'Normale',basePrice:0,extraPrice:0,price:0,qty:1,removedIngs:[],addedIngs:[],itemNote:'Regalo promo',_pg:pid});
  renderCart();
 });
-var _rc2=renderCart; renderCart=function(){ var r=_rc2.apply(this,arguments); try{ sched(); paint(); }catch(e){} return r; };
+bpCartAfter(function(){  try{ sched(); paint(); }catch(e){} });
 document.addEventListener('change',function(e){ if(e.target&&e.target.id==='type'){ try{ sched(); }catch(x){} } });
 })()}catch(e){console.error('[bp] v57 promo cart',e)}
 
@@ -24259,7 +24458,8 @@ function dedupe(arr){
 S(function(){
  var _pi = parseIngredients; parseIngredients = function(d){ return dedupe(_pi.call(this, d)); };
  var _fi = formatIngredients; formatIngredients = function(a){ return _fi.call(this, dedupe(a || [])); };
- var _gk = getAllKnownIngredients; getAllKnownIngredients = function(){ return dedupe(_gk.call(this)); };
+ if(typeof bpAddKnownIngLayer === 'function') bpAddKnownIngLayer(30, function(next){ return dedupe(next()); });
+ else console.error('[bp] bpAddKnownIngLayer mancante: niente doppioni non attivo');
 });
 
 /* ---------- stato: ingredienti esauriti (locale + condiviso su Supabase bp36_data) ---------- */
@@ -24530,14 +24730,14 @@ S(function(){ /* ogni inserimento nel carrello (tocco, voce, AI, ripeti ordine) 
  };
 });
 S(function(){
- var _ds = doSaveOrder;
- doSaveOrder = async function(){
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(50, async function(next){
  var l = scanCart();
  if(l.length){ openCartAlert(); vib([180, 80, 180]); S(function(){ setMsg('orderMsg', '⛔ Ingredienti esauriti nel carrello: scegli cosa fare prima di salvare', 'error'); }); return null; }
- return _ds.apply(this, arguments);
- };
- var _rc = renderCart;
- renderCart = function(){ var r = _rc.apply(this, arguments); S(markCart); return r; };
+ return next();
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: controllo ingredienti esauriti non attivo');
+ 
+ bpCartAfter(function(){  S(markCart); });
 });
 function markCart(){
  var box = $('#cart'); if(!box) return;
@@ -25105,7 +25305,7 @@ function decorCart(){var keys=Array.from(cart.keys());
  var s=row.querySelector('strong');if(it.menu&&s)s.textContent='Menu '+it.name;
  if(it.menu){var mp=document.createElement('div');mp.className='muted';mp.style.cssText='margin-top:4px;font-weight:800;color:#16794b';mp.textContent='＋ Bibita ＋ Patatine (+'+MENU_PRICE+' €)';var hd=row.querySelector('.cart-mods');if(hd)hd.before(mp)}
  if(isPizzaN(it)){var b=document.createElement('button');b.type='button';b.className='cart-mod-btn b62menu'+(it.menu?' on':'');b.textContent=it.menu?'✅ Menu (+3 €) · togli':'🍟🥤 Menu +3 € (bibita + patatine)';b.onclick=function(){toggleMenu(key)};var cm=row.querySelector('.cart-mods');(cm||row).appendChild(b)}})}
-var _rc=renderCart;renderCart=function(){var r=_rc.apply(this,arguments);try{decorCart()}catch(e){console.error(e)}return r};
+bpCartAfter(function(){try{decorCart()}catch(e){console.error(e)}});
 window.bpToggleMenu=toggleMenu;window.bpMenuPrice=MENU_PRICE;
 function menuLast(){var last=null;cart.forEach(function(it,k){if(isPizzaN(it)&&!it.menu)last=k});if(!last){alert('Aggiungi prima una pizza normale al carrello.');return}toggleMenu(last)}
 /* ---- note rapide modificabili ---- */
@@ -25312,7 +25512,23 @@ try{(function(){
  busy--; openSmart(); return r;
  };
  }
- ['runFullOrderExtraction','analyzeMediaOrTextWithGemini','processSpokenOrder'].forEach(wrap);
+ ['analyzeMediaOrTextWithGemini'].forEach(wrap);
+ /* b28: runFullOrderExtraction non passa piu' da wrap(): stesso snapshot/openSmart (stesso `busy`) come livello 20 */
+ if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(20, function(useAi, next){
+ if(!busy) snap(); busy++;
+ var r; try{ r = next(useAi); }catch(e){ busy--; throw e; }
+ if(r && typeof r.then === 'function') return r.finally(function(){ busy--; openSmart(); });
+ busy--; openSmart(); return r;
+ });
+ else console.error('[bp] bpAddExtractLayer mancante: snapshot indietro (estrazione) non attivo');
+ /* b24: processSpokenOrder non e' piu' avvolta da wrap(): stesso snapshot/openSmart come livello 40 */
+ if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(40, function(t, isAuto, next){
+ if(!busy) snap(); busy++;
+ var r; try{ r = next(t, isAuto); }catch(e){ busy--; throw e; }
+ if(r && typeof r.then === 'function') return r.finally(function(){ busy--; openSmart(); });
+ busy--; openSmart(); return r;
+ });
+ else console.error('[bp] bpAddSpokenLayer mancante: snapshot indietro (voce) non attivo');
  var bar = document.querySelector('#voiceOrderBox .voice-actions-bar');
  if(bar){
  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpSmartBack'; b.className = 'secondary';
@@ -25474,15 +25690,15 @@ try{(function(){
  };
  fb.onclick = window.bpTabBack;
  try{ history.replaceState({bpTab: curTab()}, ''); }catch(e){}
- var _sw = switchTab;
- switchTab = function(name){
- var from = curTab(), r = _sw.apply(this, arguments);
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(60, function(name, next){
+ var from = curTab(), r = next(name);
  if(!going && from && from !== name){
  if(hist[hist.length - 1] !== from){ hist.push(from); if(hist.length > 20) hist.shift(); }
  try{ history.pushState({bpTab: name}, ''); }catch(e){}
  }
  fab(); return r;
- };
+ });
+ else console.error('[bp] bpAddTabLayer mancante: cronologia tab (Indietro) non attiva');
  window.addEventListener('popstate', function(e){
  var t = e.state && e.state.bpTab; if(!t || t === curTab()) return;
  if(hist.length) hist.pop();
@@ -26490,7 +26706,7 @@ try{
  setInterval(function(){ if(!busy) sched(); }, 3000);
  }else{
  /* v30.1: run on tab change (once, after paint) instead of on every DOM mutation + every 3s */
- try{ var _swFit=window.switchTab; if(typeof _swFit==='function'){ window.switchTab=function(){ var r=_swFit.apply(this,arguments); if(!busy) sched(); return r; }; try{ switchTab=window.switchTab; }catch(e){} } }catch(e){}
+ try{ if(typeof bpAddTabLayer==='function') bpAddTabLayer(70,function(name,next){ var r=next(name); if(!busy) sched(); return r; }); else console.error('[bp] bpAddTabLayer mancante: fit al cambio tab non attivo'); }catch(e){}
  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!busy) sched(); });
  }
  sched();
@@ -27312,8 +27528,8 @@ try{
  o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.11)}catch(e){}
  try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}}
  function qty(){var q=0;try{cart.forEach(function(it){q+=Number(it.qty)||0})}catch(e){}return q}
- var prev=qty(),_rc=window.renderCart;
- if(typeof _rc==='function'){window.renderCart=renderCart=function(){var r=_rc.apply(this,arguments);try{var n=qty();if(n>prev&&Date.now()-last<900)beep();prev=n}catch(e){}return r}}
+ var prev=qty();
+ if(typeof renderCart==='function'){bpCartAfter(function(){try{var n=qty();if(n>prev&&Date.now()-last<900)beep();prev=n}catch(e){}})}
  /* ---------- 3) Invio = campo successivo (nome → telefono → indirizzo → note) ---------- */
  var ORD=['customer','phone','address','notes'];
  document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.shiftKey)return;var i=ORD.indexOf(e.target&&e.target.id);if(i<0||i>=ORD.length-1)return;
@@ -27359,7 +27575,7 @@ try{
  window.addEventListener('afterprint',function(){shutNow()});
  /* tornando nel programma (o cambiando schermata dal codice) la barra riparte chiusa */
  document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(tm);shutNow(true)}});
- if(typeof switchTab==='function'){var _st=switchTab,lastTab=null;switchTab=window.switchTab=function(t){var r=_st.apply(this,arguments);if(t!==lastTab){lastTab=t;clearTimeout(tm);shutNow(true)}return r}}
+ if(typeof bpAddTabLayer==='function'){var lastTab=null;bpAddTabLayer(80,function(t,next){var r=next(t);if(t!==lastTab){lastTab=t;clearTimeout(tm);shutNow(true)}return r})} else console.error('[bp] bpAddTabLayer mancante: chiusura Strumenti (cambio tab) non attiva');
  mount();setInterval(function(){try{mount()}catch(e){}},500);
  setTimeout(function(){root.classList.remove('bp-boot')},3000);
 }catch(x){root.classList.remove('bp-boot');console.error('[bp] shutter',x)}})();
@@ -27394,8 +27610,8 @@ try{
  document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('#pkFeeSeg [data-fee]'))manual=true},true);
  /* indirizzo: se passa da fuori a dentro Lodi Vecchio (o viceversa) ricalcola */
  document.addEventListener('input',function(e){if(!e.target||e.target.id!=='address')return;var o=OUTER.test(e.target.value||'');if(o!==lastOuter){lastOuter=o;setTimeout(function(){renderCart()},0)}},true);
- var _rc=renderCart;
- window.renderCart=renderCart=function(){try{auto()}catch(e){console.error('[bp] fee',e)}return _rc.apply(this,arguments)};
+ 
+ bpCartBefore(function(){try{auto()}catch(e){console.error('[bp] fee',e)}});
 }catch(x){console.error('[bp] v93 fee',x)}})();
 }catch(e){console.error("[bp] bpV93fee",e)}
 
@@ -27609,17 +27825,18 @@ html #newTab #bpmGrid .bpm-act button[data-a="Maxi"] small{display:block!importa
 </style>
 <script>
 try{
- var __bpGH = bpGustiHtml, __bpGP = bpGustiPrintHtml;
- bpGustiHtml = function(g){
- var h = __bpGH(g);
+ if(typeof bpAddGustiLayer === 'function') bpAddGustiLayer(10, function(g, next){
+ var h = next(g);
  (g.parts || []).forEach(function(nm){ var ing = bpGustiIng(nm); if(!ing) return; h = h.replace('<small>' + esc(ing) + '</small>', '<small>' + bpGustiIngInner(nm) + '</small>'); });
  return h;
- };
- bpGustiPrintHtml = function(g){
- var h = __bpGP(g);
+ });
+ else console.error('[bp] bpAddGustiLayer mancante: logo ingredienti sui gusti (schermo) non attivo');
+ if(typeof bpAddGustiPrintLayer === 'function') bpAddGustiPrintLayer(10, function(g, next){
+ var h = next(g);
  (g.parts || []).forEach(function(nm){ var ing = bpGustiIng(nm); if(!ing) return; h = h.replace('>' + esc(ing) + '</div>', '>' + bpGustiIngInner(nm) + '</div>'); });
  return h;
- };
+ });
+ else console.error('[bp] bpAddGustiPrintLayer mancante: logo ingredienti sui gusti (stampa) non attivo');
 }catch(e){ console.warn('[bp] logo gusti', e); }
 </script>
 <style id="bp-gusti-fries">
@@ -27634,11 +27851,10 @@ html body .gx .gx-nfr{text-decoration:underline!important;text-decoration-thickn
 <script>
 try{
  (function(){
- var _H = bpGustiHtml, _P = bpGustiPrintHtml;
  function flags(g){ return (g.parts || []).map(function(nm, i){ return bpGustiPartHasFries(nm, (g.mods && g.mods[i]) || []); }); }
  function hiWord(t){ return String(t).replace(/patatin\w*|\bpatat[ea]\b/ig, function(w){ return '<span class="gx-frw">' + w + '</span>'; }); }
- bpGustiHtml = function(g){
- var h = _H(g), fl = flags(g);
+ if(typeof bpAddGustiLayer === 'function') bpAddGustiLayer(20, function(g, next){
+ var h = next(g), fl = flags(g);
  if(!fl.some(Boolean)) return h;
  var segs = h.split('<div class="gx-p">'), out = segs[0];
  for(var i = 1; i < segs.length; i++){
@@ -27651,9 +27867,10 @@ try{
  out += (on ? '<div class="gx-p gx-fp">' : '<div class="gx-p">') + s;
  }
  return out;
- };
- bpGustiPrintHtml = function(g){
- var h = _P(g), fl = flags(g);
+ });
+ else console.error('[bp] bpAddGustiLayer mancante: patatine sui gusti (schermo) non attivo');
+ if(typeof bpAddGustiPrintLayer === 'function') bpAddGustiPrintLayer(20, function(g, next){
+ var h = next(g), fl = flags(g);
  if(!fl.some(Boolean)) return h;
  var key = '<div style="display:flex;align-items:flex-start;gap:6px;border-left:3px solid #000;padding-left:6px">';
  var segs = h.split(key), out = segs[0];
@@ -27667,7 +27884,8 @@ try{
  } else out += key + s;
  }
  return out;
- };
+ });
+ else console.error('[bp] bpAddGustiPrintLayer mancante: patatine sui gusti (stampa) non attivo');
  })();
 }catch(e){ console.warn('[bp] gusti patatine', e); }
 </script>
@@ -27680,7 +27898,6 @@ try{
 /* pizza a gusti: i gusti uguali si raggruppano (es. 3/4 TONNO E CIPOLLA + 1/4 MARGHERITA) -> ricevuta/comanda molto piu' corta */
 try{
  (function(){
- var _GH = bpGustiHtml, _GP = bpGustiPrintHtml;
  function groupG(g){
  var tot = (g.parts || []).length; if(tot < 3) return null;
  var map = {}, parts = [], mods = [], cnt = [];
@@ -27700,24 +27917,26 @@ try{
  });
  return 'conic-gradient(' + st.join(',') + ')';
  }
- bpGustiHtml = function(g){
+ if(typeof bpAddGustiLayer === 'function') bpAddGustiLayer(30, function(g, next){
  var gr = null; try{ gr = groupG(g); }catch(e){}
- if(!gr) return _GH(g);
- var h = _GH(gr.g2), k = 0, n = (h.match(/<span class="gx-f">[^<]*<\/span>/g) || []).length;
- if(n !== gr.cnt.length) return _GH(g);
+ if(!gr) return next(g);
+ var h = next(gr.g2), k = 0, n = (h.match(/<span class="gx-f">[^<]*<\/span>/g) || []).length;
+ if(n !== gr.cnt.length) return next(g);
  h = h.replace(/<span class="gx-f">[^<]*<\/span>/g, function(){ var c = gr.cnt[k++]; return '<span class="gx-f gx-cnt">' + c + '/' + gr.tot + '</span>'; });
  h = h.replace(/<em>[^<]*<\/em>/g, '');
  h = h.replace(/(<span class="gx-pie" style="background:)[^"]*(")/, function(m, a, b){ return a + pieOf(gr.cnt, gr.tot) + b; });
  return h;
- };
- bpGustiPrintHtml = function(g){
+ });
+ else console.error('[bp] bpAddGustiLayer mancante: gusti raggruppati (schermo) non attivo');
+ if(typeof bpAddGustiPrintLayer === 'function') bpAddGustiPrintLayer(30, function(g, next){
  var gr = null; try{ gr = groupG(g); }catch(e){}
- if(!gr) return _GP(g);
- var h = _GP(gr.g2), k = 0, re = /(<span style="display:inline-block;flex:none;)width:19px;height:19px;line-height:17px;(border:1\.5px solid #000;)border-radius:50%;(text-align:center;font-size:12px;font-weight:900">)[^<]*(<\/span>)/g;
+ if(!gr) return next(g);
+ var h = next(gr.g2), k = 0, re = /(<span style="display:inline-block;flex:none;)width:19px;height:19px;line-height:17px;(border:1\.5px solid #000;)border-radius:50%;(text-align:center;font-size:12px;font-weight:900">)[^<]*(<\/span>)/g;
  var n = (h.match(re) || []).length;
- if(n !== gr.cnt.length) return _GP(g);
+ if(n !== gr.cnt.length) return next(g);
  return h.replace(re, function(m, a, b, c, d){ var cc = gr.cnt[k++]; return a + 'min-width:28px;height:19px;line-height:17px;padding:0 4px;box-sizing:border-box;' + b + 'border-radius:10px;' + c + cc + '/' + gr.tot + d; });
- };
+ });
+ else console.error('[bp] bpAddGustiPrintLayer mancante: gusti raggruppati (stampa) non attivo');
  })();
 }catch(e){ console.warn('[bp] gusti raggruppati', e); }
 </script>
@@ -27780,9 +27999,8 @@ try{
 
  // --- Stage 3: Smart Validation ---
  window.addEventListener("load", function(){
- const origSave = window.doSaveOrder;
- if(typeof origSave === "function"){
- window.doSaveOrder = async function(){
+ if(typeof window.bpAddSaveLayer === "function"){
+ window.bpAddSaveLayer(90, async function(next){
  try {
  var phoneInput = document.getElementById("phone");
  var nameInput = document.getElementById("customer") || document.getElementById("customer_name");
@@ -27798,9 +28016,9 @@ try{
  }
  }
  } catch(e){ console.error("Validation Error:", e); }
- return origSave.apply(this, arguments);
- };
- }
+ return next();
+ });
+ } else console.error("[bp] bpAddSaveLayer mancante: validazione cliente non attiva");
  });
  
  console.log("[POS Pro] All Optimizations (Stages 1-3) Active.");
@@ -27852,7 +28070,7 @@ html.pos64:has(#ordersTab:not(.hidden)),html.pos64:has(#ordersTab:not(.hidden)) 
 html.pos64:has(#allTab:not(.hidden)),html.pos64:has(#allTab:not(.hidden)) body{height:auto!important;min-height:100%;overflow-y:auto!important}
 html{scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
-<script id="bpLazyOrders">(function(){var orig=renderOrderList,dirty=false;function hid(){var t=document.getElementById('ordersTab');return !!(t&&t.classList.contains('hidden'));}renderOrderList=function(id,list,isOpenTab){if((id==='allOrders'||id==='openOrders')&&hid()){dirty=true;return;}return orig.apply(this,arguments);};var t=document.getElementById('ordersTab');if(t&&window.MutationObserver){new MutationObserver(function(){if(dirty&&!hid()){dirty=false;try{renderOrders();}catch(e){console.warn('[bp] lazy orders',e);}}}).observe(t,{attributes:true,attributeFilter:['class']});}})();</script>
+<script id="bpLazyOrders">(function(){var t=document.getElementById('ordersTab');if(t&&window.MutationObserver){new MutationObserver(function(){if(window.__bpOrdersDirty&&!bpOrdersTabHidden()){window.__bpOrdersDirty=false;try{renderOrders();}catch(e){console.warn('[bp] lazy orders',e);}}}).observe(t,{attributes:true,attributeFilter:['class']});}})();</script>
 <script id="bpIngPick">(function(){
  function isPizza(p){ try{ return getProductKind(p) === "pizza"; }catch(e){ return /pizz/i.test(String((p && p.category) || "")); } }
  window.arBaseHas = function(p, ing){
@@ -27903,14 +28121,14 @@ html{scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  });
  };
  // se il parser fallisce non deve restare muto: mostra l'errore
- var _ap = arProcess;
- arProcess = function(t, a){
- try{ return _ap(t, a); }catch(e){
+ if(typeof bpAddArProcessLayer === 'function') bpAddArProcessLayer(10, function(t, a, next){
+ try{ return next(t, a); }catch(e){
  console.error("[bp] arProcess", e);
  try{ ssToast("Errore riconoscimento: " + (e && e.message ? e.message : e), true); }catch(x){}
  return false;
  }
- };
+ });
+ else console.error('[bp] bpAddArProcessLayer mancante: protezione errori del lettore ordini non attiva');
 })();</script>
 <style id="bpV95Css">
 .rc-sec-h,.receipt-card .rc-sec-h{font-size:20px!important;padding:6px 22px!important;letter-spacing:1.2px!important}
@@ -28243,10 +28461,11 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  x.font = '24px Arial'; x.fillText(new Date().toLocaleString('it-IT'), DOTS / 2, 160);
  sendToRawBT([[c]]);
  }
- var _orig = window.printReceiptWindow, busy = false;
- window.__bpBrowserPrint = _orig; /* v47: fallback leggero (window.print) senza html2canvas */
- window.printReceiptWindow = function(format){
- if(format !== '80mm' || !isOn() || busy) return _orig.apply(this, arguments);
+ var busy = false;
+ window.__bpBrowserPrint = window.bpPrintReceiptWindowBase; /* v47: fallback leggero (window.print) senza html2canvas; b35: punta alla base */
+ if(typeof bpAddPrintReceiptLayer !== 'function') console.error('[bp] bpAddPrintReceiptLayer mancante: stampa termica RawBT non attiva');
+ else bpAddPrintReceiptLayer(10, function(format, next){
+ if(format !== '80mm' || !isOn() || busy) return next(format);
  busy = true;
  var po = null; try{ po = currentPrintedOrder; }catch(e){}
  thermalPrint().then(function(){
@@ -28255,12 +28474,12 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  }).catch(function(e){
  console.warn('[bp] thermal', e);
  try{ ssToast('Stampa termica non riuscita: ' + (e && e.message ? e.message : e) + ' - uso la stampa normale', true); }catch(x){}
- try{ _orig.call(null, format); }catch(x){}
+ try{ next(format); }catch(x){}
  }).then(function(){
  busy = false;
  try{ window.dispatchEvent(new Event('afterprint')); }catch(e){}
  });
- };
+ });
  function paint(b){
  var on = isOn();
  b.classList.toggle('ap-on', on); b.classList.toggle('ap-off', !on);
@@ -29358,10 +29577,10 @@ try{
  return orderDoc(o, items, kitchenOnly);
  }
 
- var _orig = window.printReceiptWindow, chain = Promise.resolve();
- window.printReceiptWindow = function(format){
- var self = this, args = arguments;
- if(format !== '80mm' || !enabled()) return _orig.apply(self, args);
+ var chain = Promise.resolve();
+ if(typeof bpAddPrintReceiptLayer !== 'function') console.error('[bp] bpAddPrintReceiptLayer mancante: stampa diretta ESC/POS non attiva');
+ else bpAddPrintReceiptLayer(20, function(format, next){
+ if(format !== '80mm' || !enabled()) return next(format);
  var po = null; try{ po = currentPrintedOrder; }catch(e){}
  var kOnly = document.body.classList.contains('bp23-kitchen-print'), z = zMode, snap = lastShown;
  chain = chain.then(function(){
@@ -29373,9 +29592,9 @@ try{
  }).catch(function(e){
  console.warn('[bp-direct]', e);
  toast('Stampa diretta non riuscita: ' + (e && e.message ? e.message : e) + ' - uso il metodo precedente', true);
- try{ (window.__bpBrowserPrint || _orig).apply(self, args); }catch(x){}
+ try{ (window.__bpBrowserPrint || bpPrintReceiptWindowBase)(format); }catch(x){}
  }).then(function(){ try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} });
- };
+ });
 
  /* ================= interfaccia: pulsante + finestra impostazioni ================= */
  function paint(){
@@ -29820,9 +30039,9 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  };
  }
  /* ---------- aggancio: stampa manuale (ultimo wrapper = piu' esterno) ---------- */
- var prevPrint = window.printReceiptWindow;
- if(typeof prevPrint === 'function'){
- window.printReceiptWindow = function(format){
+ if(typeof bpAddPrintReceiptLayer !== 'function') console.error('[bp] bpAddPrintReceiptLayer mancante: numero ordine e COPIA in stampa non attivi');
+ else{
+ bpAddPrintReceiptLayer(30, function(format, next){
  try{
  var b = document.querySelector('#receiptContainer .bp-seq-banner');
  if(b){
@@ -29835,8 +30054,8 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  markPrinted(id, day);
  }
  }catch(e){ console.warn('[bpShop]', e); }
- return prevPrint.apply(this, arguments);
- };
+ return next(format);
+ });
  }
  /* ---------- aggancio: stampa automatica: una sola volta in tutto il locale ---------- */
  var prevAuto = window.bpAutoPrintOrder;
@@ -31599,8 +31818,7 @@ html:not(.pos64) .voice-input-row textarea{min-height:min(68dvh,600px)!important
   if(ins.error){ if(/TABLE_BUSY/.test(ins.error.message || '')) toast('⚠️ Tavolo ' + info.no, 'Tavolo già occupato in quell\'orario'); else w(ins.error); }
   else toast('🍽️ Tavolo ' + info.no + ' prenotato', hm(info.start) + ' → ' + hm(new Date(info.start.getTime() + DUR * 60000)));
  }
- var prev = doSaveOrder;
- doSaveOrder = async function(){
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(60, async function(next){
   var typ = el('type') ? el('type').value : '', no = el('tableNo') ? el('tableNo').value.trim() : '', editId = editingOrderId, info = null;
   if(typ === 'Tavolo' && /^\d{1,2}$/.test(no) && cart.size && canUse()){
    var start = resTime(), end = new Date(start.getTime() + DUR * 60000), conflict = null;
@@ -31611,10 +31829,11 @@ html:not(.pos64) .voice-input-row textarea{min-height:min(68dvh,600px)!important
    }
    info = {no: Number(no), start: start, conflict: !!conflict, name: (el('customer').value.trim() || ('Tavolo ' + no)), phone: el('phone').value.trim()};
   }
-  var r = await prev.apply(this, arguments);
+  var r = await next();
   if(r && String(r).indexOf('OFF-') !== 0 && canUse()){ try{ await syncRes(r, editId, typ, info); }catch(e){ w(e); } }
   return r;
- };
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: prenotazioni tavoli non attive');
 })();
 </script>
 <script>
@@ -32045,12 +32264,30 @@ body[data-role="viewer"] #bpHdrR>:not(#userBar){display:none!important}
   var wrapEl = document.getElementById('statusFilters'); if(!wrapEl) return;
   var first = wrapEl.querySelector('.badge-count'); if(first) first.textContent = all.length;
  }
- wrap('renderOrders', viewerOrdersPost); wrap('renderKitchen');
+ /* b21: per renderOrders il filtro viewer è in bpAddOrdersFilter (stesso `busy`, condiviso con renderKitchen) */
+ if(typeof bpAddOrdersFilter === 'function') bpAddOrdersFilter(30, function(list){
+  if(!viewer() || busy) return;
+  var full = list, k = dayKey(new Date()); window.__bpVTot = full.length;
+  busy = true;
+  var out;
+  try{ out = full.filter(function(o){
+   if(dayKey(o.created_at) === k || dayKey(o.scheduled_at) === k) return true;
+   /* ordine ancora APERTO registrato ieri (es. prenotato per stasera): resta visibile (max 48 ore) */
+   var st = normStatus(o.status); if(st === 'Completato' || st === 'Annullato') return false;
+   var c = o.created_at ? new Date(o.created_at).getTime() : 0; return c && (Date.now() - c) < 48 * 3600 * 1000;
+  }); }catch(e){ busy = false; throw e; }
+  return { orders: out,
+   post: function(){ try{ viewerOrdersPost(); }catch(e){ console.warn('[bp] viewer', e); } },
+   leave: function(){ busy = false; } };
+ });
+ else console.error('[bp] bpAddOrdersFilter mancante: filtro viewer non attivo');
+ wrap('renderKitchen');
  /* Cucina: renderKitchen() esce subito se la scheda è nascosta, e switchTab non la ridisegnava: l'apertura restava vuota/bloccata */
  (function(){
-  var prev = window.switchTab; if(typeof prev !== 'function' || prev.__kw) return;
-  var sw = function(t){
-   var rv = prev.apply(this, arguments);
+  if(typeof bpAddTabLayer !== 'function'){ console.error('[bp] bpAddTabLayer mancante: ridisegno cucina (cambio tab) non attivo'); return; }
+  if(window.__bpKwTab) return; window.__bpKwTab = 1;
+  bpAddTabLayer(90, function(t, next){
+   var rv = next(t);
    if(t === 'kitchen'){
     var go = function(){ try{ if(typeof window.renderKitchen === 'function') window.renderKitchen(); }catch(e){ console.warn('[bp] cucina', e); } };
     go();
@@ -32061,8 +32298,7 @@ body[data-role="viewer"] #bpHdrR>:not(#userBar){display:none!important}
     }
    }
    return rv;
-  };
-  sw.__kw = 1; window.switchTab = sw; try{ switchTab = sw; }catch(e){}
+  });
  })();
 })();
 </script>
@@ -32130,10 +32366,9 @@ body[data-role="driver"] [data-set-status]{display:none!important}
    }
   });
  }
- var origRO = window.renderOrders;
- if(typeof origRO === 'function' && !origRO.__dr){
-  var wro = function(){
-   if(!drv() || busy) return origRO.apply(this, arguments);
+ /* b21: era il wrapper `wro` su renderOrders; ora è il filtro 20 (dopo accesso staff, prima del viewer) */
+ if(typeof bpAddOrdersFilter === 'function') bpAddOrdersFilter(20, function(list){
+   if(!drv() || busy) return;
    var m = getMe(), full = orders; busy = true;
    try{
     orders.forEach(function(o){ if(o.id in pend){ if(owner(o) === (pend[o.id] || '')) delete pend[o.id]; else o.route_driver = pend[o.id]; } });
@@ -32154,11 +32389,10 @@ body[data-role="driver"] [data-set-status]{display:none!important}
      prevMine = nowMine;
      selectedRouteOrderIds.forEach(function(id){ var o = orders.find(function(x){ return x.id === id; }); if(o && !owner(o)) claim(id); });
     }
-    return origRO.apply(this, arguments);
-   } finally{ orders = full; busy = false; }
-  };
-  wro.__dr = 1; window.renderOrders = wro;
- }
+   }catch(e){ orders = full; busy = false; throw e; }
+   return { orders: orders, leave: function(){ busy = false; } };
+ });
+ else console.error('[bp] bpAddOrdersFilter mancante: filtro autista non attivo');
  var origT = window.toggleOrderInRoute;
  if(typeof origT === 'function' && !origT.__dr){
   var wt = function(id){ if(drv() && selectedRouteOrderIds.indexOf(id) >= 0) release([id]); return origT.apply(this, arguments); };
@@ -33213,7 +33447,7 @@ function matchIn(q, names, aliases){
  }
  window.bpNormalizeMenuKeys = normalizeMenuKeys;
  var _rc = window.renderCart || (typeof renderCart === 'function' ? renderCart : null);
- if(_rc){ window.renderCart = renderCart = function(){ try{ normalizeMenuKeys(); }catch(e){ console.error('[bp] menu keys', e); } return _rc.apply(this, arguments); }; }
+ if(_rc){ bpCartBefore(function(){ try{ normalizeMenuKeys(); }catch(e){ console.error('[bp] menu keys', e); }  }); }
  /* chiudendo il pannello ordine, lo stato Menu torna sempre spento (anche il pulsante) */
  var _sc = (typeof ssClose === 'function') ? ssClose : null;
  if(_sc){ window.ssClose = ssClose = function(){ var r = _sc.apply(this, arguments); try{ ss.menu = false; }catch(e){} return r; }; }
@@ -33727,7 +33961,24 @@ function matchIn(q, names, aliases){
    };
    w.__bpAccW = true; window[name] = w;
   }
-  wrapFiltered('renderOrders'); wrapFiltered('renderKitchen');
+  /* b21: per renderOrders lo stesso filtro è il 10 di bpAddOrdersFilter (stesso `depth`, condiviso con renderKitchen) */
+  if(typeof bpAddOrdersFilter === 'function') bpAddOrdersFilter(10, function(list){
+   var out;
+   try{
+    if(depth === 0 && window.BP_ROLE !== 'manager' && Array.isArray(list)){
+     var isDrv = window.BP_ROLE === 'driver';
+     if(isDrv || window.BP_ACC){
+      var l = list;
+      if(isDrv) l = l.filter(function(o){ var tb = ''; try{ tb = bpTableNo(o); }catch(e){} return !tb && /consegna|domicilio/i.test(String(o.order_type||'')); });
+      out = window.bpAccFilter(l);
+     }
+    }
+   }catch(e){ console.warn('[bp] acc', e); }
+   depth++;
+   return { orders: out, leave: function(){ depth--; } };
+  });
+  else console.error('[bp] bpAddOrdersFilter mancante: filtro accesso non attivo');
+  wrapFiltered('renderKitchen');
  })();
  var _ar = window.bpApplyRole;
  window.bpApplyRole = function(role){ if(typeof _ar === 'function') _ar.apply(this, arguments); addBtn(); };
@@ -35965,7 +36216,7 @@ body.qs-lock{overflow:hidden}
  function ui(){if(!btn){btn=document.createElement('button');btn.id='qsUndo';btn.type='button';btn.innerHTML='↶ <span>Annulla · تراجع</span>';btn.onclick=undo;document.body.appendChild(btn);}var m=document.getElementById('bpMenu');btn.style.display=(st.length&&m&&m.offsetParent)?'flex':'none';}
  function undo(){if(!st.length)return;var a=st.pop();busy=true;try{cart.clear();a.forEach(function(e){cart.set(e[0],e[1]);});renderCart();}catch(e){console.warn(e);}busy=false;last=snap();ls=sig(last);ui();try{bpFlash('↶ Annullato');}catch(e){}}
  last=snap();ls=sig(last);
- var _r=renderCart;renderCart=function(){var r=_r.apply(this,arguments);if(!busy){var cur=snap(),cs=sig(cur);if(cs!==ls){if(!cur.length)st=[];else st.push(last);if(st.length>25)st.shift();last=cur;ls=cs;}}ui();return r;};
+ bpCartAfter(function(){if(!busy){var cur=snap(),cs=sig(cur);if(cs!==ls){if(!cur.length)st=[];else st.push(last);if(st.length>25)st.shift();last=cur;ls=cs;}}ui();});
  setInterval(ui,1200);
 })();
 </script>
@@ -36139,7 +36390,7 @@ body.qs-lock{overflow:hidden}
    var m = host.querySelector('.muted'); if(m) m.after(d); else host.appendChild(d);
   });
  }
- var _rc = renderCart; renderCart = function(){ var r = _rc.apply(this, arguments); try{ pbCart(); }catch(e){} return r; };
+ bpCartAfter(function(){  try{ pbCart(); }catch(e){} });
  setInterval(function(){ document.querySelectorAll('#ssRoot .ss-ch[data-e]:not([data-pb]),#ssRoot .ss-ch[data-r]:not([data-pb])').forEach(function(c){ c.setAttribute('data-pb', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('pb'); }); }, 400);
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
@@ -36234,7 +36485,7 @@ body.qs-lock{overflow:hidden}
    var m = host.querySelector('.muted'); if(m) m.after(d); else host.appendChild(d);
   });
  }
- var _rc = renderCart; renderCart = function(){ var r = _rc.apply(this, arguments); try{ pbCart(); }catch(e){} return r; };
+ bpCartAfter(function(){  try{ pbCart(); }catch(e){} });
  setInterval(function(){ document.querySelectorAll('#ssRoot .ss-ch[data-e]:not([data-prefo]),#ssRoot .ss-ch[data-r]:not([data-prefo])').forEach(function(c){ c.setAttribute('data-prefo', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('prefo'); }); }, 400);
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
@@ -36409,7 +36660,7 @@ body.qs-lock{overflow:hidden}
  window.bpFam={open:open,close:close};
 
  /* aggiorna la finestra quando cambia il carrello */
- var _r=renderCart;renderCart=function(){var r=_r.apply(this,arguments);try{draw();}catch(e){}return r;};
+ bpCartAfter(function(){try{draw();}catch(e){}});
 
  /* bottone 🗂️ accanto alla ricerca + pressione lunga su una categoria */
  setInterval(function(){
@@ -36589,10 +36840,10 @@ body.qs-lock{overflow:hidden}
  function applySnap(a){busy=true;window.__noPref=1;try{cart.clear();a.forEach(function(e){cart.set(e[0],clone(e[1]));});renderCart();}catch(e){console.warn(e);}busy=false;window.__noPref=0;last=snap();ls=sig(last);ui();}
  function undo(){if(!st.length)return;rd.push(last);applySnap(st.pop());vib(10);flash('↶ Annullato · تراجع');}
  function redo(){if(!rd.length)return;st.push(last);applySnap(rd.pop());vib(10);flash('↷ Ripristinato · إعادة');}
- var _rc=renderCart;
- renderCart=function(){var r=_rc.apply(this,arguments);
+ 
+ bpCartAfter(function(){
   if(!busy){var cur=snap(),cs=sig(cur);if(cs!==ls){if(!cur.length){st=[];rd=[];}else{st.push(last);if(st.length>30)st.shift();rd=[];}last=cur;ls=cs;}}
-  ui();return r;};
+  ui();});
  document.addEventListener('keydown',function(e){
   var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||(e.target&&e.target.isContentEditable))return;
   if(!(e.ctrlKey||e.metaKey))return;var k=String(e.key).toLowerCase();
@@ -36735,20 +36986,19 @@ body.qs-lock{overflow:hidden}
  /* il vecchio avviso (confirm nativo) non deve comparire dopo la mia schermata */
  var _bd=window.bpConfirmDuplicateOrder;
  if(typeof _bd==='function'){bpConfirmDuplicateOrder=function(){if(window.__cfOk)return true;return _bd.apply(this,arguments);};}
- var _ds=doSaveOrder;
- doSaveOrder=async function(){
-  var args=arguments,self=this;
-  if(typeof cart==='undefined'||!cart.size||window.__cfBusy)return _ds.apply(self,args);
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(70, async function(next){
+  if(typeof cart==='undefined'||!cart.size||window.__cfBusy)return next();
   var dup=findDup(),sigNow=JSON.stringify(aggFromCart()),wasEdit=false;try{wasEdit=!!editingOrderId;}catch(e){}
   if(cfOn()||dup){
    window.__cfBusy=true;var ok=false;try{ok=await confirmUI(dup);}finally{window.__cfBusy=false;}
    if(!ok){flash('✎ Torna all\'ordine · كمّل الأوردر');return null;}
    window.__cfOk=true;
   }
-  var r;try{r=await _ds.apply(self,args);}finally{window.__cfOk=false;}
+  var r;try{r=await next();}finally{window.__cfOk=false;}
   try{if(!wasEdit&&cart.size===0&&r)lastSaved={sig:sigNow,ts:Date.now(),id:r};}catch(e){}
   return r;
- };
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: schermata di conferma non attiva');
  ui();
 })();
 </script>
@@ -36781,8 +37031,8 @@ body.qs-lock{overflow:hidden}
   }catch(e){ try{ console.warn('[bp] extra gratis', e); }catch(_){} }
  }
  window.bpFreeExtrasNormalize = norm;
- var _r = renderCart;
- renderCart = function(){ norm(); return _r.apply(this, arguments); };
+ 
+ bpCartBefore(function(){ norm();  });
  try{ norm(); }catch(e){}
 })();
 </script>
@@ -37266,9 +37516,9 @@ body.bp-peak #bpCash button{min-height:60px!important}
  /* renderCart: aggiorna i tasti resto + picco: al primo articolo propone l'orario consigliato */
  var prevSize=0;
  try{
-  var _rc=renderCart;
-  window.renderCart=renderCart=function(){
-   var r=_rc.apply(this,arguments);
+  
+  bpCartAfter(function(){
+   
    try{
     var n=cart.size;
     if(n===0){touched=false;}
@@ -37278,8 +37528,7 @@ body.bp-peak #bpCash button{min-height:60px!important}
     }
     prevSize=n;paintCash();paintTm();
    }catch(e){console.warn('[v119]',e);}
-   return r;
-  };
+  });
  }catch(e){console.warn('[v119] renderCart non agganciato',e);}
  setTimeout(paintAll,1200);
 
@@ -38273,16 +38522,14 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   finally{ loading = false; }
  }
  /* integrazione con switchTab (caricata per ultima, avvolge tutte le versioni precedenti) */
- var _sw = window.switchTab;
- if(typeof _sw === 'function'){
-  var wrapped = function(name){
-   var r = _sw.apply(this, arguments), t = ensure();
+ if(typeof bpAddTabLayer === 'function'){
+  bpAddTabLayer(100, function(name, next){
+   var r = next(name), t = ensure();
    if(t){ t.classList.toggle('hidden', name !== 'credit'); }
    if(name === 'credit'){ render(); load(true); }
    return r;
-  };
-  window.switchTab = wrapped; try{ switchTab = wrapped; }catch(e){}
- }
+  });
+ } else console.error('[bp] bpAddTabLayer mancante: tab credito non attivo');
  /* badge sempre aggiornato + tab nascosta ai fattorini */
  function tick(){
   try{
@@ -38535,16 +38782,14 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
    if(t && showErr){ var lb=$('drList'); if(lb) lb.innerHTML='<div class="dr-empty">⚠️ Impossibile leggere le posizioni.<br><small>Hai eseguito lo script SQL 02_driver_tracking.sql?</small></div>'; }
   }finally{ loading=false; }
  }
- var _sw=window.switchTab;
- if(typeof _sw==='function'){
-  var wrapped=function(name){
-   var r=_sw.apply(this,arguments), t=ensure();
+ if(typeof bpAddTabLayer==='function'){
+  bpAddTabLayer(110,function(name,next){
+   var r=next(name), t=ensure();
    if(t){ t.classList.toggle('hidden',name!=='drivers'); }
    if(name==='drivers'){ load(true); loadStats(); }
    return r;
-  };
-  window.switchTab=wrapped; try{ switchTab=wrapped; }catch(e){}
- }
+  });
+ } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
  setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },10000);
 })();
 </script>
@@ -38671,29 +38916,6 @@ html #newTab #bpmGrid .bpm-tile.pa .bpm-main .bpm-desc{display:-webkit-box!impor
   var sy=window.scrollY||0,sc=scrollers();
   var r=orig.apply(this,arguments);
   last=sig(); restore(sc,sy); requestAnimationFrame(function(){restore(sc,sy);});
-  return r;
- };
-})();
-</script>
-<script>/* ridisegno chirurgico: le card invariate restano gli stessi elementi, non si muove nulla */
-(function(){
- if(window.__bpMorph || typeof renderOrderList!=='function') return; window.__bpMorph=1;
- var orig=renderOrderList;
- function keyOf(n){ if(!n||n.nodeType!==1) return null; var h=n.querySelector('h3'); var m=h&&/#(\d+)/.exec(h.textContent); return m?m[1]:null; }
- function fullSig(n,k,byId){ var raw=n.outerHTML; if(k&&byId[k]){ try{ raw+='|'+JSON.stringify(byId[k])+'|'+JSON.stringify((typeof itemsByOrder!=='undefined'&&itemsByOrder.get(byId[k].id))||[]); }catch(e){} } return raw; }
- renderOrderList=function(id,list,open){
-  var box=document.getElementById(id);
-  if(!box) return orig.apply(this,arguments);
-  var oldKeyed={},oldRaw={};
-  Array.prototype.forEach.call(box.children,function(n){ if(n.__sig){ var k=keyOf(n); if(k) oldKeyed[k]=n; else (oldRaw[n.__sig]=oldRaw[n.__sig]||[]).push(n); } });
-  var byId={}; (list||[]).forEach(function(o){ byId[o.id]=o; });
-  var r=orig.apply(this,arguments);
-  Array.prototype.slice.call(box.children).forEach(function(n){
-   var k=keyOf(n), sig=fullSig(n,k,byId), old=null;
-   if(k){ old=oldKeyed[k]; if(old && old.__sig===sig){ box.replaceChild(old,n); return; } if(old){ try{ var hh=old.__h||old.offsetHeight; if(hh>40){ n.style.minHeight=hh+'px'; n.__h=hh; setTimeout(function(){ n.style.minHeight=''; },4000); } }catch(e){} } }
-   else { var a=oldRaw[sig]; if(a && a.length){ old=a.shift(); box.replaceChild(old,n); return; } }
-   n.__sig=sig;
-  });
   return r;
  };
 })();
@@ -42067,10 +42289,9 @@ function onClick(e){
 
 /* ---------- collegamento con la cucina: "PRONTO" aspetta il pizzaiolo ---------- */
 function installWrapper(){
-  var base; try{ base = updateOrderStatus; }catch(e){ base = window.updateOrderStatus; }
-  if(typeof base !== 'function') return;
-  origUpdate = base;
-  var wrapped = async function(id, st){
+  if(typeof bpAddStatusLayer !== 'function' || typeof bpStatusRun !== 'function'){ console.error('[bp] bpAddStatusLayer mancante: collegamento pizzaiolo non attivo'); return; }
+  origUpdate = function(id, st){ return bpStatusRun(30, id, st); }; /* b22: livelli interni (WhatsApp, offline, base); setStatus salta questo livello come prima */
+  bpAddStatusLayer(30, async function(id, st, next){
     try{
       if(st === 'Pronto' && enforceOn()){
         var o = findOrder(id);
@@ -42087,10 +42308,8 @@ function installWrapper(){
         }
       }
     }catch(e){ console.warn('[pz] wrapper', e); }
-    return origUpdate.apply(this, arguments);
-  };
-  try{ updateOrderStatus = wrapped; }catch(e){}
-  window.updateOrderStatus = wrapped;
+    return next();
+  });
 }
 
 /* ---------- ruolo "pizzaiolo" + pulsante di apertura + etichette nella cucina ---------- */
@@ -42356,14 +42575,13 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
     if((m = t.match(new RegExp("\\b(" + C + ")[,\\s]+(?:via|viale|piazza|piazzale|corso)\\b")))){ if(okName(m[1])) return m[1]; }
     return "";
   }
-  var __ext = extractCustomerAndDeliveryFromText;
-  extractCustomerAndDeliveryFromText = function(raw){
+  if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(10, function(raw, next){
     var t = String(raw == null ? "" : raw), pre = t;
     /* telefono a gruppi: 371 675 8399 / 351 568 34 30 -> 3716758399 */
     pre = pre.replace(/(?:\+?39[\s.\-]*)?\b3\d{2}(?:[\s.\-]\d{2,4}){2,4}\b/g, function(m){ var d = m.replace(/\D/g, ""); if(d.slice(0,2) === "39" && d.length > 10) d = d.slice(2); return (d.length >= 9 && d.length <= 10) ? d : m; });
     /* "da sporto" (errore di trascrizione di "da asporto") */
     pre = pre.replace(/\b(?:a)?sport[oa]\b/gi, "asporto");
-    var res = __ext.call(this, pre);
+    var res = next(pre);
     try{
       var hasTable = /\btavol[oa]\b/i.test(t);
       var tn = t.match(/\btavol[oa]\s+(?:numero\s+|n\.?\s*)?(\d{1,2})\b/i);
@@ -42378,7 +42596,8 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       if(cu){ var cur = cleanTail(cu.value); if(nm && (!cur || cur.split(" ").length < nm.split(" ").length || !okName(cur.split(" ")[0]))) cu.value = nm; else if(cur !== cu.value) cu.value = cur; }
     }catch(e){ try{ bpWarn(e); }catch(_){} }
     return res;
-  };
+  });
+  else console.error('[bp] bpAddExtractCustomerLayer mancante: telefono/tavolo/nome (v96-fix2) non attivo');
 })();
 </script>
 
@@ -42437,15 +42656,14 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
     return need.length > 0 && need.every(function(n){ return tw.some(function(w){ return w === n || (n.length >= 5 && lev1(w, n) <= 1) || (n.length >= 4 && w.length >= 4 && (n.indexOf(w) === 0 || w.indexOf(n) === 0)); }); });
   }
   var CHIPS = [[/\bdoppio\s+piccante\b/i, "Doppio piccante"], [/\bnon\s+tagliat[ae]\b/i, "Non tagliata"], [/\b(?<!non\s)tagliat[ae]\b/i, "Tagliata"], [/\bben\s+cott[ae]\b/i, "Ben cotta"]];
-  var __arp = arParseOrder;
-  arParseOrder = function(text){
+  if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(10, function(text, next){
     /* "una porzione di patatine" = "una patatine": la parola "porzione" non deve combaciare con Prosciutto */
     text = String(text == null ? "" : text).replace(/\b(?:porzion[ei]|piatto|piatti)\s+(?:di\s+|d')?/gi, " ");
     text = text.replace(/\bpi[uù]\s*s?ca\s*mor[sz]a\b/gi, "più scamorza"); /* dettatura: «piusca morsa» = «più scamorza» */
     /* v98: «solo carne [e X]» riferito a OGNI prodotto: lo tolgo dal testo (la lettura base lo confondeva) e lo riapplico al prodotto giusto per posizione */
     var __orig = text.toLowerCase(), __solos = [];
     text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|\be\s+(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
-    var items = __arp.call(this, text);
+    var items = next(text);
     try{
       var tx = String(text || ""), low = tx.toLowerCase(), tw = words(tx), foods = items.filter(function(it){ return it && !it.choice && it.p; });
       if(!foods.length) return items;
@@ -42495,7 +42713,8 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       }
     }catch(e){ try{ bpWarn(e); }catch(_){} }
     return items;
-  };
+  });
+  else console.error('[bp] bpAddArParseLayer mancante: note cottura / solo / extra kebab / piu non attivi');
   /* in un Menu le patatine/bibita sono già incluse: non si pagano due volte */
   var __ssc = ssCartAdd;
   ssCartAdd = function(p, size, qty, rem, add, menu){
@@ -42511,12 +42730,11 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
     return r;
   };
 
-  var __ext3 = extractCustomerAndDeliveryFromText;
-  extractCustomerAndDeliveryFromText = function(raw){
+  if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(20, function(raw, next){
     var t = String(raw == null ? "" : raw);
     /* telefono a gruppi qualsiasi ("3477 349 038"): lo unisco prima del parser base */
     var tPh = t.replace(/(?:\+?39[\s.\-]*)?\b3\d{2,3}(?:[\s.\-]\d{2,4}){1,3}\b/g, function(m){ var d = m.replace(/\D/g, ""); if(d.slice(0,2) === "39" && d.length > 10) d = d.slice(2); return (d.length >= 9 && d.length <= 10 && d[0] === "3") ? d : m; });
-    var res = __ext3.call(this, tPh);
+    var res = next(tPh);
     try{
       var plat = platOf(t), pay = g("payment"), notes = g("notes");
       var cash = /\b(?:contanti|cash)\b/i.test(t), card = /\b(?:carta|bancomat|pos|elettronico)\b/i.test(t);
@@ -42573,11 +42791,11 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       }
     }catch(e){ try{ bpWarn(e); }catch(_){} }
     return res;
-  };
+  });
+  else console.error('[bp] bpAddExtractCustomerLayer mancante: pagamento/PAGATO/note/civico/nome in fondo (v97-fix3) non attivo');
   /* totale detto per le piattaforme: la differenza col listino diventa "Differenza <piattaforma>" (o sconto se è più basso) */
-  var __pso3 = processSpokenOrder;
-  processSpokenOrder = function(t, isAuto){
-    var r = __pso3.apply(this, arguments);
+  if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(50, function(t, isAuto, next){
+    var r = next(t, isAuto);
     try{
       var tx = String(t || ""), plat = platOf(tx), m = tx.match(/\btotale\s+(?:di\s+|è\s+)?(\d+(?:[.,]\d{1,2})?)/i);
       /* sconto (applicato a carrello pieno: renderCart lo azzera se il carrello è vuoto): vale l'ultimo detto */
@@ -42598,7 +42816,8 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       }
     }catch(e){ try{ bpWarn(e); }catch(_){} }
     return r;
-  };
+  });
+  else console.error('[bp] bpAddSpokenLayer mancante: sconto/totale piattaforma (voce) non attivi');
 })();
 </script>
 
@@ -43082,22 +43301,21 @@ body.dark-mode #bpKzBar .kz-l,body.dark-mode #bpKzBar b{color:#e2e8f0}
   function wrap(name, mk){ try{ var o = window[name]; if(typeof o !== "function") return; window[name] = mk(o); }catch(e){} }
   /* punti di ingresso: percorso AI, microfono menu, riquadro assistente */
   try{
-    var __rfe = runFullOrderExtraction;
-    runFullOrderExtraction = async function(){
+    if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(30, async function(useAi, next){
       var text = "", fresh = false; try{ text = document.getElementById("voiceSmartInput").value; }catch(e){} try{ fresh = cart.size === 0; }catch(e){}
-      var r = await __rfe.apply(this, arguments);
+      var r = await next(useAi);
       setTimeout(function(){ try{ record(text, "ai", fresh); }catch(e){} }, 500);
       return r;
-    };
+    });
+    else console.error('[bp] bpAddExtractLayer mancante: registro voicelog (estrazione) non attivo');
   }catch(e){}
   try{
-    var __bsf = bpVoiceSmartFinal;
-    bpVoiceSmartFinal = function(t){ var fresh = false; try{ fresh = cart.size === 0; }catch(e){} var m = __bsf.apply(this, arguments); try{ if(m !== "search") record(t, "voice", fresh); }catch(e){} return m; };
-    window.bpVoiceSmartFinal = bpVoiceSmartFinal;
+    if(typeof bpAddVoiceLayer === 'function') bpAddVoiceLayer(20, function(t, next){ var fresh = false; try{ fresh = cart.size === 0; }catch(e){} var m = next(t); try{ if(m !== "search") record(t, "voice", fresh); }catch(e){} return m; });
+    else console.error('[bp] bpAddVoiceLayer mancante: registro voicelog (microfono menu) non attivo');
   }catch(e){}
   try{
-    var __pso = processSpokenOrder;
-    processSpokenOrder = function(t, isAuto){ var fresh = false; try{ fresh = cart.size === 0; }catch(e){} var r = __pso.apply(this, arguments); try{ record(t, "box", fresh); }catch(e){} return r; }; /* anche le frasi NON capite: sono le piu' utili per imparare */
+    if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(60, function(t, isAuto, next){ var fresh = false; try{ fresh = cart.size === 0; }catch(e){} var r = next(t, isAuto); try{ record(t, "box", fresh); }catch(e){} return r; });
+    else console.error('[bp] bpAddSpokenLayer mancante: registro voicelog (box) non attivo'); /* anche le frasi NON capite: sono le piu' utili per imparare */
   }catch(e){}
   /* appena prima del salvataggio: cosa c'è davvero nell'ordine (= dopo le tue correzioni) + differenze */
   document.addEventListener("click", function(e){
@@ -43553,13 +43771,12 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
   window.bpVoiceSnap = snap;
   /* ---- aggancio ai punti d'ingresso (il comando passa PRIMA del lettore d'ordini) ---- */
   try{
-    var __ap = arProcess;
-    arProcess = function(text, auto){ var n0 = snaps.length; try{ snap(); }catch(e){} var r = __ap.apply(this, arguments); if(r === false && snaps.length > n0) snaps.pop(); return r; };
-    var __pso = processSpokenOrder;
-    processSpokenOrder = function(t, isAuto){ var h = false; try{ h = cmd(t); }catch(e){ try{ bpWarn(e); }catch(_){} } if(h) return true; return __pso.apply(this, arguments); };
-    var __bsf = bpVoiceSmartFinal;
-    bpVoiceSmartFinal = function(text){ var h = false; try{ h = cmd(text); }catch(e){ try{ bpWarn(e); }catch(_){} } if(h) return "add"; return __bsf.apply(this, arguments); };
-    window.bpVoiceSmartFinal = bpVoiceSmartFinal;
+    if(typeof bpAddArProcessLayer === 'function') bpAddArProcessLayer(20, function(text, auto, next){ var n0 = snaps.length; try{ snap(); }catch(e){} var r = next(text, auto); if(r === false && snaps.length > n0) snaps.pop(); return r; });
+    else console.error('[bp] bpAddArProcessLayer mancante: snapshot indietro (lettore ordini) non attivo');
+    if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(70, function(t, isAuto, next){ var h = false; try{ h = cmd(t); }catch(e){ try{ bpWarn(e); }catch(_){} } if(h) return true; return next(t, isAuto); });
+    else console.error('[bp] bpAddSpokenLayer mancante: comandi vocali di correzione non attivi');
+    if(typeof bpAddVoiceLayer === 'function') bpAddVoiceLayer(30, function(text, next){ var h = false; try{ h = cmd(text); }catch(e){ try{ bpWarn(e); }catch(_){} } if(h) return "add"; return next(text); });
+    else console.error('[bp] bpAddVoiceLayer mancante: comandi vocali di correzione (microfono menu) non attivi');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
 })();
 </script>
@@ -43568,10 +43785,10 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
 (function(){
   if(window.__gemAlRw) return; window.__gemAlRw = 1;
   try{
-    var _ap = arParseOrder;
-    arParseOrder = function(t){ return _ap.call(this, gemAliasRewrite(t)); };
-    var _ps = processSpokenOrder;
-    processSpokenOrder = function(t, isAuto){ return _ps.call(this, gemAliasRewrite(t), isAuto); };
+    if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(20, function(t, next){ return next(gemAliasRewrite(t)); });
+    else console.error('[bp] bpAddArParseLayer mancante: alias appresi (lettore locale) non attivi');
+    if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(80, function(t, isAuto, next){ return next(gemAliasRewrite(t), isAuto); });
+    else console.error('[bp] bpAddSpokenLayer mancante: alias appresi (voce) non attivi');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
 })();
 </script>
@@ -43678,12 +43895,12 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
     return t.replace(/\s+/g, " ").trim() || t;
   }
   try{
-    var _ex = extractCustomerAndDeliveryFromText;
-    extractCustomerAndDeliveryFromText = function(raw){
-      var r = _ex.apply(this, arguments), t = String(raw == null ? "" : raw);
+    if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(30, function(raw, next){
+      var r = next(raw), t = String(raw == null ? "" : raw);
       try{ if(typeof bpFeat !== "function" || bpFeat("sameSentence")){ if(hasAr(t)) fillAr(t); else fillIt(t); } }catch(e){ try{ bpWarn(e); }catch(_){} }
       return r;
-    };
+    });
+    else console.error('[bp] bpAddExtractCustomerLayer mancante: dati dalla stessa frase (v54) non attivo');
     var _fo = bpVoiceIsFullOrder;
     bpVoiceIsFullOrder = function(t){
       if(_fo.apply(this, arguments)) return true;
@@ -43692,8 +43909,8 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
       return /(?:باسم|اسمي|على اسم|علي اسم|كارت|كاش|الساعة|الساعه|استلام|شارع|فيا\s)/.test(s) || /\b(?:a\s+nome|mi\s+chiamo|sono\s+[A-Z])/.test(s);
     };
     window.bpVoiceIsFullOrder = bpVoiceIsFullOrder;
-    var _ps2 = processSpokenOrder;
-    processSpokenOrder = function(t, isAuto){ return _ps2.call(this, (typeof bpFeat !== "function" || bpFeat("sameSentence")) ? stripAr(t) : t, isAuto); };
+    if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(90, function(t, isAuto, next){ return next((typeof bpFeat !== "function" || bpFeat("sameSentence")) ? stripAr(t) : t, isAuto); });
+    else console.error('[bp] bpAddSpokenLayer mancante: dati arabi stessa frase non attivi');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
 })();
 </script>
@@ -43702,23 +43919,22 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
 (function(){
   if(window.__bp55) return; window.__bp55 = 1;
   try{
-    var _ap = arParseOrder;
-    arParseOrder = function(t){
-      var txt = String(t == null ? "" : t), self = this;
-      if(!window.bpDietSrc || (typeof bpFeat === "function" && !bpFeat("chefCtx"))) return _ap.call(self, txt);
+    if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(30, function(t, next){
+      var txt = String(t == null ? "" : t);
+      if(!window.bpDietSrc || (typeof bpFeat === "function" && !bpFeat("chefCtx"))) return next(txt);
       var src = "(?:" + window.bpDietSrc.lat + "|" + window.bpDietSrc.glu + ")";
-      if(!new RegExp(src, "i").test(txt)) return _ap.call(self, txt);
+      if(!new RegExp(src, "i").test(txt)) return next(txt);
       var rx = new RegExp(src, "gi"), parts = [], marks = [], last = 0, m;
       while((m = rx.exec(txt))){ parts.push(txt.slice(last, m.index)); marks.push(m[0]); last = m.index + m[0].length; if(m[0].length === 0) rx.lastIndex++; }
       parts.push(txt.slice(last));
       var cum = "", tg = [], i;
       for(i = 0; i < marks.length; i++){
         cum += " " + parts[i];
-        var pre = _ap.call(self, cum.trim());
+        var pre = next(cum.trim());
         tg.push({idx: (pre ? pre.length : 0) - 1, kind: /lattos|lactos|لاكتوز|لاتوز|لاكتوس/i.test(marks[i]) ? "lat" : "glu"});
       }
       cum += " " + parts[marks.length];
-      var res = _ap.call(self, cum.trim());
+      var res = next(cum.trim());
       tg.forEach(function(x){
         var it = res && res[x.idx];
         if(!it || it.choice || it.half || !it.p || !/pizz/i.test(String(it.p.category || it.p.name || ""))) return;
@@ -43727,7 +43943,8 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
         if(it.add.map(function(a){ return String(a).toLowerCase(); }).indexOf(nm.toLowerCase()) < 0) it.add.push(nm);
       });
       return res;
-    };
+    });
+    else console.error('[bp] bpAddArParseLayer mancante: lattosio/glutine nella stessa frase non attivi');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
 })();
 </script>
@@ -43853,9 +44070,8 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
     return hasNum || /\b(?:vorrei|voglio|dammi|portami|prendo|ordine|mi serve|mi servono)\b|(?:عايز|هات|اديني|محتاج|اعمل|ابغى)/.test(l);
   }
   try{
-    var _bsf = bpVoiceSmartFinal;
-    bpVoiceSmartFinal = function(text){
-      var t = String(text || "").trim(), r = _bsf.apply(this, arguments);
+    if(typeof bpAddVoiceLayer === 'function') bpAddVoiceLayer(40, function(text, next){
+      var t = String(text || "").trim(), r = next(text);
       try{ noteSaid(t); }catch(e){}
       if(r === "search" && t && looksLikeOrder(t)){
         bpLog("miss", t, "nessuna pizza riconosciuta");
@@ -43868,19 +44084,19 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
         }
       }
       return r;
-    };
-    window.bpVoiceSmartFinal = bpVoiceSmartFinal;
-    var _rf = runFullOrderExtraction;
-    runFullOrderExtraction = async function(useAi){
+    });
+    else console.error('[bp] bpAddVoiceLayer mancante: riserva Gemini (microfono menu) non attiva');
+    if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(40, async function(useAi, next){
       try{ var ta = document.getElementById("voiceSmartInput"); if(ta && ta.value.trim()) noteSaid(ta.value); }catch(e){}
-      return _rf.apply(this, arguments);
-    };
-    var _apx = arProcess;
-    arProcess = function(text, auto){
-      var r = _apx.apply(this, arguments);
+      return next(useAi);
+    });
+    else console.error('[bp] bpAddExtractLayer mancante: noteSaid (estrazione) non attivo');
+    if(typeof bpAddArProcessLayer === 'function') bpAddArProcessLayer(30, function(text, auto, next){
+      var r = next(text, auto);
       if(r === false){ try{ bpLog("miss", text, "arProcess: nessun prodotto"); }catch(e){} }
       return r;
-    };
+    });
+    else console.error('[bp] bpAddArProcessLayer mancante: registro miss (lettore ordini) non attivo');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
   /* ---------- v58: risposta vocale breve ---------- */
   function vsnap(){
@@ -43923,18 +44139,16 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
     }catch(e){}
   }
   try{
-    var _vs = bpVoiceSmartFinal;
-    bpVoiceSmartFinal = function(text){
+    if(typeof bpAddVoiceLayer === 'function') bpAddVoiceLayer(50, function(text, next){
       window.__bpVoiceT = Date.now();
-      var b = vsnap(), r = _vs.apply(this, arguments);
+      var b = vsnap(), r = next(text);
       try{ if(r === "add"){ var sm = window.bpVoiceSummary(b, vsnap()); if(sm) vsay(sm); } }catch(e){}
       return r;
-    };
-    window.bpVoiceSmartFinal = bpVoiceSmartFinal;
-    var _rf2 = runFullOrderExtraction;
-    runFullOrderExtraction = async function(useAi){
+    });
+    else console.error('[bp] bpAddVoiceLayer mancante: risposta vocale (microfono menu) non attiva');
+    if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(50, async function(useAi, next){
       var fromMic = Date.now() - (window.__bpVoiceT || 0) < 1500, b = vsnap();
-      var res = await _rf2.apply(this, arguments);
+      var res = await next(useAi);
       try{
         if(fromMic){
           var g = function(id){ var x = document.getElementById(id); return x ? String(x.value || "").trim() : ""; };
@@ -43943,7 +44157,8 @@ img.bp-chef{height:1.3em;width:auto;vertical-align:-0.3em;display:inline-block;m
         }
       }catch(e){}
       return res;
-    };
+    });
+    else console.error('[bp] bpAddExtractLayer mancante: risposta vocale (estrazione) non attivo');
   }catch(e){ try{ bpWarn(e); }catch(_){} }
   /* ---------- schermate ---------- */
   function $(x, r){ return (r || document).querySelector(x); }
@@ -44273,7 +44488,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     }catch(e){ console.warn(e); }
   }
   function wrap(name){ var f=window[name]; if(typeof f!=='function'||f.__bpvc) return; var w=async function(){ var r=await f.apply(this,arguments); setTimeout(check,60); return r; }; w.__bpvc=1; window[name]=w; }
-  var t=setInterval(function(){ if(typeof runFullOrderExtraction==='function'&&typeof customerDirectory!=='undefined'){ clearInterval(t); wrap('runFullOrderExtraction'); wrap('gemCommitOrder'); } },500);
+  var t=setInterval(function(){ if(typeof runFullOrderExtraction==='function'&&typeof customerDirectory!=='undefined'){ clearInterval(t); if(typeof bpAddExtractLayer==='function') bpAddExtractLayer(70, async function(useAi, next){ var r=await next(useAi); setTimeout(check,60); return r; }); else console.error('[bp] bpAddExtractLayer mancante: controllo cliente non attivo'); wrap('gemCommitOrder'); } },500);
   document.addEventListener('input',function(e){ if(e.target&&e.target.id==='customer'&&!e.target.value.trim()) lastKey=''; });
 })();
 </script>
@@ -44715,18 +44930,18 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     return x;
   };
   try{
-    if(typeof arParseOrder === 'function'){ var _ap = arParseOrder; arParseOrder = function(t){ window.__arOriginal = String(t || ''); t = window.bpAsrAliases ? window.bpAsrAliases(t) : t; window.__arRawSpoken = String(t || ''); return _ap.call(this, prep(t)); }; }
-    if(typeof processSpokenOrder === 'function'){ var _ps = processSpokenOrder; processSpokenOrder = function(t, isAuto){ return _ps.call(this, prep(t), isAuto); }; }
-    if(typeof extractCustomerAndDeliveryFromText === 'function'){
-      var _ex = extractCustomerAndDeliveryFromText;
-      extractCustomerAndDeliveryFromText = function(raw){
+    if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(40, function(t, next){ window.__arOriginal = String(t || ''); t = window.bpAsrAliases ? window.bpAsrAliases(t) : t; window.__arRawSpoken = String(t || ''); return next(prep(t)); });
+    else console.error('[bp] bpAddArParseLayer mancante: correzioni apprese (lettore locale) non attive');
+    if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(100, function(t, isAuto, next){ return next(prep(t), isAuto); });
+    else console.error('[bp] bpAddSpokenLayer mancante: correzioni apprese (voce) non attive');
+    if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(40, function(raw, next){
         var t = corrApply(String(raw == null ? '' : raw)), r = null, res;
         try{ r = extractRoute(t); }catch(e){ warn(e); }
-        res = _ex.call(this, (r && r.type) ? r.cleaned : t);
+        res = next((r && r.type) ? r.cleaned : t);
         try{ if(r && r.type) applyRoute(r); }catch(e){ warn(e); } /* dopo i livelli esistenti: l'ultima parola e' la sala/banco */
         return res;
-      };
-    }
+      });
+    else console.error('[bp] bpAddExtractCustomerLayer mancante: percorso tavolo/banco (testo) non attivo');
     if(typeof bpVoiceIsFullOrder === 'function'){
       var _fo = bpVoiceIsFullOrder;
       bpVoiceIsFullOrder = function(t){ if(_fo.apply(this, arguments)) return true; return /\b(?:al|el)\s+banc[oa]\b/i.test(String(t || '')); };
@@ -44739,9 +44954,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
         return _az.call(this, payload, apiKey);
       };
     }
-    if(typeof runFullOrderExtraction === 'function'){
-      var _rf = runFullOrderExtraction;
-      runFullOrderExtraction = async function(useAi){
+      if(typeof bpAddExtractLayer === 'function') bpAddExtractLayer(60, async function(useAi, next){
         try{ learn(); }catch(e){ warn(e); }
         try{
           var ta = g('voiceSmartInput'), raw = ta ? ta.value : '';
@@ -44750,9 +44963,9 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
             if(r.type && isRouteOnly(r.cleaned)){ applyRoute(r); return; } /* solo "tavolo 3" / "al banco per Marco": niente lettore prodotti, niente chiamata Gemini */
           }
         }catch(e){ warn(e); }
-        return _rf.apply(this, arguments);
-      };
-    }
+        return next(useAi);
+      });
+      else console.error('[bp] bpAddExtractLayer mancante: solo percorso tavolo/banco non attivo');
   }catch(e){ warn(e); }
 
   /* ---------- API ---------- */
@@ -45056,7 +45269,7 @@ html body .panel.order .bp-cardresto button small{font-size:13px!important}
   opts.forEach(function(v){ h+='<button type="button" data-v="'+v+'" class="'+(raw!=='0'&&cur===v?'on':'')+'"><b>'+v+' €</b><small>resto '+euro(Math.round((v-t)*100)/100)+'</small></button>'; });
   if(h!==sig){ sig=h; s.innerHTML=h; }
  }
- try{ var rc=renderCart; window.renderCart=renderCart=function(){ var r=rc.apply(this,arguments); try{paint();}catch(e){console.warn('[resto]',e);} return r; }; }catch(e){ console.warn('[resto]',e); }
+ try{ var rc=renderCart; bpCartAfter(function(){  try{paint();}catch(e){console.warn('[resto]',e);} }); }catch(e){ console.warn('[resto]',e); }
  setInterval(function(){ try{paint();}catch(e){console.warn('[resto]',e);} },400);
 })();
 </script>
@@ -45146,7 +45359,7 @@ try{(function(){
   try{sb.channel('bp-calls').on('postgres_changes',{event:'INSERT',schema:'public',table:TABLE},function(p){push(p.new)}).subscribe()}catch(e){console.error(e)}
   setInterval(poll,15000); poll();
  }
- try{if(typeof showApp==='function'){var o=showApp;showApp=function(){var r=o.apply(this,arguments);setTimeout(start,1200);return r}}}catch(e){}
+ bpOnShowApp(start, 1200);
  var tries=0,iv=setInterval(function(){start();if(started||++tries>20)clearInterval(iv)},3000);
  window.bpCallerOpen=function(ph){if(!allowed()||!ph)return;cur={id:'o'+Date.now(),phone:ph};mode='main';pend=null;render()};
  window.bpCallerTest=function(ph){push({id:'t'+Date.now(),phone:ph||'0212345678'})};
@@ -45262,12 +45475,10 @@ try{(function(){
   setInterval(function(){badge();if(tabOpen()&&!document.hidden)load()},30000);badge();
  }
  try{['manager','cashier'].forEach(function(r){if(BP_TABS[r]&&BP_TABS[r].indexOf('calls')<0)BP_TABS[r].push('calls')})}catch(e){console.warn('[calllog]',e)}
- var _sw=window.switchTab;
- if(typeof _sw==='function'){
-  var w=function(name){var r=_sw.apply(this,arguments),t=ensure();if(t)t.classList.toggle('hidden',name!=='calls');if(name==='calls'&&allowed()){markSeen();load()}return r};
-  window.switchTab=w;try{switchTab=w}catch(e){}
- }
- try{if(typeof showApp==='function'){var o=showApp;showApp=function(){var r=o.apply(this,arguments);setTimeout(start,1500);return r}}}catch(e){}
+ if(typeof bpAddTabLayer==='function'){
+  bpAddTabLayer(120,function(name,next){var r=next(name),t=ensure();if(t)t.classList.toggle('hidden',name!=='calls');if(name==='calls'&&allowed()){markSeen();load()}return r});
+ } else console.error('[bp] bpAddTabLayer mancante: tab chiamate non attivo');
+ bpOnShowApp(start, 1500);
  var tries=0,iv=setInterval(function(){start();if(started||++tries>40)clearInterval(iv)},3000);
 })()}catch(e){console.error('[call-log]',e)}
 </script>
@@ -46670,7 +46881,7 @@ try{(function(){
    if(openFlag){ var ae=document.activeElement; if(!setOpen && !(ae && $('bpPn') && $('bpPn').contains(ae) && /INPUT/i.test(ae.tagName))) paint(); } else updateBadge();
   }catch(er){ try{ console.warn('[bpPiano]',er); }catch(_){} }
  }
- try{ if(typeof switchTab==='function' && !window.__bpPnSw){ window.__bpPnSw=1; var _sw=switchTab; switchTab=function(t){ if(t==='plan'){ openPn(); return; } return _sw.apply(this,arguments); }; } }catch(e){ try{ console.warn('[bpPiano] switchTab',e); }catch(_){} }
+ try{ if(typeof bpAddTabLayer==='function'){ if(!window.__bpPnSw){ window.__bpPnSw=1; bpAddTabLayer(130,function(t,next){ if(t==='plan'){ openPn(); return; } return next(t); }); } } else console.error('[bp] bpAddTabLayer mancante: piano (tab plan) non attivo'); }catch(e){ try{ console.warn('[bpPiano] switchTab',e); }catch(_){} }
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };
@@ -46921,7 +47132,7 @@ try{(function(){
   });
   document.addEventListener('input',function(e){ if(e.target&&e.target.id==='phone') sched(700); });
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='type') sched(100); });
-  var _rc=renderCart; renderCart=function(){ var r=_rc.apply(this,arguments); if(!cart.size) st.t=0; sched(300); return r; };
+  bpCartAfter(function(){  if(!cart.size) st.t=0; sched(300); });
   setTimeout(refresh,1500);
 })();}catch(e){ console.warn('[welcome] non attivo',e); }
 </script>

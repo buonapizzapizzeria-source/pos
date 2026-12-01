@@ -1,7 +1,7 @@
-const CACHE = 'bp-pos-v271';
-// v237: anche i file accanto alla pagina (images.js, manifest, icona) restano in cache per l'offline
+const CACHE = 'bp-pos-v272';
+// v272: تثبيت @supabase/supabase-js@2.119.2 وتحديث كاش الأوفلاين لبيلد b36
 const ASSETS = ['images.js', 'manifest.json', 'apple-touch-icon.png'];
-const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
