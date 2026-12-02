@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-02-b38.7";</script>
+<!-- BUILD: voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
+<script>window.BP_BUILD="voice-v2026-12-02-b38.8";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -80,6 +80,10 @@ window.setInterval=function(fn,d){
  function eh(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
  function rx(x){ return String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
  window.bpTplGet=g;
+ /* b38.8: chiave del nome senza accenti, punteggiatura e parole di collegamento (e/con/al/di...): «Speck e Brie» = «speck brie» */
+ var NK_STOP={e:1,ed:1,con:1,col:1,al:1,alla:1,allo:1,ai:1,agli:1,alle:1,di:1,del:1,della:1,dello:1,dei:1,degli:1,delle:1,il:1,la:1,lo:1,i:1,gli:1,le:1,'&':1};
+ window.bpNameKey=function(x){ return String(x==null?'':x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' e ').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(function(w){ return w&&!NK_STOP[w]; }).join(' '); };
+ window.bpProdKey=function(x){ return bpNameKey(x).replace(/^pizza /,''); };
  window.bpEscHtml=eh;
  window.bpBrandName=function(){ return String(g('restaurant.name','')||'').trim()||'Pizzeria'; };
  window.bpBrandHtml=function(){ return eh(bpBrandName()); };
@@ -706,7 +710,7 @@ window.setInterval=function(fn,d){
   'use strict';
   if (global.SettingsHub) return;
   var doc = global.document;
-  var SQL = "-- =========================================================\n-- POS Template — المرحلة 1: جدول إعدادات المتجر\n-- نفّذ هذا الملف كاملاً في: Supabase → SQL Editor → Run\n-- آمن لإعادة التنفيذ (idempotent)\n-- =========================================================\n\ncreate table if not exists public.shop_settings (\n  id          text primary key default 'main',\n  data        jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object'),\n  updated_at  timestamptz not null default now()\n);\n\ncreate or replace function public.shop_settings_touch()\nreturns trigger\nlanguage plpgsql\nas $$\nbegin\n  new.updated_at := now();\n  return new;\nend;\n$$;\n\ndrop trigger if exists trg_shop_settings_touch on public.shop_settings;\ncreate trigger trg_shop_settings_touch\n  before update on public.shop_settings\n  for each row execute function public.shop_settings_touch();\n\ninsert into public.shop_settings (id, data)\nvalues ('main', '{}'::jsonb)\non conflict (id) do nothing;\n\nalter table public.shop_settings enable row level security;\n\ndrop policy if exists \"shop_settings_select\" on public.shop_settings;\ncreate policy \"shop_settings_select\" on public.shop_settings\n  for select to anon, authenticated\n  using (id = 'main');\n\ndrop policy if exists \"shop_settings_insert\" on public.shop_settings;\ncreate policy \"shop_settings_insert\" on public.shop_settings\n  for insert to anon, authenticated\n  with check (id = 'main');\n\ndrop policy if exists \"shop_settings_update\" on public.shop_settings;\ncreate policy \"shop_settings_update\" on public.shop_settings\n  for update to anon, authenticated\n  using (id = 'main')\n  with check (id = 'main');\n\ngrant select, insert, update on public.shop_settings to anon, authenticated;\n\n-- تحقق سريع بعد التنفيذ (يجب أن يرجع صفاً واحداً):\n-- select id, data, updated_at from public.shop_settings;\n";
+  var SQL = "-- =========================================================\n-- b38.8 · shop_settings: إعدادات المحل المشتركة بين الأجهزة\n-- نفّذه كله مرة واحدة في: Supabase → SQL Editor → Run (آمن لو اتنفّذ تاني)\n--\n-- القواعد (نفس نهج SUPABASE.md):\n--   • القراءة: anon و authenticated (صف 'main' بس). مفيش أسرار في الجدول:\n--     backend و secrets (مفاتيح Gemini/Maps والـPIN) عمرها ما بتترفع.\n--   • الكتابة (insert/update): الموظف الداخل بس، عن طريق public.bp_is_staff().\n--   • مفيش delete لحد، ومفيش أي كتابة لـanon.\n-- =========================================================\n\n-- 0) فحص: الدالة لازم تكون موجودة (D35: DEFINER و search_path ثابت). لو الاستعلام ده رجّع صفر صفوف، وقّف وقولّي.\n-- select proname, prosecdef from pg_proc where proname = 'bp_is_staff' and pronamespace = 'public'::regnamespace;\n\ncreate table if not exists public.shop_settings (\n  id          text primary key default 'main' check (id = 'main'),\n  data        jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object'),\n  updated_at  timestamptz not null default now(),\n  updated_by  uuid default auth.uid()\n);\n\n-- لو الجدول كان موجود من النسخة القديمة من غير العمود ده\nalter table public.shop_settings add column if not exists updated_by uuid default auth.uid();\n\ncreate or replace function public.shop_settings_touch()\nreturns trigger\nlanguage plpgsql\nset search_path = public\nas $$\nbegin\n  new.updated_at := now();\n  new.updated_by := auth.uid();\n  return new;\nend;\n$$;\n\ndrop trigger if exists trg_shop_settings_touch on public.shop_settings;\ncreate trigger trg_shop_settings_touch\n  before insert or update on public.shop_settings\n  for each row execute function public.shop_settings_touch();\n\ninsert into public.shop_settings (id, data)\nvalues ('main', '{}'::jsonb)\non conflict (id) do nothing;\n\nalter table public.shop_settings enable row level security;\n\n-- شيل أي سياسات قديمة (منها نسخة القالب القديمة اللي كانت بتسمح لـanon يكتب)\ndrop policy if exists \"shop_settings_select\" on public.shop_settings;\ndrop policy if exists \"shop_settings_insert\" on public.shop_settings;\ndrop policy if exists \"shop_settings_update\" on public.shop_settings;\ndrop policy if exists \"shop_settings_read\"   on public.shop_settings;\ndrop policy if exists \"shop_settings_staff_insert\" on public.shop_settings;\ndrop policy if exists \"shop_settings_staff_update\" on public.shop_settings;\n\ncreate policy \"shop_settings_read\" on public.shop_settings\n  for select to anon, authenticated\n  using (id = 'main');\n\ncreate policy \"shop_settings_staff_insert\" on public.shop_settings\n  for insert to authenticated\n  with check (id = 'main' and public.bp_is_staff());\n\ncreate policy \"shop_settings_staff_update\" on public.shop_settings\n  for update to authenticated\n  using (id = 'main' and public.bp_is_staff())\n  with check (id = 'main' and public.bp_is_staff());\n\nrevoke all on public.shop_settings from anon, authenticated;\ngrant select on public.shop_settings to anon;\ngrant select, insert, update on public.shop_settings to authenticated;\n\n-- تحقق بعد التنفيذ:\n-- 1) صف واحد:            select id, updated_at, updated_by from public.shop_settings;\n-- 2) السياسات التلاتة:     select policyname, roles, cmd, permissive from pg_policies where tablename = 'shop_settings';\n-- 3) anon ما يكتبش:       الكاشير من غير دخول → «⚠️ محفوظ على الجهاز بس»، وبعد الدخول → «☁️ اتزامن».\n"; /* b38.8: = sql/b38.8_shop_settings.sql (scrittura solo staff, niente anon) */
 
   // الإعدادات المعروضة: فقط ما يُقرأ فعلياً من الكود الحالي
   var FIELDS = [
@@ -904,7 +908,7 @@ window.setInterval=function(fn,d){
     card.appendChild(h('div', { class: 'bp-set-row' }, [
       h('button', { type: 'button', text: '⬇ تصدير JSON', onclick: exportFile }),
       h('button', { type: 'button', text: '⬆ استيراد JSON', onclick: function () { fileIn.click(); } }),
-      h('button', { type: 'button', text: '📋 نسخ SQL التأسيسي', onclick: function () {
+      h('button', { type: 'button', text: '📋 نسخ SQL (shop_settings آمن)', onclick: function () {
         copySql(function (ok) { say({ ok: ok, msg: ok ? 'تم نسخ كود SQL — الصقه في Supabase → SQL Editor' : 'تعذر النسخ تلقائياً' }); });
       } }),
       h('button', { type: 'button', text: '🧭 إعادة تشغيل المعالج', onclick: function () { global.TemplateConfig.openWizard(); } })
@@ -1166,7 +1170,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.7
+ POS Pro v94 · b38.8
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -8852,6 +8856,9 @@ function gemMatchInfo(name, menu){
    if(__hit) return { prod: __hit, sure: true };
   }
  }catch(_e){}
+ /* b38.8: 1) parola personalizzata dalle impostazioni  2) nome vero del menu (anche senza e/con/al/di)  3) solo dopo il nome appreso */
+ try{ const __cp = window.bpVoiceCustomProduct ? window.bpVoiceCustomProduct(name, menu) : null; if(__cp) return { prod: __cp, sure: true }; }catch(_e){}
+ try{ if(typeof bpProdKey === 'function'){ const __k = bpProdKey(name); if(__k.length >= 3){ const __ex = menu.find(p => bpProdKey(p.name) === __k); if(__ex) return { prod: __ex, sure: true }; } } }catch(_e){}
  const alId = (typeof bpFeat !== 'function' || bpFeat('aliases')) ? gemAliasLoad()[n] : undefined; // nome appreso in precedenza
  if(alId != null){ const ap = menu.find(p => String(p.id) === String(alId)); if(ap) return { prod: ap, sure: true }; }
  const exact = menu.find(p => gemNorm(p.name) === n);
@@ -8975,6 +8982,8 @@ async function gemAliasSync(){
 function gemAliasSet(aiName, prodId){
  const k = gemNorm(aiName);
  if(!k || k.length < 2 || prodId == null || prodId === '') return false;
+ /* b38.8: mai imparare un nome che è già un prodotto vero del menu verso un altro prodotto (es. «speck brie» → Margherita) */
+ try{ if(typeof bpProdKey === 'function' && String(prodId).indexOf('ing:') !== 0 && String(prodId).indexOf('txt:') !== 0){ const __k = bpProdKey(aiName), __hit = getActiveMenu().find(p => bpProdKey(p.name) === __k); if(__hit && String(__hit.id) !== String(prodId)) return false; } }catch(_e){}
  const a = gemAliasRaw();
  if(a[k] && String(a[k].p) === String(prodId)) return false;
  a[k] = { p: prodId, u: Date.now() };
@@ -9038,6 +9047,7 @@ function gemAliasRewrite(text){
    if(e.p.indexOf('ing:') === 0 || e.p.indexOf('txt:') === 0) canon = e.p.slice(4);
    else { const pr = menu.find(x => String(x.id) === e.p); if(!pr) return; canon = pr.name; }
    if(gemNorm(canon) === e.k) return;
+   try{ if(typeof bpProdKey === 'function'){ const __k = bpProdKey(e.k); if(menu.some(x => bpProdKey(x.name) === __k && gemNorm(x.name) !== gemNorm(canon))) return; } }catch(_e){} /* b38.8: il nome di un prodotto vero vince sul nome appreso */
    map[e.k] = canon; if(ws.length > maxW) maxW = ws.length;
   });
   if(!Object.keys(map).length) return t0;
@@ -9891,6 +9901,14 @@ function bpProcessSpokenBase(transcript, isAuto=false){
  for(let p of sortedMenu){
  let pNameLow = p.name.toLowerCase().trim();
  if(segLow.includes(pNameLow)){ matchedProd = p; break; }
+ }
+ // 1b) b38.8: نفس الاسم من غير حروف الربط (e/con/al/di): «speck brie» = «Speck e Brie»، «tonno cipolla» = «Tonno e Cipolla»
+ if(!matchedProd && typeof bpNameKey === 'function'){
+ let sk = ' ' + bpNameKey(seg) + ' ', bestL = 0;
+ for(let p of sortedMenu){
+ let k1 = bpNameKey(p.name), k2 = bpProdKey(p.name);
+ [k1, k2].forEach(k=>{ if(k.length >= 5 && k.indexOf(' ') > 0 && k.length > bestL && sk.indexOf(' ' + k + ' ') >= 0){ matchedProd = p; bestL = k.length; } });
+ }
  }
  // 2) لو مفيش، نجرب الاسم بدون كلمة pizza/panino/piadina
  // ونختار الأنسب: اللي اسمه يبدأ بالكلمة المطابقة، أو الأقصر (الأقرب)
@@ -27153,6 +27171,7 @@ try{
  h.addEventListener('click',function(e){if(e.target.closest('button')){manual=false;renderCart()}});return h}
  function say(cls,html){var h=hint();if(!h)return;if(h.className!==cls)h.className=cls;if(h.getAttribute('data-h')!==html){h.setAttribute('data-h',html);h.innerHTML=html}}
  function auto(){
+ FREE_FROM=bpTplNum('ops.localFreeFrom',0);FEE=bpTplNum('ops.localDeliveryFee',0); /* b38.8: letti dal vivo (si cambiano dalle impostazioni) */
  var s=$('deliveryFeeSelect');if(!s)return;
  if(!(FEE>0)){say('','');return}
  var t=$('type');if(!t||t.value!=='Consegna'||!cart.size){if(!cart.size)manual=false;say('','');return}
@@ -44524,15 +44543,74 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
   /* ---------- wrapper sopra le funzioni esistenti ---------- */
   function prep(t){
     var s = String(t == null ? '' : t);
+    try{ s = custApply(s); }catch(e){ warn(e); } /* b38.8: parole personalizzate dalle impostazioni */
     try{ s = corrApply(s); }catch(e){ warn(e); }
     try{ var r = extractRoute(s); if(r.type) s = r.cleaned; }catch(e){ warn(e); } /* "tavolo tre" / "al banco per Marco" non devono diventare quantita' o prodotti */
     try{ s = stripNonItem(s); }catch(e){ warn(e); } /* b38.7: "mangiamo qui", "pago con carta", "interno 2"... non sono prodotti */
     try{ s = snap(s); }catch(e){ warn(e); }
     return s;
   }
+
+  /* ---------- b38.8: parole personalizzate (Impostazioni → Dizionario vocale), salvate in TemplateConfig voice.custom ---------- */
+  var CUST = {sig: null, rules: [], prods: []};
+  var CUST_TO = {tavolo: 'mangiamo qui', asporto: 'passo io', consegna: 'consegna a domicilio'};
+  var CUST_PAY = {Contanti: 'contanti', Carta: 'carta', Satispay: 'carta', Altro: 'app'}; /* una parola: «pago con satispay» → «pago con carta» */
+  function custList(){ try{ var l = window.TemplateConfig && TemplateConfig.get ? TemplateConfig.get('voice.custom', []) : []; return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+  function custVariants(ph){ return String(ph || '').split(/[,;\n|]+/).map(function(x){ return x.replace(/\s+/g, ' ').trim(); }).filter(function(x){ return x.length >= 2; }); }
+  function custRx(v){
+    var src = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+    return new RegExp('(?<![A-Za-z\\u00C0-\\u00FF0-9\\u0600-\\u06FF])' + src + '(?![A-Za-z\\u00C0-\\u00FF0-9\\u0600-\\u06FF])', 'gi');
+  }
+  function custProd(val, menu){
+    var k = (typeof bpProdKey === 'function') ? bpProdKey(val) : String(val || '').toLowerCase();
+    for(var i = 0; i < menu.length; i++){ if(String(menu[i].id) === String(val) || ((typeof bpProdKey === 'function') ? bpProdKey(menu[i].name) : String(menu[i].name).toLowerCase()) === k) return menu[i]; }
+    return null;
+  }
+  function custTo(e, menu){
+    var v = String(e.value || '').trim();
+    if(CUST_TO[e.kind]) return CUST_TO[e.kind];
+    if(e.kind === 'pay') return CUST_PAY[v] || null;
+    if(e.kind === 'product'){ var p = custProd(v, menu); return p ? p.name : null; }
+    if(e.kind === 'extra' || e.kind === 'note') return v || null;
+    return null;
+  }
+  function custBuild(){
+    var list = custList(), menu = [];
+    try{ menu = getActiveMenu() || []; }catch(e){}
+    var sig = JSON.stringify(list) + '|' + menu.length + ':' + (menu[0] && menu[0].name);
+    if(sig === CUST.sig) return CUST;
+    var rules = [], prods = [];
+    list.forEach(function(e){
+      if(!e || !e.kind) return;
+      var to = custTo(e, menu); if(!to) return;
+      custVariants(e.phrase).forEach(function(v){
+        try{ rules.push({len: v.length, re: custRx(v), to: to, kind: e.kind, from: v}); }catch(x){ warn(x); }
+        if(e.kind === 'product') prods.push({k: gemNormSafe(v), val: e.value});
+      });
+    });
+    rules.sort(function(a, b){ return b.len - a.len; }); /* prima le frasi più lunghe */
+    CUST = {sig: sig, rules: rules, prods: prods};
+    return CUST;
+  }
+  function gemNormSafe(x){ try{ return (typeof gemNorm === 'function') ? gemNorm(x) : String(x || '').toLowerCase().trim(); }catch(e){ return String(x || '').toLowerCase().trim(); } }
+  function custApply(t){
+    var x = String(t == null ? '' : t);
+    if(!x) return x;
+    var C = custBuild();
+    C.rules.forEach(function(r){ x = x.replace(r.re, function(){ return r.to; }); });
+    return x;
+  }
+  window.bpVoiceCustomApply = custApply;
+  /* nome di prodotto detto dall'AI (Gemini) = parola personalizzata? */
+  window.bpVoiceCustomProduct = function(name, menu){
+    var n = gemNormSafe(name), C = custBuild();
+    for(var i = 0; i < C.prods.length; i++){ if(C.prods[i].k === n){ var p = custProd(C.prods[i].val, menu || getActiveMenu()); if(p) return p; } }
+    return null;
+  };
   /* v-asr1: varianti dettate dal riconoscimento vocale -> nome corretto del menu */
   /* v-asr2: tabella واحدة لتصحيح الكلام (كل قاعدة لها مصدر). التطبيق بيمشي عليها بالترتيب. */
   window.BP_ASR_RULES = [
+    {id: "speck-brie-variants", re: /\b(?:speck|spec|spek|speak|speek|spech|spak)\s+(?:(?:e|ed|con|col|al|di)\s+(?:il\s+|la\s+)?)?(?:brie|bree|bri|brì|bry|bre|brie')(?![a-zà-ù])/gi, to: function(){ var n = 'Speck Brie'; try{ getActiveMenu().some(function(p){ if(bpProdKey(p.name) === 'speck brie'){ n = p.name; return true; } return false; }); }catch(e){} return n; }, src: "b38.8: speck brie / spec bri / speak brie / speck e bree = il prodotto Speck (e) Brie del menu"},
     {id: "wurstel-variants", re: /\b(io\s+sto\s+al|yo\s+sto\s+al|fuster|wurstal|wustel|wurstell|vurstel)\b/gi, to: "wurstel", src: "لوج 00:14 و00:47 وإملاء المستخدم"},
     {id: "wurstel-e-patatine", re: /\bwurstel\s+(?:e\s+)?patatin[iea]\b/gi, to: "Wurstel e Patatine", src: "قايمة المنيو وإملاء المستخدم"},
     {id: "taxi-maxi", re: /\btaxi\b|\btacsi\b|\bmaksi\b/gi, to: "maxi", src: "الموبايل: maxi اتسمعت taxi"},
@@ -44551,7 +44629,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "mangia-qui-tavolo", re: /\bmangia\s+qui\b/gi, to: "tavolo", src: "لوج 15:37:00 (Pineta mangia qui)"},
     {id: "patatine-da-3", re: /\bpatatin[iea](?:\s+fritt[aeio])?\s+da\s*(?:€\s*)?3(?:[.,]00)?(?:\s*(?:€|euro))?(?![\d])/gi, to: "Patatine Fritte", src: "لوج 19:11:05 (patatine da €3)"},
     {id: "patatine-da-9", re: /\bpatatin[iea]\s+da\s+9(?:\s*(?:€|euro))?\b/gi, to: "Tonno patatine", src: "سعر 9€ = Tonno patatine في المنيو"},
-    {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+)\bpatatin[ie]\b(?!\s+da\s+[39]\b)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
+    {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+(?:e\s+)?)\bpatatin[ie]\b(?!\s+da\s+[39]\b)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
     {id: "patatine-plural", re: /\bpatatin[ia]\b/gi, to: "patatine", src: "لوج 00:14 و19:11"},
     {id: "sesta-sei-stagioni", re: /\bsest[ae]\s+stagion[ei]\b/gi, to: "Sei Stagioni", src: "لوج 27/11 20:27 (sesta stagione)"},
     {id: "napoletana-napoli", re: /\b(?:pizza\s+)?napoletana\b/gi, to: "Napoli", src: "لوج 25/11 18:43 (pizza napoletana → Bismark)"},
@@ -44564,6 +44642,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
   ];
   window.bpAsrAliases = function(t){
     var x = String(t || '');
+    try{ x = custApply(x); }catch(e){ warn(e); } /* b38.8 */
     (window.BP_ASR_RULES || []).forEach(function(r){ x = x.replace(r.re, r.to); });
     return x;
   };
@@ -44573,7 +44652,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(100, function(t, isAuto, next){ return next(prep(t), isAuto); });
     else console.error('[bp] bpAddSpokenLayer mancante: correzioni apprese (voce) non attive');
     if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(40, function(raw, next){
-        var t = corrApply(String(raw == null ? '' : raw)), r = null, res;
+        var t = corrApply(custApply(String(raw == null ? '' : raw))), r = null, res; /* b38.8: + parole personalizzate */
         try{ (window.BP_ASR_RULES || []).forEach(function(x){ if(x.cust) t = t.replace(x.re, x.to); }); }catch(e){ warn(e); } /* b38.7: solo le correzioni sicure per nome/cliente */
         try{ if(window.bpOrderDefaults) window.bpOrderDefaults.applyIfFresh(); }catch(e){ warn(e); } /* b38.7: ordine nuovo = tipo/pagamento di default, poi le parole dette vincono */
         try{ r = extractRoute(t); }catch(e){ warn(e); }
@@ -44591,7 +44670,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     if(typeof analyzeMediaOrTextWithGemini === 'function'){
       var _az = analyzeMediaOrTextWithGemini;
       analyzeMediaOrTextWithGemini = function(payload, apiKey){
-        try{ if(payload && payload.type === 'text' && payload.text) payload = Object.assign({}, payload, {text: corrApply(payload.text)}); }catch(e){ warn(e); }
+        try{ if(payload && payload.type === 'text' && payload.text) payload = Object.assign({}, payload, {text: corrApply(custApply(payload.text))}); }catch(e){ warn(e); }
         return _az.call(this, payload, apiKey);
       };
     }
@@ -44622,8 +44701,8 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
       for(var i = 0; i < ids.length; i++){ var e = g(ids[i]); if(e && String(e.value || '').trim()) return false; }
       return true;
     }
-    function defType(hasAddr){ var d = String(cfg('ops.defaultOrderType', '') || 'auto').toLowerCase(); if(d === 'consegna') return 'Consegna'; if(d === 'asporto' || d === 'ritiro') return 'Asporto'; if(d === 'auto') return hasAddr ? 'Consegna' : 'Asporto'; return ''; /* 'none' = non toccare */ }
-    function defPay(){ var d = String(cfg('ops.defaultPayment', '') || 'Contanti'); return ['Contanti', 'Carta', 'Altro', 'Da pagare'].indexOf(d) >= 0 ? d : ''; /* 'none' = non toccare */ }
+    function defType(hasAddr){ var d = String(cfg('ops.defaultOrderType', '') || 'auto').toLowerCase(); if(d === 'consegna') return 'Consegna'; if(d === 'asporto' || d === 'ritiro') return 'Asporto'; if(d === 'tavolo') return 'Tavolo'; /* b38.8 */ if(d === 'auto') return hasAddr ? 'Consegna' : 'Asporto'; return ''; /* 'none' = non toccare */ }
+    function defPay(){ var d = String(cfg('ops.defaultPayment', '') || 'Contanti'); if(d === 'Satispay') d = 'Carta'; /* b38.8: Satispay = Carta/POS finché non c'è un metodo Satispay nel database */ return ['Contanti', 'Carta', 'Altro', 'Da pagare'].indexOf(d) >= 0 ? d : ''; /* 'none' = non toccare */ }
     window.bpOrderDefaults = {
       fresh: fresh, defType: defType, defPay: defPay,
       /* tocca solo i campi che il cassiere non ha cambiato dall'ultimo ordine (snapshot quando il carrello si svuota) */
@@ -44631,7 +44710,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
       applyIfFresh: function(){
         if(!fresh()) return false;
         var u = this.untouched(), ty = g('type'), pe = g('payment'), dt = defType(false), dp = defPay(), did = false;
-        if(u.type && dt && ty && ty.value !== dt){ ty.value = dt; try{ toggleAddress(); }catch(e){ warn(e); } fire(ty, 'change'); var tn = g('tableNo'); if(tn && tn.value){ tn.value = ''; fire(tn, 'input'); } did = true; }
+        if(u.type && dt && ty && ty.value !== dt){ ty.value = dt; try{ toggleAddress(); }catch(e){ warn(e); } fire(ty, 'change'); var tn = g('tableNo'); if(dt !== 'Tavolo' && tn && tn.value){ tn.value = ''; fire(tn, 'input'); } did = true; }
         if(u.pay && dp && pe && pe.value !== dp){ pe.value = dp; try{ onPaymentMethodChange(); }catch(e){ warn(e); } did = true; }
         snapNow(); /* applicato una volta: d'ora in poi vince quello che si dice o si tocca */
         return did;
@@ -44640,6 +44719,23 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     };
   })();
 
+
+  /* b38.8: dizionario base (sola lettura) per la schermata Impostazioni → Dizionario vocale */
+  window.bpVoiceDict = {
+    groups: [
+      {id: 'tavolo', icon: '🍽️', title: 'Tavolo · طاولة', res: [TAV, TAVPH], ex: ['tavolo 3 · al tavolo cinque · tavola 2', 'mangio / mangia / mangiamo / mangiate / mangiano + qui / qua', 'ce lo mangiamo qui · me la mangio qua · lo consumiamo qui', 'ci sediamo qui · siamo seduti qui · restiamo qui · stiamo qua', 'varianti dell\'ascolto: qui = kui / cui / kwi / qwi']},
+      {id: 'asporto', icon: '🛍️', title: 'Asporto / ritiro · تيك أواي', res: [BN, RIT], ex: ['al banco · cliente al banco · ritiro al banco · al bancone', 'ritiro · da ritirare · lo ritiro io · asporto · da asporto', 'passo io · vengo io · arrivo dopo · passo a prendere · vengo a ritirarla', 'lo prendo io · porto via · da portare via']},
+      {id: 'consegna', icon: '🛵', title: 'Consegna · توصيل', res: [CONS, CONSPH], ex: ['consegna · a domicilio · da consegnare · consegnate a casa', 'me lo portate · la portate voi · portatela a casa mia', 'mandate a casa · ce la mandate']},
+      {id: 'pay', icon: '💳', title: 'Pagamento · الدفع', res: [PAYCARD, PAYCASH, PAYAPP], ex: ['Carta/POS: pago con carta · col bancomat · con il POS · carta', 'Contanti: in contanti · pago in contanti · cash · alla consegna', 'App: con l\'app · online · già pagato']}
+    ],
+    asr: function(){ return (window.BP_ASR_RULES || []).map(function(r){ return {id: r.id, re: String(r.re), to: typeof r.to === 'function' ? '(dal menu)' : r.to, src: r.src || ''}; }); },
+    test: function(t){
+      var raw = String(t || ''), c = custApply(raw), r = {}; try{ r = extractRoute(c); }catch(e){}
+      return {text: c, type: r.type || '', table: r.table || '', pay: payOf(c), items: stripNonItem(r.type ? r.cleaned : c)};
+    },
+    custApply: custApply,
+    rebuild: function(){ CUST.sig = null; return custBuild().rules.length; }
+  };
   /* ---------- API ---------- */
   window.bpvPayOf = payOf;
   window.bpvStripNonItem = stripNonItem;
@@ -44657,6 +44753,403 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
   };
 })();
 
+</script>
+<style id="bp388css">
+#bp388Dict{position:fixed;inset:0;z-index:2147483200;background:rgba(15,12,8,.55);display:flex;align-items:flex-end;justify-content:center;font-family:inherit}
+#bp388Dict.hide{display:none}
+#bp388Dict .dx{background:#fff;color:#1f2328;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+#bp388Dict .dx-top{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+#bp388Dict .dx-top h3{flex:1;margin:0;font-size:18px}
+#bp388Dict .dx-x{border:0;background:#eef0f3;color:#1f2328;border-radius:12px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer}
+#bp388Dict .dx-tabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 14px 8px;border-bottom:1px solid #e5e7eb}
+#bp388Dict .dx-tabs button{flex:none;border:1.5px solid #d0d5dd;background:#fff;color:#1d2939;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer}
+#bp388Dict .dx-tabs button.on{background:#1d2939;border-color:#1d2939;color:#fff}
+#bp388Dict .dx-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 14px max(18px,env(safe-area-inset-bottom))}
+#bp388Dict .dx-grp{border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+#bp388Dict .dx-grp h4{margin:0 0 6px;font-size:15px}
+#bp388Dict .dx-grp ul{margin:0;padding-inline-start:18px}#bp388Dict .dx-grp li{margin:3px 0;font-size:14px}
+#bp388Dict details{margin-top:6px}#bp388Dict summary{cursor:pointer;font-size:12.5px;color:#475467}
+#bp388Dict code{display:block;white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f8fafc;border-radius:8px;padding:6px;margin-top:4px;direction:ltr;text-align:left}
+#bp388Dict .dx-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #e5e7eb}
+#bp388Dict .dx-row .t{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+#bp388Dict .dx-row .t small{display:block;color:#667085;font-size:12px}
+#bp388Dict .dx-row button,#bp388Dict .dx-btn{border:1px solid #d0d5dd;background:#fff;color:#1d2939;border-radius:10px;min-height:40px;min-width:44px;padding:6px 10px;font-weight:800;cursor:pointer}
+#bp388Dict .dx-btn.pri{background:#16794b;border-color:#16794b;color:#fff}
+#bp388Dict .dx-btn.del{color:#b42318}
+#bp388Dict .dx-warn{color:#b42318;font-weight:800}
+#bp388Dict .dx-form{display:grid;gap:8px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+#bp388Dict .dx-form label{display:grid;gap:4px;font-weight:800;font-size:13px}
+#bp388Dict input,#bp388Dict select,#bp388Dict textarea{font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid #d0d5dd;border-radius:10px;width:100%;box-sizing:border-box;background:#fff;color:#1f2328}
+#bp388Dict .dx-bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#bp388Dict .dx-res{background:#f8fafc;border-radius:12px;padding:10px;font-size:14px;line-height:1.7}
+#bp388Dict .dx-st{font-weight:800;font-size:13px;margin:6px 0}
+.bp388-row{display:grid;gap:4px;margin-bottom:10px;font-weight:800;font-size:13px}
+.bp388-row select,.bp388-row input[type=number]{width:100%;min-height:42px;font-size:15px}
+.bp388-chk{display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:13px;margin-bottom:10px}
+.bp388-chk input{width:22px;height:22px;flex:none}
+.bp388-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bp388-st{border-radius:10px;padding:8px 10px;font-weight:800;font-size:13px;background:#f2f4f7;color:#475467;margin:6px 0}
+.bp388-st.ok{background:#ecfdf3;color:#067647}.bp388-st.warn{background:#fffaeb;color:#93370d}.bp388-st.err{background:#fef3f2;color:#b42318}
+.bp388-note{font-size:12px;color:#667085;font-weight:600;margin:2px 0 8px}
+</style>
+<script id="bp388">
+/* ===================== b38.8 · Impostazioni: predefiniti ordine, dizionario vocale, sincronizzazione sicura =====================
+   - Predefiniti: TemplateConfig (ops.defaultOrderType/defaultPayment/prepMinutes/localDeliveryFee/localFreeFrom/printOnSave).
+     Valore salvato su questo dispositivo / in shop_settings; se vuoto vale config/tenant.js (fillEmpty del motore).
+   - Dizionario: base in sola lettura (window.bpVoiceDict) + voice.custom (TemplateConfig.setList) + nomi appresi (gemAlias*) e correzioni (bpVoiceCorr).
+   - shop_settings: scrittura con la sessione del dipendente (TemplateConfig.setAuthProvider), mai con la chiave anon.
+   - Stampa al salvataggio: livello 5 di bpAddSaveLayer (dentro tutti gli altri), solo ordini nuovi e se 🖨️ Auto è spento.
+   Nessun livello/hook esistente toccato. */
+try{(function(){
+ if(window.__bp388) return; window.__bp388 = 1;
+ var TC = window.TemplateConfig;
+ function warn(e){ try{ bpWarn(e); }catch(_){ console.warn('[b38.8]', e); } }
+ function $(i){ return document.getElementById(i); }
+ function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+ function cfg(p, d){ try{ var v = TC.get(p, d); return v == null ? d : v; }catch(e){ return d; } }
+ function setc(p, v){ try{ return !!TC.set(p, v); }catch(e){ warn(e); return false; } }
+ function toast(m){ try{ ssToast(m); }catch(e){} }
+ function menu(){ try{ return getActiveMenu() || []; }catch(e){ return []; } }
+
+ /* ---------- 1) sessione del dipendente per shop_settings ---------- */
+ function staffToken(){
+  try{
+   if(typeof sb === 'undefined' || !sb || !sb.auth || !sb.auth.getSession) return Promise.resolve(null);
+   return Promise.resolve(sb.auth.getSession()).then(function(r){ var s = r && r.data && r.data.session; return s && s.access_token ? s.access_token : null; }, function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
+ }
+ if(TC && typeof TC.setAuthProvider === 'function') TC.setAuthProvider(staffToken);
+ var SYNC = {state: TC && TC.syncPending && TC.syncPending() ? 'pending' : 'idle', at: null, err: ''};
+ window.addEventListener('tpl:sync', function(e){
+  var d = (e && e.detail) || {};
+  if(d.ok){ SYNC = {state: 'ok', at: new Date(), err: ''}; }
+  else if(d.reason === 'auth'){ SYNC = {state: 'auth', at: new Date(), err: ''}; }
+  else SYNC = {state: 'err', at: new Date(), err: String(d.error || '')};
+  paintSync();
+ });
+ var first = true, busy = false;
+ function tick(force){
+  if(!TC || typeof TC.sync !== 'function' || busy) return;
+  staffToken().then(function(t){
+   if(!t) return;
+   if(!(first || force || (TC.syncPending && TC.syncPending()))) return;
+   first = false; busy = true;
+   Promise.resolve(TC.sync()).then(function(r){ if(r && r.ok && !(TC.syncPending && TC.syncPending())){ if(SYNC.state !== 'ok') SYNC = {state: 'ok', at: new Date(), err: ''}; } paintSync(); refreshCards(); }, warn).then(function(){ busy = false; });
+  });
+ }
+ setTimeout(tick, 4000);
+ setInterval(function(){ tick(false); }, 20000);
+ document.addEventListener('visibilitychange', function(){ if(!document.hidden) tick(true); });
+ function syncText(){
+  var pend = TC && TC.syncPending && TC.syncPending(), url = cfg('backend.supabaseUrl', '');
+  if(!url) return ['warn', '📱 Solo su questo dispositivo (Supabase non configurato) · محفوظ على الجهاز بس'];
+  if(SYNC.state === 'ok' && !pend) return ['ok', '☁️ Sincronizzato con Supabase' + (SYNC.at ? ' alle ' + SYNC.at.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '') + ' · اتزامن'];
+  if(SYNC.state === 'auth') return ['warn', '📱 Salvato su questo dispositivo: si invia dopo l\'accesso del dipendente · محفوظ على الجهاز، وهيترفع بعد دخول الموظف'];
+  if(SYNC.state === 'err'){
+   var e = SYNC.err;
+   if(/PGRST205|shop_settings/.test(e)) return ['err', '⚠️ Tabella shop_settings mancante: esegui sql/b38.8_shop_settings.sql · الجدول مش موجود، نفّذ الـSQL'];
+   if(/42501|row-level|permission|403|401/i.test(e)) return ['err', '⚠️ Permesso negato (RLS): solo il personale può salvare · الحفظ للموظفين بس'];
+   return ['err', '⚠️ Non sincronizzato: ' + e.slice(0, 120)];
+  }
+  if(pend) return ['warn', '⏳ Modifiche in attesa di invio · تعديلات مستنية الرفع'];
+  return ['', '☁️ Impostazioni del locale (Supabase) · base: config/tenant.js'];
+ }
+ function paintSync(){
+  var st = syncText();
+  Array.prototype.forEach.call(document.querySelectorAll('.bp388-sync'), function(el){ el.className = 'bp388-st bp388-sync ' + st[0]; el.textContent = st[1]; });
+ }
+
+ /* ---------- 2) card «Predefiniti e comportamento ordine» ---------- */
+ var TYPES = [['auto', 'Auto: Consegna se c\'è un indirizzo, se no Asporto · تلقائي'], ['Asporto', '🛍️ Asporto · تيك أواي'], ['Tavolo', '🍽️ Tavolo · طاولة'], ['Consegna', '🛵 Consegna · توصيل'], ['none', 'Non toccare · سيبه زي ما هو']];
+ var PAYS = [['Contanti', '💵 Contanti'], ['Carta', '💳 Carta / POS'], ['Satispay', '📱 Satispay (registrato come Carta/POS)'], ['none', 'Non specificato · سيبه زي ما هو']];
+ function normType(v){ v = String(v || '').trim(); if(!v || v.toLowerCase() === 'auto') return 'auto'; var l = v.toLowerCase(); if(l === 'asporto' || l === 'ritiro') return 'Asporto'; if(l === 'tavolo') return 'Tavolo'; if(l === 'consegna') return 'Consegna'; return 'none'; }
+ function normPay(v){ v = String(v || '').trim(); if(!v) return 'Contanti'; return ['Contanti', 'Carta', 'Satispay'].indexOf(v) >= 0 ? v : 'none'; }
+ function feeOptions(){
+  var s = $('deliveryFeeSelect'), out = [];
+  if(s) Array.prototype.forEach.call(s.options, function(o){ out.push([o.value, o.textContent.replace(/\s+/g, ' ').trim()]); });
+  if(!out.length) [0, 1, 1.5, 2, 2.5, 3].forEach(function(v){ out.push([String(v), '€ ' + v.toFixed(2).replace('.', ',')]); });
+  return out;
+ }
+ function opt(list, cur){ return list.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
+ function savePrep(v){
+  setc('ops.prepMinutes', v);
+  try{
+   if(typeof sb === 'undefined' || !sb) return Promise.resolve(false);
+   return Promise.resolve(sb.from('bp36_data').upsert({key: 'prep_settings', data: {cfg: {min: v}}, updated_at: new Date().toISOString()})).then(function(r){
+    var i = $('bpPrep_min'); if(i) i.value = v;
+    return !(r && r.error);
+   }, function(){ return false; });
+  }catch(e){ warn(e); return Promise.resolve(false); }
+ }
+ function defCard(){
+  var c = document.createElement('div'); c.className = 'bp-set-card'; c.id = 'bp388Def'; c.style.borderTopColor = '#7c3aed';
+  c.innerHTML = '<div class="bp-set-head"><span class="bp-set-ico" style="background:#f4f3ff;color:#7c3aed">⚙️</span><h3>Predefiniti e comportamento ordine · الافتراضيات وسلوك الطلب</h3></div>'
+   + '<p class="bp-set-desc">Valgono per ogni ordine nuovo (solo i campi che il cassiere non ha toccato; quello che si dice a voce vince). Si salvano sul dispositivo e in Supabase per tutti i dispositivi; se vuoti vale config/tenant.js.</p>'
+   + '<div class="bp388-sync bp388-st"></div>'
+   + '<label class="bp388-row">Tipo ordine predefinito · نوع الطلب<select id="bp388Type"></select></label>'
+   + '<label class="bp388-row">Pagamento predefinito · طريقة الدفع<select id="bp388Pay"></select></label>'
+   + '<label class="bp388-row">Tempo medio di preparazione (minuti, 5–180) · وقت التحضير<input id="bp388Prep" type="number" min="5" max="180" step="1" inputmode="numeric"></label>'
+   + '<div class="bp388-two"><label class="bp388-row">Consegna nel paese · رسوم التوصيل<select id="bp388Fee"></select></label>'
+   + '<label class="bp388-row">Gratis da € · مجاني من<input id="bp388Free" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label></div>'
+   + '<p class="bp388-note">Consegna = 0 spegne la regola automatica. Fuori paese restano le regole attuali.</p>'
+   + '<label class="bp388-chk"><input id="bp388Print" type="checkbox"><span>Stampa la ricevuta da sola quando salvo un ordine nuovo · طباعة تلقائية عند الحفظ<small id="bp388PrintNote" class="bp388-note" style="display:block"></small></span></label>'
+   + '<div id="bp388DefSt" class="bp388-st" style="display:none"></div>'
+   + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bp388SyncNow" style="min-height:44px;font-weight:900">☁️ Invia ora a tutti i dispositivi · ارفع دلوقتي</button></div>';
+  return c;
+ }
+ function say(id, cls, t){ var e = $(id); if(!e) return; e.style.display = t ? '' : 'none'; e.className = 'bp388-st ' + cls; e.textContent = t; }
+ function fillDef(){
+  var ty = $('bp388Type'); if(!ty) return;
+  if(document.activeElement && /^bp388/.test(document.activeElement.id)) return;
+  ty.innerHTML = opt(TYPES, normType(cfg('ops.defaultOrderType', '')));
+  $('bp388Pay').innerHTML = opt(PAYS, normPay(cfg('ops.defaultPayment', '')));
+  $('bp388Prep').value = Number(cfg('ops.prepMinutes', 20)) || 20;
+  var fo = feeOptions(), fv = String(Number(cfg('ops.localDeliveryFee', 0)) || 0);
+  if(!fo.some(function(o){ return String(Number(o[0])) === fv; })) fo.push([fv, '€ ' + Number(fv).toFixed(2).replace('.', ',')]);
+  $('bp388Fee').innerHTML = opt(fo.map(function(o){ return [String(Number(o[0])), o[1]]; }), fv);
+  $('bp388Free').value = Number(cfg('ops.localFreeFrom', 0)) || 0;
+  $('bp388Print').checked = cfg('ops.printOnSave', false) === true;
+  var n = $('bp388PrintNote'), ap = false, view = false;
+  try{ ap = localStorage.getItem('bp_auto_print') === '1'; }catch(e){}
+  try{ view = window.DeviceRole && DeviceRole.get && DeviceRole.get() === 'view'; }catch(e){}
+  if(n) n.textContent = view ? 'Questo è un dispositivo «Monitoraggio»: qui non stampa.' : (ap ? 'Su questo dispositivo «🖨️ Auto» è acceso: stampa già lui, niente doppia stampa.' : 'Solo ordini nuovi (non le modifiche), sul dispositivo che salva.');
+ }
+ function bindDef(){
+  $('bp388Type').onchange = function(){ var v = this.value; setc('ops.defaultOrderType', v) ? say('bp388DefSt', 'ok', '✅ Tipo predefinito: ' + this.options[this.selectedIndex].text) : say('bp388DefSt', 'err', '❌ Non salvato'); };
+  $('bp388Pay').onchange = function(){ var v = this.value; setc('ops.defaultPayment', v) ? say('bp388DefSt', 'ok', '✅ Pagamento predefinito: ' + this.options[this.selectedIndex].text) : say('bp388DefSt', 'err', '❌ Non salvato'); };
+  $('bp388Prep').onchange = function(){
+   var v = Math.round(parseFloat(String(this.value).replace(',', '.')));
+   if(!(v >= 5 && v <= 180)){ say('bp388DefSt', 'err', '⚠️ Inserisci un numero tra 5 e 180'); return; }
+   this.value = v; say('bp388DefSt', '', 'Salvataggio…');
+   savePrep(v).then(function(ok){ say('bp388DefSt', ok ? 'ok' : 'warn', ok ? '✅ Preparazione: ' + v + ' min (anche nella pagina tracking)' : '📱 Salvato qui (' + v + ' min); la pagina tracking si aggiorna dopo l\'accesso'); });
+  };
+  $('bp388Fee').onchange = function(){ var v = Number(this.value) || 0; setc('ops.localDeliveryFee', v); say('bp388DefSt', 'ok', v > 0 ? '✅ Consegna nel paese: € ' + v.toFixed(2).replace('.', ',') : '✅ Regola consegna automatica spenta'); try{ renderCart(); }catch(e){} };
+  $('bp388Free').onchange = function(){ var v = Number(String(this.value).replace(',', '.')); if(!(v >= 0 && v <= 200)){ say('bp388DefSt', 'err', '⚠️ Valore tra 0 e 200'); return; } setc('ops.localFreeFrom', v); say('bp388DefSt', 'ok', '✅ Consegna gratis da € ' + v.toFixed(2).replace('.', ',')); try{ renderCart(); }catch(e){} };
+  $('bp388Print').onchange = function(){ setc('ops.printOnSave', !!this.checked); say('bp388DefSt', 'ok', this.checked ? '✅ Stampa al salvataggio accesa' : '✅ Stampa al salvataggio spenta'); fillDef(); };
+  $('bp388SyncNow').onclick = function(){
+   var b = this; b.disabled = true; SYNC.state = 'idle'; paintSync();
+   staffToken().then(function(t){
+    if(!t){ SYNC = {state: 'auth', at: new Date(), err: ''}; paintSync(); b.disabled = false; return; }
+    Promise.resolve(TC.push()).then(function(r){ if(r && r.ok && !(TC.syncPending && TC.syncPending())) SYNC = {state: 'ok', at: new Date(), err: ''}; else if(r && r.error) SYNC = {state: 'err', at: new Date(), err: r.error}; paintSync(); fillDef(); b.disabled = false; });
+   });
+  };
+ }
+
+ /* ---------- 3) card + schermata «Dizionario vocale» ---------- */
+ var KINDS = [['tavolo', '🍽️ Tipo → Tavolo'], ['asporto', '🛍️ Tipo → Asporto'], ['consegna', '🛵 Tipo → Consegna'], ['pay', '💳 Pagamento'], ['product', '🍕 Prodotto del menu'], ['extra', '➕ Aggiunta / ingrediente'], ['note', '📝 Testo / nota']];
+ var PAYV = [['Contanti', '💵 Contanti'], ['Carta', '💳 Carta / POS'], ['Satispay', '📱 Satispay (= Carta/POS)'], ['Altro', '📲 App delivery / già pagato']];
+ function kindLabel(k){ for(var i = 0; i < KINDS.length; i++) if(KINDS[i][0] === k) return KINDS[i][1]; return k; }
+ function custom(){ var l = cfg('voice.custom', []); return Array.isArray(l) ? l.slice() : []; }
+ function saveCustom(list){
+  var ok = false;
+  try{ ok = TC.setList ? TC.setList('voice.custom', list) : false; }catch(e){ warn(e); }
+  try{ if(window.bpVoiceDict) bpVoiceDict.rebuild(); }catch(e){ warn(e); }
+  return ok;
+ }
+ function newId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+ function prodByVal(v){ var k = bpProdKey(v); return menu().filter(function(p){ return String(p.id) === String(v) || bpProdKey(p.name) === k; })[0] || null; }
+ function shadowOf(key, target){ /* nome appreso che copre un prodotto vero */
+  var k = bpProdKey(key), m = menu();
+  for(var i = 0; i < m.length; i++){ if(bpProdKey(m[i].name) === k && String(m[i].id) !== String(target)) return m[i]; }
+  return null;
+ }
+ function learned(){ try{ return typeof gemAliasEntries === 'function' ? gemAliasEntries() : []; }catch(e){ return []; } }
+ function corrs(){ try{ return window.bpVoiceCorr ? bpVoiceCorr.list() : []; }catch(e){ return []; } }
+ function dictCard(){
+  var c = document.createElement('div'); c.className = 'bp-set-card'; c.id = 'bp388Voc'; c.style.borderTopColor = '#0e9384';
+  c.innerHTML = '<div class="bp-set-head"><span class="bp-set-ico" style="background:#f0fdf9;color:#0e9384">📖</span><h3>Dizionario vocale · قاموس الكلمات</h3></div>'
+   + '<p class="bp-set-desc">Le frasi che il programma capisce (tavolo, asporto, consegna, pagamento), le tue parole personalizzate e i nomi imparati. Le parole nuove valgono subito, anche per l\'AI.</p>'
+   + '<div id="bp388VocSum" class="bp388-st"></div>'
+   + '<button type="button" id="bp388VocOpen" style="min-height:44px;font-weight:900;width:100%">📖 Apri il dizionario · افتح القاموس</button>';
+  return c;
+ }
+ function paintVocSum(){
+  var e = $('bp388VocSum'); if(!e) return;
+  var L = learned(), bad = L.filter(function(x){ return x.p.indexOf('ing:') !== 0 && x.p.indexOf('txt:') !== 0 && shadowOf(x.k, x.p); }).length;
+  e.className = 'bp388-st' + (bad ? ' err' : '');
+  e.textContent = 'Personalizzate: ' + custom().length + ' · Nomi appresi: ' + L.length + ' · Correzioni: ' + corrs().length + (bad ? ' · ⚠️ ' + bad + ' nomi appresi coprono un prodotto vero' : '');
+ }
+ var DX = {tab: 'base', edit: null};
+ function ensureModal(){
+  var ov = $('bp388Dict'); if(ov) return ov;
+  ov = document.createElement('div'); ov.id = 'bp388Dict'; ov.className = 'hide';
+  ov.innerHTML = '<div class="dx" role="dialog" aria-modal="true"><div class="dx-top"><h3>📖 Dizionario vocale · قاموس الكلمات</h3><button type="button" class="dx-x" data-x="1" aria-label="Chiudi">✕</button></div>'
+   + '<div class="dx-tabs"><button type="button" data-t="base">Base</button><button type="button" data-t="custom">Personalizzate</button><button type="button" data-t="learned">Appresi</button><button type="button" data-t="test">Prova</button></div>'
+   + '<div class="dx-body" id="bp388DictBody"></div><input type="file" id="bp388Imp" accept="application/json,.json" style="display:none"></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click', function(e){
+   if(e.target === ov || e.target.closest('[data-x]')){ ov.classList.add('hide'); paintVocSum(); return; }
+   var t = e.target.closest('[data-t]'); if(t){ DX.tab = t.getAttribute('data-t'); DX.edit = null; drawDict(); return; }
+   var a = e.target.closest('[data-a]'); if(a) act(a.getAttribute('data-a'), a.getAttribute('data-k'));
+  });
+  $('bp388Imp').onchange = function(){
+   var f = this.files && this.files[0]; if(!f) return;
+   var rd = new FileReader();
+   rd.onload = function(){ importDict(String(rd.result || '')); $('bp388Imp').value = ''; };
+   rd.readAsText(f);
+  };
+  return ov;
+ }
+ function openDict(tab){ var ov = ensureModal(); DX.tab = tab || DX.tab || 'base'; DX.edit = null; ov.classList.remove('hide'); drawDict(); }
+ window.bpOpenVoiceDict = openDict;
+ function drawBase(){
+  var D = window.bpVoiceDict, h = '';
+  if(!D){ return '<p>Dizionario non disponibile in questa versione.</p>'; }
+  D.groups.forEach(function(g){
+   h += '<div class="dx-grp"><h4>' + g.icon + ' ' + esc(g.title) + '</h4><ul>' + g.ex.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+    + '<details><summary>Regole tecniche (regex)</summary>' + g.res.map(function(r){ return '<code>' + esc(String(r)) + '</code>'; }).join('') + '</details></div>';
+  });
+  var A = D.asr();
+  h += '<div class="dx-grp"><h4>🎙️ Correzioni dell\'ascolto (' + A.length + ')</h4><p class="bp388-note">Parole che il microfono sente male e che il programma corregge da solo.</p>'
+   + A.map(function(r){ return '<div class="dx-row"><div class="t">→ <b>' + esc(r.to) + '</b><small>' + esc(r.src) + '</small></div></div>'; }).join('') + '</div>';
+  return h;
+ }
+ function valueField(kind, val){
+  if(kind === 'pay') return '<select id="bp388FVal">' + opt(PAYV, val || 'Carta') + '</select>';
+  if(kind === 'product'){
+   var m = menu().slice().sort(function(a, b){ return String(a.category || '').localeCompare(String(b.category || '')) || String(a.name).localeCompare(String(b.name)); });
+   var p = val ? prodByVal(val) : null;
+   return '<select id="bp388FVal"><option value="">— scegli il prodotto —</option>' + m.map(function(x){ return '<option value="' + esc(x.name) + '"' + (p && String(p.id) === String(x.id) ? ' selected' : '') + '>' + esc(x.name) + (x.category ? ' · ' + esc(x.category) : '') + '</option>'; }).join('') + (val && !p ? '<option value="' + esc(val) + '" selected>⚠️ ' + esc(val) + ' (non nel menu)</option>' : '') + '</select>';
+  }
+  if(kind === 'extra'){
+   var ings = []; try{ ings = (typeof ingUnique === 'function' ? ingUnique(getAllKnownIngredients()) : getAllKnownIngredients()) || []; }catch(e){}
+   return '<input id="bp388FVal" list="bp388IngL" value="' + esc(val || '') + '" placeholder="es. gorgonzola"><datalist id="bp388IngL">' + ings.slice(0, 400).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+  }
+  if(kind === 'note') return '<input id="bp388FVal" value="' + esc(val || '') + '" placeholder="testo che entra al posto della parola">';
+  return '<div class="bp388-note">Nessun valore: la parola cambia il tipo d\'ordine.</div>';
+ }
+ function drawCustom(){
+  var L = custom(), e = DX.edit, h = '';
+  var cur = e === 'new' ? {kind: 'product', phrase: '', value: '', note: ''} : (e ? L.filter(function(x){ return x.id === e; })[0] : null);
+  if(cur){
+   h += '<div class="dx-form"><label>Parola o pronuncia (più varianti separate da virgola) · الكلمة أو النطق<textarea id="bp388FPh" rows="2" dir="auto" placeholder="es. speck bri, spek brie, سبيك بري">' + esc(cur.phrase || '') + '</textarea></label>'
+    + '<label>Cosa significa · معناها<select id="bp388FKind">' + opt(KINDS, cur.kind || 'product') + '</select></label>'
+    + '<label>Valore<span id="bp388FValW">' + valueField(cur.kind || 'product', cur.value) + '</span></label>'
+    + '<label>Nota (facoltativa)<input id="bp388FNote" value="' + esc(cur.note || '') + '"></label>'
+    + '<div class="dx-bar"><button type="button" class="dx-btn pri" data-a="save" data-k="' + esc(cur.id || '') + '">💾 Salva</button><button type="button" class="dx-btn" data-a="cancel">Annulla</button></div><div id="bp388FSt" class="dx-st"></div></div>';
+  }else{
+   h += '<div class="dx-bar"><button type="button" class="dx-btn pri" data-a="new">+ Nuova parola · كلمة جديدة</button><button type="button" class="dx-btn" data-a="export">⬇ Esporta JSON</button><button type="button" class="dx-btn" data-a="import">⬆ Importa JSON</button></div>';
+  }
+  if(!L.length) h += '<p class="bp388-note">Nessuna parola personalizzata. Esempi: «spek bri» → prodotto Speck Brie · «lo mangiamo in sala» → Tavolo · «satispay» → Pagamento.</p>';
+  h += L.map(function(x){
+   var miss = x.kind === 'product' && !prodByVal(x.value);
+   return '<div class="dx-row"><div class="t"><b dir="auto">' + esc(x.phrase) + '</b><small>' + esc(kindLabel(x.kind)) + (x.value ? ' → ' + esc(x.value) : '') + (x.note ? ' · ' + esc(x.note) : '') + (miss ? ' · <span class="dx-warn">⚠️ prodotto non nel menu</span>' : '') + '</small></div>'
+    + '<button type="button" data-a="edit" data-k="' + esc(x.id) + '" aria-label="Modifica">✏️</button><button type="button" class="dx-btn del" data-a="del" data-k="' + esc(x.id) + '" aria-label="Elimina">🗑️</button></div>';
+  }).join('');
+  return h;
+ }
+ function drawLearned(){
+  var L = learned(), C = corrs(), m = menu(), h = '';
+  h += '<div class="dx-grp"><h4>🧠 Nomi appresi (' + L.length + ')</h4><p class="bp388-note">Imparati quando correggi un nome nella revisione dell\'ordine. Condivisi tra i dispositivi. Il nome di un prodotto vero del menu ora vince sempre; quelli segnati ⚠️ conviene cancellarli.</p>';
+  h += L.map(function(x){
+   var lab = (typeof gemAliasLabel === 'function' ? gemAliasLabel(x.p, m) : x.p) || '⚠️ prodotto non più nel menu', sh = (x.p.indexOf('ing:') !== 0 && x.p.indexOf('txt:') !== 0) ? shadowOf(x.k, x.p) : null;
+   return '<div class="dx-row"><div class="t"><b>«' + esc(x.k) + '»</b> → ' + esc(lab) + (sh ? '<small class="dx-warn">⚠️ copre il prodotto «' + esc(sh.name) + '» (ignorato)</small>' : '') + '</div><button type="button" class="dx-btn del" data-a="ldel" data-k="' + esc(x.k) + '" aria-label="Elimina">🗑️</button></div>';
+  }).join('') || '<p class="bp388-note">Nessuno.</p>';
+  h += '</div><div class="dx-grp"><h4>🎙️ Correzioni imparate dal microfono (' + C.length + ')</h4><p class="bp388-note">Solo su questo dispositivo.</p>';
+  h += C.map(function(x){ return '<div class="dx-row"><div class="t">«' + esc(x.from) + '» → <b>' + esc(x.to) + '</b><small>usata ' + (x.n || 1) + ' volte</small></div><button type="button" class="dx-btn del" data-a="cdel" data-k="' + esc(x.from) + '" aria-label="Elimina">🗑️</button></div>'; }).join('') || '<p class="bp388-note">Nessuna.</p>';
+  return h + '</div>';
+ }
+ function drawTest(){
+  return '<label class="bp388-row">Scrivi una frase come la diresti · اكتب جملة<input id="bp388Try" dir="auto" placeholder="es. una speck brie e due diavola, mangiamo qui, pago con carta"></label><div id="bp388TryOut" class="dx-res">…</div>';
+ }
+ function runTest(){
+  var i = $('bp388Try'), o = $('bp388TryOut'); if(!i || !o) return;
+  var t = i.value.trim(); if(!t){ o.textContent = '…'; return; }
+  var r = {}, items = [];
+  try{ r = bpVoiceDict.test(t); }catch(e){ warn(e); }
+  try{ items = (arParseOrder(t) || []).map(function(x){ return (x.qty || 1) + '× ' + (x.p && x.p.name) + (x.size === 'Maxi' ? ' Maxi' : '') + ((x.add || []).length ? ' +' + x.add.join(' +') : '') + ((x.rem || []).length ? ' senza ' + x.rem.join(', ') : ''); }); }catch(e){ warn(e); }
+  o.innerHTML = '<div>📝 Testo: <b dir="auto">' + esc(r.text || t) + '</b></div><div>🧭 Tipo: <b>' + esc(r.type ? r.type + (r.table ? ' ' + r.table : '') : '—') + '</b></div><div>💳 Pagamento: <b>' + esc(r.pay || '—') + '</b></div><div>🍕 Prodotti: <b>' + esc(items.join(' · ') || '—') + '</b></div>';
+ }
+ function drawDict(){
+  var ov = ensureModal(), b = $('bp388DictBody');
+  Array.prototype.forEach.call(ov.querySelectorAll('.dx-tabs [data-t]'), function(x){
+   var t = x.getAttribute('data-t'); x.classList.toggle('on', t === DX.tab);
+   if(t === 'custom') x.textContent = 'Personalizzate (' + custom().length + ')';
+   if(t === 'learned') x.textContent = 'Appresi (' + (learned().length + corrs().length) + ')';
+  });
+  b.innerHTML = DX.tab === 'custom' ? drawCustom() : DX.tab === 'learned' ? drawLearned() : DX.tab === 'test' ? drawTest() : drawBase();
+  if(DX.tab === 'custom' && $('bp388FKind')) $('bp388FKind').onchange = function(){ $('bp388FValW').innerHTML = valueField(this.value, ''); };
+  if(DX.tab === 'test'){ var i = $('bp388Try'); i.oninput = runTest; i.focus(); }
+ }
+ function act(a, k){
+  var L = custom();
+  if(a === 'new'){ DX.edit = 'new'; drawDict(); return; }
+  if(a === 'edit'){ DX.edit = k; drawDict(); return; }
+  if(a === 'cancel'){ DX.edit = null; drawDict(); return; }
+  if(a === 'del'){ var x = L.filter(function(e){ return e.id === k; })[0]; if(x && confirm('Eliminare «' + x.phrase + '»?')){ saveCustom(L.filter(function(e){ return e.id !== k; })); drawDict(); } return; }
+  if(a === 'save'){
+   var ph = $('bp388FPh').value.replace(/\s+/g, ' ').trim(), kind = $('bp388FKind').value, vEl = $('bp388FVal'), val = vEl ? String(vEl.value || '').trim() : '', note = $('bp388FNote').value.trim(), st = $('bp388FSt');
+   if(ph.length < 2){ st.textContent = '⚠️ Scrivi almeno una parola'; return; }
+   if(['pay', 'product', 'extra', 'note'].indexOf(kind) >= 0 && !val){ st.textContent = '⚠️ Scegli il valore'; return; }
+   if(kind === 'product' && !prodByVal(val)){ st.textContent = '⚠️ Prodotto non trovato nel menu'; return; }
+   if(['tavolo', 'asporto', 'consegna'].indexOf(kind) >= 0) val = '';
+   var item = {id: (k && k !== 'new') ? k : newId(), phrase: ph, kind: kind, value: val, note: note}, done = false;
+   L = L.map(function(e){ if(e.id === item.id){ done = true; return item; } return e; });
+   if(!done) L.unshift(item);
+   if(saveCustom(L)){ toast('✅ Parola salvata: «' + ph + '»'); DX.edit = null; drawDict(); }
+   else st.textContent = '❌ Non salvato';
+   return;
+  }
+  if(a === 'export'){
+   var txt = JSON.stringify({schema: 'pos-voice', v: 1, custom: L}, null, 2), blob = new Blob([txt], {type: 'application/json'}), url = URL.createObjectURL(blob), el = document.createElement('a');
+   el.href = url; el.download = 'dizionario-vocale-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+   return;
+  }
+  if(a === 'import'){ $('bp388Imp').click(); return; }
+  if(a === 'ldel'){ if(confirm('Cancellare il nome appreso «' + k + '» su tutti i dispositivi?')){ try{ gemAliasDel(k); }catch(e){ warn(e); } setTimeout(drawDict, 50); } return; }
+  if(a === 'cdel'){ try{ bpVoiceCorr.del(k); }catch(e){ warn(e); } drawDict(); return; }
+ }
+ function importDict(text){
+  var o; try{ o = JSON.parse(text); }catch(e){ alert('File non valido'); return; }
+  var arr = Array.isArray(o) ? o : (o && Array.isArray(o.custom) ? o.custom : (o && o.voice && Array.isArray(o.voice.custom) ? o.voice.custom : null));
+  if(!arr){ alert('Nel file non ci sono parole (custom)'); return; }
+  var L = custom(), keyOf = function(e){ return String(e.kind || '') + '|' + String(e.phrase || '').toLowerCase().trim(); }, idx = {}, n = 0;
+  L.forEach(function(e, i){ idx[keyOf(e)] = i; });
+  arr.forEach(function(e){
+   if(!e || !e.phrase || !e.kind) return;
+   var it = {id: e.id || newId(), phrase: String(e.phrase), kind: String(e.kind), value: String(e.value || ''), note: String(e.note || '')};
+   if(idx[keyOf(it)] != null) L[idx[keyOf(it)]] = it; else L.push(it);
+   n++;
+  });
+  saveCustom(L); toast('✅ Importate ' + n + ' parole'); drawDict();
+ }
+
+ /* ---------- montaggio nelle Impostazioni ---------- */
+ function refreshCards(){ try{ fillDef(); }catch(e){ warn(e); } try{ paintVocSum(); }catch(e){} paintSync(); }
+ function mount(){
+  var grid = document.querySelector('#settingsTab .bp-set-grid'); if(!grid) return;
+  var made = false;
+  if(!$('bp388Def')){ var c = defCard(), first = grid.firstElementChild; if(first) grid.insertBefore(c, first); else grid.appendChild(c); fillDef(); bindDef(); made = true; }
+  if(!$('bp388Voc')){ var d = dictCard(), ref = $('bp388Def'); if(ref && ref.nextSibling) grid.insertBefore(d, ref.nextSibling); else grid.appendChild(d); $('bp388VocOpen').onclick = function(){ openDict('base'); }; made = true; }
+  if(made) refreshCards(); else { paintSync(); paintVocSum(); }
+ }
+ setInterval(mount, 1500); setTimeout(mount, 300);
+ window.addEventListener('tpl:change', function(){ setTimeout(refreshCards, 0); });
+
+ /* ---------- 4) stampa al salvataggio (ordini nuovi) ---------- */
+ var spAt = 0;
+ document.addEventListener('click', function(e){ if(e.target && e.target.closest && e.target.closest('#savePrintOrderBtn')) spAt = Date.now(); }, true); /* «Salva + Stampa» stampa già lui */
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(5, async function(next){
+  var wasEdit = false; try{ wasEdit = typeof editingOrderId !== 'undefined' && !!editingOrderId; }catch(e){}
+  var id = await next();
+  try{
+   if(!id || wasEdit || String(id).indexOf('OFF-') === 0) return id;
+   if(cfg('ops.printOnSave', false) !== true || Date.now() - spAt < 5000) return id;
+   var ap = false; try{ ap = localStorage.getItem('bp_auto_print') === '1'; }catch(e){}
+   if(ap) return id; /* 🖨️ Auto acceso: stampa già il controllo dei nuovi ordini */
+   if(window.DeviceRole && DeviceRole.get && DeviceRole.get() === 'view') return id;
+   setTimeout(async function(){
+    try{
+     var ord = (typeof orders !== 'undefined' && orders) ? orders.find(function(x){ return String(x.id) === String(id); }) : null;
+     if(!ord && typeof sb !== 'undefined' && sb){ var rr = await sb.from('orders').select('*').eq('id', id).maybeSingle(); ord = rr && rr.data; }
+     if(ord){ await showDetails(ord, true); setTimeout(function(){ printReceiptWindow('80mm'); }, 250); }
+    }catch(e){ warn(e); }
+   }, 300);
+  }catch(e){ warn(e); }
+  return id;
+ });
+ else console.error('[bp] bpAddSaveLayer mancante: stampa al salvataggio non attiva');
+})();}catch(e){ console.error('[bp] b38.8 impostazioni', e); }
 </script>
 <!-- ===== v53 · Smart Input (Strumenti) · restyling mobile POS: griglia 3x2, impostazioni AI a scomparsa, blocco note, chiusura rapida e auto-chiusura dopo estrazione AI ===== -->
 <style id="bpSmartUICss">

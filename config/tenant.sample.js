@@ -51,8 +51,9 @@
       splitSurcharge: 1,
       prepMinutes: 20,
       localDeliveryFee: 0,        // الكاشير: رسوم التوصيل جوه البلد تحت localFreeFrom (0 = مقفول)
-      defaultOrderType: '',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Consegna' · 'none' = سيبه
-      defaultPayment: '',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'none' = سيبه
+      defaultOrderType: '',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' · 'Consegna' · 'none' = سيبه
+      defaultPayment: '',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'Satispay' (= Carta/POS) · 'none' = سيبه
+      printOnSave: false,  // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد
       localFreeFrom: 0,
       streets: []                 // "Via Roma, Città"
     },
@@ -66,6 +67,8 @@
       welcomeMinOrder: 10
     },
     engage: { phrases: true, facts: true, quiz: true },
+    // b38.8: كلمات مخصصة للتعرّف الصوتي (بتتعدّل من الإعدادات): [{phrase: 'spek bri', kind: 'product', value: 'Speck Brie'}]
+    voice: { custom: [] },
     features: {
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
