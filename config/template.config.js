@@ -27,8 +27,14 @@
   var LS_KEY = 'bp_tpl_config_v1';
   var REV_KEY = 'bp_tpl_tenant_rev';   // v4: آخر مراجعة اتفرضت من حزمة الفرع (وضع app بس)
   // أقسام تُزامن مع جدول shop_settings في Supabase
-  var SYNC = ['restaurant', 'locale', 'receipt', 'ops', 'ui', 'loyalty', 'engage', 'features'];
+  var SYNC = ['restaurant', 'locale', 'receipt', 'ops', 'ui', 'loyalty', 'engage', 'features', 'voice'];
   // backend و secrets تبقى على الجهاز فقط ولا تُرسل إلى السحابة أبداً
+  // b38.8: الكتابة في shop_settings بجلسة الموظف (setAuthProvider من index.html)، مش بالمفتاح العام.
+  //        لو مفيش جلسة: الإعدادات بتتحفظ على الجهاز وبتتعلّم «مستنية رفع» وبتترفع أول ما الموظف يدخل.
+  var PENDING_KEY = 'bp_tpl_sync_pending';
+  var authProvider = null;
+  // قوايم عناصرها objects (مش نصوص): المسار ← الحقول المسموحة وطولها
+  var OBJ_LISTS = { 'voice.custom': { id: 40, phrase: 200, kind: 20, value: 120, note: 200 } };
 
   var DEFAULTS = {
     v: 1,
@@ -60,9 +66,13 @@
       // v4 (index.html): قاعدة التوصيل جوه البلد في الكاشير. 0 = القاعدة الأوتوماتيك مقفولة
       localDeliveryFee: 0,          // رسوم التوصيل لو الطلب أقل من localFreeFrom
       localFreeFrom: 0,             // من المبلغ ده التوصيل مجاني
-      defaultOrderType: '',         // b38.7: نوع الطلب الجديد لو ما اتقالش: '' = auto (Asporto، وConsegna لو فيه عنوان) · 'Asporto' · 'Consegna' · 'none' = سيبه زي ما هو
-      defaultPayment: ''            // b38.7: الدفع للطلب الجديد لو ما اتقالش: '' = Contanti · 'Carta' · 'none' = سيبه زي ما هو
+      defaultOrderType: '',         // b38.7: نوع الطلب الجديد لو ما اتقالش: '' = auto (Asporto، وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' (b38.8) · 'Consegna' · 'none' = سيبه زي ما هو
+      defaultPayment: '',           // b38.7: الدفع للطلب الجديد لو ما اتقالش: '' = Contanti · 'Carta' · 'Satispay' (b38.8، بيتسجّل Carta/POS) · 'none' = سيبه زي ما هو
+      printOnSave: false            // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد (على الجهاز اللي حفظ، ومش جهاز «متابعة»)
     },
+    // b38.8: قاموس الكلام المخصص (شاشة «قاموس الكلمات» في الإعدادات)
+    // custom = [{id, phrase: 'speck bri, spek brie', kind: 'tavolo|asporto|consegna|pay|product|extra|note', value, note}]
+    voice: { custom: [] },
     ui: {
       tileSize: 'standard', threeColumnDesktop: true,
       keyboardShortcuts: true, accent: '#c62828',
@@ -106,14 +116,31 @@
     try { global.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); } catch (e) { /* ignore */ }
   }
 
+  // b38.8: قايمة objects بحقول محددة بس (نصوص مقصوصة)، أقصى 500 عنصر
+  function cleanObjList(list, spec) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(isObj).slice(0, 500).map(function (o) {
+      var r = {};
+      Object.keys(spec).forEach(function (f) {
+        var v = o[f];
+        if (v === undefined || v === null) return;
+        if (typeof v === 'number' || typeof v === 'boolean') v = String(v);
+        if (typeof v === 'string') r[f] = v.slice(0, spec[f]);
+      });
+      return r;
+    });
+  }
+
   // ينسخ فقط المفاتيح الموجودة في الشكل الافتراضي ويطابق النوع (يمنع الحقول الغريبة)
-  function mergeInto(target, src) {
+  function mergeInto(target, src, base) {
     if (!isObj(src)) return target;
     Object.keys(target).forEach(function (k) {
-      var sv = src[k], tv = target[k];
+      var sv = src[k], tv = target[k], path = base ? base + '.' + k : k;
       if (sv === undefined) return;
       if (isObj(tv)) {
-        if (isObj(sv)) mergeInto(tv, sv);
+        if (isObj(sv)) mergeInto(tv, sv, path);
+      } else if (Array.isArray(tv) && OBJ_LISTS[path]) {
+        if (Array.isArray(sv)) target[k] = cleanObjList(sv, OBJ_LISTS[path]);
       } else if (Array.isArray(tv)) {
         if (Array.isArray(sv)) {
           target[k] = sv.filter(function (x) { return typeof x === 'string'; })
@@ -201,11 +228,25 @@
     return true;
   }
 
+  /* b38.8: قايمة objects (زي voice.custom) — set() العادي بيقبل نصوص بس */
+  function setList(path, list) {
+    if (!state) load();
+    var spec = OBJ_LISTS[path];
+    if (!spec || !Array.isArray(list)) return false;
+    var parts = String(path).split('.'), cur = state;
+    for (var i = 0; i < parts.length - 1; i++) { if (!isObj(cur[parts[i]])) return false; cur = cur[parts[i]]; }
+    cur[parts[parts.length - 1]] = cleanObjList(list, spec);
+    save();
+    if (SYNC.indexOf(parts[0]) > -1) schedulePush();
+    return true;
+  }
+
   /* ---------- المزامنة مع Supabase (REST بدون SDK) ---------- */
-  function rest(base, key, method, path, body, prefer) {
+  // token = جلسة الموظف (authenticated). من غيره الطلب بيمشي بالمفتاح العام (قراءة بس حسب RLS).
+  function rest(base, key, method, path, body, prefer, token) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
-    var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+    var headers = { apikey: key, Authorization: 'Bearer ' + (token || key), 'Content-Type': 'application/json' };
     if (prefer) headers.Prefer = prefer;
     return fetch(String(base).replace(/\/+$/, '') + path, {
       method: method,
@@ -215,6 +256,19 @@
     }).finally(function () { if (timer) clearTimeout(timer); });
   }
 
+  // b38.8: index.html بيدّينا دالة بترجّع access_token بتاع الموظف الداخل (أو null)
+  function setAuthProvider(fn) { authProvider = typeof fn === 'function' ? fn : null; }
+  function staffToken() {
+    if (!authProvider) return Promise.resolve(null);
+    try { return Promise.resolve(authProvider()).then(function (t) { return t ? String(t) : null; }, function () { return null; }); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  function setPending(on) {
+    if (PUBLIC) return;
+    try { if (on) localStorage.setItem(PENDING_KEY, '1'); else localStorage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ }
+  }
+  function isPending() { return !PUBLIC && storageGet(PENDING_KEY) === '1'; }
+
   function syncPayload() {
     var p = {};
     SYNC.forEach(function (s) { p[s] = clone(state[s]); });
@@ -222,6 +276,8 @@
   }
 
   function schedulePush() {
+    if (PUBLIC) return;
+    setPending(true);
     if (!get('backend.supabaseUrl', '')) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { push(); }, 1200);
@@ -232,43 +288,59 @@
     if (PUBLIC) return Promise.resolve({ ok: false, reason: 'public' });
     var url = get('backend.supabaseUrl', ''), key = get('backend.supabaseAnonKey', '');
     if (!url || !key) return Promise.resolve({ ok: false, reason: 'local' });
-    var body = [{ id: 'main', data: syncPayload(), updated_at: new Date().toISOString() }];
-    return rest(url, key, 'POST', '/rest/v1/shop_settings?on_conflict=id', body,
-                'resolution=merge-duplicates,return=minimal')
-      .then(function (res) {
-        if (!res.ok) return res.text().then(function (t) { throw new Error('HTTP ' + res.status + ' ' + t); });
-        emit('tpl:sync', { ok: true });
-        return { ok: true };
-      })
-      .catch(function (e) {
-        emit('tpl:sync', { ok: false, error: errText(e) });
-        return { ok: false, error: errText(e) };
-      });
+    setPending(true);
+    return staffToken().then(function (token) {
+      if (!token) {
+        emit('tpl:sync', { ok: false, reason: 'auth' });
+        return { ok: false, reason: 'auth' };
+      }
+      var body = [{ id: 'main', data: syncPayload(), updated_at: new Date().toISOString() }];
+      return rest(url, key, 'POST', '/rest/v1/shop_settings?on_conflict=id', body,
+                  'resolution=merge-duplicates,return=minimal', token)
+        .then(function (res) {
+          if (!res.ok) return res.text().then(function (t) { throw new Error('HTTP ' + res.status + ' ' + t); });
+          setPending(false);
+          emit('tpl:sync', { ok: true });
+          return { ok: true };
+        });
+    }).catch(function (e) {
+      emit('tpl:sync', { ok: false, error: errText(e) });
+      return { ok: false, error: errText(e) };
+    });
   }
 
   function applySynced(data) {
-    SYNC.forEach(function (s) { if (isObj(data[s])) mergeInto(state[s], data[s]); });
+    SYNC.forEach(function (s) { if (isObj(data[s])) mergeInto(state[s], data[s], s); });
   }
 
-  // القاعدة: السحابة تفوز عند السحب (pull)
+  // القاعدة: السحابة تفوز عند السحب (pull). b38.8: لو فيه تعديلات على الجهاز لسه ما اترفعتش، ما بنسحبش فوقها.
   function pull() {
     if (PUBLIC) return Promise.resolve({ ok: false, reason: 'public' });
+    if (isPending()) return Promise.resolve({ ok: false, reason: 'pending' });
     var url = get('backend.supabaseUrl', ''), key = get('backend.supabaseAnonKey', '');
     if (!url || !key) return Promise.resolve({ ok: false, reason: 'local' });
-    return rest(url, key, 'GET', '/rest/v1/shop_settings?id=eq.main&select=data')
+    return staffToken().then(function (token) {
+      return rest(url, key, 'GET', '/rest/v1/shop_settings?id=eq.main&select=data', null, null, token);
+    })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (rows) {
         var row = rows && rows[0];
-        if (row && isObj(row.data)) {
+        if (row && isObj(row.data) && !isPending()) {
           applySynced(row.data);
           save();
         }
         return { ok: true, found: !!row };
       })
       .catch(function (e) { return { ok: false, error: errText(e) }; });
+  }
+
+  // b38.8: بعد ما الموظف يدخل: لو فيه رفع مستني ارفع، وإلا اسحب آخر نسخة من السحابة
+  function sync() {
+    if (PUBLIC) return Promise.resolve({ ok: false, reason: 'public' });
+    return isPending() ? push() : pull();
   }
 
   function testConnection(url, key) {
@@ -527,7 +599,7 @@
     render();
     push().then(function (r) {
       wz.busy = false;
-      if (r.ok || r.reason === 'local') {
+      if (r.ok || r.reason === 'local' || r.reason === 'auth') {
         wz.status = '';
         closeWizard();
         emit('tpl:ready', { synced: !!r.ok });
@@ -575,21 +647,22 @@
   }
 
   /* ---------- تعبئة من حزمة المطعم (Tenant Pack): الحقول الفارغة فقط ---------- */
-  function fillEmpty(target, src) {
+  function fillEmpty(target, src, base) {
     Object.keys(src).forEach(function (k) {
       if (!(k in target)) return;
-      var sv = src[k], tv = target[k];
-      if (isObj(tv) && isObj(sv)) { fillEmpty(tv, sv); return; }
+      var sv = src[k], tv = target[k], path = base ? base + '.' + k : k;
+      if (isObj(tv) && isObj(sv)) { fillEmpty(tv, sv, path); return; }
       if (isObj(tv)) return;
       var empty = tv === '' || tv === 0 || tv === null || (Array.isArray(tv) && tv.length === 0);
       if (!empty) return;
+      if (OBJ_LISTS[path]) { if (Array.isArray(sv)) target[k] = cleanObjList(sv, OBJ_LISTS[path]); return; }
       var v = coerce(sv, tv);
       if (v !== undefined) target[k] = v;
     });
     return target;
   }
 
-  var SEED = ['restaurant', 'locale', 'ops', 'ui', 'backend', 'loyalty', 'engage', 'features'];
+  var SEED = ['restaurant', 'locale', 'ops', 'ui', 'backend', 'loyalty', 'engage', 'features', 'voice'];
 
   /* v4: فرض حقول من الحزمة على جهاز الكاشير (وضع app) مرة واحدة لكل pack.rev.
      pack.enforce = ['ops.tables', 'features', 'backend.supabaseUrl', ...] (أقسام SEED بس).
@@ -608,7 +681,7 @@
         var k = parts[i];
         if (!isObj(src) || !(k in src) || !isObj(def) || !(k in def) || !isObj(dst)) return;
         if (i < parts.length - 1) { src = src[k]; dst = dst[k]; def = def[k]; continue; }
-        if (isObj(def[k])) { if (isObj(src[k])) { mergeInto(dst[k], src[k]); done++; } return; }
+        if (isObj(def[k])) { if (isObj(src[k])) { mergeInto(dst[k], src[k], parts.slice(0, i + 1).join('.')); done++; } return; }
         var v = coerce(src[k], def[k]);
         if (v !== undefined) { dst[k] = v; done++; }
       }
@@ -623,7 +696,7 @@
     SEED.forEach(function (s) {
       if (!isObj(pack[s]) || !isObj(state[s])) return;
       // public: حزمة الفرع هي المصدر. app: تملا الفاضي بس (ما تكتبش فوق إعدادات الجهاز)
-      if (PUBLIC) mergeInto(state[s], pack[s]); else fillEmpty(state[s], pack[s]);
+      if (PUBLIC) mergeInto(state[s], pack[s], s); else fillEmpty(state[s], pack[s], s);
     });
     if (!PUBLIC) enforce(pack);
     if (pack.setupDone === true) state.setupDone = true;
@@ -754,6 +827,10 @@
     exportJSON: exportJSON,
     importJSON: importJSON,
     seed: seed,
+    setList: setList,
+    setAuthProvider: setAuthProvider,
+    sync: sync,
+    syncPending: isPending,
     onChange: function (fn) { global.addEventListener('tpl:change', fn); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
