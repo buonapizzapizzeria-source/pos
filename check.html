@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فحص البيلد · Buona Pizza</title>
+<title>فحص البيلد · POS</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2433;--mut:#667085;--ok:#067647;--okb:#ecfdf3;--bad:#b42318;--badb:#fef3f2;--warn:#b54708;--warnb:#fffaeb;--bd:#e4e7ec}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--tx:#e8ecf1;--mut:#98a2b3;--okb:#0b2a1b;--badb:#2d1210;--warnb:#2b2110;--bd:#2c333d;--ok:#47cd89;--bad:#f97066;--warn:#fdb022}}
@@ -69,9 +69,11 @@ var PRE = '<script>(function(){'+
  'var ce=console.error;console.error=function(){try{S("cerr",Array.prototype.map.call(arguments,function(a){return a&&a.message?a.message:(typeof a==="object"?"[obj]":a)}).join(" "))}catch(e){}return ce.apply(console,arguments)};'+
  '})();<\/script>';
 
+/* b38: بيرجّع كمان وضع TemplateConfig (fallback = config/ ما اتحمّلش) ومراجعة الحزمة والطاولات */
 var POST = '<script>setTimeout(function(){var f=["renderCart","loadOrders","doSaveOrder","renderOrderList","buildReceiptHtml","loadMenu","updateOrderStatus","showApp","printReceiptWindow"];'+
  'var miss=f.filter(function(n){try{return typeof window[n]!=="function"}catch(e){return true}});'+
- 'parent.postMessage({bpchk:1,t:"done",build:window.BP_BUILD||"",miss:miss,login:!!document.getElementById("loginScreen"),app:!!document.getElementById("app")},"*")},'+WAIT+');<\/script>';
+ 'var tc=window.TemplateConfig,tpl=null;try{if(tc)tpl={mode:tc.mode||"app",v:tc.version||0,name:String(tc.get("restaurant.name","")||""),city:String(tc.get("restaurant.city","")||""),sb:!!tc.get("backend.supabaseUrl",""),rev:(tc.tenantRev?String(tc.tenantRev()||""):""),tables:tc.get("ops.tables",null),tenant:!!window.TEMPLATE_TENANT}}catch(e){tpl={err:String(e&&e.message||e)}}'+
+ 'parent.postMessage({bpchk:1,t:"done",build:window.BP_BUILD||"",miss:miss,tpl:tpl,login:!!document.getElementById("loginScreen"),app:!!document.getElementById("app")},"*")},'+WAIT+');<\/script>';
 
 var pick=document.getElementById('pick'), lbl=document.getElementById('pickLbl'), txt=document.getElementById('pickTxt'), site=document.getElementById('site');
 function busy(on){
@@ -95,8 +97,40 @@ site.onclick=function(){
  start(function(){ return fetch(TARGET+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status+' — الملف مش موجود جنب check.html. استخدم زرار «اختر الملف».'); return r.text(); }); });
 };
 
+/* القالب الأبيض: مفاتيح وبيانات فرع مكتوبة جوه الملف (فحص نصي، من غير تشغيل) */
+function hardScan(html){
+ var f=[],m,seen={};
+ function add(s){if(!seen[s]){seen[s]=1;f.push(s);}}
+ var re1=/https:\/\/[a-z0-9]{20}\.supabase\.co/g;while((m=re1.exec(html)))add('رابط Supabase: '+m[0]);
+ var re2=/eyJhbGciOi[\w-]{10,}\.([\w-]{20,})\.[\w-]{20,}/g;
+ while((m=re2.exec(html))){var role='?';try{role=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))).role||'?'}catch(e){}add((role==='service_role'?'⛔ مفتاح service_role: ':'مفتاح JWT ('+role+'): ')+m[0].slice(0,18)+'…');}
+ if(/supabaseAnonKey\s*:\s*atob\(/.test(html))add('مفتاح anon مخفي بـatob جوه الملف');
+ /* b38: مفتاح JWT متقطّع بـbase64 (زي atob([...].reverse().join(''))) */
+ if(/atob\(\s*\[\s*["'][A-Za-z0-9+\/=]{40,}["']/.test(html))add('نص base64 طويل جوه atob([...]): غالبًا مفتاح مخفي');
+ var re3=/AIza[0-9A-Za-z_-]{35}/g;while((m=re3.exec(html)))add('مفتاح Google API: '+m[0].slice(0,10)+'…');
+ if(/sb_secret_[\w-]{10,}/.test(html))add('⛔ مفتاح sb_secret');
+ if(/"private_key"\s*:\s*"-----BEGIN/.test(html))add('⛔ مفتاح خاص (service account) جوه الملف');
+ var re4=/placeid=([\w-]{10,})/g;while((m=re4.exec(html)))add('رابط تقييم Google ثابت: placeid='+m[1].slice(0,10)+'…');
+ return f;
+}
+function brandScan(html,tp){
+ var out=[];if(!tp)return out;
+ [tp.name,tp.city].forEach(function(v){v=String(v||'').trim();if(v.length<3)return;var n=html.split(v).length-1;if(n)out.push('«'+v+'» مكتوب '+n+' مرة في الملف');});
+ return out;
+}
+/* b38: index.html لازم يحمّل config/ (المحرك قبل حزمة الفرع) */
+function cfgScan(html){
+ var a=html.indexOf('src="config/template.config.js"'),b=html.indexOf('src="config/tenant.js"');
+ if(!/<html|<head/i.test(html))return null;
+ if(a<0&&b<0)return {cls:'warn',t:'🏷️ الملف مش بيحمّل config/template.config.js ولا config/tenant.js'};
+ if(a<0)return {cls:'warn',t:'🏷️ الملف بيحمّل config/tenant.js من غير config/template.config.js'};
+ if(b>=0&&b<a)return {cls:'warn',t:'🏷️ config/tenant.js قبل config/template.config.js (الترتيب غلط)'};
+ return {cls:'ok',t:'✅ الملف بيحمّل config/template.config.js'+(b>=0?' ثم config/tenant.js':'')};
+}
+
 function run(html){
  var t0 = performance.now();
+ var hard = hardScan(html), cs = cfgScan(html);
  /* 1) static syntax check of every inline script (nothing runs) */
  var syn=[], n=0, re=/<script([^>]*)>([\s\S]*?)<\/script>/gi, m;
  while((m=re.exec(html))){var a=m[1]; if(/\bsrc=/.test(a)||/type=["']?(application\/ld\+json|text\/template|application\/json)/i.test(a)) continue; n++;
@@ -139,6 +173,18 @@ function run(html){
   card(real.length?'bad':'ok', real.length?('❌ أخطاء وقت التشغيل: '+real.length+(secFail?(' (منها '+secFail+' قسم ما اتحملش)'):'')):'✅ مفيش أخطاء وقت التشغيل', real.slice(0,25));
   if(res.length) card('warn','⚠️ ملفات خارجية ما اتحملتش (ممكن تكون ناقصة على GitHub)', res);
   if(net.length) card('warn','ℹ️ أخطاء شبكة/صندوق معزول (عادي في الفحص)', net.slice(0,10));
+  /* القالب: ملاحظة بس، ما بتغيّرش الحكم النهائي */
+  var tp=d&&d.tpl, bs=brandScan(html,tp);
+  if(cs) card(cs.cls, cs.t, []);
+  if(!d) {}
+  else if(!tp) card('warn','🏷️ TemplateConfig ما اتحمّلش (الصفحة مش موصولة بـconfig/template.config.js)', []);
+  else if(tp.err) card('warn','🏷️ TemplateConfig فيه خطأ', [tp.err]);
+  else if(tp.mode==='fallback') card('warn','🏷️ config/template.config.js ما اتحمّلش: الصفحة شغالة بالإعدادات المحفوظة على الجهاز بس (ارفع config/ قبل الصفحة)', []);
+  else card(tp.sb&&tp.name?'ok':'warn', (tp.sb&&tp.name?'✅ ':'⚠️ ')+'TemplateConfig v'+tp.v+' ('+tp.mode+') · الفرع: '+(tp.name||'—')+(tp.rev?' · مراجعة الحزمة '+tp.rev:'')+(tp.tables!=null&&tp.mode!=='public'?' · الطاولات '+tp.tables:'')+(tp.sb?'':' · من غير Supabase (config/tenant.js ناقص؟)'), []);
+  if(hard.length) card('warn','🔑 مفاتيح أو روابط مكتوبة جوه الملف (المفروض تكون في config/tenant.js)', hard);
+  else card('ok','✅ مفيش مفاتيح ولا روابط Supabase مكتوبة جوه الملف', []);
+  if(bs.length) card('warn','🏷️ بيانات فرع مكتوبة جوه الملف', bs);
+  else if(tp&&tp.name) card('ok','✅ اسم الفرع ومدينته مش مكتوبين جوه الملف (بيتقروا من config/)', []);
   busy(false);
  }
 }
@@ -249,8 +295,11 @@ function compare(A,B){
  /* functions */
  var rem=[],add=[],chg=[],n,checks=0;
  for(n in A.fn){if(!(n in B.fn)){var used=false;
-   if(checks++<250){try{used=new RegExp('(^|[^\\w$.])'+esr(n)+'(?![\\w$])').test(B.text)}catch(e){}}
-   rem.push((used?'⚠️ ':'')+n+(used?'   ← لسه بيتنادى عليها في الجديد':''));if(used)danger++}
+   /* b38.1: «مستخدمة» = نداء فعلي name( من غير نقطة قبله ومن غير تعريف (مش مفتاح كائن ولا متغير محلي بنفس الاسم) */
+   if(checks++<250){try{var rc=new RegExp('(^|[^\\w$.])'+esr(n)+'\\s*\\(','g'),mm,txt=B.text;while((mm=rc.exec(txt))){var pre=txt.slice(Math.max(0,mm.index-12),mm.index+mm[1].length);if(/function\s*\*?\s*$/.test(pre))continue;used=true;break}}catch(e){}}
+   /* دوال المحرك جوه config/template.config.js خاصة بالـIIFE بتاعته: نداء مباشر ليها من الصفحة = ReferenceError، فبيفضل ⚠️ */
+   var moved=!!(B.extFn&&B.extFn[n]);
+   rem.push((used?'⚠️ ':'')+n+(used?'   ← لسه بيتنادى عليها في الجديد'+(moved?' (داخلية في config/template.config.js ومش متاحة للصفحة باسمها: استعمل TemplateConfig.<الدالة> لو مكشوفة)':''):moved?'   ← اتنقلت لـconfig/template.config.js':''));if(used)danger++}
   else if(A.fn[n].join()!==B.fn[n].join()){
    var la=A.fn[n].reduce(function(s,x){return s+lenOf(x)},0),lb=B.fn[n].reduce(function(s,x){return s+lenOf(x)},0);
    var cnt=A.fn[n].length!==B.fn[n].length?(' [التعريفات '+A.fn[n].length+'→'+B.fn[n].length+']'):'';
@@ -311,11 +360,15 @@ function lst(cls,icon,label,arr,rep){
  var cap=80,sh=arr.slice(0,cap);
  rep.push('  '+icon+' '+label+' ('+arr.length+')');arr.slice(0,cap).forEach(function(x){rep.push('    - '+x)});if(arr.length>cap)rep.push('    … و'+(arr.length-cap)+' كمان');
  return '<div class="tag '+cls+'">'+icon+' '+label+' · '+arr.length+'</div><ul>'+sh.map(function(x){return'<li><code>'+esc(x)+'</code></li>'}).join('')+(arr.length>cap?'<li class="mut">… و'+(arr.length-cap)+' كمان (كلهم في التقرير المنسوخ)</li>':'')+'</ul>'}
+var EXT='';
 function go(){
  busy=true;upd();var o=$('cmpOut');o.innerHTML='<div class="card mut">⏳ بحلّل الملفين (ممكن ياخد كام ثانية)…</div>';
- setTimeout(function(){
+ /* b38.1: لو الجديد بيحمّل config/template.config.js هات دواله (من نفس الموقع) عشان ما تتعدّش «اتشالت» */
+ EXT='';var pf=/src=["']config\/template\.config\.js["']/.test(F.b.text)?fetch('config/template.config.js?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).catch(function(){return ''}):Promise.resolve('');
+ pf.then(function(t){EXT=t||'';run2()});
+ function run2(){
   try{
-   var A=CMP.analyze(F.a.text),B=CMP.analyze(F.b.text),R=CMP.compare(A,B),rep=[];
+   var A=CMP.analyze(F.a.text),B=CMP.analyze(F.b.text);B.extFn=EXT?CMP.analyze('<script>'+EXT+'<\/script>').fn:null;var R=CMP.compare(A,B),rep=[];
    var cls=R.danger?'bad':R.diff?'warn':'ok';
    var h='<div class="big '+cls+'">'+(R.danger?'❌ في '+R.danger+' حاجة اتشالت ولسه مستخدمة':R.diff?'🔎 في '+R.diff+' فرق، راجعهم':'✅ مفيش أي فرق في الدوال والمؤقتات والعناصر والمفاتيح')+'</div>';
    rep.push('مقارنة: '+F.a.name+'  ←  '+F.b.name);
@@ -333,7 +386,7 @@ function go(){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lastReport).then(done,fb);else fb();
     function fb(){var t=document.createElement('textarea');t.value=lastReport;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}}
   }catch(e){o.innerHTML='<div class="big bad">❌ فشلت المقارنة<br><small>'+esc(e&&e.message||e)+'</small></div>'}
-  busy=false;upd()},60)}
+  busy=false;upd()}}
 $('goCmp').onclick=go;upd();
 })();
 </script>
