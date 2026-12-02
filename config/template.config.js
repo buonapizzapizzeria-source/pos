@@ -59,7 +59,9 @@
       prepMinutes: 20,              // وقت التحضير الافتراضي لو القاعدة ما ردّتش
       // v4 (index.html): قاعدة التوصيل جوه البلد في الكاشير. 0 = القاعدة الأوتوماتيك مقفولة
       localDeliveryFee: 0,          // رسوم التوصيل لو الطلب أقل من localFreeFrom
-      localFreeFrom: 0              // من المبلغ ده التوصيل مجاني
+      localFreeFrom: 0,             // من المبلغ ده التوصيل مجاني
+      defaultOrderType: '',         // b38.7: نوع الطلب الجديد لو ما اتقالش: '' = auto (Asporto، وConsegna لو فيه عنوان) · 'Asporto' · 'Consegna' · 'none' = سيبه زي ما هو
+      defaultPayment: ''            // b38.7: الدفع للطلب الجديد لو ما اتقالش: '' = Contanti · 'Carta' · 'none' = سيبه زي ما هو
     },
     ui: {
       tileSize: 'standard', threeColumnDesktop: true,

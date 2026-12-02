@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Il tuo ordine · Buona Pizza</title>
+<title>Il tuo ordine</title>
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e7eb;--ok:#16794b;--run:#e8590c;--off:#d0d5dd}
 @media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#f1f3f5;--mut:#9aa3ad;--line:#333840;--off:#3a3f46}}
@@ -115,7 +118,7 @@ h1{font-size:22px;margin:0 0 4px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pzs" viewBox="0 0 64 64"><path d="M6 13Q32 3 58 13L32 61Z" fill="#f8c24a"/><path d="M4 9Q32-2 60 9L58 16Q32 7 6 16Z" fill="#d9893b"/><circle cx="23" cy="26" r="5.5" fill="#c0392b"/><circle cx="41" cy="26" r="5.5" fill="#c0392b"/><circle cx="32" cy="41" r="5" fill="#c0392b"/><circle cx="32" cy="21" r="2.6" fill="#2e8b3d"/><circle cx="27" cy="35" r="2" fill="#2e8b3d"/></symbol></svg>
 <div class="wrap">
-  <div class="brand">🍕 Buona Pizza</div>
+  <div class="brand">🍕 <span data-tpl="restaurant.name"></span></div>
   <div id="root"><div class="card err">Caricamento…</div></div>
   <div class="phr tw" id="phr"></div>
   <div class="sapw" id="sapT"></div>
@@ -125,11 +128,19 @@ h1{font-size:22px;margin:0 0 4px}
   <p class="upd" id="upd"></p>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
-var SB_URL = 'https://jfgizazsjjgzyhqfngnl.supabase.co';
-var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE';
-var sb = window.supabase.createClient(SB_URL, SB_KEY);
+/* connessione e dati del locale: config/template.config.js + config/tenant.js */
+var TPL = window.TemplateConfig;
+var sb = TPL.supabase();
+var BRAND = TPL.brand('');
+var TPL_REVIEW = String(TPL.get('restaurant.reviewUrl','')||'');
+var TPL_LOGO = String(TPL.get('restaurant.logoUrl','')||'');
+var TPL_LOYNAME = String(TPL.get('loyalty.programName','')||'') || 'Carta fedeltà';
+var TPL_LOYDEL = TPL.get('loyalty.onDelivery',false)===true;
+var TPL_ENG = {phrases:TPL.get('engage.phrases',true)!==false, facts:TPL.get('engage.facts',true)!==false, quiz:TPL.get('engage.quiz',true)!==false};
+function noLoyFor(type){ return !TPL.feature('loyaltyCard') || (!TPL_LOYDEL && /consegna/i.test(String(type||''))); }
+TPL.applyBranding({title:'Il tuo ordine'});
 var token = new URLSearchParams(location.search).get('t') || '';
 var root = document.getElementById('root');
 
@@ -157,7 +168,7 @@ var LOYT=null, loySt=null, loyPrev=null, loyOrd=null;
 function loyEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 async function loyLoad(o){
   loyOrd=o; var c={}; try{c=JSON.parse(localStorage.getItem('bp_cust')||'{}')||{}}catch(_){}
-  if(!c.p||/consegna/i.test(String(o.order_type||''))){ loyPaintT(); return; }
+  if(!c.p||noLoyFor(o.order_type)){ loyPaintT(); return; }
   try{ var r=await sb.rpc('get_loyalty_status',{p_phone:c.p}); if(!r.error&&r.data){ loyPrev=LOYT; LOYT=r.data; LOYT._n=c.n||''; } }catch(_){}
   loyPaintT();
 }
@@ -174,7 +185,7 @@ function celebrate(kind,txt){
 }
 function loyPaintT(){
   var box=document.getElementById('loyT'), L=LOYT, c=TC.loy||{}; if(!box) return;
-  if(c.on===false||!L||!L.active||!L.valid||(loyOrd&&/consegna/i.test(String(loyOrd.order_type||'')))){ box.innerHTML=''; return; }
+  if(c.on===false||!L||!L.active||!L.valid||(loyOrd&&noLoyFor(loyOrd.order_type))||(!loyOrd&&!TPL.feature('loyaltyCard'))){ box.innerHTML=''; return; }
   var pts=Number(L.pts||5), cyc=Math.max(0,Math.min(pts,Number(L.cycle||0))), n=Math.min(pts,10), on=pts>10?Math.round(cyc/pts*10):cyc;
   var old=loyPrev?Math.max(0,Math.min(pts,Number(loyPrev.cycle||0))):on, s='';
   for(var i=0;i<n;i++) s+='<svg class="'+(i<on?'on':'')+(i<on&&i>=old?' pop':'')+'" viewBox="0 0 64 64"><use href="#pzs"/></svg>';
@@ -183,8 +194,8 @@ function loyPaintT(){
   var msg = avail>0 ? tpl(c.mGift||'🎁 Hai {regali} da usare nel prossimo ordine!',V)
     : ((loyOrd&&loyOrd.pending&&st==='Nuovo') ? tpl(c.mPend||'🍕 Le fette di questo ordine arrivano appena il locale lo conferma.',V)
     : (miss>0 ? tpl(c.mMiss||'Ancora {n} {fw} e la prossima {premio} è tua! 💪',V) : ''));
-  var logo=c.logo||'icone/apple-touch-icon.png';
-  box.innerHTML='<div class="lc th-'+loyEsc(c.theme||'dark')+' an-'+loyEsc(c.anim||'pop')+'">'+(c.banner?'<img class="lbn" alt="" src="'+loyEsc(c.banner)+'">':'')+'<div class="lh"><img alt="" src="'+loyEsc(logo)+'" onerror="this.style.display=\'none\'"><div><b>'+loyEsc(c.title||'Carta Buona Fedeltà')+'</b><small>'+loyEsc(c.sub==null?'بطاقة الولاء':c.sub)+'</small></div><div class="lt"><small>Fette</small><b>'+cyc+'/'+pts+'</b></div></div>'
+  var logo=c.logo||TPL_LOGO;
+  box.innerHTML='<div class="lc th-'+loyEsc(c.theme||'dark')+' an-'+loyEsc(c.anim||'pop')+'">'+(c.banner?'<img class="lbn" alt="" src="'+loyEsc(c.banner)+'">':'')+'<div class="lh">'+(logo?'<img alt="" src="'+loyEsc(logo)+'" onerror="this.style.display=\'none\'">':'')+'<div><b>'+loyEsc(c.title||TPL_LOYNAME)+'</b><small>'+loyEsc(c.sub==null?'بطاقة الولاء':c.sub)+'</small></div><div class="lt"><small>Fette</small><b>'+cyc+'/'+pts+'</b></div></div>'
    +'<div class="lr">'+s+'</div><div class="lf"><div><small>Premio</small><b>'+loyEsc(prem)+'</b></div><div><small>Mancanti</small><b>'+miss+'</b></div><div><small>Cliente</small><b>'+loyEsc(L._n||'—')+'</b></div></div></div>'
    +(msg?'<p class="lenc">'+loyEsc(msg)+'</p>':'');
   lmMount(box);
@@ -225,7 +236,7 @@ function factNext(){
 var FTM=0;
 function factsMount(host){
   if(!host)return;clearInterval(FTM);var f=TC.fx||{};
-  if(f.on===false){host.innerHTML='';return}
+  if(f.on===false||!TPL_ENG.facts){host.innerHTML='';return}
   var sec=Math.max(2,Number(f.sec)||8)*1000;
   host.innerHTML='<div class="sap tw'+(f.imgPos==='side'?' side':'')+'" role="button" aria-label="Prossima curiosità"><small>'+esc(f.title||'💡 Lo sapevi?')+'</small><p></p></div>';
   var box=host.firstChild,p=box.querySelector('p');
@@ -238,7 +249,7 @@ function factsMount(host){
 window.BPFACTS={mount:factsMount,list:FACTS};
 
 /* ====== v131: messaggi Carta fedeltà (rotazione) ====== */
-var N_LOY=["🍕 Ogni pizza ti avvicina alla tua prossima pizza gratis! 🎁", "⭐ Colleziona i tuoi punti fedeltà: la fedeltà da Buona Pizza ha sempre un buon sapore! 😋", "🎯 Un altro passo verso il tuo premio: continua così! 🏆", "❤️ Grazie per averci scelto ancora: i clienti affezionati sono la nostra famiglia! 🏠", "🔥 Più ordini, più gusti, più vantaggi con la tua Carta Fedeltà! ✨", "🎉 Controlla i tuoi timbri: potresti essere vicinissimo al tuo regalo! 🍕", "👑 Sei un vero VIP di Buona Pizza: grazie per la tua fiducia! 🙌", "💡 Ricorda: ogni ordine conta per sbloccare la tua ricompensa! 🔓🍕", "🥂 La tua fame ti premia: accumula punti ad ogni consegna! 🛵💨", "🌟 Clienti speciali meritano regali speciali: grazie di cuore da tutto lo staff! 👨‍🍳❤️"];
+var N_LOY=["🍕 Ogni pizza ti avvicina alla tua prossima pizza gratis! 🎁", "⭐ Colleziona i tuoi punti fedeltà: la fedeltà da {brand} ha sempre un buon sapore! 😋", "🎯 Un altro passo verso il tuo premio: continua così! 🏆", "❤️ Grazie per averci scelto ancora: i clienti affezionati sono la nostra famiglia! 🏠", "🔥 Più ordini, più gusti, più vantaggi con la tua Carta Fedeltà! ✨", "🎉 Controlla i tuoi timbri: potresti essere vicinissimo al tuo regalo! 🍕", "👑 Sei un vero VIP di {brand}: grazie per la tua fiducia! 🙌", "💡 Ricorda: ogni ordine conta per sbloccare la tua ricompensa! 🔓🍕", "🥂 La tua fame ti premia: accumula punti ad ogni consegna! 🛵💨", "🌟 Clienti speciali meritano regali speciali: grazie di cuore da tutto lo staff! 👨‍🍳❤️"];
 var lmQ=[],lmCur=null,lmTM=0;
 function lmList(){var c=TC.loy||{};return (Array.isArray(c.list)?c.list:N_LOY).map(it2).filter(function(x){return x.t||x.img})}
 function lmNext(){var L=lmList();if(!L.length)return null;if(!lmQ.length){lmQ=L.slice();for(var i=lmQ.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=lmQ[i];lmQ[i]=lmQ[j];lmQ[j]=t}}return lmQ.shift()}
@@ -264,7 +275,7 @@ function qzList(){
 function qzMount(){
   var host=document.getElementById('quizT'),c=TC.quiz||{};if(!host)return;
   var st=lastO&&(lastO.status||'Nuovo'),L=qzList();
-  if(!lastO||st==='Completato'||st==='Annullato'||c.on===false||!L.length){host.innerHTML='';qz=null;return}
+  if(!lastO||st==='Completato'||st==='Annullato'||c.on===false||!TPL_ENG.quiz||!L.length){host.innerHTML='';qz=null;return}
   var sig=JSON.stringify([c.title,L]);
   if(qz&&qz.sig===sig&&host.firstChild)return;
   qz={sig:sig,list:shuffle(L),i:0,score:0};
@@ -301,15 +312,18 @@ var PH={
  'In preparazione':['Stendiamo la tua pizza a mano 🤌','Il forno è a 450°, ci siamo! 🔥','Ingredienti freschi, tanto amore ❤️'],
  'Pronto':['È appena uscita dal forno, vieni finché è bollente! 🔥','Ti aspettiamo con un sorriso 😄'],
  'In consegna':['Il fattorino sta arrivando da te 🛵','Tieni il citofono a portata di mano 😉'],
- 'Completato':['Buon appetito! Ci vediamo alla prossima fetta 🍕','Grazie di aver scelto Buona Pizza ❤️'],
+ 'Completato':['Buon appetito! Ci vediamo alla prossima fetta 🍕','Grazie di aver scelto {brand} ❤️'],
  'Annullato':['Ci dispiace! Chiamaci se hai domande 📞']
 };
-PH_ALL=PH_ALL.concat(["Capolavoro in arrivo! 🎨🍕", "La fame ha trovato il suo nemico 🦸‍♂️🍕", "Calda, filante e irresistibile 🔥🧀", "Mani in pasta e cuore nel forno ❤️🔥", "Stasera si mangia alla grande! 🙌😋", "Il profumo sta già facendo il giro del quartiere 🌬️🍕", "Qualità che si sente al primo morso 👌🤤", "Prepariamo il tuo sorriso, fetta dopo fetta 😄🍕", "Zero stress, ci pensiamo noi alla cena 🛋️✨", "Impasto leggero, gusto gigante 🪶💥", "La felicità ha la forma di una pizza tonda ⭕❤️", "Fatta al momento, solo per te ⏱️👨‍🍳", "Croccante fuori, morbida dentro: perfezione! 💯🍕", "L'attesa sta per essere premiata 🏆😋", "Ingredienti veri, passione vera 🌿🍅", "Anche il forno è contento di questa scelta 🔥😊", "Quando la pizza chiama, noi rispondiamo! 📞🍕", "Un morso e passa tutta la stanchezza 🔋🤤", "Da Buona Pizza ogni ordine è speciale ⭐🏠", "Il segreto? Tanto amore in ogni impasto 💕🌾", "Tra poco si va in tavola! 🍽️🚀", "Gusto autentico, senza scorciatoie ✅👨‍🍳", "La serata prende subito una bella piega 🌙🍕", "Filante al punto giusto 🧀✨", "Buon appetito in anticipo! 😋🥂"]);
+PH_ALL=PH_ALL.concat(["Capolavoro in arrivo! 🎨🍕", "La fame ha trovato il suo nemico 🦸‍♂️🍕", "Calda, filante e irresistibile 🔥🧀", "Mani in pasta e cuore nel forno ❤️🔥", "Stasera si mangia alla grande! 🙌😋", "Il profumo sta già facendo il giro del quartiere 🌬️🍕", "Qualità che si sente al primo morso 👌🤤", "Prepariamo il tuo sorriso, fetta dopo fetta 😄🍕", "Zero stress, ci pensiamo noi alla cena 🛋️✨", "Impasto leggero, gusto gigante 🪶💥", "La felicità ha la forma di una pizza tonda ⭕❤️", "Fatta al momento, solo per te ⏱️👨‍🍳", "Croccante fuori, morbida dentro: perfezione! 💯🍕", "L'attesa sta per essere premiata 🏆😋", "Ingredienti veri, passione vera 🌿🍅", "Anche il forno è contento di questa scelta 🔥😊", "Quando la pizza chiama, noi rispondiamo! 📞🍕", "Un morso e passa tutta la stanchezza 🔋🤤", "Da {brand} ogni ordine è speciale ⭐🏠", "Il segreto? Tanto amore in ogni impasto 💕🌾", "Tra poco si va in tavola! 🍽️🚀", "Gusto autentico, senza scorciatoie ✅👨‍🍳", "La serata prende subito una bella piega 🌙🍕", "Filante al punto giusto 🧀✨", "Buon appetito in anticipo! 😋🥂"]);
 PH["Nuovo"]=(PH["Nuovo"]||[]).concat(["Ordine ricevuto: la magia sta per cominciare ✨", "Mettiti comodo, adesso tocca a noi 😌"]);
 PH["In preparazione"]=(PH["In preparazione"]||[]).concat(["Il tuo ordine sta prendendo forma 👨‍🍳", "Un tocco alla volta, tutto con cura 🤌"]);
 PH["Pronto"]=(PH["Pronto"]||[]).concat(["Missione compiuta: il tuo ordine ti aspetta! 🎯", "Caldo caldo, manchi solo tu 😍"]);
 PH["In consegna"]=(PH["In consegna"]||[]).concat(["Profumo in viaggio verso casa tua 🛵💨", "Apparecchia pure, siamo per strada 🍽️"]);
 PH["Completato"]=(PH["Completato"]||[]).concat(["Speriamo ti sia piaciuta fino all’ultima fetta 😋", "La prossima serata pizza? Noi ci siamo! 🙌"]);
+/* nome del locale nelle frasi: senza nome le frasi con {brand} non si mostrano */
+(function(){function f(a){return (a||[]).filter(function(x){return BRAND||String(x).indexOf('{brand}')<0}).map(function(x){return String(x).split('{brand}').join(BRAND)})}
+ PH_ALL=f(PH_ALL);Object.keys(PH).forEach(function(k){PH[k]=f(PH[k])});N_LOY=f(N_LOY);})();
 var phSt=null,phLast='',phTM=0,phQ=[];
 function phNext(){
   var c=TC.phr||{},stl=c.st&&c.st[phSt]?c.st[phSt]:(PH[phSt]||[]),all=c.all||PH_ALL;
@@ -331,7 +345,7 @@ function phShow(first){
 function phSet(st,force){
   if(st===phSt&&!force) return; phSt=st; phQ=[]; clearInterval(phTM);
   var c=TC.phr||{},el=document.getElementById('phr');
-  if(c.on===false){if(el)el.innerHTML='';return}
+  if(c.on===false||!TPL_ENG.phrases){if(el)el.innerHTML='';return}
   phShow(true);
   if(st!=='Completato'&&st!=='Annullato') phTM=setInterval(function(){phShow(false)},Math.max(2,Number(c.sec)||6)*1000);
 }
@@ -350,7 +364,7 @@ function icoSvg(st,pend){
   return null;
 }
 /* --- tempo stimato --- */
-var PREP_MIN=20;
+var PREP_MIN=Number(TPL.get('ops.prepMinutes',20))||20;
 async function prepLoad(){ try{ var r=await sb.rpc('get_prep_settings'); if(!r.error&&r.data&&Number(r.data.min)>0) PREP_MIN=Number(r.data.min); }catch(_){} }
 function fmtHM(d){return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}
 function etaHtml(o){
@@ -390,7 +404,7 @@ function render(o){
      '<h1 style="text-align:center">'+esc(h[1])+'</h1>'+
      '<p class="sub" style="text-align:center">'+(o.first_name?'Ciao '+esc(o.first_name)+'. ':'')+esc(h[2])+'</p>'+
      '<p class="eta" id="eta">'+eta+'</p>'+
-     list+(st==='Completato'?'<a class="rb" href="rate.html?t='+encodeURIComponent(token)+'">⭐ Valuta il tuo ordine</a><a class="rb" style="background:#1a73e8" target="_blank" rel="noopener" href="https://search.google.com/local/writereview?placeid=ChIJDQv27rAsgUcRLVWzwXo5kzY">📍 Lascia una recensione su Google</a>':'')+
+     list+(st==='Completato'?'<a class="rb" href="rate.html?t='+encodeURIComponent(token)+'">⭐ Valuta il tuo ordine</a>'+(TPL_REVIEW?'<a class="rb" style="background:#1a73e8" target="_blank" rel="noopener" href="'+esc(TPL_REVIEW)+'">📍 Lascia una recensione su Google</a>':''):'')+
    '</div>';
   document.getElementById('root2').innerHTML =
    '<div class="card"><strong>Ordine #'+esc(o.id)+'</strong>'+

@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#c8102e">
-<title>Carta fedeltà · Buona Pizza</title>
-<link rel="icon" type="image/png" href="wallet-logo.png">
+<title>Carta fedeltà</title>
+<link rel="icon" type="image/png">
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
 <style>
 :root{
   --bg:#fbf6ee; --card:#fff; --ink:#231815; --mut:#7a6f66; --line:#efe5d6;
@@ -73,8 +76,8 @@ input[aria-invalid=true]{border-color:var(--err)}
 
   <section class="loy" aria-label="La tua carta fedeltà">
     <div class="loy-top">
-      <img src="wallet-logo.png" alt="">
-      <div><b>Buona Pizza</b><span id="progName">Carta fedeltà</span></div>
+      <img data-tpl-src="restaurant.walletLogoUrl" alt="">
+      <div><b data-tpl="restaurant.name"></b><span id="progName">Carta fedeltà</span></div>
     </div>
     <div class="loy-name" id="cardName" aria-live="polite"></div>
     <div class="stamps" id="stamps" role="img" aria-label="Fette raccolte"></div>
@@ -85,14 +88,14 @@ input[aria-invalid=true]{border-color:var(--err)}
   <section id="stepForm">
     <h1>Crea la tua carta</h1>
     <p class="lead" id="rule">Ogni <b id="ruleEur">5</b> € di pizza ritirata in pizzeria è una fetta. Con <b id="rulePts">5</b> fette hai un regalo.</p>
-    <p class="lead" id="welcomeGift">🎁 <b>Regalo di benvenuto:</b> una lattina di Coca Cola con il tuo primo ordine da 10 € o più, in pizzeria.</p>
+    <p class="lead" id="welcomeGift" hidden></p>
 
     <form id="f" novalidate>
       <label>Nome
         <input id="name" type="text" autocomplete="name" required placeholder="Es. Marco Rossi">
       </label>
       <label>Numero di cellulare
-        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Es. 347 588 5867">
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Es. 333 123 4567">
         <small>Lo stesso che usi per ordinare: così le fette si aggiornano da sole.</small>
       </label>
       <label>Email <small>(facoltativa)</small>
@@ -109,7 +112,7 @@ input[aria-invalid=true]{border-color:var(--err)}
   <section id="stepDone" class="done" hidden>
     <h1 id="doneTitle">La tua carta è pronta</h1>
     <p class="lead">Aggiungila al telefono: la trovi sempre nel Wallet, con le fette aggiornate dopo ogni ordine.</p>
-    <p class="lead">🎁 Alla cassa dì il tuo numero: nel primo ordine da 10 € o più ti regaliamo una lattina di Coca Cola. Poi ogni 5 € di pizza è una fetta, e con 5 fette hai un regalo.</p>
+    <p class="lead" id="doneGift"></p>
     <a id="gwBtn" class="btn gw" href="#" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#fff"/><rect x="2" y="9" width="20" height="3" fill="#ea4335"/><rect x="2" y="12" width="20" height="3" fill="#fbbc04"/><rect x="2" y="15" width="20" height="4" rx="2" fill="#34a853"/></svg>
       Aggiungi a Google Wallet
@@ -120,18 +123,36 @@ input[aria-invalid=true]{border-color:var(--err)}
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 (function(){
 'use strict';
-var SB_URL='https://jfgizazsjjgzyhqfngnl.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE';
-var sb=window.supabase.createClient(SB_URL,SB_KEY);
+/* connessione e dati del locale: config/template.config.js + config/tenant.js */
+var TC=window.TemplateConfig;
+var SB_URL=String(TC.get('backend.supabaseUrl','')||'').replace(/\/+$/,''), SB_KEY=String(TC.get('backend.supabaseAnonKey','')||'');
+var sb=TC.supabase();
 var $=function(i){return document.getElementById(i)};
+var DEF_EUR=Number(TC.get('loyalty.eurPerSlice',5))||5, DEF_PTS=Number(TC.get('loyalty.slicesPerGift',5))||5;
+var W_ITEM=String(TC.get('loyalty.welcomeItem','')||'').trim(), W_MIN=Number(TC.get('loyalty.welcomeMinOrder',10))||0;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function giftText(eur,pts){
+  var w=W_ITEM?'🎁 Alla cassa dì il tuo numero: nel primo ordine da '+W_MIN+' € o più ti regaliamo '+W_ITEM+'. Poi ogni ':'Ogni ';
+  return w+eur+' € di pizza è una fetta, e con '+pts+' fette hai un regalo.';
+}
+TC.applyBranding({title:'Carta fedeltà',cssVars:{'--red':'ui.colors.primary','--red-d':'ui.colors.primaryDark'}});
+(function(){
+  var wl=String(TC.get('restaurant.walletLogoUrl','')||''), fv=document.querySelector('link[rel="icon"]');
+  if(fv&&wl) fv.setAttribute('href',wl);
+  var px=String(TC.get('restaurant.phoneExample','')||''); if(px) $('phone').setAttribute('placeholder',px);
+  if(W_ITEM){ var wg=$('welcomeGift'); wg.innerHTML='🎁 <b>Regalo di benvenuto:</b> '+esc(W_ITEM)+' con il tuo primo ordine da '+W_MIN+' € o più, in pizzeria.'; wg.hidden=false; }
+  $('doneGift').textContent=giftText(DEF_EUR,DEF_PTS);
+  var pn=String(TC.get('loyalty.programName','')||''); if(pn) $('progName').textContent=pn;
+})();
 var LS='bp_wallet_token';
 
 /* ---------- carta ---------- */
 function drawCard(loy,name){
-  var pts=(loy&&+loy.pts)||5, eur=(loy&&+loy.eur)||5;
+  var pts=(loy&&+loy.pts)||DEF_PTS, eur=(loy&&+loy.eur)||DEF_EUR;
   var cycle=(loy&&loy.valid)?Math.max(0,Math.min(pts,+loy.cycle||0)):0;
   var avail=(loy&&loy.valid)?(+loy.avail||0):0;
   var box=$('stamps'); box.innerHTML='';
@@ -143,7 +164,7 @@ function drawCard(loy,name){
     box.appendChild(d);
   }
   box.setAttribute('aria-label',(avail>0?pts:cycle)+' fette su '+pts);
-  $('ruleEur').textContent=eur; $('rulePts').textContent=pts;
+  $('ruleEur').textContent=eur; $('rulePts').textContent=pts; $('doneGift').textContent=giftText(eur,pts);
   $('cardName').textContent=name||'';
   if(loy&&loy.name) $('progName').textContent=loy.name;
   if(loy&&loy.valid){
@@ -157,6 +178,8 @@ function bad(id,on){ $(id).setAttribute('aria-invalid',on?'true':'false'); }
 
 /* ---------- Google Wallet ---------- */
 async function getGoogleLink(token){
+  if(!TC.feature('googleWallet')) throw new Error('WALLET_OFF');
+  if(!SB_URL||!SB_KEY) throw new Error('NO_BACKEND');
   var r=await fetch(SB_URL+'/functions/v1/wallet-issue',{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+SB_KEY,'apikey':SB_KEY},
@@ -209,6 +232,7 @@ $('f').addEventListener('submit',async function(ev){
 });
 
 /* ---------- avvio ---------- */
+if(!TC.feature('loyaltyCard')){ $('stepForm').innerHTML='<h1>Carta fedeltà</h1><p class="lead">La carta fedeltà non è attiva in questo locale.</p>'; return; }
 drawCard(null,'');
 // configurazione della promo (nessun dato personale con telefono vuoto)
 sb.rpc('get_loyalty_status',{p_phone:''}).then(function(r){ if(r&&r.data) drawCard(r.data,''); },function(){});

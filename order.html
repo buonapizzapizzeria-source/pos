@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest-order.json">
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAE6ElEQVR42u2aS28bVRTH/+fc8cx46tiukzZFtDQBIVSQ2m6RIpAioW5YsSmqxIrPAB8BiQ1fgV0rWMKmRbQLlK4raIVAAqUvqU2buLZjj+d1z2Exdh5qlQpn2sTSXHk1D+v87j3n3P85c+n2BwuY5sGY8lEClAAlQAlwsMOZ/FV67opOFYBmCtnFQw5ND4Ci0nK4yiogAARJNWtnUwLAkIHMfTZX/7BmB0IE9mj4b3z/20dkqAziEqAEKAFe00a25x5HtL2z5YlJ9ZXsdAUDEEMFGqvNFBhjKACQQ+xS/sChBCAAsH1hn/1Fz1903fmKqRkAdmCTx2m0msQP4ixUEzAYkEMFQNBMQXT0k5n60ox/0mWftueeAEAijR4mvZXN7s2+DMVUuZClcIqx3sJpOm99fSI442uikmjW1+e9y19wg3fnGh/PPLncDv8cco33vw7FZCFNtTLr+O94WU8k1txcoh0/BgCNNeuJf8o79dWJ5nJd+kJ8qFwoGxkKGYtTAwCw0EyhAIMMJBIw3vhyDsCzGz2nti9fKjiIc+s5YKimbWt7FgpTN5VZAyIJBQwwoLChzH8xmzxOw78jrtLEvlRoGlWAwAEPbofPrvei1USGAoCr5C96R5frR84GEkn+GATEOH6pdf+bR7AvKo8OAIBAFXpyZaN9tQuAXc5DTELt3wr7t8LWhcaxiy1NNY8+O9Tq215jqdb+ZXJHKk5KCNjnpz+213/qcMAm4FEAADAwAXPA6z93nv7QZn+UfIghqTaWZow/eRhwYdYH3P8jbF/tVpoGApUdwkGhAggqTdO+1u3/HnLAeaBrrN5J1zvtSqKTeREXFsGKzvXe3pV9fqtzowcdmasK9shf8DRTOjAABTmUtrPobsLunnuTgF2O7ibpRkYObbG685OHIk8+5bQjeRpkXStDefn/MWwoWdfSOEJUYY4YogmlKheXgf7fkzrZy4UBjMX9yA4L0zBcfZm2oVG4Ow0DO75GsAPRCWO4kBUgaKaVluMvupLs6UUEScRfcCuzjmbbJidr6UGXlAoQmsv1vd2BACiay3WMXZ4IEmu0GpNDqgcIwJBQameD1oVG2rHEIN6BQsivpB179EKjdi4YiSIFuRQ/TOL7CbsTRnFxUoIhkRy72ALQvtoFbUsJWNhEoJj9tHn881auRgGowLjUvdm3Q5lYShQs5jTV45dmg/ernRu96F5sQwXUBBycCZrL9dr5XWLOVClajbsrm/upzgoWcwAklNr5oHaumm7YrJsBcBrOLjlNyGsDVaxdaUskL09frwNgq4XCkFBAcBrGaRkC1EIihSq2yh2GCfjx9+vhnaE5FAWNghwCQ2IlGqWGvEbTnTu3QgVcJSgefb/e+bXHtf2W9sUAkEPpRmYHNnjPl0Q1VlXdlVFViYhcMi5Fd5O1yxvhnWKKeqeg6UfWyR5+t9b4aKaxVPPedI3HW20VEAiQWOMHSXel313ZlEhM7fC0VcYupFafXet2f9v0Trv+gufOO+aIAcEOJF1Lh6txfC+xQzFV5oKaQkUHMSGf1+E/cfhXNGppEZBnTofYpVG+L667WHBvNJ9X9ojyztxzzd1iG6N4Vd1pxU5h80q/vpYfOEqAEmDKB0146E/hNM3UHjUAQEjb2TQf9sCLzJ2u4zYHYm6ZhUqAEqAEKAEKHv8BbJZV3L6mbOYAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<title>Ordina · Buona Pizza</title>
+<link rel="icon" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180">
+<title>Ordina</title>
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
 <style>
 :root{--bg:#fbf6ee;--card:#fff;--ink:#231815;--mut:#7a6f66;--line:#efe5d6;--ok:#16794b;--acc:#c8102e;--acc2:#e8590c;--soft:#fff3e3;--shadow:0 6px 22px rgba(120,60,10,.10)}
 @media(prefers-color-scheme:dark){:root{--bg:#14110f;--card:#1f1a17;--ink:#f6efe7;--mut:#a89c90;--line:#33291f;--soft:#2a211a;--shadow:0 6px 22px rgba(0,0,0,.4)}}
@@ -256,7 +259,7 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pzs" viewBox="0 0 64 64"><path d="M6 13Q32 3 58 13L32 61Z" fill="#f8c24a"/><path d="M4 9Q32-2 60 9L58 16Q32 7 6 16Z" fill="#d9893b"/><circle cx="23" cy="26" r="5.5" fill="#c0392b"/><circle cx="41" cy="26" r="5.5" fill="#c0392b"/><circle cx="32" cy="41" r="5" fill="#c0392b"/><circle cx="32" cy="21" r="2.6" fill="#2e8b3d"/><circle cx="27" cy="35" r="2" fill="#2e8b3d"/></symbol></svg>
-<div class="hero"><img class="logo" alt="Buona Pizza" src="data:image/png;base64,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"><h1>Buona Pizza</h1><p>Scegli, personalizza e ordina in un tocco</p></div>
+<div class="hero"><img class="logo" alt="" data-tpl-alt="restaurant.name" data-tpl-src="restaurant.logoUrl"><h1 data-tpl="restaurant.name"></h1><p>Scegli, personalizza e ordina in un tocco</p></div>
 <div class="wrap">
   <button type="button" class="gbtn" id="gBtn"><span class="gi">❓</span><span>Guida · الدليل<small>Come ordinare e prenotare · طريقة الطلب والحجز</small></span></button>
   <div id="tv" class="hide" style="margin-top:28px"></div>
@@ -272,20 +275,29 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 
 <div id="gov" class="ov hide" style="z-index:28"><div class="box gbox" id="gbox"></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.__phq=1</script>
 <script>
-var sb=window.supabase.createClient('https://jfgizazsjjgzyhqfngnl.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE');
+/* connessione e dati del locale: config/template.config.js + config/tenant.js */
+var TPL=window.TemplateConfig;
+var sb=TPL.supabase();
+var BRAND=TPL.brand('');
+function tplNum(p,fb){var v=Number(TPL.get(p,fb));return isFinite(v)&&v>=0?v:fb}
+var TPL_LOGO=String(TPL.get('restaurant.logoUrl','')||'');
+var TPL_LOYNAME=String(TPL.get('loyalty.programName','')||'')||'Carta fedeltà';
+var TPL_LOYDEL=TPL.get('loyalty.onDelivery',false)===true;
+function tplDur(m){return m===60?'1 ora':m+' minuti'}
+TPL.applyBranding({title:'Ordina',cssVars:{'--acc':'ui.colors.primary'}});
 var M=null,cart={},cat='',canOrder=false,busy=false,S=null,CATS=[];
 /* MENU = pizza Normale + Bibita + Patatine (+ € 3,00, come nel programma principale) */
 var HHP='🍕 ';/* prefisso nota per metà e metà / più gusti */
-var HH_SUP=1;/* supplemento pizza a gusti: come nel POS (media dei prezzi + 1 €) */
-var MENU_PRICE=3,MENU_NT='🍟🥤 MENU (Bibita + Patatine)';
-function canMenu(p,size){return kind(p)==='pizza'&&(size||'Normale')==='Normale'}
+var HH_SUP=tplNum('ops.splitSurcharge',1);/* supplemento pizza a gusti: come nel POS (media dei prezzi + ops.splitSurcharge) */
+var MENU_PRICE=tplNum('ops.menuAddonPrice',3),MENU_NT='🍟🥤 MENU (Bibita + Patatine)';
+function canMenu(p,size){return TPL.feature('menuAddon')&&kind(p)==='pizza'&&(size||'Normale')==='Normale'}
 function hasMenu(nt){return (nt||[]).indexOf(MENU_NT)>=0}
 var _tt=0;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('on')},1300)}
 /* QR tavolo: order.html?tavolo=12 */
-var TV=(function(){var n=parseInt(new URLSearchParams(location.search).get('tavolo'),10);if(n>=1&&n<=99){try{sessionStorage.setItem('bp_tavolo',n)}catch(_){}return n}try{var k=parseInt(sessionStorage.getItem('bp_tavolo'),10);return k>=1&&k<=99?k:0}catch(_){return 0}})();
+var TV=(function(){if(!TPL.feature('tableQR'))return 0;var n=parseInt(new URLSearchParams(location.search).get('tavolo'),10);if(n>=1&&n<=99){try{sessionStorage.setItem('bp_tavolo',n)}catch(_){}return n}try{var k=parseInt(sessionStorage.getItem('bp_tavolo'),10);return k>=1&&k<=99?k:0}catch(_){return 0}})();
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function euro(n){return '€ '+Number(n||0).toFixed(2).replace('.',',')}
@@ -347,7 +359,7 @@ function notePr(n){var N=NOTES||NDEF,ks=Object.keys(N);for(var a=0;a<ks.length;a
 async function loadNotes(){try{var r=await sb.from('extras_config').select('data').eq('id',4).maybeSingle();var d=r&&r.data&&r.data.data;if(d&&d.notes){var j=JSON.stringify(d.notes);if(j!==_nj){_nj=j;NOTES=d.notes;return true}}}catch(_){}return false}
 function buildCats(){var seen=[];M.menu.forEach(function(p){var c=p.category||'Altro';if(seen.indexOf(c)<0)seen.push(c)});
   CATS=seen.slice().sort(function(a,b){return rank(a)-rank(b)||String(a).localeCompare(String(b),'it')});
-  var hhChip=(canOrder&&M.menu.filter(hhOkP).length>1)?'<button data-c="__hh" class="hhc"><span>🍕</span>Metà e metà</button>':'';
+  var hhChip=(canOrder&&TPL.feature('splitPizza')&&M.menu.filter(hhOkP).length>1)?'<button data-c="__hh" class="hhc"><span>🍕</span>Metà e metà</button>':'';
   $('chips').innerHTML=hhChip+CATS.map(function(c){return '<button data-c="'+esc(c)+'"><span>'+cico(c)+'</span>'+esc(c)+'</button>'}).join('')}
 function sigOf(rem,add,nt){return rem.slice().sort().join(',')+'#'+add.slice().sort().join(',')+'~'+(nt||[]).slice().sort().join(',')}
 
@@ -358,10 +370,10 @@ async function init(){
     try{localStorage.setItem('bp_menu_cache',JSON.stringify(M))}catch(_){}
     try{await loadNotes()}catch(_){}
     var open=mins(M.open),close=mins(M.close),now=mins(M.now);if(close<=open){close+=1440;if(now<open)now+=1440}
-    if(!M.enabled) note('🔒 Gli ordini online sono momentaneamente chiusi.<br><span class="mut">Chiamaci in pizzeria!</span>');
+    if(!M.enabled||!TPL.feature('onlineOrdering')) note('🔒 Gli ordini online sono momentaneamente chiusi.<br><span class="mut">Chiamaci in pizzeria!</span>');
     else if(now<open||now>=close) note('🕒 Ordini online dalle <b>'+esc(M.open)+'</b> alle <b>'+esc(M.close)+'</b>.');
     else{canOrder=true; var x=[]; if(M.fee>0&&M.free_from>0&&!TV)x.push('consegna '+euro(M.fee)+' per ordini inferiori a '+euro(M.free_from)); x.push(TV?'pagamento al tavolo':'pagamento alla consegna / al ritiro'); note('<span class="mut">'+esc(x.join(' · '))+'</span>');}
-    if(TV){var t=$('tv');t.classList.remove('hide');t.innerHTML='<small>BUONA PIZZA</small><h2>Benvenuti al <b>Tavolo '+TV+'</b>!</h2><p>Scegli le tue pizze, personalizzale con ⚙️, aggiungi il Menu 🍟🥤 e invia: ti serviamo noi al tavolo. Buon appetito! 🍕</p>'}
+    if(TV){var t=$('tv');t.classList.remove('hide');t.innerHTML=(BRAND?'<small>'+esc(BRAND.toUpperCase())+'</small>':'')+'<h2>Benvenuti al <b>Tavolo '+TV+'</b>!</h2><p>Scegli le tue pizze, personalizzale con ⚙️, aggiungi il Menu 🍟🥤 e invia: ti serviamo noi al tavolo. Buon appetito! 🍕</p>'}
     buildCats();cat=CATS[0]||'';_mj=JSON.stringify(M.menu||[]);
     paintList();
   }catch(e){
@@ -619,9 +631,9 @@ function openSheet(){
   $('box').innerHTML='<h2>🧾 Il tuo ordine</h2><div id="ls"></div><div id="tt"></div>'+
    '<label>Nome '+(TV?'(facoltativo)':'')+'</label><input id="fn" autocomplete="name" value="'+esc(sv.n||'')+'">'+
    '<label>Telefono <span class="mut">(facoltativo)</span></label><input id="fp" type="tel" autocomplete="tel" value="'+esc(sv.p||'')+'">'+
-   '<div class="fam">💛 Vuoi entrare nella <b>famiglia Buona Pizza</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà. Se preferisci, puoi ordinare anche senza.</div>'+
+   '<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà. Se preferisci, puoi ordinare anche senza.</div>'+
    '<div id="loy"></div><div id="pgb"></div>'+
-   '<label>Ritiro o consegna</label><select id="ft"><option value="Asporto">🛍️ Ritiro in pizzeria</option><option value="Consegna">🛵 Consegna a domicilio</option><option value="Tavolo">🍽️ Mangio in pizzeria · scegli il tavolo</option></select>'+
+   '<label>Ritiro o consegna</label><select id="ft"><option value="Asporto">🛍️ Ritiro in pizzeria</option><option value="Consegna">🛵 Consegna a domicilio</option>'+(TPL.feature('tableReservation')?'<option value="Tavolo">🍽️ Mangio in pizzeria · scegli il tavolo</option>':'')+'</select>'+
    '<div id="ftb" class="hide"><label>Numero del tavolo</label><select id="fx"></select><div id="fxn" class="mut" style="font-size:13px;margin-top:6px"></div></div>'+
    '<div id="fa" class="hide"><label>Indirizzo di consegna</label><input id="fd" autocomplete="street-address" value="'+esc(sv.a||'')+'" placeholder="Via, numero civico, citofono"></div>'+
    '<label>Orario</label><select id="fh">'+slots()+'</select>'+
@@ -659,7 +671,7 @@ function modNotes(){
   }).join(' | ');
 }
 /* ---- tavolo con l'ordine (1..ORD_TABLES) ---- */
-var ORD_TABLES=30, ORD_RES_MIN=60, tvReq=0, tvDone=null;
+var ORD_TABLES=Math.max(1,Math.min(99,tplNum('ops.tables',30)||30)), ORD_RES_MIN=tplNum('ops.reservationDurationMin',60)||60, tvReq=0, tvDone=null;
 function tvAt(){
   var v=$('fh').value, d;
   if(!v) d=new Date(Date.now()+20*60000);
@@ -683,7 +695,7 @@ async function loadTables(){
   }
   sel.innerHTML=o;
   if(cur&&!busyNo[cur])sel.value=cur;
-  note.textContent=!ok?'Non riesco a controllare i tavoli ora: riprova.':free?'Tavoli liberi: '+free+' su '+ORD_TABLES+' (prenotati per 1 ora). L’ordine sarà pronto quando arrivi.':'Nessun tavolo libero a quell’orario: scegli un altro orario.';
+  note.textContent=!ok?'Non riesco a controllare i tavoli ora: riprova.':free?'Tavoli liberi: '+free+' su '+ORD_TABLES+' (prenotati per '+tplDur(ORD_RES_MIN)+'). L’ordine sarà pronto quando arrivi.':'Nessun tavolo libero a quell’orario: scegli un altro orario.';
 }
 async function send(){
   if(busy)return; var er=$('er'); er.innerHTML='';
@@ -726,7 +738,7 @@ async function send(){
     if(ph){try{localStorage.setItem('bp_cust',JSON.stringify({n:n0,p:ph,a:ad}))}catch(_){}}
     cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?tvDone:null; tvDone=null;
     var tHm=tOk?(function(d){return hm(d.getHours()*60+d.getMinutes())})(new Date(tOk.at)):'';
-    $('box').innerHTML='<h2>✅ Ordine inviato!</h2><p>Il tuo ordine <b>#'+esc(r.data.id)+'</b>'+(TV?' per il <b>Tavolo '+TV+'</b>':'')+' è stato ricevuto. Il locale lo confermerà a breve.</p>'+(tOk?'<div class="fam">🍽️ Il <b>Tavolo '+tOk.t+'</b> è riservato per te alle <b>'+tHm+'</b>. Arriva, siediti e mangia: troverai l’ordine pronto!</div>':'')+'<p class="mut">'+(TV?'Pagamento al tavolo. Buon appetito! 🍕':'Pagamento in contanti alla consegna o al ritiro.')+'</p>'+(ph?'<div class="fam">💛 Benvenuto nella famiglia Buona Pizza!</div>':'')+'<a class="btn" href="track.html?t='+encodeURIComponent(r.data.token)+'">📍 Segui il tuo ordine</a>';
+    $('box').innerHTML='<h2>✅ Ordine inviato!</h2><p>Il tuo ordine <b>#'+esc(r.data.id)+'</b>'+(TV?' per il <b>Tavolo '+TV+'</b>':'')+' è stato ricevuto. Il locale lo confermerà a breve.</p>'+(tOk?'<div class="fam">🍽️ Il <b>Tavolo '+tOk.t+'</b> è riservato per te alle <b>'+tHm+'</b>. Arriva, siediti e mangia: troverai l’ordine pronto!</div>':'')+'<p class="mut">'+(TV?'Pagamento al tavolo. Buon appetito! 🍕':'Pagamento in contanti alla consegna o al ritiro.')+'</p>'+(ph?'<div class="fam">💛 Benvenuto nella '+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'!</div>':'')+'<a class="btn" href="track.html?t='+encodeURIComponent(r.data.token)+'">📍 Segui il tuo ordine</a>';
   }catch(e){
     var msg=String((e&&e.message)||e),code=Object.keys(ERR).filter(function(c){return msg.indexOf(c)>=0})[0];
     er.innerHTML='<div class="err">'+esc(code?ERR[code]:'Errore: '+msg)+'</div>';
@@ -739,6 +751,7 @@ var LOY=null, GIFTS=[], loyTm=0, loyReq=0;
 function loyKey(p){return String(p||'').replace(/\D+/g,'')}
 async function loyFetch(ph){
   var my=++loyReq;
+  if(!TPL.feature('loyaltyCard')){LOY=null;loyPaint();return}
   try{
     var r=await sb.rpc('get_loyalty_status',{p_phone:loyKey(ph).length>=8?ph:''});
     if(my!==loyReq)return;
@@ -755,14 +768,14 @@ function loyPaint(){
   if(!LOY||!LOY.active){box.innerHTML='';GIFTS=[];return}
   var ty=$('ft')?$('ft').value:'Asporto', eur=Number(LOY.eur||5), pts=Number(LOY.pts||5), gifts=LOY.gifts||[];
   var prem=gifts.map(function(g){return g.name}).join(' / ')||'Pizza Margherita';
-  var rule='Ogni <b>'+euro(eur)+'</b> di pizza (solo ritiro in pizzeria) = 1 fetta. <b>'+pts+' fette</b> = in regalo: <b>'+esc(prem)+'</b>.';
-  if(ty==='Consegna'&&!TV){GIFTS=[];box.innerHTML='<div class="lt0">🎁 <b>Promo fedeltà</b> · '+rule+' Con la consegna a domicilio non si accumulano fette.</div>';return}
+  var rule='Ogni <b>'+euro(eur)+'</b> di pizza'+(TPL_LOYDEL?'':' (solo ritiro in pizzeria)')+' = 1 fetta. <b>'+pts+' fette</b> = in regalo: <b>'+esc(prem)+'</b>.';
+  if(ty==='Consegna'&&!TV&&!TPL_LOYDEL){GIFTS=[];box.innerHTML='<div class="lt0">🎁 <b>Promo fedeltà</b> · '+rule+' Con la consegna a domicilio non si accumulano fette.</div>';return}
   if(!LOY.valid){GIFTS=[];box.innerHTML='<div class="lt0">🎁 <b>Promo fedeltà · بطاقة الولاء</b><br>'+rule+'<br>Inserisci il tuo numero di telefono per vedere la tua carta.</div>';return}
   var avail=Number(LOY.avail||0); if(GIFTS.length>avail)GIFTS=GIFTS.slice(0,avail);
   var cyc=Math.max(0,Math.min(pts,Number(LOY.cycle||0))), n=Math.min(pts,10), on=pts>10?Math.round(cyc/pts*10):cyc, s='';
   for(var i=0;i<n;i++)s+='<svg class="'+(i<on?'on':'')+'" viewBox="0 0 64 64"><use href="#pzs"/></svg>';
-  var lg=document.querySelector('.hero img.logo'), nm=$('fn')?$('fn').value.trim():'';
-  var h='<div class="lc"><div class="lh"><img alt="" src="'+(lg?lg.src:'')+'"><div><b>Carta Buona Fedeltà</b><small>بطاقة الولاء</small></div><div class="lt"><small>Fette</small><b>'+cyc+'/'+pts+'</b></div></div>'+
+  var nm=$('fn')?$('fn').value.trim():'';
+  var h='<div class="lc"><div class="lh">'+(TPL_LOGO?'<img alt="" src="'+esc(TPL_LOGO)+'">':'')+'<div><b>'+esc(TPL_LOYNAME)+'</b><small>بطاقة الولاء</small></div><div class="lt"><small>Fette</small><b>'+cyc+'/'+pts+'</b></div></div>'+
    '<div class="lr">'+s+'</div>'+
    '<div class="lf"><div><small>Premio</small><b>'+esc(prem)+'</b></div><div><small>Mancanti</small><b>'+Number(LOY.to_next||0)+'</b></div><div><small>Cliente</small><b class="lcn">'+esc(nm||'—')+'</b></div></div></div>'+
    '<p class="lm">Gli ordini online contano dopo la conferma del locale.</p>';
@@ -888,7 +901,7 @@ function pbPaint(){var b=$('promoBn');if(!b)return;
   var L=(canOrder?PB:[]).filter(function(p){return pbSum(p)});
   b.classList.toggle('hide',!L.length);
   b.innerHTML=L.map(function(p){var w=pbWhen(p);return '<div class="pb"><small>🔥 Promo di oggi</small><b>'+esc(p.name||'Promo')+'</b><span>'+esc(pbSum(p))+(w?' · '+esc(w):'')+'</span></div>'}).join('')}
-async function pbLoad(){try{var r=await sb.rpc('get_active_promos',{p_channel:'online'});if(!r.error&&Array.isArray(r.data))PB=r.data}catch(_){}pbPaint()}
+async function pbLoad(){if(!TPL.feature('promotions')){PB=[];pbPaint();return}try{var r=await sb.rpc('get_active_promos',{p_channel:'online'});if(!r.error&&Array.isArray(r.data))PB=r.data}catch(_){}pbPaint()}
 function pvLabel(n){return String(n||'Sconto promo').replace(/^\s*Sconto promo:?\s*/i,'')||'Promo'}
 function pvLines(){return lines().map(function(l){return{id:l.hhd?'':String(l.id),qty:l.qty,size:l.size,unit:Math.max(0,Number(l.price)-(hasMenu(l.nt)?MENU_PRICE:0)),cat:l.hhd?'Pizze':null,name:l.name}})}
 function pvType(){return ($('ft')&&$('ft').value==='Consegna'&&!TV)?'Consegna':'Asporto'}
@@ -962,11 +975,13 @@ setTimeout(refreshExtras,2500);
 <script>
 /* ====== PRENOTAZIONE TAVOLO (cliente) ====== */
 (function(){
- var RES_TABLES = 30;   /* numero di tavoli del locale: cambialo se serve */
- var RES_MIN = 60;      /* durata prenotazione in minuti (uguale all'app) */
- var RES_DAYS = 14;     /* quanti giorni in avanti si può prenotare */
+ /* dal file di configurazione del locale (config/tenant.js): ops.tables, ops.reservationDurationMin, ops.reservationDaysAhead */
+ var RES_TABLES = Math.max(1, Math.min(99, tplNum('ops.tables', 30) || 30));
+ var RES_MIN = tplNum('ops.reservationDurationMin', 60) || 60;
+ var RES_DAYS = Math.max(1, tplNum('ops.reservationDaysAhead', 14) || 14);
  var RES_ERR = {BAD_NAME:'Inserisci il tuo nome.', BAD_PHONE:'Inserisci un numero di telefono valido.', BAD_TIME:'L’orario scelto è già passato.', TABLE_BUSY:'Quell’orario non è più disponibile, scegli un altro orario.', TOO_MANY:'Hai già prenotazioni attive con questo numero. Chiamaci per modificarle o aggiungerne altre.', RES_FULL:'Le prenotazioni online sono temporaneamente sospese. Chiamaci per prenotare.'};
  if(typeof TV !== 'undefined' && TV) return; /* se si ordina dal QR del tavolo non serve */
+ if(!TPL.feature('tableReservation')) return;
  function two(n){ return String(n).padStart(2,'0'); }
  function ymd(d){ return d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate()); }
  function hours(){
@@ -1080,10 +1095,17 @@ setTimeout(refreshExtras,2500);
 })();
 </script>
 <script async src="foto-menu.js?v=b14"></script>
-<script>if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){navigator.serviceWorker.register("sw-order.js").catch(function(){})})</script>
+<script>/* sw-order.js solo per order.html: non deve prendere il posto di sw.js (cassa) sulla cartella intera */
+if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){
+  var sc=new URL("order.html",location.href).href;
+  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){var w=r.active||r.waiting||r.installing;if(w&&/sw-order\.js/.test(w.scriptURL)&&r.scope!==sc)r.unregister()})}).catch(function(){})
+  .then(function(){return navigator.serviceWorker.register("sw-order.js",{scope:"./order.html"})}).catch(function(){})})</script>
 <script>
 /* ====== GUIDA CLIENTE (AR / IT) ====== */
 (function(){
+var G_MENU='€'+tplNum('ops.menuAddonPrice',3).toFixed(2).replace('.',','), G_TAB=Math.max(1,Math.min(99,tplNum('ops.tables',30)||30)),
+    G_DAYS=Math.max(1,tplNum('ops.reservationDaysAhead',14)||14), G_MIN=tplNum('ops.reservationDurationMin',60)||60,
+    G_DUR_AR=G_MIN===60?'ساعة':G_MIN+' دقيقة', G_DUR_IT=G_MIN===60?'un\'ora':G_MIN+' minuti', G_LOY=esc(TPL_LOYNAME);
 var C={
 ar:{
  title:'دليل الطلب والحجز', close:'✅ فهمت', x:'✖',
@@ -1093,17 +1115,17 @@ ar:{
    'اضغط على البيتزا عشان تفتح شاشة التخصيص: <b>🚫 Senza</b> = شيل مكوّن، <b>➕ Extra</b> = زوّد مكوّن، <b>📝 Note</b> = ملاحظة زي "ben cotta".',
    'اختار <b>Normale</b> أو <b>Maxi</b>، وحدد الكمية، واضغط <b>Aggiungi all\'ordine</b>.',
    'زرار <b>+</b> تحت صورة البيتزا بيضيفها بسرعة من غير تخصيص، و<b>−</b> بيشيلها.',
-   'زرار <b>🍟</b> بيضيف <b>Menu</b> (بيبسي + patatine) بزيادة €3,00 (للحجم Normale بس).',
+   'زرار <b>🍟</b> بيضيف <b>Menu</b> (بيبسي + patatine) بزيادة '+G_MENU+' (للحجم Normale بس).',
    '<b>Metà e metà</b>: اختار النوع (½+½ أو 3 gusti أو 4 gusti) والحجم، وبعدين اختار البيتزا لكل جزء. كل جزء تحته التعديلات بتاعته (Senza / Extra). السعر = متوسط أسعار الأجزاء + €1,00.',
    'اضغط <b>🛒 Vedi ordine</b> تحت: راجع الطلب، واكتب <b>الاسم والتليفون</b>، واختار <b>Ritiro</b> (تيجي تستلم) أو <b>Consegna</b> (توصيل) واكتب العنوان، واختار <b>الوقت</b>، وبعدين <b>Invia ordine</b>.',
-   'لو هتاكل في المطعم: اختار <b>🍽️ Mangio in pizzeria</b> وبعدين <b>رقم الطاولة</b> (من 1 إلى 30). الطاولات المحجوزة في الوقت ده بتظهر <b>occupato</b> ومش بتتختار، والنظام بيحجزلك الطاولة ساعة. تيجي في الوقت المحدد تلاقي الأوردر جاهز، تقعد وتاكل على طول. الاسم والتليفون إجباريين.'
+   'لو هتاكل في المطعم: اختار <b>🍽️ Mangio in pizzeria</b> وبعدين <b>رقم الطاولة</b> (من 1 إلى '+G_TAB+'). الطاولات المحجوزة في الوقت ده بتظهر <b>occupato</b> ومش بتتختار، والنظام بيحجزلك الطاولة '+G_DUR_AR+'. تيجي في الوقت المحدد تلاقي الأوردر جاهز، تقعد وتاكل على طول. الاسم والتليفون إجباريين.'
   ], note:'لو الطاولة اتحجزت قبلك بثواني هتظهر رسالة: اختار رقم طاولة تاني وابعت تاني.'},
   {h:'💶 الدفع', ol:[
    'الدفع <b>عند الاستلام</b> أو <b>عند التوصيل</b>.',
    'لو الطلب أقل من الحد المحدد ممكن يكون فيه رسوم توصيل، وهتظهر في الملخص قبل ما تبعت.'
   ]},
   {h:'🍕 جمع الشرايح والهدية', ol:[
-   'اكتب <b>رقم تليفونك</b> في الطلب: كل أوردر بيجمعلك <b>شرايح</b> على حسب مبلغ البيتزا، وكارت <b>Carta Buona Fedeltà</b> بيوريك الشرايح اللي معاك واللي ناقصة.',
+   'اكتب <b>رقم تليفونك</b> في الطلب: كل أوردر بيجمعلك <b>شرايح</b> على حسب مبلغ البيتزا، وكارت <b>'+G_LOY+'</b> بيوريك الشرايح اللي معاك واللي ناقصة.',
    'قبل زرار الإرسال بيظهر سطر يقولك تزود كام عشان تاخد شريحة زيادة.',
    'الشرايح بتتضاف لما المحل <b>يأكد</b> الأوردر.',
    'لما تكمّل شرايح الهدية بتنزل قصاقيص ألوان 🎉 ويبقى عندك <b>هدية مجانية</b>: اختارها من الكارت وانت بتجهّز الأوردر.',
@@ -1120,9 +1142,9 @@ ar:{
    'اختار <b>اليوم</b> و<b>الساعة</b> (المواعيد كل 30 دقيقة في ساعات فتح المحل).',
    'اختار <b>عدد الأشخاص</b>.',
    'اكتب <b>الاسم</b> و<b>التليفون</b> (إجباري)، وأي ملاحظات (كرسي أطفال، حساسية...).',
-   'اضغط <b>Invia prenotazione</b>. النظام بيحجزلك طاولة فاضية تلقائياً، والحجز مدته ساعة.',
+   'اضغط <b>Invia prenotazione</b>. النظام بيحجزلك طاولة فاضية تلقائياً، والحجز مدته '+G_DUR_AR+'.',
    'المحل هيأكد الحجز، ولو فيه أي مشكلة هيتصلوا بيك على الرقم اللي كتبته.'
-  ], note:'تقدر تحجز لحد 14 يوم قدام. لو مفيش طاولات في الساعة دي جرّب ساعة تانية، أو كلّم المحل.'},
+  ], note:'تقدر تحجز لحد '+G_DAYS+' يوم قدام. لو مفيش طاولات في الساعة دي جرّب ساعة تانية، أو كلّم المحل.'},
   {h:'🍽️ الطلب من الطاولة (QR)', ol:[
    'امسح الـ QR اللي على الطاولة، الصفحة هتقولك رقم الطاولة تلقائياً.',
    'اطلب براحتك وابعت الطلب، وهيتوصل للطاولة. الدفع عند الطاولة.'
@@ -1137,17 +1159,17 @@ it:{
    'Tocca la pizza per aprire la personalizzazione: <b>🚫 Senza</b> = togli un ingrediente, <b>➕ Extra</b> = aggiungi un ingrediente, <b>📝 Note</b> = nota (es. ben cotta).',
    'Scegli <b>Normale</b> o <b>Maxi</b>, imposta la quantità e tocca <b>Aggiungi all\'ordine</b>.',
    'Il pulsante <b>+</b> sotto la foto aggiunge subito la pizza senza personalizzarla, <b>−</b> la toglie.',
-   'Il pulsante <b>🍟</b> aggiunge il <b>Menu</b> (bibita + patatine) con +€3,00 (solo formato Normale).',
+   'Il pulsante <b>🍟</b> aggiunge il <b>Menu</b> (bibita + patatine) con +'+G_MENU+' (solo formato Normale).',
    '<b>Metà e metà</b>: scegli il tipo (½+½, 3 gusti o 4 gusti) e il formato, poi scegli la pizza per ogni parte. Ogni parte ha le sue modifiche (Senza / Extra). Prezzo = media dei prezzi delle parti + €1,00.',
    'Tocca <b>🛒 Vedi ordine</b> in basso: controlla il carrello, inserisci <b>nome e telefono</b>, scegli <b>Ritiro</b> o <b>Consegna</b> (con indirizzo), scegli l\'<b>orario</b> e tocca <b>Invia ordine</b>.',
-   'Se mangi in pizzeria: scegli <b>🍽️ Mangio in pizzeria</b> e poi il <b>numero del tavolo</b> (da 1 a 30). I tavoli già prenotati a quell\'ora sono segnati <b>occupato</b> e non si possono scegliere; il tavolo viene riservato per un\'ora. Arrivi all\'orario scelto e trovi l\'ordine pronto: ti siedi e mangi subito. Nome e telefono sono obbligatori.'
+   'Se mangi in pizzeria: scegli <b>🍽️ Mangio in pizzeria</b> e poi il <b>numero del tavolo</b> (da 1 a '+G_TAB+'). I tavoli già prenotati a quell\'ora sono segnati <b>occupato</b> e non si possono scegliere; il tavolo viene riservato per '+G_DUR_IT+'. Arrivi all\'orario scelto e trovi l\'ordine pronto: ti siedi e mangi subito. Nome e telefono sono obbligatori.'
   ], note:'Se il tavolo viene prenotato da un altro pochi secondi prima, vedrai un avviso: scegli un altro numero e invia di nuovo.'},
   {h:'💶 Pagamento', ol:[
    'Il pagamento avviene <b>alla consegna</b> o <b>al ritiro</b>.',
    'Se l\'ordine è sotto il minimo previsto può esserci un costo di consegna, che vedi nel riepilogo prima di inviare.'
   ]},
   {h:'🍕 Raccogliere le fette e il regalo', ol:[
-   'Inserisci il tuo <b>numero di telefono</b> nell\'ordine: ogni ordine ti fa guadagnare delle <b>fette</b> in base all\'importo delle pizze, e la <b>Carta Buona Fedeltà</b> mostra le fette che hai e quelle che mancano.',
+   'Inserisci il tuo <b>numero di telefono</b> nell\'ordine: ogni ordine ti fa guadagnare delle <b>fette</b> in base all\'importo delle pizze, e la <b>'+G_LOY+'</b> mostra le fette che hai e quelle che mancano.',
    'Sopra il pulsante di invio vedi quanto manca per guadagnare una fetta in più.',
    'Le fette vengono accreditate quando il locale <b>conferma</b> l\'ordine.',
    'Quando completi le fette del premio scendono i coriandoli 🎉 e hai un <b>regalo gratuito</b>: sceglilo dalla carta mentre prepari l\'ordine.',
@@ -1164,9 +1186,9 @@ it:{
    'Scegli <b>giorno</b> e <b>orario</b> (turni ogni 30 minuti negli orari di apertura).',
    'Scegli il <b>numero di persone</b>.',
    'Inserisci <b>nome</b> e <b>telefono</b> (obbligatori) e, se vuoi, delle note (seggiolone, allergie...).',
-   'Tocca <b>Invia prenotazione</b>. Il sistema assegna automaticamente un tavolo libero, per un\'ora.',
+   'Tocca <b>Invia prenotazione</b>. Il sistema assegna automaticamente un tavolo libero, per '+G_DUR_IT+'.',
    'Il locale conferma la prenotazione; se c\'è un problema ti chiamiamo al numero indicato.'
-  ], note:'Puoi prenotare fino a 14 giorni in anticipo. Se non ci sono tavoli a quell\'ora prova un altro orario, oppure chiama il locale.'},
+  ], note:'Puoi prenotare fino a '+G_DAYS+' giorni in anticipo. Se non ci sono tavoli a quell\'ora prova un altro orario, oppure chiama il locale.'},
   {h:'🍽️ Ordinare dal tavolo (QR)', ol:[
    'Inquadra il QR sul tavolo: la pagina riconosce automaticamente il numero del tavolo.',
    'Ordina con calma e invia: il piatto arriva al tavolo. Si paga al tavolo.'

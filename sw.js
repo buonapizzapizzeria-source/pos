@@ -1,13 +1,26 @@
-const CACHE = 'bp-pos-v278';
-// v272: تثبيت @supabase/supabase-js@2.119.2 وتحديث كاش الأوفلاين لبيلد b36
-const ASSETS = ['images.js', 'manifest.json', 'apple-touch-icon.png'];
+/* Service worker del POS (index.html).
+ * v279: precache di config/ (template.config.js, tenant.js, tenant.sample.js, brand/logo.png, brand/favicon.png),
+ *       cache vecchie del POS cancellate all'attivazione (solo bp-pos-*, non quelle di sw-order.js),
+ *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
+ * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
+ * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
+const CACHE = 'bp-pos-v279';
+const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
+const ASSETS = [
+  './', 'index.html',
+  'images.js?v=b13', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'favicon.png',
+  'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
+  'config/brand/logo.png', 'config/brand/favicon.png'
+];
+const DOC_TIMEOUT = 6000;    // pagina: se la rete non risponde entro 6 s si usa la copia salvata
+const ASSET_TIMEOUT = 4000;  // config, script, immagini, supabase-js: idem dopo 4 s (solo se c'è già una copia)
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    try { await c.add(new Request('./', { cache: 'reload' })); } catch (err) {}
-    for (const a of ASSETS) { try { await c.add(new Request(a, { cache: 'reload' })); } catch (err) {} }
+    // un file che manca non blocca l'installazione
+    for (const a of ASSETS) { try { const r = await fetch(new Request(a, { cache: 'reload' })); if (r && r.ok) await c.put(a, r); } catch (err) {} }
     try { const r = await fetch(new Request(CDN, { mode: 'no-cors' })); await c.put(CDN, r); } catch (err) {}
     self.skipWaiting();
   })());
@@ -15,29 +28,53 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((ks) => Promise.all(ks.filter((k) => k.indexOf(PREFIX) === 0 && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+
+function keep(req, r) {
+  // in cache solo risposte buone: mai un 404/500 al posto di un file
+  if (r && (r.ok || r.type === 'opaque')) { const c = r.clone(); caches.open(CACHE).then((ca) => ca.put(req, c)).catch(() => {}); }
+  return r;
+}
+function wait(ms) { return new Promise((res) => setTimeout(res, ms)); }
+
+const OFFLINE_HTML = '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<title>Offline</title></head><body style="font:18px/1.5 system-ui,sans-serif;text-align:center;padding:40px 20px">' +
+  '<h1 style="font-size:24px">📴 Nessuna connessione</h1><p>La pagina non è ancora salvata su questo telefono.<br>Controlla internet e riprova.</p>' +
+  '<p dir="rtl">مفيش إنترنت والصفحة مش متخزنة على الموبايل. اتأكد من الإنترنت وجرب تاني.</p>' +
+  '<button onclick="location.reload()" style="font-size:18px;padding:12px 24px;border-radius:12px;border:0;background:#c62828;color:#fff">Riprova</button></body></html>';
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const isDoc = url.origin === location.origin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'));
+  const same = url.origin === location.origin;
+  const isDoc = same && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'));
   const isLib = url.hostname === 'cdn.jsdelivr.net';
-  const isAsset = url.origin === location.origin && !isDoc && !url.pathname.endsWith('sw.js') && /\.(js|json|png|webp|jpg|jpeg|svg|woff2?)$/i.test(url.pathname);
+  const isAsset = same && !isDoc && !/sw(-order)?\.js$/.test(url.pathname) && /\.(js|json|png|webp|jpg|jpeg|svg|woff2?)$/i.test(url.pathname);
   if (!isDoc && !isLib && !isAsset) return;                       // mai toccare Supabase / Gemini / API
+
   e.respondWith((async () => {
+    const net = (isDoc ? fetch(req, { cache: 'no-store' }) : fetch(req)).then((r) => keep(req, r));
+    const limit = isDoc ? DOC_TIMEOUT : ASSET_TIMEOUT;
     try {
-      // le pagine HTML: sempre dalla rete, ignorando la cache HTTP del browser
-      const r = isDoc ? await fetch(req, { cache: 'no-store' }) : await fetch(req);
-      const c = r.clone();
-      caches.open(CACHE).then((ca) => ca.put(req, c)).catch(() => {});
-      return r;
+      if (limit) {
+        // rete lenta: dopo il timeout, se c'è una copia la mostriamo subito (la rete continua e aggiorna la cache)
+        const r = await Promise.race([net, wait(limit).then(() => null)]);
+        if (r) return r;
+        const m = (await caches.match(req, { ignoreSearch: true })) || (isLib ? await caches.match(CDN) : null);
+        if (m) { net.catch(() => {}); return m; }
+      }
+      return await net;
     } catch (err) {
       const m = await caches.match(req, { ignoreSearch: true });
       if (m) return m;
-      if (isDoc) return (await caches.match('./')) || Response.error();
+      if (isDoc) {
+        // solo la pagina del POS ripiega su index; le altre pagine non devono aprire la cassa
+        const home = /\/(index\.html)?$/.test(url.pathname) ? ((await caches.match('./')) || (await caches.match('index.html'))) : null;
+        return home || new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
       if (isLib) return (await caches.match(CDN)) || Response.error();
       return Response.error();   // mai una pagina HTML al posto di uno script
     }
