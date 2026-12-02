@@ -56,6 +56,8 @@
       prepMinutes: 20,
       localDeliveryFee: 2,        // الكاشير: توصيل جوه Lodi Vecchio أقل من 10 € = 2 €
       localFreeFrom: 10,          // ومن 10 € التوصيل مجاني
+      defaultOrderType: 'auto',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Consegna' · 'none' = سيبه
+      defaultPayment: 'Contanti',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'none' = سيبه
       streets: [
  'Via Libertà, Lodi Vecchio',
  'Via Roma, Lodi Vecchio',

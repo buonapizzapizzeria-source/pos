@@ -1,21 +1,47 @@
-/* Service worker dell'ordine online: pagina, foto e script restano sul telefono del cliente (anche offline) */
-var V='bp-order-v14', SHELL=['order.html','foto-menu.js?v=b14','manifest-order.json'];
+/* Service worker dell'ordine online (order.html): pagina, config, foto e script restano sul telefono del cliente (anche offline).
+ * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
+ *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
+ *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
+var V='bp-order-v15',
+    CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
+    SHELL=['order.html','foto-menu.js?v=b14','manifest-order.json',
+           'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',
+           'icon-192.png','icon-512.png'],
+    DOC_MS=6000, CFG_MS=4000;
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
+  e.waitUntil(caches.open(V).then(function(c){
+    return Promise.all(SHELL.map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(r&&r.ok)return c.put(u,r)}).catch(function(){})})
+      .concat([fetch(new Request(CDN,{mode:'no-cors'})).then(function(r){return c.put(CDN,r)}).catch(function(){})]));
+  }).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('bp-order-')===0&&k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));
 });
-function put(req,res){if(res&&(res.ok||res.type==='opaque')){var cp=res.clone();caches.open(V).then(function(c){c.put(req,cp)})}return res}
+function put(req,res){if(res&&(res.ok||res.type==='opaque')){var cp=res.clone();caches.open(V).then(function(c){c.put(req,cp)}).catch(function(){})}return res}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* rete prima; se lenta (ms) o assente si usa la copia salvata */
+function netFirst(req,key,ms){
+  var net=fetch(req,{cache:'no-store'}).then(function(res){return put(key,res)});
+  return Promise.race([net,wait(ms).then(function(){return null})]).then(function(r){
+    if(r)return r;
+    return caches.match(key,{ignoreSearch:true}).then(function(m){if(m){net.catch(function(){});return m}return net});
+  }).catch(function(){return caches.match(key,{ignoreSearch:true}).then(function(m){if(m)return m;throw new Error('offline')})});
+}
+var OFF='<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title></head>'+
+  '<body style="font:18px/1.5 system-ui,sans-serif;text-align:center;padding:40px 20px"><h1 style="font-size:24px">📴 Nessuna connessione</h1>'+
+  '<p>Controlla internet e riprova.</p><button onclick="location.reload()" style="font-size:18px;padding:12px 24px;border-radius:12px;border:0;background:#c8102e;color:#fff">Riprova</button></body></html>';
 self.addEventListener('fetch',function(e){
   var r=e.request; if(r.method!=='GET')return;
   var u=new URL(r.url), same=u.origin===self.location.origin;
   if(!same&&u.hostname!=='cdn.jsdelivr.net')return;          /* Supabase / API: sempre in rete */
-  if(r.mode==='navigate'||/order\.html$/.test(u.pathname)){    /* pagina: rete prima, cache se offline */
-    e.respondWith(fetch(r).then(function(res){return put('order.html',res)}).catch(function(){return caches.match('order.html').then(function(m){return m||caches.match(r)})}));return;
+  if(r.mode==='navigate'||/order\.html$/.test(u.pathname)){    /* pagina: rete prima (max 6 s), poi copia salvata */
+    e.respondWith(netFirst(r,'order.html',DOC_MS).catch(function(){return new Response(OFF,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})}));return;
+  }
+  if(same&&u.pathname.indexOf('/config/')>=0&&/\.js$/.test(u.pathname)){  /* config: sempre aggiornata se c'è rete (max 4 s) */
+    e.respondWith(netFirst(r,r,CFG_MS).catch(function(){return Response.error()}));return;
   }
   e.respondWith(caches.match(r).then(function(m){               /* foto/script: cache subito, aggiorna in background */
-    var net=fetch(r).then(function(res){return put(r,res)}).catch(function(){return m});
+    var net=fetch(r).then(function(res){return put(r,res)}).catch(function(){return m||Response.error()});
     return m||net;
   }));
 });

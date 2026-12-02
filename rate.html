@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Come è andata? · Buona Pizza</title>
+<title>Come è andata?</title>
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e7eb;--ok:#16794b;--st:#f5a524}
 @media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#f1f3f5;--mut:#9aa3ad;--line:#333840}}
@@ -19,11 +22,14 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px
 .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:800;font-size:16px;padding:14px;margin-top:12px;text-decoration:none;text-align:center}
 </style>
 </head>
-<body><div class="wrap"><div class="brand">🍕 Buona Pizza</div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<body><div class="wrap"><div class="brand">🍕 <span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
-var GOOGLE='https://search.google.com/local/writereview?placeid=ChIJDQv27rAsgUcRLVWzwXo5kzY';
-var sb=window.supabase.createClient('https://jfgizazsjjgzyhqfngnl.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE');
+/* connessione e dati del locale: config/template.config.js + config/tenant.js */
+var TPL=window.TemplateConfig;
+var GOOGLE=String(TPL.get('restaurant.reviewUrl','')||'');
+var sb=TPL.supabase();
+TPL.applyBranding({title:'Come è andata?'});
 var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c'),rating=0,name='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
 function stars(){return '<div class="stars">'+[1,2,3,4,5].map(function(i){return '<button data-r="'+i+'" aria-label="'+i+' stelle">★</button>'}).join('')+'</div>'}
@@ -42,7 +48,7 @@ c.onclick=async function(e){
     rating=+b.getAttribute('data-r');
     document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=rating)});
     try{await save(rating)}catch(err){rating=0;c.insertAdjacentHTML('beforeend','<p class="mut">Errore: '+esc(err.message||err)+'</p>');return}
-    if(rating>=4) c.innerHTML='<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.</p><a class="btn" href="'+GOOGLE+'">⭐ Scrivi una recensione su Google</a>';
+    if(rating>=4) c.innerHTML=GOOGLE?'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.</p><a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. A presto! 🍕</p>';
     else c.innerHTML='<h1>Ci dispiace 😔</h1><p class="mut">Dicci cosa non è andato bene: lo leggiamo personalmente e ci facciamo sentire noi.</p><textarea id="t" rows="4" maxlength="500" placeholder="Cosa possiamo migliorare?"></textarea><button class="btn" id="s">Invia</button>';
     return;
   }
