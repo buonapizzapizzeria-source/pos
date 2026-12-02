@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-02-b38.6";</script>
+<!-- BUILD: voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
+<script>window.BP_BUILD="voice-v2026-12-02-b38.7";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1166,7 +1166,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.6
+ POS Pro v94 · b38.7
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -8351,6 +8351,7 @@ function gemNormalizeOrder(o){
   if(!__pl && __rt){ /* frase esplicita nel testo: tavolo N / al banco battono il modello; ritiro/asporto generico solo se il modello non ha deciso */
    if(__rt.type === 'Tavolo' && __rt.table){ orderType = 'Tavolo'; tableNo = Number(__rt.table); }
    else if(__rt.type === 'Asporto' && __rt.banco){ orderType = 'Asporto'; tableNo = ''; }
+   else if(__rt.type === 'Tavolo' && __rt.strong){ orderType = 'Tavolo'; tableNo = ''; } /* b38.7: "mangiamo qui" & co. battono il modello */
    else if(!orderType && __rt.type){ orderType = __rt.type; tableNo = __rt.table ? Number(__rt.table) : ''; }
   }
 
@@ -8445,7 +8446,7 @@ function gemNormalizeOrder(o){
     customerName: str(o.cliente) || ((orderType === 'Asporto' && __rt && __rt.name) ? __rt.name : ''),
     phone: str(o.telefono).replace(/\D/g, ''),
     orderType, tableNo, deliveryTime, __autoTime: autoTime,
-    paymentMethod: (function(){ const x = str(o.pagamento).toLowerCase(); return /contant|cash/.test(x) ? 'Contanti' : (/online|carta|pagat/.test(x) ? 'Carta' : ''); })(), cashGiven: 0,
+    paymentMethod: (function(){ const x = str(o.pagamento).toLowerCase(); if(!__pl && /\bapp\b|online|gi[aà]\s+pagat/.test(x)) return 'Altro'; /* b38.7: con l'app / online / già pagato */ return /contant|cash|alla\s+consegna/.test(x) ? 'Contanti' : (/online|carta|bancomat|\bpos\b|pagat/.test(x) ? 'Carta' : ''); })(), cashGiven: 0,
     platform: __pl,
     platformOrderNo: str(o.numero_ordine_piattaforma).replace(/^#/, ''),
     platformTotal: (function(){ const n = parseFloat(String(o.totale_piattaforma == null ? '' : o.totale_piattaforma).replace(',', '.')); return isNaN(n) || n <= 0 ? 0 : Math.round(n * 100) / 100; })(),
@@ -8577,7 +8578,7 @@ Il testo puo' arrivare da un riconoscimento vocale italiano e contenere errori f
 
 ### REGOLE CRITICHE DI ESTRAZIONE:
 1. **Tipo Ordine & Orario:**
-   - \`tipo\`: "consegna" (a domicilio), "ritiro" (asporto / ritiro al banco: "al banco", "ritiro al banco", "cliente al banco", "ritiro", "da asporto") oppure "tavolo" (consumo in sala: "tavolo uno", "al tavolo 3", "tavolo quattro").
+   - \`tipo\`: "consegna" (a domicilio), "ritiro" (asporto / ritiro al banco: "al banco", "ritiro al banco", "cliente al banco", "ritiro", "da asporto") oppure "tavolo" (consumo in sala: "tavolo uno", "al tavolo 3", "tavolo quattro"). b38.7 — riconosci anche i verbi con tutti i pronomi: TAVOLO = "mangio/mangia/mangiamo/mangiate/mangiano qui/qua", "lo mangio qui", "ce lo mangiamo qui", "se lo mangiano qui", "mi siedo/ci sediamo qui", "seduti qui", "resto/restiamo/stiamo qui", "a tavola", "che va a tavola"; CONSEGNA = "consegna/consegnate/da consegnare", "portate/mandate a casa", "me/ce lo portate", "lo portate voi", "a domicilio", "porta a porta", "casa per casa", "a casa mia/nostra" o un indirizzo di consegna; RITIRO = "passo io/passiamo noi", "vengo/veniamo a prenderla", "arrivo io", "la prendo io / la prendiamo noi" (NON "prendiamo due pizze": quello è l'ordine), "ritiro/ritiriamo", "da ritirare", "da portare via", "asporto", "al banco/bancone". Se il cliente non lo dice, lascia \`tipo\` = "" (il sistema usa il default della pizzeria).
    - \`tavolo\`: SOLO se \`tipo\` = "tavolo": il numero del tavolo come intero in cifre. Converti i numeri detti a parole (uno=1, due=2, tre=3, quattro=4, cinque=5, sei=6, sette=7, otto=8, nove=9, dieci=10, undici=11, dodici=12, ...). Altrimenti null. La frase "tavolo X" NON e' un prodotto, NON e' una nota e NON va nel nome cliente.
    - Per "ritiro" / "al banco" non c'e' indirizzo ne' tavolo. Se subito dopo compare un nome ("al banco per Marco", "ritiro Marco") scrivilo in \`cliente\`: non e' un prodotto ne' una nota.
    - \`orario\`: l'ora concordata in formato 24h "HH:MM" (es. "12:30", "20:15"). Se il cliente dice "tra 20 minuti", "prima possibile", "subito" o comunque non indica un orario preciso, metti \`null\`. NON calcolare tu orari relativi: lo fa il sistema.
@@ -8586,7 +8587,8 @@ Il testo puo' arrivare da un riconoscimento vocale italiano e contenere errori f
    - \`cliente\`: Nome della persona o attività (es. "Officina Aria 28"). Non inventare.
    - \`telefono\`: Solo cifre numeriche (es. "324669965495"). Rimuovi spazi e trattini.
    - \`indirizzo\`: Via, piazza e numero civico (es. "Viale Europa 28").
-   - \`note\`: Solo istruzioni logistiche reali (es. "suonare officina", "scala B", "non va citofono"). NON duplicare il nome cliente o l'indirizzo nelle note.
+   - \`note\`: Solo istruzioni logistiche reali (es. "suonare officina", "scala B", "non va citofono"). NON duplicare il nome cliente o l'indirizzo nelle note. "interno 2", "scala B", "piano 3" vanno nelle note, MAI dentro \`indirizzo\`.
+   - \`pagamento\` (anche fuori dalle piattaforme, b38.7): "contanti" ("in contanti", "cash", "alla consegna", "pago/paghiamo in contanti"), "carta" ("carta", "bancomat", "pos", "pago con la carta / col bancomat"), "online" ("con l'app", "online", "già pagato", "abbiamo già pagato"). Se non lo dice: "" (il sistema usa il default).
 
 3. **Articoli, Formato e Menù:**
    - \`nome\`: il nome UFFICIALE copiato ESATTAMENTE dal menù qui sopra (tollera errori di pronuncia, abbreviazioni, nomi storpiati). Non includere mai "Menu", "Maxi" o "Baby" nel nome. Se un prodotto NON esiste nel menù, scrivilo come l'ha detto il cliente: non sostituirlo con un altro.
@@ -8762,6 +8764,20 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  }
  /* Validazione rigida (audio): nessun ordine nella chiamata => niente ordine finto, carrello svuotato, avviso chiaro */
  if(type !== 'audio' && parsed) parsed.transcript = ''; /* b38.5: la trascrizione serve solo per le chiamate */
+ /* b38.7: "interno 2" / "scala B" fuori dall'indirizzo (nelle note) + default tipo/pagamento su ordine nuovo */
+ try{
+  if(parsed && parsed.address && /\b(?:interno|int\.|scala|piano)\s+[A-Za-z0-9]{1,4}\b/i.test(parsed.address)){
+   const __in = (parsed.address.match(/\b(?:interno|int\.|scala|piano)\s+[A-Za-z0-9]{1,4}\b/gi) || []).join(' ');
+   parsed.address = parsed.address.replace(/\s*,?\s*\b(?:interno|int\.|scala|piano)\s+[A-Za-z0-9]{1,4}\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+   if(__in && String(parsed.notes || '').toLowerCase().indexOf(__in.toLowerCase()) < 0) parsed.notes = (parsed.notes ? parsed.notes + ' · ' : '') + __in;
+  }
+  const __od = window.bpOrderDefaults;
+  if(parsed && !parsed.noOrder && !parsed.platform && __od && __od.fresh()){
+   const __u = __od.untouched();
+   if(!parsed.orderType && __u.type){ const __dt = __od.defType(!!parsed.address); if(__dt) parsed.orderType = __dt; }
+   if(!parsed.paymentMethod && __u.pay){ const __dp = __od.defPay(); if(__dp && __dp !== 'Da pagare') parsed.paymentMethod = __dp; }
+  }
+ }catch(e){ bpWarn(e); }
  if(type === 'audio' && parsed.noOrder){
  const __noMsg = '⚠️ تنبيه: هذه المكالمة لا تحتوي على أي أوردر للبيتساريا (استفسار أو مكالمة فارغة).';
  if(!(typeof editingOrderId !== 'undefined' && editingOrderId)){ try{ cart.clear(); renderCart(); }catch(e){ bpWarn(e); } }
@@ -9698,7 +9714,7 @@ function bpExtractCustomerBase(raw){
  checkAndShowLastOrderBanner();
 
  let notesArr = [];
- let citMatch = text.match(/(?:citofono|campanello|scala|interno|piano)\s+([^,.;\n]+)/i);
+ let citMatch = text.match(/(?:citofono|campanello)\s+[^,.;\n]+?(?=\s+(?:un|una|uno|due|tre|quattro|cinque|per|alle|ore|via|viale|piazza|tel|telefono|interno|int\.|scala|piano|e)\b|[,.;\n]|$)|(?:scala|interno|int\.|piano)\s+[A-Za-z0-9]{1,4}\b(?:\s+(?:scala|interno|int\.|piano)\s+[A-Za-z0-9]{1,4}\b)*/i); /* b38.7: "interno 2" corto, senza il resto della frase */
  if(citMatch) notesArr.push(`🔔 ${citMatch[0].trim()}`);
  if(/\b(ben\s+cotta|ben\s+cotte|tagliata|tagliate|non\s+tagliata)\b/i.test(text)){
  let m = text.match(/\b(ben\s+cott[ae]|tagliat[ae]|non\s+tagliat[ae])\b/i);
@@ -42337,6 +42353,12 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
         if(!mm) mm = t.match(/\bclient[ei]\s+([A-Za-zÀ-ùà-ù'’]{3,})\b/i);
         /* b38.3: "... via X 12 F a Nicastro" = nome in fondo dopo il civico (non se è un paese della zona) */
         if(!mm){ var am3 = t.match(/\d[A-Za-z]?\s+(?:[A-Za-z]\s+)?(?:a|per)\s+(?:nome\s+(?:di\s+)?)?([A-ZÀ-Ù][a-zà-ù'’]{2,})\s*[.!]?\s*$/); if(am3 && !((window.BP_OUTER_RE && window.BP_OUTER_RE.test(am3[1])) || (window.BP_LOCAL_RE && window.BP_LOCAL_RE.test(am3[1])))) mm = am3; }
+        /* b38.7: nome (anche minuscolo) subito dopo il civico: "via Perosi 15 ghiglietti per le 8" / "per le otto ghiglietti via Perosi 15" */
+        if(!mm){
+          var am4 = t.match(/\b(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\s+(?:[A-Za-zÀ-ù'’.]+\s+){1,4}?\d{1,4}[A-Za-z]?\s*,?\s+([A-Za-zÀ-ù'’]{4,})(?=\s+(?:per\s+le|per\s+l['’]|alle|ore)\b|\s*[.!]?\s*$)/i)
+                 || t.match(/\bper\s+le\s+\w+(?:[:.]\d{2})?\s+([A-Za-zÀ-ù'’]{4,})\s+(?=(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\b)/i);
+          if(am4 && !/^(?:interno|scala|piano|citofono|campanello|lodi|vecchio|tavolo|consegna|ritiro|domicilio|grazie|subito|prima|possibile|stasera|domani|oggi|adesso|pizza|pizze|margherit\w*|maxi|normale|baby|menu|menù|contanti|carta|bancomat|pagato|pagata)$/i.test(am4[1]) && !((window.BP_OUTER_RE && window.BP_OUTER_RE.test(am4[1])) || (window.BP_LOCAL_RE && window.BP_LOCAL_RE.test(am4[1])))) mm = am4;
+        }
         if(!mm) mm = t.match(/\bper\s+([A-ZÀ-Ù][a-zà-ù'’]{2,})\b(?=\s*,?\s*(?:alle|per\s+le|ore|via|viale|piazza|corso|numero|telefono|tel\b|\d|[.,]|$))/);
         if(mm) nmT = mm[1];
         if(nmT && !STOPN.test(nmT)){
@@ -44292,6 +44314,33 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
   var CONS = /\b(?:consegna|domicilio|portare|portate|mandare|a\s+casa)\b/i;
   var NAMERX = /^(\s*[,:]?\s*(?:(?:per|a\s+nome\s+di|a\s+nome|di|da|sono|signor[ae]?|sig\.?)\s+)?([A-Za-z\u00C0-\u00FF'’]{2,}))(?:\s+([A-Za-z\u00C0-\u00FF'’]{2,}))?/i;
   function squeeze(s){ return s.replace(/\s{2,}/g, ' ').trim(); }
+  /* b38.7: dizionario italiano (pronomi + coniugazioni) per tavolo / consegna / ritiro e pagamento */
+  var QQ = '(?:qui|qua|kui|cui|kwi|qwi|cu[ií]|kuì|kwì)', PRN = '(?:io|tu|lui|lei|noi|voi|loro)';
+  var TAVPH = new RegExp('\\b(?:(?:' + PRN + '\\s+)?(?:(?:me|te|ce|ve|se|mi|ti|ci|vi|si)\\s+)?(?:l[oaie]\\s+)?(?:mangi(?:o|a|amo|ate|ano|are)?|mangiarl[oaie]|consum(?:o|a|iamo|ate|ano|are))\\s+(?:' + PRN + '\\s+)?' + QQ
+    + '|(?:mi|si|ci|vi)\\s+sied(?:o|e|iamo|ete|ono)\\s+' + QQ + '|sed(?:iamo|ete)\\s+' + QQ + '|sedut[ieoa]\\s+' + QQ
+    + '|(?:rest(?:o|a|iamo|ate|ano)|st(?:o|a|iamo|ate|anno))\\s+' + QQ + ')(?![a-zà-ù])', 'i');
+  var RIT = new RegExp('\\b(?:(?:pass(?:o|a|iamo|ate|ano)|veng(?:o|ono)|viene|veniamo|venite|arriv(?:o|a|iamo|ate|ano))\\s+(?:' + PRN + '\\b|a\\s+(?:prender|ritirar|pigliar)\\w*|dopo\\b|pi[uù]\\s+tardi\\b)'
+    + '|(?:l[oaie]\\s+)?prend(?:o|e|iamo|ete|ono)\\s+' + PRN + '\\b'
+    + '|(?:l[oaie]\\s+)?ritir(?:o|ò|a|iamo|ate|ano|are)(?![a-zà-ù])(?:\\s+' + PRN + '\\b)?|da\\s+ritirare\\b'
+    + '|(?:da\\s+)?(?:l[oaie]\\s+)?port(?:o|a|iamo|ate|ano|are)\\s+via(?=\\s*(?:$|[,.;!?]|' + PRN + '\\b|alle\\b|per\\b|e\\b|tra\\b|fra\\b|dopo\\b|subito\\b))'
+    + '|al\\s+bancone\\b)', 'i');
+  var CONSPH = /\b(?:consegn(?:a|o|iamo|ate|ano|are)\b(?!\s+al\s+banco)(?:\s+a\s+(?:casa|domicilio)\b)?|da\s+consegnare\b|(?:(?:me|ce|te)\s+)?(?:l[oaie]\s+)?(?:port(?:o|a|i|iamo|ate|ano|are)|mand(?:o|a|i|iamo|ate|ano|are))\s+(?:(?:voi|lei|lui|loro)\s+)?a\s+casa\b(?:\s+(?:mia|nostra|loro|sua|tua)\b)?|(?:me|ce|te)\s+(?:l[oaie]\s+)?(?:portate|portiamo|porta|portano|mandate|manda|mandano)\b(?:\s+voi\b)?|l[oaie]\s+(?:portate|mandate)\s+voi\b|a\s+domicilio\b|porta\s+a\s+porta\b|(?:via\s+)?casa\s+per\s+casa\b|a\s+casa\s+(?:mia|nostra|loro|sua|tua)\b)/i;
+  var PAYAPP = /\b(?:(?:pag\w*\s+)?con\s+l['’]\s*app\b|app\b|online\b|(?:(?:ho|ha|abbiamo|hanno|avete)\s+)?gi[aà]\s+pagat[oaie]\b)/i;
+  var PAYCARD = /\b(?:(?:pag(?:o|a|hiamo|ate|ano|are)\s+)?(?:con\s+(?:il\s+|la\s+|col\s+)?|col\s+|in\s+)?(?:carta|bancomat|pos)\b)/i;
+  var PAYCASH = /\b(?:(?:pag(?:o|a|hiamo|ate|ano|are)\s+)?(?:in\s+)?(?:contanti|cash)\b|(?:pag(?:o|a|hiamo|ate|ano|are)\s+)?alla\s+consegna\b)/i;
+  function payOf(t){ t = String(t || ''); return PAYAPP.test(t) ? 'Altro' : (PAYCARD.test(t) ? 'Carta' : (PAYCASH.test(t) ? 'Contanti' : '')); }
+  function stripAll(t, re){ var f = re.flags.indexOf('g') >= 0 ? re.flags : re.flags + 'g'; return t.replace(new RegExp(re.source, f), ' '); }
+  /* toglie dal testo dei prodotti tutto quello che NON è un prodotto: tavolo/consegna/ritiro, pagamento, interno/scala/piano/citofono, nome dopo il civico */
+  function stripNonItem(t){
+    var x = String(t == null ? '' : t);
+    try{
+      x = stripAll(x, TAVPH); x = stripAll(x, RIT); x = stripAll(x, CONSPH); x = stripAll(x, PAYAPP); x = stripAll(x, PAYCARD); x = stripAll(x, PAYCASH);
+      x = x.replace(/\b(?:interno|int\.|scala|piano)\s+[A-Za-z0-9]{1,4}\b/gi, ' ').replace(/\b(?:citofono|campanello)\s+[A-Za-zÀ-ù'’]{2,}\b/gi, ' ');
+      x = x.replace(/(\b(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\s+(?:[A-Za-zÀ-ù'’.]+\s+){1,4}?\d{1,4}[A-Za-z]?)\s*,?\s+[A-Za-zÀ-ù'’]{4,}(?=\s+(?:per\s+le|per\s+l['’]|alle|ore)\b|\s*[.!]?\s*$)/gi, '$1');
+      x = x.replace(/(\bper\s+le\s+\w+(?:[:.]\d{2})?)\s+[A-Za-zÀ-ù'’]{4,}(?=\s+(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\b)/gi, '$1');
+    }catch(e){ warn(e); }
+    return squeeze(x);
+  }
 
   function extractRoute(text){
     var t = String(text == null ? '' : text), out = {type: '', table: '', name: '', banco: false, cleaned: t}, m, n;
@@ -44315,6 +44364,13 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
       out.cleaned = squeeze(t.slice(0, m.index) + ' ' + t.slice(end + used));
       return out;
     }
+    /* b38.7: frasi del dizionario (dopo "tavolo N" e "al banco", che restano più forti) */
+    if((m = TAVPH.exec(t))){ out.type = 'Tavolo'; out.strong = true; out.cleaned = squeeze(stripAll(t, TAVPH)); return out; }
+    if((m = RIT.exec(t))){
+      if(CONSPH.test(t)) return out; /* "ritiro" + "a casa": decidono i livelli esistenti */
+      out.type = 'Asporto'; out.banco = /bancone/i.test(m[0]); out.cleaned = squeeze(stripAll(t, RIT)); return out;
+    }
+    if((m = CONSPH.exec(t))){ out.type = 'Consegna'; out.cleaned = squeeze(stripAll(t, CONSPH)); return out; }
     return out;
   }
   var FILLER = {}; ('per il la lo le un una uno ok okay grazie prego allora ecco vorrei voglio prenotare prenoto siamo e ed di da a al alla cliente nome signor signora sig ritiro banco asporto tavolo numero n nr').split(' ').forEach(function(w){ FILLER[w] = 1; });
@@ -44335,6 +44391,12 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
       try{ why = (window.OpsEngine && OpsEngine._t && OpsEngine._t.saveBlockReason) ? OpsEngine._t.saveBlockReason() : null; }catch(e){ warn(e); }
       if(why) notify(why, true);
       else notify(r.table ? '🍽️ Tavolo ' + r.table + ' selezionato' : '🍽️ Tavolo: dì o scegli il numero', false);
+      return true;
+    }
+    if(r.type === 'Consegna'){ /* b38.7 */
+      ty.value = 'Consegna'; try{ toggleAddress(); }catch(e){ warn(e); } fire(ty, 'change');
+      if(tn && tn.value){ tn.value = ''; fire(tn, 'input'); }
+      notify('🛵 Consegna a domicilio', false);
       return true;
     }
     ty.value = 'Asporto'; try{ toggleAddress(); }catch(e){ warn(e); } fire(ty, 'change');
@@ -44464,6 +44526,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     var s = String(t == null ? '' : t);
     try{ s = corrApply(s); }catch(e){ warn(e); }
     try{ var r = extractRoute(s); if(r.type) s = r.cleaned; }catch(e){ warn(e); } /* "tavolo tre" / "al banco per Marco" non devono diventare quantita' o prodotti */
+    try{ s = stripNonItem(s); }catch(e){ warn(e); } /* b38.7: "mangiamo qui", "pago con carta", "interno 2"... non sono prodotti */
     try{ s = snap(s); }catch(e){ warn(e); }
     return s;
   }
@@ -44475,10 +44538,18 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "taxi-maxi", re: /\btaxi\b|\btacsi\b|\bmaksi\b/gi, to: "maxi", src: "الموبايل: maxi اتسمعت taxi"},
     {id: "da-tre-3", re: /\bda\s+tre\b/gi, to: "da 3", src: "الموبايل: \"da 3\" اتسمعت \"da tre\""},
     {id: "da-nove-9", re: /\bda\s+nove\b/gi, to: "da 9", src: "الموبايل: \"da 9\" اتسمعت \"da nove\""},
+    {id: "di-avola-diavola", re: /\b(?:di|d['’])\s*avola\b/gi, to: "Diavola", src: "b38.7: «metà di Avola» = metà Diavola"},
+    {id: "famiglia-maxi", re: /\bfamiglia\s+(?=maxi)/gi, to: "", cust: true, src: "b38.7: «famiglia maximità» = maxi metà"},
+    {id: "famiglia-meta", re: /\bfamiglia\s+(?=met[aà](?![a-zà-ù])|mezz[ae]\b)/gi, to: "maxi ", cust: true, src: "b38.7: «una famiglia metà …» = maxi metà (non è un nome)"},
+    {id: "mona-una", re: /\bmona\s+(?=(?:pizza|margherit|marinar|diavol|capriccios|quattro|tonno|wurstel|patatos|napoli|bufal|kebab|panin|piadin|calzon|men[uù]|maxi|regina|ortolan|prosciutt|funghi|bianca|zola)\w*\b)/gi, to: "una ", cust: true, src: "b38.7: «Mona Margherita» = una Margherita"},
+    {id: "mia-mi-miami", re: /\bmia\s*mi\b|\bmiami\b(?!\s+beach)/gi, to: "Miami Beach", src: "b38.7: «una mia mi» = Miami Beach"},
+    {id: "piu-isola-zola", re: /\b(pi[uù]|con|e)\s+isol[ae]\b/gi, to: "$1 gorgonzola", src: "b38.7: «più isola» = più Zola"},
+    {id: "una-zona-zola", re: /\b(una|la)\s+zona\b/gi, to: "$1 Zola", src: "b38.7: «una zona» = una Zola"},
+    {id: "pennino-panino", re: /\bpennin([oi])\b/gi, to: "panin$1", src: "b38.7: «un pennino kebab» = un panino kebab"},
     {id: "avola-diavola", re: /\bd?['’ ]?avola\b/gi, to: "Diavola", src: "الموبايل: Diavola اتسمعت d'Avola"},
     {id: "mangia-qui-variants", re: /\bmangia\s+(?:qui|kui|cui|kwi|qwi|cu[ií]|kuì|kwì)\b/gi, to: "tavolo", src: "الموبايل: mangia qui اتسمعت بحروف مختلفة"},
     {id: "mangia-qui-tavolo", re: /\bmangia\s+qui\b/gi, to: "tavolo", src: "لوج 15:37:00 (Pineta mangia qui)"},
-    {id: "patatine-da-3", re: /\bpatatin[iea]\s+da\s+3(?:\s*(?:€|euro))?\b/gi, to: "Patatine Fritte", src: "لوج 19:11:05 (patatine da €3)"},
+    {id: "patatine-da-3", re: /\bpatatin[iea](?:\s+fritt[aeio])?\s+da\s*(?:€\s*)?3(?:[.,]00)?(?:\s*(?:€|euro))?(?![\d])/gi, to: "Patatine Fritte", src: "لوج 19:11:05 (patatine da €3)"},
     {id: "patatine-da-9", re: /\bpatatin[iea]\s+da\s+9(?:\s*(?:€|euro))?\b/gi, to: "Tonno patatine", src: "سعر 9€ = Tonno patatine في المنيو"},
     {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+)\bpatatin[ie]\b(?!\s+da\s+[39]\b)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
     {id: "patatine-plural", re: /\bpatatin[ia]\b/gi, to: "patatine", src: "لوج 00:14 و19:11"},
@@ -44486,7 +44557,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "napoletana-napoli", re: /\b(?:pizza\s+)?napoletana\b/gi, to: "Napoli", src: "لوج 25/11 18:43 (pizza napoletana → Bismark)"},
     {id: "minuto-menu", re: /\b(un|uno)\s+minuto\s+(?=panin|piadin|pizz|kebab)/gi, to: "un menù ", src: "لوج 26/11 19:10 (un minuto panino kebab)"},
     {id: "maximita", re: /\bmaxi\s*mi?t[aà](?![a-zà-ù])/gi, to: "maxi metà", src: "لوج 28/11 18:26 و19:02 (maximità)"},
-    {id: "meta-zola", re: /\bmet[aà]\s+(?:gorgonzola|zola|isola)\b/gi, to: "metà Margherita più Zola", src: "لوج 28/11 19:02-19:12 (metà Zola)"},
+    {id: "meta-zola", re: /\bmet[aà]\s+(?:gorgonzola|zola|isola)\b/gi, to: function(){ var z = false; try{ z = getActiveMenu().some(function(p){ return /^\s*(?:pizza\s+)?zola\s*$/i.test(String(p.name || '')); }); }catch(e){} return z ? "metà Zola" : "metà Margherita più gorgonzola"; }, /* b38.7: se nel menu c'è la pizza Zola, metà Zola = mezza Zola */ src: "لوج 28/11 19:02-19:12 (metà Zola)"},
     {id: "atollo-tonno", re: /\b(?:un\s+)?atoll[oi]\b/gi, to: "una tonno", src: "لوج 28/11 13:05 (un atollo cipolle)"},
     {id: "pineta-patatine", re: /\bcon\s+pinet[ae]\b/gi, to: "con patatine", src: "لوج 25/11 15:37 و20:34 (con Pineta)"},
     {id: "beccati-piccante", re: /\bsenza\s+(?:beccat[ie]|piccanti)\b/gi, to: "senza piccante", src: "لوج 27/11 12:38 (senza beccati)"}
@@ -44503,9 +44574,12 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     else console.error('[bp] bpAddSpokenLayer mancante: correzioni apprese (voce) non attive');
     if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(40, function(raw, next){
         var t = corrApply(String(raw == null ? '' : raw)), r = null, res;
+        try{ (window.BP_ASR_RULES || []).forEach(function(x){ if(x.cust) t = t.replace(x.re, x.to); }); }catch(e){ warn(e); } /* b38.7: solo le correzioni sicure per nome/cliente */
+        try{ if(window.bpOrderDefaults) window.bpOrderDefaults.applyIfFresh(); }catch(e){ warn(e); } /* b38.7: ordine nuovo = tipo/pagamento di default, poi le parole dette vincono */
         try{ r = extractRoute(t); }catch(e){ warn(e); }
         res = next((r && r.type) ? r.cleaned : t);
         try{ if(r && r.type) applyRoute(r); }catch(e){ warn(e); } /* dopo i livelli esistenti: l'ultima parola e' la sala/banco */
+        try{ var pv = payOf(t), pe = g('payment'); if(pv && pe && pe.value !== pv && !(pv === 'Altro' && /\bresto\b/i.test(t))){ pe.value = pv; try{ onPaymentMethodChange(); }catch(_e){} } }catch(e){ warn(e); } /* b38.7: pagamento detto (pago con carta / in contanti / con l'app) */
         return res;
       });
     else console.error('[bp] bpAddExtractCustomerLayer mancante: percorso tavolo/banco (testo) non attivo');
@@ -44535,7 +44609,40 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
       else console.error('[bp] bpAddExtractLayer mancante: solo percorso tavolo/banco non attivo');
   }catch(e){ warn(e); }
 
+  /* ---------- b38.7: tipo e pagamento di default per un ordine nuovo (da config: ops.defaultOrderType / ops.defaultPayment) ---------- */
+  (function(){
+    var snapT = null, snapP = null, lastN = -1;
+    function cfg(k, d){ try{ var v = (typeof bpTplGet === 'function') ? bpTplGet(k, d) : d; return v == null ? d : v; }catch(e){ return d; } }
+    function snapNow(){ var ty = g('type'), pe = g('payment'); snapT = ty ? ty.value : null; snapP = pe ? pe.value : null; }
+    try{ if(typeof bpCartAfter === 'function') bpCartAfter(function(){ var n = 0; try{ n = cart.size; }catch(e){} if(n === 0 && lastN !== 0) snapNow(); lastN = n; }); }catch(e){ warn(e); }
+    function fresh(){
+      try{ if(typeof editingOrderId !== 'undefined' && editingOrderId) return false; }catch(e){}
+      try{ if(cart.size) return false; }catch(e){ return false; }
+      var ids = ['customer', 'phone', 'address'];
+      for(var i = 0; i < ids.length; i++){ var e = g(ids[i]); if(e && String(e.value || '').trim()) return false; }
+      return true;
+    }
+    function defType(hasAddr){ var d = String(cfg('ops.defaultOrderType', '') || 'auto').toLowerCase(); if(d === 'consegna') return 'Consegna'; if(d === 'asporto' || d === 'ritiro') return 'Asporto'; if(d === 'auto') return hasAddr ? 'Consegna' : 'Asporto'; return ''; /* 'none' = non toccare */ }
+    function defPay(){ var d = String(cfg('ops.defaultPayment', '') || 'Contanti'); return ['Contanti', 'Carta', 'Altro', 'Da pagare'].indexOf(d) >= 0 ? d : ''; /* 'none' = non toccare */ }
+    window.bpOrderDefaults = {
+      fresh: fresh, defType: defType, defPay: defPay,
+      /* tocca solo i campi che il cassiere non ha cambiato dall'ultimo ordine (snapshot quando il carrello si svuota) */
+      untouched: function(){ var ty = g('type'), pe = g('payment'); return {type: !!ty && (snapT === null || ty.value === snapT), pay: !!pe && (snapP === null || pe.value === snapP)}; },
+      applyIfFresh: function(){
+        if(!fresh()) return false;
+        var u = this.untouched(), ty = g('type'), pe = g('payment'), dt = defType(false), dp = defPay(), did = false;
+        if(u.type && dt && ty && ty.value !== dt){ ty.value = dt; try{ toggleAddress(); }catch(e){ warn(e); } fire(ty, 'change'); var tn = g('tableNo'); if(tn && tn.value){ tn.value = ''; fire(tn, 'input'); } did = true; }
+        if(u.pay && dp && pe && pe.value !== dp){ pe.value = dp; try{ onPaymentMethodChange(); }catch(e){ warn(e); } did = true; }
+        snapNow(); /* applicato una volta: d'ora in poi vince quello che si dice o si tocca */
+        return did;
+      },
+      snap: snapNow
+    };
+  })();
+
   /* ---------- API ---------- */
+  window.bpvPayOf = payOf;
+  window.bpvStripNonItem = stripNonItem;
   window.bpvExtractRoute = extractRoute;
   window.bpvApplyRoute = applyRoute;
   window.bpvAltBonus = altBonus;
