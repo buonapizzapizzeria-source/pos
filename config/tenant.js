@@ -115,7 +115,7 @@
   },
   streetDb: [
   { official: "Via Martiri di Cefalonia", aliases: ["cefalonia", "cifalonia", "de cefalonia", "martiri cefalonia", "martiri di cefalonia"] },
-  { official: "Via SS. Naborre e Felice", aliases: ["naborre", "san naborre", "felice", "naborre e felice", "ss naborre", "santi naborre"] },
+  { official: "Via SS. Naborre e Felice", aliases: ["naborre", "san naborre", "felice", "naborre e felice", "ss naborre", "santi naborre", "santenavour", "santa navour", "sant naborre", "sant naporre", "naporre", "santenavour e felici", "naborre e felici"] },
   { official: "Via Libertà", aliases: ["liberta", "libertà", "via liberta"] },
   { official: "Via Roma", aliases: ["roma", "via roma"] },
   { official: "Via Giuseppe Garibaldi", aliases: ["garibaldi", "giuseppe garibaldi", "g garibaldi"] },
