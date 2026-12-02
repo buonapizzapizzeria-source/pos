@@ -51,6 +51,8 @@
       splitSurcharge: 1,
       prepMinutes: 20,
       localDeliveryFee: 0,        // الكاشير: رسوم التوصيل جوه البلد تحت localFreeFrom (0 = مقفول)
+      defaultOrderType: '',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Consegna' · 'none' = سيبه
+      defaultPayment: '',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'none' = سيبه
       localFreeFrom: 0,
       streets: []                 // "Via Roma, Città"
     },
