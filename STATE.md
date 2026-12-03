@@ -26,9 +26,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-03-b38.15` · commit `3e6e701`؛ بعده PRs توثيق بس |
+| البيلد | `voice-v2026-12-03-b38.15` · commit `3e6e701`؛ بعده PRs توثيق، وتغيير رقم المثال في `config/tenant.js` |
 | الاعتماد | ✅ على الموبايل 3/12/2026 |
-| الكاش | `sw.js` = `bp-pos-v287` · `sw-order.js` = `bp-order-v23` |
+| الكاش | `sw.js` = `bp-pos-v288` · `sw-order.js` = `bp-order-v24` |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -49,7 +49,6 @@
 - `smooth-api`: دالة مثال، مش بتظهر في الصفحات.
 - مزامنة `shop_settings` بين جهازين ما اتبلّغتش.
 - S4 (Q1)، `guessName` (Q13)، Satispay (Q23)، TTS فصحى، بحث Storico و`ui-engine` (Q21).
-- `phoneExample` في `config/tenant.js` رقم حقيقي ظاهر كمثال (يتغيّر مع أول بيلد).
 - تعليق أول `sw.js` ناقصه سطر v287. «Guida · دليل» مزدوج. «con speck e brie» و«due margherita e una coca»: تأكيد بالصوت.
 - ملف مفتاح Google ممنوع يترفع في مكان عام.
 

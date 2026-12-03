@@ -25,7 +25,7 @@
       logoUrl: "config/brand/logo.png",
       faviconUrl: "config/brand/favicon.png",
       walletLogoUrl: "wallet-logo.png",
-      phoneExample: "Es. 347 588 5867",
+      phoneExample: "Es. 333 000 0000",
       phone: "0371 464035",
       address: "Via Libertà 29, 26855 Lodi Vecchio (LO)",
       whatsapp: "+39 375 590 9081",
