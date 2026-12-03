@@ -1,6 +1,6 @@
 # STATE — Buona Pizza POS
 
-آخر تحديث: الجمعة 4 ديسمبر 2026، 00:45
+آخر تحديث: الجمعة 4 ديسمبر 2026، 00:40
 
 > التاريخ التفصيلي في `DECISIONS.md`. الملف ده للحالة الحالية بس.
 
@@ -8,9 +8,9 @@
 | الجزء | الحالة |
 |---|---|
 | القاعدة (`complaints_01.sql`) | ✅ منفّذ على المحل 3/12 (فحص قراءة 4/12: 7 أسباب، 6 سياسات، trigger، صفر شكاوى). الملف في PR #545 |
-| الكاشير والطباعة (b38.16، `bp-pos-v290`، `bp-order-v26`) | PR #545 **مسودة، ما اتدمجش**، وما اتجرّبش على الموبايل. فيه كمان إصلاح `rate.html` (D69). هتدمجه صباح 4/12 |
+| b38.16 وb38.17 (PR #545 و#547) | ✅ اتدمجوا واتنشروا 4/12 (00:26). لسه ما اتأكدوش على الموبايل والطابعة |
 | القاعدة (`complaints_02.sql`) | ✅ منفّذ على المحل 4/12 (دوال فقط، اتطابقت مع الملف المختبَر) |
-| b38.17 (`bp-pos-v291`، `bp-order-v27`): السجل، تنبيه المطبخ/البيتزايولو/السواق، `track.html`، تنبيه الأونلاين، قسم الإدارة | PR **مسودة** فوق #545؛ يتدمج **بعد** تجربة #545. اتجرّب آليًا بقاعدة وهمية بس، مش على الموبايل |
+| b38.18 (`bp-pos-v292`، `bp-order-v28`): زر الشكوى على كروت Storico و«Registra reclamo» في قسم الإدارة | PR **مسودة**، مستني «Ready for review» |
 
 ## قاعدة العمل على قاعدة البيانات (طلبك، 3/12)
 القراءة والكتابة مسموحين، لكن **أي تعديل أو حذف أو migration على قاعدة المحل لازم يتعرض بوضوح وتتاخد موافقة صريحة قبل التنفيذ**.
@@ -43,9 +43,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-03-b38.15` · commit `3e6e701`؛ بعده PRs توثيق، وتغيير رقم المثال في `config/tenant.js` |
-| الاعتماد | ✅ على الموبايل 3/12/2026 |
-| الكاش | `sw.js` = `bp-pos-v288` · `sw-order.js` = `bp-order-v24` |
+| البيلد | `voice-v2026-12-04-b38.17` · merge `28a7e38` |
+| الاعتماد | ⏳ b38.17 لسه ما اتعتمدتش؛ آخر معتمد b38.15 |
+| الكاش | `sw.js` = `bp-pos-v291` · `sw-order.js` = `bp-order-v27` |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -58,7 +58,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `foto-menu.js`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `STATE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`.
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`، `complaints_01.sql`، `complaints_02.sql`.
 - `logo.png` و`favicon.png` في الجذر شكلهم مكررين من `config/brand/` (اتأكد قبل المسح).
 
 ## مفتوح
