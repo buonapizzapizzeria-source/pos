@@ -113,6 +113,12 @@ h1{font-size:22px;margin:0 0 4px}
 .qzc button.bad{background:#b42318;border-color:#b42318;color:#fff}
 .qzc button.nx{background:var(--run);border-color:var(--run);color:#fff}
 .qzr{margin:12px 0 0;font-size:14.5px;line-height:1.45}.qzr:empty{display:none}
+.cc-cta{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-bottom:14px;background:#e8590c;color:#fff;font:800 16px/1.35 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.35)}
+.cc-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cc-r button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.cc-r button.on{border-color:#e8590c;background:#e8590c;color:#fff}
+#ccNote{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+#ccBox .cc-cta{margin:10px 0 0}#ccBox>.cc-cta{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -120,6 +126,7 @@ h1{font-size:22px;margin:0 0 4px}
 <div class="wrap">
   <div class="brand">🍕 <span data-tpl="restaurant.name"></span></div>
   <div id="root"><div class="card err">Caricamento…</div></div>
+  <div id="ccBox"></div>
   <div class="phr tw" id="phr"></div>
   <div class="sapw" id="sapT"></div>
   <div id="quizT"></div>
@@ -455,6 +462,43 @@ timer = setInterval(tick, POLL_MS);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
 window.addEventListener('online', load);
 window.addEventListener('focus', load);
+</script>
+<script>
+/* b38.17: segnalazione rapida dal cliente (rpc get_track_complaint / submit_track_complaint, sql/complaints_02.sql).
+   Il link Google resta visibile per tutti: questo si aggiunge, non lo sostituisce. */
+(function(){
+  var box=document.getElementById('ccBox'); if(!box||!token) return;
+  var info=null, open=false, sel='', sent=false, busy=false, sig='';
+  function paint(){
+    if(sent){ box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">🙏</div><strong>Grazie, abbiamo ricevuto la tua segnalazione.</strong><p class="sub">Ci scusiamo: la stiamo guardando subito e ti ricontattiamo.</p></div>'; return; }
+    if(!info||!info.show){ box.innerHTML=''; return; }
+    if(!info.can_send){ box.innerHTML='<div class="card" style="text-align:center">✅ Segnalazione ricevuta, ce ne stiamo occupando.</div>'; return; }
+    if(!open){ box.innerHTML='<button type="button" class="cc-cta" data-cca="open">🆘 Qualcosa non va con il tuo ordine?<br>Dillo prima a noi: rimediamo subito</button>'; return; }
+    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong><div class="cc-r">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>'+
+      '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">Invia segnalazione</button></div>';
+  }
+  async function check(){
+    if(sent||open||busy||document.hidden) return;
+    try{ var r=await sb.rpc('get_track_complaint',{p_token:token}); if(r.error||!r.data||open||sent) return;
+      var s=JSON.stringify(r.data); if(s===sig) return; sig=s; info=r.data; paint(); }catch(_){}
+  }
+  box.addEventListener('click',async function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.getAttribute('data-cca')==='open'){ open=true; sel=info.reasons.length===1?info.reasons[0].code:''; paint(); return; }
+    if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); box.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
+    if(b.getAttribute('data-cca')!=='send'||busy) return;
+    var msg=document.getElementById('ccMsg');
+    if(!sel){ msg.textContent='Scegli cosa è successo.'; return; }
+    busy=true; b.disabled=true; msg.textContent='Invio…';
+    try{
+      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:document.getElementById('ccNote').value||null});
+      if(r.error||!r.data||!r.data.ok) throw 0;
+      sent=true; paint();
+    }catch(_){ b.disabled=false; msg.textContent='Invio non riuscito. Riprova o chiamaci.'; }
+    busy=false;
+  });
+  check(); setInterval(check,20000);
+})();
 </script>
 </body>
 </html>
