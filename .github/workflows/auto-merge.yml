@@ -1,0 +1,75 @@
+# Auto-merge: unisce da solo le Pull Request dei rami di lavoro su main.
+# Si attiva solo se: PR dello stesso repository, ramo di lavoro (vedi WORK_BRANCHES),
+# non in bozza (draft), senza conflitti. Le PR in bozza restano ferme finché non
+# vengono segnate "Ready for review".
+# Per fermarlo: variabile del repository AUTO_MERGE_DISABLED=true, oppure l'etichetta
+# "no-auto-merge" sulla PR, oppure aprire la PR come bozza.
+name: auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      vars.AUTO_MERGE_DISABLED != 'true' &&
+      !contains(github.event.pull_request.labels.*.name, 'no-auto-merge')
+    steps:
+      - name: Merge work-branch PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+
+          # Rami di lavoro ammessi (glob di shell). b38.15-..., docs-..., dev/..., feature/..., fix/...
+          WORK_BRANCHES='b[0-9]* docs-* dev/* feature/* fix/*'
+          ok=0
+          for p in $WORK_BRANCHES; do
+            case "$HEAD_REF" in $p) ok=1 ;; esac
+          done
+          if [ "$ok" != 1 ]; then
+            echo "Ramo '$HEAD_REF' non è un ramo di lavoro: nessun merge automatico."
+            exit 0
+          fi
+
+          # GitHub calcola la mergeability in modo asincrono: aspetta fino a ~60 s.
+          state=unknown
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            state=$(gh api "repos/$REPO/pulls/$PR" --jq '.mergeable_state')
+            echo "Tentativo $i: mergeable_state=$state"
+            case "$state" in unknown) sleep 5 ;; *) break ;; esac
+          done
+
+          case "$state" in
+            dirty)
+              echo "::warning::La PR #$PR ha conflitti con main: nessun merge automatico. Risolvi i conflitti e aggiorna il ramo."
+              exit 0 ;;
+            clean|unstable|has_hooks)
+              gh pr merge "$PR" --repo "$REPO" --merge --match-head-commit "$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
+              echo "PR #$PR unita in main." ;;
+            blocked|behind)
+              # Check obbligatori in corso o regole non ancora soddisfatte: prova l'auto-merge di GitHub
+              # (richiede "Allow auto-merge" attivo nelle impostazioni del repository).
+              gh pr merge "$PR" --repo "$REPO" --merge --auto \
+                || echo "::warning::PR #$PR bloccata (stato: $state) e auto-merge di GitHub non disponibile."
+              ;;
+            *)
+              echo "::warning::Stato '$state' non gestito per la PR #$PR: nessun merge automatico." ;;
+          esac
