@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-04-b38.17 (reclami: storico con stato nell’avviso, segno priorità su cucina/pizzaiolo/autista, avviso reclami online, sezione gestione con filtri, analisi e motivi) -->
 <!-- BUILD: voice-v2026-12-03-b38.16 (reclami clienti: pulsante sugli ordini, avviso su numero/chiamata, compensazione con un tocco, CLIENTE PRIORITARIO su comanda e consegna) -->
 <!-- BUILD: voice-v2026-12-03-b38.15 (guida e Readme, messaggi di sistema, avvisi e stampa in arabo standard semplice; stampe e scontrini restano in italiano; TTS invariato) · prima: b38.14 (traduzione araba, lotto 3: Acquisti/Magazzino/Fornitori, Contabilità articoli, Fedeltà/Promo/Regali, Gestione menu e aggiunte, crediti, accesso e funzioni vocali in arabo standard semplice; nomi di prodotti, categorie, ingredienti e formati restano in italiano; Contabilità articoli in una lingua (L()); contatori dei riepiloghi già tradotti (niente ping-pong IT/AR); annunci vocali invariati) -->
 <!-- BUILD: voice-v2026-12-03-b38.13 (traduzione araba, lotto 2: Ordini aperti, Storico, consegne/autisti, Giro, Piano, chiamate, cucina/pizzaiolo/KDS in arabo standard semplice; pannello Giri (data-noar) in una lingua sola con L(it, ar); testi doppi: niente divisione se l'italiano sta tra due parti arabe, numeri davanti/dopo conservati; «senza» nelle righe resta italiano; schede mostrate dai layer esterni (autisti, chiamate) tradotte subito; regole per contatori (ritardi, radar, piano). Messaggi al cliente e annunci vocali (TTS) non toccati; parser, layer e stampa non toccati) -->
@@ -6,7 +7,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-03-b38.16";</script>
+<script>window.BP_BUILD="voice-v2026-12-04-b38.17";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -48517,6 +48518,42 @@ html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{m
 #bpCcModal input,#bpCcModal select{width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid #d0d5dd;border-radius:10px;padding:6px 10px;margin-bottom:10px}
 #bpCcModal .msg{color:#b42318;font-weight:800;min-height:20px}
 #bpCcToast{position:fixed;left:12px;right:12px;bottom:90px;z-index:2147483640;background:#14301f;color:#fff;border-radius:12px;padding:12px;font-weight:800;text-align:center}
+.bpcc-h{font-size:12px;border-top:1px dashed rgba(0,0,0,.15);padding-top:2px}
+.bpcc-prio{box-shadow:0 0 0 3px #d92d20!important}
+#openOrders .order.bpcc-prio{flex-wrap:wrap}
+.bpcc-prio::before{content:"★ PRIORITÀ / ATTENZIONE";display:block;background:#d92d20;color:#fff;font:900 12px/1.6 system-ui,sans-serif;text-align:center;border-radius:6px;margin-bottom:4px;flex:1 0 100%;grid-column:1/-1}
+.pz-row.bpcc-prio{flex-wrap:wrap}
+#bpCcOnline{position:fixed;left:8px;right:8px;top:calc(var(--bp-hdr,60px) + 6px);max-width:480px;margin:0 auto;z-index:99990;background:#b42318;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#bpCcOnline button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:9px 16px;font-weight:900;margin:6px 6px 0 0}
+#bpCcAdm{position:fixed;inset:0;z-index:99980;background:#f6f4ef;color:#1f2328;display:flex;flex-direction:column}
+#bpCcAdm .cc-head{display:flex;gap:8px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 8px;font-size:18px}
+#bpCcAdm .cc-head b{flex:1}
+#bpCcAdm button,#bpCcAdm select,#bpCcAdm input:not([type=checkbox]){min-height:40px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#1f2328;font-weight:800;padding:6px 12px;font-size:14px;width:auto}
+#bpCcAdm .cc-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;flex:0 0 auto}
+#bpCcAdm .cc-tabs button{white-space:nowrap;flex:0 0 auto}
+#bpCcAdm .cc-tabs button.on{background:#1f2328;color:#fff}
+#bpCcAdm .cc-body{flex:1;overflow-y:auto;padding:0 12px 90px;max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+#bpCcAdm .cc-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px;border-inline-start:5px solid #d0d5dd}
+#bpCcAdm .cc-card.st-open{border-inline-start-color:#d92d20}
+#bpCcAdm .cc-card.st-compensated_pending{border-inline-start-color:#f79009}
+#bpCcAdm .cc-card.st-resolved{border-inline-start-color:#16794b}
+#bpCcAdm .cc-card.off{opacity:.55}
+#bpCcAdm .cc-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#bpCcAdm .cc-top span{font-size:12px;font-weight:800;color:#475467;text-align:end}
+#bpCcAdm .cc-sub{font-size:13px;color:#667085}
+#bpCcAdm .bpcc-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#bpCcAdm .bpcc-row a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d0d5dd;border-radius:10px;text-decoration:none}
+#bpCcAdm .cc-bar{display:grid;grid-template-columns:minmax(90px,45%) 1fr 28px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+#bpCcAdm .cc-bar i{background:#f2f4f7;border-radius:6px;height:10px;overflow:hidden}
+#bpCcAdm .cc-bar u{display:block;height:100%;background:#d92d20}
+#bpCcAdm .cc-bar em{font-style:normal;font-weight:900;text-align:end}
+#bpCcAdm .cc-add{margin-bottom:10px}
+#bpCcAdm .cc-form{display:flex;flex-direction:column;gap:8px}
+#bpCcAdm .cc-form input:not([type=checkbox]),#bpCcAdm .cc-form select{width:100%;box-sizing:border-box}
+#bpCcAdm .cc-chk{display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;margin:0}
+#bpCcAdm .cc-chk input{width:22px!important;height:22px!important;min-height:0!important;flex:0 0 22px;margin:0!important;padding:0!important}
+#bpCcAdm .cc-empty{text-align:center;color:#667085;padding:30px}
+@media print{#bpCcOnline,#bpCcAdm{display:none!important}}
 </style>
 <script id="bpCcJs">
 /* b38.16: reclami e compensazioni (tabelle complaint_reasons / customer_complaints, sql/complaints_01.sql) */
@@ -48533,6 +48570,8 @@ try{(function(){
  function date(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}
  function toast(t){var x=$('bpCcToast');if(x)x.remove();x=document.createElement('div');x.id='bpCcToast';x.setAttribute('data-noar','1');x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},5000)}
  function compLabel(c){var t=CTYPES[c.comp_type];if(!t)return '';var v=Number(c.comp_value||0),s=L(t[0],t[1]);if(c.comp_type==='discount_percent')s+=' '+v+'%';else if(v>0&&(c.comp_type==='discount_amount'||c.comp_type==='wallet_gift'))s+=' '+money(v);return s}
+ var STATUS={open:['Aperto','مفتوحة'],compensated_pending:['Compenso concordato','تعويض متفق عليه'],resolved:['Chiuso','مغلقة'],rejected_abuse:['Respinto','مرفوضة']};
+ function stLabel(v){var t=STATUS[v];return t?L(t[0],t[1]):v}
  function reasonLabel(r){return (r.emoji?r.emoji+' ':'')+L(r.label_it,r.label_ar)}
 
  function loadReasons(){
@@ -48548,7 +48587,7 @@ try{(function(){
   var p=sb.rpc('bp_complaint_summary',{p_phone:k}).then(function(r){if(r.error){delete cache[k];console.warn('[cc]',r.error.message);return null}return r.data},function(){delete cache[k];return null});
   cache[k]={t:Date.now(),p:p};return p;
  }
- function refresh(){cache={};prio={};shownKey='';var b=$('bpCcBox');if(b)b.hidden=true;var c=document.querySelector('#bpCallBar .bpcc-call');if(c)c.remove()}
+ function refresh(){setTimeout(function(){try{poll();if($('bpCcAdm'))admLoad()}catch(e){console.warn('[cc]',e)}},300);cache={};prio={};shownKey='';var b=$('bpCcBox');if(b)b.hidden=true;var c=document.querySelector('#bpCallBar .bpcc-call');if(c)c.remove()}
 
  /* ---------- avviso sopra i dati del cliente ---------- */
  function box(){
@@ -48562,7 +48601,9 @@ try{(function(){
   var b=box();if(!b)return;
   if(!worth(s)){b.hidden=true;return}
   var c=s.last_complaint, open=s.last_open, h='<b class="t">⚠️ '+L('Cliente con reclami','عميل له شكاوى')+'</b><div>'+ratio(s)+'</div>';
-  if(c)h+='<div>'+date(c.created_at)+' · '+esc(reasonLabel(c))+(c.note?' · «'+esc(c.note)+'»':'')+'</div>';
+  var hist=(s.history&&s.history.length)?s.history:(c?[c]:[]);
+  hist.slice(0,5).forEach(function(x){h+='<div class="bpcc-h">'+date(x.created_at)+' · '+esc(reasonLabel(x))+' · <b>'+esc(stLabel(x.status))+'</b>'+(x.note?' · «'+esc(x.note)+'»':'')+'</div>'});
+  if(hist.length>5)h+='<div class="bpcc-h">… +'+(hist.length-5)+'</div>';
   if(open){h+='<div>🔴 '+L('Aperto: ','مفتوحة: ')+date(open.created_at)+' · '+esc(reasonLabel(open))+(open.note?' · «'+esc(open.note)+'»':'')+'</div>'
     +'<div class="bpcc-row"><button type="button" data-cc="decide" data-id="'+open.id+'">🎁 '+L('Compensa','حدّد تعويضاً')+'</button><button type="button" data-cc="done" data-id="'+open.id+'">✔ '+L('Risolto','تم الحل')+'</button></div>'}
   (s.pending_comps||[]).forEach(function(p){
@@ -48736,6 +48777,9 @@ try{(function(){
   var a=t.getAttribute('data-cc'), id=Number(t.getAttribute('data-id'));
   e.preventDefault();e.stopPropagation();
   if(a==='chip')return openAlert();
+  if(a==='adm')return admOpen('all');
+  if(a==='admr'){admOpen('reasons');return loadAllReasons()}
+  if(a==='onopen'||a==='onseen'){var el=$('bpCcOnline');if(el){setSeen(el._ids||[]);el.remove()}return a==='onopen'?admOpen('online'):undefined}
   if(t.closest('#bpCcModal'))close();
   if(a==='shut')return;
   if(a==='order')return openForOrder(t.getAttribute('data-oid-cc'));
@@ -48798,6 +48842,171 @@ try{(function(){
   if(!channel)try{channel=sb.channel('bp-cc').on('postgres_changes',{event:'*',schema:'public',table:'customer_complaints'},function(){refresh()}).subscribe()}catch(e){console.warn('[cc]',e)}
  }
  bpOnShowApp(start,1500);
+
+ /* ---------- b38.17: segno di priorita' sulle schermate di cucina, pizzaiolo e autista ---------- */
+ var prioIds={}, lastPoll=0;
+ function staff(){return /^(manager|cashier|kitchen|driver|pizzaiolo)$/.test(window.BP_ROLE||'')&&typeof sb!=='undefined'&&!!sb}
+ function pollPrio(){
+  if(!staff()||!navigator.onLine)return;
+  sb.rpc('bp_priority_orders').then(function(r){if(r.error||!Array.isArray(r.data))return;var m={};r.data.forEach(function(i){m[i]=1});prioIds=m;decorate()},function(){});
+ }
+ /* solo classi CSS: il testo delle card non cambia (bpOrderKey legge l'h3) */
+ function mark(el,id){if(el)el.classList.toggle('bpcc-prio',!!prioIds[id])}
+ function idOf(t){var m=/#(\d+)/.exec(t||'');return m?m[1]:null}
+ function decorate(){
+  document.querySelectorAll('.k35-th b').forEach(function(b){mark(b.closest('.k35-t'),idOf(b.textContent))});
+  document.querySelectorAll('.pz-pill').forEach(function(b){mark(b.closest('.pz-card,.pz-row'),idOf(b.textContent))});
+  document.querySelectorAll('#openOrders .order').forEach(function(c){mark(c,bpOrderKey(c))});
+  document.querySelectorAll('.route-stop-item').forEach(function(c){mark(c,idOf(c.textContent))});
+ }
+
+ /* ---------- avviso in cassa per i reclami arrivati dal link di tracking ---------- */
+ var seenKey='bp_cc_seen', rung={};
+ function seen(){try{return JSON.parse(localStorage.getItem(seenKey)||'[]')}catch(e){return[]}}
+ function setSeen(ids){try{localStorage.setItem(seenKey,JSON.stringify(seen().concat(ids).slice(-200)))}catch(e){}}
+ function beep(){try{var C=window.AudioContext||window.webkitAudioContext,a=new C();[0,.28,.56].forEach(function(t){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.18)});setTimeout(function(){a.close()},1200)}catch(e){}}
+ function pollOnline(){
+  if(!allowed()||!navigator.onLine)return;
+  sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
+   if(r.error||!r.data)return;var old=seen(),list=r.data.filter(function(x){return old.indexOf(x.id)<0}),el=$('bpCcOnline');
+   if(!list.length){if(el)el.remove();return}
+   if(!el){el=document.createElement('div');el.id='bpCcOnline';el.setAttribute('data-noar','1');document.body.appendChild(el)}
+   var x=list[0],rs=reasons.filter(function(y){return y.id===x.reason_id})[0];
+   el.innerHTML='<b>🚨 '+L('Reclamo online','شكوى من الزبون')+(list.length>1?' ('+list.length+')':'')+'</b><div>#'+esc(x.order_id||'—')+(rs?' · '+esc(reasonLabel(rs)):'')+(x.note?' · «'+esc(x.note)+'»':'')+'</div><div class="bpcc-row"><button type="button" data-cc="onopen">'+L('Apri','فتح')+'</button><button type="button" data-cc="onseen">'+L('Visto','تمت الرؤية')+'</button></div>';
+   el._ids=list.map(function(y){return y.id});
+   if(list.some(function(y){return !rung[y.id]})){list.forEach(function(y){rung[y.id]=1});beep()}
+  },function(){});
+ }
+ function poll(){lastPoll=Date.now();pollPrio();pollOnline()}
+
+ /* ---------- gestione reclami: filtri, analisi, motivi ---------- */
+ var adm={tab:'all',days:90,rows:[],err:'',loading:false};
+ var DOW=[['Lun','الاثنين'],['Mar','الثلاثاء'],['Mer','الأربعاء'],['Gio','الخميس'],['Ven','الجمعة'],['Sab','السبت'],['Dom','الأحد']];
+ function admOpen(tab){
+  if(!allowed())return toast(L('Solo cassa o responsabile.','للكاشير أو المدير فقط.'));
+  admClose();adm.tab=tab||'all';
+  var m=document.createElement('div');m.id='bpCcAdm';m.setAttribute('data-noar','1');m.className='no-print';
+  document.body.appendChild(m);
+  m.addEventListener('click',admClick);
+  m.addEventListener('change',function(e){if(e.target.id==='bpCcDays'){adm.days=Number(e.target.value);admLoad()}});
+  loadReasons().then(admPaint);admLoad();
+ }
+ function admClose(){var m=$('bpCcAdm');if(m)m.remove()}
+ function admLoad(){
+  adm.loading=true;admPaint();
+  var q=sb.from('customer_complaints').select('*,complaint_reasons(label_it,label_ar,emoji)').order('created_at',{ascending:false}).limit(1000);
+  /* aperti e in attesa si vedono sempre, anche se vecchi */
+  if(adm.days)q=q.or('created_at.gte.'+new Date(Date.now()-adm.days*86400000).toISOString()+',status.in.(open,compensated_pending)');
+  q.then(function(r){adm.loading=false;adm.err=r.error?r.error.message:'';adm.rows=r.data||[];admPaint()},function(e){adm.loading=false;adm.err=String(e&&e.message||e);admPaint()});
+ }
+ function reasonOf(c){return c.complaint_reasons||reasons.filter(function(r){return r.id===c.reason_id})[0]||{label_it:'?',label_ar:'؟'}}
+ function card(c){
+  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · #'+c.order_id:'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
+  if(c.note)h+='<div>«'+esc(c.note)+'»</div>';
+  if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → #'+c.comp_order_id:'')+'</div>';
+  h+='<div class="bpcc-row">';
+  if(c.status==='open')h+='<button type="button" data-a="comp" data-id="'+c.id+'">🎁 '+L('Compensa','تعويض')+'</button>';
+  if(c.status==='open'||c.status==='compensated_pending')h+='<button type="button" data-a="done" data-id="'+c.id+'">✔ '+L('Chiudi','إغلاق')+'</button><button type="button" data-a="abuse" data-id="'+c.id+'">🚫 '+L('Respingi','رفض')+'</button>';
+  if(p.length>=9)h+='<a href="tel:'+esc(c.phone)+'">📞</a><a target="_blank" rel="noopener" href="https://wa.me/'+(p.length<=10?'39':'')+p+'">💬</a>';
+  return h+'</div></div>';
+ }
+ function bars(title,map,labels){
+  var keys=Object.keys(map);if(!keys.length)return '';
+  if(labels)keys.sort(function(a,b){return Number(a)-Number(b)});else keys.sort(function(a,b){return map[b]-map[a]});
+  var max=Math.max.apply(null,keys.map(function(k){return map[k]}));
+  return '<div class="cc-card"><b>'+title+'</b>'+keys.map(function(k){return '<div class="cc-bar"><span>'+esc(labels?labels(k):k)+'</span><i><u style="width:'+Math.round(map[k]*100/max)+'%"></u></i><em>'+map[k]+'</em></div>'}).join('')+'</div>';
+ }
+ function count(rows,f){var m={};rows.forEach(function(c){var k=f(c);if(k!=null&&k!=='')m[k]=(m[k]||0)+1});return m}
+ function dur(v){return v==null?null:v<20?'< 20 min':v<=35?'20–35 min':v<=60?'36–60 min':'> 60 min'}
+ function stats(){
+  var from=adm.days?Date.now()-adm.days*86400000:0;
+  var v=adm.rows.filter(function(c){return c.status!=='rejected_abuse'&&new Date(c.created_at).getTime()>=from});
+  if(!v.length)return '<p class="cc-empty">'+L('Nessun dato nel periodo.','لا توجد بيانات في هذه الفترة.')+'</p>';
+  return '<p class="cc-sub">'+L(v.length+' reclami (esclusi i respinti)',v.length+' شكوى (بدون المرفوضة)')+'</p>'
+   +bars(L('Per motivo','حسب السبب'),count(v,function(c){return reasonLabel(reasonOf(c))}))
+   +bars(L('Per giorno dell’ordine','حسب يوم الطلب'),count(v,function(c){return c.order_dow}),function(k){var d=DOW[k-1];return d?L(d[0],d[1]):k})
+   +bars(L('Per ora dell’ordine','حسب ساعة الطلب'),count(v,function(c){return c.order_hour}),function(k){return k+':00'})
+   +bars(L('Per zona (consegne)','حسب المنطقة (توصيل)'),count(v,function(c){return c.delivery_zone}))
+   +bars(L('Per autista','حسب السائق'),count(v,function(c){return c.driver_email&&String(c.driver_email).split('@')[0]}))
+   +bars(L('Tempo di preparazione','مدة التجهيز'),count(v,function(c){return dur(c.prep_minutes)}))
+   +bars(L('Tempo di consegna','مدة التوصيل'),count(v,function(c){return dur(c.delivery_minutes)}));
+ }
+ function frequent(){
+  var m={};adm.rows.forEach(function(c){if(c.phone_key)(m[c.phone_key]=m[c.phone_key]||[]).push(c)});
+  var list=Object.keys(m).filter(function(k){return m[k].length>1}).sort(function(a,b){return m[b].length-m[a].length});
+  if(!list.length)return '<p class="cc-empty">'+L('Nessun cliente con più di un reclamo.','لا يوجد عميل بأكثر من شكوى.')+'</p>';
+  return list.map(function(k){var a=m[k],rej=a.filter(function(c){return c.status==='rejected_abuse'}).length;
+   return '<div class="cc-card"><div class="cc-top"><b>📞 '+esc(a[0].phone||k)+'</b><span>'+a.length+' '+L('reclami','شكاوى')+(rej?' · '+rej+' '+L('respinti','مرفوضة'):'')+'</span></div>'+a.slice(0,6).map(function(c){return '<div class="cc-sub">'+date(c.created_at)+' · '+esc(reasonLabel(reasonOf(c)))+' · '+esc(stLabel(c.status))+'</div>'}).join('')+'</div>'}).join('');
+ }
+ function reasonsTab(){
+  return '<button type="button" class="cc-add" data-a="rnew">➕ '+L('Nuovo motivo','سبب جديد')+'</button>'+(adm.reasons||[]).map(function(r){
+   return '<div class="cc-card'+(r.active?'':' off')+'"><div class="cc-top"><b>'+esc((r.emoji||'')+' '+r.label_it)+'</b><span>'+(r.active?(r.show_online?'🌐':''):L('Disattivato','موقوف'))+'</span></div><div class="cc-sub">'+esc(r.label_ar)+(r.default_comp_type?' · 🎁 '+esc(compLabel({comp_type:r.default_comp_type,comp_value:r.default_comp_value})):'')+'</div><div class="bpcc-row"><button type="button" data-a="redit" data-id="'+r.id+'">✏️ '+L('Modifica','تعديل')+'</button></div></div>'}).join('');
+ }
+ function loadAllReasons(){return sb.from('complaint_reasons').select('*').order('sort_order').then(function(r){adm.reasons=r.data||[];admPaint()})}
+ function reasonForm(r){
+  var m=$('bpCcAdm'),b=m&&m.querySelector('.cc-body');if(!b)return;adm.editing=r||{};r=adm.editing;
+  var chk=function(id,on,t){return '<label class="cc-chk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+t+'</label>'};
+  b.innerHTML='<div class="cc-card cc-form"><input id="ccIt" maxlength="60" placeholder="Nome (italiano)" value="'+esc(r.label_it||'')+'"><input id="ccAr" maxlength="60" placeholder="الاسم بالعربية" value="'+esc(r.label_ar||'')+'"><input id="ccEm" maxlength="4" placeholder="Emoji" value="'+esc(r.emoji||'')+'">'
+   +'<select id="ccCt"><option value="">'+L('Nessuna compensazione predefinita','بدون تعويض افتراضي')+'</option>'+Object.keys(CTYPES).map(function(t){return '<option value="'+t+'"'+(r.default_comp_type===t?' selected':'')+'>'+L(CTYPES[t][0],CTYPES[t][1])+'</option>'}).join('')+'</select><input id="ccCv" inputmode="decimal" placeholder="'+L('Valore (€ o %)','القيمة (€ أو %)')+'" value="'+(r.default_comp_value!=null?r.default_comp_value:'')+'">'
+   +chk('ccOn',r.show_online!==false,L('Visibile al cliente online','يظهر للزبون أونلاين'))+chk('ccAc',r.active!==false,L('Attivo','مفعّل'))
+   +'<div class="msg" id="ccMsg"></div><div class="bpcc-row"><button type="button" data-a="rsave">💾 '+L('Salva','حفظ')+'</button><button type="button" data-a="rcancel">✖ '+L('Annulla','إلغاء')+'</button></div></div>';
+ }
+ function reasonSave(){
+  var r=adm.editing||{},it=$('ccIt').value.trim(),ar=$('ccAr').value.trim(),ct=$('ccCt').value||null,cv=$('ccCv').value.trim()===''?null:num($('ccCv').value),msg=$('ccMsg');
+  if(!it)return msg.textContent=L('Scrivi il nome.','اكتب الاسم.');
+  if(cv!=null&&(cv<0||(ct==='discount_percent'&&cv>100)))return msg.textContent=L('Valore non valido.','قيمة غير صحيحة.');
+  var row={label_it:it,label_ar:ar||it,emoji:$('ccEm').value.trim()||null,default_comp_type:ct,default_comp_value:ct?cv:null,show_online:$('ccOn').checked,active:$('ccAc').checked};
+  if(!r.id){row.code='c_'+Date.now().toString(36);row.sort_order=100}
+  var q=r.id?sb.from('complaint_reasons').update(row).eq('id',r.id):sb.from('complaint_reasons').insert(row);
+  msg.textContent='…';
+  q.select('id').then(function(res){
+   if(res.error||!res.data||!res.data.length)return msg.textContent=L('Non salvato: ','لم يتم الحفظ: ')+(res.error?res.error.message:L('permessi','صلاحيات'));
+   adm.editing=null;reasons=[];try{localStorage.removeItem('bp_cc_reasons')}catch(e){}loadReasons();loadAllReasons();
+  },function(e){msg.textContent=String(e&&e.message||e)});
+ }
+ function admPaint(){
+  var m=$('bpCcAdm');if(!m||(adm.tab==='reasons'&&adm.editing))return;
+  var openRows=adm.rows.filter(function(c){return c.status==='open'||c.status==='compensated_pending'});
+  var tabs=[['all',L('Tutti','الكل')],['open',L('Aperti','مفتوحة / تحتاج تعويض')+' ('+openRows.length+')'],['online','🌐 '+L('Online','أونلاين')],['freq',L('Più frequenti','الأكثر تكراراً')],['stats','📊 '+L('Analisi','التحليل')]];
+  if(window.BP_ROLE==='manager')tabs.push(['reasons','⚙️ '+L('Motivi','الأسباب')]);
+  var body;
+  if(adm.tab==='reasons')body=reasonsTab();
+  else if(adm.loading)body='<p class="cc-empty">…</p>';
+  else if(adm.err)body='<p class="cc-empty">'+L('Errore: ','خطأ: ')+esc(adm.err)+'</p>';
+  else if(adm.tab==='freq')body=frequent();
+  else if(adm.tab==='stats')body=stats();
+  else{var rows=adm.tab==='open'?openRows:adm.tab==='online'?adm.rows.filter(function(c){return c.source==='track_online'}):adm.rows;
+   body=rows.length?rows.slice(0,200).map(card).join(''):'<p class="cc-empty">'+L('Nessun reclamo.','لا توجد شكاوى.')+'</p>'}
+  var old=m.querySelector('.cc-body'),top=old?old.scrollTop:0;
+  m.innerHTML='<div class="cc-head"><b>⚠️ '+L('Reclami','الشكاوى')+'</b><select id="bpCcDays">'+[[30,L('30 giorni','30 يوماً')],[90,L('90 giorni','90 يوماً')],[0,L('Tutto','الكل')]].map(function(o){return '<option value="'+o[0]+'"'+(adm.days===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><button type="button" data-a="x">✕</button></div><div class="cc-tabs">'+tabs.map(function(t){return '<button type="button" data-t="'+t[0]+'"'+(adm.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div class="cc-body">'+body+'</div>';
+  m.querySelector('.cc-body').scrollTop=top;
+ }
+ function admClick(e){
+  e.stopPropagation();
+  var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-t')){adm.tab=b.getAttribute('data-t');adm.editing=null;admPaint();if(adm.tab==='reasons')loadAllReasons();return}
+  var a=b.getAttribute('data-a'),id=Number(b.getAttribute('data-id'));
+  if(a==='x')return admClose();
+  if(a==='rnew')return reasonForm(null);
+  if(a==='redit')return reasonForm((adm.reasons||[]).filter(function(r){return r.id===id})[0]);
+  if(a==='rcancel'){adm.editing=null;return admPaint()}
+  if(a==='rsave')return reasonSave();
+  var c=adm.rows.filter(function(x){return x.id===id})[0];if(!c)return;
+  if(a==='comp')return openSheet({complaint:c,phone:c.phone});
+  if(a==='done'||a==='abuse'){
+   if(!confirm(a==='done'?L('Chiudere il reclamo come risolto?','إغلاق الشكوى كمحلولة؟'):L('Respingere il reclamo (abuso o non fondato)?','رفض الشكوى (غير صحيحة أو إساءة استخدام)؟')))return;
+   sb.from('customer_complaints').update({status:a==='done'?'resolved':'rejected_abuse'}).eq('id',id).select('id').then(function(r){if(r.error||!r.data.length)return toast(L('Non salvato.','لم يتم الحفظ.'));refresh()});
+  }
+ }
+ function mountAdm(){
+  if(!allowed())return;
+  var tl=document.querySelector('#ordersTab .topline');
+  if(tl&&!$('bpCcAdmBtn')){var b=document.createElement('button');b.type='button';b.id='bpCcAdmBtn';b.className='secondary btn-sm';b.setAttribute('data-noar','1');b.setAttribute('data-cc','adm');b.textContent='⚠️ '+L('Reclami','الشكاوى');tl.appendChild(b)}
+  var g=document.querySelector('#settingsTab .bp-set-grid');
+  if(window.BP_ROLE==='manager'&&g&&!$('bpCcSet')){var d=document.createElement('div');d.id='bpCcSet';d.className='bp-set-card';d.setAttribute('data-noar','1');d.innerHTML='<div class="bp-set-head"><span class="bp-set-ico">⚠️</span><h3>'+L('Reclami clienti','شكاوى العملاء')+'</h3></div><p class="bp-set-desc">'+L('Motivi, compensazioni predefinite, elenco e analisi.','أنواع الشكاوى والتعويض الافتراضي والقائمة والتحليل.')+'</p><button type="button" class="secondary" data-cc="admr">⚙️ '+L('Motivi','أنواع الشكاوى')+'</button> <button type="button" class="secondary" data-cc="adm">📋 '+L('Apri reclami','فتح الشكاوى')+'</button>';g.appendChild(d)}
+ }
+ bpOnShowApp(function(){setTimeout(poll,500)},2000);
+ setInterval(function(){if(document.hidden||!staff())return;try{decorate();mountAdm();if(Date.now()-lastPoll>45000)poll()}catch(e){console.warn('[cc]',e)}},1000);
 
  /* ---------- priorita' in stampa (anche per cucina/autista: la funzione risponde solo si/no) ---------- */
  var TXT='PRIORITÀ / ATTENZIONE';
