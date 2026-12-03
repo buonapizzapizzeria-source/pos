@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v284: b38.12 (traduzione araba lotto 1: arabo standard, niente parola per parola, testi doppi = una lingua): solo nuovo nome cache.
  * v283: b38.11 («cancellare tutto» = solo prodotti; prima il menu anche se non identico): solo nuovo nome cache.
  * v282: b38.10 (parser/voce ore di punta, Cancella tutto): solo nuovo nome cache.
  * v281: b38.9 (microfono: dizionario tipo ordine; pulsanti Pulisci/Svuota log separati): solo nuovo nome cache.
@@ -8,7 +9,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v283';
+const CACHE = 'bp-pos-v284';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
