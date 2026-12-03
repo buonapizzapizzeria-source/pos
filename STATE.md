@@ -44,9 +44,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-04-b38.17` · merge `28a7e38` |
-| الاعتماد | ⏳ b38.17 لسه ما اتعتمدتش؛ آخر معتمد b38.15 |
-| الكاش | `sw.js` = `bp-pos-v291` · `sw-order.js` = `bp-order-v27` |
+| البيلد | `voice-v2026-12-04-b38.18` · merge `7265cf8` (b38.19 في PR #549) |
+| الاعتماد | ⏳ b38.18 لسه ما اتعتمدتش؛ آخر معتمد b38.15 |
+| الكاش | `sw.js` = `bp-pos-v292` · `sw-order.js` = `bp-order-v28` |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
