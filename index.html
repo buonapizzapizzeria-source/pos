@@ -1,6 +1,7 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-02-b38.9";</script>
+<script>window.BP_BUILD="voice-v2026-12-03-b38.10";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1170,7 +1171,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.9
+ POS Pro v94 · b38.10
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -4250,8 +4251,8 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  <button class="blue btn-sm" onclick="runFullOrderExtraction(true)" style="padding:7px 12px;white-space:nowrap" title="Usa AI Gemini per testi complessi o in arabo/italiano" type="button">
  🤖 Estrai con AI
  </button>
- <button class="secondary btn-sm" onclick="el('voiceSmartInput').value='';el('voiceTranscriptBar').classList.add('hidden')" style="padding:5px 10px" title="Svuota solo il testo scritto qui sopra (il log voce resta)" type="button">
- ✖ Pulisci testo
+ <button class="secondary btn-sm bp-clrall" onclick="bpClearAll()" style="padding:5px 10px" title="Cancella in un tocco tutto il testo dell'ordine (e la ricerca). Non tocca il carrello né il log voce · مسح النص كله مرة واحدة" type="button">
+ 🗑️ Cancella tutto · مسح الكل
  </button>
  </div>
  </div>
@@ -6320,15 +6321,28 @@ function pkMsg(t, auto){
  if(auto){ clearTimeout(pkMsg._t); pkMsg._t = setTimeout(function(){ m.classList.add("hidden"); }, 5000); }
 }
 var PK_DIG = {zero:"0",uno:"1",una:"1",due:"2",tre:"3",quattro:"4",cinque:"5",sei:"6",sette:"7",otto:"8",nove:"9"};
-function pkListen(onText, onState){
+function pkListen(onText, onState, opt){
  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
  if(!SR){ alert("Il riconoscimento vocale non è supportato da questo browser. Usa il microfono 🎤 della tastiera."); return null; }
  var r = new SR(); r.lang = bpVoiceLang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
- r.onresult = function(e){ var t = ""; for(var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; onText(t.trim(), e.results[e.results.length - 1].isFinal); };
+ if(opt && opt.silence) r.bpSilenceMs = opt.silence; /* b38.10: resta in ascolto nelle pause brevi (vedi bp-v85-voice) */
+ r.onresult = function(e){ var t = ""; for(var i = 0; i < e.results.length; i++){ var x = String(e.results[i][0].transcript || "").trim(); if(x) t += (t ? " " : "") + x; } onText(t, e.results[e.results.length - 1].isFinal); }; /* b38.10: frasi separate da uno spazio («diavola» + «due coche») */
  r.onend = function(){ onState(false); }; r.onerror = function(){ onState(false); };
  try{ r.start(); onState(true); }catch(err){ onState(false); return null; }
  return r;
 }
+/* b38.10: «🗑️ Cancella tutto»: un tocco, subito. Ferma il microfono, svuota il testo dell'ordine e la ricerca del menu (senza ridisegni lettera per lettera).
+   Carrello, cliente e log voce restano come sono. */
+function bpClearAll(){
+ try{ if(typeof isListeningOrder !== "undefined" && isListeningOrder && voiceRec){ try{ voiceRec.onend = voiceRec.onerror = null; voiceRec.abort(); }catch(e){} isListeningOrder = false; var vb = el("voiceOrderBox"), vbt = el("voiceOrderBtn"); if(vb) vb.classList.remove("listening"); if(vbt){ vbt.classList.remove("listening"); vbt.textContent = "🎙️ Parla Ora"; } } }catch(e){ bpWarn(e); }
+ try{ if(window.bpVoice && window.bpVoice.cancel) window.bpVoice.cancel(); }catch(e){ bpWarn(e); }
+ var ta = el("voiceSmartInput"); if(ta){ ta.value = ""; try{ ta.dispatchEvent(new Event("input", {bubbles: true})); }catch(e){} }
+ try{ el("voiceTranscriptBar").classList.add("hidden"); }catch(e){}
+ var q = el("bpmQ"); if(q && q.value){ q.value = ""; try{ q.dispatchEvent(new Event("input", {bubbles: true})); }catch(e){} }
+ try{ setVoiceMsg("🗑️ Testo cancellato · اتمسح", ""); }catch(e){}
+ if(ta){ try{ ta.focus(); }catch(e){} }
+}
+window.bpClearAll = bpClearAll;
 function attachMic(id, kind, inline){
  var inp = el(id); if(!inp || inp.getAttribute("data-mic")) return;
  inp.setAttribute("data-mic", "1");
@@ -17167,8 +17181,8 @@ var AR_IT_NUM = {"due":2,"tre":3,"quattro":4,"cinque":5,"sei":6,"sette":7,"otto"
 var AR_IT_AR = {"دو":"due","دوي":"due","دووي":"due","تري":"tre","تره":"tre","تراي":"tre","كواترو":"quattro","كوارترو":"quattro","كواتر":"quattro","تشينكوي":"cinque","تشنكوي":"cinque","تشينكوه":"cinque","سيتي":"sette","سيتيه":"sette","اوتو":"otto","نوفي":"nove","ديتشي":"dieci","دييتشي":"dieci"};
 (function(){ for(var k in AR_IT_AR) AR_IT_NUM[k] = AR_IT_NUM[AR_IT_AR[k]]; })();
 var AR_GEN_MAP = {"بيتزا":"pizz","بيتزه":"pizz","بانيني":"panin","بانينو":"panin","ساندوتش":"panin","سندوتش":"panin","بياديني":"piadin","بيادينا":"piadin","بيدينا":"piadin","بيديني":"piadin","بيدينه":"piadin","بيادينه":"piadin","بنينو":"panin","بانينه":"panin"}, AR_HINT = null;
-var AR_LAT_GEN = {"pizza":"pizz","pizze":"pizz","pizzetta":"pizz","panino":"panin","panini":"panin","piadina":"piadin","piadine":"piadin"};
-var AR_IT_GEN = {"pizza":1,"pizze":1,"pizzetta":1,"panino":1,"panini":1,"piadina":1,"piadine":1};
+var AR_LAT_GEN = {"pizza":"pizz","pizze":"pizz","pizzetta":"pizz","panino":"panin","panini":"panin","piadina":"piadin","piadine":"piadin","bibita":"bibit","bibite":"bibit","bevanda":"bibit","bevande":"bibit"}; /* b38.10: anche bibita/bibite */
+var AR_IT_GEN = {"pizza":1,"pizze":1,"pizzetta":1,"panino":1,"panini":1,"piadina":1,"piadine":1,"bibita":1,"bibite":1,"bevanda":1,"bevande":1};
 var AR_SOLO = {"solo":1,"soltanto":1,"بس":1,"فقط":1};
 var AR_SENZA = {"بدون":1,"سنسا":1,"سينسا":1,"سنزا":1,"سينزا":1,"senza":1}, AR_EXTRA = {"كون":1,"بيو":1,"piu":1,"più":1,"زياده":1,"زود":1,"زوده":1,"اضافه":1,"ضيف":1,"مع":1}, AR_MAXI = {"ماكسي":1,"كبيره":1,"كبير":1,"ميجا":1,"جامبو":1}, AR_NORM = {"عادي":1,"عاديه":1,"صغيره":1,"صغير":1,"نورمال":1,"وسط":1};
 var AR_BABY = {"baby":1,"bebe":1,"bebè":1,"بيبي":1,"بيبى":1,"بيبيه":1,"بيبه":1,"بابي":1};
@@ -17228,7 +17242,47 @@ function bpTyAdj(p, w, i, toks){
 function arFindProduct(toks, i){
  var best = null, menuSaid = toks.some(function(w){ return window.bpMenuWordRx.test(w); });
  arWin(toks, i, 6).forEach(function(w){ if(w.len === 1 && BP_SIZE_WORD[toks[i]]) return; if(w.len > 1 && window.bpMenuWordRx.test(toks[i + w.len - 1])) return; /* "menu" in coda appartiene all'articolo dopo */ /* v53: finestra fino a 6 parole, cosi' una pizza dedicata a nome lungo vince sulla pizza base + modifiche */
- getActiveMenu().forEach(function(p){ var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0); if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
+ getActiveMenu().forEach(function(p){ var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; if(w.len > 1){ for(var __n = 1; __n < w.len; __n++){ var __tn = toks[i + __n]; if((AR_IT_NUM[__tn] != null || AR_NUM[__tn] != null) && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[__tn] || __tn) < 0) return; } } /* b38.10: «margherita due coca»: il numero in mezzo apre un altro articolo */ var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0); if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
+ });
+ try{ var __dp = bpDirectProduct(toks, i); if(__dp && (!best || (__dp.full && __dp.len >= best.len && __dp.p !== best.p))) best = __dp; }catch(e){ bpWarn(e); } /* b38.10: nome detto per intero (coca, coca zero, coche) batte lo scheletro fonetico approssimato */
+ return best;
+}
+/* b38.10: prodotto del menu con esattamente gli ingredienti di p + aggiunte (stessa categoria). Origano/olio/peperoncino (gratis) non contano;
+   patate = patatine, uovo = uova, prosciutto cotto = prosciutto. Maxi solo se il prodotto ha il prezzo Maxi. Nessun match = null (restano le aggiunte). */
+window.bpMenuCompose = function(p, add, size){
+ var FREE = {origano: 1, olio: 1, peperoncino: 1, aglio: 0};
+ var canon = function(x){ var k = ingNorm(x).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); if(/^patat/.test(k)) return "patat"; if(/^uov[ao]$/.test(k)) return "uov"; if(k === "prosciutto cotto" || k === "cotto" || k === "prosciutto") return "prosciutt"; if(/^melanzan/.test(k)) return "melanzan"; if(/^peperon[ie]$/.test(k)) return "peperon"; if(/^pomodorin/.test(k)) return "pomodorin"; return k.split(" ").map(function(w){ return w.length > 4 ? w.replace(/[aeio]$/, "") : w; }).join(" "); };
+ var setOf = function(list){ var o = {}; list.forEach(function(x){ var k = canon(x); if(k && !FREE[k]) o[k] = 1; }); return o; };
+ var base = setOf(parseIngredients(p.description || "")), want = {}, n = 0, k;
+ if(!Object.keys(base).length) return null;
+ for(k in base) want[k] = 1;
+ var plus = 0; (add || []).forEach(function(a){ var c = canon(a); if(c && !FREE[c] && !want[c]){ want[c] = 1; plus++; } });
+ if(!plus) return null;
+ for(k in want) n++;
+ var cat = String(p.category || ""), best = null;
+ getActiveMenu().forEach(function(q){
+  if(q === p || String(q.category || "") !== cat || /^\s*men[uù]\b/i.test(q.name)) return;
+  if(size === "Maxi" && !(Number(q.price_maxi) > 0)) return;
+  var qs = setOf(parseIngredients(q.description || "")), m = 0, ok = true;
+  for(var x in qs){ m++; if(!want[x]){ ok = false; break; } }
+  if(!ok || m !== n) return;
+  if(!best || String(q.name).length < String(best.name).length) best = q;
+ });
+ return best;
+};
+/* b38.10: match per parole intere del nome (singolare/plurale: coca/coche, pizza/pizze), quando lo scheletro fonetico non basta.
+   Parole del nome che sono numeri o misure (33, cl, 0,5, l) non contano; vince chi copre piu' parole, poi la categoria detta (AR_HINT), poi il nome piu' corto. */
+function bpWStem(w){ return String(w || "").replace(/h?[aeiou]$/, ""); }
+function bpDirectProduct(toks, i){
+ var t0 = toks[i]; if(!t0 || AR_RX.test(t0) || t0.length < 3 || AR_NUM[t0] != null || AR_IT_NUM[t0] != null || BP_ORDER_STOP[t0] || AR_IT_GEN[t0] || BP_SIZE_WORD[t0]) return null;
+ var best = null;
+ getActiveMenu().forEach(function(p){
+  var nw = ingNorm(p.name).split(/[^a-z0-9]+/).filter(function(x){ return x && !/^\d/.test(x) && !/^(cl|ml|l|lt|e|ed)$/.test(x); });
+  if(!nw.length || nw[0].length < 3) return;
+  var k = 0; while(k < nw.length && i + k < toks.length && (toks[i + k] === nw[k] || (nw[k].length >= 4 && bpWStem(toks[i + k]) === bpWStem(nw[k])))) k++;
+  if(!k) return;
+  var sc = k * 10 - (nw.length - k) * 0.5 - ingNorm(p.name).length * 0.01 + (AR_HINT && (ingNorm(p.name).indexOf(AR_HINT) >= 0 || ingNorm(p.category || "").indexOf(AR_HINT) >= 0) ? 5 : 0) - (/^menu\b/.test(ingNorm(p.name)) ? 6 : 0);
+  if(!best || sc > best.sc) best = {p: p, len: k, sc: sc, full: k === nw.length};
  });
  return best;
 }
@@ -17588,6 +17642,7 @@ function bpArParseBase(text){
  if(AR_LAT_GEN[w]) AR_HINT = AR_LAT_GEN[w];
  if(arIsSenza(w)){ mode = "r"; continue; }
  if(AR_EXTRA[w]){ mode = "e"; continue; }
+ if(cur && !cur.half && (w === "con" || w === "col" || w === "aggiungi" || w === "aggiunta" || w === "aggiunte")){ mode = "c"; continue; } /* b38.10: «con» = aggiunte sul prodotto appena detto (il menu le confronta dopo) */
  if(w === "و") continue;
  if(AR_SOLO[w]){ solo = true; continue; }
  var itn = AR_IT_NUM[w] != null ? AR_IT_NUM[w] : null;
@@ -17596,19 +17651,22 @@ function bpArParseBase(text){
  if(AR_NUM[w] != null || /^\d+$/.test(w) || itn != null){
  var nv = Math.max(1, Math.min(50, Number(itn != null ? itn : (/^\d+$/.test(w) ? w : AR_NUM[w])))), ahead = false;
  for(var a = 1; a <= 2; a++){ if(i + a < toks.length && toks[i + a] !== "و" && arFindProduct(toks, i + a)) ahead = true; }
- if(!ahead && cur && !mode && last === i){ cur.qty = nv; cur.explicit = true; pq = null; } else pq = nv;
+ var __nx1 = toks[i + 1] || "";
+ if(cur && !cur.half && cur.qty > nv && (__nx1 === "con" || __nx1 === "col" || arIsSenza(__nx1))){ cur.qty -= nv; cur = {p: cur.p, qty: nv, explicit: true, size: cur.size, baby: cur.baby, rem: [], add: [], menu: cur.menu}; items.push(cur); pq = null; mode = null; last = i + 1; continue; } /* b38.10: «tre margherite, una con funghi» = 2 + 1 */
+ if(!ahead && cur && !mode && last === i && !cur.explicit){ cur.qty = nv; cur.explicit = true; pq = null; } else pq = nv; /* b38.10: «due margherita una …» non riscrive il 2 */
  mode = null; continue;
  }
  if(AR_MAXI[w]){ if(cur && pq == null){ cur.size = "Maxi"; last = i + 1; } else pendSz = "Maxi"; continue; }
  if(AR_BABY[w]){ if(cur && pq == null){ cur.baby = true; last = i + 1; } else pendBaby = true; continue; }
  if(AR_NORM[w]){ if(cur){ cur.size = "Normale"; last = i + 1; } continue; } if(typeof BP_SIZE_WORD !== "undefined" && BP_SIZE_WORD[w]){ if(cur) last = i + 1; continue; } /* v96-fix3: "piccola"/"lattina" non sono ingredienti */
  if(mode && cur){
- var g = arFindIng(toks, i, mode === "r" ? ingUnique(parseIngredients(cur.p.description)) : all, mode === "r");
- if(g){ var set = mode === "r" ? cur.rem : cur.add; if(set.indexOf(g.ing) < 0) set.push(g.ing); i += g.len - 1; last = i + 1; continue; }
+ var __pool = mode === "r" ? ingUnique(parseIngredients(cur.p.description)) : all, g = arFindIng(toks, i, __pool, mode === "r");
+ if(g && g.len > 1){ var __g1 = arFindIng(toks.slice(0, i + 1), i, __pool, mode === "r"), __g2 = arFindIng(toks, i + 1, __pool, mode === "r"); if(__g1 && __g2 && __g1.ing === g.ing) g = __g1; } /* b38.10: «speck brie» = Speck + Brie (non «Speck» che mangia «brie») */
+ if(g){ var set = mode === "r" ? cur.rem : cur.add; if(set.indexOf(g.ing) < 0 && !(mode === "c" && arBaseHas(cur.p, g.ing))) set.push(g.ing); /* b38.10: «con X» e X c'e' gia' nel prodotto: niente da aggiungere */ i += g.len - 1; last = i + 1; continue; }
  }
  var f = arFindProduct(toks, i);
  if(f && f.len === 1 && !AR_HINT && tokSkel(toks[i]) === "kb"){ var __ms = pendMenu || window.bpMenuWordRx.test(toks[i - 1] || ""), __kp = getActiveMenu().filter(function(p){ return /\bke[bp]ab\b/.test(ingNorm(p.name)) && /^men[uù]\b/i.test(p.name) === !!__ms; }); if(__kp.length > 1){ items.push({choice: true, noRem: true, title: __ms ? "Quale menu kebab?" : "Quale kebab?", ing: "Kebab", qty: pq || 1, opts: __kp}); cur = null; pq = null; pendMenu = false; pendSz = null; pendBaby = false; mode = null; last = i + 1; continue; } } /* «kebab» da solo: più prodotti kebab → scegli con i bottoni (mai una pizza a caso) */
- if(AR_IT_GEN[toks[i]] && (!f || f.len === 1 || ingNorm(f.p.name).indexOf(toks[i]) !== 0)) continue; /* parola generica ("pizza") non è un prodotto: evita falso match con "Pazza" */
+ if(AR_IT_GEN[toks[i]] && (!f || f.len === 1 || (ingNorm(f.p.name).indexOf(toks[i]) !== 0 && ingNorm(f.p.name).indexOf(bpWStem(toks[i])) !== 0))) continue; /* b38.10: «piadine tonno» = Piadina Tonno */ /* parola generica ("pizza") non è un prodotto: evita falso match con "Pazza" */
  if(f && cur && !solo && !AR_HINT && !pendMenu && f.len === 1 && arIsPizza(f.p) && ingNorm(f.p.name).split(" ").length > 1){ /* parola singola che è anche un ingrediente ("patatine") dopo una pizza = EXTRA, non un'altra pizza (es. "Wurstel e Patatine") */
  var ihp = arFindIng(toks, i, all); if(ihp && ihp.len >= f.len) f = null;
  }
@@ -17638,6 +17696,14 @@ function bpArParseBase(text){
  try{ items.unparsed = window.bpUnparsedWords(__rawToks); }catch(e){ items.unparsed = []; }
  return items;
 }
+/* b38.10: livello 45 (il piu' esterno, dopo correzioni/lattosio/alias/più-extra): prima il menu. «margherita con tonno» = Tonno, «margherita con speck e brie» = Speck Brie,
+   «margherita con prosciutto e funghi» = Regina (stessi ingredienti, prezzo del listino). Se nel menu non c'e', restano le aggiunte. */
+if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(45, function(text, next){
+ var items = next(text);
+ try{ (items || []).forEach(function(it){ if(!it || it.choice || it.half || it.menu || it.baby || !it.p || !it.add || !it.add.length || (it.rem && it.rem.length)) return; var m = window.bpMenuCompose(it.p, it.add, it.size); if(m){ it.composed = {from: it.p.name, add: it.add.slice()}; it.p = m; it.add = []; } }); }catch(e){ bpWarn(e); }
+ return items;
+});
+else console.error('[bp] bpAddArParseLayer mancante: «prima il menu» non attivo');
 /* v-unk1: vocabolario = nomi prodotti + descrizioni + ingredienti + parole d'ordine; il resto (>=4 lettere) e' sconosciuto */
 /* v-log12: كل تنبيه كلمة غير متعرّفة + قرار الكاشير (تأكيد/إلغاء) يتسجل محلياً */
 window.bpLogUnk = function(spoken, unknown, confirmed){
@@ -17775,7 +17841,7 @@ function bpArProcessBase(text, auto){
  items.forEach(function(it){ if(it.half && it.screen){ try{ window.bpGustiScreen(it.parts.length); }catch(e){ bpWarn(e); } return; } if(it.half && it.parts.some(function(x){ return x.unres; })){ try{ window.bpHalfAsk(it); }catch(e){ bpWarn(e); } return; } if(it.half){ var __ok = false; try{ __ok = window.bpSplitAdd(it.parts, it.qty, it.size); }catch(e){ bpWarn(e); } if(!__ok) window.bpSplitFallback(it.parts, it.qty, it.size); } else bpSsAddItem(it); });
  renderCart();
  choices.forEach(function(c){ window.__bpChoiceTitle = c.title || ""; bpShowChoice(c.ing, c.opts, function(p){ var rem = c.noRem ? [] : arAutoRem(p, c.ing); ssCartAdd(p, "Normale", c.qty, rem, []); var ek = p.id + "-Normale-" + (rem.length ? rem.join("_") : "base"); var en = cart.get(ek); if(en){ en.removedIngs = rem.slice(); } renderCart(); try{ ssToast(c.noRem ? p.name : (p.name + (rem.length ? " · senza " + rem.join(", ") : " · nessuna rimozione (" + (p.description || "descrizione vuota") + ")"))); }catch(x){} }); });
- msg = "✅ " + items.map(function(it){ return it.qty + "× " + (it.menu ? "🍟🥤 Menu " : "") + it.p.name + (it.size === "Maxi" ? (Number(it.p.price_maxi) > 0 ? " Maxi" : " ⚠️ Maxi non a listino (aggiunta Normale)") : "") + (it.baby ? " (baby)" : "") + (it.rem.length ? " · 🚫 " + it.rem.join(", ") : "") + (it.add.length ? " · ➕ " + it.add.join(", ") : ""); }).join(" | ");
+ msg = "✅ " + items.map(function(it){ return it.qty + "× " + (it.menu ? "🍟🥤 Menu " : "") + it.p.name + (it.composed ? " (= " + it.composed.from + " + " + it.composed.add.join(", ") + ")" : "") + (it.size === "Maxi" ? (Number(it.p.price_maxi) > 0 ? " Maxi" : " ⚠️ Maxi non a listino (aggiunta Normale)") : "") + (it.baby ? " (baby)" : "") + (it.rem.length ? " · 🚫 " + it.rem.join(", ") : "") + (it.add.length ? " · ➕ " + it.add.join(", ") : ""); }).join(" | ");
  ssToast(msg); try{ setVoiceMsg(msg, ""); }catch(e){ bpWarn(e); }
  return true;
 }
@@ -18153,7 +18219,7 @@ function ssVoiceDirect(cands){
 }
 function ssBindSearch(b, i, kind){
  var q = el("ssQ" + i); if(!q) return;
- q.oninput = function(){ ss.q = this.value.trim(); ss.alts = []; if(kind === "cust") ssRedrawTop("ssQ" + i); else ssFillList(i); };
+ q.oninput = function(e){ ss.q = this.value.trim(); ss.alts = []; clearTimeout(ssBindSearch._t); var go = function(){ if(kind === "cust") ssRedrawTop("ssQ" + i); else ssFillList(i); }; if(!ss.q){ go(); return; } ssBindSearch._t = setTimeout(go, (e && /^delete/.test(e.inputType || "")) ? 320 : 180); }; /* b38.10: niente ridisegno a ogni lettera */
  el("ssR" + i).onclick = ssResetSearch;
  el("ssMic" + i).onclick = function(){
  ssStartRec("s", false, function(t){ ss.q = t; q.value = t; if(kind !== "cust") ssFillList(i); },
@@ -19043,6 +19109,9 @@ openCartIngModal = function(key){
  }
  function sigNow(){ var s = ''; try{ s = menu().map(function(p){ return p.id + p.price_normal; }).join(',') + '|' + allMenu.length + '|' + itemsByOrder.size; }catch(e){} return s + '|' + M.cat + '|' + M.q; }
  var raf = 0; function sched(){ if(raf) return; raf = requestAnimationFrame(function(){ raf = 0; safe(renderMenu); }); }
+ /* b38.10: ricerca a scatti brevi: mentre scrivi 180 ms, mentre cancelli 320 ms (prima ridisegnava tutta la griglia a ogni lettera) */
+ var qTm = 0, qPend = null; function schedQ(v, ms){ qPend = v; clearTimeout(qTm); qTm = setTimeout(flushQ, ms); }
+ function flushQ(){ clearTimeout(qTm); qTm = 0; if(qPend == null) return; var v = qPend; qPend = null; M.q = v; if(M.q && M.edit) setEdit(false); sched(); }
  function openCustom(id){
  ssOpen('menu'); ss.stack = ['cust']; ss.pid = id; selectProduct(id); ss.sec = null; ss.q = ''; ssBuild();
  }
@@ -19196,7 +19265,7 @@ openCartIngModal = function(key){
  PAD_L[PAD.lang].forEach(function(r, ri){ h += '<div class="bpk-r">' + r.split('').map(function(c){ return '<button type="button" data-k="' + c + '">' + c + '</button>'; }).join('') + (ri === 2 ? '<button type="button" data-bs class="fn">⌫</button>' : '') + '</div>'; });
  return h + '<div class="bpk-r"><button type="button" data-lang class="fn">' + (PAD.lang === 'it' ? 'عربي' : 'ABC') + '</button><button type="button" data-clr class="fn">🧹</button><button type="button" data-k=" " class="sp">␣</button><button type="button" data-add class="ok">✓ +</button></div>';
  }
- function padSet(v){ v = String(v).replace(/^\s+/, '').replace(/\s{2,}/g, ' '); M.q = v; var i = $('#bpmQ'); if(i) i.value = v; if(M.edit) setEdit(false); renderMenu(); }
+ function padSet(v, del){ v = String(v).replace(/^\s+/, '').replace(/\s{2,}/g, ' '); M.q = v; var i = $('#bpmQ'); if(i) i.value = v; if(M.edit) setEdit(false); safe(padDraw); if(!v){ qPend = null; clearTimeout(qTm); renderMenu(); return; } qPend = v; clearTimeout(qTm); qTm = setTimeout(function(){ qTm = 0; qPend = null; sched(); }, del ? 320 : 180); } /* b38.10 */
  function padAdd(p){
  var n = PAD.qty, sz = (PAD.xl && p.price_maxi != null && Number(p.price_maxi) > 0) ? 'Maxi' : 'Normale';
  for(var i = 0; i < n; i++) addQuick(p, sz);
@@ -19220,14 +19289,14 @@ openCartIngModal = function(key){
   var id = b.getAttribute('data-id');
   if(id != null){ var p = menu().filter(function(x){ return String(x.id) === id; })[0]; if(p) padAdd(p); return; }
   if(b.hasAttribute('data-k')) padSet(M.q + b.getAttribute('data-k'));
-  else if(b.hasAttribute('data-bs')) padSet(M.q.slice(0, -1));
+  else if(b.hasAttribute('data-bs')) padSet(M.q.slice(0, -1), true);
   else if(b.hasAttribute('data-clr')){ PAD.qty = 1; PAD.xl = false; padSet(''); }
   else if(b.hasAttribute('data-q')){ var n = Number(b.getAttribute('data-q')); PAD.qty = PAD.qty === n ? 1 : n; padDraw(); }
   else if(b.hasAttribute('data-xl')){ PAD.xl = !PAD.xl; padDraw(); }
   else if(b.hasAttribute('data-lang')){ PAD.lang = PAD.lang === 'it' ? 'ar' : 'it'; pad.innerHTML = padKeys(); padDraw(); }
   else if(b.hasAttribute('data-add')){ var t = M.q.trim() && padRes()[0]; if(t) padAdd(t); else { try{ bpFlash('❌ اكتب حروف الأول · Scrivi prima', true); }catch(e){} } }
  });
- $('#bpmQ').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ var t = M.q.trim() && padRes()[0]; if(t){ e.preventDefault(); padAdd(t); } } });
+ $('#bpmQ').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ flushQ(); var t = M.q.trim() && padRes()[0]; if(t){ e.preventDefault(); padAdd(t); } } });
  var st = null; try{ st = localStorage.getItem('bp_pad_user'); }catch(e){}
  padToggle(st === '1');
  }
@@ -19237,22 +19306,24 @@ openCartIngModal = function(key){
  var box = document.createElement('div'); box.id = 'bpMenu';
  box.innerHTML = '<div class="bpm-top"><label class="bpm-search"><span>🔍</span><input id="bpmQ" type="search" placeholder="Cerca · ابحث" autocomplete="off"><button type="button" id="bpmX" class="bpm-x hidden">✕</button></label><button type="button" id="bpmMic" class="bpm-ib" title="Cerca a voce">🎤</button><button type="button" id="bpmLang" class="bpm-ib" title="IT / عربي">🌐</button><button type="button" id="bpmSort" class="bpm-ib" title="Riordina piastrelle · ترتيب البلاطات">↕️</button><span class="bpm-zoom"><button type="button" id="bpmZm" title="Riduci · تصغير">−</button><b id="bpmZv" title="Reset 70%">70%</b><button type="button" id="bpmZp" title="Ingrandisci · تكبير">+</button></span></div><div id="bpmCats" class="bpm-cats"></div><div id="bpmSortBar" class="bpm-sortbar hidden"><span>↕️ اسحب البلاطات من ⠿ داخل نفس القسم · بيتطبق على كل الأجهزة · Trascina ⠿ (per tutti i dispositivi)</span><button type="button" id="bpmSortReset">↺ القسم</button><button type="button" id="bpmSortResetAll">↺ الكل</button><button type="button" id="bpmSortDone">✔ تم</button></div><div id="bpmGrid" class="bpm-grid"></div>';
  var anchor = $('#bpAccProd'); if(anchor && anchor.parentNode === panel) panel.insertBefore(box, anchor); else panel.appendChild(box);
- $('#bpmQ').oninput = function(){ M.q = this.value.trim(); if(M.q && M.edit) setEdit(false); sched(); };
- $('#bpmX').onclick = function(){ M.q = ''; $('#bpmQ').value = ''; renderMenu(); };
+ $('#bpmQ').oninput = function(e){ var v = this.value.trim(), del = !!(e && /^delete/.test(e.inputType || '')); if(!v){ qPend = v; flushQ(); return; } schedQ(v, del ? 320 : 180); };
+ $('#bpmX').onclick = function(){ qPend = null; clearTimeout(qTm); M.q = ''; $('#bpmQ').value = ''; renderMenu(); };
  
  $('#bpmLang').onclick = function(){ safe(function(){ bpVoiceToggle(); bpFlash('🎤 ' + (bpVoiceLang() === 'ar-EG' ? 'العربية' : 'Italiano')); }); };
  $('#bpmMic').onclick = function(){
  var b = this; if(M.rec){ try{ M.rec.stop(); }catch(e){} return; }
- var vDone = false;
- M.rec = pkListen(function(t, fin){
- t = String(t || '').trim();
- if(fin && !vDone){
- vDone = true;
+ /* b38.10: il testo appare subito mentre parli (senza ridisegnare il menu a ogni parola); l'ordine si legge una volta sola,
+    dopo ~1,7 s di silenzio o quando tocchi di nuovo 🎤, cosi' «una margherita … una diavola … due coche» resta una frase sola */
+ var vDone = false, last = '';
+ var run = function(){
+ if(vDone) return; vDone = true; var t = String(last || '').trim(); if(!t) return;
  var mode = bpVoiceSmartFinal(t);
-        if(mode !== 'search'){ M.q = ''; $('#bpmQ').value = ''; renderMenu(); return; }
- }
+ if(mode !== 'search'){ M.q = ''; $('#bpmQ').value = ''; renderMenu(); return; }
  M.q = t; $('#bpmQ').value = t; renderMenu();
- }, function(on){ b.classList.toggle('on', on); if(!on) M.rec = null; });
+ };
+ M.rec = pkListen(function(t, fin){
+ last = String(t || '').trim(); var q = $('#bpmQ'); if(q) q.value = last;
+ }, function(on){ b.classList.toggle('on', on); if(!on){ M.rec = null; run(); } }, {silence: 1700});
  };
  $('#bpmCats').onclick = function(e){ if(e.target.closest('[data-gusti]')){ safe(function(){ bp36.openGusti(); }); return; } var c = e.target.closest('[data-cat]'); if(!c) return; M.cat = c.getAttribute('data-cat'); M.q = ''; $('#bpmQ').value = ''; renderMenu(); };
  $('#bpmGrid').onclick = function(e){
@@ -26749,7 +26820,7 @@ try{
  };
  Base.prototype._finish = function(){
  var s = this._s; if(!s.active) return; s.active = false;
- clearTimeout(s.wd); clearTimeout(s.fs);
+ clearTimeout(s.wd); clearTimeout(s.fs); clearTimeout(s.sil);
  if(CUR === this) CUR = null;
  wlOff(); UI.hide(); vib(6);
  this._emit('end');
@@ -26762,6 +26833,7 @@ try{
  var s = this._s; if(s.active) throw new Error('InvalidStateError: already started');
  if(CUR && CUR !== this){ try{ CUR.abort(); }catch(e){} }
  CUR = this; s.active = true; s.stopping = false; s.fatal = false; s.fin = []; s.cur = null; s.started = false; s.fast = 0; s.tries = 0; s.heard = false;
+ s.grace = Math.max(0, Number(this.bpSilenceMs) || 0); s.t00 = Date.now(); clearTimeout(s.sil); /* b38.10: pausa breve tra i prodotti = il microfono resta aperto; chiude dopo bpSilenceMs di silenzio */
  UI.show(); wlOn(); this._spawn();
  };
  NativeRec.prototype._spawn = function(){
@@ -26775,6 +26847,7 @@ try{
  r.onnomatch = function(){ self._emit('nomatch'); };
  r.onresult = function(e){
  s.heard = true; UI.talk();
+ if(s.grace){ clearTimeout(s.sil); s.sil = setTimeout(function(){ if(s.active && !s.stopping) self.stop(); }, s.grace); }
  var parts = [], res = e.results, last = res[res.length - 1], fin = !!last.isFinal, alts;
  if(res.length > 1){ var t = ''; for(var i = 0; i < res.length; i++){ t += pickAlts(res[i])[0].transcript + ' '; } alts = pickAlts(last); alts[0] = {transcript: t.trim(), confidence: alts[0] ? alts[0].confidence : 0}; }
  else alts = pickAlts(last);
@@ -26784,7 +26857,7 @@ try{
  r.onerror = function(e){
  var er = e && e.error;
  if(er === 'aborted' || s.switching) return;
- if(er === 'no-speech'){ if(self.continuous && !s.stopping) return; s.noSpeech = true; return; }
+ if(er === 'no-speech'){ if((self.continuous || s.grace) && !s.stopping) return; s.noSpeech = true; return; }
  s.fatal = true; self._err(er || 'unknown');
  };
  r.onend = function(){
@@ -26793,7 +26866,9 @@ try{
  if(s.cur && s.cur.length){ var a = s.cur; s.cur = null; self._pushFinal(a); }
  if(!s.active) return;
  if(s.switching){ s.switching = false; setTimeout(function(){ if(s.active) self._spawn(); }, 180); return; }
- if(self.continuous && !s.stopping && !s.fatal){
+ if(s.grace && !self.continuous && !s.stopping && !s.fatal && !s.heard && Date.now() - s.t00 > 8000){ UI.note(MSG['no-speech'], 1800); return self._finish(); } /* b38.10: niente voce per 8 s */
+ if(s.grace && !self.continuous && !s.stopping && !s.fatal && Date.now() - s.t00 > 60000){ return self._finish(); }
+ if((self.continuous || s.grace) && !s.stopping && !s.fatal){
  s.fast = (Date.now() - s.t0 < 700) ? s.fast + 1 : 0;
  if(s.fast >= 5){ self._err('audio-capture'); return self._finish(); }
  setTimeout(function(){ if(s.active && !s.stopping) self._spawn(); }, s.fast ? 260 : 40);
@@ -42257,6 +42332,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
     for(i = 1; i <= a.length; i++) for(j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
   function words(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(Boolean); }
   function supported(ing, tw){
+    if(/^prosciutto cotto$/i.test(String(ing).trim()) && tw.indexOf("prosciutto") >= 0 && tw.indexOf("crudo") < 0) return true; /* b38.10: «con prosciutto» = cotto (come nel listino) */
     var need = words(ing).filter(function(w){ return w.length >= 3; });
     return need.length > 0 && need.every(function(n){ return tw.some(function(w){ return w === n || (n.length >= 5 && lev1(w, n) <= 1) || (n.length >= 4 && w.length >= 4 && (n.indexOf(w) === 0 || w.indexOf(n) === 0)); }); });
   }
@@ -43044,7 +43120,7 @@ body.dark-mode #bpKzBar .kz-l,body.dark-mode #bpKzBar b{color:#e2e8f0}
     var b = document.createElement("button"); b.type = "button"; b.id = "bpVlogBtn"; b.className = "secondary"; b.onclick = exportLog;
     var q = document.createElement("button"); q.type = "button"; q.className = "secondary"; q.textContent = "📋 SQL"; q.title = "Copia lo script SQL per creare la tabella voice_log su Supabase";
     q.onclick = function(){ try{ navigator.clipboard.writeText(SQL); alert("Script SQL copiato. Incollalo nello SQL Editor di Supabase ed eseguilo (una volta sola)."); }catch(e){ prompt("Copia questo SQL:", SQL); } };
-    var c = document.createElement("button"); c.type = "button"; c.className = "secondary bp-vlog-del"; c.textContent = "🗑️ Svuota log voce"; c.title = "Svuota log"; /* b38.9: testo chiaro, lontano da «Pulisci testo» */
+    var c = document.createElement("button"); c.type = "button"; c.className = "secondary bp-vlog-del"; c.textContent = "❌ Svuota log voce"; c.title = "Svuota il registro voce (non tocca il testo né l'ordine)"; /* b38.10: 🗑️ ora e' «Cancella tutto» (testo); il log usa ❌ */
     c.onclick = function(){ if(confirm("Svuotare il log voce (" + load().length + " registri)? Resta una copia su Supabase: si ripristina con ☁️.")){ bak(); mark(); save([]); } };
     var r2 = document.createElement("button"); r2.type = "button"; r2.className = "secondary"; r2.textContent = "☁️"; r2.title = "Ripristina il log voce da Supabase";
     r2.onclick = function(){ if(confirm("Ripristinare il log voce da Supabase?")) restore(); };
@@ -45336,7 +45412,7 @@ html.pos64.p64-voice #voiceOrderBox #voiceSmartInput:focus{outline:0;border-colo
     var oc = b.getAttribute('onclick') || '', tx = b.textContent || '';
     if(oc.indexOf('runFullOrderExtraction(false)') >= 0){ b.classList.add('bp-primary'); b.textContent = '✨ Estrai Ordine'; b.title = 'Estrai l\u2019ordine dal testo (Invio)'; foot.insertBefore(b, foot.firstChild); }
     else if(oc.indexOf('runFullOrderExtraction(true)') >= 0){ b.classList.add('bp-ai'); foot.appendChild(b); }
-    else if(/Pulisci/.test(tx)){ b.classList.add('bp-clr'); foot.appendChild(b); }
+    else if(/Pulisci|Cancella tutto/.test(tx)){ b.classList.add('bp-clr'); foot.appendChild(b); }
    });
    /* ordine fisso: primario, AI, Pulisci testo (b38.9: Log voce e cestino stanno nella riga «Registro voce» sotto, separata) */
    ['.bp-primary', '.bp-ai', '.bp-clr'].forEach(function(s){ var n = foot.querySelector(s); if(n) foot.appendChild(n); });
