@@ -31,6 +31,8 @@ var GOOGLE=String(TPL.get('restaurant.reviewUrl','')||'');
 var sb=TPL.supabase();
 TPL.applyBranding({title:'Come è andata?'});
 var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c'),rating=0,name='';
+/* link Google per tutti, qualunque sia il voto (regole Google: niente selezione delle recensioni) */
+function gLink(){return GOOGLE?'<a class="btn" style="background:#1a73e8" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">📍 Lascia una recensione su Google</a>':''}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
 function stars(){return '<div class="stars">'+[1,2,3,4,5].map(function(i){return '<button data-r="'+i+'" aria-label="'+i+' stelle">★</button>'}).join('')+'</div>'}
 async function init(){
@@ -49,12 +51,12 @@ c.onclick=async function(e){
     document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=rating)});
     try{await save(rating)}catch(err){rating=0;c.insertAdjacentHTML('beforeend','<p class="mut">Errore: '+esc(err.message||err)+'</p>');return}
     if(rating>=4) c.innerHTML=GOOGLE?'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.</p><a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. A presto! 🍕</p>';
-    else c.innerHTML='<h1>Ci dispiace 😔</h1><p class="mut">Dicci cosa non è andato bene: lo leggiamo personalmente e ci facciamo sentire noi.</p><textarea id="t" rows="4" maxlength="500" placeholder="Cosa possiamo migliorare?"></textarea><button class="btn" id="s">Invia</button>';
+    else c.innerHTML='<h1>Ci dispiace 😔</h1><p class="mut">Dicci cosa non è andato bene: lo leggiamo personalmente e ci facciamo sentire noi.</p><textarea id="t" rows="4" maxlength="500" placeholder="Cosa possiamo migliorare?"></textarea><button class="btn" id="s">Invia</button>'+gLink();
     return;
   }
   if(e.target.id==='s'){
     e.target.disabled=true;
-    try{await save(rating,document.getElementById('t').value); c.innerHTML='<h1>Grazie 🙏</h1><p class="mut">Abbiamo ricevuto il tuo messaggio e ti contatteremo presto.</p>';}
+    try{await save(rating,document.getElementById('t').value); c.innerHTML='<h1>Grazie 🙏</h1><p class="mut">Abbiamo ricevuto il tuo messaggio e ti contatteremo presto.</p>'+gLink();}
     catch(err){e.target.disabled=false;c.insertAdjacentHTML('beforeend','<p class="mut">Errore: '+esc(err.message||err)+'</p>')}
   }
 };
