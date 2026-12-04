@@ -1,6 +1,6 @@
 # STATE — Buona Pizza POS
 
-آخر تحديث: الجمعة 4 ديسمبر 2026، 21:55
+آخر تحديث: السبت 5 ديسمبر 2026، 00:50
 
 > التاريخ التفصيلي في `DECISIONS.md`. الملف ده للحالة الحالية بس.
 
@@ -12,6 +12,12 @@
 | القاعدة (`complaints_02.sql`) | ✅ منفّذ على المحل 4/12 (دوال فقط، اتطابقت مع الملف المختبَر) |
 | b38.18 (PR #548) | ✅ اتدمج واتنشر 4/12 (00:37). أول شكوى حقيقية اتسجلت على طلب #1145 |
 | b38.19 (PR #549) | ✅ اتدمج واتنشر 4/12. لسه ما اتأكدش على الموبايل |
+
+## أكواد الخصم والهدايا (D77، b38.23، PR #556)
+- ✅ `sql/vouchers_01.sql` اتنفّذ على المحل 5/12 بموافقتك (فحص: 3 جداول، RLS، 7 سياسات، anon ممنوع، الدوال مطابقة للملف). وPR #556 اتدمج. **مستني تجربة الموبايل.**
+- الكاش `bp-pos-v298` و`bp-order-v34`.
+- اتختبر بقاعدة محلية ومتصفح بقاعدة وهمية بس. مفيش تجربة موبايل ولا كاميرا حقيقية ولا طباعة.
+- تواريخ المناسبات المحلية (غير سان باسيانو 19/1) لازم تتأكد منك.
 
 ## صورة الشكوى (D76، b38.22)
 - ✅ `sql/complaints_03_photo.sql` اتنفّذ على المحل 4/12 بموافقتك، وPR #554 اتدمج واتنشر. **مستني تجربة الموبايل.**
@@ -58,9 +64,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-04-b38.22` · merge `10fca13` |
+| البيلد | `voice-v2026-12-05-b38.23` · PR #556 |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ آخر معتمد كامل b38.15 |
-| الكاش | `sw.js` = `bp-pos-v297` · `sw-order.js` = `bp-order-v33` |
+| الكاش | `sw.js` = `bp-pos-v298` · `sw-order.js` = `bp-order-v34` |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -73,7 +79,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `foto-menu.js`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `STATE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`، `complaints_01.sql`، `complaints_02.sql`.
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`، `complaints_01.sql`، `complaints_02.sql`، `complaints_03_photo.sql`، `vouchers_01.sql`.
 - `logo.png` و`favicon.png` في الجذر شكلهم مكررين من `config/brand/` (اتأكد قبل المسح).
 
 ## مفتوح
