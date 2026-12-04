@@ -42488,7 +42488,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
 })();
 </script>
 <script id="bpv96-fix2">
-/* v96-fix2: telefono a gruppi ("371 675 8399"), "sporto"=asporto, Tavolo (+numero), "maxi"/"normale" latini, nome cliente */
+/* v96-fix2: telefono a gruppi ("300 000 0000"), "sporto"=asporto, Tavolo (+numero), "maxi"/"normale" latini, nome cliente */
 (function(){
   try{ AR_MAXI["maxi"] = 1; AR_MAXI["maxy"] = 1; AR_NORM["normale"] = 1; }catch(e){ bpWarn && bpWarn(e); }
   var NAME_STOP = {};
@@ -42514,7 +42514,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
   }
   if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(10, function(raw, next){
     var t = String(raw == null ? "" : raw), pre = t;
-    /* telefono a gruppi: 371 675 8399 / 351 568 34 30 -> 3716758399 */
+    /* telefono a gruppi: 300 000 0000 / 300 000 00 00 -> 3000000000 */
     pre = pre.replace(/(?:\+?39[\s.\-]*)?\b3\d{2}(?:[\s.\-]\d{2,4}){2,4}\b/g, function(m){ var d = m.replace(/\D/g, ""); if(d.slice(0,2) === "39" && d.length > 10) d = d.slice(2); return (d.length >= 9 && d.length <= 10) ? d : m; });
     /* "da sporto" (errore di trascrizione di "da asporto") */
     pre = pre.replace(/\b(?:a)?sport[oa]\b/gi, "asporto");
@@ -42670,7 +42670,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
 
   if(typeof bpAddExtractCustomerLayer === 'function') bpAddExtractCustomerLayer(20, function(raw, next){
     var t = String(raw == null ? "" : raw);
-    /* telefono a gruppi qualsiasi ("3477 349 038"): lo unisco prima del parser base */
+    /* telefono a gruppi qualsiasi ("3000 000 000"): lo unisco prima del parser base */
     var tPh = t.replace(/(?:\+?39[\s.\-]*)?\b3\d{2,3}(?:[\s.\-]\d{2,4}){1,3}\b/g, function(m){ var d = m.replace(/\D/g, ""); if(d.slice(0,2) === "39" && d.length > 10) d = d.slice(2); return (d.length >= 9 && d.length <= 10 && d[0] === "3") ? d : m; });
     var res = next(tPh);
     try{
