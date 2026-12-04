@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v298: b38.23 (buoni e regali): solo nuovo nome cache.
  * v297: b38.22 (foto del reclamo): solo nuovo nome cache.
  * v296: numeri di esempio nei commenti di index.html: solo nuovo nome cache.
  * v289: b38.16 (reclami clienti): solo nuovo nome cache.
@@ -16,7 +17,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v297';
+const CACHE = 'bp-pos-v298';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
