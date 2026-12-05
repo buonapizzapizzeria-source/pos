@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-05-b38.39 (velocità: meno ridisegni, timer più leggeri, scorrimento fluido) -->
 <!-- BUILD: voice-v2026-12-05-b38.38 (معاينة: ماسح QR أسرع، صور منفصلة في img/، خانة كود الخصم في السلة) -->
 <!-- BUILD: voice-v2026-12-05-b38.37 (giro: borsa, schede ordinate, Naviga, timeout Google Maps) -->
 <!-- BUILD: voice-v2026-12-05-b38.36 (POS = solo promemoria; PAGATO unico segno di pagamento) -->
@@ -28,7 +29,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-05-b38.38";</script>
+<script>window.BP_BUILD="voice-v2026-12-05-b38.39";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -38,6 +39,65 @@
 <script src="images.js?v=b38"></script>
 <script>if(!window.__BPI)window.__BPI=new Proxy([],{get:function(t,k){return(typeof k==="string"&&/^\d+$/.test(k))?"":t[k]}});</script>
 
+<style id="bpCalm">
+/* b38.39: le animazioni continue ridisegnavano lo schermo 60 volte al secondo (calore e scatti).
+   Gli allarmi continuano a lampeggiare a scatti; le decorazioni (logo e riflesso del microfono) stanno ferme. */
+html body .rd-timer.late,html body .pill.urg-badge-overdue,html body .bp35-sla.late,html body #bp35LateBar,html body .k35-lt{animation-timing-function:steps(1,end)!important}
+html body #p64Voice,html body #p64Voice::before,html body #p64Voice::after{animation:none!important}
+html body #bp93Strip svg{animation:none!important}
+</style>
+<script id="bpHasClasses">
+/* b38.39: al posto dei selettori CSS «:has(...)» piu' costosi (ogni piccola modifica ricalcolava lo stile di tutta la pagina).
+   Qui le stesse condizioni diventano classi, aggiornate subito (prima del disegno) quando il DOM cambia. */
+(function(){
+ if(!window.MutationObserver)return;
+ var H=document.documentElement,TILE='.ss-tl,.ss-qx,.pk-tile,.ss-ch,.qs-sp .ic';
+ var IDS={newTab:1,ordersTab:1,allTab:1,loginScreen:1,p64Win:1,editingOrderBanner:1,aiKeyBox:1,adminSearch:1};
+ function set(el,c,on){if(el&&el.classList.contains(c)!==!!on)el.classList.toggle(c,!!on)}
+ function $(i){return document.getElementById(i)}
+ function shown(i){var e=$(i);return !!e&&!e.classList.contains('hidden')}
+ function state(){
+  set(H,'bph-new',shown('newTab'));set(H,'bph-ord',shown('ordersTab'));set(H,'bph-all',shown('allTab'));set(H,'bph-login',shown('loginScreen'));
+  var w=$('p64Win');set(H,'bph-p64w',!!w&&w.hasAttribute('data-open'));
+  set($('newTab'),'bph-edit',shown('editingOrderBanner'));set($('voiceOrderBox'),'bph-aik',shown('aiKeyBox'));
+  var a=$('adminSearch');for(var p=a&&a.parentElement;p;p=p.parentElement)if(p.classList.contains('panel'))set(p,'bph-adm',true);
+ }
+ function modal(){set(document.body,'bph-modal',!!document.querySelector('.modal-backdrop:not(.hidden)'))}
+ function tile(t){
+  var ir=!!t.querySelector('.ing-real'),ph=!!t.querySelector('.ph.has');
+  set(t,'bph-ir',ir);set(t,'bph-ph',ph);set(t,'bph-pi',ir||ph);set(t,'bph-bd',!!t.querySelector('.bp-badge'));set(t,'bph-sm',!!t.querySelector('small'));
+ }
+ new MutationObserver(function(list){
+  var st=false,md=false,tiles=new Set();
+  function near(n){var t=n&&n.closest&&n.closest(TILE);if(t)tiles.add(t)}
+  function look(n,added){
+   if(n.nodeType!==1)return;
+   if(IDS[n.id])st=true;
+   if(n.classList.contains('modal-backdrop'))md=true;
+   if(!n.firstElementChild){if(added&&n.matches(TILE))tiles.add(n);return}
+   if(n.querySelector('#newTab,#ordersTab,#allTab,#loginScreen,#p64Win,#editingOrderBanner,#aiKeyBox,#adminSearch'))st=true;
+   if(n.querySelector('.modal-backdrop'))md=true;
+   if(added){if(n.matches(TILE))tiles.add(n);var q=n.querySelectorAll(TILE);for(var i=0;i<q.length;i++)tiles.add(q[i])}
+  }
+  for(var i=0;i<list.length;i++){
+   var r=list[i],x=r.target;
+   if(r.type==='attributes'){
+    if(IDS[x.id]||x===H||x.id==='voiceOrderBox')st=true;
+    if(x===document.body||x.classList.contains('modal-backdrop'))md=true;
+    if(x.classList.contains('ph')||x.classList.contains('ing-real')||x.classList.contains('bp-badge'))near(x.parentElement);
+    if(x.matches(TILE))tiles.add(x);
+   }else{
+    if(r.addedNodes.length||r.removedNodes.length)near(x);
+    for(var a=0;a<r.addedNodes.length;a++)look(r.addedNodes[a],true);
+    for(var d=0;d<r.removedNodes.length;d++)look(r.removedNodes[d],false);
+   }
+  }
+  if(st)state();
+  if(md&&document.body)modal();
+  tiles.forEach(tile);
+ }).observe(H,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-open']});
+})();
+</script>
 <script id="bpPerfHead">
 /* perf: i timer periodici si saltano mentre si scorre / تخطي المؤقتات أثناء السحب */
 (function(){var si=window.setInterval,busy=0,t=0;
@@ -3440,7 +3500,7 @@ body.dark-mode #userBar #autoBtn::before{filter:invert(1)}
 #p64Win{display:contents}
 .p64w>.p64wt{display:none}
 #p64Bar,#p64Back,#p64CartBar,#p64Voice{display:none}
-html.pos64:has(#newTab:not(.hidden)),html.pos64:has(#newTab:not(.hidden)) body{overflow:hidden!important;height:100%!important}
+html.pos64.bph-new:not(#_),html.pos64.bph-new:not(#_) body{overflow:hidden!important;height:100%!important}
 html.pos64 #newTab:not(.hidden){position:fixed;top:var(--p64-top,92px);left:var(--p64-left,0px);right:0;bottom:var(--p64-bot,0px);padding:8px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden;z-index:20;margin:0!important;max-width:none!important}
 html.pos64 #newTab>#editingOrderBanner{flex:0 0 auto;padding:6px 10px!important;margin:0!important}
 html.pos64 #newTab>.grid{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:10px;margin:0!important}
@@ -6822,9 +6882,10 @@ function rdTickTimers(){
  document.querySelectorAll(".rd-timer").forEach(function(t){
  var id = t.getAttribute("data-id"), o = list.filter(function(x){ return String(x.id) === id; })[0];
  if(!o) return;
- var info = rdTimerInfo(o);
- t.className = "rd-timer " + info.cls;
- t.innerHTML = '<span class="rd-t-main">' + info.main + '</span><span class="rd-t-sub">' + info.sub + '</span>';
+ var info = rdTimerInfo(o), cls = "rd-timer " + info.cls;
+ var html = '<span class="rd-t-main">' + info.main + '</span><span class="rd-t-sub">' + info.sub + '</span>';
+ if(t.className !== cls) t.className = cls;
+ if(t.__rdh !== html){ t.__rdh = html; t.innerHTML = html; }
  });
 }
 function rdDecorateOrders(){
@@ -12238,6 +12299,15 @@ function splitProductAndMods(rawName){
 }
 
 /* v52: riconoscimento tipo prodotto: usa sempre il nome ORIGINALE (anche se in ordine c'è il nome visualizzato) */
+/* b38.39: indice «nome in minuscolo -> prodotto», rifatto se allMenu cambia (e comunque ogni 2 s) */
+function bpMenuByName(){
+ var m = (typeof allMenu !== 'undefined' && allMenu) || [], c = window.__bpMI, now = Date.now();
+ if(c && c.src === m && c.len === m.length && now - c.at < 2000) return c.map;
+ var map = new Map();
+ for(var i = 0; i < m.length; i++){ var k = String(m[i].name).toLowerCase(); if(!map.has(k)) map.set(k, m[i]); }
+ window.__bpMI = {src: m, len: m.length, at: now, map: map};
+ return map;
+}
 function splitPMR(raw){ var r = raw; try{ if(window.bpON) r = window.bpON(raw); }catch(e){} return splitProductAndMods(r); }
 
 /* v72: scontrino — ingredienti originali + senza + extra + note */
@@ -12249,7 +12319,7 @@ function bpRcNoteSet(){
 }
 function bpRcFindProd(baseName){
  var n = String(baseName || "").replace(/^Menu\s+/i, "").trim().toLowerCase();
- try{ return allMenu.find(function(p){ return String(p.name).toLowerCase() === n; }) || null; }catch(e){ return null; }
+ try{ return bpMenuByName().get(n) || null; }catch(e){ return null; }
 }
 /* menu = (a) articolo con flag + Bibita + Patatine, oppure (b) prodotto-menu del listino (nome "Menu ..." o categoria Menu) */
 function bpRcMenuKind(parsed){
@@ -13856,7 +13926,7 @@ try{
  var match = str.match(/^(.*)\s*\(((?:senza\s+|\+\s*).+)\)$/i);
  if(!match){
  // fallback إذا كان المنتج غير موجود بنفس الاسم الكامل في المنيو
- var inMenu = (allMenu || []).some(function(p){ return p.name.toLowerCase() === str.toLowerCase(); });
+ var inMenu = bpMenuByName().has(str.toLowerCase());
  if(inMenu) return {baseName: str, mods: []};
  var fallbackMatch = str.match(/^(.*?)\s*\(([^()]+)\)$/);
  if(!fallbackMatch) return {baseName: str, mods: []};
@@ -19204,7 +19274,7 @@ openCartIngModal = function(key){
  var app = $('#app'), vis = app && !app.classList.contains('hidden');
  nav.classList.toggle('hidden', !vis);
  if(!vis){ more.classList.add('hidden'); return; }
- var h = $('header'); if(h) var r = h.getBoundingClientRect(); document.documentElement.style.setProperty('--bp-hdr', Math.max(0, Math.round(r.bottom)) + 'px');
+ var h = $('header'); if(h){ var v = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; if(document.documentElement.style.getPropertyValue('--bp-hdr') !== v) document.documentElement.style.setProperty('--bp-hdr', v); }
  var act = $('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
  var main = '', sheet = '', secCount = 0, secActive = false;
  NAV.forEach(function(n){
@@ -22992,7 +23062,8 @@ var $=function(s,r){return(r||document).querySelector(s)};
 function W(e){try{bpWarn(e)}catch(_){}}
 function S(f){try{return f()}catch(e){W(e)}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p||12)}catch(e){}}
-function N(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff\s]/g,' ').replace(/\s+/g,' ').trim()}
+var NC=new Map();
+function N(s){var k=String(s||''),v=NC.get(k);if(v===undefined){v=k.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff\s]/g,' ').replace(/\s+/g,' ').trim();if(NC.size>3000)NC.clear();NC.set(k,v)}return v}
 function D(s){return String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
 function base(n){return splitProductAndMods(n).baseName}
 function off(){return allMenu.filter(function(p){return p.active===false})}
@@ -23137,7 +23208,7 @@ function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrde
 
 /* ---- 5) orario consigliato secondo il carico forno ---- */
 function cap(){return+(localStorage.getItem('bp52_cap')||8)}
-function isPizza(n){var b=N(base(n)),p=allMenu.filter(function(x){return N(x.name)===b})[0];return p?getProductKind(p)==='pizza':!/bibit|coca|acqua|birra|fanta|patatin|fritt|piadin|panin|kebab|burger/.test(b)}
+function isPizza(n){var b=N(base(n)),p=allMenu.find(function(x){return N(x.name)===b});return p?getProductKind(p)==='pizza':!/bibit|coca|acqua|birra|fanta|patatin|fritt|piadin|panin|kebab|burger/.test(b)}
 function slotOf(ms){var d=new Date(ms);return Math.ceil((d.getHours()*60+d.getMinutes())/15)}
 function hh(s){return pad(Math.floor(s/4))+':'+pad((s%4)*15)}
 function loads(){var L={},td=new Date().toDateString(),ns=slotOf(Date.now());
@@ -25405,7 +25476,7 @@ function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {
 window.bpIsMenu=function(p){var m=(p&&p.mods||[]).map(function(x){return String(x).trim().toLowerCase().replace(/\s+/g,' ')});return m.indexOf('+ bibita')>=0&&m.indexOf('+ patatine')>=0};
 window.bpMenuStrip=function(p){return {baseName:p.baseName,mods:(p.mods||[]).filter(function(x){return !/^\+\s*(bibita|patatine)$/i.test(String(x).trim())})}};
 /* ---- v-menu: ogni MENU (pizza con flag o prodotto-menu del listino, kebab/panino/piadina/falafel) = 1 patatine + 1 bibita ---- */
-window.bpMenuUnits=function(i){try{if(!i||bpIsSvc(i.product_name))return 0;var q=Number(i.quantity||1),p=splitPMR(i.product_name);if(bpIsMenu(p))return q;var nm=String(p.baseName||'').trim();if(/^men[uù]\b/i.test(nm))return q;var low=nm.toLowerCase(),pr=allMenu.find(function(x){return String(x.name).toLowerCase()===low});if(pr&&/^\s*men[uù]/i.test(String(pr.category||'')))return q}catch(e){}return 0};
+window.bpMenuUnits=function(i){try{if(!i||bpIsSvc(i.product_name))return 0;var q=Number(i.quantity||1),p=splitPMR(i.product_name);if(bpIsMenu(p))return q;var nm=String(p.baseName||'').trim();if(/^men[uù]\b/i.test(nm))return q;var low=nm.toLowerCase(),pr=bpMenuByName().get(low);if(pr&&/^\s*men[uù]/i.test(String(pr.category||'')))return q}catch(e){}return 0};
 window.bpMenuTotal=function(items){var n=0;(items||[]).forEach(function(i){n+=bpMenuUnits(i)});return n};
 window.bpPatatineLine=function(items,k35){var t=bpFryDrink(items),n=t.fri;if(!n)return '';var parts=[];
  if(t.menu>0){var nm=[];(items||[]).forEach(function(i){var u=bpMenuUnits(i);if(!(u>0))return;var b=splitPMR(i.product_name).baseName.replace(/^men[uù]\s+/i,'');nm.push((u>1?u+'× ':'')+b)});parts.push('menu: '+nm.map(E).join(', '))}
@@ -25451,7 +25522,7 @@ function drawQuick(){var c=$('#bpOrder');if(!c)return;var q=$('#bpoQuick');if(!q
  q.innerHTML='<button type="button" class="menu60" data-menu>🍟🥤 Menu pizza (+'+MENU_PRICE+' €) · ultima pizza</button>'+a.map(function(t){return '<button type="button" class="chip60 chip62'+(ed?' del':'')+'" data-chip="'+E(t)+'">'+(ed?'✕ ':'＋ ')+E(t)+'</button>'}).join('')+(ed?'<button type="button" class="chip60 chip62" data-add>＋ Nuova nota</button>':'')+'<button type="button" class="chip60 ed62" data-ed title="Modifica elenco note rapide">'+(ed?'✔️':'✏️')+'</button>'}
 /* v86: sostituito da bpV86 */
 /* ---- promemoria bibita negli ordini aperti (cassa / autista) ---- */
-function badges(){try{[].forEach.call(document.querySelectorAll('#openOrders .order'),function(card){var h=card.querySelector('h3'),m=h&&/#(\d+)/.exec(h.textContent);if(!m)return;var id=m[1],its=itemsByOrder.get(Number(id))||itemsByOrder.get(id)||[],n=0;
+function badges(){try{var bx=document.getElementById('openOrders');if(!bx||!bx.offsetParent)return;[].forEach.call(bx.querySelectorAll('.order'),function(card){var h=card.querySelector('h3'),m=h&&/#(\d+)/.exec(h.textContent);if(!m)return;var id=m[1],its=itemsByOrder.get(Number(id))||itemsByOrder.get(id)||[],n=0;
  its.forEach(function(i){n+=bpMenuUnits(i)});
  var old=card.querySelector('.b62d');var fd=bpFryDrink(its);var nb=fd.bib;if(!nb&&!fd.fri){if(old)old.remove();return}
  var o=orders.find(function(x){return String(x.id)===id}),dv=/consegna|domicilio/i.test(o&&o.order_type||''),t=(fd.fri?'🍟 '+fd.fri+'× fritti':'')+(fd.fri&&nb?' · ':'')+(nb?'🥤 '+nb+'× bibite'+(n?' (di cui '+n+' menu)':'')+' → '+(dv?'ricordarle all\'AUTISTA 🛵':'darle al cliente dalla CASSA 🛍️'):'');
@@ -25460,8 +25531,9 @@ bpSlow(badges,1200);
 /* ---- header: solo icone · Sconto/QR con disegno ---- */
 var PIC=/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u,QRSVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm10-2h2v2h-2zm4 0h2v4h-4v-2h2zm-4 4h2v2h-2zm4 2h2v2h-2z"/></svg>';
 function decorIcons(){
- [].forEach.call(document.querySelectorAll('header button,#bpHdrR button,#userBar button,#bpNav button,#bpMore button,button'),function(b){
- var txt=(b.textContent||'').trim(),ttl=b.getAttribute('title')||b.getAttribute('aria-label')||'',hdr=!!b.closest('header,#bpHdrR,#userBar');
+ [].forEach.call(document.getElementsByTagName('button'),function(b){
+ var raw=b.textContent||'';if(b.__d62===raw)return;b.__d62=raw;
+ var txt=raw.trim(),ttl=b.getAttribute('title')||b.getAttribute('aria-label')||'',hdr=!!b.closest('header,#bpHdrR,#userBar');
  if(hdr&&txt&&PIC.test(txt)){var m=txt.match(/^(\p{Extended_Pictographic}\uFE0F?|[\u{1F1E6}-\u{1F1FF}]{2})/u);if(m&&txt!==m[0]){if(!ttl)b.setAttribute('title',txt.replace(m[0],'').trim()||txt);b.setAttribute('aria-label',b.getAttribute('title')||txt);b.textContent=m[0]}return}
  if(b.getAttribute('data-i62')||PIC.test(txt)||b.querySelector('svg,img'))return;
  var key=(txt+' '+ttl).toLowerCase(),isQ=/\bqr\b/.test(key),isD=/\bsconto\b|\bsconti\b|discount/.test(key);if(!isQ&&!isD)return;
@@ -25905,8 +25977,8 @@ try{(function(){
  @media print {
  html.pos64,
  html.pos64 body,
- html.pos64:has(#newTab:not(.hidden)),
- html.pos64:has(#newTab:not(.hidden)) body {
+ html.pos64.bph-new:not(#_),
+ html.pos64.bph-new:not(#_) body {
  overflow: visible !important;
  height: auto !important;
  }
@@ -26253,7 +26325,7 @@ html.pos64 #bpAct{z-index:85;bottom:calc(var(--p64-bot,0px) + 84px + env(safe-ar
 html.pos64 #bpAct.show.min{bottom:auto}
 html.pos64 #bpAct.show{display:flex}
 html.pos64 #bpAct.show.min{display:block}
-body:has(.modal-backdrop:not(.hidden)) #bpAct{display:none!important}
+body.bph-modal.bph-modal #bpAct{display:none!important}
 
 #bp22NoteChips,#bpNoteTools{display:none!important}
 
@@ -28245,8 +28317,8 @@ html body #kitchenTab .k35-t .k35-when{color:#fff!important}
 
 #ordersTab::after,#allTab::after{content:"";display:block;height:calc(170px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #openOrders>.order:last-child,#allOrders>.order:last-child{margin-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
-html.pos64:has(#ordersTab:not(.hidden)),html.pos64:has(#ordersTab:not(.hidden)) body,
-html.pos64:has(#allTab:not(.hidden)),html.pos64:has(#allTab:not(.hidden)) body{height:auto!important;min-height:100%;overflow-y:auto!important}
+html.pos64.bph-ord:not(#_),html.pos64.bph-ord:not(#_) body,
+html.pos64.bph-all:not(#_),html.pos64.bph-all:not(#_) body{height:auto!important;min-height:100%;overflow-y:auto!important}
 html{scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
 <script id="bpLazyOrders">(function(){var t=document.getElementById('ordersTab');if(t&&window.MutationObserver){new MutationObserver(function(){if(window.__bpOrdersDirty&&!bpOrdersTabHidden()){window.__bpOrdersDirty=false;try{renderOrders();}catch(e){console.warn('[bp] lazy orders',e);}}}).observe(t,{attributes:true,attributeFilter:['class']});}})();</script>
@@ -33865,7 +33937,7 @@ function matchIn(q, names, aliases){
    });
    if(name !== 'cucina'){
     var anchor = null;
-    ordered.forEach(function(card){ box.appendChild(card); });
+    if(ordered.some(function(card, i){ return card !== cards[i]; })) ordered.forEach(function(card){ box.appendChild(card); });
     if(c.street && S.group){
      var last = null, groups = {};
      vis.forEach(function(card){ var v = card.getAttribute('data-bpf-v') || ''; groups[v] = (groups[v]||0) + 1; });
@@ -34672,7 +34744,7 @@ window.bpPhOn = on;
 (function(){
  try{
   var st = document.createElement("style"); st.id = "bpPhAnyCss";
-  st.textContent = ".qs-sp .ic,.qs-xc .qs-xi{overflow:hidden}.qs-sp .ph,.qs-xc .ph{display:block;width:100%;height:100%}.qs-sp .ic:has(.ph.has){width:58px;height:58px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,#e9edf3);box-shadow:0 1px 4px rgba(16,24,40,.22)}" +
+  st.textContent = ".qs-sp .ic,.qs-xc .qs-xi{overflow:hidden}.qs-sp .ph,.qs-xc .ph{display:block;width:100%;height:100%}.qs-sp .ic.bph-ph.bph-ph{width:58px;height:58px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,#e9edf3);box-shadow:0 1px 4px rgba(16,24,40,.22)}" +
    ".qs-sp .phi,.qs-xc .phi{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:inherit}.ph.has .phi{animation:phIn .25s ease both}";
   document.head.appendChild(st);
  }catch(e){}
@@ -34847,8 +34919,8 @@ var _phT = null; function phSyncSoon(){ clearTimeout(_phT); _phT = setTimeout(ph
 .ss-bd .ph.has{border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff,#e9edf3);box-shadow:0 1px 4px rgba(16,24,40,.18);animation:phIn .25s ease both}
 body.dark-mode .ss-bd .ph.has,html.bp-dark .ss-bd .ph.has{background:radial-gradient(circle at 50% 40%,#3a4668,#232c45)}
 .ss-bd .phi{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.ss-bd .ss-tl:has(.ph.has){min-height:100px}
-.ss-bd .ss-qx:has(.ph.has){min-height:104px}
+.ss-bd .ss-tl.bph-ph.bph-ph{min-height:100px}
+.ss-bd .ss-qx.bph-ph.bph-ph{min-height:104px}
 .ss-bd .ph.has+.nm{margin-top:2px}
 @keyframes phIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 #bpPhLib .phl-sh{background:#fff;color:#101828;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;padding:14px}
@@ -35680,8 +35752,13 @@ html #newTab #bpmGrid .bpm-tile.pa .bpm-act button{transition:none!important}
     for(var i=0;i<n.length;i++){ try{ if(vis(n[i])) return true; }catch(e){} }
     return false;
   }
+  function stuck(){
+    var b=document.body, h=document.documentElement, g=document.getElementById('bpDragLayer'), t=document.getElementById('bpTrash');
+    return b.style.overflow==='hidden'||h.style.overflow==='hidden'||b.style.position==='fixed'||h.classList.contains('bp35-kds-on')||!!(g&&g.childNodes.length)||!!(t&&t.style.display==='flex');
+  }
   function rescue(){
     try{
+      if(!stuck()) return;
       var open=anyOverlay(), b=document.body, h=document.documentElement;
       if(!open){
         if(b.style.overflow==='hidden') b.style.overflow='';
@@ -35734,8 +35811,8 @@ html body #openOrders,html body #allOrders{grid-template-columns:minmax(0,1fr)!i
  html body #allOrders{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 
-:root:root:root:has(#loginScreen:not(.hidden)),
-:root:root:root:has(#loginScreen:not(.hidden)) body{overflow-y:auto!important;overflow-x:hidden!important;height:auto!important;min-height:100%!important;position:static!important;touch-action:auto!important;-webkit-overflow-scrolling:touch}
+:root:root:root.bph-login:not(#_),
+:root:root:root.bph-login:not(#_) body{overflow-y:auto!important;overflow-x:hidden!important;height:auto!important;min-height:100%!important;position:static!important;touch-action:auto!important;-webkit-overflow-scrolling:touch}
 #loginScreen:not(.hidden){position:relative;z-index:30;margin:2vh auto 120px!important}
 </style>
 <script id="bpV7LoginFix">
@@ -35774,16 +35851,16 @@ html body #openOrders,html body #allOrders{grid-template-columns:minmax(0,1fr)!i
  html.pos64 body #p64Foot .actions{display:flex!important;flex-wrap:wrap;gap:6px}
  html.pos64 body #p64Foot .actions>button{min-height:56px!important;font-size:14px!important;line-height:1.15;padding:6px 8px!important;white-space:normal;flex:1 1 150px}
  html.pos64 body #p64Foot .actions>button.secondary{flex:0 0 56px}
- html.pos64 body #newTab:has(#editingOrderBanner:not(.hidden)) #cancelEditBtn{display:none!important}
+ html.pos64 body #newTab.bph-edit:not(#_) #cancelEditBtn{display:none!important}
  
  html.pos64 body #p64Bar button{padding:9px 2px!important}
  html.pos64 body #p64Bar button span{font-size:22px}
  html.pos64 body #p64Bar button b{font-size:12.5px}
  
- html.pos64:has(#p64Win[data-open]) #p64Head>#bpOrder{display:none!important}
- html.pos64:has(#p64Win[data-open]) #p64Foot .subtotals-box{display:none!important}
- html.pos64:has(#p64Win[data-open]) #p64Foot #orderMsg{display:none!important}
- html.pos64:has(#p64Win[data-open]) #newTab>.grid>section.panel:nth-child(2)>#p64Mid{min-height:300px!important}
+ html.pos64.bph-p64w:not(#_) #p64Head>#bpOrder{display:none!important}
+ html.pos64.bph-p64w:not(#_) #p64Foot .subtotals-box{display:none!important}
+ html.pos64.bph-p64w:not(#_) #p64Foot #orderMsg{display:none!important}
+ html.pos64.bph-p64w:not(#_) #newTab>.grid>section.panel:nth-child(2)>#p64Mid{min-height:300px!important}
  html.pos64 body #p64Win{padding:12px!important}
  html.pos64 body #p64Win .p64w>.p64wt{font-size:18px}
  html.pos64 body #p64Win .p64wt button{width:44px;height:44px;font-size:18px}
@@ -35877,7 +35954,7 @@ html.pos64 body #newTab #p64Foot .actions>#cancelEditBtn{flex:0 1 auto}
 
 
 @media (min-width:900px) and (orientation:landscape) and (max-height:600px){
- html.pos64:has(#newTab:not(.hidden)),html.pos64:has(#newTab:not(.hidden)) body{overflow:hidden!important}
+ html.pos64.bph-new:not(#_),html.pos64.bph-new:not(#_) body{overflow:hidden!important}
  
  html.pos64 body #newTab:not(.hidden){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 8px calc(10px + env(safe-area-inset-bottom,0px))!important}
  html.pos64 body #newTab>.grid{display:grid!important;align-items:start;flex:none!important;height:auto!important;min-height:0!important}
@@ -35890,14 +35967,14 @@ html.pos64 body #newTab #p64Foot .actions>#cancelEditBtn{flex:0 1 auto}
  html.pos64 body #newTab>.grid>section.panel:nth-child(2)>#p64Head{flex:0 0 auto}
  html.pos64 body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{flex:0 0 auto!important;min-height:170px!important}
  html.pos64 body #p64Mid>#bpAccCart{height:auto!important;max-height:none!important;overflow:visible!important}
- html.pos64:has(#p64Win[data-open]) body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{min-height:260px!important}
+ html.pos64.bph-p64w:not(#_) body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{min-height:260px!important}
  
  html.pos64 body #editingOrderBanner:not(.hidden){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 8px!important;margin:0 0 4px!important;font-size:12px!important;line-height:1.2}
  html.pos64 body #editingOrderBanner.hidden{display:none!important}
  html.pos64 body #editingOrderBanner *{font-size:inherit!important;margin:0!important}
  html.pos64 body #editingOrderBanner .muted{display:none!important}
  html.pos64 body #editingOrderBanner button{min-height:0!important;height:28px;padding:0 10px!important;border-radius:9px}
- html.pos64 body #newTab:has(#editingOrderBanner:not(.hidden)) #cancelEditBtn{display:none!important}
+ html.pos64 body #newTab.bph-edit:not(#_) #cancelEditBtn{display:none!important}
 }
 
 
@@ -36602,7 +36679,7 @@ body.qs-lock{overflow:hidden}
   });
  }
  bpCartAfter(function(){  try{ pbCart(); }catch(e){} });
- setInterval(function(){ document.querySelectorAll('#ssRoot .ss-ch[data-e]:not([data-pb]),#ssRoot .ss-ch[data-r]:not([data-pb])').forEach(function(c){ c.setAttribute('data-pb', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('pb'); }); }, 400);
+ setInterval(function(){ var R=document.getElementById('ssRoot'); if(!R) return; R.querySelectorAll('.ss-ch[data-e]:not([data-pb]),.ss-ch[data-r]:not([data-pb])').forEach(function(c){ c.setAttribute('data-pb', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('pb'); }); }, 400);
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
   if(!mg){ try{ bpFlash('🌿 تعديل القائمة للمدير فقط · Solo responsabile', true); }catch(e){} return; }
@@ -36697,7 +36774,7 @@ body.qs-lock{overflow:hidden}
   });
  }
  bpCartAfter(function(){  try{ pbCart(); }catch(e){} });
- setInterval(function(){ document.querySelectorAll('#ssRoot .ss-ch[data-e]:not([data-prefo]),#ssRoot .ss-ch[data-r]:not([data-prefo])').forEach(function(c){ c.setAttribute('data-prefo', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('prefo'); }); }, 400);
+ setInterval(function(){ var R=document.getElementById('ssRoot'); if(!R) return; R.querySelectorAll('.ss-ch[data-e]:not([data-prefo]),.ss-ch[data-r]:not([data-prefo])').forEach(function(c){ c.setAttribute('data-prefo', '1'); if(is(c.getAttribute('data-e') || c.getAttribute('data-r'))) c.classList.add('prefo'); }); }, 400);
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
   if(!mg){ try{ bpFlash('🍳 تعديل القائمة للمدير فقط · Solo responsabile', true); }catch(e){} return; }
@@ -41583,10 +41660,11 @@ a.bpc-tel:active{transform:scale(.96)}
    tn.parentNode.replaceChild(frag,tn);
   });
  }
- var t=null;
- function scan(){ t=null; try{ Array.prototype.forEach.call(document.querySelectorAll(SEL),linkify); }catch(e){} }
- new MutationObserver(function(){ if(!t) t=setTimeout(scan,250); }).observe(document.body,{childList:true,subtree:true});
- scan();
+ var t=null, todo=new Set();
+ function add(n){ var p=n.nodeType===1?n:n.parentNode; if(!p||!p.closest) return; var up=p.closest(SEL); if(up){ todo.add(up); return; } if(n.nodeType===1&&n.firstElementChild!==null){ var q=n.querySelectorAll(SEL); for(var i=0;i<q.length;i++) todo.add(q[i]); } }
+ function scan(){ t=null; var l=todo; todo=new Set(); l.forEach(function(el){ try{ if(el.isConnected) linkify(el); }catch(e){} }); }
+ new MutationObserver(function(list){ for(var i=0;i<list.length;i++){ var a=list[i].addedNodes; for(var j=0;j<a.length;j++) add(a[j]); } if(todo.size&&!t) t=setTimeout(scan,250); }).observe(document.body,{childList:true,subtree:true});
+ Array.prototype.forEach.call(document.querySelectorAll(SEL),linkify);
 }catch(err){ console.error('[bp] tellink',err); } })();
 </script>
 
@@ -41649,20 +41727,20 @@ body.dark-mode .ss .ss-bd .ss-card,body.dark-mode .ss .ss-bd .ss-star,html.bp-da
 </style>
 <style id="ss-photo-tiles">
 
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has){position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:112px!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;border-radius:20px!important;border:0!important;background:#fff!important;box-shadow:0 2px 8px rgba(16,24,40,.16)!important}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has) .ti{position:absolute!important;inset:0;display:block!important;font-size:0!important;line-height:0}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has) .ph.has{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;animation:none}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has) .phi{width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.04)}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has) .nm{position:relative;z-index:1;display:block!important;width:100%;margin:0!important;padding:26px 6px 3px!important;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78))!important;color:#fff!important;font-size:14px!important;font-weight:900!important;line-height:1.1!important;text-shadow:0 1px 3px rgba(0,0,0,.6);-webkit-line-clamp:2;text-align:center}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has) small{position:relative;z-index:1;display:block;width:100%;margin:0!important;padding:0 6px 6px!important;background:rgba(0,0,0,.78)!important;color:#ffd699!important;font-size:12px!important;font-weight:900!important;opacity:1!important;text-align:center}
-.ss .ss-bd :is(.ss-tl,.ss-qx):has(.ph.has):not(:has(small)) .nm{padding-bottom:7px!important;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78))!important}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph{position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:112px!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;border-radius:20px!important;border:0!important;background:#fff!important;box-shadow:0 2px 8px rgba(16,24,40,.16)!important}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph .ti{position:absolute!important;inset:0;display:block!important;font-size:0!important;line-height:0}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph .ph.has{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;animation:none}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph .phi{width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.04)}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph .nm{position:relative;z-index:1;display:block!important;width:100%;margin:0!important;padding:26px 6px 3px!important;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78))!important;color:#fff!important;font-size:14px!important;font-weight:900!important;line-height:1.1!important;text-shadow:0 1px 3px rgba(0,0,0,.6);-webkit-line-clamp:2;text-align:center}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph small{position:relative;z-index:1;display:block;width:100%;margin:0!important;padding:0 6px 6px!important;background:rgba(0,0,0,.78)!important;color:#ffd699!important;font-size:12px!important;font-weight:900!important;opacity:1!important;text-align:center}
+.ss .ss-bd :is(.ss-tl,.ss-qx).bph-ph.bph-ph:not(.bph-sm) .nm{padding-bottom:7px!important;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78))!important}
 
-.ss .ss-bd :is(.ss-tl.ex,.ss-qx).on:has(.ph.has){box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.45)!important;background:#fff!important}
-.ss .ss-bd :is(.ss-tl.ex,.ss-qx).on:has(.ph.has)::after{content:"✓";position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:16px;line-height:26px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.ss .ss-bd .ss-tl.rm.on:has(.ph.has){box-shadow:inset 0 0 0 4px #f04438!important}
-.ss .ss-bd .ss-tl.rm.on:has(.ph.has) .phi{filter:grayscale(1) brightness(.7)}
-.ss .ss-bd .ss-tl.rm.on:has(.ph.has)::after{content:"✕";position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;background:#f04438;color:#fff;font-weight:900;font-size:15px;line-height:26px;text-align:center}
-.ss .ss-bd .ss-tl.rm.on:has(.ph.has) .nm{background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(180,35,24,.9))!important}
+.ss .ss-bd :is(.ss-tl.ex,.ss-qx).on.bph-ph.bph-ph{box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.45)!important;background:#fff!important}
+.ss .ss-bd :is(.ss-tl.ex,.ss-qx).on.bph-ph.bph-ph::after{content:"✓";position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:16px;line-height:26px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ss .ss-bd .ss-tl.rm.on.bph-ph.bph-ph{box-shadow:inset 0 0 0 4px #f04438!important}
+.ss .ss-bd .ss-tl.rm.on.bph-ph.bph-ph .phi{filter:grayscale(1) brightness(.7)}
+.ss .ss-bd .ss-tl.rm.on.bph-ph.bph-ph::after{content:"✕";position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;background:#f04438;color:#fff;font-weight:900;font-size:15px;line-height:26px;text-align:center}
+.ss .ss-bd .ss-tl.rm.on.bph-ph.bph-ph .nm{background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(180,35,24,.9))!important}
 .ss .ss-bd .ss-qg,.ss .ss-bd .ss-g{gap:8px!important}
 </style>
 <style id="bpDrawCss">
@@ -41988,15 +42066,15 @@ body.dark-mode #csShell .mvx-del,html.bp-dark #csShell .mvx-del{background:#4218
   ".ss-qx .ti .ing-real{width:30px;height:30px;border-radius:9px;vertical-align:middle}" +
   ".qs-xi .ing-real,.qs-sp .ing-real,.qs-sgp .ing-real,.qs-ip .ing-real{width:100%;height:100%;border-radius:12px}" +
   "#qsXRoot .qs-xc .qs-xi .ing-real{border-radius:0}" +
-  ".ss-bd .ss-tl:has(.ing-real),.ss-bd .ss-qx:has(.ing-real),.pk-tile:has(.ing-real){position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:0!important;justify-content:flex-end!important;gap:0!important;background:#fff!important}" +
-  ".ss-bd .ss-tl:has(.ing-real):before,.ss-bd .ss-qx:has(.ing-real):before,.pk-tile:has(.ing-real):before{content:\"\";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78) 78%);z-index:1;pointer-events:none}" +
-  ".ss-bd .ss-tl:has(.ing-real) .ti,.ss-bd .ss-qx:has(.ing-real) .ti,.pk-tile:has(.ing-real) .pk-ico{position:absolute;inset:0;width:100%;height:100%;display:block;font-size:0;line-height:0;z-index:0}" +
+  ".ss-bd .ss-tl.bph-ir,.ss-bd .ss-qx.bph-ir,.pk-tile.bph-ir{position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:0!important;justify-content:flex-end!important;gap:0!important;background:#fff!important}" +
+  ".ss-bd .ss-tl.bph-ir:before,.ss-bd .ss-qx.bph-ir:before,.pk-tile.bph-ir:before{content:\"\";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78) 78%);z-index:1;pointer-events:none}" +
+  ".ss-bd .ss-tl.bph-ir .ti,.ss-bd .ss-qx.bph-ir .ti,.pk-tile.bph-ir .pk-ico{position:absolute;inset:0;width:100%;height:100%;display:block;font-size:0;line-height:0;z-index:0}" +
   ".ss-bd .ss-tl .ti .ing-real,.ss-bd .ss-qx .ti .ing-real,.pk-ico .ing-real{width:100%;height:100%;border-radius:0;object-fit:cover;transform:scale(1.05);transform-origin:50% 45%;vertical-align:top}" +
-  ".ss-bd .ss-tl:has(.ing-real) :is(.nm,small),.ss-bd .ss-qx:has(.ing-real) :is(.nm,small),.pk-tile:has(.ing-real) :is(.pk-name,.pk-chip,small){position:relative;z-index:2}" +
-  ".ss-bd .ss-tl:has(.ing-real) .nm,.ss-bd .ss-qx:has(.ing-real) .nm,.pk-tile:has(.ing-real) .pk-name{font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);padding:0 4px;line-height:1.1}" +
-  ".ss-bd .ss-tl:has(.ing-real) small,.ss-bd .ss-qx:has(.ing-real) small{font-size:12.5px;font-weight:900;color:#ffd9a0;text-shadow:0 1px 3px rgba(0,0,0,.7);padding-bottom:7px}" +
-  ".ss-bd .ss-tl.on:has(.ing-real) .nm,.pk-tile.sel:has(.ing-real) .pk-name{color:#7cf0b0}" +
-  ".ss-bd .ss-tl.ex.on:has(.ing-real) small{color:#7cf0b0}";
+  ".ss-bd .ss-tl.bph-ir :is(.nm,small),.ss-bd .ss-qx.bph-ir :is(.nm,small),.pk-tile.bph-ir :is(.pk-name,.pk-chip,small){position:relative;z-index:2}" +
+  ".ss-bd .ss-tl.bph-ir .nm,.ss-bd .ss-qx.bph-ir .nm,.pk-tile.bph-ir .pk-name{font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);padding:0 4px;line-height:1.1}" +
+  ".ss-bd .ss-tl.bph-ir small,.ss-bd .ss-qx.bph-ir small{font-size:12.5px;font-weight:900;color:#ffd9a0;text-shadow:0 1px 3px rgba(0,0,0,.7);padding-bottom:7px}" +
+  ".ss-bd .ss-tl.on.bph-ir .nm,.pk-tile.sel.bph-ir .pk-name{color:#7cf0b0}" +
+  ".ss-bd .ss-tl.ex.on.bph-ir small{color:#7cf0b0}";
  document.head.appendChild(st);
  /* aggancio alle funzioni icona esistenti: se c'è una foto reale la uso, altrimenti il comportamento di prima */
  var oIng = window.ingIcon;
@@ -42099,13 +42177,13 @@ html body details.bp-state .status-btn.active-Annullato{background:#d92d20!impor
 
 
 
-html body .panel:has(#adminSearch)>.fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-html body .panel:has(#adminSearch)>.fields>*{min-width:0}
-html body .panel:has(#adminSearch)>.fields>div:nth-child(1),
-html body .panel:has(#adminSearch)>.fields>div:nth-child(2){grid-column:1/-1}
-html body .panel:has(#adminSearch) :is(select,input){min-height:50px!important;border-radius:14px!important;font-size:clamp(15px,4.4vw,17px)!important;font-weight:800;width:100%;box-sizing:border-box}
-@media(min-width:900px){html body .panel:has(#adminSearch)>.fields{grid-template-columns:1fr 1.3fr 190px 170px!important}
- html body .panel:has(#adminSearch)>.fields>div:nth-child(1),html body .panel:has(#adminSearch)>.fields>div:nth-child(2){grid-column:auto}}
+html body .panel.bph-adm:not(#_)>.fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body .panel.bph-adm:not(#_)>.fields>*{min-width:0}
+html body .panel.bph-adm:not(#_)>.fields>div:nth-child(1),
+html body .panel.bph-adm:not(#_)>.fields>div:nth-child(2){grid-column:1/-1}
+html body .panel.bph-adm:not(#_) :is(select,input){min-height:50px!important;border-radius:14px!important;font-size:clamp(15px,4.4vw,17px)!important;font-weight:800;width:100%;box-sizing:border-box}
+@media(min-width:900px){html body .panel.bph-adm:not(#_)>.fields{grid-template-columns:1fr 1.3fr 190px 170px!important}
+ html body .panel.bph-adm:not(#_)>.fields>div:nth-child(1),html body .panel.bph-adm:not(#_)>.fields>div:nth-child(2){grid-column:auto}}
 
 html body #adminMenuList{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))!important;gap:14px!important;align-items:start!important;justify-content:stretch}
 html body #adminMenuList>.adm-cat{grid-column:1/-1;margin:10px 2px 0!important;padding:8px 12px!important;border:0!important;border-radius:14px;
@@ -42437,12 +42515,12 @@ window.bpDoughImg = function(kind){
 </script>
 <style id="bpClearPhotos">
 
-html body .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real)){position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:112px!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;background:#fff!important}
-html body .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real)) :is(.phi,.ing-real){width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important;transform:none!important;filter:saturate(1.2) contrast(1.08) brightness(1.02)}
-html body .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real))::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(to top,rgba(0,0,0,.64) 0%,rgba(0,0,0,.36) 58%,rgba(0,0,0,0) 100%)!important;z-index:1;pointer-events:none}
-html body .ss .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real)) .nm{position:relative;z-index:2;display:block!important;width:100%;margin:0!important;padding:0 6px 3px!important;background:none!important;color:#fff!important;font-size:15px!important;font-weight:900!important;line-height:1.1!important;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.55)!important}
-html body .ss .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real)) small{position:relative;z-index:2;display:block;width:100%;margin:0!important;padding:0 6px 7px!important;background:none!important;color:#ffe1a8!important;font-size:12.5px!important;font-weight:900!important;opacity:1!important;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.5)!important}
-html body .ss .ss-bd :is(.ss-tl,.ss-qx):has(:is(.ph.has,.ing-real)):not(:has(small)) .nm{padding-bottom:8px!important}
+html body .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi{position:relative!important;overflow:hidden!important;padding:0!important;aspect-ratio:1/1;min-height:112px!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;background:#fff!important}
+html body .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi :is(.phi,.ing-real){width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important;transform:none!important;filter:saturate(1.2) contrast(1.08) brightness(1.02)}
+html body .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(to top,rgba(0,0,0,.64) 0%,rgba(0,0,0,.36) 58%,rgba(0,0,0,0) 100%)!important;z-index:1;pointer-events:none}
+html body .ss .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi .nm{position:relative;z-index:2;display:block!important;width:100%;margin:0!important;padding:0 6px 3px!important;background:none!important;color:#fff!important;font-size:15px!important;font-weight:900!important;line-height:1.1!important;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.55)!important}
+html body .ss .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi small{position:relative;z-index:2;display:block;width:100%;margin:0!important;padding:0 6px 7px!important;background:none!important;color:#ffe1a8!important;font-size:12.5px!important;font-weight:900!important;opacity:1!important;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.5)!important}
+html body .ss .ss-bd :is(.ss-tl,.ss-qx).bph-pi.bph-pi:not(.bph-sm) .nm{padding-bottom:8px!important}
 
 html body .ss .ss-bd .ss-dough .ss-ch.dtl{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;padding:0!important;aspect-ratio:16/10;min-height:120px;border-radius:20px!important;border:0!important;background:#fff!important;color:#fff!important;box-shadow:0 2px 8px rgba(16,24,40,.16)!important}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp{position:absolute!important;inset:0;display:flex;align-items:center;justify-content:center;font-size:0;background:#fff}
@@ -42450,7 +42528,7 @@ html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp :is(img,.ing-real){width:100%!imp
 html body .ss .ss-bd .ss-dough .ss-ch.dtl::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.64) 0%,rgba(0,0,0,.36) 58%,rgba(0,0,0,0) 100%);z-index:1;pointer-events:none}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl .dnm{position:relative;z-index:2;display:block;width:100%;padding:0 8px 3px;text-align:center;font-size:17px;font-weight:900;line-height:1.1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.55)}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl small{position:relative;z-index:2;display:block;width:100%;padding:0 8px 8px;text-align:center;font-size:13px!important;font-weight:900;color:#ffe1a8!important;text-shadow:0 1px 2px rgba(0,0,0,.95)}
-html body .ss .ss-bd .ss-dough .ss-ch.dtl:not(:has(small)) .dnm{padding-bottom:9px}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl:not(.bph-sm) .dnm{padding-bottom:9px}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl.on{background:#fff!important;color:#fff!important;box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.45)!important}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl.on small{color:#b7f5d0!important}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl.on::after{content:"✓";position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:17px;line-height:28px;text-align:center}
@@ -42462,26 +42540,26 @@ html body .ss .ss-bd .ss-dough .ss-ch.dtl.on::after{content:"✓";position:absol
 .rd-chip .bp-badge,.ss-ch .bp-badge,.ing-chip .bp-badge{width:1.9em;height:1.9em;vertical-align:-.6em}
 .pill .bp-badge{width:2.1em;height:2.1em;vertical-align:-.7em;margin:-3px 1px -3px 0}
 
-html body .ss .ss-bd .ss-dough .ss-ch.dtl:has(.bp-badge){background:#fff!important;min-height:132px}
-html body .ss .ss-bd .ss-dough .ss-ch.dtl:has(.bp-badge)::before{display:none!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd{background:#fff!important;min-height:132px}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd::before{display:none!important}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp{padding:4px;box-sizing:border-box}
 html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp img.bp-badge{width:auto!important;height:100%!important;max-width:100%;object-fit:contain!important;filter:none!important;margin:0 auto}
-html body .ss .ss-bd .ss-dough .ss-ch.dtl:has(.bp-badge) .dnm,html body .ss .ss-bd .ss-qx:has(.bp-badge) .nm{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important;margin:-1px!important}
-html body .ss .ss-bd .ss-dough .ss-ch.dtl:has(.bp-badge) small,html body .ss .ss-bd .ss-qx:has(.bp-badge) small{position:absolute!important;right:8px;bottom:8px;z-index:3;width:auto!important;padding:3px 10px!important;border-radius:999px;background:#101828!important;color:#ffd9a0!important;text-shadow:none!important;font-size:14px!important;font-weight:900!important;line-height:1.2}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd .dnm,html body .ss .ss-bd .ss-qx.bph-bd .nm{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important;margin:-1px!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd small,html body .ss .ss-bd .ss-qx.bph-bd small{position:absolute!important;right:8px;bottom:8px;z-index:3;width:auto!important;padding:3px 10px!important;border-radius:999px;background:#101828!important;color:#ffd9a0!important;text-shadow:none!important;font-size:14px!important;font-weight:900!important;line-height:1.2}
 
-html body .ss .ss-bd .ss-qx:has(.bp-badge){position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:124px!important;padding:6px!important;background:#fff!important;border:1.5px solid #e4e7ec!important}
-html body .ss .ss-bd .ss-qx:has(.bp-badge) .ti{position:static!important;display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;font-size:0!important;line-height:0}
-html body .ss .ss-bd .ss-qx:has(.bp-badge) .bp-badge{width:100px;height:100px;max-width:100%}
-html body .ss .ss-bd .ss-qx:has(.bp-badge) small{right:6px;bottom:6px;font-size:12.5px!important}
-html body .ss .ss-bd .ss-qx:has(.bp-badge)::before{display:none!important}
+html body .ss .ss-bd .ss-qx.bph-bd{position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:124px!important;padding:6px!important;background:#fff!important;border:1.5px solid #e4e7ec!important}
+html body .ss .ss-bd .ss-qx.bph-bd .ti{position:static!important;display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;font-size:0!important;line-height:0}
+html body .ss .ss-bd .ss-qx.bph-bd .bp-badge{width:100px;height:100px;max-width:100%}
+html body .ss .ss-bd .ss-qx.bph-bd small{right:6px;bottom:6px;font-size:12.5px!important}
+html body .ss .ss-bd .ss-qx.bph-bd::before{display:none!important}
 .ss-pill .bp-badge{width:2.3em;height:2.3em;vertical-align:-.8em;margin:-4px 2px -4px 0}
 @media(max-width:600px){
- html body .ss .ss-bd .ss-dough .ss-ch.dtl:has(.bp-badge) small{right:5px;bottom:5px;padding:2px 7px!important;font-size:12px!important}
- html body .ss .ss-bd .ss-qx:has(.bp-badge) .bp-badge{width:92px;height:92px}
+ html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd small{right:5px;bottom:5px;padding:2px 7px!important;font-size:12px!important}
+ html body .ss .ss-bd .ss-qx.bph-bd .bp-badge{width:92px;height:92px}
 }
 
-html body .ss .ss-bd .ss-qx.on:has(.bp-badge){background:#fff!important;border-color:#12b76a!important;box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.4)!important}
-html body .ss .ss-bd .ss-qx.on:has(.bp-badge)::after{content:"\2713";position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:16px;line-height:26px;text-align:center}
+html body .ss .ss-bd .ss-qx.on.bph-bd{background:#fff!important;border-color:#12b76a!important;box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.4)!important}
+html body .ss .ss-bd .ss-qx.on.bph-bd::after{content:"\2713";position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:16px;line-height:26px;text-align:center}
 </style>
 <script id="bpDietBadges">
 /* immagini badge incorporate (WebP, sfondo trasparente) e aggancio alle funzioni icona esistenti */
@@ -46503,7 +46581,7 @@ html:not(.p64-voice) #bpSmHandle{display:none}
 #bpSmChips{display:flex;align-items:center;gap:8px;flex:1 0 100%}
 #bpSmHead button{margin:0;box-shadow:none!important;background-image:none}
 #voiceOrderBox #bpSmHead button[title="Impostazioni AI Gemini"]{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:21px;line-height:1;background:#fff;color:var(--sm-ink);border:1.5px solid var(--sm-line);display:flex;align-items:center;justify-content:center}
-#voiceOrderBox:has(#aiKeyBox:not(.hidden)) #bpSmHead button[title="Impostazioni AI Gemini"]{background:#e7f5ef;border-color:var(--sm-green);color:var(--sm-green2)}
+#voiceOrderBox.bph-aik:not(#_) #bpSmHead button[title="Impostazioni AI Gemini"]{background:#e7f5ef;border-color:var(--sm-green);color:var(--sm-green2)}
 #voiceOrderBox #bpSmHead #bpSmartBack{min-height:46px;padding:0 16px;border-radius:23px;font-size:14px;font-weight:800;background:var(--sm-terra)!important;color:#fff!important;border:0!important;white-space:nowrap}
 #voiceOrderBox #bpSmHead #bpVsBtn,#voiceOrderBox #bpSmHead #bpMaxBtn{min-height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:700;background:#fff;color:var(--sm-ink);border:1.5px solid var(--sm-line);white-space:nowrap}
 
@@ -50389,9 +50467,11 @@ try{(function(){
  }
  function idOf(t){var m=/#(\d+)/.exec(t||'');return m?m[1]:null}
  function decorate(){
-  document.querySelectorAll('.k35-th b').forEach(function(b){mark(b.closest('.k35-t'),idOf(b.textContent))});
-  document.querySelectorAll('.pz-pill').forEach(function(b){mark(b.closest('.pz-card,.pz-row'),idOf(b.textContent))});
-  document.querySelectorAll('#openOrders .order,#allOrders .order').forEach(function(c){mark(c,bpOrderKey(c))});
+  var each=function(l,f){for(var i=0;i<l.length;i++)f(l[i])};
+  each(document.getElementsByClassName('k35-th'),function(h){var b=h.querySelector('b');if(b)mark(b.closest('.k35-t'),idOf(b.textContent))});
+  each(document.getElementsByClassName('pz-pill'),function(b){mark(b.closest('.pz-card,.pz-row'),idOf(b.textContent))});
+  /* b38.39: solo la lista che e' sullo schermo */
+  ['openOrders','allOrders'].forEach(function(id){var x=document.getElementById(id);if(x&&x.offsetParent)each(x.getElementsByClassName('order'),function(c){mark(c,bpOrderKey(c))})});
   document.querySelectorAll('.route-stop-item').forEach(function(c){mark(c,idOf(c.textContent))});
  }
 
@@ -51361,10 +51441,10 @@ try{(function(){
   },function(){});
  }
  function mark(){
-  document.querySelectorAll('#openOrders .order,#allOrders .order').forEach(function(c){
+  ['openOrders','allOrders'].forEach(function(id){var x=document.getElementById(id);if(!x||!x.offsetParent)return;[].forEach.call(x.getElementsByClassName('order'),function(c){
    var t=byOrder[bpOrderKey(c)];c.classList.toggle('bpvou-used',!!t);
    if(t){if(c.getAttribute('data-v-label')!==t)c.setAttribute('data-v-label',t)}else if(c.hasAttribute('data-v-label'))c.removeAttribute('data-v-label');
-  });
+  });});
  }
  function refresh(){shownKey='';pollOrders()}
 
@@ -51446,10 +51526,12 @@ try{(function(){
  function keyOf(el){var h=el.querySelector('h3')||el,m=/#(\d+)/.exec(h.textContent||'');return m?(el.classList.contains('route-stop-item')?'r':'o')+m[1]:null}
  function scroller(el){var n=el.parentElement;while(n&&n!==document.body&&n!==document.documentElement){var o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+2)return n;n=n.parentElement}return null}
  function topLine(){var h=document.querySelector('header'),b=h?h.getBoundingClientRect().bottom:0;return Math.max(0,Math.min(b,innerHeight/2))+4}
- function find(t,k){var a=t.querySelectorAll(SEL);for(var i=0;i<a.length;i++)if(a[i].offsetHeight&&keyOf(a[i])===k)return a[i];return null}
+ var cache=null;
+ function cards(t){if(!cache||cache.t!==t)cache={t:t,a:t.querySelectorAll(SEL)};return cache.a}
+ function find(t,k){var a=cards(t);for(var i=0;i<a.length;i++)if(a[i].offsetHeight&&keyOf(a[i])===k)return a[i];return null}
  function snap(){
   var t=tab();anchors=[];document.documentElement.classList.toggle('bp-still',!!t);
-  if(!t)return;var line=topLine(),a=t.querySelectorAll(SEL);
+  if(!t)return;var line=topLine(),a=cards(t);
   for(var i=0;i<a.length&&anchors.length<4;i++){var r=a[i].getBoundingClientRect();if(!r.height||r.bottom<=line+20||r.top>=innerHeight)continue;var k=keyOf(a[i]);if(k)anchors.push({k:k,el:a[i],top:r.top,tab:t.id})}
  }
  function hold(){
@@ -51475,7 +51557,8 @@ try{(function(){
  document.addEventListener('scroll',function(){if(Date.now()<release)release=Date.now()+300;later()},{passive:true,capture:true});
  /* un clic puo' voler spostare la pagina (aprire, cambiare scheda): non contrastarlo */
  document.addEventListener('click',function(){release=Date.now()+700;later()},true);
- new MutationObserver(function(){try{hold()}catch(e){console.warn('[still]',e)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+ var holding=false;
+ new MutationObserver(function(list){for(var i=0;i<list.length;i++)if(list[i].type==='childList'&&(list[i].addedNodes.length>1||list[i].removedNodes.length||(list[i].addedNodes[0]&&list[i].addedNodes[0].nodeType===1))){cache=null;break}if(holding)return;holding=true;requestAnimationFrame(function(){holding=false;try{hold()}catch(e){console.warn('[still]',e)}})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open']});
  setInterval(function(){if(!document.hidden&&!anchors.length)snap()},1000);
 
  /* ---------- conferma prima di chiamare / aprire la mappa ---------- */
