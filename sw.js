@@ -31,12 +31,15 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v312';
+const CACHE = 'bp-pos-v313';
+/* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
+ * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
+const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
   './', 'index.html',
-  'images.js?v=b13', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'favicon.png',
+  'images.js?v=b38', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'favicon.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',
   'config/brand/voucher-art.json', 'config/brand/voucher-sconto.jpg', 'config/brand/voucher-sconto-base.jpg', 'config/brand/voucher-gift.jpg', 'config/brand/voucher-gift-base.jpg'
@@ -51,8 +54,26 @@ self.addEventListener('install', (e) => {
     for (const a of ASSETS) { try { const r = await fetch(new Request(a, { cache: 'reload' })); if (r && r.ok) await c.put(a, r); } catch (err) {} }
     try { const r = await fetch(new Request(CDN, { mode: 'no-cors' })); await c.put(CDN, r); } catch (err) {}
     self.skipWaiting();
+    await syncImages();   // dopo skipWaiting: la versione nuova non aspetta le foto
   })());
 });
+
+async function syncImages() {
+  try {
+    const r = await fetch('images.js?v=b38', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const list = [...new Set((await r.text()).match(/img\/[0-9a-f]{10}\.(?:jpg|webp|png)/g) || [])];
+    if (!list.length) return;
+    const c = await caches.open(IMG_CACHE);
+    const have = new Set((await c.keys()).map((q) => new URL(q.url).pathname));
+    const want = new Set(list.map((a) => new URL(a, self.location).pathname));
+    const todo = list.filter((a) => !have.has(new URL(a, self.location).pathname));
+    let i = 0;
+    const one = async () => { while (i < todo.length) { const a = todo[i++]; try { const x = await fetch(a); if (x.ok) await c.put(a, x); } catch (err) {} } };
+    await Promise.all([one(), one(), one(), one()]);
+    for (const q of await c.keys()) if (!want.has(new URL(q.url).pathname)) await c.delete(q);   // foto non piu' usate
+  } catch (err) {}
+}
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
@@ -82,6 +103,18 @@ self.addEventListener('fetch', (e) => {
   const isLib = url.hostname === 'cdn.jsdelivr.net';
   const isAsset = same && !isDoc && !/sw(-order)?\.js$/.test(url.pathname) && /\.(js|json|png|webp|jpg|jpeg|svg|woff2?)$/i.test(url.pathname);
   if (!isDoc && !isLib && !isAsset) return;                       // mai toccare Supabase / Gemini / API
+
+  if (same && /\/img\/[0-9a-f]{10}\.(jpg|webp|png)$/.test(url.pathname)) {   // foto: prima la cache
+    e.respondWith((async () => {
+      const c = await caches.open(IMG_CACHE);
+      const m = await c.match(req, { ignoreSearch: true });
+      if (m) return m;
+      const r = await fetch(req);
+      if (r.ok) c.put(req, r.clone()).catch(() => {});
+      return r;
+    })());
+    return;
+  }
 
   e.respondWith((async () => {
     const net = (isDoc ? fetch(req, { cache: 'no-store' }) : fetch(req)).then((r) => keep(req, r));
