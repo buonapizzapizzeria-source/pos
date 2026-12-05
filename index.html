@@ -1344,21 +1344,51 @@ h1{font-size:24px;margin:4px 0 14px}h2{font-size:18px;margin:0 0 12px}.grid{disp
 .route-stop-item .rs-tot{align-self:center;color:#667085;font-size:13px}
 .route-stop-num{background:var(--blue);color:#fff;font-weight:900;border-radius:99px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-right:8px}
 .route-stop-controls{display:flex;gap:4px}
-/* b38.37: tappa del giro in righe ordinate */
-.route-stop-item{flex-direction:column;align-items:stretch!important}
-.route-stop-item .rs-main{display:flex;flex-direction:column;gap:7px;min-width:0}
-.route-stop-item .rs-head{display:flex;align-items:center;gap:6px}
-.route-stop-item .rs-head strong{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
-.route-stop-item .rs-head .rs-tot{font-size:17px;font-weight:900;color:#101828;white-space:nowrap}
-.route-stop-item .rs-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.route-stop-item .rs-line .bp-giro-pay{margin-top:0!important}
-.route-stop-item .rs-go{display:flex;gap:6px;border:2px solid #101828;border-radius:10px;padding:6px 9px;font-weight:900;font-size:14px;color:#101828;background:#fff}
+/* b38.37: giro compatto. Chiuso = quello che serve di corsa; aperto = indirizzo intero e ordinamento */
+.route-builder{padding:10px}
+.route-stops{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start;gap:8px;margin:8px 0}
+.route-stop-item{flex-direction:column;align-items:stretch!important;padding:8px 10px}
+.route-stop-item .rs-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.route-stop-item .rs-head,.route-stop-item [data-rs-toggle]{cursor:pointer}
+.route-stop-item .rs-head{display:flex;align-items:center;gap:6px;min-height:32px}
+.route-stop-item .rs-head strong{flex:1;min-width:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-stop-item.rs-open .rs-head strong{white-space:normal}
+.route-stop-item .route-stop-num{margin-right:0;flex:0 0 24px}
+.route-stop-item .rs-head .rs-tot{font-size:16px;font-weight:900;color:#101828;white-space:nowrap}
+.route-stop-item .rs-caret{font-size:18px;color:#667085;transition:transform .15s}
+.route-stop-item.rs-open .rs-caret{transform:rotate(180deg)}
+.route-stop-item .rs-mini{display:flex;gap:6px;align-items:center}
+.route-stop-item .rs-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.route-stop-item .rs-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.route-stop-item .rs-line .pill{font-size:11px;padding:2px 7px}
+.route-stop-item .rs-line .bp-giro-pay{margin-top:0!important;font-size:12px!important;padding:2px 8px!important}
+.route-stop-item .rs-ad1{font-size:13px;font-weight:700;color:#344054;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-stop-item .rs-q{flex:0 0 46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;text-decoration:none}
+.route-stop-item .rs-qnav{background:#175cd3}
+.route-stop-item .rs-qtel{background:#ecfdf3;border:1px solid #abefc6}
+.route-stop-item .rs-go{display:flex;gap:6px;border:1.5px solid #101828;border-radius:8px;padding:3px 8px;font-weight:900;font-size:13px;color:#101828;background:#fff}
+.route-stop-item .rs-more{display:none;flex-direction:column;gap:6px;border-top:1px dashed #b2ddff;padding-top:6px}
+.route-stop-item.rs-open .rs-more{display:flex}
+.route-stop-item.rs-open .rs-ad1{display:none}
 .route-stop-item .rs-contact{margin-top:0}
-.route-stop-item .rs-contact .rs-addr{flex:1 1 100%;min-width:0}
-.route-stop-item .rs-contact .rs-nav{flex:1 1 40%;justify-content:center;background:#175cd3;color:#fff;border:1px solid #175cd3;min-height:46px}
-.route-stop-item .rs-contact .rs-tel{flex:1 1 45%;justify-content:center;min-height:46px}
+.route-stop-item .rs-contact a{flex:1 1 100%;min-width:0}
 .route-stop-item .route-stop-controls{justify-content:flex-end}
 .route-stop-item .route-stop-controls button{min-width:52px;min-height:38px;font-size:15px}
+#routeBuilderBox .route-header>div:first-child{min-width:0;width:100%}
+#routeBuilderBox .route-title{display:block;font-size:15px;line-height:1.4}
+#routeBuilderBox .route-header>div:last-child{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+#routeBuilderBox .route-header>div:last-child>button{min-height:44px;margin:0;width:100%;min-width:0;padding-left:4px;padding-right:4px}
+@media (max-width:599px){#routeBuilderBox .route-header .muted{display:none}}
+.rs-all{width:100%;min-height:36px;margin-top:6px;background:#fff!important;color:#175cd3!important;border:1px solid #b2ddff!important;border-radius:10px;font-weight:800;font-size:13px}
+#routeBuilderBox #bp23RiderWallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;margin:6px 0}
+#routeBuilderBox #bp23RiderWallet .bp23-rw-box{min-width:0;padding:2px;text-align:center}
+#routeBuilderBox #bp23RiderWallet small{display:block;font-size:10px;line-height:1.15}
+#routeBuilderBox #bp23RiderWallet strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+#routeBuilderBox .route-header{margin-bottom:6px}
+#bpGiroBox>div:first-child{cursor:pointer;min-height:30px}
+#bpGiroBox>div:first-child strong::after{content:' ▾'}
+#bpGiroBox:not(.bpg-open)>div:not(:first-child),#bpGiroBox:not(.bpg-open)>details{display:none!important}
+#bpGiroBox.bpg-open>div:first-child strong::after{content:' ▴'}
 .route-stop-controls button{padding:4px 8px;font-size:12px;background:#f2f4f7;color:#344054;border-radius:6px}
 .route-select-btn{padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:750;background:#eff8ff;color:var(--blue);border:1px solid #84caff;display:inline-flex;align-items:center;gap:5px}
 .route-select-btn.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -4897,6 +4927,7 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  </button>
  </div>
  </div>
+ <button type="button" class="rs-all" onclick="bpRsAll()">↕️ Apri / chiudi tutti</button>
  <div class="route-stops" id="routeStopsList">
  </div>
  </div>
@@ -7810,7 +7841,7 @@ function bpFetchT(url, opt, ms){ /* risposta completa entro 8 secondi, altriment
  var job = fetch(url, Object.assign({}, opt || {}, ctl ? {signal: ctl.signal} : {})).then(function(r){ return r.text().then(function(t){ r.bpText = t; return r; }); });
  return Promise.race([job, limit]).finally(function(){ clearTimeout(to); });
 }
-function bpGiroPay(o){
+function bpGiroPay(o, short){
  if(!o) return '';
  var paid = BP_PAID_RE.test(String(o.notes || '')), k = bpPayKind(o.payment_method), t = euro(o.total), x;
  if(k === 'app') x = ['#6941c6', '📲 PAGATO IN APP · non incassare'];
@@ -7819,6 +7850,7 @@ function bpGiroPay(o){
  else if(k === 'card') x = ['#b54708', '💳 PAGA CON POS · porta il POS · ' + t];
  else if(k === 'due') x = ['#475467', '🕓 Da pagare (credito) · ' + t];
  else x = ['#b42318', '💶 INCASSA CONTANTI · ' + t];
+ if(short) x[1] = x[1].replace(' · non incassare', '').replace(' · porta il POS', '').replace('PAGA CON POS', 'PORTA POS').replace('INCASSA CONTANTI', 'INCASSA');
  return '<span class="bp-giro-pay" style="display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:' + x[0] + ';color:#fff;font-weight:900;font-size:13px">' + x[1] + '</span>';
 }
 function bpPaidBtnsSync(card, o){
@@ -11607,6 +11639,12 @@ function moveRouteStop(idx, dir){
  renderOrders();
 }
 
+var bpRsOpen = new Set(); /* tappe aperte: di default tutte chiuse */
+function bpRsAll(){
+ var rows = document.querySelectorAll('#routeStopsList .route-stop-item'), open = ![].some.call(rows, function(r){ return r.classList.contains('rs-open'); });
+ bpRsOpen.clear(); if(open) selectedRouteOrderIds.forEach(function(id){ bpRsOpen.add(id); });
+ [].forEach.call(rows, function(r){ r.classList.toggle('rs-open', open); });
+}
 function renderRouteBuilder(){
  selectedRouteOrderIds = selectedRouteOrderIds.filter(id => orders.some(o=>o.id===id && o.address));
  let box = el('routeBuilderBox');
@@ -11626,20 +11664,28 @@ function renderRouteBuilder(){
  let row = document.createElement('div');
  row.className = 'route-stop-item';
  row.innerHTML = `
- <div class="rs-main"><div class="rs-head"><span class="route-stop-num">${idx+1}</span>
+ <div class="rs-main"><div class="rs-head" data-rs-toggle><span class="route-stop-num">${idx+1}</span>
  <strong>#${o.id} · ${esc(o.customer_name||'Cliente')}</strong>
- <span class="rs-tot">${euro(o.total)}</span>
+ <span class="rs-tot">${euro(o.total)}</span><span class="rs-caret">▾</span>
  </div>
- <div class="rs-line"><span class="pill ${u.badgeClass}">${esc(u.badgeText)}</span>${bpGiroPay(o)}</div>
- ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []); return g.length ? '<div class="rs-go">🛍️ <span>' + g.map(esc).join(' + ') + '</span></div>' : ''; }catch(e){ return ''; } })()}
- <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a><a class="rs-nav" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭 Naviga</a>` : ''}${o.phone ? `<a class="rs-tel" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}" title="Chiama · اتصال">📞 ${esc(o.phone)}</a>` : ''}</div>
+ <div class="rs-mini"><div class="rs-info" data-rs-toggle>
+ <div class="rs-line"><span class="pill ${u.badgeClass}">${esc(u.badgeText)}</span>${bpGiroPay(o, true)}</div>
+ <div class="rs-ad1">📍 ${esc(o.address||'—')}</div></div>
+ ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}
  </div>
+ ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []); return g.length ? '<div class="rs-go" data-rs-toggle>🛍️ <span>' + g.map(esc).join(' + ') + '</span></div>' : ''; }catch(e){ return ''; } })()}
+ <div class="rs-more">
+ <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}${o.phone ? `<a class="rs-tel" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 ${esc(o.phone)}</a>` : ''}</div>
  <div class="route-stop-controls">
  <button type="button" title="Sposta su" ${idx===0?'disabled':''} data-up>⬆️</button>
  <button type="button" title="Sposta giù" ${idx===selectedRouteOrderIds.length-1?'disabled':''} data-down>⬇️</button>
  <button type="button" title="Rimuovi dal giro" style="color:var(--red)" data-rem>✖</button>
  </div>
+ </div>
+ </div>
  `;
+ row.classList.toggle('rs-open', bpRsOpen.has(o.id));
+ row.querySelectorAll('[data-rs-toggle]').forEach(function(t){ t.onclick = function(){ var on = !bpRsOpen.has(o.id); if(on) bpRsOpen.add(o.id); else bpRsOpen.delete(o.id); row.classList.toggle('rs-open', on); }; });
  row.querySelector('[data-up]').onclick = ()=>moveRouteStop(idx, -1);
  row.querySelector('[data-down]').onclick = ()=>moveRouteStop(idx, 1);
  row.querySelector('[data-rem]').onclick = ()=>toggleOrderInRoute(id);
@@ -40455,13 +40501,14 @@ html body #newTab #bpmGrid .bpm-tile .bp-prep .pp-t,html body #newTab #bpmGrid .
   var p=document.getElementById('bpGiroBox'); if(p) return p;
   var anchor=document.getElementById('routeBuilderBox'); if(!anchor||!anchor.parentNode) return null;
   p=document.createElement('div'); p.id='bpGiroBox';
+  p.addEventListener('click',function(e){ var h=p.firstElementChild; if(h&&h.contains(e.target)) p.classList.toggle('bpg-open'); });
   p.style.cssText='margin:10px 0;padding:10px;border:2px solid #7a5af8;border-radius:14px;background:#f9f5ff;color:#101828;font-size:14px';
   anchor.parentNode.insertBefore(p,anchor); return p;
  }
  function saveCfg(){ try{ localStorage.setItem(CFGK,JSON.stringify(cfg)); }catch(e){} sig=''; }
  function render(){
   var p=panel(); if(!p) return; var _n=new Date(), nowM=_n.getHours()*60+_n.getMinutes();
-  var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🛵 '+esc(bi('Giri suggeriti','خطوط التوصيل المقترحة'))+'</strong>'
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🛵 '+esc(bi('Giri suggeriti','خطوط التوصيل المقترحة'))+(groups.length?' ('+groups.length+')':'')+'</strong>'
    +'<span style="font-size:12px;color:#667085">'+esc(bi('max','أقصى'))+' '+cfg.max+' · ±'+cfg.win+'′ · '+cfg.km+' km</span></div>';
   if(!groups.length&&!unknown.length) h+='<div style="margin-top:6px;color:#667085">'+esc(bi('Nessuna consegna aperta.','لا توجد طلبات توصيل مفتوحة.'))+'</div>';
   groups.forEach(function(g,i){
