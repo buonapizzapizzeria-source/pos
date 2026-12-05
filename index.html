@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-05-b38.31 (passaggio consegne: chiusura turno mattina/sera) -->
+<!-- BUILD: voice-v2026-12-05-b38.31 (passaggio consegne: chiusura turno mattina/sera; «non pagato» non segna PAGATO) -->
 <!-- BUILD: voice-v2026-12-05-b38.30 (clienti esenti dal supplemento consegna) -->
 <!-- BUILD: voice-v2026-12-05-b38.29 (Ordini: schede compresse/aperte) -->
 <!-- BUILD: voice-v2026-12-05-b38.28 (ricerca a voce nella rubrica; pizza a gusti: prima i nomi) -->
@@ -43424,7 +43424,9 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
         try{ onPaymentMethodChange(); }catch(_e){}
       }
       /* PAGATO (non per le app: il metodo "App Delivery" dice già che è pagato) */
-      var paid = /\bpagat[oa]\b/i.test(t) || (!plat && /\bprepagat[oa]\b/i.test(t));
+      /* b38.31: «non pagato», «non ancora pagata», «non è stato pagato»… NON segnano PAGATO */
+      var tp = t.replace(/\b(?:non|mai)(?:[\s'’]+(?:è|e|ha|hanno|ho|abbiamo|stat[oaie]|ancora|già|gia|mai|sono|viene|risulta|lo|la|l|del|tutto))*[\s'’]+(?:pre)?pagat[oaie](?![a-z])/gi, " ");
+      var paid = /\bpagat[oa]\b/i.test(tp) || (!plat && /\bprepagat[oa]\b/i.test(tp));
       if(notes){
         var cur = String(notes.value || "");
         /* note cottura: tutte, non solo la prima */
@@ -51453,6 +51455,7 @@ html body #p64Bar [data-w=cust].bpfx-on::before{content:'🛵 Esente';position:a
 #tnOv .tn-sec{width:100%;background:#fff;color:#101828;border:1.5px solid #d0d5dd;margin-top:6px}
 #tnOv .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid #f2f4f7;font-size:14px}
 #tnOv .r b{white-space:nowrap}
+#tnOv .r.later{background:#fef3f2;color:#912018;font-weight:800;border-radius:8px;padding:5px 6px}
 #tnOv .r.t{font-weight:900;font-size:16px;border-top:1.5px solid #101828}
 #tnOv .tn-diff{border-radius:12px;padding:12px;text-align:center;font-size:20px;font-weight:900;margin-bottom:9px;background:#ecfdf3;color:#05603a;border:2px solid #16794b}
 #tnOv .tn-diff.short{background:#fef3f2;color:#912018;border-color:#d92d20}
@@ -51535,7 +51538,10 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
   var d=(o.is_scheduled&&o.scheduled_at)?bizDay(o.scheduled_at):bizDay(o.created_at);
   var split=18*60;try{var m=/^(\d+):(\d+)/.exec(bpShift.cfg().split);if(m)split=+m[1]*60+ +m[2]}catch(e){}
   var tm=/^(\d{1,2}):(\d{2})$/.exec(t),eve=!!tm&&(+tm[1]*60+ +tm[2])>=split;
-  return {id:o.id,name:String(o.customer_name||'').slice(0,40),time:t,day:d,total:r2(o.total),method:o.payment_method||'',type:o.order_type||'',status:o.status||'',future:future,evening:eve,online:!!o.online_pending};
+  var later=false;
+  if(o.is_scheduled&&o.scheduled_at)later=new Date(o.scheduled_at).getTime()>Date.now();
+  else if(tm){var w=new Date(d+'T00:00:00');w.setHours(+tm[1],+tm[2],0,0);if(+tm[1]<5)w.setDate(w.getDate()+1);later=w.getTime()>Date.now()}
+  return {later:later,id:o.id,name:String(o.customer_name||'').slice(0,40),time:t,day:d,total:r2(o.total),method:o.payment_method||'',type:o.order_type||'',status:o.status||'',future:future,evening:eve,online:!!o.online_pending};
  }
  function compute(data,hist,form){
   var act=active(hist),prev=act[0]||null,seen={};
@@ -51597,11 +51603,12 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
  }
  function pendHtml(list,total){
   var now=list.filter(function(x){return !x.future}),fut=list.filter(function(x){return x.future});
-  var sum=function(a){return r2(a.reduce(function(s,x){return s+x.total},0))};
   return '<div class="tn-c tn-pend"><h3>⏳ '+L('Non pagati / da incassare dopo','غير مدفوع / يُحصّل لاحقاً')+' ('+list.length+' · '+eur(total)+')</h3><small>'+L('Questi soldi NON sono nel cassetto.','هذه الأموال ليست في الدرج.')+'</small>'+
    (now.length?now.map(oRow).join(''):'<div class="tn-o">✅ '+L('Nessuno','لا يوجد')+'</div>')+
    (fut.length?'<details><summary>📅 '+L('Prenotazioni dei giorni futuri','حجوزات أيام قادمة')+' ('+fut.length+' · '+eur(sum(fut))+')</summary>'+fut.map(oRow).join('')+'</details>':'')+'</div>';
  }
+ function sum(a){return r2(a.reduce(function(s,x){return s+x.total},0))}
+ function late(c){return c.cash.filter(function(x){return x.later})}
  function line(a,b,cls){return '<div class="r'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
  function dtxt(d){return Math.abs(d)<0.005?'✅ '+L('Cassa perfetta','الدرج مضبوط'):d>0?'📈 '+L('Eccedenza','زيادة')+' + '+eur(d):'📉 '+L('Ammanco','عجز')+' '+eur(d)}
  function dcls(d){return Math.abs(d)<0.005?'':d>0?' over':' short'}
@@ -51639,7 +51646,8 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
    h+='<div class="tn-diff'+dcls(c.diff)+'">'+dtxt(c.diff)+'</div>';
    if(c.full)h+='<div class="tn-warn">⚠️ '+L('Troppi ordini: il conto può essere incompleto.','عدد الطلبات كبير: قد يكون الحساب ناقصاً.')+'</div>';
    h+='<div class="tn-c"><h3>2) '+L('Cassetto contanti','درج الكاش')+'</h3>'+line(L('Fondo iniziale','فكة البداية'),eur(f.float))+line('＋ '+L('Contanti incassati','كاش محصّل')+' ('+c.cash.length+')',eur(c.cashIn))+line('－ '+L('Spese e prelievi','مصاريف وسحب'),eur(c.out))+line('= '+L('Atteso nel cassetto','المتوقع في الدرج'),eur(c.expected),'t')+line(L('Contato','المعدود'),eur(f.counted))+
-    '<details><summary>'+L('Ordini contati in contanti','الطلبات المحسوبة كاش')+'</summary>'+c.cash.map(function(x){return line('#'+x.id+' '+E(x.name),eur(x.total))}).join('')+'</details></div>'+
+    (late(c).length?'<div class="tn-warn" style="margin:8px 0 0">⚠️ '+late(c).length+' '+L('ordini contati come incassati ma il loro orario non è ancora arrivato','طلبات محسوبة كاش ووقتها لسه ما جاش')+' ('+eur(sum(late(c)))+'). '+L('Controlla che siano davvero pagati.','تأكد إنها اتدفعت فعلاً.')+'</div>':'')+
+    '<details'+(late(c).length?' open':'')+'><summary>'+L('Ordini contati in contanti','الطلبات المحسوبة كاش')+'</summary>'+late(c).concat(c.cash.filter(function(x){return !x.later})).map(function(x){var when=(x.day!==bizDay()?dm(x.day)+' ':'')+(x.time||'');return line((x.later?'⚠️ ':'')+'#'+x.id+' '+E(x.name)+(when?' · ⏰ '+E(when):''),eur(x.total),x.later?'later':'')}).join('')+'</details></div>'+
     '<div class="tn-c"><h3>📊 '+L('Vendite del turno','مبيعات الوردية')+'</h3>'+line(L('Totale (tutti i metodi)','الإجمالي (كل الطرق)'),eur(c.sales),'t')+line('💳 '+L('Carta','بطاقة'),eur(c.card))+line('📲 App Delivery',eur(c.app))+'</div>'+
     pendHtml(c.pend,c.pendTotal)+
     '<div class="tn-c"><label for="tnNotes">📝 '+L('Note di consegna','ملاحظات التسليم')+'</label><textarea id="tnNotes" rows="3" maxlength="800">'+E(S.notes)+'</textarea></div>'+
@@ -51688,7 +51696,7 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
     alert(L('Nel frattempo i dati sono cambiati. Controlla di nuovo e conferma.','تغيّرت البيانات في الأثناء. راجع النتيجة ثم أكّد.'));return;
    }
    var same=active(r.hist).some(function(h){return h.day===bizDay()&&h.shift===f.shift});
-   var q=(same?L('Esiste già una consegna per questo turno. ','يوجد تسليم مسجّل لهذه الوردية. '):'')+L('Confermare la consegna da ','تأكيد التسليم من ')+f.from+L(' a ',' إلى ')+f.to+' · '+eur(f.counted)+' ?\n'+L('Dopo non si può modificare.','لا يمكن تعديله بعد ذلك.');
+   var q=(same?L('Esiste già una consegna per questo turno. ','يوجد تسليم مسجّل لهذه الوردية. '):'')+L('Confermare la consegna da ','تأكيد التسليم من ')+f.from+L(' a ',' إلى ')+f.to+' · '+eur(f.counted)+' ?\n'+(late(c).length?'⚠️ '+late(c).length+L(' ordini contati prima del loro orario (',' طلبات محسوبة قبل وقتها (')+late(c).map(function(x){return '#'+x.id+(x.time?' '+x.time:'')}).join(', ')+').\n':'')+L('Dopo non si può modificare.','لا يمكن تعديله بعد ذلك.');
    if(!confirm(q))return;
    var notes=String(st.notes||'').trim();
    if(st.first!==null&&Math.abs(st.first-f.counted)>=0.005)notes=('⚠️ Primo conteggio: '+eur(st.first)+(notes?' — '+notes:''));
