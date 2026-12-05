@@ -1,6 +1,6 @@
 # STATE — Buona Pizza POS
 
-آخر تحديث: السبت 5 ديسمبر 2026 (b38.26 في PR مسودة)
+آخر تحديث: السبت 5 ديسمبر 2026، 08:50
 
 > التاريخ التفصيلي في `DECISIONS.md`. الملف ده للحالة الحالية بس.
 
@@ -13,11 +13,21 @@
 | b38.18 (PR #548) | ✅ اتدمج واتنشر 4/12 (00:37). أول شكوى حقيقية اتسجلت على طلب #1145 |
 | b38.19 (PR #549) | ✅ اتدمج واتنشر 4/12. لسه ما اتأكدش على الموبايل |
 
-## صور الأكواد بتصميم المحل (D80، b38.26، PR مسودة)
-- ⏳ مستني موافقتك على الدمج. مفيش تغيير في القاعدة. الكاش `bp-pos-v301` و`bp-order-v37`.
-- تبويب «🖼️ Grafiche» في Buoni e regali: Sconto % وGift Card. الملفات في `config/brand/voucher-*`.
-- اتختبر في متصفح بقاعدة وهمية بس. مفيش تجربة موبايل ولا مشاركة واتساب ولا مسح باركود بالكاميرا.
-- ⚠️ حماية الدليل (D79، b38.25، PR #558) لسه مسودة وSQL مش منفّذ. أي دمج تاني محتاج دمج أرقام الكاش.
+## النشر الأخير: b38.26 (5/12 صباحًا) — الكاش `bp-pos-v301` و`bp-order-v37`
+**مستني تجربة الموبايل للميزتين.**
+
+### صور الأكواد بتصميم المحل (D80، PR #559)
+- ✅ اتدمج بموافقتك. تبويب «🖼️ Grafiche» في Buoni e regali: Sconto % وGift Card (`config/brand/voucher-*`).
+- الجملة الافتراضية على الصورة: `Valido per ordini tramite la nostra App Delivery` (تتعدل أو تتمسح).
+- ⚠️ صفحة `order.html` مفيهاش خانة كود، والنظام مش بيقصر الكود على طلبات التطبيق. التطبيق من الكاشير.
+- اتختبر في متصفح بقاعدة وهمية بس: مفيش واتساب ولا مسح باركود بكاميرا حقيقية.
+
+### حماية دليل الهاتف (D79، PR #558)
+- ✅ `sql/customers_01.sql` اتنفّذ على المحل 5/12 بموافقتك: جدولين بـRLS، 4 سياسات، anon ممنوع، الدوال مطابقة للملف، و228 عميل من غير أي تغيير. وPR #558 اتدمج.
+- تجربة حفظ وتعارض وحالة خاصة وحذف اتعملت على القاعدة واتلغت بالكامل.
+- عند التنفيذ: 21 رقم فيه تعارض أسماء و22 تعارض عناوين مستنيين المراجعة من فلاتر الدليل.
+- لسه ما اتأكدش على الموبايل ولا مع حفظ طلب حقيقي.
+
 
 ## تنبيه الطلبات المتوازية غير المكتملة (D78، b38.24، PR #557)
 - ✅ اتدمج 5/12 بطلبك. **مستني تجربة الموبايل.** مفيش تغيير في القاعدة. الكاش `bp-pos-v299` و`bp-order-v35`.
@@ -74,9 +84,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-05-b38.24` · PR #557 |
+| البيلد | `voice-v2026-12-05-b38.26` · PR #558 و#559 |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ آخر معتمد كامل b38.15 |
-| الكاش | `sw.js` = `bp-pos-v299` · `sw-order.js` = `bp-order-v35` |
+| الكاش | `sw.js` = `bp-pos-v301` · `sw-order.js` = `bp-order-v37` |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -89,7 +99,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `foto-menu.js`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `STATE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`، `complaints_01.sql`، `complaints_02.sql`، `complaints_03_photo.sql`، `vouchers_01.sql`.
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/`. `sql/`: `b38.8_shop_settings.sql`، `complaints_01.sql`، `complaints_02.sql`، `complaints_03_photo.sql`، `vouchers_01.sql`، `customers_01.sql`.
 - `logo.png` و`favicon.png` في الجذر شكلهم مكررين من `config/brand/` (اتأكد قبل المسح).
 
 ## مفتوح

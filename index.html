@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- BUILD: voice-v2026-12-05-b38.26 (buoni con le grafiche del locale, codice di 6, codice a barre facoltativo) -->
+<!-- BUILD: voice-v2026-12-05-b38.25 (rubrica protetta: avviso conflitti, casi speciali, conferma indirizzo consegna) -->
 <!-- BUILD: voice-v2026-12-05-b38.24 (promemoria non bloccante per gli ordini paralleli non salvati) -->
 <!-- BUILD: voice-v2026-12-05-b38.23 (buoni e regali: modelli, biglietto con QR, scanner, uso registrato dal server) -->
 <!-- BUILD: voice-v2026-12-04-b38.22 (reclami: foto compressa nel bucket privato reclami-photos) -->
@@ -7222,8 +7223,10 @@ function upsertCustomerProfile(name, phone, address, incrementCount=false, lastO
  let nameKey = cName.toLowerCase();
  let addrKey = cAddr.toLowerCase();
 
+ let strict = false; try{ strict = localStorage.getItem('bp_cust_v2') === '1'; }catch(e){}
  let existing = customerDirectory.find(c => {
  if(phoneKey && phoneKey.length >= 6 && normalizePhoneKey(c.phone) === phoneKey) return true;
+ if(strict && phoneKey && phoneKey.length >= 6) return false;
  if(nameKey && addrKey && c.name.toLowerCase() === nameKey && c.address.toLowerCase() === addrKey) return true;
  if(nameKey && nameKey.length >= 3 && c.name.toLowerCase() === nameKey && (!phoneKey || !c.phone)) return true;
  if(addrKey && addrKey.length >= 6 && c.address.toLowerCase() === addrKey && (!nameKey || !c.name)) return true;
@@ -7231,9 +7234,9 @@ function upsertCustomerProfile(name, phone, address, incrementCount=false, lastO
  });
 
  if(existing){
- if(cName && (!existing.name || cName.length >= existing.name.length)) existing.name = cName;
- if(cPhone && (!existing.phone || cPhone.length >= existing.phone.length)) existing.phone = cPhone;
- if(cAddr && (!existing.address || cAddr.length >= existing.address.length)) existing.address = cAddr;
+ if(cName && (!existing.name || (!strict && cName.length >= existing.name.length))) existing.name = cName;
+ if(cPhone && (!existing.phone || (!strict && cPhone.length >= existing.phone.length))) existing.phone = cPhone;
+ if(cAddr && (!existing.address || (!strict && cAddr.length >= existing.address.length))) existing.address = cAddr;
  if(incrementCount) existing.ordersCount = (existing.ordersCount ?? 0) + 1;
  if(lastOrderId) existing.lastOrderId = lastOrderId;
  existing.lastSeen = Date.now();
@@ -14024,7 +14027,10 @@ try{
  try{
  var r = await sb.from('customers').select('name,phone,address,last_order_id').order('last_seen', {ascending: false}).limit(2000);
  if(r.error || !r.data) return;
- r.data.forEach(function(c){ upsertCustomerProfile(c.name, c.phone, c.address, false, c.last_order_id); });
+ var strict = false; try{ strict = localStorage.getItem('bp_cust_v2') === '1'; }catch(e){}
+ var byKey = {}; if(strict) customerDirectory.forEach(function(x){ var k = normalizePhoneKey(x.phone); if(k && !byKey[k]) byKey[k] = x; });
+ r.data.forEach(function(c){ upsertCustomerProfile(c.name, c.phone, c.address, false, c.last_order_id);
+  var x = strict && byKey[normalizePhoneKey(c.phone)]; if(x){ if(c.name) x.name = c.name; if(c.address) x.address = c.address; } });
  saveCustomerDirectoryToStorage();
  }catch(e){ bpWarn(e); }
  }
@@ -27380,8 +27386,9 @@ function sheet(h){var o=$('#rbOv');var s=document.createElement('div');s.classNa
 function setF(id,v){var e=document.getElementById(id);if(!e)return;e.value=v||'';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
 function form(c){var isNew=!c,s=sheet('<b>'+(isNew?'＋ Nuovo cliente':'✏️ Modifica cliente')+'</b><input id="rfN" placeholder="Nome / citofono" value="'+E(c&&c.name)+'"><input id="rfP" type="tel" placeholder="Telefono" value="'+E(c&&c.phone)+'"><input id="rfA" placeholder="Indirizzo (via, civico)" value="'+E(c&&c.address)+'"><input id="rfT" placeholder="📝 Note (es. suonare 2 volte)" value="'+E(c&&c.note)+'"><div class="r">'+(isNew?'':'<button class="del" data-x="del">🗑️</button>')+'<button data-x="no">Annulla</button><button class="pri" data-x="ok">Salva</button></div>');
  s.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b)return;var x=b.getAttribute('data-x');if(x==='no'){s.remove();return}
- if(x==='del'){if(confirm('Eliminare questo cliente dalla rubrica? (gli ordini restano)')){var i=customerDirectory.indexOf(c);if(i>=0)customerDirectory.splice(i,1);persist();try{if(c.phone&&typeof sb!=='undefined')sb.from('customers').delete().eq('phone',c.phone)}catch(e){}s.remove();list()}return}
+ if(x==='del'){if(confirm('Eliminare questo cliente dalla rubrica? (gli ordini restano)')){var i=customerDirectory.indexOf(c);if(i>=0)customerDirectory.splice(i,1);persist();try{if(c.phone&&typeof sb!=='undefined')if(window.bpCust&&window.bpCust.ready)sb.from('customers').delete().eq('phone_key',window.bpCust.key(c.phone)).then(function(r){if(r.error)alert('Non eliminato: '+r.error.message)})}catch(e){}s.remove();list()}return}
  var n=$('#rfN',s).value.trim(),p=$('#rfP',s).value.trim(),a=$('#rfA',s).value.trim(),t=$('#rfT',s).value.trim();if(pk(p).length<6){alert('Il telefono è obbligatorio (almeno 6 cifre).');return}
+ if(window.bpCust&&window.bpCust.ready){window.bpCust.formSave(c,isNew,{n:n,p:p,a:a,t:t},function(){s.remove();list()});return}
  if(isNew){var before=customerDirectory.length;upsertCustomerProfile(n,p,a,false,null);if(customerDirectory.length>before)customerDirectory[0].ordersCount=0;var f=customerDirectory.find(function(z){return (p&&pk(z.phone)===pk(p))||(!p&&z.name===n)});if(f&&t)f.note=t;c=f||customerDirectory[0]}
  else{c.name=n;c.phone=p;c.address=a;c.note=t;c.lastSeen=c.lastSeen||Date.now()}
  persist();pushMany([c]);s.remove();list()})}
@@ -27390,6 +27397,7 @@ function importSheet(){var s=sheet('<b>⬆️ Importa clienti</b><div style="fon
  T.addEventListener('input',pv);$('#riF',s).addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){T.value=rd.result;pv()};rd.readAsText(f)});
  s.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b)return;if(b.getAttribute('data-x')==='no'){s.remove();return}
  var all=parse(T.value),r=all.filter(function(x){return pk(x.phone).length>=6}),sk=all.length-r.length;if(!r.length){alert('Nessun cliente con telefono riconosciuto.');return}var nw=0,up=0,touched=[];
+ if(window.bpCust&&window.bpCust.ready){s.remove();window.bpCust.importMany(r).then(list);return}
  r.forEach(function(x){var before=customerDirectory.length;upsertCustomerProfile(x.name,x.phone,x.address,false,null);if(customerDirectory.length>before){customerDirectory[0].ordersCount=0;nw++;touched.push(customerDirectory[0])}else{up++;var f=customerDirectory.find(function(z){return x.phone&&pk(z.phone)===pk(x.phone)});if(f)touched.push(f)}});
  persist();pushMany(touched);s.remove();list();alert('✅ Importati: '+nw+' nuovi, '+up+' aggiornati.'+(sk?' Saltati senza telefono: '+sk+'.':''))})}
 function exportCsv(){var m=index(),rows=[['Nome','Telefono','Indirizzo','Note','Ordini','Totale','Ultimo ordine']];customerDirectory.forEach(function(c){var s=stat(c,m);rows.push([c.name,c.phone,c.address,c.note||'',s.n,s.t.toFixed(2),s.last?dstr(s.last):''])});
@@ -39371,6 +39379,376 @@ html body #bpPar>button.par-bell{flex:0 0 30px!important;min-width:0!important;m
  setInterval(function(){tick();try{mountCard()}catch(e){}},1000);
 })();
 </script>
+<style id="bpCustCss">
+#bpcuBox{grid-column:1/-1;width:100%;margin:0 0 8px;box-sizing:border-box;font:700 13px/1.45 system-ui,sans-serif}
+#bpcuBox:empty{display:none}
+#bpcuBox .cu-c{border:1px solid #d0d5dd;border-inline-start:5px solid #16794b;border-radius:12px;background:#fff;color:#1d2939;padding:8px 10px}
+#bpcuBox .cu-c.warn{border-inline-start-color:#d92d20;background:#fef3f2}
+#bpcuBox button{display:block;width:100%!important;min-height:40px!important;height:auto!important;margin:6px 0 0!important;padding:6px 8px!important;border-radius:10px!important;border:1.5px solid #d0d5dd!important;background:#fff!important;color:#1d2939!important;font:800 13px/1.3 system-ui,sans-serif!important;text-align:start;white-space:normal!important}
+#bpcuBox button.on{border-color:#16794b!important;background:#e7f6ec!important}
+.bpcu-ov{position:fixed;inset:0;z-index:2147483500;background:rgba(16,24,40,.6);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+.bpcu-ov.full{background:#f6f4ef;align-items:stretch;padding:0}
+.bpcu-ov .cu-box{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#fff;color:#1d2939;border-radius:18px;padding:14px;box-sizing:border-box;font:600 14px/1.45 system-ui,sans-serif}
+.bpcu-ov.full .cu-box{max-width:640px;border-radius:0;background:transparent;padding:max(10px,env(safe-area-inset-top)) 12px 90px}
+.bpcu-ov h3{margin:0 0 8px;font-size:18px;color:#b42318}
+.bpcu-ov.full h3{color:#1d2939}
+.bpcu-ov .cu-cmp{border:1px solid #e4e7ec;border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}
+.bpcu-ov .cu-cmp small{display:block;color:#667085;font-weight:800}
+.bpcu-ov button{display:block;width:100%!important;min-height:46px!important;height:auto!important;margin:8px 0 0!important;padding:8px 10px!important;border-radius:12px!important;border:1.5px solid #d0d5dd!important;background:#fff!important;color:#1d2939!important;font:800 14px/1.3 system-ui,sans-serif!important;white-space:normal!important}
+.bpcu-ov button.go{background:#16794b!important;border-color:#16794b!important;color:#fff!important}
+.bpcu-ov button.warn{background:#fff4e5!important;border-color:#f79009!important}
+.bpcu-ov input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;border:1px solid #d0d5dd;border-radius:10px;padding:6px 10px;margin-top:6px;background:#fff;color:#111}
+.bpcu-ov .cu-row{display:flex;gap:6px;flex-wrap:wrap}
+.bpcu-ov .cu-row button{flex:1 1 0;width:auto!important;min-width:90px;font-size:13px!important}
+.bpcu-ov .cu-tabs{display:flex;gap:6px;overflow-x:auto}
+.bpcu-ov .cu-tabs button{flex:0 0 auto;width:auto!important}
+.bpcu-ov .cu-tabs button.on{background:#1d2939!important;color:#fff!important}
+@media print{.bpcu-ov{display:none!important}}
+</style>
+<script id="bpCustJs">
+/* b38.25: rubrica protetta (sql/customers_01.sql). Senza l'SQL questo livello resta spento.
+   Ogni numero ha una scheda approvata; le eccezioni sono «Casi speciali» scelti dal cassiere. */
+try{(function(){
+ 'use strict';
+ if(window.bpCust) return;
+ var FLAG='bp_cust_v2', CACHE='bp_cust_cache';
+ var ready=false, cur={k:'',rec:null,sp:[]}, confirmed='', busy=false, boxHtml='';
+ function E(i){return document.getElementById(i)}
+ function L(it,ar){return window.bpL?window.bpL(it,ar):it}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function key(p){var d=String(p||'').replace(/[^0-9]/g,'').replace(/^0039/,'');return d.slice(0,2)==='39'&&d.length>=11&&d.length<=12?d.slice(2):d}
+ function city(){try{return window.bpCity()||''}catch(e){return ''}}
+ function normName(s){var a='àáâèéêìíîòóôùúû',b='aaaeeeiiiooouuu';return String(s||'').toLowerCase().replace(/[àáâèéêìíîòóôùúû]/g,function(c){return b[a.indexOf(c)]}).replace(/[^a-z0-9ء-ي]/g,'')}
+ function normAddr(s){
+  var t=String(s||'').replace(/,?\s*\b\d{5}\b.*$/,''),c=city();
+  if(c){var i=t.toLowerCase().lastIndexOf(c.toLowerCase());if(i>4)t=t.slice(0,i)}
+  return normName(t);
+ }
+ /* nome: «Mario» e «Mario Rossi» sono la stessa persona; indirizzo: deve coincidere (civico compreso) */
+ function sameName(a,b){var x=normName(a),y=normName(b);if(x===y)return true;var s=x.length<y.length?x:y,l=s===x?y:x;return s.length>=4&&l.indexOf(s)>=0}
+ function sameAddr(a,b){return normAddr(a)===normAddr(b)}
+ function realName(n){var x=normName(n);return !!x&&x!=='cliente'&&x!=='clientealbanco'}
+ function allowed(){return (window.BP_ROLE==='manager'||window.BP_ROLE==='cashier')&&typeof sb!=='undefined'&&!!sb}
+ function toast(m,bad){try{bpFlash(m,bad)}catch(e){}}
+ function timeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
+ function cache(){try{return JSON.parse(localStorage.getItem(CACHE)||'{}')}catch(e){return{}}}
+ function cachePut(k,v){try{var c=cache();c[k]=v;var ks=Object.keys(c);if(ks.length>400)delete c[ks[0]];localStorage.setItem(CACHE,JSON.stringify(c))}catch(e){}}
+
+ function probe(){
+  if(ready||!allowed()||!navigator.onLine)return Promise.resolve(ready);
+  return sb.from('customer_entries').select('id').limit(1).then(function(r){
+   ready=!r.error;
+   try{if(ready)localStorage.setItem(FLAG,'1');else if(/does not exist|schema cache/i.test(r.error.message||''))localStorage.removeItem(FLAG)}catch(e){}
+   return ready;
+  },function(){return false});
+ }
+ async function fetchKey(k){
+  if(!navigator.onLine){var c=cache()[k];return c?{k:k,rec:c.rec,sp:c.sp,offline:true}:{k:k,rec:null,sp:[],offline:true}}
+  var a=await sb.from('customers').select('phone_key,name,phone,address,notes').eq('phone_key',k).maybeSingle();
+  if(a.error)throw a.error;
+  var b=await sb.from('customer_entries').select('id,label,name,address,notes').eq('phone_key',k).eq('status','special').eq('active',true);
+  if(b.error)throw b.error;
+  var o={k:k,rec:a.data||null,sp:b.data||[]};cachePut(k,{rec:o.rec,sp:o.sp});return o;
+ }
+ function addresses(d){
+  var out=[];
+  function add(label,name,address){if(!address)return;if(out.some(function(x){return sameAddr(x.address,address)}))return;out.push({label:label,name:name||'',address:address})}
+  if(d.rec)add(L('Principale','الأساسي'),d.rec.name,d.rec.address);
+  (d.sp||[]).forEach(function(s){add(s.label||'Caso speciale',s.name||(d.rec&&d.rec.name),s.address)});
+  return out;
+ }
+ function diffs(d,name,addr){
+  var r=d.rec;if(!r)return {name:false,addr:false};
+  var names=[r.name].concat((d.sp||[]).map(function(s){return s.name})).filter(Boolean);
+  var ads=addresses(d);
+  return {name:realName(name)&&names.length>0&&!names.some(function(n){return sameName(n,name)}),
+          addr:!!normAddr(addr)&&ads.length>0&&!ads.some(function(a){return sameAddr(a.address,addr)})};
+ }
+ function sig(k,name,addr){return k+'|'+normName(name)+'|'+normAddr(addr)}
+ function setField(id,v){var e=E(id);if(!e)return;e.value=v||'';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+
+ /* ---------- finestra di scelta ---------- */
+ function ask(html,full){
+  return new Promise(function(res){
+   var d=document.createElement('div');d.className='bpcu-ov no-print'+(full?' full':'');d.setAttribute('data-noar','1');
+   d.innerHTML='<div class="cu-box">'+html+'</div>';
+   d.addEventListener('click',function(e){
+    e.stopPropagation();
+    var b=e.target.closest('[data-cu]');if(!b)return;
+    var inp=d.querySelector('input');d.remove();res({v:b.getAttribute('data-cu'),text:inp?inp.value.trim():''});
+   });
+   document.body.appendChild(d);
+  });
+ }
+ function cmp(title,name,addr){return '<div class="cu-cmp"><small>'+title+'</small>👤 '+esc(name||'—')+'<br>📍 '+esc(addr||'—')+'</div>'}
+ function askConflict(rec,name,addr,extra){
+  return ask('<h3>⚠️ '+L('Numero già registrato','الرقم مسجّل ببيانات مختلفة')+'</h3>'
+   +cmp(L('In rubrica','المسجّل'),rec.name,rec.address)+cmp(L('Nuovo','المُدخل الآن'),name,addr)
+   +(extra?'<button class="go" data-cu="once">🛵 '+L('Solo per questo ordine','لهذا الطلب فقط')+'</button>':'')
+   +'<button data-cu="update">✏️ '+L('Aggiorna la scheda','تحديث بيانات السجل')+'</button>'
+   +'<input maxlength="40" placeholder="'+L('Etichetta del caso (es. Lavoro, Figlio)','وصف الحالة الخاصة (اختياري)')+'">'
+   +'<button class="warn" data-cu="special">⭐ '+L('Salva come Caso speciale','حفظ كحالة خاصة (Caso speciale)')+'</button>'
+   +(extra?'<button data-cu="revert">↩ '+L('Usa i dati registrati','استخدم المسجّل وارجع')+'</button>':'')
+   +'<button data-cu="cancel">✖ '+L('Annulla','تراجع')+'</button>');
+ }
+ function save(phone,name,addr,mode,label,notes){
+  return sb.rpc('customer_save',{p_phone:phone,p_name:name||'',p_address:addr||'',p_notes:notes==null?null:notes,p_mode:mode,p_label:label||null}).then(function(r){
+   if(r.error)throw r.error;return r.data;
+  });
+ }
+ function localSet(phone,name,addr){
+  try{var k=key(phone),c=customerDirectory.find(function(z){return key(z.phone)===k});
+   if(!c){c={name:'',phone:phone,address:'',ordersCount:0,lastSeen:Date.now()};customerDirectory.unshift(c)}
+   if(name)c.name=name;if(addr)c.address=addr;saveCustomerDirectoryToStorage()}catch(e){console.warn(e)}
+ }
+
+ /* ---------- controllo prima del salvataggio ---------- */
+ async function guard(){
+  var phone=(E('phone')&&E('phone').value||'').trim(),k=key(phone);
+  var type=(E('type')&&E('type').value)||'',del=/consegn|domic|delivery/i.test(type);
+  if(!ready||k.length<9)return {ok:true};
+  var d;
+  try{d=await timeout(fetchKey(k),3500)}catch(e){toast(L('Rubrica non raggiungibile: controlla l’indirizzo.','تعذر فحص الدليل: راجع العنوان.'),true);return {ok:true}}
+  var name=(E('customer').value||'').trim(),addr=(E('address').value||'').trim();
+  if(d.offline){
+   if(del&&addresses(d).length>1)toast(L('Offline: più indirizzi per questo numero, controlla!','بدون إنترنت: للرقم أكثر من عنوان، تأكد!'),true);
+   return {ok:true};
+  }
+  if(!d.rec)return {ok:true};
+  var df=diffs(d,name,addr);if(!del)df.addr=false;
+  var done=confirmed===sig(k,name,addr);
+  if((df.name||df.addr)&&!done){
+   var a=await askConflict(d.rec,name,addr,true);
+   if(a.v==='cancel')return {ok:false};
+   if(a.v==='revert'){setField('customer',d.rec.name||name);if(d.rec.address)setField('address',d.rec.address);toast(L('Dati registrati inseriti: controlla e salva.','تم وضع البيانات المسجلة: راجع ثم احفظ.'));return {ok:false}}
+   confirmed=sig(k,name,addr);
+   if(a.v==='update'||a.v==='special')return {ok:true,after:{phone:phone,name:name,addr:addr,mode:a.v,label:a.text}};
+   return {ok:true};
+  }
+  var list=addresses(d);
+  if(del&&!done&&list.length>1){
+   var h='<h3>📍 '+L('Dove si consegna?','أين التوصيل؟')+'</h3><p>'+L('Questo numero ha più indirizzi. Conferma quello giusto.','لهذا الرقم أكثر من عنوان. أكّد الصحيح.')+'</p>';
+   list.forEach(function(x,i){h+='<button'+(sameAddr(x.address,addr)?' class="go"':'')+' data-cu="a'+i+'">'+esc(x.label)+' · '+esc(x.name)+'<br>📍 '+esc(x.address)+'</button>'});
+   if(addr&&!list.some(function(x){return sameAddr(x.address,addr)}))h+='<button class="warn" data-cu="keep">'+L('Altro, solo per questo ordine','عنوان آخر لهذا الطلب')+'<br>📍 '+esc(addr)+'</button>';
+   h+='<button data-cu="cancel">✖ '+L('Annulla','تراجع')+'</button>';
+   var r=await ask(h);
+   if(r.v==='cancel')return {ok:false};
+   if(r.v!=='keep'){var p=list[+r.v.slice(1)];setField('address',p.address);if(p.name&&(!realName(name)))setField('customer',p.name);addr=p.address;name=E('customer').value.trim()}
+   confirmed=sig(k,name,addr);
+  }
+  return {ok:true};
+ }
+ if(typeof bpAddSaveLayer==='function')bpAddSaveLayer(92,async function(next){
+  if(busy)return null;
+  busy=true;var g;
+  try{g=await guard()}catch(e){console.warn('[cu]',e);g={ok:true}}
+  busy=false;
+  if(!g.ok)return null;
+  var wasEdit=editingOrderId;window.__lastSavedOrderId=null;
+  var res=await next();
+  var saved=wasEdit?editingOrderId==null:cart.size===0;
+  if(saved){
+   confirmed='';cur={k:'',rec:null,sp:[]};
+   if(g.after){var a=g.after;
+    save(a.phone,a.name,a.addr,a.mode,a.label).then(function(){if(a.mode==='update')localSet(a.phone,a.name,a.addr);toast(a.mode==='update'?L('✅ Scheda aggiornata','✅ تم تحديث السجل'):L('⭐ Caso speciale salvato','⭐ حُفظت الحالة الخاصة'))},
+     function(e){console.warn('[cu]',e);toast(L('Ordine salvato, rubrica NON aggiornata.','الطلب حُفظ، والدليل لم يتحدث.'),true)});
+   }
+  }
+  return res;
+ });
+
+ /* ---------- riquadro nella schermata ordine ---------- */
+ function box(){
+  var b=E('bpcuBox');if(b)return b;
+  var ph=E('phone'),f=ph&&ph.closest('.field');if(!f)return null;
+  b=document.createElement('div');b.id='bpcuBox';b.setAttribute('data-noar','1');
+  b.addEventListener('click',function(e){
+   var t=e.target.closest('[data-i]');if(!t)return;e.preventDefault();
+   var x=addresses(cur)[+t.getAttribute('data-i')];if(!x)return;
+   setField('address',x.address);if(x.name)setField('customer',x.name);
+   confirmed=sig(cur.k,E('customer').value,x.address);paint();
+  });
+  f.parentNode.insertBefore(b,f.nextSibling);return b;
+ }
+ function dupHint(k,name,addr){
+  if(!normAddr(addr)||!realName(name))return null;
+  try{return customerDirectory.find(function(z){var zk=key(z.phone);return zk.length>=9&&zk!==k&&sameAddr(z.address,addr)&&sameName(z.name,name)})||null}catch(e){return null}
+ }
+ function paint(){
+  var b=box();if(!b)return;
+  var h='',k=key(E('phone').value),name=E('customer').value.trim(),addr=E('address').value.trim();
+  if(ready&&cur.k===k&&k.length>=9){
+   if(cur.rec){
+    var df=diffs(cur,name,addr),list=addresses(cur);
+    h='<div class="cu-c'+(df.name||df.addr?' warn':'')+'">📒 '+esc(cur.rec.name||'—')+(cur.rec.address?'<br>📍 '+esc(cur.rec.address):'');
+    if(df.name)h+='<br>⚠️ '+L('Nome diverso da quello registrato','الاسم يختلف عن المسجّل');
+    if(df.addr)h+='<br>⚠️ '+L('Indirizzo diverso da quello registrato','العنوان يختلف عن المسجّل');
+    if(list.length>1){h+='<br>⭐ '+L('Più indirizzi: scegli','أكثر من عنوان: اختر');list.forEach(function(x,i){h+='<button type="button" data-i="'+i+'"'+(sameAddr(x.address,addr)?' class="on"':'')+'>'+esc(x.label)+' · '+esc(x.address)+'</button>'})}
+    h+='</div>';
+   }else{
+    var du=dupHint(k,name,addr);
+    if(du)h='<div class="cu-c warn">⚠️ '+L('Possibile doppione: ','ربما مكرر: ')+esc(du.name)+' · '+esc(du.phone)+'</div>';
+   }
+  }
+  if(h!==boxHtml||b.innerHTML===''&&h){boxHtml=h;b.innerHTML=h}
+ }
+ var loading='';
+ function watch(){
+  if(!ready||!E('phone'))return;
+  var k=key(E('phone').value);
+  if(k.length>=9&&cur.k!==k&&loading!==k){
+   loading=k;
+   fetchKey(k).then(function(d){loading='';if(key(E('phone').value)===k){cur=d;paint()}},function(){loading=''});
+  }
+  paint();
+ }
+
+ /* ---------- rubrica: salvataggio da modulo, importazione, chiamata ---------- */
+ async function bookSave(phone,name,addr,notes){
+  var r=await save(phone,name,addr,'check',null,notes);
+  if(r.ok){localSet(phone,name,addr);return 'ok'}
+  if(r.error!=='CONFLICT')throw new Error(r.error);
+  if(sameName(r.name,name||r.name)&&sameAddr(r.address,addr||r.address)){await save(phone,name,addr,'update',null,notes);localSet(phone,name,addr);return 'ok'}
+  var a=await askConflict(r,name,addr,false);
+  if(a.v==='cancel')return 'cancel';
+  await save(phone,name,addr,a.v,a.text,notes);
+  if(a.v==='update')localSet(phone,name,addr);
+  return a.v;
+ }
+ async function formSave(c,isNew,v,done){
+  if(busy)return;busy=true;
+  try{
+   if(!navigator.onLine)throw new Error(L('serve la connessione','يلزم الإنترنت'));
+   var du=dupHint(key(v.p),v.n,v.a);
+   if(du&&(!c||key(du.phone)!==key(c.phone))&&!confirm(L('Possibile doppione: '+du.name+' · '+du.phone+'. Salvare lo stesso?','ربما مكرر: '+du.name+' · '+du.phone+'. حفظ رغم ذلك؟')))return;
+   var res;
+   if(!isNew&&key(c.phone)===key(v.p)){
+    /* modifica esplicita della stessa scheda */
+    await save(v.p,v.n,v.a,'update',null,v.t);res='update';
+   }else{
+    res=await bookSave(v.p,v.n,v.a,v.t);
+    if(res==='cancel')return;
+    if(!isNew&&res!=='cancel'&&confirm(L('Numero cambiato. Eliminare la vecchia scheda '+c.phone+'?','تغيّر الرقم. حذف السجل القديم '+c.phone+'؟'))){
+     var del=await sb.from('customers').delete().eq('phone_key',key(c.phone));if(del.error)throw del.error;
+     var i=customerDirectory.indexOf(c);if(i>=0)customerDirectory.splice(i,1);
+    }
+   }
+   if(res==='update'||res==='ok'){
+    var t=customerDirectory.find(function(z){return key(z.phone)===key(v.p)});
+    if(!t){localSet(v.p,v.n,v.a);t=customerDirectory.find(function(z){return key(z.phone)===key(v.p)})}
+    if(t){t.name=v.n||t.name;t.address=v.a||t.address;t.note=v.t}
+    saveCustomerDirectoryToStorage();
+   }
+   cur={k:'',rec:null,sp:[]};done();toast(L('✅ Salvato','✅ تم الحفظ'));
+  }catch(e){alert(L('Non salvato: ','لم يتم الحفظ: ')+(e.message||e))}
+  finally{busy=false}
+ }
+ async function importMany(rows){
+  var n=0,bad=[];
+  for(var i=0;i<rows.length;i++){
+   var x=rows[i];
+   try{var r=await save(x.phone,x.name,x.address,'check');if(r.ok){localSet(x.phone,x.name,x.address);n++}else bad.push(x.phone)}catch(e){bad.push(x.phone)}
+  }
+  alert(L('Importati: '+n+(bad.length?'. NON sovrascritti (dati diversi o errore): '+bad.length+'\n'+bad.slice(0,15).join(', '):''),'تم استيراد '+n+(bad.length?'. لم يتم استبدال '+bad.length+' (بيانات مختلفة أو خطأ):\n'+bad.slice(0,15).join(', '):'')));
+ }
+ function softSave(phone,name,addr){save(phone,name,addr,'check').then(function(r){if(r&&!r.ok)toast(L('Numero già in rubrica con dati diversi.','الرقم مسجّل ببيانات مختلفة.'),true)},function(e){console.warn('[cu]',e)})}
+
+ /* ---------- controllo conflitti ---------- */
+ var view=null,tab='name',data=[];
+ function closeCheck(){if(view){view.remove();view=null}}
+ async function openCheck(t){
+  if(!allowed()||!await probe())return toast(L('Controllo non disponibile (SQL o rete).','الفحص غير متاح (SQL أو الإنترنت).'),true);
+  tab=t||tab;closeCheck();
+  view=document.createElement('div');view.className='bpcu-ov full no-print';view.setAttribute('data-noar','1');
+  view.addEventListener('click',onCheck);document.body.appendChild(view);
+  load();
+ }
+ function frame(body){
+  var tabs=[['name',L('Nomi','تضارب الأسماء')],['address',L('Indirizzi','تضارب العناوين')],['sp',L('⭐ Speciali','⭐ الحالات الخاصة')]];
+  if(window.BP_ROLE==='manager')tabs.push(['hist',L('Cronologia','السجل')]);
+  view.innerHTML='<div class="cu-box"><h3>🧹 '+L('Controllo rubrica','فحص دليل الهاتف')+'</h3><button data-k="x">✕ '+L('Chiudi','إغلاق')+'</button><div class="cu-tabs">'+tabs.map(function(x){return '<button data-k="tab" data-t="'+x[0]+'"'+(tab===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+body+'</div>';
+ }
+ async function load(){
+  frame('<p>…</p>');var t=tab,r;
+  try{
+   if(t==='sp'){
+    r=await sb.from('customer_entries').select('id,phone_key,label,name,address').eq('status','special').eq('active',true).order('created_at',{ascending:false}).limit(300);
+   }else if(t==='hist'){
+    r=await sb.from('customer_history').select('id,phone_key,op,old_row,at').order('at',{ascending:false}).limit(50);
+   }else r=await sb.rpc('customer_conflicts');
+   if(r.error)throw r.error;
+  }catch(e){if(view&&t===tab)frame('<p>'+esc(e.message||e)+'</p>');return}
+  if(!view||t!==tab)return;
+  var h='';
+  if(t==='sp'){
+   data=r.data;
+   h=data.map(function(s,i){return '<div class="cu-cmp"><small>⭐ '+esc(s.label||'Caso speciale')+' · '+esc(s.phone_key)+'</small>👤 '+esc(s.name||'—')+'<br>📍 '+esc(s.address||'—')+'<div class="cu-row"><button data-k="spedit" data-i="'+i+'">✏️ '+L('Modifica','تعديل')+'</button><button data-k="spoff" data-i="'+i+'">🗑 '+L('Togli','إزالة')+'</button></div></div>'}).join('');
+  }else if(t==='hist'){
+   data=r.data;
+   h=data.map(function(x,i){var o=x.old_row||{};return '<div class="cu-cmp"><small>'+(x.op==='delete'?'🗑 ':'✏️ ')+esc(x.phone_key)+' · '+new Date(x.at).toLocaleString('it-IT')+'</small>'+L('Prima: ','قبل التغيير: ')+esc(o.name||'—')+'<br>📍 '+esc(o.address||'—')+'<button data-k="restore" data-i="'+i+'">↩ '+L('Ripristina','استرجاع')+'</button></div>'}).join('');
+  }else{
+   data=r.data.filter(function(c){return c.field===t}).map(function(c){
+    c.open=(c.variants||[]).filter(function(v){return v.pending&&!(t==='name'?sameName(v.value,c.approved):sameAddr(v.value,c.approved))});return c;
+   }).filter(function(c){return c.open.length});
+   h=data.map(function(c,i){
+    return '<div class="cu-cmp"><small>📞 '+esc(c.phone)+'</small><b>✅ '+esc(c.approved||'—')+'</b>'
+     +c.open.map(function(v,j){return '<div class="cu-cmp">'+esc(v.value)+' <small>'+v.count+'× · '+new Date(v.last).toLocaleDateString('it-IT')+'</small><div class="cu-row"><button data-k="use" data-i="'+i+'" data-j="'+j+'">✅ '+L('Usa questo','اعتمد هذا')+'</button><button data-k="special" data-i="'+i+'" data-j="'+j+'">⭐ '+L('Speciale','حالة خاصة')+'</button><button data-k="ignore" data-i="'+i+'" data-j="'+j+'">🙈 '+L('È un errore','خطأ كتابة')+'</button></div></div>'}).join('')
+     +'<div class="cu-row"><button data-k="edit" data-i="'+i+'">✏️ '+L('Scrivi a mano','تعديل يدوي')+'</button><button data-k="merge" data-i="'+i+'">🔗 '+L('Unisci: tieni ✅','دمج: أبقِ ✅')+'</button></div></div>';
+   }).join('');
+  }
+  frame('<p>'+data.length+'</p>'+(h||'<p>✅ '+L('Niente da sistemare.','لا يوجد ما يحتاج مراجعة.')+'</p>'));
+ }
+ async function mark(c,value,status,label){
+  var row={phone_key:c.phone_key,status:status};row[c.field]=value;if(label)row.label=label;
+  var r=await sb.from('customer_entries').insert(row);if(r.error)throw r.error;
+ }
+ async function approve(c,value){
+  await save(c.phone,c.field==='name'?value:'',c.field==='address'?value:'','update');
+  localSet(c.phone,c.field==='name'?value:'',c.field==='address'?value:'');
+  /* un solo dato pulito: il vecchio e le altre varianti diventano «errore» */
+  var others=c.open.map(function(v){return v.value}).concat(c.approved?[c.approved]:[]).filter(function(v){return normName(v)!==normName(value)});
+  for(var i=0;i<others.length;i++)await mark(c,others[i],'ignored');
+ }
+ async function onCheck(e){
+  e.stopPropagation();
+  var b=e.target.closest('[data-k]');if(!b)return;
+  var k=b.getAttribute('data-k');
+  if(k==='x')return closeCheck();
+  if(k==='tab'){tab=b.getAttribute('data-t');return load()}
+  if(busy)return;
+  var c=data[+b.getAttribute('data-i')];if(!c)return;
+  var v=c.open&&c.open[+b.getAttribute('data-j')];
+  busy=true;
+  try{
+   if(k==='use'){if(!confirm(L('Usare «'+v.value+'» come dato giusto?','اعتماد «'+v.value+'»؟')))return;await approve(c,v.value)}
+   else if(k==='ignore')await mark(c,v.value,'ignored');
+   else if(k==='special'){var lb=prompt(L('Etichetta del caso speciale:','وصف الحالة الخاصة:'),'Caso speciale');if(lb===null)return;await mark(c,v.value,'special',lb||'Caso speciale')}
+   else if(k==='edit'){var nv=prompt(c.field==='name'?L('Nome corretto:','الاسم الصحيح:'):L('Indirizzo corretto:','العنوان الصحيح:'),c.approved||'');if(!nv||!nv.trim())return;await approve(c,nv.trim())}
+   else if(k==='merge'){if(!confirm(L('Tenere «'+c.approved+'» e chiudere le altre varianti? (gli ordini non cambiano)','إبقاء «'+c.approved+'» وإغلاق الباقي؟ (الطلبات لا تتغير)')))return;for(var i=0;i<c.open.length;i++)await mark(c,c.open[i].value,'ignored')}
+   else if(k==='spoff'){if(!confirm(L('Togliere questo caso speciale?','إزالة هذه الحالة؟')))return;var o=await sb.from('customer_entries').update({active:false}).eq('id',c.id);if(o.error)throw o.error}
+   else if(k==='spedit'){var n=prompt(L('Nome:','الاسم:'),c.name||'');if(n===null)return;var a=prompt(L('Indirizzo:','العنوان:'),c.address||'');if(a===null)return;var u=await sb.from('customer_entries').update({name:n.trim()||null,address:a.trim()||null}).eq('id',c.id);if(u.error)throw u.error}
+   else if(k==='restore'){var old=c.old_row||{};if(!confirm(L('Ripristinare «'+(old.name||'')+'»?','استرجاع «'+(old.name||'')+'»؟')))return;await save(old.phone||c.phone_key,old.name,old.address,'update',null,old.notes);localSet(old.phone||c.phone_key,old.name,old.address)}
+   cur={k:'',rec:null,sp:[]};await load();
+  }catch(err){alert(L('Non salvato: ','لم يتم الحفظ: ')+(err.message||err))}
+  finally{busy=false}
+ }
+ function chips(){
+  var t=document.querySelector('#rbOv .rb-chips');if(!ready||!t||t.querySelector('[data-cuopen]'))return;
+  [['name','⚠️ '+L('Nomi','أسماء')],['address','📍 '+L('Indirizzi','عناوين')],['sp','⭐ '+L('Speciali','خاصة')]].forEach(function(x){
+   var b=document.createElement('button');b.type='button';b.textContent=x[1];b.setAttribute('data-cuopen',x[0]);b.setAttribute('data-noar','1');
+   b.addEventListener('click',function(e){e.stopPropagation();openCheck(x[0])});t.appendChild(b);
+  });
+ }
+
+ window.bpCust={get ready(){return ready},probe:probe,formSave:formSave,importMany:importMany,softSave:softSave,openCheck:openCheck,key:key,sameAddr:sameAddr,sameName:sameName};
+ bpOnShowApp(function(){probe()},1500);
+ var n=0;
+ setInterval(function(){
+  if(document.hidden||!allowed())return;
+  try{if(!ready){if(++n%75===0)probe();return}watch();chips()}catch(e){console.warn('[cu]',e)}
+ },800);
+})()}catch(e){console.error('[cu]',e)}
+</script>
 <style id="bpCartEditCss">
 #cart .cartrow{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s}
 #cart .cartrow:active{background:#efe3cf}
@@ -46096,7 +46474,7 @@ try{(function(){
    var nm=($('bpcName').value||'').trim(), ad=($('bpcAddr').value||'').trim(); if(!nm){$('bpcName').focus();return}
    try{if(window.__bpc){nm=window.__bpc.tidyName(nm);ad=window.__bpc.tidyAddr(ad)}}catch(er){}
    try{upsertCustomerProfile(nm,k,ad,false);saveCustomerDirectoryToStorage()}catch(er){console.error(er)}
-   try{sb.from('customers').upsert({name:nm,phone:k,address:ad},{onConflict:'phone'}).then(function(){})}catch(er){}
+   if(window.bpCust&&window.bpCust.ready){window.bpCust.softSave(k,nm,ad)}else try{sb.from('customers').upsert({name:nm,phone:k,address:ad},{onConflict:'phone'}).then(function(){})}catch(er){}
    var pf={name:nm,phone:k,address:ad}; if(busy(k)){pend=pf;mode='replace';return render()} return doFill(pf);
   }
  }
@@ -50128,7 +50506,7 @@ try{(function(){
    +'<div class="v-row2"><label>'+L('Tipo','النوع')+'<select id="aType"><option value="percent"'+(df.type==='percent'?' selected':'')+'>%</option><option value="amount"'+(df.type==='amount'?' selected':'')+'>€</option></select></label>'+inp('aVal',L('Valore','القيمة'),df.value,'text','inputmode="decimal"')+'</div>'
    +'<div class="v-row2">'+inp('aUntil',L('Scade il','صالح حتى'),iso(u),'date')+inp('aMin',L('Spesa minima €','الحد الأدنى €'),df.min,'text','inputmode="decimal"')+'</div>'
    +'<div class="v-row2">'+inp('aUses',L('Utilizzi','عدد المرات'),df.uses,'number','min="1" max="100"')+inp('aName',L('Cliente (facoltativo)','اسم العميل (اختياري)'),'','text','maxlength="80"')+'</div>'
-   +inp('aNote',L('Frase in più sull’immagine (facoltativa)','جملة إضافية على الصورة (اختياري)'),(function(){try{return localStorage.getItem('bp_vart_note')||''}catch(e){return ''}})(),'text','maxlength="70" dir="ltr"')
+   +inp('aNote',L('Frase in più sull’immagine (facoltativa)','جملة إضافية على الصورة (اختياري)'),(function(){try{var n=localStorage.getItem('bp_vart_note');return n===null?a.note||'':n}catch(e){return a.note||''}})(),'text','maxlength="70" dir="ltr"')
    +'<label class="v-chk"><input type="checkbox" id="aBar"'+(barPref()?' checked':'')+'> '+L('Mostra il codice a barre','إظهار الباركود')+'</label>'
    +'<div class="v-msg" id="vMsg"></div><button type="button" class="v-go" data-bpv="artgo">✅ '+L('Crea il buono con codice','إصدار صورة بكود جديد')+'</button>';
   var m=modal(shell(L('Le mie grafiche','تصاميمي'),'art',h));

@@ -1,5 +1,6 @@
 /* Service worker del POS (index.html).
  * v301: b38.26 (grafiche dei buoni in config/brand/, in cache).
+ * v300: b38.25 (rubrica protetta): solo nuovo nome cache.
  * v299: b38.24 (promemoria ordini paralleli): solo nuovo nome cache.
  * v298: b38.23 (buoni e regali): solo nuovo nome cache.
  * v297: b38.22 (foto del reclamo): solo nuovo nome cache.
