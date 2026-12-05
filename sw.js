@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v311: b38.36 (POS solo promemoria): solo nuovo nome cache.
  * v310: b38.35 (PAGATO / PAGATO CON POS): solo nuovo nome cache.
  * v309: b38.34 (cassa: contanti incassati): solo nuovo nome cache.
  * v308: b38.33 (cassa: carta incassata): solo nuovo nome cache.
@@ -29,7 +30,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v310';
+const CACHE = 'bp-pos-v311';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
