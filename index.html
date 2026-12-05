@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-05-b38.29 (Ordini: schede compresse/aperte) -->
 <!-- BUILD: voice-v2026-12-05-b38.28 (ricerca a voce nella rubrica; pizza a gusti: prima i nomi) -->
 <!-- BUILD: voice-v2026-12-05-b38.27 (strumenti rubrica: riepilogo, controllo completo, doppioni, schede incomplete, avviso) -->
 <!-- BUILD: voice-v2026-12-05-b38.26 (buoni con le grafiche del locale, codice di 6, codice a barre facoltativo) -->
@@ -18,7 +19,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-05-b38.28";</script>
+<script>window.BP_BUILD="voice-v2026-12-05-b38.29";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -51177,6 +51178,125 @@ try{(function(){
   e.preventDefault();e.stopImmediatePropagation();ask(a,isTel);
  },true);
 })()}catch(e){console.error('[still]',e)}
+</script>
+<style id="bpOcfCss">
+#openOrders .order>.ocf-sum,#openOrders .order>.ocf-bar{order:-1;grid-column:1/-1;flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;cursor:pointer;font-family:inherit;color:inherit;text-align:start}
+html body #openOrders .order.ocf-min{padding:8px 12px!important;min-height:0!important;height:auto!important;align-self:start;gap:2px!important;cursor:pointer;contain-intrinsic-size:auto 92px!important;content-visibility:visible!important}
+html body #openOrders .order.ocf-min>:not(.ocf-sum){display:none!important}
+#openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
+#openOrders .order.ocf-min>.ocf-bar{display:none!important}
+html body #openOrders .order>.ocf-sum{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-height:0;font-size:14px;line-height:1.35}
+html body #openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
+.ocf-l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.ocf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:15.5px}
+.ocf-arrow{flex:0 0 auto;width:30px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.18);font-weight:900}
+.ocf-time{font-weight:900;font-size:15.5px}
+.ocf-st{border-radius:999px;padding:0 8px;font-weight:900;font-size:12px;border:1.5px solid currentColor}
+.ocf-due{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.ocf-due.late{color:#d92d20}
+.ocf-pay{font-weight:800}
+.ocf-l3{flex-wrap:wrap;row-gap:0;font-size:13.5px}
+.ocf-src{flex:0 0 auto;font-weight:900;font-size:12px;color:#6941c6}
+.ocf-it{flex:1 0 auto;opacity:.85}
+.ocf-tot{flex:0 0 auto;font-weight:900;font-size:15.5px}
+html body #openOrders .order>.ocf-bar{min-height:36px;padding:4px;margin:0;border:1px dashed rgba(127,127,127,.55);border-radius:10px;background:rgba(127,127,127,.08);box-shadow:none;font-weight:850;font-size:13px;text-align:center}
+#ocfTools{display:flex;gap:8px;margin:0 0 8px}
+#ocfTools button{flex:1;min-height:42px;font-weight:850;font-size:14px}
+@media print{#ocfTools,.ocf-bar{display:none!important}}
+</style>
+<script>/* ===== b38.29 · Ordini: schede compresse / aperte (solo #openOrders, mai Storico) ===== */
+(function(){
+ if(window.__bpOcf) return; window.__bpOcf=1;
+ var KEY='bp_ocf_v1',NEAR=30,man={};
+ try{man=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ function store(){try{sessionStorage.setItem(KEY,JSON.stringify(man))}catch(e){}}
+ function L(it,ar){try{return window.bpL?bpL(it,ar):it}catch(e){return it}}
+ /* solo cassa e gestore: cucina e autisti vedono le schede intere come prima */
+ function on(){return window.BP_ROLE==='manager'||window.BP_ROLE==='cashier'}
+ function find(id){for(var i=0;i<orders.length;i++)if(String(orders[i].id)===String(id))return orders[i];return null}
+ function info(o){
+  var u=getOrderUrgencyMeta(o),st=normStatus(o.status);
+  var near=u.type==='asap'||!!o.online_pending||u.diffMinutes<=NEAR;
+  var key=[st,u.timeLabel,o.scheduled_at||'',o.online_pending?1:0,near?1:0].join('|');
+  return {u:u,st:st,near:near,key:key};
+ }
+ /* la scelta a mano vale finche' non cambiano stato, orario o si entra negli ultimi 30 minuti */
+ function isOpen(id,i){var m=man[id];if(m&&m.k===i.key)return m.open;if(m){delete man[id];store()}return i.near}
+ function dur(n){n=Math.abs(Math.round(n));if(n<60)return n+'′';return Math.floor(n/60)+'h'+String(n%60).padStart(2,'0')}
+ function due(i){
+  var u=i.u;
+  if(u.type==='asap')return {t:'⚡ '+(u.waitMins||0)+' min',late:!!u.isOverdue};
+  if(u.diffMinutes<0)return {t:'🚨 +'+dur(u.diffMinutes),late:true};
+  if(u.diffMinutes>=1440)return {t:'⏳ '+Math.ceil(u.diffMinutes/1440)+' gg',late:false};
+  return {t:'⏳'+dur(u.diffMinutes),late:false};
+ }
+ function pay(o,p){
+  if(p.paid)return '✅ Pagato';
+  var lab=String(bpPayLabel(o.payment_method)||''),c=String(p.cashInfo||''),m=c.match(/Resto:?\s*([^·\]]+)/i);
+  if(bpPayKind(o.payment_method)==='cash'){if(m)return lab+' · Resto '+m[1].trim();if(/^Giusto/i.test(c))return lab+' · Giusto'}
+  var k=bpPayKind(o.payment_method);return (k==='card'?'💳':k==='app'?'📲':k==='due'?'🕓':'💶')+' '+lab;
+ }
+ var ICO=[['pizza','🍕'],['panino','🥙'],['box','🥡'],['dolce','🍰'],['bustina','🧂'],['fritto','🍟'],['bevanda','🥤']];
+ function pieces(o){
+  var n={},its=itemsByOrder.get(o.id)||[];
+  its.forEach(function(it){
+   if(bpIsSvc(it.product_name))return;var w={k:'panino'};try{w=bpWorkCat(it)}catch(e){}
+   var k=w.panz?'fritto':(w.box?'box':w.k);if(!ICO.some(function(x){return x[0]===k}))k='panino';
+   n[k]=(n[k]||0)+Number(it.quantity||1);
+  });
+  return ICO.filter(function(x){return n[x[0]]}).map(function(x){return x[1]+n[x[0]]}).join(' ');
+ }
+ function span(c,t){var s=document.createElement('span');s.className=c;s.textContent=t;return s}
+ function line(){var d=span('ocf-l','');for(var i=0;i<arguments.length;i++)if(arguments[i])d.appendChild(arguments[i]);return d}
+ function paint(card){
+  var id=bpOrderKey(card),o=id&&find(id);
+  var sum=card.querySelector(':scope>.ocf-sum'),bar=card.querySelector(':scope>.ocf-bar');
+  if(!o||!on()){card.classList.remove('ocf-min');if(sum)sum.remove();if(bar)bar.remove();return}
+  var i=info(o),p=splitTimeAndNotes(o.notes),open=isOpen(id,i),d=due(i);
+  if(!sum){sum=document.createElement('div');sum.className='ocf-sum';sum.setAttribute('role','button');sum.tabIndex=0;sum.setAttribute('aria-expanded','false');card.appendChild(sum)}
+  if(!bar){bar=document.createElement('button');bar.type='button';bar.className='ocf-bar';bar.setAttribute('data-noar','1');card.appendChild(bar)}
+  var lab='▲ '+L('Comprimi','طي الكارت')+' · #'+id;if(bar.textContent!==lab)bar.textContent=lab;
+  var sig=[o.customer_name,i.st,i.u.timeLabel,d.t,pay(o,p),pieces(o),o.total,o.order_type,o.source,bpTableNo(o),o.scheduled_at].join('|');
+  if(sum.getAttribute('data-sig')!==sig){
+   sum.setAttribute('data-sig',sig);sum.textContent='';
+   var who=String(o.customer_name||'Cliente'),pm=who.match(/\s*(?:\(|·\s*🛵\s*)(Deliveroo|Glovo|Just Eat)\)?\s*$/i);if(pm){var w=who.slice(0,pm.index).split(/\s+/);who=w.length>1?w[0]+' '+w[1].charAt(0):w[0]}
+   var nm=span('ocf-name','#'+id+' · '+who);nm.setAttribute('data-noar','1');
+   var src=pm?span('ocf-src','('+pm[1]+')'):(o.source==='online'?span('ocf-src','🌐 Online'):null);if(src)src.setAttribute('data-noar','1');
+   var when=/^\d{1,2}:\d{2}$/.test(String(i.u.timeLabel))?i.u.timeLabel:'Subito';
+   if(o.is_scheduled&&o.scheduled_at){var s=new Date(o.scheduled_at);if(s.toDateString()!==new Date().toDateString())when=s.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+when}
+   var ot=String(o.order_type||'').toLowerCase(),type=(/consegna|domicilio/.test(ot)?'🛵':/tavolo/.test(ot)?'🍽️':'🛍️')+' '+(bpTableNo(o)?'Tavolo '+bpTableNo(o):(o.order_type||''));
+   var stl=i.st;try{stl=bpStLabel(o,i.st).lab}catch(e){}
+   sum.appendChild(line(nm,src,span('ocf-tot',euro(o.total)),span('ocf-arrow','▼')));
+   sum.appendChild(line(span('ocf-time','🕒 '+when),span('ocf-type',type),span('ocf-st',stl),span('ocf-due'+(d.late?' late':''),d.t)));
+   var l3=line(span('ocf-pay',pay(o,p)),span('ocf-it',pieces(o)));l3.className+=' ocf-l3';sum.appendChild(l3);
+  }
+  card.classList.toggle('ocf-min',!open);
+ }
+ function cards(){var b=document.getElementById('openOrders');return b?Array.prototype.filter.call(b.children,function(c){return c.classList.contains('order')}):[]}
+ function tools(){
+  var box=document.getElementById('openOrders');if(!box)return;
+  var t=document.getElementById('ocfTools');
+  if(!t){t=document.createElement('div');t.id='ocfTools';t.className='no-print';t.setAttribute('data-noar','1');
+   t.innerHTML='<button type="button" class="secondary" data-ocf="open"></button><button type="button" class="secondary" data-ocf="close"></button>';box.parentNode.insertBefore(t,box)}
+  var a=t.firstChild,b=t.lastChild,la='▼ '+L('Apri tutti','فتح الكل'),lb='▲ '+L('Chiudi tutti','طي الكل');
+  if(a.textContent!==la)a.textContent=la;if(b.textContent!==lb)b.textContent=lb;
+  t.style.display=on()&&cards().length?'':'none';
+ }
+ function all(){try{cards().forEach(paint);tools()}catch(e){console.warn('[bp] ocf',e)}}
+ function set(card,open){var id=bpOrderKey(card),o=id&&find(id);if(!o)return;man[id]={k:info(o).key,open:open};store();card.style.minHeight='';paint(card)}
+ document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  var tb=t.closest('[data-ocf]');if(tb){var op=tb.getAttribute('data-ocf')==='open';cards().forEach(function(c){set(c,op)});return}
+  var card=t.closest('#openOrders>.order');if(!card||!on())return;
+  if(card.classList.contains('ocf-min')){e.preventDefault();set(card,true)}
+  else if(t.closest('.ocf-bar'))set(card,false);
+ });
+ document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ocf-sum')){e.preventDefault();set(e.target.parentNode,true)}});
+ window.bpOrderListAfter=window.bpOrderListAfter||[];
+ window.bpOrderListAfter.push(function(id){if(id==='openOrders')all()});
+ /* apre da sola quando mancano 30 minuti, anche se la lista non viene ridisegnata */
+ setInterval(function(){var t=document.getElementById('ordersTab');if(!document.hidden&&t&&!t.classList.contains('hidden'))all()},15000);
+})();
 </script>
 </body>
 </html>
