@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v301: b38.26 (grafiche dei buoni in config/brand/, in cache).
  * v300: b38.25 (rubrica protetta): solo nuovo nome cache.
  * v299: b38.24 (promemoria ordini paralleli): solo nuovo nome cache.
  * v298: b38.23 (buoni e regali): solo nuovo nome cache.
@@ -19,14 +20,15 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v300';
+const CACHE = 'bp-pos-v301';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
   './', 'index.html',
   'images.js?v=b13', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'favicon.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
-  'config/brand/logo.png', 'config/brand/favicon.png'
+  'config/brand/logo.png', 'config/brand/favicon.png',
+  'config/brand/voucher-art.json', 'config/brand/voucher-sconto.jpg', 'config/brand/voucher-sconto-base.jpg', 'config/brand/voucher-gift.jpg', 'config/brand/voucher-gift-base.jpg'
 ];
 const DOC_TIMEOUT = 6000;    // pagina: se la rete non risponde entro 6 s si usa la copia salvata
 const ASSET_TIMEOUT = 4000;  // config, script, immagini, supabase-js: idem dopo 4 s (solo se c'è già una copia)

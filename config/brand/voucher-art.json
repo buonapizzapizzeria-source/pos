@@ -1,0 +1,8 @@
+{
+ "sconto": {"name":"Sconto %","note":"Valido per ordini tramite la nostra App Delivery","kind":"flyer","img":"voucher-sconto.jpg","base":"voucher-sconto-base.jpg","w":848,"h":1264,
+  "def":{"type":"percent","value":15,"min":10,"days":11,"uses":1,"until":"2026-12-16"},
+  "pct":[532,258,776,396],"line":[58,563,792,612],"date":[185,628,655,673],"min":[185,676,655,722],"uses":[160,815,690,846],"panel":[153,848,696,1012]},
+ "gift": {"name":"Gift Card","note":"Valido per ordini tramite la nostra App Delivery","kind":"gift","img":"voucher-gift.jpg","base":"voucher-gift-base.jpg","w":1224,"h":618,
+  "def":{"type":"amount","value":10,"min":0,"days":90,"uses":1},
+  "plaque":[55,466,378,592]}
+}

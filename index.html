@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-05-b38.26 (buoni con le grafiche del locale, codice di 6, codice a barre facoltativo) -->
 <!-- BUILD: voice-v2026-12-05-b38.25 (rubrica protetta: avviso conflitti, casi speciali, conferma indirizzo consegna) -->
 <!-- BUILD: voice-v2026-12-05-b38.24 (promemoria non bloccante per gli ordini paralleli non salvati) -->
 <!-- BUILD: voice-v2026-12-05-b38.23 (buoni e regali: modelli, biglietto con QR, scanner, uso registrato dal server) -->
@@ -15,7 +16,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-05-b38.25";</script>
+<script>window.BP_BUILD="voice-v2026-12-05-b38.26";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -50381,6 +50382,7 @@ try{(function(){
   return y;
  }
  function drawCard(cv,v){
+  if(v.design&&v.design.art&&ART&&ART[v.design.art])return drawArt(cv,v);
   var d=v.design||{},th=THEMES[d.th]||THEMES.gold,c1=d.c1||th.c1,c2=d.c2||th.c2,c3=d.c3||th.c3,orn=d.orn||'🎁';
   var W=1080,H=1350,x=cv.getContext('2d');cv.width=W;cv.height=H;
   x.direction='ltr';x.textAlign='center';x.textBaseline='alphabetic';
@@ -50412,10 +50414,10 @@ try{(function(){
   String(text).split(/\s+/).forEach(function(w){var t=line?line+' '+w:w;if(x.measureText(t).width>max&&line){out.push(line);line=w}else line=t});
   if(line)out.push(line);return out;
  }
- function cardBlob(v){var c=document.createElement('canvas');drawCard(c,v);return new Promise(function(res){c.toBlob(res,'image/png')})}
+ async function cardBlob(v){if(v.design&&v.design.art)await loadArt();var c=document.createElement('canvas');drawCard(c,v);return new Promise(function(res){c.toBlob(res,'image/png')})}
  async function share(v){
   var b=await cardBlob(v),f=new File([b],v.code+'.png',{type:'image/png'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:fill(v.design&&v.design.gift,v)+' · '+v.code})}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:fill(v.design&&v.design.gift,v)+' · '+(v.design&&v.design.art?'Codice: '+v.code.slice(3):v.code)})}catch(e){if(e&&e.name==='AbortError')return}
   download(v);
  }
  async function download(v){var u=URL.createObjectURL(await cardBlob(v)),a=document.createElement('a');a.href=u;a.download=v.code+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
@@ -50425,11 +50427,117 @@ try{(function(){
   w.document.write('<title>'+esc(v.code)+'</title><style>@page{margin:8mm}body{margin:0;text-align:center}img{max-width:100%;max-height:98vh}</style><img src="'+c.toDataURL('image/png')+'" onload="setTimeout(function(){print()},200)">');w.document.close();
  }
 
+ /* ================= grafiche del locale (config/brand/voucher-art.json) ================= */
+ var ART=null, artImg={}, artP=null, ART_DIR='config/brand/';
+ function loadArt(){
+  if(artP)return artP;
+  artP=fetch(ART_DIR+'voucher-art.json').then(function(r){if(!r.ok)throw new Error('no art');return r.json()}).then(function(j){
+   var jobs=[];Object.keys(j).forEach(function(k){['img','base'].forEach(function(f){jobs.push(new Promise(function(res,rej){var im=new Image();im.onload=function(){artImg[j[k][f]]=im;res()};im.onerror=rej;im.src=ART_DIR+j[k][f]}))})});
+   return Promise.all(jobs).then(function(){ART=j;return j});
+  }).catch(function(){artP=null;return null});
+  return artP;
+ }
+ var COND='"Roboto Condensed",sans-serif-condensed,"Archivo Narrow","Arial Narrow",Roboto,Arial,sans-serif', SANS='Roboto,"Helvetica Neue",Arial,sans-serif', GOLD='#d9b071';
+ /* parti [testo, colore, peso] centrate; se non entrano si restringono */
+ function parts(x,list,cx,y,size,max,fam){
+  var w=0;list.forEach(function(p){x.font=(p[2]||400)+' '+size+'px '+(fam||SANS);p[3]=x.measureText(p[0]).width;w+=p[3]});
+  var k=Math.min(1,max/w);x.save();x.translate(cx,y);x.scale(k,1);x.textAlign='left';var px=-w/2;
+  list.forEach(function(p){x.font=(p[2]||400)+' '+size+'px '+(fam||SANS);x.fillStyle=p[1];x.fillText(p[0],px,0);px+=p[3]});x.restore();
+ }
+ function fit(x,text,cx,y,size,width,weight,color,fam){
+  x.font=weight+' '+size+'px '+fam;x.fillStyle=color;x.textAlign='left';var w=x.measureText(text).width,k=Math.min(1.25,width/w);
+  x.save();x.translate(cx-w*k/2,y);x.scale(k,1);x.fillText(text,0,0);x.restore();
+ }
+ function orig(x,im,b){x.drawImage(im,b[0],b[1],b[2]-b[0],b[3]-b[1],b[0],b[1],b[2]-b[0],b[3]-b[1])}
+ var C128='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112'.split(',');
+ function code128(text){
+  var v=[104],sum=104;for(var i=0;i<text.length;i++){var c=text.charCodeAt(i)-32;v.push(c);sum+=c*(i+1)}
+  v.push(sum%103,106);return v.map(function(n){return C128[n]}).join('');
+ }
+ function bars(x,text,cx,y,maxW,h){
+  var s=code128(text),mods=0,i;for(i=0;i<s.length;i++)mods+=+s[i];
+  var u=Math.max(1,Math.floor(maxW/(mods+20))),px=Math.round(cx-mods*u/2);x.fillStyle='#000';
+  for(i=0;i<s.length;i++){var w=s[i]*u;if(!(i%2))x.fillRect(px,y,w,h);px+=w}
+ }
+ function drawArt(cv,v){
+  var d=v.design,a=ART[d.art],x=cv.getContext('2d'),code=v.code?v.code.slice(3):'••••••';
+  var note=String(d.note||'').trim(),W=a.w,H=a.h;
+  var usesTxt=v.max_uses>1?'Valido '+v.max_uses+' volte, non cumulabile':'Valido una sola volta, non cumulabile';
+  var val=v.discount_type==='percent'?num(v.value)+'%':Number(num(v.value)).toFixed(2).replace(/\.00$/,'').replace('.',',')+'€';
+  var minTxt=Number(num(v.min_order)).toFixed(2).replace(/\.00$/,'').replace('.',',')+'€';
+  var band=a.kind==='gift'?(d.bar?240:136)+(note?44:0):(note?64:0);
+  cv.width=W;cv.height=H+band;x.direction='ltr';x.textBaseline='alphabetic';
+  x.drawImage(artImg[a.base],0,0);
+  var full=artImg[a.img],same=v.discount_type===a.def.type&&num(v.value)===a.def.value;
+  if(a.kind==='flyer'){
+   if(same)orig(x,full,a.pct);else fit(x,val,658,385,160,226,'900','#fff',COND);
+   if(same)orig(x,full,a.line);else parts(x,[['Buono Sconto del '+val,GOLD,700],[' sul tuo prossimo ordine!','#fff']],424,598,32,722);
+   if(v.valid_until===a.def.until)orig(x,full,a.date);
+   else if(v.valid_until)parts(x,[['Valido fino ','#fff'],['al '+itDate(v.valid_until),GOLD,700]],424,661,33,600);
+   if(num(v.min_order)===a.def.min)orig(x,full,a.min);
+   else if(num(v.min_order)>0)parts(x,[['Su una spesa minima di ','#fff'],[minTxt,GOLD,700]],424,709,32,600);
+   if(v.max_uses===1)orig(x,full,a.uses);else parts(x,[[usesTxt,GOLD]],424,838,31,520);
+   if(d.bar){bars(x,v.code||'BP-000000',424,866,520,92);parts(x,[['CODICE: '+code,'#111']],424,999,36,500)}
+   else{parts(x,[['CODICE','#555',700]],424,897,34,500);parts(x,[[code,'#111',900]],424,978,84,500)}
+   if(note){x.fillStyle='#0e0d0c';x.fillRect(0,H,W,band);parts(x,[[note,GOLD,700]],W/2,H+42,30,W-60)}
+  }else{
+   if(same)orig(x,full,a.plaque);else fit(x,val,214,577,138,262,'900','#0d0a06','Georgia,"Noto Serif",serif');
+   x.fillStyle='#110f0c';x.fillRect(0,H,W,band);x.fillStyle=GOLD;x.fillRect(40,H+6,W-80,3);
+   parts(x,[['CODICE: ','#f3ddb4',400],[code,'#fff',900]],W/2,H+68,52,W-80);
+   var bottom=[v.valid_until?'Valido fino al '+itDate(v.valid_until):'',num(v.min_order)>0?'spesa minima '+minTxt:'',v.max_uses>1?v.max_uses+' utilizzi':'una sola volta, non cumulabile'].filter(Boolean).join(' · ');
+   parts(x,[[bottom,'#d8c29a']],W/2,H+112,28,W-80);
+   if(d.bar){x.fillStyle='#fff';x.fillRect(W/2-250,H+132,500,92);bars(x,v.code||'BP-000000',W/2,H+142,480,72)}
+   if(note)parts(x,[[note,GOLD,700]],W/2,H+band-16,28,W-80);
+  }
+ }
+ function artCode(){var c;do{c=newCode()}while(!/\d/.test(c.slice(3))||!/[A-Z]/.test(c.slice(3)));return c}
+ var artSel='sconto';
+ async function openArt(){
+  modal(shell(L('Le mie grafiche','تصاميمي'),'art','<p class="v-sub">…</p>'));
+  var m=$('bpVm');
+  if(!await loadArt()){if(m.isConnected)m.querySelector('.v-body').innerHTML='<p>'+L('Grafiche non disponibili (config/brand/voucher-art.json o rete).','التصاميم غير متاحة (ملف التصميم أو الإنترنت).')+'</p>';return}
+  if(m.isConnected)paintArt();
+ }
+ function paintArt(){
+  if(!ART[artSel])artSel=Object.keys(ART)[0];
+  var a=ART[artSel],df=a.def,u=new Date();u.setDate(u.getDate()+df.days);
+  var inp=function(id,label,val,type,extra){return '<label>'+label+'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'" '+(extra||'')+'></label>'};
+  var h='<div class="v-row2">'+Object.keys(ART).map(function(k){return '<button type="button" data-bpv="art" data-t="'+k+'"'+(k===artSel?' class="v-go"':'')+'>'+esc(ART[k].name)+'</button>'}).join('')+'</div><canvas id="vPrev"></canvas>'
+   +'<div class="v-row2"><label>'+L('Tipo','النوع')+'<select id="aType"><option value="percent"'+(df.type==='percent'?' selected':'')+'>%</option><option value="amount"'+(df.type==='amount'?' selected':'')+'>€</option></select></label>'+inp('aVal',L('Valore','القيمة'),df.value,'text','inputmode="decimal"')+'</div>'
+   +'<div class="v-row2">'+inp('aUntil',L('Scade il','صالح حتى'),iso(u),'date')+inp('aMin',L('Spesa minima €','الحد الأدنى €'),df.min,'text','inputmode="decimal"')+'</div>'
+   +'<div class="v-row2">'+inp('aUses',L('Utilizzi','عدد المرات'),df.uses,'number','min="1" max="100"')+inp('aName',L('Cliente (facoltativo)','اسم العميل (اختياري)'),'','text','maxlength="80"')+'</div>'
+   +inp('aNote',L('Frase in più sull’immagine (facoltativa)','جملة إضافية على الصورة (اختياري)'),(function(){try{var n=localStorage.getItem('bp_vart_note');return n===null?a.note||'':n}catch(e){return a.note||''}})(),'text','maxlength="70" dir="ltr"')
+   +'<label class="v-chk"><input type="checkbox" id="aBar"'+(barPref()?' checked':'')+'> '+L('Mostra il codice a barre','إظهار الباركود')+'</label>'
+   +'<div class="v-msg" id="vMsg"></div><button type="button" class="v-go" data-bpv="artgo">✅ '+L('Crea il buono con codice','إصدار صورة بكود جديد')+'</button>';
+  var m=modal(shell(L('Le mie grafiche','تصاميمي'),'art',h));
+  var paint=function(){drawArt($('vPrev'),artData())};
+  m.addEventListener('input',paint);m.addEventListener('change',paint);paint();
+ }
+ function barPref(){try{return localStorage.getItem('bp_vart_bar')==='1'}catch(e){return false}}
+ function artData(){
+  return {discount_type:$('aType').value,value:r2(num($('aVal').value)),min_order:r2(num($('aMin').value)),max_uses:Math.round(num($('aUses').value)),valid_from:today(),valid_until:$('aUntil').value||null,customer_name:$('aName').value.trim()||null,phone:null,bind_phone:false,design:{art:artSel,bar:$('aBar').checked,note:$('aNote').value.trim(),title:ART[artSel].name,gift:ART[artSel].kind==='gift'?'Un regalo per te':'Un buono sconto per te'}};
+ }
+ async function createArt(){
+  if(creating)return;
+  var v=artData(),msg=$('vMsg'),bad=validate(v);
+  if(bad)return msg.textContent=bad;
+  creating=true;msg.textContent='…';
+  try{
+   try{localStorage.setItem('bp_vart_bar',v.design.bar?'1':'0');localStorage.setItem('bp_vart_note',v.design.note)}catch(e){}
+   var row=Object.assign({},v,{kind:'gift',template_key:'art_'+artSel,complaint_id:ctx.complaint_id||null,source_order_id:ctx.source_order_id||null});
+   var r,n=0;
+   do{row.code=artCode();r=await sb.from('vouchers').insert(row).select('*')}while(r.error&&r.error.code==='23505'&&++n<3);
+   if(r.error||!r.data||!r.data.length)throw (r.error||{message:L('permessi','صلاحيات')});
+   ctx={};shownKey='';openOne(r.data[0],true);
+  }catch(e){msg.textContent=L('Non creato: ','لم يتم الإصدار: ')+((e&&e.message)||e)}
+  creating=false;
+ }
+
  /* ================= finestre ================= */
  function modal(html){close();var m=document.createElement('div');m.id='bpVm';m.setAttribute('data-noar','1');m.className='no-print';m.innerHTML=html;document.body.appendChild(m);return m}
  function close(){stopScan();var m=$('bpVm');if(m)m.remove()}
  function shell(title,tab,body){
-  var tabs=[['new','➕ '+L('Nuovo','جديد')],['list','📋 '+L('Codici','الأكواد')],['scan','📷 '+L('Scansiona','مسح')]];
+  var tabs=[['art','🖼️ '+L('Grafiche','تصاميمي')],['new','➕ '+L('Nuovo','جديد')],['list','📋 '+L('Codici','الأكواد')],['scan','📷 '+L('Scansiona','مسح')]];
   if(window.BP_ROLE==='manager')tabs.push(['set','⚙️ '+L('Impostazioni','الإعدادات')]);
   return '<div class="v-head"><b>🎟️ '+esc(title)+'</b><button type="button" data-bpv="close">✕</button></div><div class="v-tabs">'+tabs.map(function(t){return '<button type="button" data-bpv="tab" data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div class="v-body">'+body+'</div>';
  }
@@ -50440,6 +50548,7 @@ try{(function(){
   ctx=o||(tab==='new'?ctx:{});
   await loadCfg();
   if(tab==='list')return openList();
+  if(tab==='art')return openArt();
   if(tab==='scan')return openScan();
   if(tab==='set')return openSettings();
   openLibrary();
@@ -50514,8 +50623,10 @@ try{(function(){
  async function openOne(v,fresh){
   var red=[];if(v.uses_count>0||!fresh){try{red=(await sb.from('voucher_redemptions').select('order_id,amount,status,at').eq('voucher_id',v.id).order('at',{ascending:false})).data||[]}catch(e){}}
   var st=state(v);
+  if(v.design&&v.design.art)await loadArt();
   var h=(fresh?'<p class="v-ok">✅ '+L('Buono creato','تم إصدار الكود')+'</p>':'')+'<canvas id="vPrev"></canvas><div class="v-card st-'+st+'"><div class="v-top"><b dir="ltr">'+v.code+'</b><span>'+L(STATE[st][0],STATE[st][1])+'</span></div><div>'+vLabel(v)+' · '+useText(v)+'</div><div class="v-sub">'+(v.min_order>0?L('minimo ','الحد الأدنى ')+money(v.min_order)+' · ':'')+(v.valid_until?L('scade ','ينتهي ')+itDate(v.valid_until):'')+(v.phone?' · '+esc(v.phone):'')+'</div>'
    +red.map(function(x){return '<div class="v-sub">'+(x.status==='applied'?'✔':'✖')+' #'+x.order_id+' · '+money(x.amount)+' · '+itDate(String(x.at).slice(0,10))+'</div>'}).join('')+'</div>'
+   +(v.design&&v.design.art?'<button type="button" data-bpv="artbar">▥ '+L('Codice a barre: mostra / nascondi','الباركود: إظهار / إخفاء')+'</button>':'')
    +'<div class="v-row2"><button type="button" data-bpv="share">📤 '+L('Invia','إرسال')+'</button><button type="button" data-bpv="print">🖨️ '+L('Stampa','طباعة')+'</button><button type="button" data-bpv="dl">⬇️ '+L('Scarica','تنزيل')+'</button>'+(st==='active'?'<button type="button" class="v-go" data-bpv="use">✅ '+L('Applica al conto','تطبيق على الطلب')+'</button>':'')+(v.status==='active'?'<button type="button" data-bpv="void">🚫 '+L('Annulla buono','إلغاء الكود')+'</button>':'<button type="button" data-bpv="unvoid">↩ '+L('Riattiva','إعادة تفعيل')+'</button>')+'</div>';
   var m=modal(shell(v.code,'list',h));m._v=v;
   drawCard($('vPrev'),v);
@@ -50588,7 +50699,7 @@ try{(function(){
   if(dead||!video.isConnected)return stream.getTracks().forEach(function(t){t.stop()});
   video.srcObject=stream;try{await video.play()}catch(e){}
   var det=null,cv=document.createElement('canvas');
-  try{if(window.BarcodeDetector&&(await window.BarcodeDetector.getSupportedFormats()).indexOf('qr_code')>=0)det=new window.BarcodeDetector({formats:['qr_code']})}catch(e){}
+  try{if(window.BarcodeDetector&&(await window.BarcodeDetector.getSupportedFormats()).indexOf('qr_code')>=0)det=new window.BarcodeDetector({formats:(await window.BarcodeDetector.getSupportedFormats()).filter(function(f){return f==='qr_code'||f==='code_128'})})}catch(e){}
   if(!det&&!window.jsQR){try{await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js')}catch(e){return fail(L('Lettore QR non scaricato: scrivi il codice.','قارئ QR لم يُحمّل: اكتب الكود.'))}}
   async function tick(){
    if(dead||!video.isConnected)return stopScan();
@@ -50598,7 +50709,7 @@ try{(function(){
      if(det){var r=await det.detect(video);if(r[0])text=r[0].rawValue}
      else{var k=Math.min(1,640/video.videoWidth);cv.width=video.videoWidth*k;cv.height=video.videoHeight*k;var x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(video,0,0,cv.width,cv.height);var d=x.getImageData(0,0,cv.width,cv.height);var q=window.jsQR(d.data,d.width,d.height);if(q)text=q.data}
     }
-    if(/^BPV:BP-/.test(text)&&!dead){stopScan();if(navigator.vibrate)navigator.vibrate(120);return useCode(text)}
+    if(/^(BPV:)?BP-[A-Z0-9]{6}$/.test(text)&&!dead){stopScan();if(navigator.vibrate)navigator.vibrate(120);return useCode(text)}
    }catch(e){console.warn('[v] scan',e)}
    timer=setTimeout(tick,250);
   }
@@ -50770,6 +50881,9 @@ try{(function(){
   if(a==='tpl'){var tp=allTemplates().filter(function(x){return String(x.id)===id})[0];return tp&&openForm(tp)}
   if(a==='theme'){var th=THEMES[t];m._th=t;$('vC1').value=th.c1;$('vC2').value=th.c2;$('vC3').value=th.c3;return paintPrev()}
   if(a==='create')return create();
+  if(a==='art'){artSel=b.getAttribute('data-t');return paintArt()}
+  if(a==='artgo')return createArt();
+  if(a==='artbar'&&v){v.design=Object.assign({},v.design,{bar:!v.design.bar});return drawCard($('vPrev'),v)}
   if(a==='savetpl'){var f=formData(),base=m._tpl,s=settings().saved.slice();var name=prompt(L('Nome del modello:','اسم القالب:'),f.design.title);if(!name)return;
    s.push({id:'my_'+Date.now().toString(36),cat:base.cat,icon:f.design.orn||'🎁',th:f.design.th,c1:f.design.c1,c2:f.design.c2,c3:f.design.c3,when:base.when,title:name.slice(0,60),gift:f.design.gift,invite:f.design.invite,terms:f.design.terms,type:f.discount_type,value:f.value});return saveCfg('templates',{list:s.slice(-30)})}
   if(a==='fil'){listFilter=t;return paintList($('vSearch').value)}
