@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-05-b38.33 (cassa: carta incassata separata dalla carta da incassare) -->
+<!-- BUILD: voice-v2026-12-05-b38.33 (cassa: carta incassata separata; contanti PAGATO non più in sospeso) -->
 <!-- BUILD: voice-v2026-12-05-b38.32 (consegne: carta incassata separata, non pagati per metodo) -->
 <!-- BUILD: voice-v2026-12-05-b38.31 (passaggio consegne: chiusura turno mattina/sera; «non pagato» non segna PAGATO) -->
 <!-- BUILD: voice-v2026-12-05-b38.30 (clienti esenti dal supplemento consegna) -->
@@ -48568,6 +48568,7 @@ try{(function(){
    var st; try{st=normStatus(o.status)}catch(x){st=o.status}
    if(!OPEN[st]) return;
    if(!String(o.payment_method||'').toLowerCase().includes('contanti')) return;
+   if(BP_PAID_RE.test(String(o.notes||''))) return; /* b38.33: già PAGATO = incassato */
    var t=Number(o.total||0); r.n++; r.tot+=t;
    if(isDel(o)){r.dn++;r.dt+=t}else{r.on++;r.ot+=t}
    r.rows.push({o:o,t:t,d:isDel(o),st:st});
@@ -48583,7 +48584,7 @@ try{(function(){
   }).join('')+'</div>';
  }
  function body(r,expected){
-  var h='<div class="r"><span>⏳ <b>Contanti non ancora incassati</b><div class="sub">ordini in contanti non ancora Completato (non è ancora entrata la cassa)</div></span><b class="n">'+eur(r.tot)+'</b></div>';
+  var h='<div class="r"><span>⏳ <b>Contanti non ancora incassati</b><div class="sub">ordini in contanti non Completato e senza «PAGATO» (non è ancora entrata la cassa)</div></span><b class="n">'+eur(r.tot)+'</b></div>';
   h+='<div class="r sub"><span>🛵 Consegne: '+r.dn+' · '+eur(r.dt)+'</span><span>🛍️ Altri: '+r.on+' · '+eur(r.ot)+'</span></div>';
   if(expected!=null) h+='<div class="r real"><span>💵 Nel cassetto adesso (senza questi)</span><span>'+eur(Math.round((expected-r.tot)*100)/100)+'</span></div>';
   return h+chips(r);
@@ -48594,7 +48595,7 @@ try{(function(){
   var b=e('csPendBox'); if(!b){b=document.createElement('div');b.id='csPendBox';b.className='bp-pend';hero.parentNode.insertBefore(b,hero.nextSibling)}
   var r=pend(typeof cassaDayOrders!=='undefined'?cassaDayOrders:[]);
   b.classList.toggle('zero',!r.n);
-  b.innerHTML=r.n?body(r,expected):'✅ Nessun contante in sospeso: tutti gli ordini in contanti sono già Completati.';
+  b.innerHTML=r.n?body(r,expected):'✅ Nessun contante in sospeso: tutti gli ordini in contanti risultano incassati.';
  };
  /* ---- Storico ---- */
  function storico(){
