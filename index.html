@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-05-b38.33 (cassa: carta incassata separata dalla carta da incassare) -->
 <!-- BUILD: voice-v2026-12-05-b38.32 (consegne: carta incassata separata, non pagati per metodo) -->
 <!-- BUILD: voice-v2026-12-05-b38.31 (passaggio consegne: chiusura turno mattina/sera; «non pagato» non segna PAGATO) -->
 <!-- BUILD: voice-v2026-12-05-b38.30 (clienti esenti dal supplemento consegna) -->
@@ -22,7 +23,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-05-b38.32";</script>
+<script>window.BP_BUILD="voice-v2026-12-05-b38.33";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -14879,6 +14880,32 @@ el('kitchenTab').addEventListener('click', function(e){
  });
  return o;
  }
+ /* b38.33: carta non ancora incassata = non Completato e senza [✅ PAGATO] (stesso filtro «carta» di computeDayStats) */
+ function cardOpen(st){
+ var rows = (st.validOrders || []).filter(function(o){
+  var pm = String(o.payment_method || '').toLowerCase();
+  return !pm.includes('contanti') && !pm.includes('altro') && !pm.includes('da pagare') && normStatus(o.status) !== 'Completato' && !BP_PAID_RE.test(String(o.notes || ''));
+ });
+ return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + Number(o.total || 0); }, 0)) };
+ }
+ function cardOpenBox(c){
+ var host = el('csPosExp'); if(!host) return;
+ var row = host.closest('.ux-row'), b = el('csCardPend');
+ if(!b){ b = document.createElement('div'); b.id = 'csCardPend'; b.className = 'bp-pend'; row.parentNode.insertBefore(b, row.nextSibling); }
+ var r = c.posOpen;
+ b.classList.toggle('zero', !r.n);
+ if(!r.n){ b.innerHTML = '✅ Nessuna carta in sospeso: tutti gli ordini carta risultano incassati.'; return; }
+ var esc = function(x){ return String(x).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); };
+ b.innerHTML = '<div class="r"><span>⏳ <b>Carta non ancora incassata</b><div class="sub">non Completato e senza «PAGATO»: non è nel totale qui sopra</div></span><b class="n">' + euro(r.tot) + '</b></div><div class="chips">' +
+  r.rows.slice(0, 20).map(function(o){
+   var tm = ''; try{ tm = splitTimeAndNotes(o.notes).time || ''; }catch(e){}
+   var when = o.is_scheduled && o.scheduled_at ? new Date(o.scheduled_at) : null;
+   if(when) tm = ('0' + when.getHours()).slice(-2) + ':' + ('0' + when.getMinutes()).slice(-2);
+   else if(/^\d{1,2}:\d{2}$/.test(tm)){ var p = tm.split(':'); when = new Date(o.created_at); when.setHours(+p[0], +p[1], 0, 0); }
+   var later = when && when.getTime() > Date.now();
+   return '<span class="chip">💳 #' + esc(o.id) + ' · ' + euro(o.total) + (tm ? ' · ' + esc(tm) : '') + ' · ' + esc(normStatus(o.status)) + (later ? ' · 🕒 non ancora l’ora' : '') + '</span>';
+  }).join('') + (r.n > 20 ? '<span class="chip">+' + (r.n - 20) + '</span>' : '') + '</div>';
+ }
  function calc(){
  var D = CS.D, st = CS.st, mv = sums(D);
  var fl = D.float != null ? D.float : 0;
@@ -14887,7 +14914,7 @@ el('kitchenTab').addEventListener('click', function(e){
  var tom = D.tomorrow != null ? D.tomorrow : fl;
  return { fl: fl, mv: mv, expected: expected, diff: diff, tom: tom,
  deposit: D.counted != null ? r2(D.counted - tom) : null,
- posExp: st.cardTotal, posDiff: D.pos != null ? r2(D.pos - st.cardTotal) : null,
+ posExp: r2(st.cardTotal - cardOpen(st).tot), posOpen: cardOpen(st), posDiff: D.pos != null ? r2(D.pos - r2(st.cardTotal - cardOpen(st).tot)) : null,
  rev: st.totalRevenue };
  }
  function diffInfo(d){
@@ -14967,7 +14994,7 @@ el('kitchenTab').addEventListener('click', function(e){
  <div class="ux-row"><label for="csTomorrow">📅 Fondo per domani<div class="cs-sub">Resta nel cassetto</div></label><input type="number" step="0.01" inputmode="decimal" id="csTomorrow" oninput="csRecalc()" placeholder="0,00"></div>
  <div class="ux-row dep"><span>💼 Da versare in banca / cassaforte</span><b id="csDeposit">—</b></div>
  <div class="ux-sep">💳 Carta / POS</div>
- <div class="ux-row"><span>Carta attesa (sistema)</span><b id="csPosExp">—</b></div>
+ <div class="ux-row"><span>Carta incassata (sistema)</span><b id="csPosExp">—</b></div>
  <div class="ux-row"><label for="csPos">Totale terminale POS<div class="cs-sub">Scontrino di chiusura del POS</div></label><input type="number" step="0.01" inputmode="decimal" id="csPos" oninput="csRecalc()" placeholder="0,00"></div>
  <div class="cs-result" id="csPosDiff">—</div>
  <div class="field" style="margin-top:10px"><label>📝 Note di chiusura</label><textarea id="csNotes" oninput="csRecalc()" placeholder="Es. ammanco per resto errato…"></textarea></div>
@@ -15028,7 +15055,7 @@ el('kitchenTab').addEventListener('click', function(e){
  if(kp) kp.innerHTML =
  '<div class="ux-k tot"><small>💰 Incasso netto</small><b>' + euro(st.totalRevenue) + '</b><i>' + st.validCount + ' ordini</i></div>' +
  '<div class="ux-k cash"><small>💵 Contanti</small><b>' + euro(st.cashTotal) + '</b><i>' + st.cashCount + ' ordini</i></div>' +
- '<div class="ux-k card"><small>💳 Carta</small><b>' + euro(st.cardTotal) + '</b><i>' + st.cardCount + ' ordini</i></div>' +
+ '<div class="ux-k card"><small>💳 Carta incassata</small><b>' + euro(c.posExp) + '</b><i>' + (st.cardCount - c.posOpen.n) + ' ordini' + (c.posOpen.n ? ' · ⏳ ' + euro(c.posOpen.tot) : '') + '</i></div>' +
  '<div class="ux-k app"><small>📲 App</small><b>' + euro(st.appTotal) + '</b><i>' + st.appCount + ' ordini</i></div>' +
  (st.dueCount ? '<div class="ux-k due"><small>🕓 Da pagare</small><b>' + euro(st.dueTotal) + '</b><i>' + st.dueCount + ' ordini</i></div>' : '');
  var avg = st.validCount ? st.totalRevenue / st.validCount : 0;
@@ -15036,7 +15063,7 @@ el('kitchenTab').addEventListener('click', function(e){
  el('cassaCards').innerHTML =
  card('tot', '💰 TOTALE INCASSO NETTO', euro(st.totalRevenue), '✅ ' + st.validCount + ' ordini validi') +
  card('cash', '💵 CONTANTI', euro(st.cashTotal), '🧾 ' + st.cashCount + ' ordini', 'var(--green)') +
- card('card', '💳 CARTA / POS', euro(st.cardTotal), '🧾 ' + st.cardCount + ' ordini', 'var(--blue)') +
+ card('card', '💳 CARTA / POS', euro(c.posExp), '🧾 ' + (st.cardCount - c.posOpen.n) + ' incassati' + (c.posOpen.n ? ' · ⏳ ' + euro(c.posOpen.tot) + ' da incassare' : ''), 'var(--blue)') +
  card('app', '📲 APP DELIVERY', euro(st.appTotal), '🧾 ' + st.appCount + ' ordini', '#f79009') +
  card('deliv', '🛵 CONSEGNE', euro(st.delivTotal), st.delivCount + ' consegne', 'var(--purple)') +
  card('asp', '🛍️ ASPORTO / BANCO', euro(st.aspTotal), st.aspCount + ' ordini', 'var(--orange)') +
@@ -15153,7 +15180,7 @@ el('kitchenTab').addEventListener('click', function(e){
  put('csExpected', euro(c.expected)); try{ if(window.bpCsPend) window.bpCsPend(c.expected); }catch(e){}
  var r = el('csDiff'); r.className = 'cs-result ' + d.cls; r.textContent = d.txt;
  put('csDeposit', c.deposit == null ? '—' : (c.deposit < 0 ? '<span style="color:var(--red)">' + euro(c.deposit) + ' (cassetto sotto il fondo)</span>' : euro(c.deposit)));
- put('csPosExp', euro(c.posExp));
+ put('csPosExp', euro(c.posExp)); try{ cardOpenBox(c); }catch(e){ warn(e); }
  var pr = el('csPosDiff'); pr.className = 'cs-result ' + pd.cls; pr.textContent = c.posDiff == null ? '—' : (Math.abs(c.posDiff) < 0.005 ? '✅ POS allineato (0,00 €)' : (c.posDiff > 0 ? '📈 POS superiore al sistema + ' + euro(c.posDiff) : '📉 POS inferiore al sistema ' + euro(c.posDiff)));
  renderBanner();
  var cards = el('cassaCards'); if(cards && cards.lastElementChild) cards.lastElementChild.querySelector('.c-val').textContent = euro(c.expected);
@@ -15280,7 +15307,7 @@ el('kitchenTab').addEventListener('click', function(e){
  L('Contato reale', D.counted == null ? 'n.d.' : euro(D.counted), true) + L('Differenza', c.diff == null ? 'n.d.' : euro(c.diff) + ' ' + (c.diff === 0 ? '✔' : (c.diff > 0 ? '(eccedenza)' : '(ammanco)')), true) +
  L('Fondo per domani', euro(c.tom)) + L('Da versare in banca', c.deposit == null ? 'n.d.' : euro(c.deposit), true) +
  (moves ? H('MOVIMENTI') + moves : '') +
- H('CARTA / POS') + L('Atteso dal sistema', euro(c.posExp)) + L('Terminale POS', D.pos == null ? 'n.d.' : euro(D.pos)) + L('Differenza POS', pd == null ? 'n.d.' : euro(pd)) +
+ H('CARTA / POS') + L('Incassata (sistema)', euro(c.posExp)) + (c.posOpen.n ? L('Da incassare (' + c.posOpen.n + ')', euro(c.posOpen.tot)) : '') + L('Terminale POS', D.pos == null ? 'n.d.' : euro(D.pos)) + L('Differenza POS', pd == null ? 'n.d.' : euro(pd)) +
  '</div>' +
  '<div class="rc-total-bar"><span class="rc-tot-label">TOTALE GIORNATA</span><span class="rc-tot-val">' + euro(st.totalRevenue) + '</span></div>' +
  (D.notes ? '<div class="rc-customer-box"><strong>Note:</strong> ' + esc(D.notes) + '</div>' : '') +
