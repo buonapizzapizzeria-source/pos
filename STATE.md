@@ -204,3 +204,4 @@
 
 - b38.43 خطوة 2: ops.receiptStyle (compact افتراضي / legacy) في ESC/POS · كاش sw v319 · sw-order v55 · PR #579
 - b38.43 خطوة 2 (تكملة): compact في HTML + مفتاح في الإعدادات · كاش sw v320 · sw-order v56 · PR #580
+- b38.43 خطوة 2 (تذكرة المطبخ compact) · كاش sw v321 · sw-order v57 · PR #580

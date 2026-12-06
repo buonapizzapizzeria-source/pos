@@ -13069,7 +13069,69 @@ function bpMenuKindInfo(i){
  }catch(e){}
  return r;
 }
+function buildCompactKitchenHtml(o, items){
+ var DP = window.bpDirectPrint; if(!DP || typeof DP.itemInfo !== 'function') return '';
+ var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+ var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
+ var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
+ var KS = bpKitchenSplit(food), FP = {total: 0}; try{ FP = bpFriedPlan(items); }catch(e){}
+ var C = 'text-align:center;color:#000;', P = 'padding:0 6px;color:#000;';
+ var q = function(a){ return (a || []).reduce(function(n, i){ return n + Number(i.quantity || 1); }, 0); };
+ var SEP = '<div style="border-top:2px solid #000;margin:4px 0"></div>';
+ var h = '<div class="receipt-card" id="printableKitchenCard" data-rcstyle="compact">';
+ h += '<div style="' + C + 'font-size:12px;font-weight:800">COMANDA CUCINA</div>';
+ try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) h += '<div style="' + C + 'font-size:20px;font-weight:950">&gt;&gt;&gt; ONLINE &lt;&lt;&lt;</div>'; }catch(e){}
+ h += '<div style="' + C + 'font-size:32px;font-weight:950;line-height:1.1">' + (isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + esc(tblNo) : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'))) + '</div>';
+ var t0 = String(pn.time || '').trim();
+ if(t0){ var tt = /^\d/.test(t0) ? 'ORE ' + t0 : t0.toUpperCase(); h += '<div style="' + C + 'font-size:' + (tt.length > 10 ? 30 : 46) + 'px;font-weight:950;line-height:1.1">' + esc(tt) + '</div>'; }
+ var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
+ h += '<div style="' + C + 'font-size:30px;font-weight:950">' + (sq ? esc(sq) + ' · ' : '') + '#' + esc(o.id) + '</div>';
+ try{ var pr = bpPromoNames(items); if(pr.length) h += '<div style="' + C + 'font-size:15px;font-weight:900">PROMO: ' + esc(pr.join(' + ')) + '</div>'; }catch(e){}
+ try{
+  var ALG = bpAllergyScan(items, pn.cleanNotes);
+  if(ALG.any) h += '<div style="margin:5px 6px;border:3px double #000;padding:4px 6px;' + C + '"><div style="font-size:15px;font-weight:950">*** ALLERGIE / SENZA GLUTINE ***</div>' + ALG.rows.map(function(r){ return '<div style="font-size:19px;font-weight:950">' + r.q + '× ' + esc(r.name) + ' <span style="border:2px solid #000;padding:0 4px">' + esc(r.tags.join(' · ')) + '</span></div>'; }).join('') + (ALG.note ? '<div style="font-size:17px;font-weight:950">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
+ }catch(e){}
+ if(pn.cleanNotes) h += '<div style="' + P + 'font-size:19px;font-weight:950">! ' + esc(pn.cleanNotes) + '</div>';
+ h += SEP;
+ var mod = function(sg, t){ return '<div style="margin-left:4ch;font-size:19px;font-weight:950;line-height:1.15">' + sg + ' ' + esc(t) + '</div>'; };
+ var sec = function(title, arr){
+  if(!arr.length) return;
+  h += '<div style="' + P + 'font-size:14px;font-weight:950;text-decoration:underline">' + title + ' ×' + q(arr) + '</div>';
+  arr.forEach(function(i){
+   var inf = DP.itemInfo(i), lab = ''; try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
+   var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
+   h += '<div style="' + P + 'font-size:24px;font-weight:950;line-height:1.1;margin-top:4px">' + inf.qty + '× ' + esc(head) + '</div>';
+   if(inf.gusti) inf.gusti.parts.forEach(function(pt){ h += mod('·', '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()); (pt.mods || []).forEach(function(t){ t = String(t); h += mod(/^senza\s+/i.test(t) ? '-' : (t.charAt(0) === '+' ? '+' : '!'), t.replace(/^senza\s+/i, '').replace(/^\+\s*/, '')); }); });
+   if(inf.solo){ var st = 'SOLO'; try{ st = bpSoloText(inf.soloKeep); }catch(e){} h += mod('!', st); }
+   if(!inf.solo) inf.rem.forEach(function(x){ h += mod('-', x); });
+   inf.add.forEach(function(x){ h += mod('+', x); });
+   inf.notes.forEach(function(x){ h += mod('!', x); });
+   inf.other.forEach(function(x){ h += mod('!', x); });
+   var tf = 0; if(arr === KS.kebabPz){ try{ tf = krTopFries(i); }catch(e){} }
+   if(tf > 0) h += mod('+', 'PATATINE SU PIZZA ×' + tf);
+  });
+  h += SEP;
+ };
+ var hold = function(label, G){ try{ if(!G.length) return; h += '<div style="' + P + 'font-size:14px;font-weight:950;text-decoration:underline">' + label + '</div>'; G.forEach(function(g){ h += '<div style="' + P + 'font-size:18px;font-weight:950;line-height:1.15">' + esc(g.n.map(function(x){ return x.q + '× ' + x.n; }).join(', ') + ': ' + g.l.join(', ')) + '</div>'; }); h += SEP; }catch(e){} };
+ hold('PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []);
+ sec('PANINI &amp; PIADINE', KS.panino);
+ sec('PIZZA KEBAB', KS.kebabPz);
+ if(FP.total){
+  h += '<div style="' + P + 'font-size:14px;font-weight:950;text-decoration:underline">FRITTI ×' + FP.total + '</div>';
+  [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
+   if(!x[1] || !x[1].n) return;
+   h += '<div style="' + P + 'font-size:20px;font-weight:950">' + x[0] + ' ×' + x[1].n + '</div>';
+   (x[1].rows || []).forEach(function(r){ h += mod('-', r.label + (r.n > 1 ? ' ×' + r.n : '')); });
+  });
+  h += SEP;
+ }
+ sec('DOLCI', KS.dolce);
+ hold('DOPO FORNO', window.bpPB ? bpPB.groups(food) : []);
+ h += '<div style="' + P + 'text-align:right;font-size:16px;font-weight:950">TOT ' + (q(KS.panino) + q(KS.kebabPz) + q(KS.dolce) + (FP.total || 0)) + ' pz</div>';
+ return h + '</div>';
+}
 function buildKitchenReceiptHtml(o, items){
+ if(bpReceiptStyle() === 'compact'){ try{ var __kh = buildCompactKitchenHtml(o, items); if(__kh) return __kh; }catch(eKh){ try{ bpWarn(eKh); }catch(e2){} } }
  let when = new Date(o.created_at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
  let minsAgo = Math.max(0, Math.round((Date.now()-new Date(o.created_at).getTime())/60000));
  let urg = getOrderUrgencyMeta(o);
@@ -29914,16 +29976,16 @@ function vsDoc(d, VS, title){
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
  function receiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
- function compactMods(d, inf){
-  var I = '   ';
+ function compactMods(d, inf, S){
+  S = S || {b: 1}; var I = '   ';
   if(inf.gusti){
-   inf.gusti.parts.forEach(function(pt){ d.p(I + (1) + '/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), {b: 1}, 7); (pt.mods || []).forEach(function(t){ t = String(t); d.p(I + '  ' + (/^senza\s+/i.test(t) ? '- ' + t.replace(/^senza\s+/i, '') : (t.charAt(0) === '+' ? '+ ' + t.replace(/^\+\s*/, '') : '! ' + t)), {b: 1}, 9); }); });
+   inf.gusti.parts.forEach(function(pt){ d.p(I + (1) + '/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), S, 7); (pt.mods || []).forEach(function(t){ t = String(t); d.p(I + '  ' + (/^senza\s+/i.test(t) ? '- ' + t.replace(/^senza\s+/i, '') : (t.charAt(0) === '+' ? '+ ' + t.replace(/^\+\s*/, '') : '! ' + t)), S, 9); }); });
   }
-  if(inf.solo){ try{ d.p(I + '! ' + bpSoloText(inf.soloKeep), {b: 1}, 7); }catch(e){ d.p(I + '! SOLO', {b: 1}, 7); } }
-  if(!inf.solo) inf.rem.forEach(function(x){ d.p(I + '- ' + x, {b: 1}, 7); });
-  inf.add.forEach(function(x){ d.p(I + '+ ' + x, {b: 1}, 7); });
-  inf.notes.forEach(function(x){ d.p(I + '! ' + x, {b: 1}, 7); });
-  inf.other.forEach(function(x){ d.p(I + '! ' + x, {b: 1}, 7); });
+  if(inf.solo){ try{ d.p(I + '! ' + bpSoloText(inf.soloKeep), S, 7); }catch(e){ d.p(I + '! SOLO', S, 7); } }
+  if(!inf.solo) inf.rem.forEach(function(x){ d.p(I + '- ' + x, S, 7); });
+  inf.add.forEach(function(x){ d.p(I + '+ ' + x, S, 7); });
+  inf.notes.forEach(function(x){ d.p(I + '! ' + x, S, 7); });
+  inf.other.forEach(function(x){ d.p(I + '! ' + x, S, 7); });
  }
  function compactReceiptDoc(d, o, items){
   var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
@@ -30024,7 +30086,56 @@ try{
  }catch(e){}
  }
  /* ================= COMANDA CUCINA ================= */
+ function compactKitchenDoc(d, o, items){
+  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
+  var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
+  var KS = bpKitchenSplit(food), FP = {total: 0}; try{ FP = bpFriedPlan(items); }catch(e){}
+  var BIG = {b: 1, h: 2};
+  d.p('COMANDA CUCINA', {a: 'c', f: 'B'});
+  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) d.p('>>> ONLINE <<<', {a: 'c', b: 1, h: 2}); }catch(e){}
+  d.p(isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO')), {a: 'c', b: 1, w: 2, h: 2});
+  var tm = d.c(pn.time), tt = tm ? (/^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase()) : '';
+  if(tt) d.p(tt, {a: 'c', b: 1, w: tt.length * 3 <= d.cols ? 3 : (tt.length * 2 <= d.cols ? 2 : 1), h: 3});
+  var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
+  d.p((sq ? sq + '  ' : '') + '#' + o.id, {a: 'c', b: 1, w: 2, h: 2});
+  try{ var pr = bpPromoNames(items); if(pr.length) d.p('PROMO: ' + pr.join(' + '), {a: 'c', b: 1}); }catch(e){}
+  try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any){ d.rule('*'); d.p('ALLERGIE / SENZA GLUTINE', {a: 'c', b: 1, h: 2}); ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name + ' [' + r.tags.join(' / ') + ']', {b: 1, h: 2}, 3); }); if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1, h: 2}, 6); d.rule('*'); } }catch(e){}
+  if(pn.cleanNotes) d.p('! ' + pn.cleanNotes, {b: 1, h: 2}, 2);
+  d.rule('-');
+  var sec = function(title, n, arr){
+   if(!arr.length) return;
+   d.p(title + ' x' + n, {b: 1, u: 1});
+   arr.forEach(function(i){
+    var inf = itemInfo(i), lab = ''; try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
+    var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
+    var w = (String(inf.qty).length + 2 + head.length) * 2 <= d.cols ? 2 : 1;
+    d.p(inf.qty + 'x ' + head, {b: 1, w: w, h: 2}, 4);
+    compactMods(d, inf, BIG);
+    var tf = 0; if(arr === KS.kebabPz){ try{ tf = krTopFries(i); }catch(e){} }
+    if(tf > 0) d.p('   + PATATINE SU PIZZA x' + tf, BIG, 7);
+   });
+   d.rule('-');
+  };
+  var hold = function(label, G){ try{ if(!G.length) return; d.p(label, {b: 1, u: 1}); G.forEach(function(g){ var nm = g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', '); d.p(nm + ': ' + g.l.join(', '), {b: 1}, 3); }); d.rule('-'); }catch(e){} };
+  hold('PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []);
+  sec('PANINI & PIADINE', qtyOf(KS.panino), KS.panino);
+  sec('PIZZA KEBAB', qtyOf(KS.kebabPz), KS.kebabPz);
+  if(FP.total){
+   d.p('FRITTI x' + FP.total, {b: 1, u: 1});
+   [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
+    if(!x[1] || !x[1].n) return; d.p(x[0] + ' x' + x[1].n, BIG, 2);
+    (x[1].rows || []).forEach(function(r){ d.p('- ' + r.label + (r.n > 1 ? ' x' + r.n : ''), {b: 1}, 4); });
+   });
+   d.rule('-');
+  }
+  sec('DOLCI', qtyOf(KS.dolce), KS.dolce);
+  hold('DOPO FORNO', window.bpPB ? bpPB.groups(food) : []);
+  d.p('TOT ' + (qtyOf(KS.panino) + qtyOf(KS.kebabPz) + qtyOf(KS.dolce) + (FP.total || 0)) + ' pz', {a: 'r', b: 1});
+  return d;
+ }
  function kitchenDoc(d, o, items){
+ if(receiptStyle() === 'compact'){ var __k0 = {b: d.buf.length, p: d.pv.length}; try{ return compactKitchenDoc(d, o, items); }catch(eK){ try{ bpWarn(eK); }catch(e2){} d.buf.length = __k0.b; d.pv.length = __k0.p; } }
  var parsedNotes = splitTimeAndNotes(o.notes);
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
  var tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
