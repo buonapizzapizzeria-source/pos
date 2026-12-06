@@ -25269,7 +25269,8 @@ function drawCartAlert(){
  x.iss.forEach(function(g){
  h += '<div class="bp58-ing"><div>⛔ ' + X(g.name) + ' esaurito' + (g.src && g.src !== x.it.name ? ' · ' + X(g.src) : '') + '</div><div class="bp58-btns">' +
  '<button type="button" class="bp58-b1" data-a="senza" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">' + (g.extra ? '🚫 Togli l\'extra' : '🚫 Senza ' + X(g.name)) + '</button>' +
- '<button type="button" class="bp58-b2" data-a="cambia" data-k="' + X(x.key) + '">🔁 Cambia ingrediente</button>' +
+ '<button type="button" class="bp58-b2" data-a="sost" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">🔁 Sostituisci ' + X(g.name) + ' <small>(gratis)</small></button>' +
+ '<button type="button" class="bp58-b4" data-a="cambia" data-k="' + X(x.key) + '">✏️ Modifica ingredienti</button>' +
  '<button type="button" class="bp58-b3" data-a="ok" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">✅ Il cliente accetta così</button>' +
  '<button type="button" class="bp58-b4" data-a="togli" data-k="' + X(x.key) + '">🗑️ Togli il prodotto</button></div></div>';
  });
@@ -25278,8 +25279,28 @@ function drawCartAlert(){
  h += '</div><div class="bp58-note">Scegli cosa fare per ogni ingrediente: il salvataggio dell\'ordine resta bloccato finché non decidi.</div></div>';
  o.innerHTML = h; o.classList.add('on');
 }
+var SW = {key: null, ik: null};
+function drawSwap(q){
+ var o = $('#bp58Alert'); if(!o) return;
+ var it = null; cart.forEach(function(v, k){ if(String(k) === String(SW.key)) it = v; });
+ var iss = it && cartIssues(it).filter(function(x){ return x.key === SW.ik; })[0];
+ if(!iss){ drawCartAlert(); return; }
+ var have = {}; try{ parseIngredients(it.baseDesc || '').forEach(function(n){ have[canon(n)] = 1; }); }catch(e){}
+ (it.addedIngs || []).forEach(function(n){ have[canon(n)] = 1; });
+ var qq = canon(q || ''), seen = {}, list = [];
+ try{ getAllKnownIngredients().forEach(function(n){ var c = canon(n); if(!c || seen[c] || have[c] || OFF[c]) return; seen[c] = 1; if(!qq || c.indexOf(qq) >= 0) list.push(n); }); }catch(e){}
+ list.sort(function(a, b){ return String(a).localeCompare(String(b), 'it'); });
+ o.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>🔁 Sostituisci ' + X(iss.name) + ' con…</b><button type="button" data-x>✕</button></div>' +
+ '<div class="bp58-note">Il nuovo ingrediente prende il posto di «' + X(iss.name) + '» (esaurito): <b>nessun extra da pagare</b>, il prezzo resta quello della pizza.</div>' +
+ '<input type="search" id="bp58Sq" placeholder="Cerca ingrediente… 🎤" autocomplete="off" value="' + X(q || '') + '">' +
+ '<div style="overflow:auto;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0">' + (list.slice(0, 80).map(function(n){ return '<button type="button" class="bp58-b3" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:99px;border:0;font-weight:800" data-a="pick" data-k="' + X(SW.key) + '" data-p="' + X(n) + '">' + X(n) + '</button>'; }).join('') || '<span class="bp58-note">Nessun ingrediente trovato.</span>') + '</div>' +
+ '<button type="button" class="bp58-b4" data-a="back" data-k="' + X(SW.key) + '" style="min-height:44px;border-radius:12px;border:0;font-weight:800">‹ Indietro</button></div>';
+ o.classList.add('on');
+ var inp = $('#bp58Sq'); if(inp){ try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
+}
 function openCartAlert(){
  var o = mkOv('bp58Alert');
+ if(!o.__wiredQ){ o.__wiredQ = 1; o.addEventListener('input', function(e){ if(e.target && e.target.id === 'bp58Sq') drawSwap(e.target.value); }); }
  if(!o.__wired){
  o.__wired = 1;
  o.onclick = function(e){
@@ -25289,6 +25310,21 @@ function openCartAlert(){
  var a = b.getAttribute('data-a'), key = b.getAttribute('data-k'), ik = b.getAttribute('data-i');
  var it = null; cart.forEach(function(v, k){ if(String(k) === String(key)) it = v; });
  if(!it){ drawCartAlert(); return; }
+ if(a === 'back'){ drawCartAlert(); return; }
+ if(a === 'sost'){ SW = {key: key, ik: ik}; drawSwap(''); return; }
+ if(a === 'pick'){
+  var iss0 = cartIssues(it).filter(function(x){ return x.key === SW.ik; })[0], nm = b.getAttribute('data-p');
+  if(iss0 && nm){
+   it.removedIngs = it.removedIngs || [];
+   if(!it.removedIngs.some(function(n){ return canon(n) === iss0.key; })) it.removedIngs.push(iss0.name);
+   it.addedIngs = it.addedIngs || [];
+   if(!it.addedIngs.some(function(n){ return canon(n) === canon(nm); })) it.addedIngs.push(nm);
+   it.__swapIns = (it.__swapIns || []).concat([nm]);
+   S(function(){ it.extraPrice = ssSumExtra(new Set(it.addedIngs)); it.price = Math.round((it.basePrice + it.extraPrice) * 100) / 100; });
+   vib(); toast('🔁 ' + iss0.name + ' → ' + nm + ' · gratis');
+  }
+  S(renderCart); drawCartAlert(); return;
+ }
  var iss = cartIssues(it).filter(function(x){ return x.key === ik; })[0];
  vib();
  if(a === 'senza' && iss){
@@ -38635,7 +38671,8 @@ body.qs-lock{overflow:hidden}
     var outs = rem.filter(function(n){ try{ return off(n); }catch(e){ return false; } });
     var n = Math.min(outs.length, add.length), free = 0, k;
     if(it.__pfEx !== undefined) n = 0; /* regola extra-gratis kebab gia' attiva: non sovrapporre */
-    for(k = 0; k < n; k++) free += Number(ingPrice(add[k])) || 0;
+    var pri = (it.__swapIns || []).filter(function(a){ return add.indexOf(a) >= 0; }), ord = pri.concat(add.filter(function(a){ return pri.indexOf(a) < 0; }));
+    for(k = 0; k < n; k++) free += Number(ingPrice(ord[k])) || 0;
     free = Math.round(free * 100) / 100;
     if(free <= 0){ if(it.__swEx !== undefined){ delete it.__swEx; delete it.__swFree; } return; }
     var ex = Number(it.extraPrice) || 0;
