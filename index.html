@@ -29150,8 +29150,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var COOLDOWN = 300, JOB_MAX = 90000, LOG_KEY = 'pos_print_logs', LOG_MAX = 20;
  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
  function cfgNum(k, d){ try{ var v = localStorage.getItem(k); if(v === null || v === '') return d; var n = Number(v); return (isFinite(n) && n >= 0) ? n : d; }catch(e){ return d; } }
- function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : 4096; } /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
- function chunkDelay(){ return cfgNum('bp_print_delay', 40); }
+ function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); if((len || 0) > 16384){ var st = ''; try{ st = window.bpReceiptStyle ? window.bpReceiptStyle() : ''; }catch(e){} if(st === 'ibrido2') return 512; } return (len || 0) <= 16384 ? 0 : 4096; } /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
+ function chunkDelay(){ var d = 40; try{ if(window.bpReceiptStyle && window.bpReceiptStyle() === 'ibrido2') d = 60; }catch(e){} return cfgNum('bp_print_delay', d); }
  function toast(m, err){ try{ if(typeof ssToast === 'function') ssToast(m, !!err); }catch(e){} }
  function afterPrint(){ try{ window.__bpPrinting = false; }catch(e){} try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} }
 
