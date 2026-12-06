@@ -30431,13 +30431,18 @@ try{
  /* ===================== b38.45 · IBRIDO 1 (testo ESC/POS) e IBRIDO 2 (penna, immagine unica) =====================
     Un solo modello a blocchi per ricevuta e comanda, due disegnatori: ibrEsc (testo) e ibrCanvasBytes (canvas + font penna).
     Stile in ops.receiptStyle: 'compact' (predefinito) | 'legacy' | 'ibrido1' | 'ibrido2'. Il Classico non passa di qui. */
+ var IBR_G_D = [0, 3, 192, 0, 12, 64, 0, 48, 64, 0, 192, 64, 3, 0, 64, 4, 253, 192, 4, 253, 192, 3, 0, 64, 0, 192, 64, 0, 48, 64, 0, 12, 64, 0, 3, 192], IBR_G_N = [0, 126, 0, 0, 255, 0, 1, 195, 128, 3, 225, 192, 3, 112, 192, 3, 56, 192, 3, 28, 192, 3, 14, 192, 3, 135, 192, 1, 195, 128, 0, 255, 0, 0, 126, 0];
+ /* b38.51: segni veri come caratteri definiti dall'utente (ESC &): ` = triangolo pericolo, ~ = cerchio divieto. Si ingrandiscono col testo. Se la stampante non li accetta: localStorage.bp_marks='ascii' */
+ function ibrMarksAscii(){ try{ return localStorage.getItem('bp_marks') === 'ascii'; }catch(e){ return false; } }
+ function ibrDefMarks(d){ if(ibrMarksAscii()) return; d.raw([0x1B, 0x26, 3, 0x60, 0x60, 12].concat(IBR_G_D)); d.raw([0x1B, 0x26, 3, 0x7E, 0x7E, 12].concat(IBR_G_N)); }
+ function ibrPutMarks(d, str, nolf){ var asc = ibrMarksAscii(); String(str).split(/([`~])/).forEach(function(q){ if(q === '`' || q === '~'){ if(asc) d.put(q === '`' ? '/!\\' : '(/)', true); else { d.raw([0x1B, 0x25, 1]); d.put(q, true); d.raw([0x1B, 0x25, 0]); } } else if(q) d.put(q, true); }); if(!nolf) d.put(''); }
  var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
  function ibrStyle(){ return receiptStyle(); }
  var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
  function ibrMods(B, inf, noFry){
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
   var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(!(t || keep)) return;
-   if(IBR2){ if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '/!\\', s: t, dng: false}); return; } var mk = {SENZA: '(/)', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
+   if(IBR2){ t = t.replace(/[`~]/g, "'"); if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '`', s: t, dng: false}); return; } var mk = {SENZA: '~', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
    B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
   if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
@@ -30648,6 +30653,7 @@ try{
  function ibrEsc(d, B){
   var cols = d.cols, SZ = {xxl: {b: 1, w: 3, h: 3}, xl: {b: 1, w: 2, h: 2}, l: {b: 1, h: 2}, m: {b: 1}, s: {f: 'B'}};
   var rv = function(on){ d.raw([0x1D, 0x42, on ? 1 : 0]); };
+  if(IBR2) ibrDefMarks(d);
   var curLs = -1;
   var ls = function(n){ if(n !== curLs){ d.raw([0x1B, 0x33, n]); curLs = n; } };
   var hOf = function(z){ return z.h === 3 ? 76 : (z.h === 2 ? 52 : 40); };
@@ -30674,16 +30680,16 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
-    case 'dng': d.gap(4); d.p('/!\\ ' + String(b.s).toUpperCase() + ' /!\\', {a: 'c', b: 1, h: 2}); d.gap(3); break;
+    case 'dng': (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
     case 'cbar': d.gap(7); d.bar(b.l, b.r, {b: 1, pad: 1, h: 2}); d.gap(4); break;
     case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
     case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
     case 'sign':
      (function(){
-      var W2 = Math.floor(cols / 2), mk = b.mk, txt = (b.dng ? '/!\\ ' : '') + String(b.s).toUpperCase(), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (mk.length + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
-      if(!both){ inner = Math.max(6, W2 - mk.length - 1); LL = wrapText(tc, inner, inner, 0); }
+      var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
+      if(!both){ inner = Math.max(6, W2 - ml - 1); LL = wrapText(tc, inner, inner, 0); }
       d.gap(3);
-      for(k = 0; k < LL.length; k++){ ln = (k ? rep(' ', mk.length + 1) : mk + ' ') + LL[k]; if(k === LL.length - 1 && (both || ln.length + mk.length + 1 <= W2)) ln += ' ' + mk; d.p(ln, {b: 1, w: 2, h: 2}); }
+      for(k = 0; k < LL.length; k++){ ln = (k ? rep(' ', ml + 1) : mk + ' ') + LL[k]; if(k === LL.length - 1 && (both || ln.length - (mk.length - ml) + ml + 1 <= W2)) ln += ' ' + mk; d.st({b: 1, w: 2, h: 2}); ibrPutMarks(d, ln); }
      })();
      break;
     case 'forno':
