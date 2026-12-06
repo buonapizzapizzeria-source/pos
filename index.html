@@ -30437,7 +30437,7 @@ try{
  function ibrMods(B, inf, noFry){
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
   var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(!(t || keep)) return;
-   if(IBR2){ var mk = {SENZA: '(/)', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
+   if(IBR2){ if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '/!\\', s: t, dng: false}); return; } var mk = {SENZA: '(/)', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
    B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
   if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
@@ -30447,13 +30447,21 @@ try{
   f(inf.notes).forEach(function(x){ add('NOTA', x); });
   f(inf.other).forEach(function(x){ add('NOTA', x); });
  }
+ function ibrSplitName(hd){
+  var base = String(hd || '').trim(), menu = '', size = '', par = [];
+  if(/^men[u\u00F9]\s+/i.test(base)){ menu = 'MENU'; base = base.replace(/^men[u\u00F9]\s+/i, ''); }
+  base = base.replace(/\s*\(([^)]*)\)/g, function(_, x){ par.push('(' + String(x).toUpperCase() + ')'); return ''; });
+  var sm = base.match(/\s+(maxi|baby|xl|piccola|media|grande)\s*$/i); if(sm){ size = sm[1].toUpperCase(); base = base.slice(0, sm.index); }
+  return {base: base.trim(), desc: [menu, size].concat(par).filter(Boolean).join(' ')};
+ }
  function ibrItem(B, i, o2){
   o2 = o2 || {}; var inf = itemInfo(i), hd, lab = '';
   if(inf.service){ if(!o2.kit) B.push({k: 'lr', l: inf.title, r: money(i.line_total)}); return inf; }
   try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
   if(o2.kit) hd = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
   else { hd = inf.head; if(inf.menuRow && !/^men[uù]\b/i.test(hd)) hd = 'Menu ' + hd; if(lab) hd += ' (' + lab + ')'; }
-  B.push({k: 'item', qty: inf.qty, name: hd, price: o2.kit ? '' : money(i.line_total)});
+  var sp = IBR2 ? ibrSplitName(hd) : {base: hd, desc: ''};
+  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: sp.desc, price: o2.kit ? '' : money(i.line_total)});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
   ibrMods(B, inf, o2.noFry);
   return inf;
@@ -30468,6 +30476,7 @@ try{
  function ibrAllergy(B, ALG){
   var seen = {}, tags = [];
   ALG.rows.forEach(function(r){ r.tags.forEach(function(t){ var k = String(t).toUpperCase(); if(!seen[k]){ seen[k] = 1; tags.push(k); } }); });
+  if(IBR2){ B.push({k: 'dng', s: 'ALLERGIA: ' + tags.join(' / ')}); return; }
   var L = ALG.rows.map(function(r){ return {s: r.q + 'x ' + r.name, sz: 'l'}; });
   if(ALG.note) L.push({s: 'NOTE: ' + ALG.note, sz: 'm'});
   B.push({k: 'box', head: 'ALLERGIA: ' + tags.join(' / '), lines: L});
@@ -30558,7 +30567,7 @@ try{
   B.push({k: 'bar', l: tl, c: 1, sz: 'l'});
   ibrTimeBlock(B, pn);
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
-  B.push({k: 'id', id: '#' + o.id, right: [sq ? 'N.' + sq : '', regHM ? 'reg. ' + regHM : ''].filter(Boolean).join(' ')});
+  B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
   try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
   try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
   if(notes) B.push({k: 'box', head: 'NOTE', lines: [{s: notes, sz: 'l'}]});
@@ -30578,8 +30587,8 @@ try{
   if(!custIsTable && custRaw) CL.push({s: custRaw, sz: 'xl'});
   if(o.address) CL.push({s: o.address, sz: 'l'});
   if(o.phone) CL.push({s: 'Tel. ' + o.phone, sz: 'l'});
-  if(isCons){ B.push({k: 'bar', l: 'CONSEGNA', c: 1, sz: 'l'}); if(CL.length) B.push({k: 'lines', lines: CL}); }
-  else if(CL.length) { B.push({k: 'rule', ch: '-'}); B.push({k: 'lines', lines: CL}); }
+  var clLab = isCons ? 'CONSEGNA' : (/tavolo/i.test(String(o.order_type || '')) || tblNo ? '' : 'RITIRO');
+  if(clLab && CL.length){ B.push({k: 'cbar', l: 'CLIENTE', r: clLab}); B.push({k: 'lines', lines: CL}); }
   B.push({k: 'rule', ch: '-'});
   try{ if(!tblNo){ var bg = bpGoSummary(items); if(bg.length) B.push({k: 'borsa', arr: bg.map(function(it){ var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/); return m ? {n: m[1], lab: m[2]} : {n: '', lab: String(it)}; })}); } }catch(e){}
   var SV = bpSvcSplit(items);
@@ -30611,7 +30620,7 @@ try{
   var kl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'));
   if(IBR2){ B.push({k: 'bar', l: kl, c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
-  B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
+  if(IBR2) B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''}); else B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
   try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
   try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
   if(pn.cleanNotes) B.push({k: 'box', head: 'NOTE', lines: [{s: pn.cleanNotes, sz: 'l'}]});
@@ -30639,10 +30648,22 @@ try{
  function ibrEsc(d, B){
   var cols = d.cols, SZ = {xxl: {b: 1, w: 3, h: 3}, xl: {b: 1, w: 2, h: 2}, l: {b: 1, h: 2}, m: {b: 1}, s: {f: 'B'}};
   var rv = function(on){ d.raw([0x1D, 0x42, on ? 1 : 0]); };
-  d.raw([0x1B, 0x33, 40]);
+  var curLs = -1;
+  var ls = function(n){ if(n !== curLs){ d.raw([0x1B, 0x33, n]); curLs = n; } };
+  var hOf = function(z){ return z.h === 3 ? 76 : (z.h === 2 ? 52 : 40); };
+  var need = function(b){
+   var k = b.k, m = 40;
+   if(k === 'time') return b.h === 3 ? 76 : 52;
+   if(k === 'item' || k === 'sign' || k === 'gusto' || k === 'big' || k === 'forno' || k === 'id' || k === 'total' || k === 'dng') return 52;
+   if(k === 'bar' || k === 'sec' || k === 'cbar') return b.sz === 'l' ? 52 : 40;
+   if(k === 'center' || k === 'text' || k === 'lr') return hOf(SZ[b.sz || 'm']);
+   if(k === 'box' || k === 'lines'){ (b.lines || []).forEach(function(ln){ m = Math.max(m, hOf(SZ[ln.sz || 'm'])); }); if(b.head) m = Math.max(m, 52); return m; }
+   return 40;
+  };
   var lastBox = false;
   B.forEach(function(b){
    var sz = SZ[b.sz || 'm'], wasBox = lastBox; lastBox = (b.k === 'box');
+   ls(need(b));
    switch(b.k){
     case 'gap': d.gap(b.n || 6); break;
     case 'logo': try{ d.logo(); }catch(e){} break;
@@ -30653,13 +30674,16 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
+    case 'dng': d.gap(4); d.p('/!\\ ' + String(b.s).toUpperCase() + ' /!\\', {a: 'c', b: 1, h: 2}); d.gap(3); break;
+    case 'cbar': d.gap(7); d.bar(b.l, b.r, {b: 1, pad: 1, h: 2}); d.gap(4); break;
     case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
     case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
     case 'sign':
      (function(){
-      var W2 = Math.floor(cols / 2), mk = b.mk, inner = Math.max(6, W2 - 2 * (mk.length + 1)), txt = (b.dng ? '/!\\ ' : '') + String(b.s).toUpperCase(), LL = wrapText(d.c(txt), inner, inner, 0), k, ln;
+      var W2 = Math.floor(cols / 2), mk = b.mk, txt = (b.dng ? '/!\\ ' : '') + String(b.s).toUpperCase(), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (mk.length + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
+      if(!both){ inner = Math.max(6, W2 - mk.length - 1); LL = wrapText(tc, inner, inner, 0); }
       d.gap(3);
-      for(k = 0; k < LL.length; k++){ ln = (k ? rep(' ', mk.length + 1) : mk + ' ') + LL[k] + (k === LL.length - 1 ? ' ' + mk : ''); d.p(ln, {b: 1, w: 2, h: 2}); }
+      for(k = 0; k < LL.length; k++){ ln = (k ? rep(' ', mk.length + 1) : mk + ' ') + LL[k]; if(k === LL.length - 1 && (both || ln.length + mk.length + 1 <= W2)) ln += ' ' + mk; d.p(ln, {b: 1, w: 2, h: 2}); }
      })();
      break;
     case 'forno':
@@ -30675,8 +30699,8 @@ try{
      (function(){ var W2 = Math.floor(cols / 2) - 2, LL = wrapText(d.c(String(b.s)), W2, W2, 0), k; d.gap(3); for(k = 0; k < LL.length; k++){ d.st({b: 1, w: 2, h: 2}); d.put('  ' + (k ? '    ' : '') + LL[k]); } })();
      break;
     case 'lr': d.lr(b.l, b.r, sz, 2); break;
-    case 'bar': d.gap(4); d.bar(b.l, b.r || '', b.c ? {c: 1, b: 1, h: b.sz === 'l' ? 2 : 1} : {b: 1, h: b.sz === 'l' ? 2 : 1, pad: 1}); d.gap(3); break;
-    case 'sec': d.gap(4); d.bar(b.title, String(b.n), {b: 1, pad: 1}); break;
+    case 'bar': d.gap(7); d.bar(b.l, b.r || '', b.c ? {c: 1, b: 1, h: b.sz === 'l' ? 2 : 1} : {b: 1, h: b.sz === 'l' ? 2 : 1, pad: 1}); d.gap(4); break;
+    case 'sec': d.gap(8); d.bar(b.title, String(b.n), {b: 1, pad: 1}); d.gap(3); break;
     case 'total': d.gap(5); d.bar(b.l, b.r, {b: 1, w: 2, h: 2, pad: 1}); d.gap(4); break;
     case 'id':
      d.gap(4); var L = d.c(b.id), R = d.c(b.right || '');
@@ -30693,12 +30717,19 @@ try{
      (function(){
       var W2 = Math.floor(cols / 2), pr = String(b.price || '').trim(), bd = ' ' + b.qty + ' ', ind = bd.length + 1;
       var LL = wrapText(d.c(String(b.name)).toUpperCase(), Math.max(6, W2 - ind), Math.max(6, W2 - ind), 0), k, done = false;
+      var desc = b.desc ? d.c(String(b.desc)) : '';
       d.gap(6);
       for(k = 0; k < LL.length; k++){
        d.st({b: 1, w: 2, h: 2});
        if(k === 0){ rv(1); d.put(bd, true); rv(0); d.put(' ', true); } else d.put(rep(' ', ind), true);
-       if(pr && k === LL.length - 1 && (ind + LL[k].length) * 2 + 1 + pr.length <= cols){ d.put(LL[k], true); d.st({b: 1}); d.put(rep(' ', cols - (ind + LL[k].length) * 2 - pr.length) + pr); done = true; }
-       else d.put(LL[k]);
+       var used = (ind + LL[k].length) * 2;
+       if(k < LL.length - 1){ d.put(LL[k]); continue; }
+       if(desc && used + 1 + desc.length + (pr ? pr.length + 1 : 0) <= cols){ d.put(LL[k], true); d.st({b: 1}); d.put(' ' + desc + (pr ? rep(' ', cols - used - 1 - desc.length - pr.length) + pr : '')); done = true; }
+       else if(!desc && pr && used + 1 + pr.length <= cols){ d.put(LL[k], true); d.st({b: 1}); d.put(rep(' ', cols - used - pr.length) + pr); done = true; }
+       else {
+        d.put(LL[k]);
+        if(desc){ d.st({b: 1}); var dl = rep(' ', ind * 2) + desc; d.put(pr && dl.length + pr.length < cols ? dl + rep(' ', cols - dl.length - pr.length) + pr : dl); done = !!pr && dl.length + pr.length < cols; }
+       }
       }
       if(!done && pr){ d.st({a: 'r', b: 1}); d.put(pr); }
      })();
