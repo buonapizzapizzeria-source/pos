@@ -54,7 +54,7 @@
       defaultOrderType: '',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' · 'Consegna' · 'none' = سيبه
       defaultPayment: '',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'Satispay' (= Carta/POS) · 'none' = سيبه
       receiptQr: true,           // QR الخريطة في إيصال التوصيل
-      receiptStyle: 'compact',   // 'compact' | 'legacy'
+      receiptStyle: 'compact',   // 'compact' | 'ibrido1' | 'ibrido2' | 'legacy'
       printOnSave: false,  // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد
       localFreeFrom: 0,
       streets: []                 // "Via Roma, Città"

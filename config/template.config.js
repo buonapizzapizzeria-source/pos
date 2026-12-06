@@ -69,7 +69,7 @@
       defaultOrderType: '',         // b38.7: نوع الطلب الجديد لو ما اتقالش: '' = auto (Asporto، وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' (b38.8) · 'Consegna' · 'none' = سيبه زي ما هو
       defaultPayment: '',           // b38.7: الدفع للطلب الجديد لو ما اتقالش: '' = Contanti · 'Carta' · 'Satispay' (b38.8، بيتسجّل Carta/POS) · 'none' = سيبه زي ما هو
       receiptQr: true,              // b38.43: QR خرائط جوه إيصال التوصيل (false = بدون)
-      receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'legacy' (القديم)
+      receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'ibrido1' (هجين نص) · 'ibrido2' (هجين بخط القلم) · 'legacy' (القديم)
       printOnSave: false            // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد (على الجهاز اللي حفظ، ومش جهاز «متابعة»)
     },
     // b38.8: قاموس الكلام المخصص (شاشة «قاموس الكلمات» في الإعدادات)
