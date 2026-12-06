@@ -52059,6 +52059,8 @@ try{(function(){
 #bpVm input:not([type=checkbox]):not([type=file]),#bpVm select,#bpVm textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;border:1px solid #d0d5dd;border-radius:10px;padding:6px 10px;margin-top:3px;background:#fff;color:#111}
 #bpVm input[type=color]{padding:2px!important}
 #bpVm textarea{min-height:80px}
+#bpVm .v-pre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#bpVm .v-pre button{min-height:38px;padding:4px 12px;border-radius:99px;border:2px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-weight:800;font-size:14px}
 #bpVm .v-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;align-items:end}
 #bpVm .v-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #bpVm .v-themes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;justify-content:center}
@@ -52446,15 +52448,20 @@ try{(function(){
   var f={discount_type:t.type||s.type,value:t.value||s.value,min_order:s.min,max_uses:s.uses,valid_until:iso(until),customer_name:ctx.customer_name||'',phone:ctx.phone||'',bind_phone:!!(ctx.phone&&(t.cat==='comp'||t.cat==='vip'||s.bind))};
   var design={th:s.theme||t.th,c1:(!s.theme&&t.c1)||th.c1,c2:(!s.theme&&t.c2)||th.c2,c3:(!s.theme&&t.c3)||th.c3,orn:t.icon,title:t.title,gift:t.gift,invite:t.invite,terms:t.terms};
   function inp(id,label,val,type,extra){return '<label>'+label+'<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val)+'" '+(extra||'')+'></label>'}
+  function lastV(){try{return JSON.parse(localStorage.getItem('bp_v_last')||'null')}catch(e){return null}}
+  function chips(f,items){return '<div class="v-pre">'+items.map(function(x){return '<button type="button" data-bpv="preset" data-f="'+f+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
   var h='<canvas id="vPrev"></canvas><div class="v-themes">'+Object.keys(THEMES).map(function(k){return '<button type="button" data-bpv="theme" data-t="'+k+'" style="background:'+THEMES[k].c1+';color:'+THEMES[k].c2+'">'+L(THEMES[k].it,THEMES[k].ar)+'</button>'}).join('')+'</div>'
    +'<div class="v-row3">'+inp('vC1',L('Sfondo','الخلفية'),design.c1,'color')+inp('vC2',L('Accento','التمييز'),design.c2,'color')+inp('vC3',L('Testo','النص'),design.c3,'color')+'</div>'
    +inp('vOrn',L('Decoro (emoji)','الزخرفة'),design.orn,'text','maxlength="6"')
    +'<h4>'+L('Testi (in italiano)','النصوص (بالإيطالية)')+'</h4>'
    +inp('vTitle',L('Titolo','العنوان'),design.title,'text','maxlength="60" dir="ltr"')+inp('vGift',L('Frase del regalo','جملة الهدية'),design.gift,'text','maxlength="90" dir="ltr"')+inp('vInvite',L('Invito','جملة الدعوة'),design.invite,'text','maxlength="120" dir="ltr"')
    +'<label>'+L('Condizioni','الشروط')+'<textarea id="vTerms" maxlength="240" dir="ltr">'+esc(design.terms)+'</textarea></label><p class="v-sub">{valore} {min} {usi} {scadenza} {citta} {nome}</p>'
-   +'<h4>'+L('Regole','القواعد')+'</h4><div class="v-row2"><label>'+L('Tipo','النوع')+'<select id="vType"><option value="percent"'+(f.discount_type==='percent'?' selected':'')+'>%</option><option value="amount"'+(f.discount_type==='amount'?' selected':'')+'>€</option></select></label>'+inp('vVal',L('Valore','القيمة'),f.value,'text','inputmode="decimal"')+'</div>'
+   +'<h4>'+L('Regole','القواعد')+'</h4>'+(lastV()?'<button type="button" data-bpv="repeat">↻ '+L('Ripeti l’ultimo buono','كرّر آخر كود')+'</button>':'')+'<div class="v-row2"><label>'+L('Tipo','النوع')+'<select id="vType"><option value="percent"'+(f.discount_type==='percent'?' selected':'')+'>%</option><option value="amount"'+(f.discount_type==='amount'?' selected':'')+'>€</option></select></label>'+inp('vVal',L('Valore','القيمة'),f.value,'text','inputmode="decimal"')+'</div>'
+   +chips('vVal',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[25,'25'],[30,'30']])
    +'<div class="v-row2">'+inp('vMin',L('Ordine minimo €','الحد الأدنى €'),f.min_order,'text','inputmode="decimal"')+inp('vUses',L('Utilizzi','عدد المرات'),f.max_uses,'number','min="1" max="100"')+'</div>'
+   +chips('vMin',[[0,L('nessuno','بدون')],[10,'10€'],[15,'15€'],[20,'20€'],[25,'25€'],[30,'30€']])+chips('vUses',[[1,'1×'],[2,'2×'],[5,'5×'],[10,'10×']])
    +'<div class="v-row2">'+inp('vFrom',L('Valido dal','يبدأ'),today(),'date')+inp('vUntil',L('Scade il','ينتهي'),f.valid_until,'date')+'</div>'
+   +chips('vUntil',[['d7','7 gg'],['d30','30 gg'],['eom',L('fine mese','آخر الشهر')],['eoy',L('fine anno','آخر السنة')],['none',L('senza scadenza','بدون انتهاء')]])
    +'<div class="v-row2">'+inp('vName',L('Cliente','العميل'),f.customer_name,'text','maxlength="80"')+inp('vPhone',L('Telefono','الهاتف'),f.phone,'tel','maxlength="30" dir="ltr"')+'</div>'
    +'<label class="v-chk"><input type="checkbox" id="vBind"'+(f.bind_phone?' checked':'')+'> '+L('Solo per questo telefono','لهذا الرقم فقط')+'</label>'
    +'<div class="v-msg" id="vMsg"></div><button type="button" class="v-go" data-bpv="create">✅ '+L('Crea il buono','إصدار الكود')+'</button>'
@@ -52493,6 +52500,7 @@ try{(function(){
    var r,n=0;
    do{row.code=newCode();r=await sb.from('vouchers').insert(row).select('*')}while(r.error&&r.error.code==='23505'&&++n<3);
    if(r.error||!r.data||!r.data.length)throw (r.error||{message:L('permessi','صلاحيات')});
+   try{localStorage.setItem('bp_v_last',JSON.stringify({t:row.discount_type,v:row.value,m:row.min_order,u:row.max_uses,days:row.valid_until?Math.round((new Date(row.valid_until)-new Date(today()))/864e5):-1}))}catch(e){}
    ctx={};shownKey='';openOne(r.data[0],true);
   }catch(e){msg.textContent=L('Non creato: ','لم يتم الإصدار: ')+((e&&e.message)||e)}
   creating=false;
@@ -52505,6 +52513,7 @@ try{(function(){
    +red.map(function(x){return '<div class="v-sub">'+(x.status==='applied'?'✔':'✖')+' #'+x.order_id+' · '+money(x.amount)+' · '+itDate(String(x.at).slice(0,10))+'</div>'}).join('')+'</div>'
    +(v.design&&v.design.art?'<button type="button" data-bpv="artbar">▥ '+L('Codice a barre: mostra / nascondi','الباركود: إظهار / إخفاء')+'</button>':'')
    +'<div class="v-row2"><button type="button" data-bpv="share">📤 '+L('Invia','إرسال')+'</button><button type="button" data-bpv="print">🖨️ '+L('Stampa','طباعة')+'</button><button type="button" data-bpv="dl">⬇️ '+L('Scarica','تنزيل')+'</button>'+(st==='active'?'<button type="button" class="v-go" data-bpv="use">✅ '+L('Applica al conto','تطبيق على الطلب')+'</button>':'')+(v.status==='active'?'<button type="button" data-bpv="void">🚫 '+L('Annulla buono','إلغاء الكود')+'</button>':'<button type="button" data-bpv="unvoid">↩ '+L('Riattiva','إعادة تفعيل')+'</button>')+'</div>';
+  if(window.BP_ROLE==='manager')h+='<button type="button" data-bpv="del" style="margin-top:10px;background:#fef3f2;color:#b42318;border:2px solid #fda29b">🗑️ '+L('Elimina (solo manager)','حذف نهائي (للمدير فقط)')+'</button>';
   var m=modal(shell(v.code,'list',h));m._v=v;
   drawCard($('vPrev'),v);
  }
@@ -52848,6 +52857,16 @@ try{(function(){
   if(a==='tab')return open(t,t==='new'?{}:null);
   if(a==='tpl'){var tp=allTemplates().filter(function(x){return String(x.id)===id})[0];return tp&&openForm(tp)}
   if(a==='theme'){var th=THEMES[t];m._th=t;$('vC1').value=th.c1;$('vC2').value=th.c2;$('vC3').value=th.c3;return paintPrev()}
+  if(a==='preset'){var fid=b.getAttribute('data-f'),pv=b.getAttribute('data-v'),fe=$(fid);if(!fe)return;
+   if(fid==='vUntil'){var dd=new Date();if(pv==='none')fe.value='';else{if(pv==='eom')dd=new Date(dd.getFullYear(),dd.getMonth()+1,0);else if(pv==='eoy')dd=new Date(dd.getFullYear(),11,31);else dd.setDate(dd.getDate()+Number(pv.slice(1)));fe.value=iso(dd)}}
+   else fe.value=pv;
+   fe.dispatchEvent(new Event('input',{bubbles:true}));return paintPrev()}
+  if(a==='repeat'){var lv=lastV();if(!lv)return;[['vType',lv.t],['vVal',lv.v],['vMin',lv.m],['vUses',lv.u]].forEach(function(x){var e2=$(x[0]);if(e2&&x[1]!=null)e2.value=x[1]});if(lv.days!=null){var d2=new Date();d2.setDate(d2.getDate()+lv.days);$('vUntil').value=lv.days<0?'':iso(d2)}return paintPrev()}
+  if(a==='del'&&v){
+   if(window.BP_ROLE!=='manager')return;
+   if(!confirm(L('ELIMINARE per sempre il buono '+v.code+(v.uses_count>0?' (già usato '+v.uses_count+' volte: sparisce anche lo storico degli usi)':'')+'? Non si può annullare.','حذف الكود '+v.code+' نهائيًا'+(v.uses_count>0?' (استُخدم '+v.uses_count+' مرات وسيُحذف سجل الاستخدام أيضًا)':'')+'؟ لا يمكن التراجع.')))return;
+   return sb.from('vouchers').delete().eq('id',v.id).select('id').then(function(r){if(r.error||!r.data||!r.data.length)return toast(L('Non eliminato: serve il permesso del database (vedi sql/vouchers_02_delete.sql).','لم يُحذف: يلزم تفعيل صلاحية الحذف في قاعدة البيانات.'));toast(L('Buono eliminato.','تم حذف الكود.'));refresh();openList()});
+  }
   if(a==='create')return create();
   if(a==='art'){artSel=b.getAttribute('data-t');return paintArt()}
   if(a==='artgo')return createArt();
