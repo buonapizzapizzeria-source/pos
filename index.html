@@ -30436,7 +30436,7 @@ try{
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
   var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(t || keep) B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
-  if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'sub', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), b: 1}); (pt.mods || []).forEach(one); }); }
+  if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} st0 = String(st0); if(/^solo\b/i.test(st0)) add('SOLO', st0.replace(/^solo\s*/i, ''), true); else add('NOTA', st0); }
   if(!inf.solo) inf.rem.forEach(function(x){ add('SENZA', x); });
   f(inf.add).forEach(function(x){ add('EXTRA', x); });
@@ -30583,6 +30583,9 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
+    case 'gusto':
+     (function(){ var W2 = Math.floor(cols / 2) - 2, LL = wrapText(d.c(String(b.s)), W2, W2, 0), k; d.gap(3); for(k = 0; k < LL.length; k++){ d.st({b: 1, w: 2, h: 2}); d.put('  ' + (k ? '    ' : '') + LL[k]); } })();
+     break;
     case 'lr': d.lr(b.l, b.r, sz, 2); break;
     case 'bar': d.gap(4); d.bar(b.l, b.r || '', b.c ? {c: 1, b: 1, h: b.sz === 'l' ? 2 : 1} : {b: 1, h: b.sz === 'l' ? 2 : 1, pad: 1}); d.gap(3); break;
     case 'sec': d.gap(4); d.bar(b.title, String(b.n), {b: 1, pad: 1}); break;
@@ -30666,6 +30669,7 @@ try{
     case 'right': { var t2 = cl(b.s); put(t2, 26, W - M - tw(t2, 26), y + 24); y += 32; break; }
     case 'text': wrap(cl(b.s), px, IW - 6).forEach(function(t){ put(t, px, M + 3, y + Math.round(px * 0.92)); y += lh; }); break;
     case 'sub': { var t3 = cl(b.s); put(t3, b.b ? 26 : 21, M + 32, y + 21); y += b.b ? 30 : 25; break; }
+    case 'gusto': { var gp = 36, gl = Math.round(gp * 1.15); y += 3; wrap(cl(b.s), gp, IW - 30, IW - 30).forEach(function(t, k2){ put(t, gp, M + 26 + (k2 ? 40 : 0), y + Math.round(gp * 0.9)); y += gl; }); y += 2; break; }
     case 'big': { y += 4; wrap(cl(b.s), 36, IW).forEach(function(t){ put(t, 36, M + 3, y + 32); y += 40; }); break; }
     case 'rule': y += 3; ink(); x.fillRect(M, y, IW, 3); y += 7; break;
     case 'dot': y += 3; x.save(); ink(); x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(M, y); x.lineTo(W - M, y); x.stroke(); x.restore(); y += 6; break;
