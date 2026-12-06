@@ -12642,6 +12642,41 @@ window.bpGoSummary = function(items){
   }catch(e){}
   return out;
 };
+/* b38.43: conteggi per la sintesi in alto (PIZZE / FAMIGLIA / PANINI / FRITTI / DOLCI / BEVANDE) */
+window.bpDashCounts = function(items){
+  var R = {pizze: 0, fam: 0, panini: 0, fritti: 0, dolci: 0, bevande: 0};
+  try{
+    var list = (items || []).filter(function(i){ return !bpIsSvc(i.product_name); }), panz = 0, bevQ = 0;
+    list.forEach(function(i){
+      var q = Number(i.quantity || 1), w = bpWorkCat(i);
+      var nm = String(splitPMR(i.product_name).baseName || '').toLowerCase(), sz = String(i.size || '').toLowerCase();
+      if(w.k === 'pizza'){ if(sz === 'maxi' || /famigli|familia/.test(nm + ' ' + sz)) R.fam += q; else R.pizze += q; }
+      else if(w.k === 'panino') R.panini += q;
+      else if(w.k === 'fritto' && w.panz){ panz += q; }
+      else if(w.k === 'dolce') R.dolci += q;
+      else if(w.k === 'bevanda') bevQ += q;
+    });
+    var fd = bpFryDrink(list), FP = bpFriedPlan(list);
+    var fries = Math.max(0, Math.max(fd.fri || 0, ((FP.menu && FP.menu.n) || 0) + ((FP.single && FP.single.n) || 0) + ((FP.other && FP.other.n) || 0)) - panz);
+    R.fritti = fries + panz;
+    R.bevande = Math.max(fd.bib || 0, bevQ + (fd.menu || 0));
+  }catch(e){}
+  return R;
+};
+window.bpDashParts = function(items){
+  var C = window.bpDashCounts(items), out = [];
+  var add = function(n, one, many, inv){ if(n > 0) out.push({t: n + ' ' + (n === 1 ? one : many), inv: !!inv}); };
+  add(C.pizze, 'PIZZA', 'PIZZE'); add(C.fam, 'FAMIGLIA', 'FAMIGLIA', true); add(C.panini, 'PANINO', 'PANINI');
+  add(C.fritti, 'FRITTI', 'FRITTI'); add(C.dolci, 'DOLCE', 'DOLCI'); add(C.bevande, 'BEVANDA', 'BEVANDE');
+  return out;
+};
+window.bpOvenLines = function(items){
+  var f = function(G){ try{ return (G || []).map(function(g){ return g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', ') + ': ' + g.l.join(', '); }).join(' | '); }catch(e){ return ''; } };
+  var food = (items || []).filter(function(i){ return !bpIsSvc(i.product_name); }), pre = '', post = '';
+  try{ pre = f(window.bpPreFo ? bpPreFo.groups(food) : []); }catch(e){}
+  try{ post = f(window.bpPB ? bpPB.groups(food) : []); }catch(e){}
+  return {pre: pre, post: post};
+};
 /* allergie / senza glutine: righe + note */
 var BP_ALG_RE = /senza\s+glutin\w*|gluten[\s-]*free|celiac\w*|allerg\w*|intolleran\w*|senza\s+lattosio|lactose[\s-]*free|arachid\w*|frutta\s+a\s+guscio/i;
 function bpAllergyScan(items, noteText){
@@ -12698,6 +12733,13 @@ function buildCompactReceiptHtml(o, items){
   var ALG = bpAllergyScan(items, notes);
   if(ALG.any) h += '<div style="margin:5px 6px;border:3px double #000;padding:4px 6px;' + C + '"><div style="font-size:15px;font-weight:950">*** ALLERGIE / SENZA GLUTINE ***</div>' + ALG.rows.map(function(r){ return '<div style="font-size:19px;font-weight:950;line-height:1.2">' + r.q + '× ' + esc(r.name) + ' <span style="border:2px solid #000;padding:0 4px">' + esc(r.tags.join(' · ')) + '</span></div>'; }).join('') + (ALG.note ? '<div style="font-size:17px;font-weight:950">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
  }catch(e){}
+ try{
+  var DPh = window.bpDashParts(items);
+  if(DPh.length) h += '<div style="' + C + 'padding:3px 4px;font-size:19px;font-weight:950;line-height:1.5">' + DPh.map(function(x){ return x.inv ? '<span style="background:#000;color:#fff;padding:2px 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(x.t) + '</span>' : '[ ' + esc(x.t) + ' ]'; }).join('&nbsp;&nbsp;') + '</div>';
+  var OVh = window.bpOvenLines(items);
+  if(OVh.pre) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; PRIMA FORNO: ' + esc(OVh.pre) + '</div>';
+  if(OVh.post) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; DOPO FORNO: ' + esc(OVh.post) + '</div>';
+ }catch(e){}
  var SEP = '<div style="border-top:2px solid #000;margin:5px 0"></div>';
  h += SEP + '<div style="padding:0 6px;color:#000">';
  var mod = function(sign, txt){ return '<div style="margin-left:4ch;font-size:16px;font-weight:900;line-height:1.2">' + sign + ' ' + esc(txt) + '</div>'; };
@@ -12726,6 +12768,7 @@ function buildCompactReceiptHtml(o, items){
  if(o.address) h += big(21, o.address, 'text-decoration:underline');
  if(o.phone) h += big(21, 'Tel. ' + o.phone);
  if(custRaw || o.address || o.phone) h += SEP;
+ if(!tblNo){ try{ var bg = bpGoSummary(items); if(bg.length) h += '<div style="padding:2px 6px;color:#000;font-size:18px;font-weight:950;line-height:1.2">BORSA: ' + esc(bg.join(', ').replace(/Pizze? Maxi/g, 'Famiglia')) + '</div>' + SEP; }catch(e){} }
  var SV = bpSvcSplit(items), row = function(l, v){ return '<div style="display:flex;justify-content:space-between;padding:0 6px;font-size:15px;font-weight:900;color:#000"><span>' + l + '</span><span>' + v + '</span></div>'; };
  if(SV.deliv) h += row('Consegna:', '+ ' + euro(SV.deliv));
  SV.extra.forEach(function(x){ h += row('Extra' + (x.why ? ' (' + esc(x.why) + ')' : '') + ':', '+ ' + euro(x.v)); });
@@ -30027,6 +30070,20 @@ function vsDoc(d, VS, title){
   try{ if(window.bpShop.isCopy(o)) d.p('*** COPIA ***', {a: 'c', b: 1, h: 2}); }catch(e){}
   if(regHM) d.p('reg. ' + regHM, {a: 'c', f: 'B'});
   try{ var ALG = bpAllergyScan(items, notes); if(ALG.any){ d.rule('*'); d.p('ALLERGIE / SENZA GLUTINE', {a: 'c', b: 1, h: 2}); ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name + ' [' + r.tags.join(' / ') + ']', {b: 1, h: 2}, 3); }); if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1, h: 2}, 6); d.rule('*'); } }catch(e){}
+  /* sintesi: [ 3 PIZZE ]  [ 1 FAMIGLIA ] (famiglia in negativo, GS B) + forno */
+  try{
+   var DP = window.bpDashParts(items), segs = [], cur = [], len = 0;
+   DP.forEach(function(x){ var tx = x.inv ? ' ' + x.t + ' ' : '[ ' + x.t + ' ]'; if(cur.length && len + 2 + tx.length > d.cols){ segs.push(cur); cur = []; len = 0; } len += (cur.length ? 2 : 0) + tx.length; cur.push({t: tx, inv: x.inv}); });
+   if(cur.length) segs.push(cur);
+   segs.forEach(function(ln){
+    d.st({a: 'c', b: 1, h: 2});
+    ln.forEach(function(sg, k){ if(k) d.put('  ', true); if(sg.inv) d.raw([0x1D, 0x42, 1]); d.put(sg.t, true); if(sg.inv) d.raw([0x1D, 0x42, 0]); });
+    d.put('');
+   });
+   var OV = window.bpOvenLines(items);
+   if(OV.pre) d.p('>> PRIMA FORNO: ' + OV.pre, {b: 1}, 3);
+   if(OV.post) d.p('>> DOPO FORNO: ' + OV.post, {b: 1}, 3);
+  }catch(e){}
   d.rule('-');
   var totalQty = 0;
   items.forEach(function(i){
@@ -30048,6 +30105,7 @@ function vsDoc(d, VS, title){
   if(o.address) d.p(o.address, {b: 1, h: 2, u: 1});
   if(o.phone) d.p('Tel. ' + o.phone, {b: 1, h: 2});
   if(custRaw || o.address || o.phone) d.rule('-');
+  if(!tblNo){ try{ var __bg = bpGoSummary(items); if(__bg.length){ d.p('BORSA: ' + __bg.join(', ').replace(/Pizze? Maxi/g, 'Famiglia'), {b: 1, h: 2}, 7); d.rule('-'); } }catch(e){} }
   var SV = bpSvcSplit(items);
   if(SV.deliv) d.lr('Consegna:', '+ ' + eur(SV.deliv), {b: 1});
   SV.extra.forEach(function(x){ d.lr('Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', '+ ' + eur(x.v), {b: 1}, 2); });
