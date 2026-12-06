@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v318: b38.43 (stampa termica passo 1: coda unica, invio a pezzi, registro stampe): solo nuovo nome cache.
  * v312: b38.37 (giro consegne): solo nuovo nome cache.
  * v311: b38.36 (POS solo promemoria): solo nuovo nome cache.
  * v310: b38.35 (PAGATO / PAGATO CON POS): solo nuovo nome cache.
@@ -31,7 +32,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v317';
+const CACHE = 'bp-pos-v318';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
