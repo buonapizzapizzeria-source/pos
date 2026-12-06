@@ -6351,8 +6351,8 @@ function openIngPicker(cfg){
  qb.classList.remove("hidden");
  var activeQ = QUICK.filter(function(x){ return cfg.added.has(x[0]); });
  var badge = activeQ.length ? ' <i class="pk-bdg" style="background:#b54708;color:#fff">' + activeQ.length + '</i>' : '';
- var bodyH = soloBtn() + QUICK.map(function(x){ var qp = isKeb ? ingPrice(x[0]) : x[2]; return '<button type="button" class="pk-qk' + (cfg.added.has(x[0]) ? " on" : "") + '" data-q="' + esc(x[0]) + '">' + ((window.bpQkPicHtml && bpQkPicHtml(x, 'pk-qk-img')) || x[1]) + ' ' + esc(x[0]) + (qp ? ' <span class="pk-price">+ ' + euro(qp) + '</span>' : '') + '</button>'; }).join("") + '<button type="button" class="pk-qk" data-qedit="' + qkind + '" title="Modifica extra rapidi" style="opacity:.85">✏️</button>';
- qb.innerHTML = '<button type="button" class="pk-qacc" id="pkQaccBtn">⚡ Rapidi' + badge + '<i>' + (_qOpen ? '▴' : '▾') + '</i></button>' +
+ var soloTop = soloBtn(), bodyH = QUICK.map(function(x){ var qp = isKeb ? ingPrice(x[0]) : x[2]; return '<button type="button" class="pk-qk' + (cfg.added.has(x[0]) ? " on" : "") + '" data-q="' + esc(x[0]) + '">' + ((window.bpQkPicHtml && bpQkPicHtml(x, 'pk-qk-img')) || x[1]) + ' ' + esc(x[0]) + (qp ? ' <span class="pk-price">+ ' + euro(qp) + '</span>' : '') + '</button>'; }).join("") + '<button type="button" class="pk-qk" data-qedit="' + qkind + '" title="Modifica extra rapidi" style="opacity:.85">✏️</button>';
+ qb.innerHTML = soloTop + '<button type="button" class="pk-qacc" id="pkQaccBtn">⚡ Rapidi' + badge + '<i>' + (_qOpen ? '▴' : '▾') + '</i></button>' +
  '<div class="pk-qacc-body' + (_qOpen ? '' : ' hidden') + '" id="pkQaccBody">' + bodyH + '</div>';
  var qaccBtn = document.getElementById('pkQaccBtn');
  if(qaccBtn) qaccBtn.onclick = function(e){
@@ -19724,7 +19724,7 @@ openCartIngModal = function(key){
  (n ? '<span class="bpm-n">' + n + '</span>' : '') +
  '<span class="bpm-grip" title="Trascina · اسحب">⠿</span>' +
  '<button type="button" class="bpm-main" data-a="Normale"><b>' + esc(p.name) + '</b><small class="bpm-desc">' + esc(parseIngredients(p.description).join(' · ')) + '</small><i>' + euro(p.price_normal) + '</i></button>' +
- bpPrepRow(p) + '<div class="bpm-act">' + (n ? '<button type="button" data-m title="Togli uno">−</button>' : '') + (maxi ? '<button type="button" data-a="Maxi" title="Maxi">XL<small>' + euro(p.price_maxi) + '</small></button>' : '') + (/pizz/i.test(p.category || '') ? '<button type="button" data-mn title="Menu +3 € · patatine + bibita">🍟<small>+3</small></button>' : '') + '<button type="button" data-c title="Personalizza">⚙️</button></div></div>';
+ bpPrepRow(p) + '<div class="bpm-act">' + (n ? '<button type="button" data-m title="Togli uno">−</button>' : '') + (maxi ? '<button type="button" data-a="Maxi" title="Maxi">XL<small>' + euro(p.price_maxi) + '</small></button>' : '') + (/pizz/i.test(p.category || '') ? '<button type="button" data-bb title="Baby · stesso prezzo">👶<small>Baby</small></button>' : '') + (/pizz/i.test(p.category || '') ? '<button type="button" data-mn title="Menu +3 € · patatine + bibita">🍟<small>+3</small></button>' : '') + '<button type="button" data-c title="Personalizza">⚙️</button></div></div>';
  }
   /* ricerca live: 1) nomi dei prodotti (pizze, panini...) 2) in fondo i prodotti che contengono l'ingrediente digitato 3) il resto */
   function bpNameHit(p, q){
@@ -20008,6 +20008,7 @@ openCartIngModal = function(key){
  if(M.edit || M.drag) return;
  var t = e.target.closest('.bpm-tile'); if(!t) return;
  var id = t.getAttribute('data-id'), p = menu().filter(function(x){ return String(x.id) === id; })[0]; if(!p) return;
+ if(e.target.closest('[data-bb]')){ M.pop = id; vib(); try{ bpSsAddItem({p: p, size: 'Normale', qty: 1, rem: [], add: [], menu: false, baby: true}); renderCart(); }catch(er){ console.warn('[bp] baby', er); } return; }
  if(e.target.closest('[data-mn]')){ M.pop = id; vib(); var mk = p.id + '-Normale-base', mex = cart.get(mk); addQuick(p, 'Normale'); if(!(mex && mex.menu) && window.bpToggleMenu) window.bpToggleMenu(mk); return; }
  var a = e.target.closest('[data-a]'); if(a && a.getAttribute('data-a') === 'Normale' && bpmMenuIntent(p)){ M.pop = id; vib(); var mk2 = p.id + '-Normale-base', mex2 = cart.get(mk2); addQuick(p, 'Normale'); if(!(mex2 && mex2.menu) && window.bpToggleMenu) window.bpToggleMenu(mk2); return; }
  var a = e.target.closest('[data-a]'); if(a){ M.pop = id; vib(); addQuick(p, a.getAttribute('data-a')); return; }
@@ -28440,6 +28441,12 @@ html #newTab #bpmGrid .bpm-act button[data-a="Maxi"] small{display:block!importa
 .pk-solo{flex:1 1 100%;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:18px;border:3px solid #111827;background:linear-gradient(180deg,#fff,#f3f4f6);color:#111827;box-shadow:0 4px 0 #111827;text-align:start;cursor:pointer;transition:transform .08s,box-shadow .08s,background .2s}
 .pk-solo:active{transform:translateY(3px);box-shadow:0 1px 0 #111827}
 .pk-solo-ico{font-size:30px;line-height:1}
+/* b38.55: SOLO CARNE su una riga, sempre visibile sopra gli ingredienti */
+.pk-solo{padding:6px 12px!important;border-width:2px!important;box-shadow:0 2px 0 #111827!important;margin:0 0 6px!important;gap:10px!important}
+.pk-solo-ico{font-size:24px!important}
+.pk-solo-t{flex-direction:row!important;align-items:center;gap:6px;font-size:17px!important}
+.pk-solo-t small{display:none!important}
+.pk-solo.on{background:#111827!important;color:#fff!important}
 .pk-solo-t{flex:1;font-size:19px;font-weight:950;letter-spacing:.06em;line-height:1.1;display:flex;flex-direction:column}
 .pk-solo-t b{font-size:1.25em;letter-spacing:.14em}
 .pk-solo-t small{font-size:.58em;font-weight:800;letter-spacing:0;opacity:.7;margin-top:2px}
