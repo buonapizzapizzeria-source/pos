@@ -327,3 +327,11 @@
 - مقترح لم يُنفذ: كروت Storico مطوية (زي Ordini)، لأن الكارت الواحد أطول من الشاشة. محتاج موافقتك.
 - بدون تغيير في القاعدة. من غير دمج لحد ما تقول.
 - ✅ طلبك 01:45 «ادمج وانشر»: PR #577 اتدمج على `main`. غير معتمد حتى تجربة الأجهزة. الرجوع: Revert + رقم كاش جديد. الكروت المطوية في Storico لسه مقترح من غير رد.
+
+## D98 · b38.43 خطوة 2 — إيصال مدمج (ops.receiptStyle)
+- `ops.receiptStyle`: `'compact'` (الافتراضي) | `'legacy'` (القديم بالكامل). بيتقرأ من TemplateConfig وقت الطباعة.
+- متنفذ في مسار ESC/POS (`compactReceiptDoc` جوه `receiptDoc`)؛ لو حصل خطأ بيرجع تلقائياً للقديم. مسار HTML (window.print / صورة RawBT) لسه بالتصميم القديم.
+- القص بين إيصال السواق والمطبخ: `Doc.cut()` أصلاً `GS V 66 0` (قص جزئي)؛ في compact اتشال سطر «TAGLIA QUI».
+- QR خرائط Google للتوصيل بس (رابط maps search). المطبخ (kitchenDoc) لم يتغير.
+- تحديث D98: الـ compact اتنفذ كمان في HTML (`buildCompactReceiptHtml`، للطباعة كصورة RawBT و window.print) + اختيار «Stile ricevuta» في إعدادات الكاشير (bp388RcStyle) بيكتب `ops.receiptStyle` ويسري فوراً. الـQR في HTML: api.qrserver.com (لو الإنترنت واقع بيختفي). كاش v320 / sw-order v56.
+- تحديث D98 (2): تذكرة المطبخ compact كمان (ESC/POS `compactKitchenDoc` + HTML `buildCompactKitchenHtml`): بدون ==== ولا أشرطة، اسم الصنف كبير، تعديلات `+ - !`، PRIMA/DOPO FORNO بتفضل في المطبخ كأسطر مختصرة. كاش v321 / sw-order v57.
