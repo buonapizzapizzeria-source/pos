@@ -214,3 +214,4 @@
 - b38.43c الخط + SENZA · كاش sw v328 · sw-order v64
 - b38.43d أصناف كبيرة + INCASSA سطرين · كاش sw v329 · sw-order v65
 - b38.43e أقسام الأصناف · كاش sw v330 · sw-order v66
+- b38.43f Classico معزول عن الجديد (إرسال قديم) · كاش sw v331 · sw-order v67
