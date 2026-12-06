@@ -213,3 +213,4 @@
 - b38.43b انتظام الإرسال + حساسية مصغرة · كاش sw v327 · sw-order v63
 - b38.43c الخط + SENZA · كاش sw v328 · sw-order v64
 - b38.43d أصناف كبيرة + INCASSA سطرين · كاش sw v329 · sw-order v65
+- b38.43e أقسام الأصناف · كاش sw v330 · sw-order v66
