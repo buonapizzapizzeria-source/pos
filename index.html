@@ -29150,8 +29150,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var COOLDOWN = 300, JOB_MAX = 90000, LOG_KEY = 'pos_print_logs', LOG_MAX = 20;
  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
  function cfgNum(k, d){ try{ var v = localStorage.getItem(k); if(v === null || v === '') return d; var n = Number(v); return (isFinite(n) && n >= 0) ? n : d; }catch(e){ return d; } }
- function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); if((len || 0) > 16384){ var st = ''; try{ st = window.bpReceiptStyle ? window.bpReceiptStyle() : ''; }catch(e){} if(st === 'ibrido2') return 512; } return (len || 0) <= 16384 ? 0 : 4096; } /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
- function chunkDelay(){ var d = 40; try{ if(window.bpReceiptStyle && window.bpReceiptStyle() === 'ibrido2') d = 60; }catch(e){} return cfgNum('bp_print_delay', d); }
+ function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : 4096; } /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
+ function chunkDelay(){ return cfgNum('bp_print_delay', 40); }
  function toast(m, err){ try{ if(typeof ssToast === 'function') ssToast(m, !!err); }catch(e){} }
  function afterPrint(){ try{ window.__bpPrinting = false; }catch(e){} try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} }
 
@@ -30431,10 +30431,14 @@ try{
  /* ===================== b38.45 · IBRIDO 1 (testo ESC/POS) e IBRIDO 2 (penna, immagine unica) =====================
     Un solo modello a blocchi per ricevuta e comanda, due disegnatori: ibrEsc (testo) e ibrCanvasBytes (canvas + font penna).
     Stile in ops.receiptStyle: 'compact' (predefinito) | 'legacy' | 'ibrido1' | 'ibrido2'. Il Classico non passa di qui. */
- function ibrStyle(){ var s = receiptStyle(); if(s === 'ibrido2' && !PEN.ready) s = 'ibrido1'; return s; }
+ var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
+ function ibrStyle(){ return receiptStyle(); }
+ var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
  function ibrMods(B, inf, noFry){
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
-  var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(t || keep) B.push({k: 'mod', tag: tag, s: t}); };
+  var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(!(t || keep)) return;
+   if(IBR2){ var mk = {SENZA: '(/)', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
+   B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
   if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} st0 = String(st0); if(/^solo\b/i.test(st0)) add('SOLO', st0.replace(/^solo\s*/i, ''), true); else add('NOTA', st0); }
@@ -30456,6 +30460,7 @@ try{
  }
  function ibrFornoBox(B, head, G){
   if(!G || !G.length) return;
+  if(IBR2){ B.push({k: 'forno', head: head, G: G.map(function(g){ return {big: g.l.map(function(x){ return String(x).toUpperCase(); }).join(' + '), small: g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', ')}; })}); return; }
   var L = [];
   G.forEach(function(g){ L.push({s: g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', '), sz: 'l'}); L.push({s: '+ ' + g.l.join(', + '), sz: 'm'}); });
   B.push({k: 'box', head: head, lines: L});
@@ -30468,6 +30473,7 @@ try{
   B.push({k: 'box', head: 'ALLERGIA: ' + tags.join(' / '), lines: L});
  }
  function ibrBuildReceipt(o, items){
+  if(IBR2) return ibrBuildReceipt2(o, items);
   var B = [], pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
   var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0, cashRaw = pn.cashInfo, notes = pn.cleanNotes || '';
   if(tblNo && notes) notes = String(notes).replace(/(?:\u{1F37D}️?\s*)?\btavolo\s*(?:n[°o.]?\s*)?\d{1,3}\b[\s·,;\-–]*/giu, '').trim();
@@ -30530,6 +30536,69 @@ try{
   try{ if(bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); if(fp.hours) B.push({k: 'center', s: fp.hours, sz: 's'}); } }catch(e){}
   return B;
  }
+
+ function ibrTimeBlock(B, pn){
+  var t0 = pn.time ? String(pn.time).trim() : '';
+  if(t0 && /^\d/.test(t0)) B.push({k: 'time', s: 'ORE ' + t0, w: 3, h: 3});
+  else B.push({k: 'time', s: (t0 || 'PRIMA POSSIBILE').toUpperCase(), w: 2, h: 2});
+ }
+ function ibrBuildReceipt2(o, items){
+  var B = [], pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0, cashRaw = pn.cashInfo, notes = pn.cleanNotes || '';
+  if(tblNo && notes) notes = String(notes).replace(/(?:\u{1F37D}️?\s*)?\btavolo\s*(?:n[°o.]?\s*)?\d{1,3}\b[\s·,;\-–]*/giu, '').trim();
+  var custRaw = String(o.customer_name || '').trim();
+  var custIsTable = !!tblNo && /^(?:\u{1F37D}️?\s*)?tavolo\s*(?:n[°o.]?\s*)?\d{1,3}$/iu.test(custRaw);
+  var regHM = ''; try{ regHM = fmtHM(o.created_at); }catch(e){}
+  var tl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'ASPORTO'));
+  try{ if(window.bpCc && window.bpCc.isPrio(o)) B.push({k: 'bar', l: '* PRIORITA / ATTENZIONE *', c: 1}); }catch(e){}
+  try{ if(window.bpShop.popt('logo')) B.push({k: 'logo'}); }catch(e){}
+  try{ if(window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); B.push({k: 'center', s: String(c0.name || bpBrandName()).toUpperCase(), sz: 'l'}); } }catch(e){}
+  B.push({k: 'center', s: 'DOCUMENTO NON FISCALE - uso interno', sz: 's'});
+  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
+  B.push({k: 'bar', l: tl, c: 1, sz: 'l'});
+  ibrTimeBlock(B, pn);
+  var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
+  B.push({k: 'id', id: '#' + o.id, right: [sq ? 'N.' + sq : '', regHM ? 'reg. ' + regHM : ''].filter(Boolean).join(' ')});
+  try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
+  try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
+  if(notes) B.push({k: 'box', head: 'NOTE', lines: [{s: notes, sz: 'l'}]});
+  var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
+  var PRE = [], POST = []; try{ PRE = window.bpPreFo ? bpPreFo.groups(food) : []; }catch(e){} try{ POST = window.bpPB ? bpPB.groups(food) : []; }catch(e){}
+  var groups = window.bpCompactGroups(items), hasPz = groups.some(function(g){ return g.title === 'PIZZE'; });
+  ibrFornoBox(B, '1  PRIMA FORNO', PRE);
+  groups.forEach(function(g){
+   if(g.title) B.push({k: 'sec', title: g.title, n: g.n});
+   g.arr.forEach(function(i, k){ if(k) B.push({k: 'dot'}); ibrItem(B, i); });
+   if(g.title === 'PIZZE') ibrFornoBox(B, '2  DOPO FORNO', POST);
+  });
+  if(!hasPz) ibrFornoBox(B, '2  DOPO FORNO', POST);
+  if(!items.length) B.push({k: 'center', s: 'Nessun prodotto registrato.', sz: 'm'});
+  var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
+  var CL = [];
+  if(!custIsTable && custRaw) CL.push({s: custRaw, sz: 'xl'});
+  if(o.address) CL.push({s: o.address, sz: 'l'});
+  if(o.phone) CL.push({s: 'Tel. ' + o.phone, sz: 'l'});
+  if(isCons){ B.push({k: 'bar', l: 'CONSEGNA', c: 1, sz: 'l'}); if(CL.length) B.push({k: 'lines', lines: CL}); }
+  else if(CL.length) { B.push({k: 'rule', ch: '-'}); B.push({k: 'lines', lines: CL}); }
+  B.push({k: 'rule', ch: '-'});
+  try{ if(!tblNo){ var bg = bpGoSummary(items); if(bg.length) B.push({k: 'borsa', arr: bg.map(function(it){ var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/); return m ? {n: m[1], lab: m[2]} : {n: '', lab: String(it)}; })}); } }catch(e){}
+  var SV = bpSvcSplit(items);
+  if(SV.deliv) B.push({k: 'lr', l: 'Consegna:', r: '+ ' + eur(SV.deliv), sz: 'm'});
+  SV.extra.forEach(function(x){ B.push({k: 'lr', l: 'Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '+ ' + eur(x.v), sz: 'm'}); });
+  SV.disc.forEach(function(x){ B.push({k: 'lr', l: 'Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '- ' + eur(x.v), sz: 'm'}); });
+  var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
+  if(paid) B.push({k: 'center', s: 'PAGATO', sz: 'xxl'});
+  else if(posDue) B.push({k: 'box', lines: [{s: 'PAGA CON POS', sz: 'xl', c: 1}].concat(isCons ? [{s: '*** PORTA IL POS ***', sz: 'm', c: 1}] : [])});
+  else {
+   var l2 = pay;
+   if(cashRaw){ var m = String(cashRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN; if(g > tot) l2 += ' - Paga ' + money(g) + ' -> RESTO ' + eur(Math.round((g - tot) * 100) / 100); else l2 += ' - Cassa: ' + cashRaw; }
+   B.push({k: 'center', s: l2, sz: 'l'});
+  }
+  B.push({k: 'total', l: 'TOTALE', r: eur(tot)});
+  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address))});
+  try{ if(bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); } }catch(e){}
+  return B;
+ }
  function ibrBuildKitchen(o, items){
   var B = [], pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
   var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
@@ -30539,7 +30608,8 @@ try{
   B.push({k: 'bar', l: 'COMANDA CUCINA', c: 1, sz: 'l'});
   try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
   var tm = pn.time ? String(pn.time) : '', tt = tm ? (/^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase()) : '';
-  B.push({k: 'bar', l: isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO')), r: tt, sz: 'l'});
+  var kl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'));
+  if(IBR2){ B.push({k: 'bar', l: kl, c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
   try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
@@ -30583,6 +30653,24 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
+    case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
+    case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
+    case 'sign':
+     (function(){
+      var W2 = Math.floor(cols / 2), mk = b.mk, inner = Math.max(6, W2 - 2 * (mk.length + 1)), txt = (b.dng ? '/!\\ ' : '') + String(b.s).toUpperCase(), LL = wrapText(d.c(txt), inner, inner, 0), k, ln;
+      d.gap(3);
+      for(k = 0; k < LL.length; k++){ ln = (k ? rep(' ', mk.length + 1) : mk + ' ') + LL[k] + (k === LL.length - 1 ? ' ' + mk : ''); d.p(ln, {b: 1, w: 2, h: 2}); }
+     })();
+     break;
+    case 'forno':
+     d.gap(4); d.bar(b.head, '', {c: 1, b: 1, h: 2});
+     b.G.forEach(function(g){
+      var bigL = d.c(g.big), sm = d.c(g.small);
+      if(bigL.length * 2 + 1 + sm.length <= cols){ d.st({b: 1, w: 2, h: 2}); d.put(bigL, true); d.st({f: 'B'}); d.put(' ' + sm); }
+      else { d.p(bigL, {b: 1, w: 2, h: 2}); d.p('  ' + sm, {f: 'B'}); }
+     });
+     d.rule('-'); d.gap(2);
+     break;
     case 'gusto':
      (function(){ var W2 = Math.floor(cols / 2) - 2, LL = wrapText(d.c(String(b.s)), W2, W2, 0), k; d.gap(3); for(k = 0; k < LL.length; k++){ d.st({b: 1, w: 2, h: 2}); d.put('  ' + (k ? '    ' : '') + LL[k]); } })();
      break;
@@ -30644,126 +30732,17 @@ try{
   });
   return d;
  }
- /* ---- disegnatore 2: canvas con font penna, tutto in un'unica immagine a strisce ---- */
- function ibrCanvasBytes(B, W, cl){
-  var fam = PEN.fam, M = 6, IW = W - 2 * M, HMAX = 7000;
-  var c = document.createElement('canvas'); c.width = W; c.height = HMAX;
-  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, HMAX); x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
-  var y = 4, SZ = {xxl: 62, xl: 42, l: 31, m: 26, s: 20}, qrUrl = '';
-  var ink = function(){ x.fillStyle = '#000'; x.strokeStyle = '#000'; }, paper = function(){ x.fillStyle = '#fff'; x.strokeStyle = '#fff'; };
-  var setF = function(px){ x.font = px + 'px ' + fam; };
-  var tw = function(s, px){ setF(px); return x.measureText(s).width; };
-  var wrap = function(s, px, maxW, firstW){
-   var words = String(s).split(' '), lines = [], cur = '', lim = firstW || maxW;
-   words.forEach(function(wd){ var t = cur ? cur + ' ' + wd : wd; if(tw(t, px) <= lim || !cur) cur = t; else { lines.push(cur); cur = wd; lim = maxW; } });
-   if(cur) lines.push(cur); return lines.length ? lines : [''];
-  };
-  var put = function(s, px, xx, base, inv){ setF(px); if(inv) paper(); else ink(); x.lineWidth = Math.max(0.9, px / 30); x.fillText(s, xx, base); x.strokeText(s, xx, base); ink(); };
-  var rr = function(xx, yy, w, h, r, fill){ x.beginPath(); x.moveTo(xx + r, yy); x.arcTo(xx + w, yy, xx + w, yy + h, r); x.arcTo(xx + w, yy + h, xx, yy + h, r); x.arcTo(xx, yy + h, xx, yy, r); x.arcTo(xx, yy, xx + w, yy, r); x.closePath(); if(fill){ ink(); x.fill(); } else { ink(); x.lineWidth = 3; x.stroke(); } };
-  var PF = function(px){ return 'bold ' + px + 'px "Courier New",Courier,monospace'; };
-  B.forEach(function(b){
-   var px = SZ[b.sz || 'm'], lh = Math.round(px * 1.18), k, base;
-   switch(b.k){
-    case 'gap': y += (b.n || 6); break;
-    case 'center': wrap(cl(b.s), px, IW).forEach(function(t){ put(t, px, Math.round((W - tw(t, px)) / 2), y + Math.round(px * 0.92)); y += lh; }); y += 2; break;
-    case 'right': { var t2 = cl(b.s); put(t2, 26, W - M - tw(t2, 26), y + 24); y += 32; break; }
-    case 'text': wrap(cl(b.s), px, IW - 6).forEach(function(t){ put(t, px, M + 3, y + Math.round(px * 0.92)); y += lh; }); break;
-    case 'sub': { var t3 = cl(b.s); put(t3, b.b ? 26 : 21, M + 32, y + 21); y += b.b ? 30 : 25; break; }
-    case 'gusto': { var gp = 36, gl = Math.round(gp * 1.15); y += 3; wrap(cl(b.s), gp, IW - 30, IW - 30).forEach(function(t, k2){ put(t, gp, M + 26 + (k2 ? 40 : 0), y + Math.round(gp * 0.9)); y += gl; }); y += 2; break; }
-    case 'big': { y += 4; wrap(cl(b.s), 36, IW).forEach(function(t){ put(t, 36, M + 3, y + 32); y += 40; }); break; }
-    case 'rule': y += 3; ink(); x.fillRect(M, y, IW, 3); y += 7; break;
-    case 'dot': y += 3; x.save(); ink(); x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(M, y); x.lineTo(W - M, y); x.stroke(); x.restore(); y += 6; break;
-    case 'lr': { var L1 = cl(b.l), R1 = cl(b.r); put(L1, 27, M + 3, y + 25); put(R1, 27, W - M - 3 - tw(R1, 27), y + 25); y += 33; break; }
-    case 'bar': {
-     var h = Math.round(px * 1.28); y += 4; rr(M, y, IW, h, 6, true);
-     if(b.c){ var t4 = cl(b.l); put(t4, px, Math.round((W - tw(t4, px)) / 2), y + Math.round(h * 0.76), true); }
-     else { put(cl(b.l), px, M + 12, y + Math.round(h * 0.76), true); if(b.r){ var r4 = cl(b.r); put(r4, px, W - M - 12 - tw(r4, px), y + Math.round(h * 0.76), true); } }
-     y += h + 5; break;
-    }
-    case 'sec': {
-     var hs = 34; y += 5; rr(M, y, IW, hs, 6, true); put(cl(b.title), 24, M + 12, y + 25, true);
-     var ns = String(b.n), cx = W - M - 20; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, y + hs / 2, 13, 0, Math.PI * 2); x.fill(); put(ns, 20, Math.round(cx - tw(ns, 20) / 2), y + 24);
-     y += hs + 5; break;
-    }
-    case 'total': {
-     var ht = 56; y += 6; rr(M, y, IW, ht, 8, true); put(cl(b.l), 40, M + 14, y + 41, true); var rt = cl(b.r); put(rt, 40, W - M - 14 - tw(rt, 40), y + 41, true);
-     y += ht + 7; break;
-    }
-    case 'id': {
-     base = y + Math.round(SZ.xl * 0.92); put(cl(b.id), SZ.xl, M + 3, base);
-     if(b.right){ var r5 = cl(b.right); put(r5, 24, W - M - 3 - tw(r5, 24), base); }
-     y += Math.round(SZ.xl * 1.2) + 2; break;
-    }
-    case 'box': {
-     var y0 = y + 4, hh = 0; y = y0 + 3;
-     if(b.head){ hh = 36; x.save(); x.beginPath(); x.rect(M, y0, IW, hh); x.clip(); rr(M, y0, IW, hh + 12, 8, true); x.restore(); var th = cl(b.head); put(th, 24, Math.round((W - tw(th, 24)) / 2), y0 + 26, true); y = y0 + hh + 2; }
-     (b.lines || []).forEach(function(ln){
-      var p2 = SZ[ln.sz || 'm'], l2 = Math.round(p2 * 1.18), ts = wrap(cl(ln.s), p2, IW - 24);
-      ts.forEach(function(t){ put(t, p2, ln.c ? Math.round((W - tw(t, p2)) / 2) : M + 12, y + Math.round(p2 * 0.92)); y += l2; });
-     });
-     y += 5; rr(M + 1.5, y0 + 1.5, IW - 3, y - y0 - 3, 8, false); y += 6; break;
-    }
-    case 'item': {
-     var pq = SZ.xl, lq = Math.round(pq * 1.12), q = String(b.qty), bw = Math.round(tw(q, pq) + 20), pr = String(b.price || '').trim(), pwid = 0;
-     if(pr){ x.font = PF(26); pwid = Math.ceil(x.measureText(pr).width) + 8; }
-     var ls = wrap(cl(String(b.name).toUpperCase()), pq, IW - bw - 12 - pwid); y += 5;
-     rr(M, y + 3, bw, Math.round(pq * 1.0), 7, true); put(q, pq, M + 10, y + Math.round(pq * 0.9), true);
-     ls.forEach(function(t, k2){ put(t, pq, M + bw + 12, y + Math.round(pq * 0.9) + k2 * lq); });
-     if(pr){ x.font = PF(26); ink(); x.fillText(pr, W - M - 2 - x.measureText(pr).width, y + Math.round(pq * 0.9) - 4); }
-     y += ls.length * lq + 4; break;
-    }
-    case 'mod': {
-     var tg = String(b.tag), tpx = 18, tgw = Math.round(tw(tg, tpx) + 16), x0 = M + 16, tx = x0 + tgw + 10, tl = wrap(cl(b.s || ''), 27, IW - 16 - tgw - 12);
-     y += 3; rr(x0, y + 2, tgw, 25, 5, true); put(tg, tpx, x0 + 8, y + 20, true);
-     tl.forEach(function(t, k2){ put(t, 27, tx, y + 24 + k2 * 30); });
-     y += Math.max(1, tl.length) * 30 + 3; break;
-    }
-    case 'borsa': {
-     var bx = M + 3, by = y + 26; put('BORSA:', 26, bx, by); bx += tw('BORSA:', 26) + 10;
-     b.arr.forEach(function(it, k2){
-      var lab = cl(it.lab) + (k2 < b.arr.length - 1 ? ',' : ''), nw = it.n ? Math.round(tw(it.n, 24) + 14) : 0, need = nw + (nw ? 6 : 0) + tw(lab, 26) + 12;
-      if(bx + need > W - M && bx > M + 20){ bx = M + 3; by += 34; }
-      if(nw){ rr(bx, by - 23, nw, 28, 5, true); put(it.n, 24, bx + 7, by - 2, true); bx += nw + 6; }
-      put(lab, 26, bx, by); bx += tw(lab, 26) + 12;
-     });
-     y = by + 12; ink(); x.fillRect(M, y, IW, 3); y += 8; break;
-    }
-    case 'qr': qrUrl = b.url; break;
-    case 'logo': break;
-   }
-  });
-  var H = Math.min(HMAX, Math.ceil(y + 8)); if(H & 1) H++;
-  var data = x.getImageData(0, 0, W, H).data, bpr = W >> 3, BH = 128;
-  try{ var bh = Number(localStorage.getItem('bp_pen_band')); if(bh >= 32 && bh <= 255) BH = bh | 0; }catch(e){}
-  var out = [], cuts = [], r0, r, cc, bb, k3;
-  for(r0 = 0; r0 < H; r0 += BH){
-   if(r0) cuts.push(out.length);
-   var hh2 = Math.min(BH, H - r0), band = new Array(bpr * hh2);
-   for(r = 0; r < hh2; r++) for(cc = 0; cc < bpr; cc++){
-    bb = 0;
-    for(k3 = 0; k3 < 8; k3++){ var o2 = (((r0 + r) * W) + cc * 8 + k3) * 4; if(data[o2] * 0.3 + data[o2 + 1] * 0.59 + data[o2 + 2] * 0.11 < 150) bb |= (0x80 >> k3); }
-    band[r * bpr + cc] = bb;
-   }
-   out.push(0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, hh2 & 255, hh2 >> 8);
-   for(r = 0; r < band.length; r++) out.push(band[r]);
-  }
-  return {bytes: out, cuts: cuts, qr: qrUrl, rows: H};
- }
- /* instrada ricevuta/comanda verso Ibrido 1 o 2; true = gestito, false = si passa al Compatto */
+ /* instrada ricevuta/comanda verso Ibrido 1 o 2 (entrambi testo ESC/POS); true = gestito, false = si passa al Compatto */
  function ibrDispatch(d, o, items, kind){
   var s = ibrStyle(); if(s !== 'ibrido1' && s !== 'ibrido2') return false;
   var mk = {b: d.buf.length, p: d.pv.length}, ns0 = cfg.ns;
-  cfg.ns = 'std'; d.dd = true;
+  cfg.ns = 'std'; d.dd = true; IBR2 = (s === 'ibrido2');
   try{
    var B = kind === 'k' ? ibrBuildKitchen(o, items) : ibrBuildReceipt(o, items);
-   if(s === 'ibrido2'){
-    var W = (Number(cfg.dots) || 576) >> 3 << 3, R = ibrCanvasBytes(B, W, function(t){ return d.c(t); });
-    d.st({}); var base0 = d.buf.length; d.raw(R.bytes); d.segs = R.cuts.map(function(c){ return base0 + c; }); d.pv.push('[Ibrido 2: ' + (kind === 'k' ? 'comanda' : 'ricevuta') + ' in immagine penna, ' + R.rows + ' righe]');
-    if(R.qr){ try{ d.p('Naviga:', {a: 'c', f: 'B'}); d.qrCode(R.qr, 6); d.blank(1); }catch(e){} }
-   } else ibrEsc(d, B);
+   ibrEsc(d, B);
    return true;
-  }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; d.segs = null; return false; }
-  finally{ cfg.ns = ns0; }
+  }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; return false; }
+  finally{ cfg.ns = ns0; IBR2 = false; }
  }
  function newDoc(){ return new Doc({cols: Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
@@ -30784,8 +30763,7 @@ try{
  for(i = 0; i < parts.length; i++){ out.set(parts[i], off); off += parts[i].length; }
  return out;
  },
- /* b38.48: Ibrido 2 = immagine a strisce, ogni striscia e' un lavoro separato (la stampante svuota il buffer tra una e l'altra) */
- parts: function(){ var out = []; docs.forEach(function(x){ var b = x.bytes(), sg = x.segs; if(sg && sg.length && receiptStyle() === 'ibrido2'){ var st = 0; sg.concat([b.length]).forEach(function(e){ if(e > st){ out.push(b.slice(st, e)); st = e; } }); } else out.push(b); }); return out; },
+ parts: function(){ return docs.map(function(x){ return x.bytes(); }); },
  preview: function(){ return docs.map(function(x){ return x.preview(); }).join('\n'); }
  };
  }
@@ -31153,7 +31131,7 @@ try{
  if(receiptStyle() !== 'legacy'){
  var pr = od.parts().filter(function(x){ return x.length; });
  if(!pr.length) throw new Error('niente da stampare');
- return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, pr.length > 3 ? 350 : 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
+ return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
  }
  var b = od.bytes();
  if(!b.length) throw new Error('niente da stampare');
@@ -47561,7 +47539,7 @@ try{(function(){
    + '<label class="bp388-row">Gratis da € · مجاني من<input id="bp388Free" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label></div>'
    + '<p class="bp388-note">Consegna = 0 spegne la regola automatica. Fuori paese restano le regole attuali.</p>'
    + '<label class="bp388-chk"><input id="bp388Print" type="checkbox"><span>Stampa la ricevuta da sola quando salvo un ordine nuovo · طباعة تلقائية عند الحفظ<small id="bp388PrintNote" class="bp388-note" style="display:block"></small></span></label>'
-   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · هجين نص (القديم + الجديد)</option><option value="ibrido2">Ibrido 2 · هجين بخط القلم (صورة واحدة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
+   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · هجين نص (القديم + الجديد)</option><option value="ibrido2">Ibrido 2 · قريب من الكلاسيكو (علامات كبيرة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
    + '<label class="bp388-chk"><input id="bp388Qr" type="checkbox"><span>QR mappa nella ricevuta di consegna · QR الخريطة في إيصال التوصيل<small class="bp388-note" style="display:block">Spegnilo per stampare più veloce · اقفله لو عايز طباعة أسرع</small></span></label>'
    + '<div id="bp388DefSt" class="bp388-st" style="display:none"></div>'
    + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bp388SyncNow" style="min-height:44px;font-weight:900">☁️ Invia ora a tutti i dispositivi · ارفع الآن</button></div>';
