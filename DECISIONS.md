@@ -333,3 +333,4 @@
 - متنفذ في مسار ESC/POS (`compactReceiptDoc` جوه `receiptDoc`)؛ لو حصل خطأ بيرجع تلقائياً للقديم. مسار HTML (window.print / صورة RawBT) لسه بالتصميم القديم.
 - القص بين إيصال السواق والمطبخ: `Doc.cut()` أصلاً `GS V 66 0` (قص جزئي)؛ في compact اتشال سطر «TAGLIA QUI».
 - QR خرائط Google للتوصيل بس (رابط maps search). المطبخ (kitchenDoc) لم يتغير.
+- تحديث D98: الـ compact اتنفذ كمان في HTML (`buildCompactReceiptHtml`، للطباعة كصورة RawBT و window.print) + اختيار «Stile ricevuta» في إعدادات الكاشير (bp388RcStyle) بيكتب `ops.receiptStyle` ويسري فوراً. الـQR في HTML: api.qrserver.com (لو الإنترنت واقع بيختفي). كاش v320 / sw-order v56.

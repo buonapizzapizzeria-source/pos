@@ -203,3 +203,4 @@
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`. `supabase-js` = `2.119.2`.
 
 - b38.43 خطوة 2: ops.receiptStyle (compact افتراضي / legacy) في ESC/POS · كاش sw v319 · sw-order v55 · PR #579
+- b38.43 خطوة 2 (تكملة): compact في HTML + مفتاح في الإعدادات · كاش sw v320 · sw-order v56 · PR #580
