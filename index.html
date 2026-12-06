@@ -12667,7 +12667,7 @@ window.bpDashParts = function(items){
   var C = window.bpDashCounts(items), out = [];
   var add = function(n, one, many, pizza){
     if(!(n > 0)) return; var lab = n === 1 ? one : many;
-    out.push({segs: pizza ? [{t: ' ' + n + ' ' + lab + ' ', inv: true}] : [{t: '[', inv: false}, {t: ' ' + n + ' ', inv: true}, {t: ' ' + lab + ' ]', inv: false}]});
+    out.push({segs: pizza ? [{t: '  ' + n + ' ' + lab + '  ', inv: true}] : [{t: '[ ', inv: false}, {t: '  ' + n + '  ', inv: true}, {t: ' ' + lab + ' ]', inv: false}]});
   };
   add(C.pizze, 'PIZZA', 'PIZZE', true); add(C.fam, 'FAMIGLIA', 'FAMIGLIA', true); add(C.panini, 'PANINO', 'PANINI');
   add(C.fritti, 'FRITTI', 'FRITTI'); add(C.dolci, 'DOLCE', 'DOLCI'); add(C.bevande, 'BEVANDA', 'BEVANDE');
@@ -12738,7 +12738,7 @@ function buildCompactReceiptHtml(o, items){
  }catch(e){}
  try{
   var DPh = window.bpDashParts(items);
-  if(DPh.length) h += '<div style="' + C + 'padding:4px 4px;font-size:19px;font-weight:950;line-height:2">' + DPh.map(function(x){ return x.segs.map(function(g){ return g.inv ? '<span style="display:inline-block;background:#000;color:#fff;padding:3px 5px 6px;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(g.t.trim()) + '</span>' : esc(g.t).replace(/^\[$/, '[&nbsp;').replace(/^ /, '&nbsp;'); }).join(''); }).join('&nbsp;&nbsp;') + '</div>';
+  if(DPh.length) h += '<div style="' + C + 'padding:4px 4px;font-size:19px;font-weight:950;line-height:2">' + DPh.map(function(x){ return x.segs.map(function(g){ return g.inv ? '<span style="display:inline-block;background:#000;color:#fff;padding:4px 8px;border-radius:4px;font-size:.88em;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(g.t.trim()) + '</span>' : esc(g.t).replace(/^\[$/, '[&nbsp;').replace(/^ /, '&nbsp;'); }).join(''); }).join('&nbsp;&nbsp;') + '</div>';
   var OVh = window.bpOvenLines(items);
   if(OVh.pre) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; PRIMA FORNO: ' + esc(OVh.pre) + '</div>';
   if(OVh.post) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; DOPO FORNO: ' + esc(OVh.post) + '</div>';
@@ -12771,7 +12771,7 @@ function buildCompactReceiptHtml(o, items){
  if(o.address) h += big(21, o.address, 'text-decoration:underline');
  if(o.phone) h += big(21, 'Tel. ' + o.phone);
  if(custRaw || o.address || o.phone) h += SEP;
- if(!tblNo){ try{ var bg = bpGoSummary(items); if(bg.length) h += '<div style="padding:2px 6px;color:#000;font-size:18px;font-weight:950;line-height:1.2">BORSA: ' + esc(bg.join(', ').replace(/Pizze? Maxi/g, 'Famiglia')) + '</div>' + SEP; }catch(e){} }
+ if(!tblNo){ try{ var bg = bpGoSummary(items); if(bg.length) h += '<div style="padding:2px 6px;color:#000;font-size:18px;font-weight:950;line-height:1.9">BORSA: ' + bg.map(function(it){ var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/); return m ? '<span style="display:inline-block;background:#000;color:#fff;padding:2px 8px;border-radius:4px;font-size:.88em;line-height:1.2;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + m[1] + '</span> ' + esc(m[2]) : esc(it); }).join(', ') + '</div>' + SEP; }catch(e){} }
  var SV = bpSvcSplit(items), row = function(l, v){ return '<div style="display:flex;justify-content:space-between;padding:0 6px;font-size:15px;font-weight:900;color:#000"><span>' + l + '</span><span>' + v + '</span></div>'; };
  if(SV.deliv) h += row('Consegna:', '+ ' + euro(SV.deliv));
  SV.extra.forEach(function(x){ h += row('Extra' + (x.why ? ' (' + esc(x.why) + ')' : '') + ':', '+ ' + euro(x.v)); });
@@ -12784,7 +12784,7 @@ function buildCompactReceiptHtml(o, items){
  } else if(posDue){
   h += '<div style="' + bx + '"><div style="font-size:26px;font-weight:950">PAGA CON POS</div><div style="font-size:40px;font-weight:950;line-height:1.1">' + euro(tot) + '</div><div style="font-size:15px;font-weight:950">' + (isCons ? '*** PORTA IL POS ***' : '*** DA INCASSARE COL POS ***') + '</div></div>';
  } else {
-  h += '<div style="' + bx + '"><div style="font-size:26px;font-weight:950;line-height:1.15">INCASSA ' + euro(tot) + ' ' + esc(pay) + '</div>';
+  h += '<div style="' + bx + '"><div style="font-size:26px;font-weight:950;line-height:1.6">INCASSA <span style="display:inline-block;background:#000;color:#fff;padding:3px 10px;border-radius:4px;line-height:1.2;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + euro(tot) + '</span> ' + esc(pay) + '</div>';
   if(pn.cashInfo){
    var m = String(pn.cashInfo).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN;
    h += '<div style="font-size:22px;font-weight:950;margin-top:2px">' + (g > tot ? 'Paga ' + euro(g) + ' → RESTO ' + euro(Math.round((g - tot) * 100) / 100) : 'Cassa: ' + esc(pn.cashInfo)) + '</div>';
@@ -30088,10 +30088,11 @@ function compactMods(d, inf, S){
    var DP = window.bpDashParts(items), segs = [], cur = [], len = 0;
    DP.forEach(function(x){ var L = x.segs.reduce(function(n, g){ return n + g.t.length; }, 0); if(cur.length && len + 2 + L > d.cols){ segs.push(cur); cur = []; len = 0; } len += (cur.length ? 2 : 0) + L; cur.push(x); });
    if(cur.length) segs.push(cur);
+   d.gap(6);
    segs.forEach(function(ln){
     d.st({a: 'c', b: 1});
     ln.forEach(function(x, k){ if(k) d.put('  ', true); x.segs.forEach(function(g){ if(g.inv) d.raw([0x1D, 0x42, 1]); d.put(g.t, true); if(g.inv) d.raw([0x1D, 0x42, 0]); }); });
-    d.put('');
+    d.put(''); d.gap(6);
    });
    var OV = window.bpOvenLines(items);
    if(OV.pre) d.p('>> PRIMA FORNO: ' + OV.pre, {b: 1}, 3);
@@ -30118,7 +30119,18 @@ function compactMods(d, inf, S){
   if(o.address) d.p(o.address, {b: 1, h: 2, u: 1});
   if(o.phone) d.p('Tel. ' + o.phone, {b: 1, h: 2});
   if(custRaw || o.address || o.phone) d.rule('-');
-  if(!tblNo){ try{ var __bg = bpGoSummary(items); if(__bg.length){ d.p('BORSA: ' + __bg.join(', ').replace(/Pizze? Maxi/g, 'Famiglia'), {b: 1}, 7); d.rule('-'); } }catch(e){} }
+  if(!tblNo){ try{ var __bg = bpGoSummary(items); if(__bg.length){
+   var __cur = 7, __first = true;
+   d.st({b: 1}); d.put('BORSA: ', true);
+   __bg.forEach(function(it, k){
+    var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/), num = m ? '  ' + m[1] + '  ' : '', lab = (m ? ' ' + m[2] : String(it)) + (k < __bg.length - 1 ? ',' : '');
+    var w = num.length + lab.length + 1;
+    if(__cur + w > d.cols && !__first){ d.put(''); d.st({b: 1}); d.put('       ', true); __cur = 7; }
+    d.st({b: 1}); if(num){ d.raw([0x1D, 0x42, 1]); d.put(d.c(num), true); d.raw([0x1D, 0x42, 0]); d.put(' ', true); } d.put(d.c(lab.replace(/^\s+/, '')) + ' ', true);
+    __cur += w; __first = false;
+   });
+   d.put(''); d.rule('-');
+  } }catch(e){} }
   var SV = bpSvcSplit(items);
   if(SV.deliv) d.lr('Consegna:', '+ ' + eur(SV.deliv), {b: 1});
   SV.extra.forEach(function(x){ d.lr('Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', '+ ' + eur(x.v), {b: 1}, 2); });
@@ -30132,8 +30144,11 @@ function compactMods(d, inf, S){
    d.p('PAGA CON POS', {a: 'c', b: 1, w: 2, h: 2}); d.p(eur(tot), {a: 'c', b: 1, w: 3, h: 3});
    d.p(isCons ? '*** PORTA IL POS ***' : '*** DA INCASSARE COL POS ***', {a: 'c', b: 1});
   } else {
-   var l1 = 'INCASSA ' + eur(tot) + ' ' + pay; var w1 = l1.length * 2 <= d.cols ? 2 : 1;
-   d.p(l1, {a: 'c', b: 1, w: w1, h: 2});
+   var amt = '  ' + d.c(eur(tot)) + '  ', pl = d.c(pay), head = 'INCASSA ';
+   var w1 = (head.length + amt.length) * 2 <= d.cols ? 2 : 1, one = (head.length + amt.length + 1 + pl.length) * w1 <= d.cols;
+   d.gap(6); d.st({a: 'c', b: 1, w: w1, h: 2}); d.put(head, true); d.raw([0x1D, 0x42, 1]); d.put(amt, true); d.raw([0x1D, 0x42, 0]);
+   if(one){ d.put(' ' + pl); } else { d.put(''); d.st({a: 'c', b: 1, w: w1, h: 2}); d.put(pl); }
+   d.gap(4);
    if(cashRaw){
     var m = String(cashRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN, l2;
     if(g > tot) l2 = 'Paga ' + money(g) + ' -> RESTO ' + eur(Math.round((g - tot) * 100) / 100); else l2 = 'Cassa: ' + cashRaw;
