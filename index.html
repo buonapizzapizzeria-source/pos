@@ -8911,6 +8911,7 @@ Se la foto e' lo scontrino/comanda di una piattaforma di consegna (logo o scritt
 - \`cliente\`: il nome cliente stampato (es. "Gian C"). \`indirizzo\`: se sotto "Dettagli cliente" e' stampato l'indirizzo di consegna, scrivilo nel formato "Via Nome Civico, CAP Citta'" (es. se e' stampato "36 Via Roma" / "${bpTplGet('restaurant.postalCode','')||'20100'}" / "${bpCity()||'Milano'}" scrivi "Via Roma 36, ${bpTplGet('restaurant.postalCode','')||'20100'} ${bpCity()||'Milano'}"). Nota: sulle piattaforme il numero civico e' spesso PRIMA del nome della via: riordinalo. NON includere la riga "Citofono" e il nome del cliente nell'indirizzo. Se non c'e' nessun indirizzo scrivi "". Non inventarlo mai. \`note\`: solo istruzioni utili (es. "NO POSATE"); se c'e' la riga "Citofono: X" aggiungi "citofono X" (es. "citofono Cornalba").
 - Telefoni sulle piattaforme (possono essere DUE): \`telefono_piattaforma\` = il numero della piattaforma/intermediario, di solito stampato dopo "Per contattare il cliente chiama:" (spesso con un codice di verifica), scritto con cifre e spazi come stampato (es. "02 9475 7275"), "" se non c'e'. \`codice_verifica\` = il codice dopo "codice di verifica" (es. "790 512 915"), "" se non c'e'. \`telefono\` = SOLO il numero diretto del cliente, se e' stampato separatamente; NON mettere qui il numero della piattaforma. Se e' presente un solo numero ed e' quello della piattaforma, \`telefono\` resta "".
 - \`righe\`: TUTTI i prodotti dello scontrino (anche salse, bibite, fritti), con la quantita' di ogni riga ("2x" = quantita 2) e il nome copiato dal menu se esiste. Nelle righe delle piattaforme "Con X" = modifica "+X" e "Senza X" = modifica "-X": separa SEMPRE ogni modifica con una virgola (es. "+cipolla, -piccante", mai "+cipolla -piccante"). Le SALSE stampate come righe a se' (sezione \"SALSE\" della piattaforma, o \"KETCHUP\"/\"MAIONESE\" con prezzo 0,00 sullo scontrino interno) sono BUSTINE singole: ogni salsa e' una riga autonoma con il suo nome (es. nome \"Ketchup\", quantita 2) e MAI una modifica (\`modifiche\`) di un panino, piadina o pizza, anche se nell'ordine ci sono panini/pizze. Solo se la salsa e' scritta DENTRO la riga di un panino (\"con maionese\") e' una modifica. NON trattare "Numero di prodotti", "Totale" o le intestazioni di categoria (es. "BEVANDE (4)") come prodotti.
+- JUST EAT, REGOLE SULLE RIGHE (b38.56): sullo scontrino Just Eat ogni pizza/panino elenca i suoi ingredienti. Se NESSUN ingrediente e' segnato "No" / "Senza" il prodotto e' COMPLETO: \`modifiche\` = "" e NON ricopiare la lista degli ingredienti. Registra SOLO le eccezioni (es. "No Pomodoro Fresco" => \`modifiche\` "-pomodoro fresco"; "Senza cipolla" => "-cipolla"). Una bevanda inclusa in un menu/combo (es. "Coca Cola Zero") NON e' una riga a se' e non ha prezzo: scrivila in \`note\` come "Bibita menu: Coca Cola Zero" (una per menu). Se lo scontrino riporta "GIA' PAGATO" / "Pagato online" => \`pagamento\` "online". Il numero dopo "Per contattare il cliente chiama" e' \`telefono_piattaforma\`, il "codice di verifica" e' \`codice_verifica\`.
 Uno scontrino di piattaforma e' sempre un ordine valido: ordine_presente = true.
 
 ### REGOLE SPECIFICHE PER CHIAMATE E WHATSAPP (v53):
@@ -9856,11 +9857,15 @@ let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__befo
      const pp = String(parsed.platformPhone || '').trim(), pcode = String(parsed.platformCode || '').trim();
      const cph = String(el('phone').value || '').trim();
      let bits = [];
-     if(pp) bits.push('📞 Piattaforma: ' + pp + (pcode ? ' (codice ' + pcode + ')' : ''));
-     if(cph) bits.push('📞 Cliente: ' + cph);
+     /* b38.56: numero della piattaforma nel campo telefono (cliccabile) quando il cliente non ha un numero diretto; codice di verifica nelle note */
+     if(pp && !cph){ try{ el('phone').value = pp; el('phone').dispatchEvent(new Event('input', {bubbles:true})); }catch(_pf){ bpWarn(_pf); } if(pcode) bits.push('🔑 Codice verifica: ' + pcode); }
+     else {
+      if(pp) bits.push('📞 Piattaforma: ' + pp + (pcode ? ' (codice ' + pcode + ')' : ''));
+      if(cph) bits.push('📞 Cliente: ' + cph);
+     }
      if(bits.length){
       const cur3 = String(el('notes').value || '').trim();
-      if(cur3.indexOf('📞 Piattaforma') < 0 && cur3.indexOf('📞 Cliente') < 0) el('notes').value = (cur3 ? cur3 + ' · ' : '') + bits.join(' · ');
+      if(cur3.indexOf('📞 Piattaforma') < 0 && cur3.indexOf('📞 Cliente') < 0 && cur3.indexOf('🔑 Codice verifica') < 0) el('notes').value = (cur3 ? cur3 + ' · ' : '') + bits.join(' · ');
       __platLog += (__platLog ? '<br>' : '') + bits.map(esc).join(' · ');
      }
     }catch(_ph){ bpWarn(_ph); }
