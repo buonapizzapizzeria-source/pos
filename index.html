@@ -12717,6 +12717,8 @@ function bpShopFooterParts(){
 }
 /* b38.43 step 2 · ricevuta COMPATTA in HTML (RawBT raster / window.print): stessa logica di compactReceiptDoc */
 function bpReceiptQrOn(){ try{ return !(window.TemplateConfig && window.TemplateConfig.get('ops.receiptQr', true) === false); }catch(e){ return true; } }
+/* b38.43f: Classico = percorso di stampa ORIGINALE (nessuna coda, nessun invio a pezzi, nessun pulitore), isolato dal Compatto */
+window.bpLegacyPrint = function(){ try{ return window.TemplateConfig && window.TemplateConfig.get('ops.receiptStyle', 'compact') === 'legacy'; }catch(e){ return false; } };
 function bpReceiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
 function bpAllergyHtmlCompact(ALG){
  var seen = {}, tags = [];
@@ -29028,9 +29030,9 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
   };
  })(); }
  function sendToRawBT(tickets){ /* tickets = [[canvas,...], ...]: un taglio dopo ogni gruppo */
- var parts = [];
+ var parts = (window.bpLegacyPrint && window.bpLegacyPrint()) ? [new Uint8Array([0x1B, 0x40])] : [];
  tickets.forEach(function(cvs){
- parts.push(new Uint8Array([0x1B, 0x40, 0x1B, 0x74, 0x13])); /* b38.43: ESC @ + ESC t 19 (CP858) a inizio di ogni ticket */
+ if(!(window.bpLegacyPrint && window.bpLegacyPrint())) parts.push(new Uint8Array([0x1B, 0x40, 0x1B, 0x74, 0x13])); /* b38.43: ESC @ + ESC t 19 (CP858) a inizio di ogni ticket */
  cvs.forEach(function(cv){ toRaster(cv).forEach(function(b){ parts.push(b); }); });
  parts.push(new Uint8Array([0x1B, 0x64, 0x01, 0x1D, 0x56, 0x42, 0x00]));
  });
@@ -29189,6 +29191,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  };
  /* byte verso la stampante: dentro un lavoro "print" parte subito (il lavoro aspetta che finisca), da solo entra in coda */
  Q.send = function(label, fn, meta){
+  if(window.bpLegacyPrint && window.bpLegacyPrint()) return Promise.resolve().then(fn); /* Classico: diretto */
   var c = Q.cur;
   if(c && c.layer){ var p = Promise.resolve().then(fn); c.pend.push(p.catch(function(){})); return p; }
   return Q.run(label, fn, meta, false);
@@ -29218,7 +29221,10 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
   }
   return step();
  }
- Q.wsWrite = function(ws, u8){ return wsWriteChunks(ws, u8, {chunks: 0, sent: 0}); };
+ Q.wsWrite = function(ws, u8){
+  if(window.bpLegacyPrint && window.bpLegacyPrint()){ ws.send(u8); return Promise.resolve(); } /* Classico: un solo invio, come prima */
+  return wsWriteChunks(ws, u8, {chunks: 0, sent: 0});
+ };
  /* invio diretto (USB / BLE / Seriale / ponte WiFi): coda + registro */
  Q.direct = function(u8, pathFn, fn){
   return Q.send('bytes', function(){
@@ -29277,8 +29283,35 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
    return sleep(1300).then(function(){ return ok; }); /* l'intent non dice quando finisce: tengo occupata la coda */
   });
  }
- window.bpRawbtSend = function(u8){ return rbWs(u8, {chunks: 0, sent: 0}).then(function(r){ return !!r.ok; }); };
+ /* Classico: copia IDENTICA del vecchio invio RawBT (v99): un solo send, attesa buffer + 250 ms, poi intent */
+ var lgDown = 0;
+ function lgSend(u8){
+  return new Promise(function(resolve){
+   if(Date.now() < lgDown || typeof WebSocket === 'undefined') return resolve(false);
+   var done = false, ws = null, t = null;
+   function fin(ok){ if(done) return; done = true; clearTimeout(t); if(!ok) lgDown = Date.now() + 20000; try{ if(ws) ws.close(1000, 'done'); }catch(e){} resolve(ok); }
+   try{
+    ws = new WebSocket('ws://127.0.0.1:40213/'); ws.binaryType = 'arraybuffer';
+    t = setTimeout(function(){ fin(false); }, 4000);
+    ws.onerror = function(){ fin(false); };
+    ws.onopen = function(){
+     try{
+      ws.send(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength));
+      (function w(){ if(done) return; if(ws.bufferedAmount > 0) setTimeout(w, 40); else setTimeout(function(){ fin(true); }, 250); })();
+     }catch(e){ fin(false); }
+    };
+   }catch(e){ fin(false); }
+  });
+ }
+ function lgDeliver(u8){
+  return lgSend(u8).then(function(ok){
+   if(ok){ afterPrint(); toast('🖨️ Stampa inviata (background)'); }
+   else if(typeof origIntent === 'function') origIntent(u8);
+  });
+ }
+ window.bpRawbtSend = function(u8){ if(window.bpLegacyPrint && window.bpLegacyPrint()) return lgSend(u8); return rbWs(u8, {chunks: 0, sent: 0}).then(function(r){ return !!r.ok; }); };
  window.bpRawbtDeliver = function(u8){
+  if(window.bpLegacyPrint && window.bpLegacyPrint()) return lgDeliver(u8);
   return Q.send('bytes', function(){ return rawbtTransmit(u8); }, {}).catch(function(e){
    var c = ctx(); plog({job: c.job, order: c.order, seq: c.seq, path: 'RawBT', bytes: u8 && u8.length, ok: false, err: e && e.message ? e.message : e});
    return false;
@@ -29289,7 +29322,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  function seqOf(){ try{ var b = document.querySelector('#receiptContainer .bp-seq-banner'); return b ? b.getAttribute('data-seq') : null; }catch(e){ return null; } }
  if(typeof bpAddPrintReceiptLayer !== 'function') console.error('[bp] bpAddPrintReceiptLayer mancante: coda di stampa non attiva');
  else bpAddPrintReceiptLayer(25, function(format, next){
-  if(format !== '80mm') return next(format);
+  if(format !== '80mm' || (window.bpLegacyPrint && window.bpLegacyPrint())) return next(format); /* Classico: come prima, senza coda */
   var rc = document.getElementById('receiptContainer'), po = null;
   try{ po = currentPrintedOrder; }catch(e){}
   var html = rc ? rc.innerHTML : null, oid = (po && po.id != null) ? String(po.id) : null, seq = seqOf();
@@ -29405,7 +29438,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  s = String(s == null ? '' : s).replace(/[\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu, '');
  if(words !== false) EMO.forEach(function(e){ s = s.replace(e[0], ' ' + e[1] + ' '); });
  s = s.replace(STRIP, '');
- if(window.sanitizeEscPosText) s = window.sanitizeEscPosText(s); /* b38.43: niente byte di controllo / emoji / surrogati */
+ if(window.sanitizeEscPosText && !(window.bpLegacyPrint && window.bpLegacyPrint())) s = window.sanitizeEscPosText(s); /* b38.43: niente byte di controllo / emoji / surrogati */
  PUN.forEach(function(e){ s = s.replace(e[0], e[1]); });
  if(cp !== 'cp858' && cp !== 'cp1252') s = s.replace(/\u20AC/g, 'EUR ');
  if(cp !== 'cp858' && cp !== 'cp437') s = s.replace(/\u2514\u2500?/g, '+-').replace(/\u2500/g, '-');
@@ -30600,7 +30633,7 @@ try{
  function send(u8){
  /* b38.43: ogni invio diretto passa dalla coda unica e finisce nel registro (RawBT lo registra da solo) */
  var p = sendChain.then(function(){
- if(!window.bpPrintQueue || cfg.transport === 'rawbt') return doSend(u8);
+ if(!window.bpPrintQueue || cfg.transport === 'rawbt' || (window.bpLegacyPrint && window.bpLegacyPrint())) return doSend(u8); /* Classico: percorso originale */
  return window.bpPrintQueue.direct(u8, function(){ return bpPathInfo(u8); }, function(){ return doSend(u8); });
  });
  sendChain = p.catch(function(){}); return p;
