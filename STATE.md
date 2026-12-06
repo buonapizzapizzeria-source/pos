@@ -201,3 +201,5 @@
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
 - `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`. `supabase-js` = `2.119.2`.
+
+- b38.43 خطوة 2: ops.receiptStyle (compact افتراضي / legacy) في ESC/POS · كاش sw v319 · sw-order v55 · PR #579

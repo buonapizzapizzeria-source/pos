@@ -29635,6 +29635,7 @@ function vsDoc(d, VS, title){
 
 /* ================= RICEVUTA CLIENTE ================= */
  function receiptDoc(d, o, items){
+ if(receiptStyle() === 'compact'){ var __s0 = {b: d.buf.length, p: d.pv.length}; try{ return compactReceiptDoc(d, o, items); }catch(eCmp){ try{ bpWarn(eCmp); }catch(e2){} d.buf.length = __s0.b; d.pv.length = __s0.p; } }
  var parsedNotes = splitTimeAndNotes(o.notes);
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
  var foodItems = items.filter(function(i){ return !bpIsSvc(i.product_name); });
@@ -29825,7 +29826,90 @@ function vsDoc(d, VS, title){
  return d;
  }
 
-/* Prima forno (testo ESC/POS) */
+/* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
+ function receiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
+ function compactMods(d, inf){
+  var I = '   ';
+  if(inf.gusti){
+   inf.gusti.parts.forEach(function(pt){ d.p(I + (1) + '/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), {b: 1}, 7); (pt.mods || []).forEach(function(t){ t = String(t); d.p(I + '  ' + (/^senza\s+/i.test(t) ? '- ' + t.replace(/^senza\s+/i, '') : (t.charAt(0) === '+' ? '+ ' + t.replace(/^\+\s*/, '') : '! ' + t)), {b: 1}, 9); }); });
+  }
+  if(inf.solo){ try{ d.p(I + '! ' + bpSoloText(inf.soloKeep), {b: 1}, 7); }catch(e){ d.p(I + '! SOLO', {b: 1}, 7); } }
+  if(!inf.solo) inf.rem.forEach(function(x){ d.p(I + '- ' + x, {b: 1}, 7); });
+  inf.add.forEach(function(x){ d.p(I + '+ ' + x, {b: 1}, 7); });
+  inf.notes.forEach(function(x){ d.p(I + '! ' + x, {b: 1}, 7); });
+  inf.other.forEach(function(x){ d.p(I + '! ' + x, {b: 1}, 7); });
+ }
+ function compactReceiptDoc(d, o, items){
+  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
+  var cashRaw = pn.cashInfo, notes = pn.cleanNotes || '';
+  if(tblNo && notes) notes = String(notes).replace(/(?:🍽️?\s*)?\btavolo\s*(?:n[°o.]?\s*)?\d{1,3}\b[\s·,;\-–]*/gi, '').trim();
+  var custRaw = String(o.customer_name || '').trim();
+  var custIsTable = !!tblNo && /^(?:🍽️?\s*)?tavolo\s*(?:n[°o.]?\s*)?\d{1,3}$/i.test(custRaw);
+  var regHM = ''; try{ regHM = fmtHM(o.created_at); }catch(e){}
+  var tl = isCons ? 'DOMICILIO' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'ASPORTO'));
+  try{ if(window.bpShop.popt('logo')) d.logo(); }catch(e){}
+  try{ if(window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); d.p(String(c0.name || bpBrandName()), {a: 'c', b: 1}); } }catch(e){}
+  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) d.p('>>> ONLINE <<<', {a: 'c', b: 1, h: 2}); }catch(e){}
+  d.p(tl, {a: 'c', b: 1, w: 2, h: 2});
+  var t0 = pn.time ? d.c(pn.time) : '';
+  if(t0){ var tt = /^\d/.test(t0) ? 'ORE ' + t0 : t0.toUpperCase(); var tw = tt.length * 3 <= d.cols ? 3 : (tt.length * 2 <= d.cols ? 2 : 1); d.p(tt, {a: 'c', b: 1, w: tw, h: 3}); }
+  var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
+  if(sq) d.p(sq, {a: 'c', b: 1, w: 4, h: 4});
+  if(bpPOpt('ordine')) d.p('#' + o.id, {a: 'c', b: 1});
+  try{ if(window.bpShop.isCopy(o)) d.p('*** COPIA ***', {a: 'c', b: 1, h: 2}); }catch(e){}
+  if(regHM) d.p('reg. ' + regHM, {a: 'c', f: 'B'});
+  try{ var ALG = bpAllergyScan(items, notes); if(ALG.any){ d.rule('*'); d.p('ALLERGIE / SENZA GLUTINE', {a: 'c', b: 1, h: 2}); ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name + ' [' + r.tags.join(' / ') + ']', {b: 1, h: 2}, 3); }); if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1, h: 2}, 6); d.rule('*'); } }catch(e){}
+  d.rule('-');
+  var totalQty = 0;
+  items.forEach(function(i){
+   var inf = itemInfo(i);
+   if(inf.service){ d.lr(inf.title, money(i.line_total), {}, 3); return; }
+   totalQty += inf.qty;
+   var hd = inf.head;
+   if(inf.menuRow && !/^men[uù]\b/i.test(hd)) hd = 'Menu ' + hd;
+   try{ var cl = bpCompletoLabel(i); if(cl) hd += ' (' + cl + ')'; }catch(e){}
+   d.item(String(inf.qty) + 'x', hd, money(i.line_total).padStart(8, ' '), {b: 1, h: 2}, 4, 8);
+   if(inf.qty > 1) d.p('   ' + inf.qty + ' x ' + money(bpUnitPrice(i)), {f: 'B'});
+   compactMods(d, inf);
+  });
+  if(!items.length) d.p('Nessun prodotto registrato.', {a: 'c'});
+  if(notes){ d.rule('-'); d.p('! ' + notes, {b: 1, h: 2}, 2); }
+  d.rule('-');
+  /* cliente (parte bassa, prima dei totali) */
+  if(!custIsTable && (custRaw || isCons)) d.p(custRaw || 'Cliente', {b: 1, w: 2, h: 2});
+  if(o.address) d.p(o.address, {b: 1, h: 2, u: 1});
+  if(o.phone) d.p('Tel. ' + o.phone, {b: 1, h: 2});
+  if(custRaw || o.address || o.phone) d.rule('-');
+  var SV = bpSvcSplit(items);
+  if(SV.deliv) d.lr('Consegna:', '+ ' + eur(SV.deliv), {b: 1});
+  SV.extra.forEach(function(x){ d.lr('Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', '+ ' + eur(x.v), {b: 1}, 2); });
+  SV.disc.forEach(function(x){ d.lr('Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', '- ' + eur(x.v), {b: 1}, 2); });
+  var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
+  var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
+  d.rule('=');
+  if(paid){
+   d.p('PAGATO', {a: 'c', b: 1, w: 3, h: 3}); d.p('TOTALE ' + eur(tot) + ' - ' + totalQty + ' pz', {a: 'c', b: 1});
+  } else if(posDue){
+   d.p('PAGA CON POS', {a: 'c', b: 1, w: 2, h: 2}); d.p(eur(tot), {a: 'c', b: 1, w: 3, h: 3});
+   d.p(isCons ? '*** PORTA IL POS ***' : '*** DA INCASSARE COL POS ***', {a: 'c', b: 1});
+  } else {
+   var l1 = 'INCASSA ' + eur(tot) + ' ' + pay; var w1 = l1.length * 2 <= d.cols ? 2 : 1;
+   d.p(l1, {a: 'c', b: 1, w: w1, h: 2});
+   if(cashRaw){
+    var m = String(cashRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN, l2;
+    if(g > tot) l2 = 'Paga ' + money(g) + ' -> RESTO ' + eur(Math.round((g - tot) * 100) / 100); else l2 = 'Cassa: ' + cashRaw;
+    d.p(l2, {a: 'c', b: 1, h: 2});
+   }
+  }
+  d.rule('=');
+  /* QR Google Maps per il fattorino */
+  if(isCons && o.address && cfg.qrMap !== 0){
+   try{ d.p('Naviga:', {a: 'c', f: 'B'}); d.qrCode('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address)), 6); d.blank(1); }catch(e){}
+  }
+  return d;
+ }
+ /* Prima forno (testo ESC/POS) */
 function prefoDoc(d, items){
 try{
  var G = window.bpPreFo ? bpPreFo.groups(items) : []; if(!G.length) return;
@@ -29959,7 +30043,7 @@ try{
  function orderDoc(o, items, kitchenOnly){
  var kit = hasKitchen(items) && (!!kitchenOnly || cfg.kitchen !== 0);
  var rc = null, kt = null;
- if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; }
+ if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() !== 'compact'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; }
  if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; }
  var docs = [rc, kt].filter(Boolean);
  return {
