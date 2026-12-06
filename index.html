@@ -28032,10 +28032,10 @@ function parse(txt){var out=[];txt=String(txt||'');
  else{f.forEach(function(x){if(!x)return;if(!r.phone&&isPhone(x))r.phone=x;else if(!r.address&&STREET.test(x))r.address=x;else if(!r.name)r.name=x;else if(!r.address)r.address=x});}
  if(r.name||r.phone)out.push(r)});return out}
 /* ---- UI ---- */
-function open(){if($('#rbOv'))return;var o=document.createElement('div');o.id='rbOv';document.body.appendChild(o);o.addEventListener('click',onClick);o.addEventListener('input',function(e){if(e.target.id==='rbQ'){ST.q=e.target.value;ST.lim=60;list()}});
+function open(pk0){if($('#rbOv'))return;ST.pick=typeof pk0==='function'?pk0:null;var o=document.createElement('div');o.id='rbOv';if(ST.pick)o.style.zIndex='2147483600';document.body.appendChild(o);o.addEventListener('click',onClick);o.addEventListener('input',function(e){if(e.target.id==='rbQ'){ST.q=e.target.value;ST.lim=60;list()}});
  if(typeof fetchAllOrders==='function'&&!ST.full)fetchAllOrders().then(function(r){if(Array.isArray(r)&&r.length){ST.full=r;list()}}).catch(function(){});
  draw()}
-function close(){stopMic();var o=$('#rbOv');if(o)o.remove()}
+function close(){stopMic();ST.pick=null;var o=$('#rbOv');if(o)o.remove()}
 function draw(){var o=$('#rbOv');if(!o)return;var keep=($('#rbQ',o)||{}).value;
  var CH=[['all','👥 Tutti'],['fed','⭐ Fedeli'],['new','🆕 Nuovi'],['ina','💤 Inattivi']],SO=[['rec','🕒 Recenti'],['az','🔤 A–Z'],['top','🏆 Più ordini']];
  o.innerHTML='<div class="rb-h"><b>📒 Rubrica clienti · دفتر العملاء</b><small id="rbN"></small><button class="rb-x" data-a="close">✕</button></div><div class="rb-t"><div class="rb-qw"><input id="rbQ" class="rb-q" type="search" placeholder="🔍 Nome, telefono o via · ابحث" autocomplete="off" value="'+E(ST.q)+'"><button type="button" class="rb-mic'+(ST.rec?' on':'')+'" data-a="mic" data-noar="1" title="Cerca a voce · بحث صوتي" aria-label="Cerca a voce">🎤</button></div><div class="rb-chips">'+CH.map(function(c){return '<button data-f="'+c[0]+'" class="'+(ST.f===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'<span style="flex:0 0 8px"></span>'+SO.map(function(c){return '<button data-s="'+c[0]+'" class="'+(ST.s===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div></div><div class="rb-l" id="rbL"></div><div class="rb-f"><button class="pri" data-a="new">＋ Nuovo</button><button data-a="imp">⬆️ Importa</button><button data-a="exp">⬇️ Esporta</button></div>';
@@ -28109,6 +28109,7 @@ function onClick(e){var t=e.target.closest('[data-a],[data-f],[data-s]');if(!t)r
  else if(a==='clean'){if(confirm('Rimuovere dalla rubrica i contatti senza telefono? (gli ordini non vengono toccati)')){for(var q=customerDirectory.length-1;q>=0;q--)if(pk(customerDirectory[q].phone).length<6)customerDirectory.splice(q,1);persist();list()}}
  else if(a==='his'&&x){var i=+card.getAttribute('data-i');ST.open=ST.open===i?-1:i;list()}
  else if(a==='edit'&&x)form(x.c);
+ else if(a==='use'&&x&&ST.pick){var c0=x.c,cb=ST.pick;close();try{cb(c0)}catch(z){console.warn(z)}}
  else if(a==='use'&&x){var c=x.c;close();try{switchTab('new')}catch(z){}setTimeout(function(){setF('customer',c.name);setF('phone',c.phone);setF('address',c.address);var n=document.getElementById('notes');if(n&&c.note&&n.value.toLowerCase().indexOf(c.note.toLowerCase())<0)setF('notes',(n.value?n.value+', ':'')+c.note);if(document.activeElement)document.activeElement.blur()},200)}}
 /* ---- punti di ingresso ---- */
 function mount(){
@@ -53554,33 +53555,26 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
  function W(e){ try{ if(window.bpWarn) window.bpWarn(e); }catch(x){} }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
  function dg(s){ return String(s || '').replace(/\D/g, ''); }
- /* ---------- rubrica nel modulo buoni ---------- */
- var BOX = 'bpVcSug', busy = false;
- function dir(){ try{ return (typeof customerDirectory !== 'undefined' && customerDirectory) || []; }catch(e){ return []; } }
- function hideSug(){ var b = document.getElementById(BOX); if(b) b.remove(); }
- function isVField(t){ return t && t.id && /^(vName|vPhone|aName)$/.test(t.id) && document.getElementById('bpVm') && document.getElementById('bpVm').contains(t); }
- function showSug(inp){
-  if(busy || !isVField(inp)) return;
-  var q = inp.value.trim().toLowerCase(), qd = dg(inp.value), all = dir().filter(function(c){ return c && (c.name || c.phone); }), res;
-  res = !q ? all.slice(0, 6) : all.filter(function(c){ return String(c.name || '').toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && dg(c.phone).indexOf(qd) >= 0); }).slice(0, 6);
-  hideSug(); if(!res.length) return;
-  var row = inp.closest('.v-row2') || inp.parentNode, b = document.createElement('div');
-  b.id = BOX; b.className = 'no-print'; b.style.cssText = 'margin:6px 0;background:#fff;border:2px solid #c7d2fe;border-radius:12px;overflow:hidden';
-  b.innerHTML = '<div style="padding:4px 10px;font-size:12px;font-weight:700;color:#4338ca;background:#eef2ff">📒 Rubrica · دفتر العملاء</div>' + res.map(function(c, i){
-   return '<button type="button" data-i="' + i + '" style="display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border:0;border-top:1px solid #e5e7eb;background:#fff;font-size:15px;text-align:start"><b>' + esc(c.name || '—') + '</b><span dir="ltr" style="color:#475569">' + esc(c.phone || '') + '</span></button>'; }).join('');
-  row.parentNode.insertBefore(b, row.nextSibling); b._res = res;
+ /* ---------- rubrica nel modulo buoni: bottone che apre la rubrica completa (ricerca nome/telefono/via/voce) e riporta il cliente scelto ---------- */
+ function addRub(){
+  var m = document.getElementById('bpVm'); if(!m) return;
+  ['vName', 'aName'].forEach(function(id){
+   var f = document.getElementById(id); if(!f || document.getElementById('bpVcRub' + id)) return;
+   var row = f.closest('.v-row2') || f.parentNode, b = document.createElement('button');
+   b.type = 'button'; b.id = 'bpVcRub' + id; b.className = 'no-print';
+   b.style.cssText = 'display:block;width:100%;margin:8px 0 2px;min-height:46px;border-radius:12px;border:2px solid #4338ca;background:#eef2ff;color:#3730a3;font-weight:800;font-size:15px';
+   b.textContent = '📒 Rubrica clienti · دفتر العملاء';
+   b.addEventListener('click', function(){
+    if(!window.bpRubrica){ alert('Rubrica non disponibile'); return; }
+    window.bpRubrica(function(c){
+     try{ var n = document.getElementById(id); if(n && c.name){ n.value = c.name; n.dispatchEvent(new Event('input', {bubbles: true})); }
+      var p = document.getElementById('vPhone'); if(p && c.phone){ p.value = c.phone; p.dispatchEvent(new Event('input', {bubbles: true})); } }catch(x){ W(x); }
+    });
+   });
+   row.parentNode.insertBefore(b, row.nextSibling);
+  });
  }
- document.addEventListener('input', function(e){ if(isVField(e.target)) showSug(e.target); }, true);
- document.addEventListener('focusin', function(e){ if(isVField(e.target)) showSug(e.target); else if(!(e.target.closest && e.target.closest('#' + BOX))) hideSug(); }, true);
- document.addEventListener('pointerdown', function(e){ if(e.target.closest && e.target.closest('#' + BOX)) e.preventDefault(); }, true);
- document.addEventListener('click', function(e){
-  var bt = e.target.closest && e.target.closest('#' + BOX + ' button[data-i]'); if(!bt) return;
-  var box = document.getElementById(BOX), c = box && box._res && box._res[+bt.getAttribute('data-i')], m = document.getElementById('bpVm'); if(!c || !m) return;
-  busy = true;
-  try{ ['vName', 'aName'].forEach(function(id){ var f = document.getElementById(id); if(f && c.name){ f.value = c.name; f.dispatchEvent(new Event('input', {bubbles: true})); } });
-   var p = document.getElementById('vPhone'); if(p && c.phone){ p.value = c.phone; p.dispatchEvent(new Event('input', {bubbles: true})); } }catch(x){ W(x); }
-  busy = false; hideSug();
- }, true);
+ new MutationObserver(function(){ addRub(); }).observe(document.body, {childList: true});
  /* ---------- microfono flottante su ogni campo di testo ---------- */
  var btn = null, cur = null, rec = null, base = '', num = false, hideT = 0;
  function eligible(e){
@@ -53595,7 +53589,7 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
  function mk(){
   if(btn) return btn;
   btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', 'Dettatura vocale · إملاء صوتي'); btn.textContent = '🎤';
-  btn.style.cssText = 'position:fixed;z-index:2147483000;display:none;width:42px;height:42px;border-radius:21px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:20px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation';
+  btn.style.cssText = 'position:fixed;z-index:2147483640;display:none;width:42px;height:42px;border-radius:21px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:20px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation';
   ['pointerdown', 'mousedown', 'touchstart'].forEach(function(n){ btn.addEventListener(n, function(e){ e.preventDefault(); }, {passive: false}); });
   btn.addEventListener('click', toggle); document.body.appendChild(btn); return btn;
  }
