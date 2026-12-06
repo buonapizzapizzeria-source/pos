@@ -207,3 +207,4 @@
 - b38.43 خطوة 2 (تذكرة المطبخ compact) · كاش sw v321 · sw-order v57 · PR #580
 - b38.43 ملاحظات التجربة · كاش sw v322 · sw-order v58
 - b38.43 Sintesi/Forno/Borsa · كاش sw v323 · sw-order v59
+- b38.43 ritocchi visivi · cache sw v324 · sw-order v60
