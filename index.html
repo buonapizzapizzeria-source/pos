@@ -53547,5 +53547,93 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
  if(typeof bpAddTabLayer==='function')bpAddTabLayer(200,function(name,next){if(name==='turni'){open();return}close();return next(name)});
 })();
 </script>
+<script id="bpFieldMicJs">
+/* b38.52: (1) rubrica clienti nel modulo buoni (suggerimenti da customerDirectory); (2) microfono 🎤 flottante su ogni campo di testo (dettatura) */
+(function(){
+ if(window.__bpFMic) return; window.__bpFMic = true;
+ function W(e){ try{ if(window.bpWarn) window.bpWarn(e); }catch(x){} }
+ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+ function dg(s){ return String(s || '').replace(/\D/g, ''); }
+ /* ---------- rubrica nel modulo buoni ---------- */
+ var BOX = 'bpVcSug', busy = false;
+ function dir(){ try{ return (typeof customerDirectory !== 'undefined' && customerDirectory) || []; }catch(e){ return []; } }
+ function hideSug(){ var b = document.getElementById(BOX); if(b) b.remove(); }
+ function isVField(t){ return t && t.id && /^(vName|vPhone|aName)$/.test(t.id) && document.getElementById('bpVm') && document.getElementById('bpVm').contains(t); }
+ function showSug(inp){
+  if(busy || !isVField(inp)) return;
+  var q = inp.value.trim().toLowerCase(), qd = dg(inp.value), all = dir().filter(function(c){ return c && (c.name || c.phone); }), res;
+  res = !q ? all.slice(0, 6) : all.filter(function(c){ return String(c.name || '').toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && dg(c.phone).indexOf(qd) >= 0); }).slice(0, 6);
+  hideSug(); if(!res.length) return;
+  var row = inp.closest('.v-row2') || inp.parentNode, b = document.createElement('div');
+  b.id = BOX; b.className = 'no-print'; b.style.cssText = 'margin:6px 0;background:#fff;border:2px solid #c7d2fe;border-radius:12px;overflow:hidden';
+  b.innerHTML = '<div style="padding:4px 10px;font-size:12px;font-weight:700;color:#4338ca;background:#eef2ff">📒 Rubrica · دفتر العملاء</div>' + res.map(function(c, i){
+   return '<button type="button" data-i="' + i + '" style="display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border:0;border-top:1px solid #e5e7eb;background:#fff;font-size:15px;text-align:start"><b>' + esc(c.name || '—') + '</b><span dir="ltr" style="color:#475569">' + esc(c.phone || '') + '</span></button>'; }).join('');
+  row.parentNode.insertBefore(b, row.nextSibling); b._res = res;
+ }
+ document.addEventListener('input', function(e){ if(isVField(e.target)) showSug(e.target); }, true);
+ document.addEventListener('focusin', function(e){ if(isVField(e.target)) showSug(e.target); else if(!(e.target.closest && e.target.closest('#' + BOX))) hideSug(); }, true);
+ document.addEventListener('pointerdown', function(e){ if(e.target.closest && e.target.closest('#' + BOX)) e.preventDefault(); }, true);
+ document.addEventListener('click', function(e){
+  var bt = e.target.closest && e.target.closest('#' + BOX + ' button[data-i]'); if(!bt) return;
+  var box = document.getElementById(BOX), c = box && box._res && box._res[+bt.getAttribute('data-i')], m = document.getElementById('bpVm'); if(!c || !m) return;
+  busy = true;
+  try{ ['vName', 'aName'].forEach(function(id){ var f = document.getElementById(id); if(f && c.name){ f.value = c.name; f.dispatchEvent(new Event('input', {bubbles: true})); } });
+   var p = document.getElementById('vPhone'); if(p && c.phone){ p.value = c.phone; p.dispatchEvent(new Event('input', {bubbles: true})); } }catch(x){ W(x); }
+  busy = false; hideSug();
+ }, true);
+ /* ---------- microfono flottante su ogni campo di testo ---------- */
+ var btn = null, cur = null, rec = null, base = '', num = false, hideT = 0;
+ function eligible(e){
+  if(!e || !e.tagName) return false;
+  if(e.tagName === 'INPUT'){ var ty = (e.getAttribute('type') || 'text').toLowerCase(); if(['text', 'search', 'tel', 'email', 'url'].indexOf(ty) < 0) return false; }
+  else if(e.tagName !== 'TEXTAREA') return false;
+  if(e.readOnly || e.disabled || e.hasAttribute('data-nomic') || e.getAttribute('data-mic') || e.classList.contains('has-mic')) return false;
+  if(/pass|pin|key|token|secret|otp|anon|apikey/i.test((e.id || '') + ' ' + (e.name || '') + ' ' + (e.getAttribute('autocomplete') || ''))) return false;
+  var f = e.closest('.field') || e.parentNode; if(f && f.querySelector && f.querySelector('.mic-btn,[data-gmic],[data-mic-btn]')) return false;
+  var r = e.getBoundingClientRect(); return r.width >= 60 && r.height >= 20;
+ }
+ function mk(){
+  if(btn) return btn;
+  btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', 'Dettatura vocale · إملاء صوتي'); btn.textContent = '🎤';
+  btn.style.cssText = 'position:fixed;z-index:2147483000;display:none;width:42px;height:42px;border-radius:21px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:20px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation';
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(function(n){ btn.addEventListener(n, function(e){ e.preventDefault(); }, {passive: false}); });
+  btn.addEventListener('click', toggle); document.body.appendChild(btn); return btn;
+ }
+ function place(){
+  if(!cur || !btn) return; if(!document.body.contains(cur)){ btn.style.display = 'none'; return; }
+  var r = cur.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight){ btn.style.display = 'none'; return; }
+  var x = Math.max(4, Math.min(r.right - 46, innerWidth - 48)), y = r.top - 22; if(y < 4) y = Math.min(r.top + 2, innerHeight - 48);
+  btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.display = 'block';
+ }
+ function setOn(on){ if(btn){ btn.style.background = on ? '#dc2626' : '#1d4ed8'; btn.textContent = on ? '⏹' : '🎤'; } }
+ function toggle(){
+  if(rec){ try{ rec.stop(); }catch(e){ W(e); } return; }
+  var inp = cur; if(!inp) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ try{ alert('Il riconoscimento vocale non è supportato da questo browser.'); }catch(e){} return; }
+  var ty = (inp.getAttribute('type') || '').toLowerCase(), im = (inp.getAttribute('inputmode') || '').toLowerCase();
+  num = ty === 'tel' || im === 'tel' || im === 'numeric' || im === 'decimal';
+  base = (!num && inp.value) ? inp.value.replace(/\s+$/, '') + ' ' : '';
+  var r;
+  try{ r = new SR(); r.lang = (typeof bpVoiceLang === 'function') ? bpVoiceLang() : 'it-IT'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3; r.bpSilenceMs = 1800; }catch(e){ W(e); return; }
+  r.onresult = function(e){
+   var t = ''; for(var i = 0; i < e.results.length; i++){ var x = String(e.results[i][0].transcript || '').trim(); if(x) t += (t ? ' ' : '') + x; }
+   var v = t;
+   if(num){ try{ v = (typeof bpArDigits === 'function' ? bpArDigits(t) : t).toLowerCase().replace(/[a-z]+/g, function(w){ return (typeof PK_DIG !== 'undefined' && PK_DIG[w] != null) ? PK_DIG[w] : w; }); }catch(e2){} v = v.replace(ty === 'tel' || im === 'tel' ? /[^\d+]/g : /[^\d,.]/g, ''); }
+   inp.value = base + v; inp.dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  r.onend = r.onerror = function(){ rec = null; setOn(false); try{ inp.dispatchEvent(new Event('change', {bubbles: true})); }catch(e){} };
+  try{ r.start(); rec = r; setOn(true); try{ inp.focus(); }catch(e){} }catch(e){ W(e); rec = null; setOn(false); }
+ }
+ document.addEventListener('focusin', function(e){
+  clearTimeout(hideT);
+  if(rec && e.target !== cur){ try{ rec.stop(); }catch(x){} }
+  if(eligible(e.target)){ cur = e.target; mk(); setOn(!!rec); place(); } else if(btn && !rec) btn.style.display = 'none';
+ }, true);
+ document.addEventListener('focusout', function(e){ if(e.target !== cur) return; clearTimeout(hideT); hideT = setTimeout(function(){ if(btn && !rec && document.activeElement !== cur) btn.style.display = 'none'; }, 350); }, true);
+ ['scroll', 'resize'].forEach(function(n){ window.addEventListener(n, place, true); });
+ try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize', place); window.visualViewport.addEventListener('scroll', place); } }catch(e){}
+ document.addEventListener('input', function(e){ if(e.target === cur) place(); }, true);
+})();
+</script>
 </body>
 </html>
