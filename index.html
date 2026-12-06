@@ -12705,6 +12705,11 @@ function bpShopFooterParts(){
 /* b38.43 step 2 · ricevuta COMPATTA in HTML (RawBT raster / window.print): stessa logica di compactReceiptDoc */
 function bpReceiptQrOn(){ try{ return !(window.TemplateConfig && window.TemplateConfig.get('ops.receiptQr', true) === false); }catch(e){ return true; } }
 function bpReceiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
+function bpAllergyHtmlCompact(ALG){
+ var seen = {}, tags = [];
+ ALG.rows.forEach(function(r){ r.tags.forEach(function(t){ var k = String(t).toUpperCase(); if(!seen[k]){ seen[k] = 1; tags.push(k); } }); });
+ return '<div style="margin:3px 6px;color:#000"><div style="background:#000;color:#fff;text-align:center;font-size:14px;font-weight:950;padding:2px 4px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">ALLERGIA: ' + esc(tags.join(' / ')) + '</div>' + ALG.rows.map(function(r){ return '<div style="font-size:15px;font-weight:900;line-height:1.2">' + r.q + '× ' + esc(r.name) + '</div>'; }).join('') + (ALG.note ? '<div style="font-size:15px;font-weight:900">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
+}
 function buildCompactReceiptHtml(o, items){
  var DP = window.bpDirectPrint; if(!DP || typeof DP.itemInfo !== 'function' || !window.bpShop) return '';
  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
@@ -12734,7 +12739,7 @@ function buildCompactReceiptHtml(o, items){
  if(regHM) h += '<div style="' + C + 'font-size:13px;font-weight:800">reg. ' + regHM + '</div>';
  try{
   var ALG = bpAllergyScan(items, notes);
-  if(ALG.any) h += '<div style="margin:5px 6px;border:3px double #000;padding:4px 6px;' + C + '"><div style="font-size:15px;font-weight:950">*** ALLERGIE / SENZA GLUTINE ***</div>' + ALG.rows.map(function(r){ return '<div style="font-size:19px;font-weight:950;line-height:1.2">' + r.q + '× ' + esc(r.name) + ' <span style="border:2px solid #000;padding:0 4px">' + esc(r.tags.join(' · ')) + '</span></div>'; }).join('') + (ALG.note ? '<div style="font-size:17px;font-weight:950">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
+  if(ALG.any) h += bpAllergyHtmlCompact(ALG);
  }catch(e){}
  try{
   var DPh = window.bpDashParts(items);
@@ -13137,7 +13142,7 @@ function buildCompactKitchenHtml(o, items){
  try{ var pr = bpPromoNames(items); if(pr.length) h += '<div style="' + C + 'font-size:15px;font-weight:900">PROMO: ' + esc(pr.join(' + ')) + '</div>'; }catch(e){}
  try{
   var ALG = bpAllergyScan(items, pn.cleanNotes);
-  if(ALG.any) h += '<div style="margin:5px 6px;border:3px double #000;padding:4px 6px;' + C + '"><div style="font-size:15px;font-weight:950">*** ALLERGIE / SENZA GLUTINE ***</div>' + ALG.rows.map(function(r){ return '<div style="font-size:19px;font-weight:950">' + r.q + '× ' + esc(r.name) + ' <span style="border:2px solid #000;padding:0 4px">' + esc(r.tags.join(' · ')) + '</span></div>'; }).join('') + (ALG.note ? '<div style="font-size:17px;font-weight:950">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
+  if(ALG.any) h += bpAllergyHtmlCompact(ALG);
  }catch(e){}
  if(pn.cleanNotes) h += '<div style="' + P + 'font-size:19px;font-weight:950">! ' + esc(pn.cleanNotes) + '</div>';
  h += SEP;
@@ -29119,8 +29124,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var COOLDOWN = 300, JOB_MAX = 90000, LOG_KEY = 'pos_print_logs', LOG_MAX = 20;
  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
  function cfgNum(k, d){ try{ var v = localStorage.getItem(k); if(v === null || v === '') return d; var n = Number(v); return (isFinite(n) && n >= 0) ? n : d; }catch(e){ return d; } }
- function chunkSize(){ return cfgNum('bp_print_chunk', 512); }
- function chunkDelay(){ return cfgNum('bp_print_delay', 30); }
+ function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : 4096; } /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
+ function chunkDelay(){ return cfgNum('bp_print_delay', 40); }
  function toast(m, err){ try{ if(typeof ssToast === 'function') ssToast(m, !!err); }catch(e){} }
  function afterPrint(){ try{ window.__bpPrinting = false; }catch(e){} try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} }
 
@@ -29187,7 +29192,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
   });
  }
  function wsWriteChunks(ws, u8, st){
-  var cs = chunkSize(), cd = chunkDelay(), n = cs > 0 ? Math.max(1, Math.ceil(u8.length / cs)) : 1, i = 0;
+  var cs = chunkSize(u8.length), cd = chunkDelay(), n = cs > 0 ? Math.max(1, Math.ceil(u8.length / cs)) : 1, i = 0;
   st.chunks = n;
   function step(){
    if(i >= n) return drain(ws, 8000).then(function(){ return sleep(250); });
@@ -29497,13 +29502,14 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  this.raw([0x1B, 0x52, 0x00]); /* set caratteri internazionale: USA (niente sostituzioni) */
  this.raw([0x1B, 0x74, this.cp === 'cp858' ? 19 : (this.cp === 'cp1252' ? 16 : 0)]); /* code page */
  }
- Doc.prototype.raw = function(a){ for(var i = 0; i < a.length; i++) this.buf.push(a[i] & 255); return this; };
+ Doc.prototype.raw = function(a){ this._k = null; for(var i = 0; i < a.length; i++) this.buf.push(a[i] & 255); return this; };
  Doc.prototype.W = function(){ return Math.max(8, Math.floor((this.fb ? Math.floor(this.cols * 4 / 3) : this.cols) / this.mw)); };
  Doc.prototype.c = function(s){ return cleanTxt(s, this.cp, this.words); };
  Doc.prototype.st = function(s){
  s = s || {};
  var a = s.a === 'c' ? 1 : (s.a === 'r' ? 2 : 0), w = Math.min(8, Math.max(1, s.w || 1)), h = Math.min(8, Math.max(1, s.h || 1));
- this.raw([0x1B, 0x61, a, 0x1B, 0x45, s.b ? 1 : 0, 0x1D, 0x21, ((w - 1) << 4) | (h - 1), 0x1D, 0x42, s.r ? 1 : 0, 0x1B, 0x4D, s.f === 'B' ? 1 : 0, 0x1B, 0x2D, s.u ? 1 : 0]);
+ var __key = [a, s.b ? 1 : 0, w, h, s.r ? 1 : 0, s.f === 'B' ? 1 : 0, s.u ? 1 : 0].join(',');
+ if(!(this.dd && this._k === __key)){ this.raw([0x1B, 0x61, a, 0x1B, 0x45, s.b ? 1 : 0, 0x1D, 0x21, ((w - 1) << 4) | (h - 1), 0x1D, 0x42, s.r ? 1 : 0, 0x1B, 0x4D, s.f === 'B' ? 1 : 0, 0x1B, 0x2D, s.u ? 1 : 0]); this._k = __key; }
  this.mw = w; this.fb = s.f === 'B'; this.al = a;
  return this;
  };
@@ -29846,7 +29852,7 @@ function vsDoc(d, VS, title){
 
 /* ================= RICEVUTA CLIENTE ================= */
  function receiptDoc(d, o, items){
- if(receiptStyle() === 'compact'){ var __s0 = {b: d.buf.length, p: d.pv.length}; try{ return compactReceiptDoc(d, o, items); }catch(eCmp){ try{ bpWarn(eCmp); }catch(e2){} d.buf.length = __s0.b; d.pv.length = __s0.p; } }
+ if(receiptStyle() === 'compact'){ var __s0 = {b: d.buf.length, p: d.pv.length}, __ns0 = cfg.ns; cfg.ns = 'std'; d.dd = true; try{ return compactReceiptDoc(d, o, items); }catch(eCmp){ try{ bpWarn(eCmp); }catch(e2){} d.buf.length = __s0.b; d.pv.length = __s0.p; d.dd = false; d._k = null; }finally{ cfg.ns = __ns0; } }
  var parsedNotes = splitTimeAndNotes(o.notes);
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
  var foodItems = items.filter(function(i){ return !bpIsSvc(i.product_name); });
@@ -30039,7 +30045,14 @@ function vsDoc(d, VS, title){
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
  function receiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
-function compactMods(d, inf, S){
+function compactAllergy(d, ALG){
+  var seen = {}, tags = [];
+  ALG.rows.forEach(function(r){ r.tags.forEach(function(t){ var k = String(t).toUpperCase(); if(!seen[k]){ seen[k] = 1; tags.push(k); } }); });
+  d.bar('ALLERGIA: ' + tags.join(' / '), '', {c: 1, b: 1});
+  ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name, {b: 1}, 3); });
+  if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1}, 6);
+ }
+ function compactMods(d, inf, S){
   S = S || {b: 1}; var I = '   ';
   /* simbolo grande (w2 h2) + testo normale: + = extra, Ø = senza, ! = nota */
   var line = function(sg, txt){
@@ -30082,7 +30095,7 @@ function compactMods(d, inf, S){
   if(bpPOpt('ordine')) d.p('#' + o.id, {a: 'c', b: 1});
   try{ if(window.bpShop.isCopy(o)) d.p('*** COPIA ***', {a: 'c', b: 1, h: 2}); }catch(e){}
   if(regHM) d.p('reg. ' + regHM, {a: 'c', f: 'B'});
-  try{ var ALG = bpAllergyScan(items, notes); if(ALG.any){ d.rule('*'); d.p('ALLERGIE / SENZA GLUTINE', {a: 'c', b: 1, h: 2}); ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name + ' [' + r.tags.join(' / ') + ']', {b: 1, h: 2}, 3); }); if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1, h: 2}, 6); d.rule('*'); } }catch(e){}
+  try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) compactAllergy(d, ALG); }catch(e){}
   /* sintesi: [ 3 PIZZE ]  [ 1 FAMIGLIA ] (famiglia in negativo, GS B) + forno */
   try{
    var DP = window.bpDashParts(items), segs = [], cur = [], len = 0;
@@ -30206,7 +30219,7 @@ try{
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   d.p((sq ? sq + '  ' : '') + '#' + o.id, {a: 'c', b: 1, w: 2, h: 2});
   try{ var pr = bpPromoNames(items); if(pr.length) d.p('PROMO: ' + pr.join(' + '), {a: 'c', b: 1}); }catch(e){}
-  try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any){ d.rule('*'); d.p('ALLERGIE / SENZA GLUTINE', {a: 'c', b: 1, h: 2}); ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name + ' [' + r.tags.join(' / ') + ']', {b: 1, h: 2}, 3); }); if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1, h: 2}, 6); d.rule('*'); } }catch(e){}
+  try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any) compactAllergy(d, ALG); }catch(e){}
   if(pn.cleanNotes) d.p('! ' + pn.cleanNotes, {b: 1, h: 2}, 2);
   d.rule('-');
   var FRX = /patatin|fritt|chips/i;
@@ -30240,7 +30253,7 @@ try{
   return d;
  }
  function kitchenDoc(d, o, items){
- if(receiptStyle() === 'compact'){ var __k0 = {b: d.buf.length, p: d.pv.length}; try{ return compactKitchenDoc(d, o, items); }catch(eK){ try{ bpWarn(eK); }catch(e2){} d.buf.length = __k0.b; d.pv.length = __k0.p; } }
+ if(receiptStyle() === 'compact'){ var __k0 = {b: d.buf.length, p: d.pv.length}, __kns0 = cfg.ns; cfg.ns = 'std'; d.dd = true; try{ return compactKitchenDoc(d, o, items); }catch(eK){ try{ bpWarn(eK); }catch(e2){} d.buf.length = __k0.b; d.pv.length = __k0.p; d.dd = false; d._k = null; }finally{ cfg.ns = __kns0; } }
  var parsedNotes = splitTimeAndNotes(o.notes);
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
  var tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
@@ -30358,6 +30371,7 @@ try{
  for(i = 0; i < parts.length; i++){ out.set(parts[i], off); off += parts[i].length; }
  return out;
  },
+ parts: function(){ return docs.map(function(x){ return x.bytes(); }); },
  preview: function(){ return docs.map(function(x){ return x.preview(); }).join('\n'); }
  };
  }
@@ -30720,7 +30734,14 @@ try{
  window.bpDirectPrint.active = function(){ return enabled(); };
  window.bpDirectPrint.printOrder = function(o, items, kitchenOnly){
  var p = chain.then(function(){ return window.bpCc ? window.bpCc.load(o) : null; }).then(function(){
- var b = orderDoc(o, items, !!kitchenOnly).bytes();
+ var od = orderDoc(o, items, !!kitchenOnly);
+ /* compatto: ricevuta e comanda = due lavori separati (un guasto non rovina l'altro, taglio pulito in mezzo) */
+ if(receiptStyle() === 'compact'){
+ var pr = od.parts().filter(function(x){ return x.length; });
+ if(!pr.length) throw new Error('niente da stampare');
+ return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
+ }
+ var b = od.bytes();
  if(!b.length) throw new Error('niente da stampare');
  return send(b);
  });
