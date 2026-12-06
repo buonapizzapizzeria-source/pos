@@ -99,9 +99,17 @@
 | الطبقة (`bpAddPrintReceiptLayer`) | الوظيفة |
 |---|---|
 | 30 | رقم الطلب وسؤال «COPIA؟» لو اتطبع قبل كده. «Annulla» = ما يطبعش. |
+| 25 | **طابور الطباعة (b38.43):** كل طباعة 80mm (يدوي، Salva+Stampa، تلقائي، إعادة) بتدخل طابور وظيفة واحدة في المرة + 300ms راحة. ضغطتين على نفس الإيصال = طباعة واحدة. بيرجّع الإيصال زي ما كان وقت الضغطة لو طباعة تانية سبقته. |
 | 20 | ESC/POS مباشر لـ80mm. لو فشل بيروح لطباعة المتصفح على طول، من غير طباعة حرارية تانية. |
 | 10 | RawBT. |
 | الأساس | `window.print()`، وبعدها الطلب Nuovo بيبقى «In preparazione». |
+
+**الإرسال للطابعة (b38.43):**
+- كل البايتات (RawBT وUSB وBLE وSerial وجسر WiFi) بتعدّي من الطابور نفسه، فمستحيل بايتات طباعتين تتخلط.
+- RawBT والجسر بيتبعتوا على دفعات **512 بايت كل 30ms**. لو حصلت مشكلة بعد ما جزء راح، **ما بنعيدش** الإرسال بالـintent (عشان ما تتضاعفش الورقة)؛ بيظهر تنبيه والسجل بيسجّل الفشل.
+- مفاتيح الطوارئ (localStorage): `bp_print_chunk` = حجم الدفعة (`0` = إرسال واحد زي زمان)، `bp_print_delay` = الانتظار بالمللي ثانية.
+- **سجل آخر 20 طباعة:** `localStorage.pos_print_logs` و`window._printLogs` (أو `bpPrintLogs()` في الكونسول): الوقت، رقم الطلب، المسار (RawBT-WS / RawBT-Intent / USB / BLE / Serial / Relay-WiFi-WS)، الحجم، عدد الدفعات، النتيجة.
+- `sanitizeEscPosText` و`encodeEscPosText(s, cp)`: يشيلوا الإيموجي وحروف التحكم، و€ = 0xD5 في CP858. وكل ticket بيبدأ بـ`ESC @` ثم `ESC t 19`.
 
 **الطباعة عند الحفظ (`ops.printOnSave`):**
 - بتشتغل على طلب **جديد** بس، عن طريق طبقة `bpAddSaveLayer(5)`.
@@ -258,7 +266,7 @@
 | `bpAddExtractLayer` (`runFullOrderExtraction`) | 70 العميل · 60 مسار · 50 رد · 40 noteSaid · 30 voicelog ai · 20 snapshot · 10 guessName |
 | `bpAddExtractCustomerLayer` | 40 المسار · 30 بيانات الجملة · 20 تليفون/دفع/ملاحظات · 10 طاولة/منصة/اسم |
 | `bpAddSaveLayer` (`doSaveOrder`) | 90 عميل ناقص · 80 طاولة مشغولة · 70 تأكيد · 60 حجوزات · 50 خالص · 40 غير متاح · 30 تنظيف · 20 أمس · 10 أوفلاين · **5 طباعة عند الحفظ** |
-| `bpAddPrintReceiptLayer` | 30 COPIA · 20 ESC/POS · 10 RawBT |
+| `bpAddPrintReceiptLayer` | 30 COPIA · **25 طابور الطباعة** · 20 ESC/POS · 10 RawBT |
 | `bpAddStatusLayer` | 30 pizzaiolo · 20 واتساب · 10 أوفلاين |
 | `bpAddTabLayer` (`switchTab`) | 130 Piano ... 10 Storico (13 طبقة) |
 | `bpAddKnownIngLayer` / `bpAddDirectEnterLayer` / `bpAddGustiLayer` / `bpAddGustiPrintLayer` / `bpAddOrdersFilter` | شوف `STATE.md` |
