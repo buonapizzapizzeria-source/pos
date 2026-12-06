@@ -30735,8 +30735,9 @@ try{
   var H = Math.min(HMAX, Math.ceil(y + 8)); if(H & 1) H++;
   var data = x.getImageData(0, 0, W, H).data, bpr = W >> 3, BH = 128;
   try{ var bh = Number(localStorage.getItem('bp_pen_band')); if(bh >= 32 && bh <= 255) BH = bh | 0; }catch(e){}
-  var out = [], r0, r, cc, bb, k3;
+  var out = [], cuts = [], r0, r, cc, bb, k3;
   for(r0 = 0; r0 < H; r0 += BH){
+   if(r0) cuts.push(out.length);
    var hh2 = Math.min(BH, H - r0), band = new Array(bpr * hh2);
    for(r = 0; r < hh2; r++) for(cc = 0; cc < bpr; cc++){
     bb = 0;
@@ -30746,7 +30747,7 @@ try{
    out.push(0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, hh2 & 255, hh2 >> 8);
    for(r = 0; r < band.length; r++) out.push(band[r]);
   }
-  return {bytes: out, qr: qrUrl, rows: H};
+  return {bytes: out, cuts: cuts, qr: qrUrl, rows: H};
  }
  /* instrada ricevuta/comanda verso Ibrido 1 o 2; true = gestito, false = si passa al Compatto */
  function ibrDispatch(d, o, items, kind){
@@ -30757,11 +30758,11 @@ try{
    var B = kind === 'k' ? ibrBuildKitchen(o, items) : ibrBuildReceipt(o, items);
    if(s === 'ibrido2'){
     var W = (Number(cfg.dots) || 576) >> 3 << 3, R = ibrCanvasBytes(B, W, function(t){ return d.c(t); });
-    d.st({}); d.raw(R.bytes); d.pv.push('[Ibrido 2: ' + (kind === 'k' ? 'comanda' : 'ricevuta') + ' in immagine penna, ' + R.rows + ' righe]');
+    d.st({}); var base0 = d.buf.length; d.raw(R.bytes); d.segs = R.cuts.map(function(c){ return base0 + c; }); d.pv.push('[Ibrido 2: ' + (kind === 'k' ? 'comanda' : 'ricevuta') + ' in immagine penna, ' + R.rows + ' righe]');
     if(R.qr){ try{ d.p('Naviga:', {a: 'c', f: 'B'}); d.qrCode(R.qr, 6); d.blank(1); }catch(e){} }
    } else ibrEsc(d, B);
    return true;
-  }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; return false; }
+  }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; d.segs = null; return false; }
   finally{ cfg.ns = ns0; }
  }
  function newDoc(){ return new Doc({cols: Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
@@ -30783,7 +30784,8 @@ try{
  for(i = 0; i < parts.length; i++){ out.set(parts[i], off); off += parts[i].length; }
  return out;
  },
- parts: function(){ return docs.map(function(x){ return x.bytes(); }); },
+ /* b38.48: Ibrido 2 = immagine a strisce, ogni striscia e' un lavoro separato (la stampante svuota il buffer tra una e l'altra) */
+ parts: function(){ var out = []; docs.forEach(function(x){ var b = x.bytes(), sg = x.segs; if(sg && sg.length && receiptStyle() === 'ibrido2'){ var st = 0; sg.concat([b.length]).forEach(function(e){ if(e > st){ out.push(b.slice(st, e)); st = e; } }); } else out.push(b); }); return out; },
  preview: function(){ return docs.map(function(x){ return x.preview(); }).join('\n'); }
  };
  }
@@ -31151,7 +31153,7 @@ try{
  if(receiptStyle() !== 'legacy'){
  var pr = od.parts().filter(function(x){ return x.length; });
  if(!pr.length) throw new Error('niente da stampare');
- return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
+ return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, pr.length > 3 ? 350 : 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
  }
  var b = od.bytes();
  if(!b.length) throw new Error('niente da stampare');
