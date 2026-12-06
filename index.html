@@ -12680,6 +12680,19 @@ window.bpOvenLines = function(items){
   try{ post = f(window.bpPB ? bpPB.groups(food) : []); }catch(e){}
   return {pre: pre, post: post};
 };
+/* b38.43: articoli raggruppati per reparto (PIZZE / PANINI / ...), come nella ricevuta classica ma leggeri */
+window.bpCompactGroups = function(items){
+  var G = {pizza: [], panino: [], box: [], dolce: [], fritto: [], panz: [], bustina: [], bevanda: [], svc: []};
+  (items || []).forEach(function(i){
+    var w = {k: 'panino'}; try{ w = bpWorkCat(i); }catch(e){}
+    if(bpIsSvc(i.product_name) || String(i.size || '').toLowerCase() === 'servizio' || w.k === 'servizio') G.svc.push(i);
+    else (w.panz ? G.panz : (w.box ? G.box : (G[w.k] || G.panino))).push(i);
+  });
+  var q = function(a){ return a.reduce(function(n, i){ return n + Number(i.quantity || 1); }, 0); }, out = [];
+  [['PIZZE', 'pizza'], ['PANINI & PIADINE', 'panino'], ['VASCHETTE & BOX', 'box'], ['PANZEROTTI', 'panz'], ['FRITTI', 'fritto'], ['DOLCI', 'dolce'], ['BUSTINE', 'bustina'], ['BEVANDE', 'bevanda']].forEach(function(x){ if(G[x[1]].length) out.push({title: x[0], n: q(G[x[1]]), arr: G[x[1]]}); });
+  if(G.svc.length) out.push({title: '', n: 0, arr: G.svc});
+  return out;
+};
 /* allergie / senza glutine: righe + note */
 var BP_ALG_RE = /senza\s+glutin\w*|gluten[\s-]*free|celiac\w*|allerg\w*|intolleran\w*|senza\s+lattosio|lactose[\s-]*free|arachid\w*|frutta\s+a\s+guscio/i;
 function bpAllergyScan(items, noteText){
@@ -12752,7 +12765,9 @@ function buildCompactReceiptHtml(o, items){
  h += SEP + '<div style="padding:0 6px;color:#000">';
  var mod = function(sg, txt){ return '<div style="margin-left:4ch;font-size:16px;font-weight:900;line-height:1.5">' + '<span style="font-size:2em;font-weight:950;line-height:.8;vertical-align:-.12em">' + (sg === '-' ? '\u2212' : sg) + '</span> ' + (sg === '-' ? 'SENZA ' : '') + esc(txt) + '</div>'; };
  var totalQty = 0;
- items.forEach(function(i){
+ window.bpCompactGroups(items).forEach(function(g){
+ if(g.title) h += '<div style="display:flex;justify-content:space-between;background:#000;color:#fff;font-size:15px;font-weight:950;padding:3px 8px;margin-top:6px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span>' + esc(g.title) + '</span><span>' + g.n + '</span></div>';
+ g.arr.forEach(function(i){
   var inf = DP.itemInfo(i), price = euro(i.line_total);
   if(inf.service){ h += '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800"><span>' + esc(inf.title) + '</span><span>' + price + '</span></div>'; return; }
   totalQty += inf.qty;
@@ -12766,6 +12781,7 @@ function buildCompactReceiptHtml(o, items){
   inf.add.forEach(function(x){ h += mod('+', x); });
   inf.notes.forEach(function(x){ h += mod('!', x); });
   inf.other.forEach(function(x){ h += mod('!', x); });
+ });
  });
  if(!items.length) h += '<div style="text-align:center">Nessun prodotto registrato.</div>';
  h += '</div>';
@@ -30126,7 +30142,9 @@ function bigItem(d, qty, name, price){
   }catch(e){}
   d.rule('-');
   var totalQty = 0;
-  items.forEach(function(i){
+  window.bpCompactGroups(items).forEach(function(g){
+  if(g.title){ d.gap(4); d.bar(g.title, String(g.n), {b: 1, pad: 1}); }
+  g.arr.forEach(function(i){
    var inf = itemInfo(i);
    if(inf.service){ d.lr(inf.title, money(i.line_total), {}, 3); return; }
    totalQty += inf.qty;
@@ -30136,6 +30154,7 @@ function bigItem(d, qty, name, price){
    bigItem(d, inf.qty, hd, money(i.line_total));
    if(inf.qty > 1) d.p('   ' + inf.qty + ' x ' + money(bpUnitPrice(i)), {f: 'B'});
    compactMods(d, inf);
+  });
   });
   if(!items.length) d.p('Nessun prodotto registrato.', {a: 'c'});
   if(notes){ d.rule('-'); d.p('! ' + notes, {b: 1, h: 2}, 2); }
