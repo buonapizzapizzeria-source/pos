@@ -212,3 +212,4 @@
 - b38.43 reverse padding / BORSA / INCASSA · كاش sw v326 · sw-order v62
 - b38.43b انتظام الإرسال + حساسية مصغرة · كاش sw v327 · sw-order v63
 - b38.43c الخط + SENZA · كاش sw v328 · sw-order v64
+- b38.43d أصناف كبيرة + INCASSA سطرين · كاش sw v329 · sw-order v65
