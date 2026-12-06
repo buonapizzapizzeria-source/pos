@@ -12738,14 +12738,14 @@ function buildCompactReceiptHtml(o, items){
  }catch(e){}
  try{
   var DPh = window.bpDashParts(items);
-  if(DPh.length) h += '<div style="' + C + 'padding:3px 4px;font-size:19px;font-weight:950;line-height:1.5">' + DPh.map(function(x){ return x.segs.map(function(g){ return g.inv ? '<span style="background:#000;color:#fff;padding:2px 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(g.t.trim()) + '</span>' : esc(g.t).replace(/^\[$/, '[&nbsp;').replace(/^ /, '&nbsp;'); }).join(''); }).join('&nbsp;&nbsp;') + '</div>';
+  if(DPh.length) h += '<div style="' + C + 'padding:4px 4px;font-size:19px;font-weight:950;line-height:2">' + DPh.map(function(x){ return x.segs.map(function(g){ return g.inv ? '<span style="display:inline-block;background:#000;color:#fff;padding:3px 5px 6px;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(g.t.trim()) + '</span>' : esc(g.t).replace(/^\[$/, '[&nbsp;').replace(/^ /, '&nbsp;'); }).join(''); }).join('&nbsp;&nbsp;') + '</div>';
   var OVh = window.bpOvenLines(items);
   if(OVh.pre) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; PRIMA FORNO: ' + esc(OVh.pre) + '</div>';
   if(OVh.post) h += '<div style="padding:0 6px;color:#000;font-size:16px;font-weight:950;line-height:1.2">&gt;&gt; DOPO FORNO: ' + esc(OVh.post) + '</div>';
  }catch(e){}
  var SEP = '<div style="border-top:2px solid #000;margin:5px 0"></div>';
  h += SEP + '<div style="padding:0 6px;color:#000">';
- var mod = function(sign, txt){ return '<div style="margin-left:4ch;font-size:16px;font-weight:900;line-height:1.2">' + sign + ' ' + esc(txt) + '</div>'; };
+ var mod = function(sg, txt){ return '<div style="margin-left:4ch;font-size:16px;font-weight:900;line-height:1.5">' + '<span style="font-size:2em;font-weight:950;line-height:.8;vertical-align:-.12em">' + (sg === '-' ? '\u00d8' : sg) + '</span> ' + esc(txt) + '</div>'; };
  var totalQty = 0;
  items.forEach(function(i){
   var inf = DP.itemInfo(i), price = euro(i.line_total);
@@ -13141,7 +13141,7 @@ function buildCompactKitchenHtml(o, items){
  }catch(e){}
  if(pn.cleanNotes) h += '<div style="' + P + 'font-size:19px;font-weight:950">! ' + esc(pn.cleanNotes) + '</div>';
  h += SEP;
- var mod = function(sg, t){ return '<div style="margin-left:4ch;font-size:19px;font-weight:950;line-height:1.15">' + sg + ' ' + esc(t) + '</div>'; };
+ var mod = function(sg, t){ return '<div style="margin-left:4ch;font-size:19px;font-weight:950;line-height:1.5">' + '<span style="font-size:2em;font-weight:950;line-height:.8;vertical-align:-.12em">' + (sg === '-' ? '\u00d8' : sg) + '</span> ' + esc(t) + '</div>'; };
  var FRX = /patatin|fritt|chips/i;
  var noFry = function(inf){ if(!(FP.total > 0)) return inf; var f = function(a){ return a.filter(function(x){ return !FRX.test(x); }); }; return Object.assign({}, inf, {add: f(inf.add), notes: f(inf.notes), other: f(inf.other)}); };
  var sec = function(title, arr){
@@ -30039,16 +30039,26 @@ function vsDoc(d, VS, title){
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
  function receiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return v === 'legacy' ? 'legacy' : 'compact'; }catch(e){ return 'compact'; } }
- function compactMods(d, inf, S){
+function compactMods(d, inf, S){
   S = S || {b: 1}; var I = '   ';
+  /* simbolo grande (w2 h2) + testo normale: + = extra, Ø = senza, ! = nota */
+  var line = function(sg, txt){
+   var avail = Math.max(8, d.cols - I.length - 3), L = wrapText(d.c(String(txt)), avail, avail, 0), k;
+   for(k = 0; k < L.length; k++){
+    d.st({b: 1}); d.put(I, true);
+    if(k === 0){ d.st({b: 1, w: 2, h: 2}); if(sg === 'O'){ d.raw([0x9D]); d.pl += 'O'; } else d.put(sg, true); d.st(S); d.put(' ', true); }
+    else { d.st(S); d.put('   ', true); }
+    d.st(S); d.put(L[k]);
+   }
+  };
   if(inf.gusti){
-   inf.gusti.parts.forEach(function(pt){ d.p(I + (1) + '/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), S, 7); (pt.mods || []).forEach(function(t){ t = String(t); d.p(I + '  ' + (/^senza\s+/i.test(t) ? '- ' + t.replace(/^senza\s+/i, '') : (t.charAt(0) === '+' ? '+ ' + t.replace(/^\+\s*/, '') : '! ' + t)), S, 9); }); });
+   inf.gusti.parts.forEach(function(pt){ d.p(I + '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase(), S, 7); (pt.mods || []).forEach(function(t){ t = String(t); if(/^senza\s+/i.test(t)) line('O', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') line('+', t.replace(/^\+\s*/, '')); else line('!', t); }); });
   }
-  if(inf.solo){ try{ d.p(I + '! ' + bpSoloText(inf.soloKeep), S, 7); }catch(e){ d.p(I + '! SOLO', S, 7); } }
-  if(!inf.solo) inf.rem.forEach(function(x){ d.p(I + '- ' + x, S, 7); });
-  inf.add.forEach(function(x){ d.p(I + '+ ' + x, S, 7); });
-  inf.notes.forEach(function(x){ d.p(I + '! ' + x, S, 7); });
-  inf.other.forEach(function(x){ d.p(I + '! ' + x, S, 7); });
+  if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} line('!', st0); }
+  if(!inf.solo) inf.rem.forEach(function(x){ line('O', x); });
+  inf.add.forEach(function(x){ line('+', x); });
+  inf.notes.forEach(function(x){ line('!', x); });
+  inf.other.forEach(function(x){ line('!', x); });
  }
  function compactReceiptDoc(d, o, items){
   var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
@@ -47016,7 +47026,7 @@ try{(function(){
    + '<label class="bp388-row">Gratis da € · مجاني من<input id="bp388Free" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label></div>'
    + '<p class="bp388-note">Consegna = 0 spegne la regola automatica. Fuori paese restano le regole attuali.</p>'
    + '<label class="bp388-chk"><input id="bp388Print" type="checkbox"><span>Stampa la ricevuta da sola quando salvo un ordine nuovo · طباعة تلقائية عند الحفظ<small id="bp388PrintNote" class="bp388-note" style="display:block"></small></span></label>'
-   + '<label class="bp388-row">Stile ricevuta · شكل الإيصال<select id="bp388RcStyle"><option value="compact">Compatto (nuovo) · مدمج</option><option value="legacy">Classico · القديم</option></select></label>'
+   + '<label class="bp388-row"><b>STILE RICEVUTA · شكل الإيصال</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
    + '<label class="bp388-chk"><input id="bp388Qr" type="checkbox"><span>QR mappa nella ricevuta di consegna · QR الخريطة في إيصال التوصيل<small class="bp388-note" style="display:block">Spegnilo per stampare più veloce · اقفله لو عايز طباعة أسرع</small></span></label>'
    + '<div id="bp388DefSt" class="bp388-st" style="display:none"></div>'
    + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bp388SyncNow" style="min-height:44px;font-weight:900">☁️ Invia ora a tutti i dispositivi · ارفع الآن</button></div>';
