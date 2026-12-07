@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.83` (نقل `foto-menu.js` لـ`img/`، من غير تغيير منطق؛ b38.81 كان آخر بيلد فيه ميزات) |
-| الكاش | `sw.js` = `bp-pos-v370` · `sw-order.js` = `bp-order-v106` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-07-b38.84` (مسح `logo.png` و`favicon.png` من الجذر، من غير تغيير منطق؛ b38.81 كان آخر بيلد فيه ميزات) |
+| الكاش | `sw.js` = `bp-pos-v371` · `sw-order.js` = `bp-order-v107` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -14,7 +14,7 @@
 
 ## مستني منك
 1. تجربة الأجهزة: سكرول Storico (b38.42)، البلاطات والكتابة السريعة (b38.41)، طابور الطباعة وشكل الإيصال (b38.43 وما بعده)، أوامر Baby والصوت (b38.52 إلى b38.81).
-2. `sql/vouchers_02_delete.sql` **ما اتنفّذش على القاعدة**. زرار 🗑️ حذف الأكواد (b38.57) مش هيشتغل من غيره ويحتاج موافقتك الصريحة.
+2. ✅ `sql/vouchers_02_delete.sql` اتنفّذ على القاعدة 7/12 بموافقتك (سياسة `v_delete` للمدير بس، متحقق منها في `pg_policies`). جرّب زرار 🗑️ حذف الأكواد.
 3. المشروع التجريبي للقالب: Settings ثم Pages ثم `main` على `Pizzeria-Nuova/pos-demo`، وبعدين تجربة المدير والمنيو والطلب والطباعة وorder/track. الإشعارات مقفولة فيه لحد b39.
 4. نظرة على صفحة التتبّع (`get_track_settings`).
 5. كروت Storico المطوية (مقترح D96): من غير رد.
@@ -32,7 +32,7 @@
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
 - `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`.
-- `logo.png` و`favicon.png` في الجذر نسخة من `config/brand/`: ما اتمسحوش لأن مش مضمون إن دالة Edge أو Wallet مش بتستخدم الرابط العام.
+- `logo.png` و`favicon.png` اتمسحوا من الجذر في b38.84 (النسخة الوحيدة في `config/brand/`). اتفحصت دوال Edge (`wallet-issue` و`wallet-sync` و`order-notify`) ومفيش حد بيستخدمهم، و`wallet-logo.png` ملف تاني بيفضل.
 
 ## مفتوح
 - القالب الأبيض: المرحلة 4 (b39): VAPID من `config/`، إزالة «BUONA PIZZA» الثابتة (حوالي 12 مكان في `index.html` ثم `manifest*.json`)، وmanifest وصور لكل فرع. خطة كاملة في `claude/WHITE_LABEL_PLAN.md`.
@@ -98,4 +98,5 @@
 - b38.80 زرار توحيد المكونات (Pom/mozz) في إدارة المنتجات · كاش sw v367 · sw-order v103
 - b38.81 إعادة تصميم نافذة «منتج جديد» (حقل+✖+🎤 على نفس السطر، بطاقات ملونة، أزرار حفظ ثابتة) + صورة «Pane Vuoto» (img/7c47b036ef.webp) + توحيد Pomodoro/Mozzarella في قاعدة البيانات (86 صنف، نسخة احتياطية menu_desc_backup_20261207) · كاش sw v368 · sw-order v104
 - b38.83 نقل `foto-menu.js` (2.8MB) من الجذر لـ`img/foto-menu.js` · مرجعه في `order.html` و`SHELL` بتاع `sw-order.js` بـ`?v=b38.83` · كاش sw v370 · sw-order v106
+- b38.84 مسح `logo.png` و`favicon.png` من الجذر · تنفيذ `vouchers_02_delete.sql` على القاعدة (بدون تغيير كود) · كاش sw v371 · sw-order v107
 - b38.82 BP_BUILD والعنوان يطابقوا البيلد الفعلي (كان b38.43 وb38.15) · كاش sw v369 · sw-order v105 · PR #628
