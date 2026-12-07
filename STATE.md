@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.82` (PR #628: تصحيح BP_BUILD والعنوان؛ b38.81 كان آخر بيلد فيه ميزات) |
-| الكاش | `sw.js` = `bp-pos-v369` · `sw-order.js` = `bp-order-v105` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-07-b38.83` (نقل `foto-menu.js` لـ`img/`، من غير تغيير منطق؛ b38.81 كان آخر بيلد فيه ميزات) |
+| الكاش | `sw.js` = `bp-pos-v370` · `sw-order.js` = `bp-order-v106` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -30,7 +30,7 @@
 - المستودع عام: مفيش أرقام زباين ولا أسرار في ملفات التوثيق.
 
 ## الملفات (`main`)
-- الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `foto-menu.js` (2.8MB، مرشّح للنقل لـ`img/`)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
+- الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
 - `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`.
 - `logo.png` و`favicon.png` في الجذر نسخة من `config/brand/`: ما اتمسحوش لأن مش مضمون إن دالة Edge أو Wallet مش بتستخدم الرابط العام.
 
@@ -97,4 +97,5 @@
 - b38.79 مقارنة المكونات بالشكل القانوني (حل Prosciutto+Wurstel بالصوت) · كاش sw v366 · sw-order v102
 - b38.80 زرار توحيد المكونات (Pom/mozz) في إدارة المنتجات · كاش sw v367 · sw-order v103
 - b38.81 إعادة تصميم نافذة «منتج جديد» (حقل+✖+🎤 على نفس السطر، بطاقات ملونة، أزرار حفظ ثابتة) + صورة «Pane Vuoto» (img/7c47b036ef.webp) + توحيد Pomodoro/Mozzarella في قاعدة البيانات (86 صنف، نسخة احتياطية menu_desc_backup_20261207) · كاش sw v368 · sw-order v104
+- b38.83 نقل `foto-menu.js` (2.8MB) من الجذر لـ`img/foto-menu.js` · مرجعه في `order.html` و`SHELL` بتاع `sw-order.js` بـ`?v=b38.83` · كاش sw v370 · sw-order v106
 - b38.82 BP_BUILD والعنوان يطابقوا البيلد الفعلي (كان b38.43 وb38.15) · كاش sw v369 · sw-order v105 · PR #628

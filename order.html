@@ -311,7 +311,7 @@ function rank(c){var s=String(c||'').toLowerCase();
   var R=[/pizz/,/calzon/,/panin|kebab|burger/,/piadin/,/^\s*men[uù]/,/fritt|antipast|patatin/,/insalat/,/dolc|dessert/,/bibit|bevand|drink|birra|vin/],rk=[0,1,2,3,4,5,6,8,9];
   for(var i=0;i<R.length;i++){if(R[i].test(s))return rk[i]}return 7}
 function cico(c){return ["🍕","🥟","🥙","🫓","🍱","🍟","🥗","🍽️","🍰","🥤"][rank(c)]||"🍽️"}
-/* foto prodotti (foto-menu.js, copiate dal programma principale; se il menu ha image_url si usa quello) */
+/* foto prodotti (img/foto-menu.js, copiate dal programma principale; se il menu ha image_url si usa quello) */
 function pname(p){return String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim()}
 function pic(p){return (window.BP_PHOTOS&&window.BP_PHOTOS[pname(p)])||p.image_url||p.image||''}
 function picH(p,cls){var u=pic(p);return u?'<img class="'+(cls||'')+'" loading="lazy" alt="" src="'+esc(u)+'" onerror="this.replaceWith(document.createTextNode(\''+pico(p)+'\'))">':pico(p)}
@@ -1094,7 +1094,7 @@ setTimeout(refreshExtras,2500);
  mount();
 })();
 </script>
-<script async src="foto-menu.js?v=b14"></script>
+<script async src="img/foto-menu.js?v=b38.83"></script>
 <script>/* sw-order.js solo per order.html: non deve prendere il posto di sw.js (cassa) sulla cartella intera */
 if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){
   var sc=new URL("order.html",location.href).href;
