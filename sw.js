@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v369: b38.82 (BP_BUILD e titolo allineati): solo nuovo nome cache.
  * v367: b38.80 (bottone Unifica ingredienti nell'admin menu): solo nuovo nome cache.
  * v366: b38.79 (bpRecipeSwap con forma canonica: Pom/mozz, prosciutto cotto, wurstel): solo nuovo nome cache.
  * v365: b38.78 (lettore vocale: prosciutto wurstel = Miami Beach, beach non e' Bacio): solo nuovo nome cache.
@@ -51,7 +52,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v368';
+const CACHE = 'bp-pos-v369';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
