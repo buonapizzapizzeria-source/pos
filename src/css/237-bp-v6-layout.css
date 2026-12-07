@@ -1,0 +1,5 @@
+
+
+html body .ss .ss-bd .ss-dough{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl{min-height:96px!important;aspect-ratio:1/1!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl .dnm{font-size:13px!important}

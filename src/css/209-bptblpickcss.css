@@ -1,0 +1,23 @@
+
+
+#bptSheet{position:fixed;inset:0;z-index:6000;display:none}
+#bptSheet.open{display:block}
+#bptSheet .bpt-back{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bptSheet .bpt-panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:88%;display:flex;flex-direction:column;background:var(--bp-card,#fff);color:var(--bp-ink,#101828);border-radius:24px 24px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media (min-width:900px){#bptSheet .bpt-panel{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:24px;max-height:86%}}
+#bptSheet .bpt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#bptSheet .bpt-head b{font-size:19px;font-weight:900}
+#bptSheet .bpt-x{border:0;background:rgba(120,120,120,.2);color:inherit;width:40px;height:40px;border-radius:99px;font-size:18px;font-weight:900;cursor:pointer}
+#bptSheet .bpt-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 0 6px}
+@media (min-width:900px){#bptSheet .bpt-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#bptSheet .bpt-n{border:0;font:inherit;font-size:24px;font-weight:900;min-height:62px;border-radius:16px;cursor:pointer;background:#16794b;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
+#bptSheet .bpt-n:active{transform:scale(.94)}
+#bptSheet .bpt-n.cur{outline:4px solid #f59e0b;outline-offset:2px}
+#bptSheet .bpt-n.busy{background:#b42318;position:relative}
+#bptSheet .bpt-n.busy::after{content:"●";position:absolute;top:4px;right:7px;font-size:10px;color:#fff}
+#bptSheet .bpt-leg{font-size:12px;font-weight:800;opacity:.75;margin:2px 2px 8px}
+#bptSheet .bpt-row{display:flex;gap:8px;margin-top:8px}
+#bptSheet .bpt-row input{flex:1 1 auto;min-width:0;font-size:22px;font-weight:900;text-align:center;padding:8px;border-radius:14px;border:2px solid rgba(120,120,120,.45);background:transparent;color:inherit}
+#bptSheet .bpt-row button{border:0;font:inherit;font-weight:900;font-size:16px;border-radius:14px;padding:0 18px;min-height:52px;cursor:pointer}
+#bptSheet .bpt-ok{background:#16794b;color:#fff}
+#bptSheet .bpt-clr{background:rgba(120,120,120,.22);color:inherit}

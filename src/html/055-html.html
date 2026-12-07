@@ -1,0 +1,741 @@
+<div class="notice" id="loginMsg" style="text-align:center">
+ Premi il pulsante verde per entrare subito in Cassa.
+ </div>
+ <button class="green" onclick="doDirectEnter()" style="width:100%;padding:14px;font-size:16.5px;font-weight:900;margin-bottom:14px;box-shadow:0 4px 12px #16794b35" type="button">
+ 🚀 Entra in Cassa (Accesso Diretto)
+ </button>
+ <div style="text-align:center">
+ <button class="secondary btn-sm" onclick="el('advancedLoginBox').classList.toggle('hidden')" style="font-size:12px" type="button">
+ ⚙️ Accesso con Account / Configurazione Server
+ </button>
+ </div>
+ <div class="hidden" id="advancedLoginBox" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+ <div class="field">
+ <label>
+ Email Operatore (opzionale)
+ </label>
+ <input autocomplete="off" id="email" placeholder="Inserisci email operatore..." type="email"/>
+ </div>
+ <div class="field" style="margin-top:10px">
+ <label>
+ Password
+ </label>
+ <input autocomplete="current-password" id="password" placeholder="Inserisci password..." type="password"/>
+ </div>
+ <div class="actions" style="margin-top:12px">
+ <button onclick="doSignIn()" type="button">
+ 🔑 Accedi con Password
+ </button>
+ <button class="secondary" onclick="doSignUp()" type="button">
+ Crea account
+ </button>
+ </div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"/>
+ <div style="display:none" aria-hidden="true">
+ <input id="sbUrl"/>
+ <input id="sbKey"/>
+ </div>
+ </div>
+ </div>
+ </section>
+ <!-- MAIN APP -->
+ <main class="wrap hidden no-print" id="app">
+ <div class="tabs">
+ <button class="active" data-tab="new" id="tabBtnNew" onclick="switchTab('new')" type="button">
+ ＋ Nuovo ordine
+ </button>
+ <button data-tab="orders" onclick="switchTab('orders')" type="button">
+ 📋 Ordini aperti
+ <span class="badge-count" id="openCountBadge">
+ 0
+ </span>
+ </button>
+ <button data-tab="kitchen" onclick="switchTab('kitchen')" type="button">
+ <img class="bp-chef" alt="" data-bpimg="chef"> Cucina
+ <span class="badge-count" id="kitchenCountBadge">
+ 0
+ </span>
+ </button>
+ <button data-tab="pizzaiolo" onclick="if(window.bpOpenPizzaioloScreen)bpOpenPizzaioloScreen()" type="button">
+ <img class="bp-chef" alt="" data-bpimg="pizzaiolo"> Pizzaiolo
+ </button>
+ <button data-tab="menu" onclick="switchTab('menu')" type="button">
+ 🍕 Gestione Menu
+ <span class="badge-count" id="menuCountBadge">
+ 0
+ </span>
+ </button>
+ <button data-tab="all" onclick="switchTab('all')" type="button">
+ 🕒 Storico ordini
+ </button>
+ <button data-tab="turni" onclick="switchTab('turni')" type="button">
+ 🤝 Passaggio consegne
+ </button>
+ <button data-tab="cassa" onclick="switchTab('cassa')" type="button">
+ 💰 Cassa &amp; Incassi
+ </button>
+ <button data-tab="credit" onclick="switchTab('credit')" type="button" id="tabBtnCredit">
+ 🕓 Da pagare
+ <span class="badge-count" id="creditCountBadge">0</span>
+ </button>
+ <button data-tab="drivers" onclick="switchTab('drivers')" type="button" id="tabBtnDrivers">
+🛵 Autisti
+</button>
+<button data-tab="calls" onclick="switchTab('calls')" type="button" id="tabBtnCalls">
+ 📞 Chiamate
+ <span class="badge-count" id="callsMissBadge" style="display:none">0</span>
+ </button>
+<button data-tab="purchases" onclick="switchTab('purchases')" type="button">
+ 🧾 Acquisti
+ </button>
+ <button data-tab="settings" onclick="switchTab('settings')" type="button">
+ ⚙️ Impostazioni
+ </button>
+ </div>
+ <!-- TAB 1: NUOVO ORDINE / MODIFICA ORDINE ESISTENTE -->
+ <div id="newTab">
+ <!-- BANNER MODALITÀ MODIFICA ORDINE ESISTENTE -->
+ <div class="edit-mode-banner hidden" id="editingOrderBanner">
+ <div>
+ <div class="edit-mode-title">
+ ✏️ MODALITÀ MODIFICA ORDINE #
+ <span id="editingOrderIdLbl">
+ </span>
+ </div>
+ <span class="muted" style="color:#7a2e0e;font-weight:700">
+ Aggiungi, rimuovi o cambia pizze, ingredienti, orario o indirizzo e premi
+ <strong>
+ "💾 Aggiorna Ordine"
+ </strong>
+ .
+ </span>
+ </div>
+ <button class="secondary btn-sm" onclick="cancelEditOrderMode()" style="border:1.5px solid #93370d;color:#93370d;font-weight:850" type="button">
+ ✖ Annulla Modifica
+ </button>
+ </div>
+ <div class="grid">
+ <section class="panel">
+ <!-- ASSISTENTE INTELLIGENTE: TESTO, FOTO/IMMAGINE, AUDIO WHATSAPP E VOCE -->
+ <div class="voice-box" id="voiceOrderBox">
+ <div class="voice-top">
+ <div>
+ <strong style="font-size:15px;color:#101828;display:flex;align-items:center;gap:6px">
+ 🤖 Estrattore Ordini da Testo 📝, Foto/Immagine 📷, Vocale 🎙️ (v11)
+ </strong>
+ <span class="muted" style="font-size:12px">
+ Compila in automatico:
+ <strong>
+ Cliente, Via, Telefono, ⏰ Orario, Pizze/Panini/Piadine, Ingredienti (+/-) e Resto
+ </strong>
+ </span>
+ </div>
+ <div class="voice-actions-bar">
+ <button class="voice-btn photo-btn" id="bpCamBtn" onclick="bpOpenCamera()" title="Apri la fotocamera e fotografa il foglio dell'ordine · افتح الكاميرا وصوّر ورقة الطلب" type="button">
+ 📸 Scatta foto
+ </button>
+ <button class="voice-btn photo-btn" onclick="el('imageOrderInput').click()" title="Carica immagine / screenshot dalla galleria" type="button">
+ 🖼️ Galleria
+ </button>
+ <input accept="image/*" capture="environment" class="hidden" id="imageCamInput" onchange="handleImageOrderUpload(this)" type="file"/>
+ <button class="voice-btn" id="voiceOrderBtn" onclick="toggleVoiceOrder()" title="Ascolto vocale continuo" type="button">
+ 🎙️ Parla Ora
+ </button>
+ <button class="voice-btn rec-btn" id="recCallBtn" onclick="toggleCallRecorder()" title="Registra chiamata o nota vocale" type="button">
+ 🔴 Registra
+ </button>
+ <button class="voice-btn file-btn" onclick="el('audioFileInput').click()" title="Carica vocale WhatsApp" type="button">
+ 📂 Audio
+ </button>
+ <button class="secondary btn-sm" onclick="el('aiKeyBox').classList.toggle('hidden')" style="padding:7px 10px" title="Impostazioni AI Gemini" type="button">
+ ⚙️ AI
+ </button>
+ <input accept="image/*" class="hidden" id="imageOrderInput" onchange="handleImageOrderUpload(this)" type="file"/>
+ <input accept="audio/*,.ogg,.opus,.mp3,.m4a,.wav,.aac,.webm" class="hidden" id="audioFileInput" onchange="handleAudioFileUpload(this)" type="file"/>
+ </div>
+ </div>
+ <div class="ai-key-box hidden" id="aiKeyBox">
+ <span>
+ 🤖
+ <strong>
+ Gemini API Key
+ </strong>
+ (per analizzare Foto/Immagini, Vocali WhatsApp e Testi complessi):
+ </span>
+ <input id="geminiApiKey" onchange="saveGeminiKey()" placeholder="Incolla qui la tua Gemini API Key (AIzaSy...)" type="password"/>
+ <button class="blue btn-sm" onclick="saveGeminiKey()" style="padding:6px 10px" type="button">
+ 💾 Salva
+ </button>
+ </div>
+ <!-- Barra anteprima se viene caricata o incollata una foto -->
+ <div class="img-preview-bar hidden" id="imagePreviewBar">
+ <img alt="Anteprima foto ordine" id="orderImgThumb" src=""/>
+ <div style="flex:1">
+ <strong style="color:#b54708;display:block">
+ 📷 Immagine Ordine Caricata
+ </strong>
+ <span class="muted" id="orderImgStatus">
+ Analisi ed estrazione automatica dei dati in corso...
+ </span>
+ </div>
+ <button class="secondary btn-sm" onclick="el('imagePreviewBar').classList.add('hidden')" type="button">
+ ✖
+ </button>
+ </div>
+ <div class="voice-input-row">
+ <textarea id="voiceSmartInput" placeholder="📝 Incolla qui un testo WhatsApp, usa il microfono 🎤 o incolla una foto (Ctrl+V). Es: 'Marco, via Roma 10, tel 3331234567, per le 20:30 consegna 2 Margherita, 1 Panino Kebab senza cipolla più patatine pago con 50 euro'"></textarea>
+ <div style="display:flex;flex-direction:column;gap:5px">
+ <button class="green btn-sm" onclick="runFullOrderExtraction(false)" style="padding:9px 12px;white-space:nowrap" type="button">
+ ⚡ Estrai Veloce
+ </button>
+ <button class="blue btn-sm" onclick="runFullOrderExtraction(true)" style="padding:7px 12px;white-space:nowrap" title="Usa AI Gemini per testi complessi o in arabo/italiano" type="button">
+ 🤖 Estrai con AI
+ </button>
+ <button class="secondary btn-sm bp-clrall" onclick="bpClearAll()" style="padding:5px 10px" title="Cancella in un tocco tutto il testo dell'ordine (e la ricerca). Non tocca il carrello né il log voce · مسح النص كله مرة واحدة" type="button">
+ 🗑️ Cancella tutto · مسح الكل
+ </button>
+ </div>
+ </div>
+ <div class="notice hidden" id="voiceTranscriptBar" style="margin:0;font-weight:700">
+ </div>
+ </div>
+ <!-- ================= SEZIONE 1: ESCLUSIVAMENTE A MENU A TENDINA (CATEGORIA, PRODOTTI & INGREDIENTI +/-) ================= -->
+ <div class="topline" style="margin-bottom:10px">
+ <h2 style="margin:0">
+ 1. Selezione Prodotti &amp; Ingredienti (Menu a Tendina)
+ </h2>
+ <span class="muted">
+ Scegli Categoria, Prodotto e Ingredienti (+/-)
+ </span>
+ </div>
+ <div class="dropdown-pos-box">
+ <!-- FILTRO ISTANTANEO PER CERCARE NEL MENU A TENDINA -->
+ <div class="field">
+ <label>
+ 🔍 Ricerca Rapida nel Menu a Tendina
+ <span class="muted">
+ (opzionale: scrivi es. "diav", "keb", "coca" per filtrare la lista)
+ </span>
+ </label>
+ <input class="dd-quick-filter" id="ddQuickFilterInput" oninput="bpDdQuickDebounced()" placeholder="🔍 Digita per filtrare istantaneamente il menu a tendina dei prodotti..."/>
+ </div>
+ <!-- RIGA 1: MENU A TENDINA CATEGORIA + MENU A TENDINA PRODOTTO -->
+ <div class="dd-row-2">
+ <div class="field">
+ <label>
+ 📂 1. Categoria (Pizze, Panini, Piadine...)
+ </label>
+ <select class="dd-select-big cat" id="categorySelect" onchange="onCategoryDropdownChange(this.value)">
+ </select>
+ </div>
+ <div class="field">
+ <label>
+ 🍕 2. Prodotto (Pizze, Panini, Piadine, Bibite...)
+ </label>
+ <select class="dd-select-big prod" id="productDropdownSelect" onchange="onProductDropdownChange()">
+ </select>
+ </div>
+ </div>
+ <!-- INFO INGREDIENTI BASE DEL PRODOTTO SELEZIONATO -->
+ <div class="dd-base-info" id="ddBaseIngredientsBar">
+ <span>
+ 📋
+ <strong>
+ Ingredienti del prodotto:
+ </strong>
+ <span class="muted" id="ddBaseIngText">
+ Seleziona un prodotto...
+ </span>
+ </span>
+ <span class="pill st-pronto" id="ddPricePreviewBadge" style="font-size:14px;padding:5px 12px">
+ € 0,00
+ </span>
+ </div>
+ <!-- RIGA 2: FORMATO (NORMALE/MAXI), QUANTITÀ E SUPPLEMENTO EXTRA -->
+ <div class="dd-row-3">
+ <div class="field">
+ <label>
+ 📏 3. Formato (Normale / Maxi)
+ </label>
+ <select class="dd-select-big" id="ddSizeSelect" onchange="updateDropdownBuilderPrice()">
+ </select>
+ </div>
+ <div class="field">
+ <label>
+ 🔢 Quantità
+ </label>
+ <select class="dd-select-big" id="ddQtySelect" onchange="updateDropdownBuilderPrice()">
+ <option value="1">
+ 1 ×
+ </option>
+ <option value="2">
+ 2 ×
+ </option>
+ <option value="3">
+ 3 ×
+ </option>
+ <option value="4">
+ 4 ×
+ </option>
+ <option value="5">
+ 5 ×
+ </option>
+ <option value="6">
+ 6 ×
+ </option>
+ <option value="7">
+ 7 ×
+ </option>
+ <option value="8">
+ 8 ×
+ </option>
+ <option value="9">
+ 9 ×
+ </option>
+ <option value="10">
+ 10 ×
+ </option>
+ </select>
+ </div>
+ <div class="field">
+ <label>
+ 💶 Supplemento Extra (€)
+ </label>
+ <select class="dd-select-big" id="ddExtraPriceSelect" onchange="updateDropdownBuilderPrice()">
+ <option value="0">
+ + € 0,00 (Standard)
+ </option>
+ <option value="0.5">
+ + € 0,50
+ </option>
+ <option value="1">
+ + € 1,00
+ </option>
+ <option value="1.5">
+ + € 1,50
+ </option>
+ <option value="2">
+ + € 2,00
+ </option>
+ <option value="2.5">
+ + € 2,50
+ </option>
+ <option value="3">
+ + € 3,00
+ </option>
+ <option value="4">
+ + € 4,00
+ </option>
+ </select>
+ </div>
+ </div>
+ <!-- RIGA 3: MENU A TENDINA INGREDIENTI DA TOGLIERE (SENZA) & DA AGGIUNGERE (EXTRA) -->
+ <div class="dd-row-2">
+ <div class="field">
+ <label style="color:var(--red)">
+ 🚫 4. Togli Ingrediente (Menu a Tendina SENZA)
+ </label>
+ <select class="dd-select-big senza" id="ddRemoveIngSelect" onchange="onSelectRemoveIngDropdown(this)">
+ <option value="">
+ 🚫 Scegli ingrediente da togliere (Senza)...
+ </option>
+ </select>
+ </div>
+ <div class="field">
+ <label style="color:var(--green)">
+ ➕ 5. Aggiungi Ingrediente (Menu a Tendina EXTRA)
+ </label>
+ <select class="dd-select-big extra" id="ddAddIngSelect" onchange="onSelectAddIngDropdown(this)">
+ <option value="">
+ ➕ Scegli ingrediente extra da aggiungere...
+ </option>
+ </select>
+ </div>
+ </div>
+ <!-- RIEPILOGO MODIFICHE SELEZIONATE PER QUESTO PRODOTTO + PULSANTE AGGIUNGI -->
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:4px">
+ <div class="dd-mods-preview" id="ddSelectedModsBox" style="flex:1">
+ <span class="muted" style="font-size:12.5px">
+ Nessuna modifica ingrediente (prodotto standard).
+ </span>
+ </div>
+ <button class="secondary btn-sm" onclick="resetDropdownBuilderMods()" title="Azzera modifiche ingredienti" type="button">
+ ↺ Reset Modifiche
+ </button>
+ <button class="green" onclick="addFromDropdownBuilderToCart()" style="padding:13px 24px;font-size:15.5px;font-weight:900" type="button">
+ ＋ Aggiungi al Carrello
+ </button>
+ </div>
+ </div>
+ </section>
+ <section class="panel">
+ <div class="topline" style="margin-bottom:6px">
+ <h2 style="margin:0">
+ 2. Dati Cliente, Via &amp; Orario
+ </h2>
+ <button class="secondary btn-sm" onclick="clearCustomerFields()" style="padding:4px 9px;font-size:11.5px" type="button">
+ 🧹 Pulisci campi
+ </button>
+ </div>
+ <!-- BARRA MEMORIA INTELLIGENTE CLIENTI & VIE -->
+ <div class="crm-bar">
+ <span>
+ 📒
+ <strong>
+ Memoria Clienti &amp; Vie attiva:
+ </strong>
+ (
+ <span id="crmCountBadge">
+ 0
+ </span>
+ salvati)
+ </span>
+ <span class="muted" style="font-size:11.5px">
+ Scrivi
+ <strong>
+ Nome, Telefono o Via
+ </strong>
+ per compilare tutto!
+ </span>
+ </div>
+ <!-- BANNER ULTIMO ORDINE DEL CLIENTE (RIPETI IN 1 CLICK) -->
+ <div class="last-order-banner hidden" id="customerLastOrderBanner">
+ <div class="last-order-top">
+ <span class="last-order-title">
+ 🕒 Ultimo ordine di questo cliente (
+ <span id="lastOrderDateLbl">
+ </span>
+ ):
+ </span>
+ <div style="display:flex;gap:5px">
+ <button class="purple btn-sm" id="repeatLastOrderBtn" style="padding:5px 10px;font-size:12px" type="button">
+ 🔄 Ripeti nel Carrello
+ </button>
+ <button class="secondary btn-sm" onclick="el('customerLastOrderBanner').classList.add('hidden')" style="padding:4px 8px;font-size:11.5px" type="button">
+ ✖
+ </button>
+ </div>
+ </div>
+ <div class="last-order-items" id="lastOrderItemsPreview">
+ </div>
+ </div>
+ <div class="fields">
+ <div class="field">
+ <label>
+ 👤 Nome cliente / Citofono
+ </label>
+ <input autocomplete="off" id="customer" onfocus="onCustomerFieldInput('name')" oninput="onCustomerFieldInput('name')" placeholder="🔍 Scrivi nome o citofono..."/>
+ <div class="auto-suggest-box hidden" id="suggestCustomer">
+ </div>
+ </div>
+ <div class="field">
+ <label>
+ 📞 Telefono
+ </label>
+ <input autocomplete="off" id="phone" onfocus="onCustomerFieldInput('phone')" oninput="onCustomerFieldInput('phone')" placeholder="🔍 Scrivi telefono..." type="tel"/>
+ <div class="auto-suggest-box hidden" id="suggestPhone">
+ </div>
+ </div>
+ <div class="field full" id="tableSelector" style="display:none">
+ <label>Numero Tavolo</label>
+ <input id="tableNo" type="number" min="1" max="30" placeholder="Es: 12" style="width:100%;padding:8px;border-radius:8px;border:1px solid #d0d5dd;font-size:16px;font-weight:700">
+ </div>
+ <div class="field full" id="addressField">
+ <label>
+ 📍 Indirizzo / Via di consegna
+ <span class="muted">
+ (Cerca per Via per trovare cliente e telefono)
+ </span>
+ </label>
+ <input autocomplete="off" id="address" onfocus="onCustomerFieldInput('address')" oninput="onCustomerFieldInput('address')" placeholder="🔍 Scrivi Via (es. Via Roma, Manzoni, Libertà...) o scegli cliente"/>
+ <div class="auto-suggest-box hidden" id="suggestAddress">
+ </div>
+ </div>
+ <div class="field">
+ <label>
+ Tipo ordine
+ </label>
+ <select id="type" onchange="toggleAddress()">
+ <option value="Consegna">
+ 🛵 Consegna a domicilio
+ </option>
+ <option value="Asporto">
+ 🛍️ Asporto (Ritiro in pizzeria)
+ </option>
+ <option value="Tavolo">
+ 🍽️ Tavolo
+ </option>
+ </select>
+ </div>
+ <div class="field">
+ <label>
+ Metodo di Pagamento
+ </label>
+ <select id="payment" onchange="onPaymentMethodChange()">
+ <option value="Contanti">
+ 💵 Contanti
+ </option>
+ <option value="Carta">
+ 💳 Carta / POS
+ </option>
+ <option value="Altro">
+ 📲 App Delivery (Deliveroo · Glovo · Just Eat)
+ </option>
+ <option value="Da pagare">
+ 🕓 Da pagare (credito)
+ </option>
+ </select>
+ </div>
+ <!-- ORARIO SU 2 COLONNE: SINISTRA ORA (11:00 - 23:00), DESTRA MINUTI (:00, :15, :30, :45) -->
+ <div class="field full">
+ <label>
+ ⏰ Orario richiesto (Sinistra: Ora 11:00-23:00 · Destra: Esatta / Quarto / Mezza / Meno un quarto)
+ </label>
+ <div class="time-two-cols">
+ <div>
+ <span class="time-col-label">
+ 👈 1. Ora (11 AM - 11 PM)
+ </span>
+ <select id="deliveryHour" onchange="onTimeHourChange()">
+ </select>
+ </div>
+ <div id="deliveryMinuteWrap">
+ <label style="display:flex;gap:6px;align-items:center">
+   <span style="font-weight:800">📅 التاريخ المجدول</span>
+   <input id="orderScheduledDate" type="date" style="padding:6px;border-radius:6px;border:1px solid #d0d5dd">
+ </label>
+ <label style="display:flex;gap:6px;align-items:center">
+   <span style="font-weight:800">🕒 الوقت المجدول</span>
+   <input id="orderScheduledTime" type="time" style="padding:6px;border-radius:6px;border:1px solid #d0d5dd">
+ </label>
+ <label style="font-weight:800;display:flex;align-items:center;gap:8px">
+   <input id="orderIsScheduled" type="checkbox" style="width:18px;height:18px">
+   حجز مستقبلي (Pre-Order)
+ </label>
+ <span class="time-col-label">
+ 👉 2. Minuti (ogni 5 minuti)
+ </span>
+ <select id="deliveryMinute"><option value="00">:00 · Esatta</option><option value="05">:05</option><option value="10">:10</option><option value="15">:15 · E un quarto</option><option value="20">:20</option><option value="25">:25</option><option value="30">:30 · E mezza</option><option value="35">:35</option><option value="40">:40</option><option value="45">:45 · Meno un quarto</option><option value="50">:50</option><option value="55">:55</option></select>
+ </div>
+ </div>
+ </div>
+ <div class="field full">
+ <label>
+ Note aggiuntive ordine
+ </label>
+ <textarea id="notes" placeholder="🎤 Es. citofono, scala, ben cotta..."></textarea>
+ </div>
+ </div>
+ <h2 style="margin-top:18px">
+ Carrello &amp; Calcolo Automatico Cliente
+ </h2>
+ <div id="cart">
+ <p class="muted">
+ Usa i menu a tendina qui a sinistra o l'estrattore da Testo/Foto 📞📷.
+ </p>
+ </div>
+ <!-- BOX CALCOLO AUTOMATICO CONSEGNA E RESTO CLIENTE -->
+ <div class="calc-box">
+ <div class="calc-row" id="deliveryFeeRow">
+ <label style="margin:0;color:#101828">
+ 🛵 Supplemento Consegna (€):
+ </label>
+ <select id="deliveryFeeSelect" onchange="onDeliveryFeeChange()" style="width:145px;padding:6px 10px;font-weight:800">
+ <option value="0">
+ € 0,00 (Gratis)
+ </option>
+ <option value="1">
+ € 1,00
+ </option>
+ <option value="1.5">
+ € 1,50
+ </option>
+ <option value="2">
+ € 2,00
+ </option>
+ <option value="2.5">
+ € 2,50
+ </option>
+ <option value="3">
+ € 3,00
+ </option>
+ </select>
+ </div>
+ <div id="cashCalcArea" style="border-top:1px dashed #abefc6;padding-top:8px">
+ <div class="calc-row">
+ <label style="margin:0;color:#101828">
+ 💶 Contanti ricevuti dal cliente (€):
+ </label>
+ <input id="cashGivenInput" min="0" oninput="renderCart()" placeholder="Es. 20 o 50" step="0.50" style="width:130px;padding:6px 10px;font-weight:900;text-align:center;border:2px solid #16794b" type="number"/>
+ </div>
+ <div class="quick-cash-btns"><button onclick="addCashGiven(5)" type="button">5 €</button><button onclick="addCashGiven(10)" type="button">10 €</button><button onclick="addCashGiven(20)" type="button">20 €</button><button onclick="addCashGiven(50)" type="button">50 €</button><button onclick="addCashGiven(100)" type="button">100 €</button><button onclick="setCashGiven(0)" class="qc-reset" type="button">↺ Azzera</button></div>
+ <div class="resto-banner hidden" id="restoResultBanner" style="margin-top:8px">
+ <span id="restoLabel">
+ 💰 Resto da dare al cliente:
+ </span>
+ <span id="restoValue" style="font-size:19px">
+ € 0,00
+ </span>
+ </div>
+ </div>
+ </div>
+ <div class="extra-box">
+ <label for="extraAmountInput">
+ ➕ Aggiungi un importo al totale · إضافة مبلغ على الإجمالي
+ </label>
+ <div class="extra-row">
+ <input id="extraAmountInput" inputmode="decimal" min="0" oninput="renderCart()" placeholder="0,00 €" step="0.5" type="number"/>
+ <input id="extraReasonInput" maxlength="40" oninput="renderCart()" placeholder="Motivo (facoltativo) · السبب" type="text"/>
+ </div>
+ <div class="extra-quick">
+ <button class="secondary" onclick="bpAddExtra(0.5)" type="button">
+ +0,50
+ </button>
+ <button class="secondary" onclick="bpAddExtra(1)" type="button">
+ +1
+ </button>
+ <button class="secondary" onclick="bpAddExtra(2)" type="button">
+ +2
+ </button>
+ <button class="secondary" onclick="bpAddExtra(5)" type="button">
+ +5
+ </button>
+ <button class="secondary" onclick="bpAddExtra(0)" type="button">
+ ✖ Azzera
+ </button>
+ </div>
+ </div>
+ <div id="loyaltyBox">
+ </div>
+ <div class="extra-box">
+ <label for="discountAmountInput">
+ 🏷️ Sconto (€) · خصم
+ </label>
+ <div class="extra-row">
+ <input id="discountAmountInput" inputmode="decimal" min="0" oninput="renderCart()" placeholder="0,00 €" step="0.5" type="number"/>
+ <input id="discountReasonInput" maxlength="40" oninput="renderCart()" placeholder="Motivo (facoltativo) · السبب" type="text"/>
+ </div>
+ <div class="extra-quick">
+ <button class="secondary" onclick="bpAddDiscount(0.5)" type="button">
+ −0,50
+ </button>
+ <button class="secondary" onclick="bpAddDiscount(1)" type="button">
+ −1
+ </button>
+ <button class="secondary" onclick="bpAddDiscount(2)" type="button">
+ −2
+ </button>
+ <button class="secondary" onclick="bpAddDiscount(5)" type="button">
+ −5
+ </button>
+ <button class="secondary" onclick="bpAddDiscount(0)" type="button">
+ ✖ Azzera
+ </button>
+ </div>
+ </div>
+ <div class="subtotals-box" id="subtotalsBox">
+ </div>
+ <div class="total">
+ <span>
+ Totale Cliente
+ </span>
+ <span id="total">
+ € 0,00
+ </span>
+ </div>
+ <div id="bpCartVou" data-noar="1" hidden></div>
+ <div id="bpCartPaid">
+ <button type="button" data-cp="cash" onclick="bpCartPaid('cash')">💰 PAGATO</button>
+ <button type="button" data-cp="card" onclick="bpCartPaid('card')">💳 PAGA CON POS</button>
+ </div>
+ <div class="actions">
+ <button id="saveOrder" onclick="doSaveOrder()" type="button">
+ 💾 Salva ordine
+ </button>
+ <button class="orange hidden" id="cancelEditBtn" onclick="cancelEditOrderMode()" type="button">
+ ✖ Annulla Modifica
+ </button>
+ <button class="secondary" onclick="doClearCart()" type="button">
+ Svuota
+ </button>
+ </div>
+ <div class="muted" id="orderMsg" style="margin-top:10px">
+ </div>
+ </section>
+ </div>
+ </div>
+ <!-- TAB 2: ORDINI APERTI + ORDINAMENTO ORARIO & RADAR URGENZE -->
+ <div class="hidden" id="ordersTab">
+ <div class="topline">
+ <div>
+ <h1 style="margin:0">
+ Ordini aperti &amp; Consegne
+ </h1>
+ <span class="muted">
+ Ordinati automaticamente per
+ <strong>
+ ⏰ Orario di Consegna/Ritiro
+ </strong>
+ (clicca
+ <strong>
+ ✏️ Modifica
+ </strong>
+ per cambiare un ordine)
+ </span>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+ <div class="sort-toggle-bar">
+ <button class="active" id="sortTimeBtn" onclick="setOpenOrdersSort('time')" type="button">
+ ⏰ Per Orario Consegna
+ </button>
+ <button id="sortCreatedBtn" onclick="setOpenOrdersSort('created')" type="button">
+ 🆕 Per Ora Inserimento
+ </button>
+ </div>
+ <button class="blue btn-sm" onclick="selectReadyDeliveries()" type="button">
+ 🛵 Seleziona Consegne (per Orario)
+ </button>
+ <button class="secondary btn-sm" onclick="loadOrders()" type="button">
+ 🔄 Aggiorna
+ </button>
+ </div>
+ </div>
+ <!-- BANNER RADAR URGENZE (ORDINI IN SCADENZA O IN RITARDO) -->
+ <div class="urgency-radar-banner hidden" id="urgencyRadarBanner">
+ <div style="display:flex;align-items:center;gap:10px">
+ <span style="font-size:26px">
+ 🚨
+ </span>
+ <div>
+ <strong id="urgencyBannerTitle" style="font-size:15px;color:#912018;display:block">
+ Attenzione: Ordini in scadenza o in ritardo!
+ </strong>
+ <span id="urgencyBannerSub" style="font-size:13px;color:#475467;font-weight:650">
+ </span>
+ </div>
+ </div>
+ <div style="display:flex;gap:6px">
+ <button class="orange btn-sm" onclick="statusFilter='Urgenti';renderOrders()" type="button">
+ 🔥 Mostra Solo Urgenti
+ </button>
+ <button class="secondary btn-sm" onclick="statusFilter='Tutti';renderOrders()" type="button">
+ Mostra Tutti
+ </button>
+ </div>
+ </div>
+ <div class="route-builder hidden" id="routeBuilderBox">
+ <div class="route-header">
+ <div>
+ <div class="route-title">
+ 🗺️ Giro Consegne Intelligente (
+ <span id="routeCount">
+ 0
+ </span>
+ tappe ordinate per orario)
+ </div>
+ <div class="muted" style="margin-top:2px">
+ Partenza e ritorno:
+ <strong data-bp-origin="1">
+ —
+ </strong>
+ 

@@ -1,0 +1,7 @@
+body[data-role="driver"] .bpf-bar{display:none!important}
+
+body[data-role="driver"] #userBar button:not(#pushBtn):not(#soundToggleBtn):not(#bpLangBtn):not([onclick*="doLogout"]),
+body[data-role="driver"] header button:not(#pushBtn):not(#soundToggleBtn):not(#bpLangBtn):not([onclick*="doLogout"]),
+body[data-role="driver"] #bpGqBadge{display:none!important}
+
+#bpAccDbg{display:none!important}

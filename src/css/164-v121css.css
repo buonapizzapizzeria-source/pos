@@ -1,0 +1,7 @@
+
+
+#bpStrRm::before{content:'📖'}
+html:not(.x) body #userBar button#bpStrRm{background:#1d1209!important;color:#fff!important}
+#resPanel .rp-h .bp-rm{float:none;margin:0;background:#1d1209;color:#fff;font-size:13px}
+#bpAccBox .bp-rm{float:none;background:rgba(255,255,255,.22);color:#fff;margin:0 8px}
+.au-box>.bp-rm{margin-top:2px}

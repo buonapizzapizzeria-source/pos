@@ -1,0 +1,9 @@
+
+#ordersTab,#allTab{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+#app.wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+
+#ordersTab::after,#allTab::after{content:"";display:block;height:calc(170px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#openOrders>.order:last-child,#allOrders>.order:last-child{margin-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
+html.pos64.bph-ord:not(#_),html.pos64.bph-ord:not(#_) body,
+html.pos64.bph-all:not(#_),html.pos64.bph-all:not(#_) body{height:auto!important;min-height:100%;overflow-y:auto!important}
+html{scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}

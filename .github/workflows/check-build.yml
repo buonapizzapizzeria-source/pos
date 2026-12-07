@@ -1,0 +1,30 @@
+# Controllo: index.html deve essere uguale al risultato di "python3 tools/bpsrc.py build" su src/.
+# Se fallisce: python3 tools/bpsrc.py build (modificato src/) oppure python3 tools/bpsrc.py resplit (modificato index.html a mano).
+name: check-build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: index.html == build(src)
+        run: python3 tools/bpsrc.py check
+      - name: sintassi degli script inline (node --check)
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, tempfile, os, sys
+          h = open('index.html', encoding='utf8').read(); bad = 0
+          for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S):
+              if not x.strip(): continue
+              p = tempfile.mktemp(suffix='.js'); open(p, 'w', encoding='utf8').write(x)
+              r = subprocess.run(['node', '--check', p], capture_output=True)
+              if r.returncode: bad += 1; print(r.stderr.decode()[:300])
+              os.remove(p)
+          print('script con errori:', bad); sys.exit(1 if bad else 0)
+          PY
+      - run: node --check sw.js && node --check sw-order.js

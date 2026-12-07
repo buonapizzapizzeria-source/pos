@@ -1,0 +1,4 @@
+
+#thermalToggleBtn::before{content:'🧾'}
+html:not(.x) body #userBar button#thermalToggleBtn.ap-on,#thermalToggleBtn.ap-on{background:#16794b!important}
+html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-off{background:#b42318!important}

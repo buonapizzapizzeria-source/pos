@@ -1,0 +1,33 @@
+
+
+#bpTm{margin:4px 0 8px;padding:8px 8px 6px;border-radius:16px;background:#fff8e6;border:2px solid #f5c26b}
+#bpTm .tm-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#bpTm .tm-i{flex:1 1 auto;font-weight:900;font-size:14px;color:#7a3b12}
+#bpTm .tm-pk{border:0;border-radius:99px!important;min-height:34px!important;height:auto!important;padding:4px 12px!important;font-size:13px;font-weight:900;background:#e5e7eb;color:#374151;min-width:0!important}
+#bpTm .tm-pk.on{background:#d92d20;color:#fff}
+#bpTm .tm-g{display:flex;flex-wrap:wrap;gap:6px}
+#bpTm .tm-g button{border:2px solid #d0d5dd;background:#fff;color:#1d1209;border-radius:14px!important;min-height:46px!important;height:auto!important;padding:4px 12px!important;font-size:16px;font-weight:900;min-width:64px!important;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bpTm .tm-g button small{font-size:11px;font-weight:800;opacity:.85}
+#bpTm .tm-g button.g{border-color:#16a34a;background:#f0fdf4}
+#bpTm .tm-g button.y{border-color:#f59e0b;background:#fffbeb}
+#bpTm .tm-g button.r{border-color:#d92d20;background:#fef3f2;color:#b42318}
+#bpTm .tm-g button.rec{box-shadow:0 0 0 3px #7c3aed55}
+#bpTm .tm-g button.on{background:#1d1209;border-color:#1d1209;color:#fff}
+#bpTm .tm-g button.on small{opacity:.9}
+#bpCash{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#bpCash button{flex:1 1 76px;min-height:52px!important;height:auto!important;border:2px solid #abefc6;border-radius:14px!important;background:#fff;color:#16794b;font-size:18px;font-weight:900;padding:4px 8px!important;min-width:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#bpCash button small{font-size:11px;font-weight:800;color:#475467}
+#bpCash button.on{background:#16794b;border-color:#16794b;color:#fff}
+#bpCash button.on small{color:#d1fadf}
+#bpCash button.ex{border-color:#d0d5dd;color:#344054}
+#cashCalcArea .quick-cash-btns{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}#cashCalcArea .quick-cash-btns button{min-height:50px;font-size:17px;font-weight:900;border:2px solid #abefc6;border-radius:14px;background:#fff;color:#16794b;padding:4px 6px}#cashCalcArea .quick-cash-btns button:active{background:#16794b;color:#fff}#cashCalcArea .quick-cash-btns button.qc-reset{color:#b42318;border-color:#fda29b;background:#fef3f2}
+#bpDl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border-radius:14px;background:#eef6ff;border:2px solid #9ec5f0}
+#bpDl .dl-s{font-weight:900;font-size:13px;color:#0b4a8f}
+#bpDl button{border:0;border-radius:99px!important;min-height:36px!important;height:auto!important;padding:4px 12px!important;font-size:14px;font-weight:800;min-width:0!important;background:#fff;color:#0b4a8f;border:2px dashed #3b82f6}
+#bpDl button.ok{background:#dcfce7;border:2px solid #16a34a;color:#166534}
+#bpDl .dl-n{font-size:13px;font-weight:800;color:#7a3b12;background:#fff8e6;border:2px solid #f5c26b;border-radius:99px;padding:3px 10px}
+/* Extra e Sconto restano sempre visibili, anche in modalità picco */
+body.bp-peak #bpTm{background:#fef3f2;border-color:#d92d20}
+body.bp-peak #bpTm .tm-i{color:#b42318}
+body.bp-peak #bpTm .tm-g button{min-height:54px!important;font-size:18px}
+body.bp-peak #bpCash button{min-height:60px!important}

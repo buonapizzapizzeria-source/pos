@@ -1,0 +1,8 @@
+
+
+body[data-role="driver"] [data-modifica],
+body[data-role="driver"] [data-riordina],
+body[data-role="driver"] .bp-hist-btn,
+body[data-role="driver"] [data-b37date],
+body[data-role="driver"] .status-bar,
+body[data-role="driver"] [data-set-status]{display:none!important}

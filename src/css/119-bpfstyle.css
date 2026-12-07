@@ -1,0 +1,37 @@
+
+.bpf-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px;padding:6px 8px;border-radius:14px;background:rgba(127,127,127,.10)}
+.bpf-chip{appearance:none;border:1.5px solid rgba(127,127,127,.35);background:rgba(127,127,127,.10);color:inherit;font:inherit;font-weight:800;font-size:13px;line-height:1;padding:8px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;white-space:nowrap;transition:background .15s,transform .1s}
+.bpf-chip:active{transform:scale(.96)}
+.bpf-chip .bpf-n{font-size:11px;font-weight:900;min-width:20px;text-align:center;padding:2px 6px;border-radius:999px;background:rgba(127,127,127,.28)}
+.bpf-chip.on{background:var(--red,#d92d20);border-color:var(--red,#d92d20);color:#fff}
+.bpf-chip.on .bpf-n{background:rgba(255,255,255,.28)}
+.bpf-chip[data-f="domicilio"].on{background:#2563eb;border-color:#2563eb}
+.bpf-chip[data-f="ritiro"].on{background:#ea580c;border-color:#ea580c}
+.bpf-chip[data-f="tavolo"].on{background:#15803d;border-color:#15803d}
+.bpf-sep{flex:0 0 1px;align-self:stretch;background:rgba(127,127,127,.35);margin:0 2px}
+.bpf-street{flex:1 1 170px;min-width:140px;max-width:280px;font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;min-height:36px;box-sizing:border-box}
+.bpf-hint{flex:1 1 100%;font-size:12px;opacity:.75;font-weight:650}
+.bpf-vie{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap}
+.bpf-vie .bpf-chip{font-size:12px;padding:6px 10px;min-height:30px}
+.bpf-hide{display:none!important}
+.bpf-grp{grid-column:1/-1;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:rgba(37,99,235,.14);border-inline-start:5px solid #2563eb;font-weight:900;font-size:14px}
+.bpf-grp small{font-weight:700;opacity:.8;margin-inline-start:6px}
+.bpf-empty{grid-column:1/-1;text-align:center;opacity:.7;font-weight:700;padding:14px}
+
+#kitchenTab .k35-t{border-inline-start:6px solid transparent}
+#kitchenTab .k35-t.bpf-t-domicilio{border-inline-start-color:#2563eb}
+#kitchenTab .k35-t.bpf-t-ritiro{border-inline-start-color:#ea580c}
+#kitchenTab .k35-t.bpf-t-tavolo{border-inline-start-color:#16a34a}
+#kitchenTab .k35-th>span:not([class]){padding:3px 11px;border-radius:999px;font-weight:900;color:#fff}
+#kitchenTab .k35-t.bpf-t-domicilio .k35-th>span:not([class]){background:#2563eb}
+#kitchenTab .k35-t.bpf-t-ritiro .k35-th>span:not([class]){background:#ea580c}
+#kitchenTab .k35-t.bpf-t-tavolo .k35-th>span:not([class]){background:#16a34a}
+#kitchenTab .bpf-bar{background:rgba(255,255,255,.07)}
+
+#bpfStreetAlert{margin-top:6px}
+#bpfStreetAlert .bpf-badge{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-weight:900;font-size:13px;padding:8px 12px;border-radius:12px;background:#fef0c7;color:#7a2e0e;cursor:pointer;text-align:start}
+#bpfStreetAlert .bpf-det{margin-top:6px;border-radius:12px;border:1.5px solid #fec84b;background:#fffaeb;color:#4a1d06;padding:6px 10px}
+#bpfStreetAlert .bpf-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px dashed #fec84b;font-size:13px;font-weight:700}
+#bpfStreetAlert .bpf-row:last-of-type{border-bottom:0}
+#bpfStreetAlert .bpf-row b{font-size:14px}
+#bpfStreetAlert .bpf-tip{font-size:12px;font-weight:700;opacity:.85;margin-top:4px}

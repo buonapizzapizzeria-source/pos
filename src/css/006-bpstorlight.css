@@ -1,0 +1,4 @@
+
+/* b38.42: Storico leggero da scorrere: niente ombre dentro le schede, ogni scheda disegnata per conto suo */
+html body #allOrders .order,html body #allOrders .order *,html body #allOrders .order *::before,html body #allOrders .order *::after{box-shadow:none!important;text-shadow:none!important}
+html body #allOrders .order{border:1.5px solid rgba(16,24,40,.16)!important;contain:layout paint style}

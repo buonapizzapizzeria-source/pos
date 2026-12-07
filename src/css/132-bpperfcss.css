@@ -1,0 +1,15 @@
+
+
+.bpm-tile,.bpm-tile.has,.bpm-tile .bpm-ico,.bpm-tile.has .bpm-ico{animation:none!important}
+html #newTab #bpmGrid .bpm-tile.pa{transform:none;will-change:auto;transition:none!important}
+html #newTab #bpmGrid .bpm-tile.pa:active{transform:scale(.97)}
+html #newTab #bpmGrid .bpm-tile.pa .bpm-act button{transition:none!important}
+.bpm-tile{content-visibility:auto;contain-intrinsic-size:auto 150px}
+#bpmGrid{contain:layout style;overscroll-behavior:contain}
+
+.orders>.order{content-visibility:auto;contain-intrinsic-size:auto 430px}
+.bpm-tile.pa .bpm-bg img{content-visibility:auto}
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#bp36G.bp36-ov{background:rgba(2,3,10,.95)!important}
+#bp36G .bp36-seg button,#bp36G .bp36-slot,#bp36G .bp36-pi{transition:background-color .15s,border-color .15s!important}
+@media(hover:hover){.bpm-tile:hover{transform:none;box-shadow:none}}

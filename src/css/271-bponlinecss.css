@@ -1,0 +1,8 @@
+
+.panel.order.bp-online{background:linear-gradient(135deg,#f3edff 0%,#e4f0ff 100%)!important;border:3px solid #6941c6!important;box-shadow:0 0 0 3px rgba(105,65,198,.18),0 8px 22px rgba(105,65,198,.25)!important;position:relative;padding-top:38px!important}
+.panel.order.bp-online::before{content:"🌐 ORDINE ONLINE";position:absolute;top:0;left:0;right:0;height:28px;line-height:28px;text-align:center;color:#fff;font-weight:900;letter-spacing:2px;font-size:14px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:repeating-linear-gradient(135deg,#6941c6 0 14px,#3e1c96 14px 28px)}
+@media (prefers-color-scheme:dark){.panel.order.bp-online{background:linear-gradient(135deg,#2a1d4d,#16243f)!important}}
+.bp-onl-rc{margin:6px 0;border:3px solid #000;color:#fff;background:#000;text-align:center;padding:6px 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bp-onl-rc b{display:block;font-size:30px;font-weight:950;letter-spacing:3px;line-height:1.1}
+.bp-onl-rc span{display:block;font-size:12px;font-weight:900;letter-spacing:1.5px}
+.bp-onl-rc i{display:block;height:8px;margin:4px -4px;background:repeating-linear-gradient(90deg,#fff 0 8px,#000 8px 16px)}

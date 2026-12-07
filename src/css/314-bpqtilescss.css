@@ -1,0 +1,36 @@
+
+html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar{gap:10px!important}
+html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{position:relative;min-height:108px!important;padding:10px 4px 9px!important;border-radius:20px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ font-size:clamp(13.5px,3.8vw,16px)!important;font-weight:800!important;line-height:1.1!important;color:#fff!important;letter-spacing:.1px;
+ background:var(--bpq-bg)!important;box-shadow:0 4px 0 var(--bpq-edge),0 8px 16px rgba(31,35,40,.14)!important;overflow:hidden}
+html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bpq-edge),0 3px 8px rgba(31,35,40,.12)!important}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic{width:58px;height:58px;flex:0 0 auto;border-radius:18px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-lb{display:block;max-width:100%;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* b38.3: icone più grandi e piene (si riconoscono al volo) */
+html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{min-height:156px!important;gap:6px!important}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic{width:108px;height:108px;border-radius:26px;background:rgba(255,255,255,.16);box-shadow:none}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg{width:88px;height:88px;stroke-width:2.2}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg .w{fill:#fff;stroke:none}
+#voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg .h{fill:var(--bpq-edge);stroke:none}
+#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic svg .w{fill:#b91c1c}
+#voiceOrderBox .voice-actions-bar>.bpq-pen{--bpq-bg:linear-gradient(160deg,#16a37f,#0b6b55);--bpq-edge:#07513f}
+#voiceOrderBox .voice-actions-bar>.bpq-cam{--bpq-bg:linear-gradient(160deg,#f2702a,#c2410c);--bpq-edge:#8f2f08}
+#voiceOrderBox .voice-actions-bar>.bpq-gal{--bpq-bg:linear-gradient(160deg,#e0a01a,#a96b05);--bpq-edge:#7a4d03}
+#voiceOrderBox .voice-actions-bar>.bpq-mic{--bpq-bg:linear-gradient(160deg,#5b5fe0,#3730a3);--bpq-edge:#272178}
+#voiceOrderBox .voice-actions-bar>.bpq-rec{--bpq-bg:linear-gradient(160deg,#e5483b,#a51d14);--bpq-edge:#7a140e}
+#voiceOrderBox .voice-actions-bar>.bpq-aud{--bpq-bg:linear-gradient(160deg,#9b4de0,#6b21a8);--bpq-edge:#4c1677}
+/* in ascolto / in registrazione: rosso acceso + pulsazione, icona = STOP */
+#voiceOrderBox .voice-actions-bar>.bpq.bpq-live{--bpq-bg:linear-gradient(160deg,#ef4444,#b91c1c);--bpq-edge:#7f1d1d}
+#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic{background:#fff;animation:bpqPulse 1.1s ease-in-out infinite}
+#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic svg{stroke:#b91c1c}
+#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic svg .f{fill:#b91c1c}
+@keyframes bpqPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic{animation:none}}
+/* schermi bassi (telefono in orizzontale): icona accanto al testo */
+@media (max-height:520px) and (min-width:600px){
+ html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{min-height:72px!important;flex-direction:row!important;gap:8px!important}
+ #voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic{width:56px;height:56px;border-radius:16px}
+ #voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg{width:44px;height:44px}
+}

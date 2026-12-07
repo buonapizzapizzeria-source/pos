@@ -1,0 +1,2654 @@
+{
+ "note": "Ordine di assemblaggio di index.html. Modifica le parti, poi: python3 tools/bpsrc.py build",
+ "parts": [
+  {
+   "type": "html",
+   "files": [
+    "html/000-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/001-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/002-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/003-script.js"
+   ],
+   "open": "<script src=\"images.js?v=b38\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/004-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/005-bptilesonlycss.css"
+   ],
+   "open": "<style id=\"bpTilesOnlyCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/006-bpstorlight.css"
+   ],
+   "open": "<style id=\"bpStorLight\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/007-bpcalm.css"
+   ],
+   "open": "<style id=\"bpCalm\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/008-bppayaskcss.css"
+   ],
+   "open": "<style id=\"bpPayAskCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/009-bphasclasses.js"
+   ],
+   "open": "<script id=\"bpHasClasses\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/010-bpperfhead.js"
+   ],
+   "open": "<script id=\"bpPerfHead\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/011-script.js"
+   ],
+   "open": "<script src=\"config/template.config.js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/012-script.js"
+   ],
+   "open": "<script src=\"config/tenant.js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/013-bptplboot.js"
+   ],
+   "open": "<script id=\"bpTplBoot\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/014-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/015-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/016-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/017-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/018-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/019-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/020-bpsyncpkschedule.js"
+   ],
+   "open": "<script id=\"bpSyncPkSchedule\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/021-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/022-bppausehidden.js"
+   ],
+   "open": "<script id=\"bpPauseHidden\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/023-bp-fast-timers.js"
+   ],
+   "open": "<script id=\"bp-fast-timers\">",
+   "tail": "</script>\n\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/024-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/025-bptabletlock.js"
+   ],
+   "open": "<script id=\"bpTabletLock\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/026-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/027-bp-zoom-boot.js"
+   ],
+   "open": "<script id=\"bp-zoom-boot\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/028-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/029-bptplhead.js"
+   ],
+   "open": "<script id=\"bpTplHead\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/030-consolidated-styles.css"
+   ],
+   "open": "<style id=\"consolidated-styles\">",
+   "tail": "</style>\n "
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/031-bpv93boot.css"
+   ],
+   "open": "<style id=\"bpV93boot\">",
+   "tail": "</style>"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/032-bpv93bootjs.js"
+   ],
+   "open": "<script id=\"bpV93bootJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/033-bp-gusti-fix.css"
+   ],
+   "open": "<style id=\"bp-gusti-fix\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/034-bp-gusti-kitchen-contrast.css"
+   ],
+   "open": "<style id=\"bp-gusti-kitchen-contrast\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/035-bp-gusti-mic.css"
+   ],
+   "open": "<style id=\"bp-gusti-mic\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/036-bpcutsepcss.css"
+   ],
+   "open": "<style id=\"bpCutSepCss\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/037-bpdrvcss.css"
+   ],
+   "open": "<style id=\"bpDrvCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/038-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/039-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/040-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/041-bpordcols.css"
+   ],
+   "open": "<style id=\"bpOrdCols\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/042-bpk-style.css"
+   ],
+   "open": "<style id=\"bpk-style\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/043-bpc-style.css"
+   ],
+   "open": "<style id=\"bpc-style\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/044-bpb-style.css"
+   ],
+   "open": "<style id=\"bpb-style\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/045-bpperfflags.js"
+   ],
+   "open": "<script id=\"bpPerfFlags\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/046-bpperftouch.css"
+   ],
+   "open": "<style id=\"bpPerfTouch\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/047-bpperfhover.js"
+   ],
+   "open": "<script id=\"bpPerfHover\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/048-pkcustommin.css"
+   ],
+   "open": "<style id=\"pkCustomMin\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/049-bp-pos-css.css"
+   ],
+   "open": "<style id=\"bp-pos-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/050-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/051-bp-paid-css.css"
+   ],
+   "open": "<style id=\"bp-paid-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/052-bpsafetop.css"
+   ],
+   "open": "<style id=\"bpSafeTop\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/053-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/054-bptplbrand.js"
+   ],
+   "open": "<script id=\"bpTplBrand\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/055-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/056-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/057-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/058-script.js"
+   ],
+   "open": "<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2\">",
+   "tail": "</script>\n "
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/059-consolidated-scripts.01-x.js",
+    "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "js/059-consolidated-scripts.03-calcolo-urgenza-ordinamento-automatico-p.js",
+    "js/059-consolidated-scripts.04-calcolo-automatico-consegna-e-resto-clie.js",
+    "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "js/059-consolidated-scripts.06-function-addvoiceitemtocart-p-size-pri.js",
+    "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "js/059-consolidated-scripts.08-v53-link-tracking-ordine-per-il-cliente-.js",
+    "js/059-consolidated-scripts.09-x.js",
+    "js/059-consolidated-scripts.10-v19-end.js",
+    "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "js/059-consolidated-scripts.12-function.js",
+    "js/059-consolidated-scripts.13-function.js",
+    "js/059-consolidated-scripts.14-v120-finestra-a-pulsanti-stessa-gra.js",
+    "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
+    "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "js/059-consolidated-scripts.18-function-ledger-list.js",
+    "js/059-consolidated-scripts.19-v38-ricette-scarico-automatico-costi-ord.js",
+    "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "js/059-consolidated-scripts.21-v43-lista-extra-modificabile-durante-l-o.js",
+    "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "js/059-consolidated-scripts.23-b38-12-menu-categorie-ingredienti.js",
+    "js/059-consolidated-scripts.24-b38-15-guida-messaggi-di-sistema-a.js",
+    "js/059-consolidated-scripts.25-v56-promo-fedelt-multiple-giorni-date-pr.js",
+    "js/059-consolidated-scripts.26-function-menuterms.js",
+    "js/059-consolidated-scripts.27-pos64-behaviour.js"
+   ],
+   "open": "<script id=\"consolidated-scripts\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/060-bp-merged-patches-css.css"
+   ],
+   "open": "<style id=\"bp-merged-patches-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/061-bp-merged-patches.01-x.js",
+    "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "js/061-bp-merged-patches.03-bpv91.js"
+   ],
+   "open": "<script id=\"bp-merged-patches\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/062-bp-fit-v1.css"
+   ],
+   "open": "<style id=\"bp-fit-v1\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/063-bp-print-compact.css"
+   ],
+   "open": "<style id=\"bp-print-compact\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/064-bp-fit-v2.css"
+   ],
+   "open": "<style id=\"bp-fit-v2\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/065-bp-fit-v3.css"
+   ],
+   "open": "<style id=\"bp-fit-v3\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/066-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/067-bp-gusti-fries.css"
+   ],
+   "open": "<style id=\"bp-gusti-fries\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/068-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/069-bp-gusti-group-css.css"
+   ],
+   "open": "<style id=\"bp-gusti-group-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/070-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/071-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/072-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/073-bp-pro-total-optimizations.js"
+   ],
+   "open": "<script id=\"bp-pro-total-optimizations\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/074-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/075-bpfixkitchen.css"
+   ],
+   "open": "<style id=\"bpFixKitchen\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/076-bpfixorderspad.css"
+   ],
+   "open": "<style id=\"bpFixOrdersPad\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/077-bplazyorders.js"
+   ],
+   "open": "<script id=\"bpLazyOrders\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/078-bpingpick.js"
+   ],
+   "open": "<script id=\"bpIngPick\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/079-bpinghelpers.js"
+   ],
+   "open": "<script id=\"bpIngHelpers\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/080-bpv95css.css"
+   ],
+   "open": "<style id=\"bpV95Css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/081-bpv96vscss.css"
+   ],
+   "open": "<style id=\"bpV96VsCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/082-bpthermalcss.css"
+   ],
+   "open": "<style id=\"bpThermalCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/083-bpthermal.js"
+   ],
+   "open": "<script id=\"bpThermal\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/084-bpprintqueue.js"
+   ],
+   "open": "<script id=\"bpPrintQueue\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/085-bppenfont.js"
+   ],
+   "open": "<script id=\"bpPenFont\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/086-bpdirectprint.js"
+   ],
+   "open": "<script id=\"bpDirectPrint\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/087-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/088-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/089-bpph2css.css"
+   ],
+   "open": "<style id=\"bpPh2Css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/090-bppvcss.css"
+   ],
+   "open": "<style id=\"bpPvCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/091-bpshop.js"
+   ],
+   "open": "<script id=\"bpShop\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/092-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/093-bptrtool.js"
+   ],
+   "open": "<script id=\"bpTrTool\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/094-bptrsync.js"
+   ],
+   "open": "<script id=\"bpTrSync\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/095-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/096-bppencss.css"
+   ],
+   "open": "<style id=\"bpPenCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/097-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/098-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/099-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/100-tabletorderscss.css"
+   ],
+   "open": "<style id=\"tabletOrdersCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/101-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/102-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/103-legiblecss.css"
+   ],
+   "open": "<style id=\"legibleCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/104-receiptspacingcss.css"
+   ],
+   "open": "<style id=\"receiptSpacingCss\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/105-bpviewercss.css"
+   ],
+   "open": "<style id=\"bpViewerCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/106-bpstaffbarcss.css"
+   ],
+   "open": "<style id=\"bpStaffBarCss\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/107-bpviewerguard.js"
+   ],
+   "open": "<script id=\"bpViewerGuard\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/108-bpdrivercss.css"
+   ],
+   "open": "<style id=\"bpDriverCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/109-bpdriverguard.js"
+   ],
+   "open": "<script id=\"bpDriverGuard\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/110-bpsmartsync.js"
+   ],
+   "open": "<script id=\"bpSmartSync\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/111-bpstreetsdb.js"
+   ],
+   "open": "<script id=\"bpStreetsDb\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/112-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/113-bpgqstyle.css"
+   ],
+   "open": "<style id=\"bpGqStyle\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/114-bpgqscript.js"
+   ],
+   "open": "<script id=\"bpGqScript\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/115-bpgeo.js"
+   ],
+   "open": "<script id=\"bpGeo\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/116-bpvoiceaddr.js"
+   ],
+   "open": "<script id=\"bpVoiceAddr\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/117-bpmenufix.js"
+   ],
+   "open": "<script id=\"bpMenuFix\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/118-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/119-bpfstyle.css"
+   ],
+   "open": "<style id=\"bpfStyle\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/120-bp-buy-form-bigger.css"
+   ],
+   "open": "<style id=\"bp-buy-form-bigger\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/121-bpfscript.js"
+   ],
+   "open": "<script id=\"bpfScript\">",
+   "tail": "</script>\n\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/122-bpstaffaccess.js"
+   ],
+   "open": "<script id=\"bpStaffAccess\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/123-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/124-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/125-bphdrmodern.css"
+   ],
+   "open": "<style id=\"bpHdrModern\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/126-bphdrmodernjs.js"
+   ],
+   "open": "<script id=\"bpHdrModernJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/127-bpssredesign.css"
+   ],
+   "open": "<style id=\"bpSsRedesign\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/128-bpphotolib.js"
+   ],
+   "open": "<script id=\"bpPhotoLib\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/129-bpphotocss.css"
+   ],
+   "open": "<style id=\"bpPhotoCss\">",
+   "tail": "</style>\n\n\n\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/130-bptileartcss.css"
+   ],
+   "open": "<style id=\"bpTileArtCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/131-bptileart.01-x.js",
+    "js/131-bptileart.02-window-bpartkind-kindof.js"
+   ],
+   "open": "<script id=\"bpTileArt\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/132-bpperfcss.css"
+   ],
+   "open": "<style id=\"bpPerfCss\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/133-bptouchrescue.js"
+   ],
+   "open": "<script id=\"bpTouchRescue\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/134-bpscrollfix.css"
+   ],
+   "open": "<style id=\"bpScrollFix\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/135-bpscrollfixjs.js"
+   ],
+   "open": "<script id=\"bpScrollFixJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/136-bpv7cols.css"
+   ],
+   "open": "<style id=\"bpV7Cols\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/137-bpv7loginfix.js"
+   ],
+   "open": "<script id=\"bpV7LoginFix\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/138-bpticketboost.css"
+   ],
+   "open": "<style id=\"bpTicketBoost\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/139-uxfinal.css"
+   ],
+   "open": "<style id=\"uxFinal\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/140-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/141-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/142-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/143-bpc-js.js"
+   ],
+   "open": "<script id=\"bpc-js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/144-bpb-js.js"
+   ],
+   "open": "<script id=\"bpb-js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/145-bpb-js.js"
+   ],
+   "open": "<script id=\"bpb-js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/146-v114css.css"
+   ],
+   "open": "<style id=\"v114css\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/147-v114js.js"
+   ],
+   "open": "<script id=\"v114js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/148-v117css.css"
+   ],
+   "open": "<style id=\"v117css\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/149-v117js.js"
+   ],
+   "open": "<script id=\"v117js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/150-bpfreeextrasjs.js"
+   ],
+   "open": "<script id=\"bpFreeExtrasJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/151-bpswapmodejs.js"
+   ],
+   "open": "<script id=\"bpSwapModeJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/152-bpswapfreejs.js"
+   ],
+   "open": "<script id=\"bpSwapFreeJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/153-bpnewprodcss.css"
+   ],
+   "open": "<style id=\"bpNewProdCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/154-bpunifyingjs.js"
+   ],
+   "open": "<script id=\"bpUnifyIngJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/155-bprecipejs.js"
+   ],
+   "open": "<script id=\"bpRecipeJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/156-bpbabymodaljs.js"
+   ],
+   "open": "<script id=\"bpBabyModalJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/157-v118css.css"
+   ],
+   "open": "<style id=\"v118css\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/158-v118js.js"
+   ],
+   "open": "<script id=\"v118js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/159-v119css.css"
+   ],
+   "open": "<style id=\"v119css\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/160-v119js.js"
+   ],
+   "open": "<script id=\"v119js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/161-bpprepcard.js"
+   ],
+   "open": "<script id=\"bpPrepCard\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/162-v120css.css"
+   ],
+   "open": "<style id=\"v120css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/163-v120js.js"
+   ],
+   "open": "<script id=\"v120js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/164-v121css.css"
+   ],
+   "open": "<style id=\"v121css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/165-v121js.js"
+   ],
+   "open": "<script id=\"v121js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/166-v122js.js"
+   ],
+   "open": "<script id=\"v122js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/167-v123js.js"
+   ],
+   "open": "<script id=\"v123js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/168-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/169-bp-guide-css.css"
+   ],
+   "open": "<style id=\"bp-guide-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/170-bp-guide-data.js"
+   ],
+   "open": "<script id=\"bp-guide-data\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/171-bp-guide-js.js"
+   ],
+   "open": "<script id=\"bp-guide-js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/172-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/173-style.css"
+   ],
+   "open": "<style>",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/174-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/175-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/176-style.css"
+   ],
+   "open": "<style>",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/177-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/178-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/179-bp-ios-cart-fix.css"
+   ],
+   "open": "<style id=\"bp-ios-cart-fix\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/180-bp-ios-cart-fix-js.js"
+   ],
+   "open": "<script id=\"bp-ios-cart-fix-js\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/181-bpgustiv2.css"
+   ],
+   "open": "<style id=\"bpGustiV2\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/182-bpgustitiles.css"
+   ],
+   "open": "<style id=\"bpGustiTiles\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/183-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/184-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/185-bptimecompact.css"
+   ],
+   "open": "<style id=\"bpTimeCompact\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/186-bpparcss.css"
+   ],
+   "open": "<style id=\"bpParCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/187-bpparjs.js"
+   ],
+   "open": "<script id=\"bpParJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/188-bppendcss.css"
+   ],
+   "open": "<style id=\"bpPendCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/189-bppendjs.js"
+   ],
+   "open": "<script id=\"bpPendJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/190-bpcustcss.css"
+   ],
+   "open": "<style id=\"bpCustCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/191-bpcustjs.js"
+   ],
+   "open": "<script id=\"bpCustJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/192-bpcarteditcss.css"
+   ],
+   "open": "<style id=\"bpCartEditCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/193-bpcarteditjs.js"
+   ],
+   "open": "<script id=\"bpCartEditJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/194-bplandphone.css"
+   ],
+   "open": "<style id=\"bpLandPhone\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/195-bplandwide.js"
+   ],
+   "open": "<script id=\"bpLandWide\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/196-bpbadgeicons.css"
+   ],
+   "open": "<style id=\"bpBadgeIcons\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/197-bpshiftcss.css"
+   ],
+   "open": "<style id=\"bpShiftCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/198-bpshiftscript.js"
+   ],
+   "open": "<script id=\"bpShiftScript\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/199-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/200-bpgirislots.js"
+   ],
+   "open": "<script id=\"bpGiriSlots\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/201-bpordinicompatto.css"
+   ],
+   "open": "<style id=\"bpOrdiniCompatto\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/202-bpocing.css"
+   ],
+   "open": "<style id=\"bpOcIng\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/203-bpstoricocompatto.css"
+   ],
+   "open": "<style id=\"bpStoricoCompatto\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/204-bpfoldcss.css"
+   ],
+   "open": "<style id=\"bpFoldCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/205-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/206-bpcatnavcss.css"
+   ],
+   "open": "<style id=\"bpCatNavCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/207-bptabletrailv2.css"
+   ],
+   "open": "<style id=\"bpTabletRailV2\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/208-bpcatnavjs.js"
+   ],
+   "open": "<script id=\"bpCatNavJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/209-bptblpickcss.css"
+   ],
+   "open": "<style id=\"bpTblPickCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/210-bptblpickjs.js"
+   ],
+   "open": "<script id=\"bpTblPickJs\">",
+   "tail": "</script>\n\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/211-bptellinkcss.css"
+   ],
+   "open": "<style id=\"bpTelLinkCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/212-bptellinkjs.js"
+   ],
+   "open": "<script id=\"bpTelLinkJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/213-ss-modern.css"
+   ],
+   "open": "<style id=\"ss-modern\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/214-ss-photo-tiles.css"
+   ],
+   "open": "<style id=\"ss-photo-tiles\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/215-bpdrawcss.css"
+   ],
+   "open": "<style id=\"bpDrawCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/216-bpdrawjs.js"
+   ],
+   "open": "<script id=\"bpDrawJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/217-bpcatordercss.css"
+   ],
+   "open": "<style id=\"bpCatOrderCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/218-bpcatorderjs.js"
+   ],
+   "open": "<script id=\"bpCatOrderJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/219-bpcassamovescss.css"
+   ],
+   "open": "<style id=\"bpCassaMovesCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/220-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/221-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/222-bp-actions-pro.css"
+   ],
+   "open": "<style id=\"bp-actions-pro\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/223-bpmenupolish.css"
+   ],
+   "open": "<style id=\"bpMenuPolish\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/224-bpgustionescreen.css"
+   ],
+   "open": "<style id=\"bpGustiOneScreen\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/225-bpgustiscrollfix.css"
+   ],
+   "open": "<style id=\"bpGustiScrollFix\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/226-bpgustibright.css"
+   ],
+   "open": "<style id=\"bpGustiBright\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/227-bpquietcss.css"
+   ],
+   "open": "<style id=\"bpQuietCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/228-bpquietjs.js"
+   ],
+   "open": "<script id=\"bpQuietJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/229-bpdoughimgjs.js"
+   ],
+   "open": "<script id=\"bpDoughImgJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/230-bpclearphotos.css"
+   ],
+   "open": "<style id=\"bpClearPhotos\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/231-bpdietbadgescss.css"
+   ],
+   "open": "<style id=\"bpDietBadgesCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/232-bpdietbadges.js"
+   ],
+   "open": "<script id=\"bpDietBadges\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/233-bpkebabcss.css"
+   ],
+   "open": "<style id=\"bpKebabCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/234-bpkebabimg.js"
+   ],
+   "open": "<script id=\"bpKebabImg\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/235-bp-mic-pro.css"
+   ],
+   "open": "<style id=\"bp-mic-pro\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/236-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/237-bp-v6-layout.css"
+   ],
+   "open": "<style id=\"bp-v6-layout\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/238-bp-v7-layout.css"
+   ],
+   "open": "<style id=\"bp-v7-layout\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/239-bp-pomodoro-salsa.js"
+   ],
+   "open": "<script id=\"bp-pomodoro-salsa\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/240-bp-pizzaiolo-css.css"
+   ],
+   "open": "<style id=\"bp-pizzaiolo-css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/241-bp-pizzaiolo.js"
+   ],
+   "open": "<script id=\"bp-pizzaiolo\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/242-bp-forno.js"
+   ],
+   "open": "<script id=\"bp-forno\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/243-bpv96-fix2.js"
+   ],
+   "open": "<script id=\"bpv96-fix2\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/244-bpv97-fix3.js"
+   ],
+   "open": "<script id=\"bpv97-fix3\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/245-bpovpickcss.css"
+   ],
+   "open": "<style id=\"bpOvPickCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/246-bpv4css.css"
+   ],
+   "open": "<style id=\"bpV4Css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/247-bpv4js.js"
+   ],
+   "open": "<script id=\"bpV4Js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/248-bp-voicelog.js"
+   ],
+   "open": "<script id=\"bp-voicelog\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/249-bpstoricomasonry.css"
+   ],
+   "open": "<style id=\"bpStoricoMasonry\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/250-bpcheficons.css"
+   ],
+   "open": "<style id=\"bpChefIcons\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/251-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/252-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/253-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/254-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/255-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/256-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/257-bpslimcart.css"
+   ],
+   "open": "<style id=\"bpSlimCart\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/258-bpslimcartjs.js"
+   ],
+   "open": "<script id=\"bpSlimCartJs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/259-bptopupjs.js"
+   ],
+   "open": "<script id=\"bpTopUpJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/260-bpvoicecustjs.js"
+   ],
+   "open": "<script id=\"bpVoiceCustJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/261-bpcashmaincss.css"
+   ],
+   "open": "<style id=\"bpCashMainCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/262-bpcashmainjs.js"
+   ],
+   "open": "<script id=\"bpCashMainJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/263-bpv-voice-boost.js"
+   ],
+   "open": "<script id=\"bpv-voice-boost\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/264-bp389css.css"
+   ],
+   "open": "<style id=\"bp389css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/265-bp388css.css"
+   ],
+   "open": "<style id=\"bp388css\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/266-bp388.js"
+   ],
+   "open": "<script id=\"bp388\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/267-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/268-bpsmartuicss.css"
+   ],
+   "open": "<style id=\"bpSmartUICss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/269-bpsmartuijs.js"
+   ],
+   "open": "<script id=\"bpSmartUIjs\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/270-bpfalafelimg.js"
+   ],
+   "open": "<script id=\"bpFalafelImg\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/271-bponlinecss.css"
+   ],
+   "open": "<style id=\"bpOnlineCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/272-bponlinejs.js"
+   ],
+   "open": "<script id=\"bpOnlineJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/273-bprestoquickcss.css"
+   ],
+   "open": "<style id=\"bpRestoQuickCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/274-bprestoquickjs.js"
+   ],
+   "open": "<script id=\"bpRestoQuickJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/275-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/276-bpcallercss.css"
+   ],
+   "open": "<style id=\"bpCallerCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/277-bpcallerjs.js"
+   ],
+   "open": "<script id=\"bpCallerJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/278-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/279-bpcalllogcss.css"
+   ],
+   "open": "<style id=\"bpCallLogCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/280-bpcalllogjs.js"
+   ],
+   "open": "<script id=\"bpCallLogJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/281-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/282-bprubricanav.js"
+   ],
+   "open": "<script id=\"bpRubricaNav\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/283-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/284-bptccss.css"
+   ],
+   "open": "<style id=\"bpTCcss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/285-bptrackcfg.js"
+   ],
+   "open": "<script id=\"bpTrackCfg\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/286-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/287-bplayoutv2.css"
+   ],
+   "open": "<style id=\"bpLayoutV2\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/288-bplayoutv2js.js"
+   ],
+   "open": "<script id=\"bpLayoutV2Js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/289-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/290-bpwccss.css"
+   ],
+   "open": "<style id=\"bpWcCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/291-bpwcjs.js"
+   ],
+   "open": "<script id=\"bpWcJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/292-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/293-bppiano.js"
+   ],
+   "open": "<script id=\"bpPiano\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/294-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/295-bppntheme.css"
+   ],
+   "open": "<style id=\"bpPnTheme\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/296-bppnthemecard.css"
+   ],
+   "open": "<style id=\"bpPnThemeCard\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/297-bpnavfit.css"
+   ],
+   "open": "<style id=\"bpNavFit\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/298-bppendcss.css"
+   ],
+   "open": "<style id=\"bpPendCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/299-bppendjs.js"
+   ],
+   "open": "<script id=\"bpPendJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/300-bpcllayout.css"
+   ],
+   "open": "<style id=\"bpClLayout\">",
+   "tail": "</style>\n\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/301-html.html"
+   ]
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/302-bp-welcome-gift.js"
+   ],
+   "open": "<script id=\"bp-welcome-gift\">",
+   "tail": "</script>\n\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/303-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/304-bpsmartbig.css"
+   ],
+   "open": "<style id=\"bpSmartBig\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/305-bpannunci.js"
+   ],
+   "open": "<script id=\"bpAnnunci\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/306-bpltcss.css"
+   ],
+   "open": "<style id=\"bpLtCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/307-bp-voce-js.js"
+   ],
+   "open": "<script id=\"bp-voce-js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/308-bp-lettura-js.js"
+   ],
+   "open": "<script id=\"bp-lettura-js\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/309-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/310-bpvoicedockcss.css"
+   ],
+   "open": "<style id=\"bpVoiceDockCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/311-bpvoicedock.js"
+   ],
+   "open": "<script id=\"bpVoiceDock\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/312-bptableslip.js"
+   ],
+   "open": "<script id=\"bpTableSlip\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/313-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/314-bpqtilescss.css"
+   ],
+   "open": "<style id=\"bpQTilesCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/315-bpqtilesjs.js"
+   ],
+   "open": "<script id=\"bpQTilesJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/316-html.html"
+   ]
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/317-bptouchrowcss.css"
+   ],
+   "open": "<style id=\"bpTouchRowCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/318-bpcccss.css"
+   ],
+   "open": "<style id=\"bpCcCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/319-bpccphotocss.css"
+   ],
+   "open": "<style id=\"bpCcPhotoCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/320-bpccphotojs.js"
+   ],
+   "open": "<script id=\"bpCcPhotoJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/321-bpccjs.js"
+   ],
+   "open": "<script id=\"bpCcJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/322-bpvouchercss.css"
+   ],
+   "open": "<style id=\"bpVoucherCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/323-bpvoucherjs.js"
+   ],
+   "open": "<script id=\"bpVoucherJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/324-bpstillcss.css"
+   ],
+   "open": "<style id=\"bpStillCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/325-bpstilljs.js"
+   ],
+   "open": "<script id=\"bpStillJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/326-bpocfcss.css"
+   ],
+   "open": "<style id=\"bpOcfCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/327-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/328-bpfxcss.css"
+   ],
+   "open": "<style id=\"bpfxCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/329-script.js"
+   ],
+   "open": "<script>",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/330-bpturnicss.css"
+   ],
+   "open": "<style id=\"bpTurniCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/331-bpturnijs.js"
+   ],
+   "open": "<script id=\"bpTurniJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/332-bpfieldmicjs.js"
+   ],
+   "open": "<script id=\"bpFieldMicJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/333-bpislandguard.js"
+   ],
+   "open": "<script id=\"bpIslandGuard\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/334-bpscanlink.js"
+   ],
+   "open": "<script id=\"bpScanLink\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "html",
+   "files": [
+    "html/335-html.html"
+   ]
+  }
+ ]
+}

@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.88` (زرار إضافة الماسح للشاشة الرئيسية؛ b38.81 كان آخر بيلد فيه ميزات كبيرة) |
-| الكاش | `sw.js` = `bp-pos-v375` · `sw-order.js` = `bp-order-v111` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-07-b38.89` (index.html متقسّم لـ`src/`، نفس سلوك b38.88) |
+| الكاش | `sw.js` = `bp-pos-v376` · `sw-order.js` = `bp-order-v112` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -103,4 +103,5 @@
 - b38.86 iPhone: حارس الجزيرة (Dynamic Island) للشاشات العائمة، بيشتغل في وضع التطبيق من الشاشة الرئيسية بس · كاش sw v373 · sw-order v109
 - b38.87 اختصار الماسح: `index.html?scan=1` بيفتح «Scansiona il QR» بعد الدخول + shortcut في `manifest.json` (ضغطة مطوّلة على أيقونة التطبيق في أندرويد) + أيقونة `icon-scan-*.png` · كاش sw v374 · sw-order v110
 - b38.88 زرار «📲 Aggiungi lo scanner alla Home» في شاشة الماسح وفي إعدادات الأكواد (شيت بخطوات حسب الجهاز + نسخ الرابط + Condividi/Installa) · كاش sw v375 · sw-order v111
+- b38.89 تقسيم index.html لأجزاء في src/ (336 جزء، أكبر جزء كود 143KB بدل 1.5MB) + tools/bpsrc.py + فحص CI · كاش sw v376 · sw-order v112
 - b38.82 BP_BUILD والعنوان يطابقوا البيلد الفعلي (كان b38.43 وb38.15) · كاش sw v369 · sw-order v105 · PR #628

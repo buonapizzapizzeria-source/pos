@@ -1,0 +1,27 @@
+
+
+.bp-badge{display:inline-block;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.pk-ico .bp-badge{display:block;width:calc(var(--fs)*2.8);height:calc(var(--fs)*2.8);margin:0 auto}
+.rd-chip .bp-badge,.ss-ch .bp-badge,.ing-chip .bp-badge{width:1.9em;height:1.9em;vertical-align:-.6em}
+.pill .bp-badge{width:2.1em;height:2.1em;vertical-align:-.7em;margin:-3px 1px -3px 0}
+
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd{background:#fff!important;min-height:132px}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd::before{display:none!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp{padding:4px;box-sizing:border-box}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl .dgp img.bp-badge{width:auto!important;height:100%!important;max-width:100%;object-fit:contain!important;filter:none!important;margin:0 auto}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd .dnm,html body .ss .ss-bd .ss-qx.bph-bd .nm{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important;margin:-1px!important}
+html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd small,html body .ss .ss-bd .ss-qx.bph-bd small{position:absolute!important;right:8px;bottom:8px;z-index:3;width:auto!important;padding:3px 10px!important;border-radius:999px;background:#101828!important;color:#ffd9a0!important;text-shadow:none!important;font-size:14px!important;font-weight:900!important;line-height:1.2}
+
+html body .ss .ss-bd .ss-qx.bph-bd{position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:124px!important;padding:6px!important;background:#fff!important;border:1.5px solid #e4e7ec!important}
+html body .ss .ss-bd .ss-qx.bph-bd .ti{position:static!important;display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;font-size:0!important;line-height:0}
+html body .ss .ss-bd .ss-qx.bph-bd .bp-badge{width:100px;height:100px;max-width:100%}
+html body .ss .ss-bd .ss-qx.bph-bd small{right:6px;bottom:6px;font-size:12.5px!important}
+html body .ss .ss-bd .ss-qx.bph-bd::before{display:none!important}
+.ss-pill .bp-badge{width:2.3em;height:2.3em;vertical-align:-.8em;margin:-4px 2px -4px 0}
+@media(max-width:600px){
+ html body .ss .ss-bd .ss-dough .ss-ch.dtl.bph-bd small{right:5px;bottom:5px;padding:2px 7px!important;font-size:12px!important}
+ html body .ss .ss-bd .ss-qx.bph-bd .bp-badge{width:92px;height:92px}
+}
+
+html body .ss .ss-bd .ss-qx.on.bph-bd{background:#fff!important;border-color:#12b76a!important;box-shadow:inset 0 0 0 4px #12b76a,0 4px 14px rgba(18,183,106,.4)!important}
+html body .ss .ss-bd .ss-qx.on.bph-bd::after{content:"\2713";position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:#12b76a;color:#fff;font-weight:900;font-size:16px;line-height:26px;text-align:center}

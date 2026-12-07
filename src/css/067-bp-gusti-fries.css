@@ -1,0 +1,8 @@
+
+.gx .gx-nfr{font-style:italic;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.gx .gx-frt{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:5px;background:#000;color:#fff;font-size:.62em;font-style:normal;font-weight:950;letter-spacing:.04em;line-height:1.5;text-decoration:none;vertical-align:middle;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.gx .gx-frw{font-weight:950;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.gx .gx-fp .gx-f{background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html body .gx .gx-fp .gx-f{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .gx .gx-frt{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important}
+html body .gx .gx-nfr{text-decoration:underline!important;text-decoration-thickness:3px!important}

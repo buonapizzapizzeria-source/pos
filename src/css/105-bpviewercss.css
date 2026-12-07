@@ -1,0 +1,13 @@
+
+
+body[data-role="viewer"] .status-bar,
+body[data-role="viewer"] .order-right button,
+body[data-role="viewer"] .order-right a,
+body[data-role="viewer"] [data-oacc],body[data-role="viewer"] [data-orej],
+body[data-role="viewer"] [data-route-toggle],
+body[data-role="viewer"] #routeBuilderBox,
+body[data-role="viewer"] #ordersTab button[onclick*="selectReadyDeliveries"],
+body[data-role="viewer"] .k35-go,
+body[data-role="viewer"] #kitchenChips,
+body[data-role="viewer"] .bp-fab,body[data-role="viewer"] #bpMoreBtn,body[data-role="viewer"] #bpQuick,
+body[data-role="viewer"] #userBar button:not(#bp35LateBtn):not(#pkUiMinus):not(#pkUiPlus):not(#bpStrRm):not(#userEmail):not([onclick*="doLogout"]){display:none!important}

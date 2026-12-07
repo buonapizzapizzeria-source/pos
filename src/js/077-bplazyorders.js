@@ -1,0 +1,1 @@
+(function(){var t=document.getElementById('ordersTab');if(t&&window.MutationObserver){new MutationObserver(function(){if(window.__bpOrdersDirty&&!bpOrdersTabHidden()){window.__bpOrdersDirty=false;try{renderOrders();}catch(e){console.warn('[bp] lazy orders',e);}}}).observe(t,{attributes:true,attributeFilter:['class']});}})();

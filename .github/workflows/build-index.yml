@@ -1,0 +1,30 @@
+# Se modifichi un file in src/ direttamente su GitHub (anche dal telefono) su main, questo workflow
+# ricostruisce index.html e alza il numero di cache di sw.js e sw-order.js, cosi' i telefoni prendono la versione nuova.
+name: build-index
+on:
+  push:
+    branches: [main]
+    paths: ['src/**']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: ricostruisci index.html
+        run: |
+          python3 tools/bpsrc.py build
+          if git diff --quiet -- index.html; then echo "index.html gia' aggiornato"; exit 0; fi
+          python3 - <<'PY'
+          import re
+          for f, pat in (('sw.js', r"(const CACHE = 'bp-pos-v)(\d+)"), ('sw-order.js', r"(var V='bp-order-v)(\d+)")):
+              s = open(f, encoding='utf8', newline='').read()
+              s = re.sub(pat, lambda m: m.group(1) + str(int(m.group(2)) + 1), s, count=1)
+              open(f, 'w', encoding='utf8', newline='').write(s)
+          PY
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js sw-order.js
+          git commit -m "build: index.html ricostruito da src/ + cache +1 [skip ci]"
+          git push

@@ -1,0 +1,17 @@
+
+
+@media (min-width:900px){
+ #bpNav .l,#bpNav .bpn-item .l{display:none!important}
+ #bpNav{width:calc(70px + env(safe-area-inset-left,0px))!important;padding:12px 6px!important;gap:8px!important}
+ #bpNav .bpn-item{padding:13px 2px!important;min-height:52px!important}
+ #bpNav .i{font-size:clamp(24px,4.6vh,30px)!important}
+ main#app.wrap{padding-left:calc(92px + env(safe-area-inset-left,0px))!important}
+}
+@media (min-width:900px) and (min-height:601px){
+ html.pos64.bpc-dock body #newTab:not(.hidden){padding-left:134px!important}
+ html.pos64 body #newTab>#bpmCats{width:112px!important;--cs:clamp(60px,calc((100vh - 170px) / 10),88px)!important;padding:12px 6px!important;gap:9px!important}
+ html.pos64 body #newTab>#bpmCats .bpm-chip i{font-size:14px!important;line-height:20px!important;min-width:22px;text-align:center;padding:0 6px!important;right:-4px!important;bottom:-4px!important}
+ html.pos64 body #newTab>#bpmCats .bpm-gchip b{font-size:20px!important}
+ html.pos64 body #newTab>#bpmCats .bpm-gchip .e{font-size:26px!important}
+ html.pos64 body #newTab>#bpmCats>.bpco-btn{height:44px!important}
+}

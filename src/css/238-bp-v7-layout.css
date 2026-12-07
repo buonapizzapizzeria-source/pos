@@ -1,0 +1,24 @@
+
+
+@media (orientation:portrait) and (max-width:899px){
+ html.pos64:not(.p64-ticket) body #newTab:not(.hidden){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 8px 8px!important}
+ html.pos64:not(.p64-ticket) body #newTab>.grid{display:block!important;position:static!important;height:auto!important;min-height:0!important;flex:none!important;margin:0!important}
+ html.pos64:not(.p64-ticket) body #newTab>.grid>section.panel:first-child{position:static!important;display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:4px!important}
+ html.pos64:not(.p64-ticket) body #bpMenu{display:flex!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ html.pos64:not(.p64-ticket) body #bpmGrid{flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important}
+ html.pos64:not(.p64-ticket) body #bpmGrid .bpm-tile{height:auto!important;min-height:max-content!important}
+ html.pos64:not(.p64-ticket) body #bpPar{position:static!important;flex:none!important}
+ html.pos64:not(.p64-ticket) body #p64CartBar{position:sticky!important;bottom:0;z-index:7;min-height:46px;margin-top:8px}
+ 
+ html body #bpMenu .bpm-top #bpmMic{width:100%!important;min-width:0!important;height:52px!important;flex:0 0 56px!important;font-size:26px!important;border-radius:26px!important;border-width:2px!important}
+ html.pos64 body #bpMenu .bpm-top:not(.sx) #bpmMic{grid-column:span 1!important;width:100%!important;border-radius:26px!important}
+ html.pos64 body #bpMenu .bpm-top.sx>#bpmMic{flex:0 0 56px!important;width:56px!important;min-width:56px!important;height:52px!important}
+}
+
+@media (min-width:900px) and (orientation:landscape){
+ html.pos64 body #newTab #bpmGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:6px!important}
+ html body #newTab #bpmGrid .bpm-tile.pa .bpm-bg{aspect-ratio:1/.6!important}
+ html body #newTab #bpmGrid .bpm-tile.pa .bpm-main b{font-size:clamp(10px,10.5cqi,13px)!important}
+ html body #newTab #bpmGrid .bpm-tile.pa .bpm-act button{height:28px!important;min-height:28px!important;font-size:12px!important;border-radius:10px!important}
+ html body #newTab #bpmGrid .bpm-tile.pa .bpm-desc{font-size:9px!important;-webkit-line-clamp:2!important;min-height:0!important}
+}

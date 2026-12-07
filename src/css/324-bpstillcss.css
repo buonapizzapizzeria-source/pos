@@ -1,0 +1,11 @@
+
+html.bp-still{overflow-anchor:none}
+#bpTap{position:fixed;inset:0;z-index:2147483620;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+#bpTap .in{background:#fff;color:#111;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}
+#bpTap .who{font:900 22px/1.35 system-ui,sans-serif;margin-bottom:4px}
+#bpTap .what{font:800 26px/1.35 system-ui,sans-serif;margin-bottom:14px;word-break:break-word}
+#bpTap a,#bpTap button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;border:0;border-radius:18px;font:900 24px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#bpTap a{min-height:84px;background:#16794b;color:#fff;margin-bottom:12px}
+#bpTap a.map{background:#175cd3}
+#bpTap button{min-height:66px!important;font-size:22px!important;background:#e4e7ec!important;color:#1d2939!important}
+@media print{#bpTap{display:none!important}}

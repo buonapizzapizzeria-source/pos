@@ -1,0 +1,1 @@
+(function(){var _si=window.setInterval;window.setInterval=function(fn,ms){var a=Array.prototype.slice.call(arguments,2);if(typeof fn!=='function')return _si.apply(window,arguments);return _si.apply(window,[function(){if(document.hidden&&!window.__bpPrinting)return;return fn.apply(this,arguments);},ms].concat(a));};})();

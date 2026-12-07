@@ -1,0 +1,1 @@
+(function(){var m=document.querySelector('img.logo61');var src=m&&m.getAttribute('src');if(!src)return;document.querySelectorAll('img[data-logo-copy]').forEach(function(i){i.src=src;});})();

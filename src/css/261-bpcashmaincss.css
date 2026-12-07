@@ -1,0 +1,14 @@
+
+
+#newTab #cashCalcArea,.p64w[data-w="cash"] #cashCalcArea,#cashCalcArea.hidden{display:block!important}
+#cashCalcArea .quick-cash-btns{display:none!important}
+#bpCashMain{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
+#bpCashMain button{min-height:74px;border-radius:18px;border:3px solid #abefc6;background:#fff;color:#101828;font-weight:900;font-size:28px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;cursor:pointer}
+#bpCashMain button small{font-size:14px;font-weight:800;color:#16794b}
+#bpCashMain button.on{background:#16794b;border-color:#16794b;color:#fff}
+#bpCashMain button.on small{color:#d1fadf}
+#bpCashMain button.ex,#bpCashMain button.clr{font-size:18px;min-height:56px}
+#bpCashMain button.clr{background:#fef3f2;border-color:#fda29b;color:#b42318}
+#bpCashNote{margin:6px 0 8px;padding:8px 10px;border-radius:12px;background:#fff7ec;border:2px dashed #f1d9b5;color:#231815;font-weight:800;font-size:14px}
+#bpCashNote.big{background:#16794b;border:2px solid #16794b;color:#fff;font-size:18px}
+#bpCashNote.bad{background:#fef3f2;border-color:#f04438;color:#b42318}

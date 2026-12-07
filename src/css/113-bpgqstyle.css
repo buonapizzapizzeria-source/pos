@@ -1,0 +1,14 @@
+
+#bpGqBadge{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;margin:6px 10px 0;padding:7px 12px;border-radius:12px;font-weight:800;font-size:13px;line-height:1.25;text-align:center;cursor:pointer;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);color:inherit;-webkit-tap-highlight-color:transparent}
+html.bp-shut #bpGqBadge{display:none!important}
+#bpGqBadge.gq-warn{background:#f79009!important;border-color:#f79009!important;color:#fff!important}
+#bpGqBadge.gq-full{background:#d92d20!important;border-color:#d92d20!important;color:#fff!important}
+#bpGqToast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100000;max-width:min(92vw,460px);padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.28);color:#fff;text-align:center}
+#bpGqToast.t-warn{background:#f79009}
+#bpGqToast.t-full{background:#175cd3}
+#bpGqCard .gq-line{font-weight:800;font-size:14px;margin:6px 0}
+#bpGqCard .gq-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+#bpGqCard .gq-bar>i{display:block;height:100%;width:0;background:#12b76a;transition:width .3s}
+#bpGqCard .gq-bar>i.w{background:#f79009}#bpGqCard .gq-bar>i.f{background:#d92d20}
+#bpGqCard .gq-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#bpGqCard input[type=number]{width:110px}

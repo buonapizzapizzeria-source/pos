@@ -1,0 +1,13 @@
+
+#bpShiftBar{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;margin:8px 0 4px}
+#bpShiftBar button{flex:1 1 0;min-width:0;min-height:36px;padding:4px 6px;font-weight:800;font-size:12.5px;line-height:1.15;white-space:nowrap;border-radius:10px;background:#fff;color:#344054;border:1.5px solid #d0d5dd;box-shadow:none}#bpShiftBar button small{display:block;font-size:11px;font-weight:700;opacity:.8}#bpShiftBar button.on small{opacity:.9}
+#bpShiftBar button.on{background:#202124;color:#fff;border-color:#202124}
+#bpShiftNote{font-size:10.5px;font-weight:700;color:#667085;margin:0 2px 6px}
+#bpShiftStrip{margin:0 0 10px;border:1.5px dashed #7a5af8;background:#f4f3ff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;color:#3e1c96}
+#bpShiftStrip.tot{border-color:#17b26a;background:#ecfdf3;color:#085d3a}
+#bpShiftStrip.hidden{display:none}
+#bpShiftStrip summary{cursor:pointer;list-style:none;min-height:28px;display:flex;align-items:center}
+#bpShiftStrip summary::-webkit-details-marker{display:none}
+#bpShiftStrip .bpsh-row{font-weight:700;font-size:13px;padding:3px 0;border-top:1px dotted #b8a9f5}
+#bpmGrid .bpm-tile,#bpmGrid .bpm-tile *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#bpmGrid .bpm-tile img{pointer-events:none}

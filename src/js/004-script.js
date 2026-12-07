@@ -1,0 +1,1 @@
+if(!window.__BPI)window.__BPI=new Proxy([],{get:function(t,k){return(typeof k==="string"&&/^\d+$/.test(k))?"":t[k]}});

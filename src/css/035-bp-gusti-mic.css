@@ -1,0 +1,4 @@
+
+#bp36G [data-gmic]{flex:0 0 auto;width:52px;min-width:52px;font-size:22px;border-radius:14px;padding:0!important;background:rgba(124,58,237,.25)!important;border:1.5px solid rgba(167,139,250,.6)!important;color:#fff!important}
+#bp36G [data-gmic].on{background:#dc2626!important;border-color:#fecaca!important;animation:bpMicPulse 1s infinite}
+@keyframes bpMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}

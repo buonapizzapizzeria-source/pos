@@ -1,0 +1,6 @@
+
+
+html:not(.bp-nt-on):not(.bp35-kds-on),
+html:not(.bp-nt-on):not(.bp35-kds-on) body{height:auto!important;min-height:100%;overflow-y:auto!important;overscroll-behavior:auto!important}
+html:not(.bp-nt-on):not(.bp35-kds-on) body{overflow-x:visible!important;position:static!important;touch-action:auto!important}
+html:not(.bp-nt-on) #app,html:not(.bp-nt-on) .wrap{touch-action:auto}

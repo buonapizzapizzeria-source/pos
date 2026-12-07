@@ -1,0 +1,68 @@
+
+/* ===== Piano: nuovo look · شكل جديد ===== */
+#bpPn{--pn-ink:#1b1340;--pn-mute:#6b6590;--pn-line:#e6e1f7;--pn-card:#ffffff;--pn-bg:#f4f1ff;--pn-brand:#6d3cf0;--pn-brand2:#ff5d8f;--pn-ok:#12b37a;--pn-warn:#ff9f1c;--pn-bad:#ef3b5d;--pn-sky:#1f8bff;
+ background:radial-gradient(900px 420px at 100% -10%,#ffe3ef 0,transparent 60%),radial-gradient(800px 400px at -10% 0,#dff0ff 0,transparent 55%),var(--pn-bg);color:var(--pn-ink)}
+#bpPn .pn-top{background:linear-gradient(120deg,#2a1670,#6d3cf0 55%,#ff5d8f);box-shadow:0 6px 20px rgba(109,60,240,.35);border-radius:0 0 22px 22px;padding:12px 14px}
+#bpPn .pn-top b{font-size:18px;letter-spacing:.2px}
+#bpPn .pn-clk{background:rgba(255,255,255,.2);border-radius:12px;padding:2px 10px}
+#bpPn .pn-x{background:#fff;color:#2a1670;border-radius:50%;width:44px;padding:0;font-size:18px}
+#bpPn .pn-rain{background:rgba(255,255,255,.18);color:#fff}#bpPn .pn-rain.on{background:var(--pn-sky)}
+#bpPn .pn-sec,#bpPn .pn-setbar{border:0;border-radius:20px;background:var(--pn-card);box-shadow:0 6px 18px rgba(60,30,140,.09)}
+#bpPn .pn-sec h3{font-size:16px;color:var(--pn-ink)}
+#bpPn .pn-setbar{border-inline-start:6px solid var(--pn-brand)}
+#bpPn .pn-now{background:linear-gradient(135deg,#fff0f3,#fff);border:2px solid var(--pn-bad);box-shadow:0 8px 22px rgba(239,59,93,.18)}
+#bpPn .pn-ok{background:linear-gradient(135deg,#e8fff6,#fff);border:2px solid var(--pn-ok)}
+#bpPn .pn-go{background:linear-gradient(135deg,#12b37a,#0a8f5f);box-shadow:0 6px 14px rgba(18,179,122,.35)}
+#bpPn .pn-sm{background:#efeafe;color:#3b1fb0}
+#bpPn .pn-chip{background:#efeafe;color:#3b1fb0}#bpPn .pn-chip.b{background:#dcecff;color:#0a58c9}#bpPn .pn-chip.g{background:#d6f7e9;color:#0a7a52}#bpPn .pn-chip.r{background:#ffe0e7;color:#c21f43}
+#bpPn .pn-row{border-top:1px dashed var(--pn-line)}
+/* ---- settings sheet ---- */
+#bpPn .pn-sheet{background:rgba(27,19,64,.6);backdrop-filter:blur(3px)}
+#bpPn .pn-sheet-in{background:var(--pn-bg);border-radius:26px 26px 0 0;max-height:94vh;max-height:94dvh;padding-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.35);position:relative}
+#bpPn .pn-sheet-h{background:linear-gradient(120deg,#2a1670,#6d3cf0 60%,#ff5d8f);color:#fff;border:0;padding:12px 12px;border-radius:26px 26px 0 0}
+#bpPn .pn-sheet-h b{flex:1;font-size:15px;text-align:center}
+#bpPn .pn-back{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+#bpPn .pn-sheet-h .pn-x{width:40px;min-height:40px}
+#bpPn .pn-sheet-ft{position:sticky;bottom:0;z-index:2;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(244,241,255,0),var(--pn-bg) 35%)}
+#bpPn .pn-done{width:100%;min-height:54px;font-size:18px;color:#fff;border-radius:16px;background:linear-gradient(135deg,#6d3cf0,#ff5d8f);box-shadow:0 8px 20px rgba(109,60,240,.4)}
+#bpPn .pn-sheet .pn-sec{margin:12px}
+#bpPn .pn-set h3{display:inline-block;margin:14px 0 4px;padding:4px 12px;border-radius:999px;background:#efeafe;color:#3b1fb0;font-size:13.5px}
+#bpPn .pn-set label{border-top:1px dashed var(--pn-line);padding:8px 0}
+#bpPn .pn-set input[type=number]{border:2px solid var(--pn-line);border-radius:12px;background:#faf9ff;color:var(--pn-ink);font-weight:800;width:76px}
+#bpPn .pn-set input[type=number]:focus,#bpPn .pn-st input[type=text]:focus{outline:0;border-color:var(--pn-brand);box-shadow:0 0 0 3px rgba(109,60,240,.2)}
+/* people cards */
+#bpPn .pn-st{border:0;margin:8px 0;padding:10px;border-radius:16px;background:#faf9ff;box-shadow:inset 0 0 0 2px var(--pn-line);gap:7px}
+#bpPn .pn-st input[type=text]{flex:1 1 100%;height:42px;border:2px solid var(--pn-line);border-radius:12px;background:#fff;font-weight:800;font-size:16px}
+#bpPn .pn-rc{background:#fff;color:var(--pn-mute);box-shadow:inset 0 0 0 2px var(--pn-line);font-weight:800}
+#bpPn .pn-rc.on{color:#fff;box-shadow:none}
+#bpPn .pn-rc[data-r=cassa].on{background:#ff9f1c}#bpPn .pn-rc[data-r=pizza].on{background:#ef3b5d}#bpPn .pn-rc[data-r=kebab].on{background:#12b37a}#bpPn .pn-rc[data-r=consegne].on{background:#1f8bff}
+#bpPn .pn-st select{flex:1 1 auto;min-width:140px;height:38px;border-radius:12px;border:2px solid var(--pn-line);background:#fff;font-weight:700}
+#bpPn .pn-del{margin-inline-start:auto;background:#ffe0e7;color:#c21f43;border-radius:12px}
+#bpPn .pn-act .pn-sm{min-height:48px}
+#bpPn .pn-set .pn-act .pn-sm:first-child{background:linear-gradient(135deg,#6d3cf0,#8e5bff);color:#fff}
+@media (prefers-reduced-motion:reduce){#bpPnBtn .bpPnB.hot{animation:none}}
+
+/* ===== Piano: intestazione compatta · هيدر مضغوط ===== */
+#bpPn .pn-top{flex-wrap:nowrap;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;border-radius:0 0 16px 16px;box-shadow:0 3px 10px rgba(109,60,240,.3)}
+#bpPn .pn-top b{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bpPn .pn-top b small{font-size:11px;font-weight:700;opacity:.8}
+#bpPn .pn-top .pn-clk{flex:none;font-size:16px;line-height:1;padding:5px 9px;margin:0;border-radius:10px}
+#bpPn .pn-top button{flex:none;min-height:34px;height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+#bpPn .pn-top .pn-x{width:34px;padding:0;font-size:15px;border-radius:50%}
+
+/* ===== Piano: corpo pagina compatto · الصفحة مضغوطة ===== */
+#bpPn .pn-sec{margin:8px 8px;padding:10px 12px;border-radius:14px}
+#bpPn h3{margin:0 0 6px;font-size:14px}
+#bpPn .pn-grp{margin:6px 0;padding:8px 10px;border-width:1.5px}
+#bpPn .pn-rec{margin-top:6px;padding:5px 10px;font-size:13px}
+#bpPn .pn-act{margin-top:8px;gap:6px;flex-wrap:nowrap}
+#bpPn .pn-asg{flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px;font-size:13px;line-height:1.2;border-radius:10px}
+#bpPn .pn-asg small{font-size:11px}
+#bpPn .pn-row{grid-template-columns:50px minmax(0,1fr) auto;gap:8px;padding:6px 0;align-items:center}
+#bpPn .pn-tl{line-height:1.05}
+#bpPn .pn-tl .pn-t{font-size:17px}
+#bpPn .pn-tl .pn-sub{font-size:11px;margin:1px 0 0}
+#bpPn .pn-row b{font-size:15px}
+#bpPn .pn-row .pn-chip{margin:2px 3px 0 0;padding:1px 7px;font-size:12px}
+#bpPn .pn-row>.pn-sm{flex:none;min-width:0;min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap}
+#bpPn .pn-big{font-size:18px}

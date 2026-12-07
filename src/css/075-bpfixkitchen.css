@@ -1,0 +1,34 @@
+
+
+#kitchenTab .k35-col,#kitchenTab .k35-t{color:#f3f4f6}
+#kitchenTab .k35-th b{color:#fff;font-size:1.6em}
+#kitchenTab .k35-t .kt-item{color:#f9fafb;font-size:calc(var(--fs)*1.25);line-height:1.3;border-bottom:1px dashed #2a3753}
+#kitchenTab .k35-t .kt-q{background:#fbbf24;color:#111827}
+#kitchenTab .k35-t .kt-mod{font-size:.75em}
+#kitchenTab .k35-t .kt-mod.no,#bp35KDS .k35-mod.no{color:#fca5a5}
+#kitchenTab .k35-t .kt-mod.ex,#bp35KDS .k35-mod.ex{color:#86efac}
+#kitchenTab .k35-t .kt-mod.solo,#bp35KDS .k35-mod.solo{color:#fcd34d}
+#kitchenTab .k35-t .kt-top,#bp35KDS .kt-top{color:#fde68a}
+#kitchenTab .k35-t small,#bp35KDS .k35-t small{color:inherit;opacity:.9}
+
+html body #kitchenTab .k35-t,html body #kitchenTab .k35-t .k35-th,html body #kitchenTab .k35-t .kt-item,html body #kitchenTab .k35-t .kt-item *,html body #kitchenTab .k35-t .kt-sec span,html body #kitchenTab .k35-t small{color:#f9fafb!important}
+html body #kitchenTab .k35-t .kt-q{background:#fbbf24!important;color:#111827!important}
+html body #kitchenTab .k35-t .kt-sec em{background:#fff!important;color:#111!important}
+html body #kitchenTab .k35-t .kt-tag{background:#fde68a!important;color:#7c2d12!important}
+html body #kitchenTab .k35-t .kt-mod.no{color:#fca5a5!important}
+html body #kitchenTab .k35-t .kt-mod.ex{color:#86efac!important}
+html body #kitchenTab .k35-t .kt-mod.solo,html body #kitchenTab .k35-t .kt-top{color:#fcd34d!important}
+html body #kitchenTab .k35-t .kt-note{background:#fff4d6!important;color:#7a2e0e!important}
+html body #kitchenTab .k35-t .kt-note *{color:#7a2e0e!important}
+html body #kitchenTab .k35-t .k35-when{color:#fff!important}
+
+#kitchenTab .kt-note,#bp35KDS .kt-note{color:#7a2e0e}
+
+#bp35KDS .k35-it{font-size:1.35em;line-height:1.3;color:#f9fafb}
+#bp35KDS .k35-th b{font-size:1.8em}
+#bp35KDS .k35-when{font-size:1.1em}
+@media (max-width:900px){
+ #bp35KDS .k35-cols{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #bp35KDS .k35-col{min-height:0;margin-bottom:12px}
+ #bp35KDS .k35-list{overflow:visible}
+}

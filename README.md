@@ -9,7 +9,7 @@
 
 الفرع الحالي «Buona Pizza» إعداداته في `config/tenant.js` و`config/brand/`. **القالب لسه مش نضيف بالكامل:** فيه اسم ثابت في بعض المطبوعات والتقارير، وملفات الـmanifest والصور والأيقونات في الجذر تخص الفرع الحالي، ومفيش SQL تأسيسي لفرع جديد.
 
-> آخر بيلد: **b38.88** (`index.html`) · كاش `sw.js` = `bp-pos-v375` · كاش `sw-order.js` = `bp-order-v111`.
+> آخر بيلد: **b38.89** (`index.html`، متبني من `src/`) · كاش `sw.js` = `bp-pos-v376` · كاش `sw-order.js` = `bp-order-v112`.
 > ✅ **b38.15 معتمد على الموبايل (3/12/2026)** ونسخة الرجوع القديمة (commit `3e6e701`). Ibrido 2 (الإيصال) معتمد 7/12.
 > الحالة الحالية في `STATE.md`، والقرارات في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68).
 
@@ -46,7 +46,7 @@
 
 | المسار | المحتوى | ملاحظات |
 |---|---|---|
-| `index.html` | الكاشير كله: Ordine rapido، المنيو، السلة، الصوت، الطلبات، Storico، المطبخ KDS، Pizzaiolo، Giro Consegne، DayCash، Acquisti، الإعدادات، الطباعة | ملف واحد كبير (حوالي 4.5 MB، 169 وسم script). المحرك والهوية من `config/`. |
+| `index.html` | (متبني من `src/` بـ`python3 tools/bpsrc.py build`، شوف `src/README.md`) الكاشير كله: Ordine rapido، المنيو، السلة، الصوت، الطلبات، Storico، المطبخ KDS، Pizzaiolo، Giro Consegne، DayCash، Acquisti، الإعدادات، الطباعة | ملف واحد كبير (حوالي 4.5 MB، 169 وسم script). المحرك والهوية من `config/`. |
 | `order.html` | طلب الزبون أونلاين، و`?tavolo=N` لطلب الطاولة بالـQR | بيقرا `config/` بوضع public، يعني من غير كتابة في localStorage. |
 | `track.html` | تتبع الطلب للزبون | وقت التحضير من `bp36_data.prep_settings`. |
 | `register.html` | تسجيل كارتا الولاء (Google Wallet) | بيستخدم `wallet_register`. الرقم المسجّل قبل كده ما بيرجعش بياناته. |
@@ -471,6 +471,8 @@
 
 | البيلد | الخلاصة |
 |---|---|
+| b38.88 | زرار «Aggiungi lo scanner alla Home» في الماسح وإعدادات الأكواد |
+| b38.89 | `index.html` اتقسّم لأجزاء صغيرة في `src/` + سكريبت بناء `tools/bpsrc.py` + فحص CI (نفس السلوك، الكاش +1) |
 | b38.88 | زرار «Aggiungi lo scanner alla Home» في الماسح وإعدادات الأكواد |
 | b38.87 | اختصار ماسح الأكواد على الشاشة الرئيسية (أندرويد وآيفون): `?scan=1` |
 | b38.86 | iPhone: حارس الجزيرة بينزّل الشاشات اللي محتواها تحت الـDynamic Island (وضع التطبيق بس) |

@@ -1,0 +1,21 @@
+
+#bpmPad{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--bp-soft,#f1f3f8);border:1.5px solid var(--bp-line,#e8eaf0);border-radius:20px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#bpmPad.bpk-off{display:none}
+.bpk-sug{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bpk-s{min-height:clamp(46px,6.5vh,60px)!important;padding:4px 9px!important;border-radius:14px;background:var(--bp-card,#fff)!important;color:var(--bp-ink,#111827)!important;border:1.5px solid var(--bp-line,#e8eaf0)!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;line-height:1.15;overflow:hidden}
+.bpk-s b{font-size:14px;font-weight:850;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpk-s i{font-style:normal;font-size:12px;color:var(--bp-mute,#6b7280);font-weight:750}
+.bpk-s mark{background:#fde68a;color:inherit;border-radius:4px;padding:0 1px}
+.bpk-s.best{border-color:var(--bp-ok,#16794b)!important;box-shadow:0 0 0 3px rgba(22,121,75,.18)}
+.bpk-s:active{transform:scale(.96)}
+.bpk-none{grid-column:1/-1;text-align:center;color:var(--bp-mute,#6b7280);padding:10px;font-weight:800}
+.bpk-r{display:flex;gap:5px}
+.bpk-r button{flex:1 1 0;min-width:0;min-height:clamp(38px,5.4vh,50px)!important;padding:0!important;border-radius:11px;font-size:19px!important;font-weight:800;background:var(--bp-card,#fff)!important;color:var(--bp-ink,#111827)!important;border:1px solid var(--bp-line,#e8eaf0)!important;box-shadow:0 2px 0 rgba(16,24,40,.08);transition:opacity .12s}
+.bpk-r button:active{background:#fee4e2!important;transform:translateY(1px);box-shadow:none}
+.bpk-r button.dim{opacity:.3}
+.bpk-n button{font-size:16px!important;min-height:clamp(32px,4.4vh,40px)!important}
+.bpk-n button.on{background:var(--bp-brand,#d92d20)!important;color:#fff!important}
+.bpk-r .fn{flex:1.4 1 0;background:var(--bp-soft,#f1f3f8)!important;font-size:15px!important}
+.bpk-r .sp{flex:4 1 0}
+.bpk-r .ok{flex:2 1 0;background:var(--bp-ok,#16794b)!important;color:#fff!important;border-color:transparent!important}
+#bpmPadBtn.on{background:var(--bp-ok,#16794b)!important;color:#fff!important}

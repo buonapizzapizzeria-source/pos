@@ -1,0 +1,14 @@
+
+
+.rc-ing-row.base.pz{font-size:23px;line-height:1.35}
+.rc-ing-row.base.pz .rc-ing-ico{font-size:32px;margin:0 3px}
+@media print{body.bp23-kitchen-print .rc-ing-row.base.pz{font-size:26px!important}body.bp23-kitchen-print .rc-ing-row.base.pz .rc-ing-ico{font-size:34px!important}}
+
+html #newTab #bpmGrid .bpm-tile{min-width:0;max-width:100%}
+html #newTab #bpmGrid .bpm-main{min-width:0;max-width:100%;box-sizing:border-box}
+html #newTab #bpmGrid .bpm-main b{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+html #newTab #bpmGrid .bpm-main i{max-width:100%;box-sizing:border-box;white-space:nowrap}
+html #newTab #bpmGrid .bpm-act{display:flex!important;flex-wrap:wrap!important;gap:4px!important;justify-content:center;box-sizing:border-box;max-width:100%}
+html #newTab #bpmGrid .bpm-act button{flex:1 1 34px!important;min-width:0!important;max-width:100%;height:auto!important;min-height:32px;padding:3px 6px!important;box-sizing:border-box;line-height:1.1;white-space:nowrap;overflow:hidden}
+html #newTab #bpmGrid .bpm-act button[data-a="Maxi"]{flex:1 1 max-content!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+html #newTab #bpmGrid .bpm-act button[data-a="Maxi"] small{display:block!important;margin:0!important;font-size:11px;opacity:.85;white-space:nowrap}
