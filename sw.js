@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v375: b38.88 (bottone «Aggiungi lo scanner alla Home» nello scanner e nelle impostazioni buoni): solo nuovo nome cache.
  * v374: b38.87 (collegamento diretto allo scanner buoni ?scan=1 + scorciatoia nel manifest): solo nuovo nome cache.
  * v373: b38.86 (iPhone: guardia per la Dynamic Island nelle schermate a tutto schermo): solo nuovo nome cache.
  * v372: b38.85 (Gift Card: riga sotto il codice modificabile): solo nuovo nome cache.
@@ -57,7 +58,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v374';
+const CACHE = 'bp-pos-v375';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
