@@ -25311,7 +25311,21 @@ function openCartAlert(){
  var it = null; cart.forEach(function(v, k){ if(String(k) === String(key)) it = v; });
  if(!it){ drawCartAlert(); return; }
  if(a === 'back'){ drawCartAlert(); return; }
- if(a === 'sost'){ SW = {key: key, ik: ik}; drawSwap(''); return; }
+ if(a === 'sost'){
+  var iss1 = cartIssues(it).filter(function(x){ return x.key === ik; })[0]; if(!iss1) return;
+  closeCartAlert();
+  S(function(){
+   var orig = {}; (it.addedIngs || []).forEach(function(n){ orig[canon(n)] = 1; try{ orig[ingNorm(n)] = 1; }catch(e){} });
+   window.__bpSwapMode = {key: key, orig: orig, out: iss1.name};
+   openCartIngModal(key);
+   var base = []; try{ base = parseIngredients(it.baseDesc || ''); }catch(e){}
+   var exact = base.filter(function(n){ return canon(n) === iss1.key; })[0] || iss1.name;
+   tempRemovedIngs.add(exact);
+   try{ ssRedrawTop(); ssBar(); }catch(e){}
+   toast('🔁 Scegli cosa mettere al posto di ' + iss1.name + ' · gratis');
+  });
+  return;
+ }
  if(a === 'pick'){
   var iss0 = cartIssues(it).filter(function(x){ return x.key === SW.ik; })[0], nm = b.getAttribute('data-p');
   if(iss0 && nm){
@@ -38655,6 +38669,37 @@ body.qs-lock{overflow:hidden}
  
  bpCartBefore(function(){ norm();  });
  try{ norm(); }catch(e){}
+})();
+</script>
+
+<script id="bpSwapModeJs">
+/* ===== b38.59 · «Sostituisci» usa la stessa finestra Personalizza (foto, filtri, ricerca): l'ingrediente esaurito e' gia' tolto, i nuovi non si pagano ===== */
+(function(){
+ 'use strict';
+ var _ip = ingPrice, _ctx = ssCtx, _cl = ssClose;
+ function mode(){ return window.__bpSwapMode || null; }
+ ingPrice = function(a){
+  var m = mode();
+  if(m){ try{ if(!m.orig[ingNorm(a)] && !m.orig[String(a).toLowerCase()]) return 0; }catch(e){} }
+  return _ip.apply(this, arguments);
+ };
+ ssCtx = function(){
+  var c = _ctx.apply(this, arguments), m = mode();
+  if(!c || !m || ss.mode !== 'cart') return c;
+  var it = cart.get(activeCartKey); if(!it) return c;
+  var okf = c.ok;
+  c.total = function(){ return (Number(it.basePrice) || 0) * (Number(it.qty) || 1); };
+  c.ok = function(){
+   try{
+    var prev = {}; (it.addedIngs || []).forEach(function(n){ prev[String(n)] = 1; });
+    it.__swapIns = Array.from(tempAddedIngs).filter(function(n){ return !prev[String(n)]; });
+   }catch(e){}
+   window.__bpSwapMode = null; /* da qui i prezzi tornano veri: il «gratis» lo applica bpSwapFree (solo quanti sono gli esauriti tolti) */
+   okf();
+  };
+  return c;
+ };
+ ssClose = function(){ window.__bpSwapMode = null; return _cl.apply(this, arguments); };
 })();
 </script>
 
