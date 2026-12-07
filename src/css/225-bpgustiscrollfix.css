@@ -1,0 +1,6 @@
+
+
+#bp36G .bp36-body.g1>.g1-pick{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#bp36G .bp36-body.g1>.g1-top{flex:0 0 auto!important}
+@media (orientation:landscape) and (min-width:700px){#bp36G .bp36-body.g1>.g1-top{flex:0 0 44%!important}}
+#bp36G .g1-grid,#bp36G .g1-grid .bp36-pi{touch-action:pan-y}

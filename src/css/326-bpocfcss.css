@@ -1,0 +1,24 @@
+
+#openOrders .order>.ocf-sum,#openOrders .order>.ocf-bar{order:-1;grid-column:1/-1;flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;cursor:pointer;font-family:inherit;color:inherit;text-align:start}
+html body #openOrders .order.ocf-min{padding:8px 12px!important;min-height:0!important;height:auto!important;align-self:start;gap:2px!important;cursor:pointer;contain-intrinsic-size:auto 92px!important;content-visibility:visible!important}
+html body #openOrders .order.ocf-min>:not(.ocf-sum){display:none!important}
+#openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
+#openOrders .order.ocf-min>.ocf-bar{display:none!important}
+html body #openOrders .order>.ocf-sum{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-height:0;font-size:14px;line-height:1.35}
+html body #openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
+.ocf-l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.ocf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:15.5px}
+.ocf-arrow{flex:0 0 auto;width:30px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.18);font-weight:900}
+.ocf-time{font-weight:900;font-size:15.5px}
+.ocf-st{border-radius:999px;padding:0 8px;font-weight:900;font-size:12px;border:1.5px solid currentColor}
+.ocf-due{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.ocf-due.late{color:#d92d20}
+.ocf-pay{font-weight:800}
+.ocf-l3{flex-wrap:wrap;row-gap:0;font-size:13.5px}
+.ocf-src{flex:0 0 auto;font-weight:900;font-size:12px;color:#6941c6}
+.ocf-it{flex:1 0 auto;opacity:.85}
+.ocf-tot{flex:0 0 auto;font-weight:900;font-size:15.5px}
+html body #openOrders .order>.ocf-bar{min-height:36px;padding:4px;margin:0;border:1px dashed rgba(127,127,127,.55);border-radius:10px;background:rgba(127,127,127,.08);box-shadow:none;font-weight:850;font-size:13px;text-align:center}
+#ocfTools{display:flex;gap:8px;margin:0 0 8px}
+#ocfTools button{flex:1;min-height:42px;font-weight:850;font-size:14px}
+@media print{#ocfTools,.ocf-bar{display:none!important}}

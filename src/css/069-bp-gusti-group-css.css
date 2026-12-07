@@ -1,0 +1,4 @@
+
+.gx .gx-f.gx-cnt{font-size:1.15em;min-width:2.1em;padding:0 .35em;border-radius:1em;border:2px solid #111;box-sizing:border-box;white-space:nowrap}
+.receipt-card .gx-f.gx-cnt{width:auto;min-width:27px;padding:0 6px;border-radius:11px;font-size:12px;height:19px}
+@media print{body.bp23-kitchen-print .receipt-card .gx-f.gx-cnt{width:auto;min-width:30px;font-size:13px;height:21px}}

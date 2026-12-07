@@ -1,0 +1,15 @@
+
+
+@media (min-width: 900px){
+ #openOrders,#allOrders{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),560px))!important;justify-content:start!important;gap:12px!important;align-items:start!important}
+ #openOrders>.panel.muted,#allOrders>.panel.muted{grid-column:1/-1}
+ #openOrders .order,#allOrders .order{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:12px 14px!important;margin:0!important;height:100%;box-sizing:border-box}
+ #openOrders .order .order-right,#allOrders .order .order-right{text-align:left!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;min-width:0!important;border-top:1px solid var(--bp-line,#e8eaf0);padding-top:10px;gap:8px!important}
+ #openOrders .order .order-right>*,#allOrders .order .order-right>*{flex:1 1 130px;min-width:0}
+ #openOrders .order .order-right>strong,#allOrders .order .order-right>strong{flex:0 0 auto;margin-right:auto}
+ #openOrders .order .order-right .bpi,#allOrders .order .order-right .bpi{flex:0 0 auto!important}
+ #openOrders .order .order-items-box,#allOrders .order .order-items-box{margin:6px 0!important}
+}
+@media (min-width: 900px) and (max-height: 820px){
+ #openOrders .order,#allOrders .order{padding:10px 12px!important}
+}

@@ -1,0 +1,15 @@
+
+/* lo zoom cede una colonna, il 🤖 la prende: stessa riga, layout invariato */
+html.pos64 body #bpMenu .bpm-top:not(.sx) .bpm-zoom{grid-column:span 2!important}
+html body #bpMenu .bpm-top #p64Voice{grid-column:span 2;width:100%!important;height:auto!important;min-height:52px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px!important;border-radius:16px!important;border:2px solid #fff!important;background:linear-gradient(135deg,#7c3aed,#2563eb 60%,#06b6d4)!important;color:#fff!important;box-shadow:0 0 0 2px #7c3aed,0 6px 18px rgba(124,58,237,.45)!important;position:relative;overflow:hidden;animation:bpSmGlow 2.4s ease-in-out infinite}
+html body #bpMenu .bpm-top #p64Voice .p64v-ic{font-size:26px;line-height:1}
+html body #bpMenu .bpm-top #p64Voice .p64v-tx{font-size:16px;font-weight:900;letter-spacing:.3px;white-space:nowrap}
+html body #bpMenu .bpm-top #p64Voice::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:bpSmShine 3.2s ease-in-out infinite}
+html.p64-voice body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Voice:active{background:linear-gradient(135deg,#16a34a,#15803d)!important;box-shadow:0 0 0 2px #15803d,0 6px 18px rgba(22,163,74,.45)!important}
+@keyframes bpSmGlow{0%,100%{box-shadow:0 0 0 2px #7c3aed,0 6px 18px rgba(124,58,237,.45)}50%{box-shadow:0 0 0 2px #7c3aed,0 6px 26px rgba(37,99,235,.75)}}
+@keyframes bpSmShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){html body #bpMenu .bpm-top #p64Voice,html body #bpMenu .bpm-top #p64Voice::after{animation:none}}
+#bpPn .pn-ann{background:#344054;color:#fff}#bpPn .pn-ann.on{background:#f79009;color:#1d1209}
+#bpAnnFab{position:fixed;inset-inline-start:12px;bottom:calc(110px + env(safe-area-inset-bottom,0px));z-index:2147483100;min-height:50px;padding:0 16px;border-radius:999px;border:3px solid #fff;background:#475467;color:#fff;font:inherit;font-size:16px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#bpAnnFab.on{background:#f79009;color:#1d1209}
+#bpAnnFab[hidden]{display:none}

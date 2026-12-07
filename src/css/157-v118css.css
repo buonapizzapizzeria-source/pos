@@ -1,0 +1,25 @@
+
+
+#bpPref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border-radius:14px;background:#fff8e6;border:2px solid #f5c26b}
+#bpPref .pf-t{font-weight:900;font-size:13px;color:#7a3b12}
+#bpPref button{border:0;border-radius:99px!important;min-height:34px!important;height:auto!important;padding:4px 12px!important;font-size:14px;font-weight:800;min-width:0!important}
+#bpPref .pf-c{background:#fee4e2;color:#b42318}
+#bpPref .pf-n{background:#e0f2fe;color:#075985}
+#bpPref .pf-a{background:#1d1209;color:#fff;width:34px;padding:0!important;font-size:18px}
+#bpPref .pf-s{background:#fff;border:2px dashed #f59e0b;color:#7a3b12}
+#bpPref .pf-p{background:#16a34a;color:#fff}
+#bpPfSh{position:fixed;inset:0;z-index:2147483150;display:flex;align-items:flex-end;justify-content:center}
+#bpPfSh.hide{display:none}
+#bpPfSh .pf-bd{position:absolute;inset:0;background:rgba(20,10,3,.6)}
+#bpPfSh .pf-box{position:relative;width:min(100%,640px);max-height:90vh;display:flex;flex-direction:column;background:#fffaf3;border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 36px rgba(0,0,0,.4)}
+@media (min-width:700px){#bpPfSh{align-items:center}#bpPfSh .pf-box{border-radius:24px}}
+#bpPfSh h3{margin:0 0 8px;font-size:19px;font-weight:900}
+#bpPfSh input[type=search],#bpPfSh textarea{width:100%;box-sizing:border-box;border:2px solid #e2cdb4;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;font-family:inherit}
+#bpPfSh .pf-g{flex:1 1 auto;min-height:60px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:7px;padding:8px 0}
+#bpPfSh .pf-g button{border:2px solid #e2cdb4;background:#fff;color:#1d1209;border-radius:99px!important;padding:6px 13px!important;min-height:38px!important;font-size:15px;font-weight:800;min-width:0!important}
+#bpPfSh .pf-g button.on{background:#d92d20;border-color:#d92d20;color:#fff}
+#bpPfSh .pf-ft{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#bpPfSh .pf-ft button{flex:1;height:48px!important;min-height:0!important;border:0;border-radius:14px!important;font-size:16px;font-weight:900;background:#f3e6d3;color:#1d1209;min-width:0!important}
+#bpPfSh .pf-ft .ok{background:#16a34a;color:#fff;flex:2}
+#bpPfSh .pf-st{font-size:12px;font-weight:700;opacity:.75;margin-top:6px}
+#qsRoot .qs-sc{border:2px solid #7c3aed;background:#f5f3ff;color:#5b21b6;border-radius:99px;font-size:13px;font-weight:900;padding:4px 12px!important;min-height:34px!important;height:auto!important}

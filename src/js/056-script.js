@@ -1,0 +1,1 @@
+(function(){ var e=document.querySelector('[data-bp-origin]'); if(e) e.textContent=bpBrandFull()+(bpCity()?', '+bpCity():''); })();

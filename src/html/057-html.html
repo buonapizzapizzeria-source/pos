@@ -1,0 +1,717 @@
+(riordina con ⬆️⬇️)
+ </div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+ <button class="green btn-sm" onclick="openGoogleMapsMultiRoute()" type="button">
+ 🗺️ Apri Giro su Google Maps
+ </button>
+ <button class="purple btn-sm" onclick="markRouteInConsegna()" type="button">
+ 🛵 Segna tutti "In consegna"
+ </button>
+ <button class="secondary btn-sm" onclick="clearRouteSelection()" type="button">
+ ✖ Svuota giro
+ </button>
+ </div>
+ </div>
+ <button type="button" class="rs-all" onclick="bpRsAll()">↕️ Apri / chiudi tutti</button>
+ <div class="route-stops" id="routeStopsList">
+ </div>
+ </div>
+ <div class="status-filters" id="statusFilters">
+ </div>
+ <div class="orders" id="openOrders">
+ </div>
+ </div>
+ <!-- TAB 3: CHIUSURA CASSA & INCASSI -->
+ <div class="hidden" id="cassaTab">
+ <div class="panel cassa-locked-box" id="cassaLockedView">
+ <div style="font-size:48px;margin-bottom:10px">
+ 🔒💰
+ </div>
+ <h2 style="margin-bottom:6px">
+ Riepilogo Cassa &amp; Incassi Protetto
+ </h2>
+ <p class="muted" style="margin-bottom:18px">
+ I totali della cassa e gli incassi giornalieri sono nascosti per privacy. Premi il pulsante qui sotto solo quando vuoi consultarli.
+ </p>
+ <button class="green" onclick="unlockCassaView()" style="padding:12px 24px;font-size:15px" type="button">
+ 👁️ Mostra Cassa &amp; Incassi
+ </button>
+ </div>
+ <div class="hidden" id="cassaUnlockedView">
+ <div class="topline">
+ <h1>
+ 💰 Chiusura Cassa &amp; Riepilogo Giornata
+ </h1>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+ <input id="cassaDate" onchange="renderCassaReport()" style="width:auto;padding:8px 12px;font-weight:700" type="date"/>
+ <button class="secondary btn-sm" onclick="setCassaToday()" type="button">
+ 📅 Oggi
+ </button>
+ <button class="green btn-sm" onclick="printCassaSummary()" type="button">
+ 🖨️ Stampa Chiusura Cassa
+ </button>
+ <button class="secondary btn-sm" onclick="lockCassaView()" type="button">
+ 🙈 Nascondi Cassa
+ </button>
+ </div>
+ </div>
+ <div class="cassa-grid" id="cassaCards">
+ </div>
+ <div class="grid">
+ <section class="panel">
+ <h2>
+ 🏆 Prodotti più venduti nella giornata
+ </h2>
+ <div id="cassaTopProducts">
+ </div>
+ </section>
+ <section class="panel">
+ <h2>
+ 📊 Dettaglio per Stato &amp; Pagamento
+ </h2>
+ <div id="cassaBreakdown">
+ </div>
+ </section>
+ </div>
+ </div>
+ </div>
+ <!-- TAB: CUCINA (schermata cucina) -->
+ <div class="hidden" id="kitchenTab">
+ <div class="topline">
+ <h1>
+ <img class="bp-chef" alt="" data-bpimg="chef"> Cucina
+ </h1>
+ </div>
+ <div class="kt-top" id="kitchenChips">
+ </div>
+ <div class="kt-cols" id="kitchenCols">
+ </div>
+ </div>
+ <!-- TAB 4: GESTIONE MENU -->
+ <div class="hidden" id="menuTab">
+ <div class="topline">
+ <h1>
+ Gestione Categorie, Prodotti &amp; Ingredienti
+ </h1>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+ <button class="blue" onclick="bpNomiOpen()" type="button">🧠 Nomi popolari</button>
+<button class="purple" onclick="bpXOpen()" type="button">
+ ➕ Gestione Aggiunte
+ </button>
+ <button class="orange" id="bp36OrdBtn" onclick="bp36.openOrder()" type="button">
+ ↕️ Ordina
+ </button>
+ <button class="blue" onclick="openCategoryModal()" type="button">
+ 📁 + Nuova Categoria
+ </button>
+ <button class="green" onclick="openProductModal(null)" type="button">
+ + Nuovo Prodotto
+ </button>
+ <button class="secondary" onclick="loadMenu()" type="button">
+ 🔄 Ricarica
+ </button>
+ </div>
+ </div>
+ <div class="stats-bar" id="menuStats">
+ </div>
+ <div style="margin-bottom:10px"><button type="button" class="secondary" onclick="bpOpenStyle()">🎨 Colori e nomi · ألوان وأسماء</button></div>
+ <div class="panel" style="margin-bottom:16px">
+ <div class="fields" style="grid-template-columns:1fr 1.2fr 170px 160px">
+ <div>
+ <select class="cat-select" id="adminCategorySelect" onchange="onAdminCategoryDropdownChange(this.value)">
+ </select>
+ </div>
+ <div>
+ <input id="adminSearch" oninput="renderAdminMenu()" placeholder="🔍 Cerca prodotto o ingrediente da modificare..."/>
+ <button type="button" id="bpUnifyIngBtn" onclick="bpUnifyIngs()" style="margin-top:6px;width:100%;min-height:44px;border-radius:12px;border:2px dashed #2f8f4e;background:#f0faf3;color:#1d6b38;font-weight:900;font-size:14px">🔤 وحّد المكونات: Pomodoro أولًا ثم Mozzarella</button>
+ </div>
+ <div>
+ <select id="adminStatusFilter" onchange="renderAdminMenu()">
+ <option value="all">
+ Tutti gli stati
+ </option>
+ <option value="active">
+ ✅ Solo Attivi
+ </option>
+ <option value="inactive">
+ 🚫 Solo Nascosti
+ </option>
+ </select>
+ </div>
+ <div>
+ <select id="adminSort" onchange="renderAdminMenu()">
+ <option value="cat">
+ ↕ Per categoria
+ </option>
+ <option value="name">
+ ↕ Nome A-Z
+ </option>
+ <option value="price">
+ ↕ Prezzo ↑
+ </option>
+ </select>
+ </div>
+ </div>
+ </div>
+ <div class="bp-bulk hidden" id="bpBulk">
+ <strong>
+ ✔
+ <span id="bpBulkN">
+ 0
+ </span>
+ selezionati
+ </strong>
+ <button class="green" onclick="bpBulk('on')" type="button">
+ ✅ Attiva
+ </button>
+ <button class="orange" onclick="bpBulk('off')" type="button">
+ 🚫 Nascondi
+ </button>
+ <button class="blue" onclick="bpBulk('cat')" type="button">
+ 📂 Sposta
+ </button>
+ <button class="purple" onclick="bpBulk('price')" type="button">
+ 💶 Prezzo ±
+ </button>
+ <button onclick="bpBulk('del')" type="button">
+ 🗑️ Elimina
+ </button>
+ <button class="secondary" onclick="bpSel.clear();renderAdminMenu()" type="button">
+ Deseleziona
+ </button>
+ </div>
+ <div class="menu-admin-list" id="adminMenuList">
+ </div>
+ </div>
+ <!-- TAB 5: STORICO ORDINI -->
+ <div class="hidden" id="allTab">
+ <div class="topline">
+ <h1>
+ Storico ordini
+ </h1>
+ <button class="secondary" onclick="loadOrders()" type="button">
+ 🔄 Aggiorna
+ </button>
+ </div>
+ <div class="orders" id="allOrders">
+ </div>
+ </div>
+ <!-- TAB 6: IMPOSTAZIONI (⚙️) - PANNELLO UNICO DI CONFIGURAZIONE -->
+ <div class="hidden" id="settingsTab">
+ <div class="topline">
+ <h1>⚙️ Impostazioni</h1>
+ <span class="muted">Pannello unico per tutte le configurazioni del POS</span>
+ </div>
+ <div class="bp-set-grid">
+ <!-- RIGA 0: DATI ATTIVITA' (ricevute) -->
+ <div class="bp-set-card" style="border-top-color:var(--red)">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#fef3f2;color:#b42318">🏪</span>
+ <h3>Dati attività &amp; Ricevute</h3>
+ </div>
+ <p class="bp-set-desc">Nome, indirizzo, P.IVA, logo e testo finale usati nelle ricevute. Le modifiche valgono dalla prossima stampa.</p>
+ <div class="bp-set-rows" style="display:flex;flex-direction:column;gap:8px">
+ <label style="font-weight:800;font-size:12px">Nome<input id="bpShop_name" type="text" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">Indirizzo<input id="bpShop_address" type="text" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">Telefono<input id="bpShop_phone" type="tel" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">WhatsApp (facoltativo)<input id="bpShop_wa" type="tel" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">P.IVA<input id="bpShop_piva" type="text" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">Orari<input id="bpShop_hours" type="text" style="width:100%;margin-top:3px"></label>
+ <label style="font-weight:800;font-size:12px">Testo finale<input id="bpShop_footer" type="text" style="width:100%;margin-top:3px"></label>
+<div style="font-weight:800;font-size:12px;margin-top:4px">🔤 Carattere ricevute (Nome articolo / Ingredienti)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-weight:800;font-size:12px">Nome articolo · Font<select id="bpShop_nameFont" style="width:100%;margin-top:3px"><option value="">Automatico (come termica)</option><option value="sans">Sans-serif (Arial)</option><option value="cond">Condensato</option><option value="serif">Serif (Georgia)</option><option value="courier">Courier</option></select></label><label style="font-weight:800;font-size:12px">Nome articolo · Dimensione<select id="bpShop_nameSize" style="width:100%;margin-top:3px"><option value="">Automatico</option><option value="11">11px</option><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option><option value="16">16px</option><option value="18">18px</option><option value="20">20px</option><option value="22">22px</option><option value="24">24px</option><option value="26">26px</option></select></label><label style="font-weight:800;font-size:12px">Ingredienti · Font<select id="bpShop_ingFont" style="width:100%;margin-top:3px"><option value="">Automatico (come termica)</option><option value="sans">Sans-serif (Arial)</option><option value="cond">Condensato</option><option value="serif">Serif (Georgia)</option><option value="courier">Courier</option></select></label><label style="font-weight:800;font-size:12px">Ingredienti · Dimensione<select id="bpShop_ingSize" style="width:100%;margin-top:3px"><option value="">Automatico</option><option value="11">11px</option><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option><option value="16">16px</option><option value="18">18px</option><option value="20">20px</option><option value="22">22px</option><option value="24">24px</option><option value="26">26px</option></select></label></div><div class="muted" style="font-size:11.5px">Font e dimensione valgono per la stampa normale/RawBT. Con ESC/POS la stampante usa il suo font: la dimensione cambia (piccolo = font B, grande = grassetto, molto grande = doppia altezza).</div>
+ <div style="font-weight:800;font-size:12px">Logo (stampato in bianco e nero)</div>
+ <div style="background:#fff;border:1px solid #d0d5dd;border-radius:8px;padding:6px;text-align:center"><img id="bpShopLogoPrev" alt="Logo" style="max-width:100%;max-height:120px;image-rendering:pixelated;display:none"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px">
+ <label class="secondary btn-sm" style="cursor:pointer;padding:7px 10px;border-radius:8px;border:1px solid #d0d5dd;font-weight:800">📷 Carica logo<input id="bpShopLogoFile" type="file" accept="image/*" style="display:none"></label>
+ <button type="button" class="secondary btn-sm" id="bpShopLogoInv">◐ Inverti</button>
+ <button type="button" class="secondary btn-sm" id="bpShopLogoDel">🗑️ Rimuovi</button>
+ <button type="button" class="secondary btn-sm" id="bpShopLogoDef">↩️ Originale</button>
+ </div>
+ <div class="muted" id="bpShopSeqInfo" style="font-size:12px"></div>
+ <div id="bpShopSync" style="font-size:12px;font-weight:800"></div>
+ <button type="button" class="secondary btn-sm" id="bpShopSql" style="display:none">📋 Copia SQL di attivazione</button>
+ <div style="display:flex;align-items:center;gap:10px"><button type="button" class="green" id="bpShopSave">💾 Salva</button><span id="bpShopMsg" style="font-weight:800;font-size:13px"></span></div>
+ </div>
+ </div>
+
+<!-- OPZIONI SCONTRINO -->
+ <div class="bp-set-card" style="border-top-color:#f79009">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#fffaeb;color:#b54708">🧾</span>
+ <h3>Opzioni scontrino · خيارات الفيشة</h3>
+ </div>
+ <p class="bp-set-desc">Scegli cosa stampare per risparmiare carta nei momenti di punta · اختر ما يُطبع على الإيصال.</p>
+ <div id="bpPoptMount"></div>
+ </div>
+
+ <!-- RIGA THERMAL & FONTS CONFIG -->
+ <div class="bp-set-card" style="border-top-color:#0f766e">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#ccfbf1;color:#0f766e">🖨️</span>
+ <h3>الخطوط الحرارية وإظهار المكونات · Thermal Fonts & Ingredients</h3>
+ </div>
+ <p class="bp-set-desc">تخصيص خط الحبر الحراري، حجم العرض، وإظهار/إخفاء المكونات الافتراضية في الإيصالات.</p>
+ <div class="bp-set-rows" style="display:flex;flex-direction:column;gap:12px">
+ <label style="font-weight:800;font-size:12px">خط الطباعة الحرارية (Thermal Font)
+   <select id="setThermalFont" onchange="setSetting('ui.receiptFont', this.value)" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #d0d5dd">
+     <option value="Roboto Mono">Roboto Mono (افتراضي)</option>
+     <option value="Courier New">Courier New / Courier</option>
+     <option value="Inconsolata">Inconsolata</option>
+     <option value="JetBrains Mono">JetBrains Mono</option>
+     <option value="monospace">System Monospace</option>
+   </select>
+ </label>
+ <label style="font-weight:800;font-size:12px">حجم خط الإيصال (Font Size Scale)
+   <select id="setThermalFontSize" onchange="setSetting('ui.receiptFontSize', this.value)" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #d0d5dd">
+     <option value="small">صغير (Small - 12px)</option>
+     <option value="medium">متوسط (Medium - 14px)</option>
+     <option value="large">كبير (Large - 16px)</option>
+   </select>
+ </label>
+ <label style="font-weight:800;font-size:12px">وضع عرض المكونات في الإيصال (Ingredients Mode)
+   <select id="setIngredientsMode" onchange="setSetting('ui.ingredientsMode', this.value)" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #d0d5dd">
+     <option value="clean">مضغوط (Clean - التعديلات فقط)</option>
+     <option value="compact">مختصر (Compact - أيقونات فقط)</option>
+     <option value="full">كامل (Full - كل المكونات بالنص)</option>
+   </select>
+ </label>
+ <div style="font-size:11px;color:#667085;margin-top:4px">مضغوط = يخفي المكونات الافتراضية ويطبع التعديلات فقط | مختصر = أيقونات فقط | كامل = كل شيء</div>
+ </div>
+ </div>
+
+ <!-- RIGA 1: AUDIO & NOTIFICHE -->
+ 
+ <!-- RIGA URGENCY BANNER CONFIG -->
+ <div class="bp-set-card" style="border-top-color:#dc2626">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#fef2f2;color:#dc2626">🚨</span>
+ <h3>تنبيهات رادار الإلحاح</h3>
+ </div>
+ <p class="bp-set-desc">التحكم في ظهور الشريط الأحمر للطلبات المتأخرة / المرتقبة.</p>
+ <div class="bp-set-rows">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <strong style="font-size:12.5px;color:#101828">إظهار شريط التنبيه للطلبات المتأخرة</strong>
+      <div style="font-size:11px;color:#667085">إخفاء الشريط الأحمر عند فتح الصفحة</div>
+    </div>
+    <button type="button" id="setUrgencyBannerBtn" onclick="toggleSetting('ui.showUrgencyBanner'); updateUrgencyBannerUI();" style="padding:6px 14px;border-radius:8px;font-weight:800;font-size:12px;border:none;cursor:pointer">تحميل...</button>
+  </div>
+ </div>
+ </div>
+<div class="bp-set-card" style="border-top-color:var(--green)">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#ecfdf3;color:#16794b">🔔</span>
+ <h3>Audio &amp; Notifiche</h3>
+ </div>
+ <p class="bp-set-desc">Suono del nuovo ordine, notifiche push sul telefono e lingua dell’assistente vocale.</p>
+ <div class="bp-set-rows">
+ <div class="bp-set-row">
+ <span>🔔 Suono nuovo ordine</span>
+ <button class="bp-set-switch" id="setSoundBtn" onclick="toggleSoundAlert()">🔔 Audio ON</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🔊 Prova suono campanello</span>
+ <button class="secondary btn-sm" onclick="playOrderChime(true)">🔊 Test</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🗣️ Risposta vocale «Ho capito…»</span>
+ <button class="bp-set-switch" id="setVoiceReplyBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>📢 Annunci vocali Piano (Pizzaiolo + Kebab)</span>
+ <button class="bp-set-switch" id="setAnnOnBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🛵 Annunci vocali Consegna</span>
+ <button class="bp-set-switch" id="setAnnCBtn" type="button">🔇 OFF</button>
+ </div>
+ <div class="bp-set-row">
+ <span>⚙️ Opzioni annunci (ripetizione, cosa dire)</span>
+ <button class="secondary btn-sm" id="setAnnCfgBtn" type="button">⚙️ Apri</button>
+ </div>
+ <div class="bp-set-row">
+ <span>📲 Notifiche sul telefono</span>
+ <button class="bp-set-switch" id="setPushBtn" onclick="bpTogglePush()">📲 Notifiche</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🎤 Lingua assistente vocale</span>
+ <button class="secondary btn-sm bp-vl" disabled>🎤 Italiano</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- RIGA 1: STAMPA -->
+ <div class="bp-set-card" style="border-top-color:var(--blue)">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">🖨️</span>
+ <h3>Stampa &amp; Stampanti</h3>
+ </div>
+ <p class="bp-set-desc">Stampa termica 80mm, stampa diretta ESC/POS e stampa automatica della cucina.</p>
+ <div class="bp-set-rows">
+ <div class="bp-set-row">
+ <span>🖨️ Stampa automatica (KDS)</span>
+ <button class="bp-set-switch" id="setAutoPrintBtn" onclick="document.getElementById('autoPrintToggleBtn') && document.getElementById('autoPrintToggleBtn').click()">🖨️ Auto</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🧾 Stampa termica RawBT</span>
+ <button class="bp-set-switch" id="setThermalBtn" onclick="document.getElementById('thermalToggleBtn') && document.getElementById('thermalToggleBtn').click()">🧾 RawBT</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🔌 Stampa diretta ESC/POS</span>
+ <button class="secondary btn-sm" onclick="document.getElementById('directPrintBtn') && document.getElementById('directPrintBtn').click()">🔌 Diretta</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Gestore Traduzioni -->
+ <div class="bp-set-card" style="border-top-color:#5925dc">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#f4f3ff;color:#5925dc">🌐</span>
+ <h3>Gestore Traduzioni</h3>
+ </div>
+ <p class="bp-set-desc">Traduci al volo tra Italiano e Arabo (Egiziano) in entrambe le direzioni e salva le traduzioni personalizzate. I nomi del menu restano in Italiano.</p>
+ <div id="translationsSection" style="padding:8px 0"></div>
+ </div>
+
+ <!-- RIGA 2: SISTEMA & ACCOUNT -->
+ <div class="bp-set-card" style="border-top-color:var(--purple)">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#f4f3ff;color:#6941c6">👤</span>
+ <h3>Account &amp; Sistema</h3>
+ </div>
+ <p class="bp-set-desc">Sincronizzazione offline, configurazione database e accesso utente.</p>
+ <div class="bp-set-rows">
+ <div class="bp-set-row">
+ <span>📡 Sincronizza ordini offline</span>
+ <button class="secondary btn-sm" onclick="window.__bpOff && window.__bpOff.syncPending(true)">📡 Sincronizza</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🔄 Configurazione Supabase</span>
+ <button class="secondary btn-sm" onclick="el('loginScreen').classList.remove('hidden')">🔄 Configura</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🚪 Cambia utente</span>
+ <button class="secondary btn-sm" onclick="doLogout()">🚪 Esci</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- RIGA 2: GESTIONE RAPIDA -->
+ <div class="bp-set-card" style="border-top-color:var(--orange)">
+ <div class="bp-set-head">
+ <span class="bp-set-ico" style="background:#fffaeb;color:#b54708">🛠️</span>
+ <h3>Gestione Rapida</h3>
+ </div>
+ <p class="bp-set-desc">Accesso rapido alle funzioni di gestione più usate.</p>
+ <div class="bp-set-rows">
+ <div class="bp-set-row">
+ <span>🍕 Nuovo prodotto</span>
+ <button class="secondary btn-sm" onclick="switchTab('menu'); openProductModal(null)">＋ Prodotto</button>
+ </div>
+ <div class="bp-set-row">
+ <span>📁 Nuova categoria</span>
+ <button class="secondary btn-sm" onclick="switchTab('menu'); openCategoryModal()">📁 Categoria</button>
+ </div>
+ <div class="bp-set-row">
+ <span>📦 Magazzino</span>
+ <button class="secondary btn-sm" onclick="switchTab('inventory')">📦 Magazzino</button>
+ </div>
+ <div class="bp-set-row">
+ <span>🧾 Acquisti</span>
+ <button class="secondary btn-sm" onclick="switchTab('purchases')">🧾 Acquisti</button>
+ </div>
+ </div>
+ </div>
+
+ </div>
+ </div>
+ </main>
+ 
+ <!-- MODAL RICEVUTA / COMANDA -->
+ <div class="modal-backdrop hidden" id="detailsModal">
+ <div class="modal" style="max-width:480px;padding:16px">
+ <div id="receiptContainer">
+ </div>
+ <div class="actions no-print" style="margin-top:14px">
+ <button class="green" onclick="printReceiptWindow('80mm')" type="button">
+ 🖨️ Stampa Termica (80mm)
+ </button>
+ <button class="blue" onclick="printReceiptWindow('A4')" type="button">
+ 🖨️ Stampa A4 / Comanda
+ </button>
+ <button class="secondary" onclick="closeDetailsModal()" type="button">
+ Chiudi
+ </button>
+ </div>
+ </div>
+ </div>
+ <!-- MODAL AGGIUNGI / MODIFICA PRODOTTO E INGREDIENTI (CON MENU A TENDINA INGREDIENTI) -->
+ <div class="modal-backdrop hidden no-print" id="productModal">
+ <div class="modal np-modal">
+ <h3 id="prodModalTitle">
+ Nuovo Prodotto
+ </h3>
+ <input id="prodId" type="hidden"/>
+ <div class="fields">
+ <div class="field full">
+ <label>
+ Nome Prodotto *
+ </label>
+ <input id="prodName" placeholder="Es. Pizza Margherita, Panino Kebab, Piadina..."/>
+ </div>
+ <div class="field full np-cat">
+ <label>
+ Categoria *
+ <span class="muted">
+ (scegli dal menu a tendina o scrivi nuova)
+ </span>
+ </label>
+ <div class="np-sel">
+ <select id="prodCatSelect" onchange="if(this.value)el('prodCat').value=this.value" style="flex:1;font-weight:750">
+ <option value="">
+ 📂 Scegli categoria esistente...
+ </option>
+ </select>
+ </div>
+ <input id="prodCat" list="catSuggestions" placeholder="O scrivi nuova (es. Piadine)"/>
+ <datalist id="catSuggestions">
+ </datalist>
+ </div>
+ <div class="field full" style="background:#f8f9fb;padding:12px;border-radius:10px;border:1px solid var(--line)">
+ <label>
+ Ingredienti del prodotto (Scegli dal Menu a Tendina o scrivi)
+ </label>
+ <div class="ing-chips" id="modalIngChips" style="margin-bottom:10px">
+ </div>
+ <div class="fields" style="grid-template-columns:1.1fr 1fr">
+ <div>
+ <select id="modalIngDropdown" onchange="onModalIngDropdownSelect(this)" style="font-weight:750;border:2px solid var(--blue);background:#eff8ff">
+ <option value="">
+ 📋 + Scegli ingrediente dalla lista...
+ </option>
+ </select>
+ </div>
+ <div style="display:flex;gap:6px">
+ <input id="newIngInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addModalIng();}" placeholder="O scrivi nuovo..."/>
+ <button class="blue btn-sm" onclick="addModalIng()" type="button">
+ ＋
+ </button>
+ </div>
+ </div>
+ <input id="prodDesc" type="hidden"/>
+ </div>
+ <div class="field">
+ <label>
+ Prezzo Normale (€) *
+ </label>
+ <input id="prodPriceNorm" min="0" placeholder="Es. 6.50" step="0.10" type="number"/>
+ </div>
+ <div class="field">
+ <label>
+ Prezzo Maxi (€)
+ <span class="muted">
+ (opzionale)
+ </span>
+ </label>
+ <input id="prodPriceMaxi" min="0" placeholder="Lascia vuoto se non c'è" step="0.10" type="number"/>
+ </div>
+ <div class="field full" style="flex-direction:row;align-items:center;gap:8px;margin-top:4px">
+ <input checked="" id="prodActive" style="width:18px;height:18px" type="checkbox"/>
+ <label for="prodActive" style="margin:0;cursor:pointer">
+ Prodotto disponibile nel menu cassa
+ </label>
+ </div>
+ </div>
+ <div class="bp-varbox">
+ <label id="bpVarTitle">
+ 🧩 Varianti
+ </label>
+ <div class="muted" style="margin:3px 0 6px">
+ Scrivi le opzioni (es. Pollo, Manzo, Misto) separate da virgola e premi Invio: ognuna diventa un prodotto separato con stessi ingredienti e categoria. Il prezzo è opzionale per variante.
+ </div>
+ <div style="display:flex;gap:6px">
+ <input id="bpVarInput" onkeydown="if(event.key==='Enter'){event.preventDefault();bpVarAdd();}" placeholder="Es. Pollo, Manzo, Misto"/>
+ <button class="purple btn-sm" onclick="bpVarAdd()" type="button">
+ ＋
+ </button>
+ </div>
+ <div id="bpVarList">
+ </div>
+ </div>
+ <div class="muted" id="prodModalMsg" style="margin-top:10px">
+ </div>
+ <div class="actions" style="margin-top:16px">
+ <button class="green" id="saveProductBtn" onclick="doSaveProduct()" type="button">
+ 💾 Salva Prodotto
+ </button>
+ <button class="secondary hidden" id="deleteProductBtn" onclick="doDeleteProduct()" style="color:var(--red)" type="button">
+ 🗑️ Elimina
+ </button>
+ <button class="secondary" onclick="closeProductModal()" type="button">
+ Annulla
+ </button>
+ </div>
+ </div>
+ </div>
+ <!-- MODAL GESTIONE CATEGORIA -->
+ <div class="modal-backdrop hidden no-print" id="categoryModal">
+ <div class="modal">
+ <h3>
+ 📁 Gestione Categorie
+ </h3>
+ <p class="muted">
+ Crea una nuova categoria con il suo primo prodotto, oppure rinomina una categoria esistente.
+ </p>
+ <div class="field">
+ <label>
+ Azione
+ </label>
+ <select id="catActionType" onchange="toggleCatModalMode()">
+ <option value="new">
+ ➕ Crea Nuova Categoria
+ </option>
+ <option value="rename">
+ ✏️ Rinomina Categoria Esistente
+ </option>
+ </select>
+ </div>
+ <div class="fields" id="catNewBox" style="margin-top:12px">
+ <div class="field full">
+ <label>
+ Nome Nuova Categoria *
+ </label>
+ <input id="newCatName" placeholder="Es. Panini, Piadine, Pizze, Fritti, Bibite..."/>
+ </div>
+ <div class="field full">
+ <label>
+ Primo Prodotto in questa categoria *
+ </label>
+ <input id="newCatFirstProd" placeholder="Es. Panino Kebab"/>
+ </div>
+ <div class="field">
+ <label>
+ Prezzo Normale (€) *
+ </label>
+ <input id="newCatPrice" min="0" placeholder="Es. 5.00" step="0.10" type="number"/>
+ </div>
+ <div class="field">
+ <label>
+ Ingredienti (opzionale)
+ </label>
+ <input id="newCatDesc" placeholder="Es. Carne kebab, insalata, pomodori"/>
+ </div>
+ </div>
+ <div class="fields hidden" id="catRenameBox" style="margin-top:12px">
+ <div class="field full">
+ <label>
+ Scegli Categoria da rinominare
+ </label>
+ <select id="oldCatSelect">
+ </select>
+ </div>
+ <div class="field full">
+ <label>
+ Nuovo Nome Categoria *
+ </label>
+ <input id="renameCatInput" placeholder="Scrivi il nuovo nome..."/>
+ </div>
+ </div>
+ <div class="muted" id="catModalMsg" style="margin-top:10px">
+ </div>
+ <div class="actions" style="margin-top:16px">
+ <button class="green" onclick="doSaveCategory()" type="button">
+ 💾 Salva Categoria
+ </button>
+ <button class="secondary" onclick="el('categoryModal').classList.add('hidden')" type="button">
+ Chiudi
+ </button>
+ </div>
+ </div>
+ </div>
+ <!-- MODAL PERSONALIZZA INGREDIENTI NEL CARRELLO (CON MENU A TENDINA) -->
+ <div class="modal-backdrop hidden no-print" id="cartIngModal">
+ <div class="modal">
+ <h3 id="cartIngTitle">
+ Personalizza Ingredienti
+ </h3>
+ <p class="muted" style="margin-top:-6px">
+ Usa i menu a tendina per togliere ingredienti (🚫 Senza) o aggiungere extra (➕).
+ </p>
+ <div class="fields" style="margin-top:12px">
+ <div class="field full">
+ <label style="color:var(--red)">
+ 🚫 1. Togli Ingrediente Base (Menu a Tendina SENZA):
+ </label>
+ <select class="dd-select-big senza" id="modalCartRemoveSelect" onchange="onModalCartRemoveSelect(this)">
+ <option value="">
+ 🚫 Scegli ingrediente da togliere...
+ </option>
+ </select>
+ </div>
+ <div class="field full" style="margin-top:6px">
+ <label style="color:var(--green)">
+ ➕ 2. Aggiungi Ingrediente Extra (Menu a Tendina EXTRA):
+ </label>
+ <select class="dd-select-big extra" id="modalCartExtraSelect" onchange="onModalCartExtraSelect(this)">
+ <option value="">
+ ➕ Scegli ingrediente extra da aggiungere...
+ </option>
+ </select>
+ <div style="display:flex;gap:6px;margin-top:6px">
+ <input id="customExtraInput" placeholder="O scrivi altro extra / nota (es. Ben cotta, Doppio formaggio)..."/>
+ <button class="blue btn-sm" onclick="addCustomExtraToCartItem()" type="button">
+ ＋ Aggiungi
+ </button>
+ </div>
+ </div>
+ </div>
+ <div style="margin-top:12px">
+ <label>
+ Riepilogo modifiche selezionate (tocca × per annullare):
+ </label>
+ <div class="dd-mods-preview" id="cartModalModsChips" style="margin-top:6px">
+ </div>
+ </div>
+ <div class="field" style="margin-top:14px">
+ <label>
+ Supplemento prezzo per Extra (€)
+ </label>
+ <select id="cartExtraPrice" style="font-weight:800">
+ <option value="0">
+ € 0,00 (Nessun supplemento)
+ </option>
+ <option value="0.5">
+ € 0,50
+ </option>
+ <option value="1">
+ € 1,00
+ </option>
+ <option value="1.5">
+ € 1,50
+ </option>
+ <option value="2">
+ € 2,00
+ </option>
+ <option value="2.5">
+ € 2,50
+ </option>
+ <option value="3">
+ € 3,00
+ </option>
+ <option value="4">
+ € 4,00
+ </option>
+ </select>
+ </div>
+ <div class="actions" style="margin-top:16px">
+ <button class="green" onclick="saveCartIngCustomization()" type="button">
+ ✅ Conferma Modifiche
+ </button>
+ <button class="secondary" onclick="el('cartIngModal').classList.add('hidden')" type="button">
+ Annulla
+ </button>
+ </div>
+ </div>
+ </div>
+ 

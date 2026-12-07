@@ -1,0 +1,23 @@
+
+
+#csShell .mvx-hd{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px;font-weight:900;font-size:14px;letter-spacing:.2px;color:var(--bp-mute,#667085)}
+#csShell .mvx-hd em{font-style:normal;min-width:24px;height:24px;padding:0 8px;border-radius:99px;background:rgba(127,127,127,.16);color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px}
+#csShell .mvx{--c:#dc2626;display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic main amt" "note note note" "del del del";column-gap:10px;row-gap:0;align-items:start;padding:14px 14px 12px 12px;margin:0 0 9px;background:var(--bp-card,#fff);border:1px solid rgba(127,127,127,.22);border-inline-start:5px solid var(--c);border-radius:14px;box-shadow:0 1px 4px rgba(16,24,40,.07)}
+#csShell .mvx-ic{grid-area:ic;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;background:color-mix(in srgb,var(--c) 13%,transparent)}
+#csShell .mvx-main{grid-area:main;min-width:0}
+#csShell .mvx-title{display:block;font-size:15.5px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+#csShell .mvx-meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;font-weight:700;color:var(--bp-mute,#667085);line-height:1.3}
+#csShell .mvx-tag{padding:1px 8px;border-radius:99px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+#csShell .mvx-note{grid-area:note;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.09);border:1px solid rgba(127,127,127,.14);font-size:13px;font-weight:600;line-height:1.55;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+#csShell .mvx-note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#csShell .mvx-note.open span{display:block}
+#csShell .mvx-amt{grid-area:amt;justify-self:end;white-space:nowrap;font-size:19px;font-weight:900;line-height:1.2;color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+#csShell .mvx-del{grid-area:del;justify-self:end;align-self:end;margin-top:10px!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;min-width:0!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:10px!important;font-size:12.5px!important;font-weight:800!important;line-height:1.2!important;background:#fee4e2!important;color:#b42318!important}
+#csShell .mvx-del:active{transform:scale(.95)}
+#csShell .mvx-empty{padding:16px;border-radius:14px;border:2px dashed rgba(127,127,127,.3);text-align:center;font-size:13px;font-weight:600;color:var(--bp-mute,#667085);line-height:1.5}
+
+#csShell .ux-tot{gap:10px}
+#csShell .ux-tot span{flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;border-radius:14px;font-size:12.5px;letter-spacing:.2px}
+#csShell .ux-tot b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+body.dark-mode #csShell .mvx,html.bp-dark #csShell .mvx{background:#1b2236;border-color:#334155}
+body.dark-mode #csShell .mvx-del,html.bp-dark #csShell .mvx-del{background:#42181a!important;color:#fda29b!important}

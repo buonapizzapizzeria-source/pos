@@ -1,0 +1,5 @@
+
+.auto-item{min-height:50px;justify-content:center}
+.auto-item.best{background:#ecfdf3;border-inline-start:4px solid #16794b}
+.auto-item.new{background:#fffaeb;border-inline-start:4px solid #f79009}
+.auto-tag.warn{background:#fef0c7;color:#b54708}

@@ -1,0 +1,19 @@
+
+#bpCartPaid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+/* b38.38: codice sconto nel carrello */
+#bpCartVou{display:flex;gap:6px;align-items:stretch;margin:8px 0 0;flex:0 0 auto}
+#bpCartVou[hidden]{display:none!important}
+html.pos64 body #p64Foot #bpCartVou{margin:0}
+#bpCartVou input{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;min-height:44px!important;height:44px;border:2px dashed #16794b;border-radius:12px;padding:0 10px;font-weight:900;font-size:16px;text-transform:uppercase;background:#fff;color:#101828}
+#bpCartVou input::placeholder{text-transform:none;font-weight:700;font-size:14px}
+#bpCartVou button{flex:0 0 auto;width:auto!important;min-width:48px;min-height:44px!important;margin:0!important;border-radius:12px;border:0;font-weight:900;font-size:15px;padding:0 12px;background:#16794b;color:#fff;cursor:pointer}
+#bpCartVou button.v-x{background:#e4e7ec;color:#1d2939}
+#bpCartVou .v-on{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;justify-content:space-between;border-radius:12px;border:2px solid #16794b;background:#ecfdf3;color:#05603a;font-weight:900;padding:0 10px;min-height:44px;overflow:hidden;white-space:nowrap}
+#bpCartVou .v-on.wait{border-color:#f79009;background:#fffaeb;color:#93370d}
+html.pos64 body #p64Foot #bpCartPaid{margin:0;flex:0 0 auto}
+#bpCartPaid button{min-width:0;min-height:48px;border-radius:14px;font-weight:900;font-size:15px;line-height:1.2;padding:6px;background:#fff!important;color:#101828!important;border:3px solid #d0d5dd!important}
+#bpCartPaid button[data-cp="cash"].on{background:#067647!important;color:#fff!important;border-color:#067647!important}
+#bpCartPaid button[data-cp="card"].on{background:#b54708!important;color:#fff!important;border-color:#b54708!important}
+.order .bp-pos-btn{border-radius:14px;font-weight:900;background:#fff!important;color:#b54708!important;border:3px solid #b54708!important}
+.order .bp-pos-btn.bp-pos-on{background:#b54708!important;color:#fff!important}
+html body .order .order-right .bp-pos-btn.bp-pos-hide,html body #openOrders .order .order-right .bpi-row>.bp-pos-btn.bp-pos-hide,html body #allOrders .order .order-right .bpi-row>.bp-pos-btn.bp-pos-hide{display:none!important}

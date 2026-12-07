@@ -1,0 +1,1 @@
+TemplateConfig.init({autoWizard:true});

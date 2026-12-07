@@ -1,0 +1,70 @@
+
+
+#voiceOrderBox{--sm-paper:#fbf8f3;--sm-ink:#1f2328;--sm-mute:#6b6459;--sm-line:#e6dfd3;--sm-green:#0f7b5a;--sm-green2:#0a5f46;--sm-terra:#c4532d;--sm-terra2:#a3401f;--sm-indigo:#3b3fa8;--sm-indigo2:#2c2f86;--sm-red:#b3261e}
+
+html.pos64.p64-voice #voiceOrderBox:not(.listening){background:var(--sm-paper)!important}
+html.pos64.p64-voice #voiceOrderBox{border-radius:22px 22px 14px 14px!important;padding:0 12px 10px!important;
+ top:calc(max(4px,env(safe-area-inset-top,0px),var(--bp-safe-top,0px)) + 34px)!important;
+ box-shadow:0 -12px 40px rgba(0,0,0,.38)!important;color:var(--sm-ink);animation:bpSmUp .26s cubic-bezier(.2,.8,.2,1)}
+html.pos64.p64-voice.bp-sm-closing #voiceOrderBox{animation:bpSmDown .22s ease forwards!important}
+html.pos64.p64-voice.bp-sm-closing #bpSmBackdrop{opacity:0}
+@keyframes bpSmUp{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bpSmDown{from{transform:none;opacity:1}to{transform:translateY(40px);opacity:0}}
+@keyframes bpSmFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+#bpSmBackdrop{display:none;position:absolute;inset:0;background:rgba(15,12,8,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);transition:opacity .22s;animation:bpSmFade .2s}
+html.pos64.p64-voice #bpSmBackdrop{display:block}
+
+#bpSmHandle{position:sticky;top:0;z-index:3;display:flex;justify-content:center;align-items:center;height:26px;margin:0 -12px;background:var(--sm-paper);border-radius:22px 22px 0 0;cursor:grab;touch-action:none;flex:0 0 auto}
+#bpSmHandle i{display:block;width:46px;height:5px;border-radius:9px;background:#cfc6b6}
+html:not(.p64-voice) #bpSmHandle{display:none}
+
+#bpSmHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:0 0 auto;margin:0 0 2px}
+#bpSmTitle{flex:1 1 auto;min-width:0;touch-action:none}
+#bpSmTitle b{display:block;font-size:19px;line-height:1.15;font-weight:900;color:var(--sm-ink);letter-spacing:-.2px}
+#bpSmTitle small{display:block;font-size:12px;color:var(--sm-mute);font-weight:600;margin-top:1px}
+#bpSmTools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#bpSmChips{display:flex;align-items:center;gap:8px;flex:1 0 100%}
+#bpSmHead button{margin:0;box-shadow:none!important;background-image:none}
+#voiceOrderBox #bpSmHead button[title="Impostazioni AI Gemini"]{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:21px;line-height:1;background:#fff;color:var(--sm-ink);border:1.5px solid var(--sm-line);display:flex;align-items:center;justify-content:center}
+#voiceOrderBox.bph-aik:not(#_) #bpSmHead button[title="Impostazioni AI Gemini"]{background:#e7f5ef;border-color:var(--sm-green);color:var(--sm-green2)}
+#voiceOrderBox #bpSmHead #bpSmartBack{min-height:46px;padding:0 16px;border-radius:23px;font-size:14px;font-weight:800;background:var(--sm-terra)!important;color:#fff!important;border:0!important;white-space:nowrap}
+#voiceOrderBox #bpSmHead #bpVsBtn,#voiceOrderBox #bpSmHead #bpMaxBtn{min-height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:700;background:#fff;color:var(--sm-ink);border:1.5px solid var(--sm-line);white-space:nowrap}
+
+html body #voiceOrderBox:not(#bpx) .voice-actions-bar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;flex:0 0 auto}
+html body #voiceOrderBox:not(#bpx) .voice-actions-bar>.voice-btn{min-height:58px!important;padding:6px 4px!important;border-radius:16px!important;border:0;
+ font-size:clamp(12.5px,3.5vw,14.5px)!important;font-weight:800!important;line-height:1.15;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;
+ white-space:normal!important;word-break:keep-all;overflow-wrap:normal;hyphens:none;box-shadow:0 3px 0 rgba(0,0,0,.16),0 6px 12px rgba(31,35,40,.10)!important;transition:transform .08s}
+html body #voiceOrderBox .voice-actions-bar>.voice-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.16)!important}
+#voiceOrderBox .voice-actions-bar>#bpInkBtn{background:linear-gradient(160deg,var(--sm-green),var(--sm-green2))}
+#voiceOrderBox .voice-actions-bar>.photo-btn{background:linear-gradient(160deg,var(--sm-terra),var(--sm-terra2))}
+#voiceOrderBox .voice-actions-bar>#voiceOrderBtn:not(.listening){background:linear-gradient(160deg,var(--sm-indigo),var(--sm-indigo2))}
+#voiceOrderBox .voice-actions-bar>.file-btn{background:linear-gradient(160deg,#4b4fbd,var(--sm-indigo2))}
+#voiceOrderBox .voice-actions-bar>#recCallBtn:not(.recording){background:linear-gradient(160deg,#c2362b,#8f1f17)}
+html.pos64.p64-voice.bp-max #voiceOrderBox .voice-actions-bar{grid-template-columns:1fr!important}
+
+#voiceOrderBox #aiKeyBox{flex-direction:column;align-items:stretch;gap:8px;background:#fff;border:1.5px solid var(--sm-line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(31,35,40,.08);flex:0 0 auto}
+#voiceOrderBox #aiKeyBox:not(.hidden){animation:bpSmFade .2s ease}
+#voiceOrderBox #aiKeyBox::before{content:"⚙️ Impostazioni AI · Gemini";font-weight:900;font-size:14px;color:var(--sm-ink)}
+#voiceOrderBox #aiKeyBox>span{font-size:12px;color:var(--sm-mute);line-height:1.35}
+#voiceOrderBox #aiKeyBox input[type=password]{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--sm-line);padding:0 12px;background:var(--sm-paper)}
+#voiceOrderBox #aiKeyBox>button{align-self:flex-start;min-height:44px;padding:0 20px;border-radius:12px;font-weight:800}
+#voiceOrderBox #aiKeyBox label{font-size:13px;line-height:1.35}
+
+#voiceOrderBox #imagePreviewBar,#voiceOrderBox #voiceTranscriptBar{border-radius:14px}
+
+html.pos64.p64-voice #voiceOrderBox #voiceSmartInput{flex:1 1 auto!important;min-height:26dvh!important;height:auto!important;max-height:none!important;
+ font-size:clamp(18px,5vw,22px)!important;line-height:1.6!important;padding:14px 16px!important;border-radius:16px!important;border:1.5px solid var(--sm-line)!important;
+ background-color:#fffdf8!important;color:var(--sm-ink);box-shadow:inset 0 2px 7px rgba(70,50,15,.09)!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.6em - 1px),#efe8da calc(1.6em - 1px),#efe8da 1.6em)!important;background-attachment:local;background-origin:content-box;transition:border-color .15s,box-shadow .15s}
+html.pos64.p64-voice #voiceOrderBox #voiceSmartInput:focus{outline:0;border-color:var(--sm-green)!important;box-shadow:inset 0 2px 7px rgba(70,50,15,.09),0 0 0 3px rgba(15,123,90,.18)!important}
+#voiceOrderBox #voiceSmartInput::placeholder{font-size:.78em;line-height:1.5;color:#9a8f7e}
+
+#bpSmFoot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:0 0 auto;padding-top:2px}
+#bpSmFoot button{min-height:46px!important;margin:0;border-radius:14px;font-size:14px;font-weight:800;white-space:nowrap;padding:0 8px}
+#bpSmFoot .bp-primary{grid-column:1/-1;min-height:58px!important;font-size:18px;border-radius:16px;border:0;color:#fff;background:linear-gradient(160deg,var(--sm-green),var(--sm-green2))!important;box-shadow:0 4px 0 rgba(0,0,0,.18),0 8px 16px rgba(15,123,90,.28)!important;letter-spacing:.2px}
+#bpSmFoot .bp-primary:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)!important}
+#bpSmFoot .bp-ai{grid-column:span 2;background:var(--sm-indigo)!important;color:#fff!important;border:0!important}
+#bpSmFoot .bp-clr{grid-column:span 2;background:#fff!important;color:var(--sm-ink)!important;border:1.5px solid var(--sm-line)!important}
+#bpSmFoot #bpVlogBtn{grid-column:span 3;background:#fff!important;color:var(--sm-ink)!important;border:1.5px solid var(--sm-line)!important}
+#bpSmFoot .bp-trash{grid-column:span 1;background:#fff!important;border:1.5px solid var(--sm-line)!important;font-size:18px}

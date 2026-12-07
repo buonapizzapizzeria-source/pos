@@ -1,0 +1,8 @@
+
+/* b38.9: «Pulisci testo» e «Svuota log voce» ben separati */
+#bpVlogRow{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px!important;padding:12px 10px 10px;border:2px dashed #d0c6b6;border-radius:14px;background:#faf7f2}
+#bpVlogRow .bp-vlog-lbl{flex:1 0 100%;font-weight:900;font-size:13px;color:#6b6459}
+#bpVlogRow button{min-height:44px;font-weight:800}
+#bpVlogRow #bpVlogBtn{flex:1 1 auto}
+#bpVlogRow .bp-vlog-del{margin-inline-start:auto;background:#fff!important;color:#b42318!important;border:2px solid #b42318!important}
+#bpSmFoot .bp-clr{font-weight:900}

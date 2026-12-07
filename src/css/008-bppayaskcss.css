@@ -1,0 +1,16 @@
+
+#bpPayAsk{position:fixed;inset:0;z-index:2147483000;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}
+#bpPayAsk .box{background:#fff;color:#101828;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+#bpPayAsk .hd{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:17px}
+#bpPayAsk .hd strong{font-size:22px;white-space:nowrap}
+#bpPayAsk .q{font-weight:800;color:#475467;margin:4px 0 10px}
+#bpPayAsk .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bpPayAsk button{touch-action:manipulation;cursor:pointer;margin:0}
+#bpPayAsk .m{min-height:92px;border-radius:18px;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff!important;box-shadow:none}
+#bpPayAsk .m b{font-size:20px}
+#bpPayAsk .m.cash{border-color:#16794b!important;color:#16794b!important}
+#bpPayAsk .m.card{border-color:#175cd3!important;color:#175cd3!important}
+#bpPayAsk .m.cash.on{background:#16794b!important;color:#fff!important}
+#bpPayAsk .m.card.on{background:#175cd3!important;color:#fff!important}
+#bpPayAsk .m small{font-size:12px;font-weight:700}
+#bpPayAsk .no{width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:0;background:#f2f4f7!important;color:#475467!important;font-weight:800}

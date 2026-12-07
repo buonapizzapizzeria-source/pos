@@ -1,0 +1,5 @@
+
+html.pos64 body #newTab>#bpmCats .bpm-chip.bpc-ph{padding:3px!important;background-color:color-mix(in srgb,var(--cc,#fff) 16%,#fff)!important;background-image:var(--bpc-img)!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-origin:content-box!important;filter:none!important}
+html.pos64 body #newTab>#bpmCats .bpm-chip.bpc-ph.on{transform:scale(1.1)!important;background-color:color-mix(in srgb,var(--cc,#ffd54a) 38%,#fff)!important}
+#bpcBar .bpc-main .e.ph{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#fff!important}
+#bpcSheet .bpc-t.ph::before{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-origin:content-box!important;padding:6px;background-color:#fff}

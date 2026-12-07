@@ -1,0 +1,4 @@
+
+#cart .cartrow{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s}
+#cart .cartrow:active{background:#efe3cf}
+#cart .cartrow.bpce-no{cursor:default}

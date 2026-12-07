@@ -1,0 +1,22 @@
+
+
+#receiptContainer .receipt-card,#receiptContainer .receipt-card *{font-family:"Cousine","Liberation Mono","DejaVu Sans Mono","Roboto Mono","Droid Sans Mono",ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:0!important;font-variant-ligatures:none}
+#receiptContainer .receipt-card .bp-ph2-name{text-transform:none!important;font-weight:700!important;font-size:24px!important}
+#receiptContainer .receipt-card .bp-seq-banner *{letter-spacing:0!important}
+#receiptContainer .receipt-card .rc-item-top{display:grid!important;grid-template-columns:minmax(0,1fr) 8ch!important;gap:4px!important;align-items:start!important}
+#receiptContainer .receipt-card .rc-item-top>div:first-child{padding-left:4ch;text-indent:-4ch;min-width:0;display:block!important;overflow:visible!important}
+#receiptContainer .receipt-card .rc-item-top>div:first-child>*{text-indent:0}
+#receiptContainer .receipt-card .rc-qty-badge{display:inline-block!important;width:4ch!important;box-sizing:border-box;text-indent:0;margin:0!important;padding:0 2px 0 0!important;text-align:left!important;background:none!important;color:#000!important;border:0!important;font-weight:950!important}
+#receiptContainer .receipt-card .rc-item-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#receiptContainer .receipt-card .rc-item-price{text-align:right!important;min-width:8ch}
+#receiptContainer .receipt-card .rc-dl-main{display:block!important}
+#receiptContainer .receipt-card .rc-total-bar{font-family:inherit!important}
+#receiptContainer .receipt-card .bp-ph2-head{border-bottom:2px solid #000}
+#receiptContainer .receipt-card .rc-summary-box .rc-summary-row{flex:1 1 100%;width:100%;justify-content:space-between}
+#receiptContainer .receipt-card .rc-total-bar .rc-tot-label{font-size:16px!important}
+#receiptContainer .receipt-card .rc-total-bar .rc-tot-val{font-size:30px!important}
+#receiptContainer .receipt-card .rc-footer{font-size:11px!important;line-height:1.3}
+#kitchenReceiptCard .kr-hero b{font-size:30px!important;line-height:1.1}
+#kitchenReceiptCard .rc-ing-row.senza::before,#kitchenReceiptCard .rc-ing-row.extra::before,#kitchenReceiptCard .rc-ing-row.note::before{content:'>> ';font-weight:950}
+#kitchenReceiptCard .rc-qty-badge{font-size:20px!important;font-weight:950!important}
+@media print{.bp-ph2-cut{display:block!important}}

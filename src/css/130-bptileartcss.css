@@ -1,0 +1,49 @@
+
+
+.bpm-bg{display:none}
+html #newTab #bpmGrid .bpm-tile.pa{min-height:max(140px,var(--bp-tile-min,0px))!important;height:auto;border:0!important;background:#2b1f16!important;color:#fff;isolation:isolate;padding:0;box-shadow:0 5px 14px rgba(20,10,0,.28)!important}
+html #newTab #bpmGrid .bpm-tile.pa.has{box-shadow:0 0 0 3px #22c55e,0 8px 20px rgba(34,197,94,.35)!important}
+.bpm-tile.pa .bpm-bg{display:block;position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.bpm-tile.pa .bpm-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.bpm-tile.pa .bpm-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,8,3,.9) 0%,rgba(14,8,3,.62) 30%,rgba(14,8,3,0) 60%),linear-gradient(to bottom,rgba(0,0,0,.3),rgba(0,0,0,0) 26%)}
+.bpm-tile.pa.has .bpm-bg::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 4px #22c55e,inset 0 0 28px rgba(34,197,94,.45)}
+html #newTab .bpm-tile.pa .bpm-main{position:relative;z-index:1;justify-content:flex-end;align-items:flex-start;text-align:left;padding:10px 9px 6px!important;gap:3px;color:#fff!important;background:transparent!important}
+html #newTab .bpm-tile.pa .bpm-ico,html #newTab .bpm-tile.pa .bpm-desc{display:none!important}
+html #newTab .bpm-tile.pa .bpm-main b{color:#fff!important;font-size:clamp(13.5px,3.9vw,17px)!important;font-weight:900!important;line-height:1.08;text-shadow:0 2px 8px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-align:left;width:100%}
+html #newTab .bpm-tile.pa .bpm-main i{position:absolute;top:8px;right:8px;font-size:clamp(12px,3.4vw,15px)!important;font-weight:900;padding:3px 9px!important;border-radius:99px;background:rgba(255,255,255,.95)!important;color:#b42318!important;box-shadow:0 3px 10px rgba(0,0,0,.38)!important;letter-spacing:.2px}
+html #newTab .bpm-tile.pa .bpm-n{left:8px!important;right:auto!important;top:8px!important;z-index:3;min-width:26px;height:26px;font-size:14px;background:#16a34a!important;border:2px solid #fff!important;box-shadow:0 4px 12px rgba(0,0,0,.45)!important}
+html #newTab .bpm-tile.pa .bpm-act{position:relative;z-index:1;padding:0 6px 7px!important;gap:4px;flex-wrap:nowrap}
+html #newTab .bpm-tile.pa .bpm-act button{height:38px!important;min-width:0;flex:1 1 0;padding:0 3px!important;overflow:hidden;border-radius:13px!important;background:rgba(255,255,255,.9)!important;color:#1d1209!important;font-weight:900;font-size:14px!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;gap:2px;line-height:1}
+html #newTab .bpm-tile.pa .bpm-act button[data-m]{background:#ef4444!important;color:#fff!important;flex:0 0 34px;font-size:19px!important}
+html #newTab .bpm-tile.pa .bpm-act button[data-a="Maxi"]{background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#5a2d00!important;flex-direction:column;gap:0;font-size:12px!important}
+html #newTab .bpm-tile.pa .bpm-act button[data-a="Maxi"] small{font-size:10px;opacity:.85;margin:0}
+html #newTab .bpm-tile.pa .bpm-act button[data-mn]{background:linear-gradient(135deg,#fed7aa,#fb923c)!important;color:#5a1d00!important}
+html #newTab .bpm-tile.pa .bpm-act button[data-mn] small{margin:0;opacity:.9}
+html #newTab .bpm-tile.pa .bpm-act button[data-c]{flex:0 0 32px;background:rgba(20,12,6,.55)!important;color:#fff!important;font-size:15px!important}
+html #newTab .bpm-tile.pa .bpm-act button:active{transform:scale(.92)}
+html #newTab .bpm-tile.pa:active{transform:scale(.96)}
+@media(hover:hover){html #newTab .bpm-tile.pa:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(20,10,0,.4)!important}}
+.bpps-sh{background:#fff;color:#101828;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px}body.dark-mode .bpps-sh,html.bp-dark .bpps-sh{background:#1b2236;color:#f2f4f7}
+.bpps-hd{display:flex;align-items:center;gap:8px;font-size:17px}.bpps-hd b{flex:1}.bpps-hd button{background:#d92d20;color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-weight:900}
+.bpps-st{font-size:13px;opacity:.75;margin:8px 0 12px}.bpps-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bpps-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;border-radius:16px;border:1.5px solid rgba(128,128,128,.45);background:transparent;color:inherit;font-size:30px;font-weight:800;cursor:pointer}.bpps-b span{font-size:13px}
+.bpta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.bpta-row .muted{flex:1 1 100%;font-size:12px}
+.bpta-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(128,128,128,.5);font-weight:800;cursor:pointer;background:transparent;color:inherit}
+html #newTab .bpm-tile.pa .bpm-act button[data-c]{margin-left:auto}
+html #newTab .bpm-tile.pa .bpm-act button[data-a="Maxi"] small,html #newTab .bpm-tile.pa .bpm-act button[data-mn] small{white-space:nowrap;font-size:9.5px;letter-spacing:-.3px}
+html #newTab .bpm-tile.pa .bpm-act button[data-a="Maxi"]{padding:0 1px!important}
+.bpta-prev{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1.5px solid rgba(128,128,128,.4)}
+html #newTab .bpm-tile.pa .bpm-main b{overflow-wrap:anywhere;hyphens:auto}
+
+
+html #newTab #bpmGrid .bpm-tile.pa{content-visibility:auto;contain-intrinsic-size:auto 150px;contain:layout paint style;transform:translateZ(0)}
+html #newTab .bpm-tile.pa .bpm-act button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;background:rgba(255,255,255,.94)!important}
+html #newTab .bpm-tile.pa .bpm-main b{text-shadow:0 1px 3px rgba(0,0,0,.9)!important}
+html #newTab .bpm-tile.pa .bpm-main i,html #newTab .bpm-tile.pa .bpm-n{box-shadow:none!important}
+html #newTab #bpmGrid .bpm-tile.pa{box-shadow:none!important}
+html #newTab #bpmGrid .bpm-tile.pa.has{box-shadow:0 0 0 3px #22c55e!important}
+.bpm-tile.pa.has .bpm-bg::before{box-shadow:inset 0 0 0 4px #22c55e!important}
+html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+#bpmGrid{-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:no-preference){*{scroll-behavior:auto!important}}

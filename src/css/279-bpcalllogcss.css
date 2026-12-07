@@ -1,0 +1,21 @@
+
+#callsTab{padding:10px 12px 110px}
+#callsTab .cl-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#callsTab .cl-h h2{margin:6px 0;font-size:20px}
+#callsTab .cl-h button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--bp-line,#d0d5dd);background:var(--bp-card,#fff);color:inherit;font-size:20px;font-weight:900}
+#callsTab .cl-seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#callsTab .cl-seg button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bp-line,#d0d5dd);background:var(--bp-card,#fff);color:inherit;font-weight:800}
+#callsTab .cl-seg button.on{background:#16794b;color:#fff;border-color:#16794b}
+#callsTab .cl-seg button.miss.on{background:#b42318;border-color:#b42318}
+#callsTab .cl-seg button.out.on{background:#175cd3;border-color:#175cd3}
+#callsTab .cl-row.out{border-color:#84caff;background:rgba(23,92,211,.06)}
+#callsTab .cl-row{display:flex;align-items:center;gap:10px;background:var(--bp-card,#fff);border:1px solid var(--bp-line,#e8eaf0);border-radius:14px;padding:10px 12px;margin:8px 0}
+#callsTab .cl-row.miss{border-color:#f04438;background:rgba(240,68,56,.08)}
+#callsTab .cl-dot{font-size:22px;flex:0 0 auto}
+#callsTab .cl-main{flex:1 1 auto;min-width:0}
+#callsTab .cl-main b{display:block;overflow-wrap:anywhere}
+#callsTab .cl-sub{font-size:12.5px;color:var(--bp-mute,#6b7280);margin-top:2px}
+#callsTab .cl-act{display:flex;gap:6px;flex:0 0 auto}
+#callsTab .cl-act a,#callsTab .cl-act button{min-height:44px;min-width:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bp-line,#d0d5dd);background:var(--bp-card,#fff);color:inherit;font-size:18px;font-weight:800;text-decoration:none;padding:0 10px;cursor:pointer}
+#callsTab .cl-empty{padding:28px 10px;text-align:center;color:var(--bp-mute,#6b7280);font-weight:700}
+#tabBtnCalls .badge-count{background:#d92d20;color:#fff}

@@ -1,0 +1,3 @@
+# src/ e index.html: byte esatti, nessuna conversione di fine riga (index.html ha righe CRLF e LF mescolate)
+index.html -text
+src/** -text

@@ -1,0 +1,55 @@
+
+@media print{
+ 
+ body > *:not(#detailsModal):not(script):not(style):not(link):not(meta){display:none!important}
+ #auStack,.au-t,.au-ov,#ssStack,#ssToast,.ss-toast,.live-toast,.bp36-toast,.bp36-ov,[class*="toast"],[id*="Toast"],[id*="toast"],#bpDragLayer{display:none!important}
+ 
+ .receipt-card .rc-header{padding:4px 8px!important}
+ .receipt-card .rc-brand{font-size:17px!important;line-height:1.1!important}
+ .receipt-card .rc-header .rc-sub{font-size:9.5px!important;margin-top:0!important}
+ .receipt-card .rc-meta-strip{padding:3px 8px!important}
+ .receipt-card .rc-order-num{font-size:18px!important}
+ .receipt-card .rc-meta-strip>div>div:nth-child(2){font-size:9.5px!important;margin-top:0!important}
+ .receipt-card .rc-type-pill{font-size:10.5px!important;padding:2px 6px!important}
+ .receipt-card .rc-time-hero{padding:3px 8px!important}
+ .receipt-card .rc-time-hero .t-lbl{font-size:10px!important}
+ .receipt-card .rc-time-hero .t-val{font-size:15px!important;padding:0 6px!important}
+ .receipt-card .rc-customer-box{padding:3px 8px!important;gap:1px!important;font-size:11px!important}
+ .receipt-card .rc-customer-row strong.lbl{min-width:0!important;font-size:10.5px!important}
+ .receipt-card .rc-customer-row span{font-size:12.5px!important}
+ .receipt-card .rc-items-section{padding:3px 8px!important}
+ .receipt-card .rc-table-head{display:none!important}
+ .receipt-card .rc-item{padding:3px 0!important}
+ .receipt-card .rc-item-top{gap:4px!important}
+ .receipt-card .rc-size-tag.normale{display:none!important}
+ .receipt-card .rc-ing-box{margin-top:1px!important;padding:1px 0 1px 5px!important;border-left-width:2px!important}
+ .receipt-card .rc-ing-row{padding:1px 0!important;line-height:1.2!important}
+ .receipt-card .rc-ing-txt i{margin:0 2px!important}
+ .receipt-card .rc-note-alert{margin:3px 8px!important;padding:3px 6px!important;font-size:11.5px!important}
+ .receipt-card .rc-menu-box{margin:4px 8px!important;padding-bottom:2px!important;border-width:2px!important}
+ .receipt-card .rc-menu-title{font-size:10px!important;padding:2px 6px!important;margin-bottom:0!important}
+ .receipt-card .rc-menu-line{padding:2px 6px!important;gap:0 6px!important}
+ .receipt-card .rc-menu-ico{font-size:18px!important}
+ .receipt-card .rc-menu-name{font-size:13px!important;flex:0 0 auto!important}
+ .receipt-card .rc-menu-n{font-size:15px!important;padding:0 6px!important}
+ .receipt-card .rc-menu-chk{flex:1 1 auto!important;font-size:13px!important;letter-spacing:1px!important;padding-left:0!important;text-align:right}
+ .receipt-card .rc-menu-foot{display:none!important}
+ .receipt-card .rc-summary-box{display:flex!important;flex-wrap:wrap;justify-content:space-between;gap:1px 8px!important;padding:3px 8px!important;font-size:11px!important}
+ .receipt-card .rc-summary-row{gap:4px}
+ .receipt-card .rc-resto-highlight{flex:1 1 100%;padding:2px 6px!important;font-size:12px!important;margin-top:1px!important}
+ .receipt-card .rc-total-bar{padding:4px 8px!important}
+ .receipt-card .rc-total-bar .rc-tot-label{font-size:11.5px!important}
+ .receipt-card .rc-total-bar .rc-tot-val{font-size:19px!important}
+ .receipt-card .rc-review{margin:3px 8px!important;padding:3px 6px!important}
+ .receipt-card .rc-review img{width:52px!important;height:52px!important}
+ .receipt-card .rc-footer{padding:3px 6px!important;font-size:9.5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-item-name{font-size:13.5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-qty-badge{font-size:12.5px!important;padding:0 5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-item-price{font-size:13.5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.base{font-size:14.5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.base.pz{font-size:20px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.base.pz .rc-ing-ico{font-size:26px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.extra,body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.note,body:not(.bp23-kitchen-print) .receipt-card .rc-ing-row.other{font-size:13.5px!important}
+ body:not(.bp23-kitchen-print) .receipt-card .rc-ing-lbl{font-size:10px!important;flex-basis:70px!important}
+ body.bp23-kitchen-print .receipt-card .rc-review{display:none!important}
+}

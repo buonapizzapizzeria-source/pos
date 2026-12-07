@@ -1,0 +1,9 @@
+
+
+:root{--bp-ls:.035em;--bp-ws:.12em}
+@media screen{
+ #openOrders .order,#allOrders .order,#bp35KDS,#bp22KitchenBar,.kt-item,.kr-pz,.k35-it{letter-spacing:var(--bp-ls);word-spacing:var(--bp-ws)}
+ .bp-qty{display:inline-block;min-width:2.3em;margin-right:.35em}
+ .kt-q{display:inline-block;min-width:2.2em;margin-right:.3em}
+ .rc-qty-badge{margin-right:.45em}
+}

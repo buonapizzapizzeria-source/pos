@@ -1,0 +1,9 @@
+
+/* b38.4: tablet in orizzontale — «Piano orari · 🧹 · ▾» in UNA riga (risparmia spazio nella cassa), pulsanti larghi per il dito */
+@media (min-width:900px) and (orientation:landscape){
+ html body #p64Head>.topline{grid-column:1/-1!important;width:auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:10px!important;min-height:0!important;margin-bottom:10px!important}
+ html body #p64Head>.topline>h2{display:none!important}
+ html body #p64Head>.topline>#bpPlanBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:64px!important;margin:0!important;padding:8px 14px!important;font-size:16px!important;border-radius:18px!important;overflow:hidden}
+ html body #p64Head>.topline>button[onclick*="clearCustomerFields"]{flex:0 0 auto!important;min-width:150px!important;min-height:64px!important;height:auto!important;margin:0!important;padding:6px 18px!important;font-size:38px!important;line-height:1!important;border-radius:18px!important}
+ html body #p64Head>.topline>button.bp-sec-tg{flex:0 0 auto!important;min-width:132px!important;min-height:64px!important;height:auto!important;margin:0!important;font-size:30px!important;border-radius:18px!important}
+}

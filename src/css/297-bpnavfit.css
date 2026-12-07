@@ -1,0 +1,8 @@
+
+@media(min-width:900px){
+ #bpNav{gap:3px!important;padding-top:8px!important;padding-bottom:8px!important;overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:#98a2b3 transparent}
+ #bpNav::-webkit-scrollbar{width:5px}#bpNav::-webkit-scrollbar-thumb{background:#98a2b3;border-radius:9px}
+ #bpNav .bpn-item{flex:0 0 auto;padding:5px 2px!important;gap:1px!important}
+ #bpNav .i{font-size:clamp(17px,3.3vh,23px)!important}
+ #bpNav .l{font-size:10px}
+}
