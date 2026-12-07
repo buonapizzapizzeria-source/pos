@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.63 (Ibrido 1 nuovo = Ibrido 2 con righe Senza / Extra / Note a penna con icona; Ibrido 2 invariato) -->
+<!-- BUILD: voice-v2026-12-07-b38.62 (voce: «baby» in Personalizza; correzioni dal registro voce 3-7/12: attorno a=tonno e, senza pietà, pizza Max, 4 formaggi, solo carne + salsa bianca + patatine) -->
 <!-- BUILD: voice-v2026-12-07-b38.61 (Baby anche nella finestra Personalizza: terzo formato accanto a Normale/Maxi, stesso prezzo, ingredienti modificabili) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
 <!-- BUILD: voice-v2026-12-05-b38.39 (velocità: meno ridisegni, timer più leggeri, scorrimento fluido) -->
@@ -38810,6 +38812,23 @@ body.qs-lock{overflow:hidden}
    };
    return c;
   };
+  /* voce: «baby» / «بيبي» nella finestra Personalizza = formato Baby (il resto della frase: Senza / Extra come prima) */
+  var _cv = ssCustVoice, BABY_RX = /(?:^|[^a-zà-ù])(?:baby|bebe|bebè)(?![a-zà-ù])|بيبي|بيبى|بيبيه|بيبه|بابي/gi;
+  ssCustVoice = function(t){
+   try{
+    var c = ssCtx(), s0 = String(t == null ? '' : t);
+    if(c && ss.mode !== 'cart' && isPz(c) && BABY_RX.test(s0)){
+     BABY_RX.lastIndex = 0;
+     var rest = s0.replace(BABY_RX, ' ').replace(/\s{2,}/g, ' ').trim();
+     if(rest) _cv.call(this, rest);
+     var cc = ssCtx(); if(cc){ cc.setSize('Normale'); ss.baby = true; ss.menu = false; try{ cc.sync(); }catch(x){} }
+     ssRedrawTop();
+     return;
+    }
+    BABY_RX.lastIndex = 0;
+   }catch(e){ try{ console.warn('[bp] baby voce', e); }catch(_){} }
+   return _cv.apply(this, arguments);
+  };
   var _dc = ssDrawCust;
   ssDrawCust = function(b, i){
    _dc.apply(this, arguments);
@@ -45150,7 +45169,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
     text = text.replace(/\bpi[uù]\s*s?ca\s*mor[sz]a\b/gi, "più scamorza"); /* dettatura: «piusca morsa» = «più scamorza» */
     /* v98: «solo carne [e X]» riferito a OGNI prodotto: lo tolgo dal testo (la lettura base lo confondeva) e lo riapplico al prodotto giusto per posizione */
     var __orig = text.toLowerCase(), __solos = [];
-    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|\be\s+(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
+    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|(?:e\s+)?\b(?:patatin[ei]|maionese|ketchup)\b|\b(?:tavolo|asporto|consegna|ritiro|al\s+banco|portare\s+via|da\s+portare)\b|\be\s+(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
     var items = next(text);
     try{
       var tx = String(text || ""), low = tx.toLowerCase(), tw = words(tx), foods = items.filter(function(it){ return it && !it.choice && it.p; });
@@ -45174,10 +45193,11 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       __solos.forEach(function(sm){
         var it2 = ownerIn(sm.idx, PO); if(it2.half) return;
         var keep = sm.txt.split(/\s+e\s+|\s+ed\s+/i).map(function(x){ return words(x).join(" "); }).filter(Boolean);
+        keep = keep.reduce(function(a, x){ var m2 = /^(carne|kebab|pollo)\s+(.+)$/.exec(x); if(m2){ a.push(m2[1], m2[2]); } else a.push(x); return a; }, []); /* b38.62: «solo carne salsa bianca» senza «e» = carne + salsa bianca */
         var isMenu = /^men[uù]/i.test(String(it2.p.category || "")) || /^men[uù]\b/i.test(it2.p.name);
         var comps = /^(?:patatine|bibita|piadina|panino|pizza|burger|calzone)\b/i;
         var base = []; try{ base = ingUnique(parseIngredients(it2.p.description || "")); }catch(_e){}
-        var hit = function(ing){ var iw = words(ing); return keep.some(function(k){ return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
+        var hit = function(ing){ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
         it2.add = it2.add.filter(function(a){ return !hit(a); });
         base.forEach(function(b){ if(hit(b) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
       });
@@ -47545,7 +47565,12 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "meta-zola", re: /\bmet[aà]\s+(?:gorgonzola|zola|isola)\b/gi, to: function(){ var z = false; try{ z = getActiveMenu().some(function(p){ return /^\s*(?:pizza\s+)?zola\s*$/i.test(String(p.name || '')); }); }catch(e){} return z ? "metà Zola" : "metà Margherita più gorgonzola"; }, /* b38.7: se nel menu c'è la pizza Zola, metà Zola = mezza Zola */ src: "لوج 28/11 19:02-19:12 (metà Zola)"},
     {id: "atollo-tonno", re: /\b(?:un\s+)?atoll[oi]\b/gi, to: "una tonno", src: "لوج 28/11 13:05 (un atollo cipolle)"},
     {id: "pineta-patatine", re: /\bcon\s+pinet[ae]\b/gi, to: "con patatine", src: "لوج 25/11 15:37 و20:34 (con Pineta)"},
-    {id: "beccati-piccante", re: /\bsenza\s+(?:beccat[ie]|piccanti)\b/gi, to: "senza piccante", src: "لوج 27/11 12:38 (senza beccati)"}
+    {id: "beccati-piccante", re: /\bsenza\s+(?:beccat[ie]|piccanti)\b/gi, to: "senza piccante", src: "لوج 27/11 12:38 (senza beccati)"},
+    {id: "senza-pieta-piccante", re: /\bsenza\s+piet[aà](?![a-zà-ù])/gi, to: "senza piccante", src: "b38.62 · لوج 4/12 18:35 (senza pietà)"},
+    {id: "attorno-a-tonno-e", re: /\battorno\s+a\b/gi, to: "tonno e", src: "b38.62 · لوج 3/12 00:33 (una pizza attorno a cipolla = tonno e cipolla)"},
+    {id: "pizza-max-maxi", re: /\b(pizza)\s+max(?![a-zà-ù])|\b(una|un|due|tre|quattro)\s+max(?=\s+(?:in\s+)?met[aà](?![a-zà-ù]))/gi, to: function(m, a1, a2){ return (a1 || a2) + " maxi"; }, src: "b38.62 · لوج 5/12 18:14 (una pizza Max metà …)"},
+    {id: "cifra-quattro-formaggi", re: /\b4\s+formaggi\b/gi, to: "Quattro Formaggi", src: "b38.62 · لوج 3/12 00:33 («4 formaggi» اتقرت كمية 4)"},
+    {id: "cifra-quattro-stagioni", re: /\b4\s+stagion[ei]\b/gi, to: "Quattro Stagioni", src: "b38.62 · نفس القاعدة لـ«4 stagioni»"}
   ];
   window.bpAsrAliases = function(t){
     var x = String(t || '');
@@ -47809,7 +47834,7 @@ try{(function(){
    + '<label class="bp388-row">Gratis da € · مجاني من<input id="bp388Free" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label></div>'
    + '<p class="bp388-note">Consegna = 0 spegne la regola automatica. Fuori paese restano le regole attuali.</p>'
    + '<label class="bp388-chk"><input id="bp388Print" type="checkbox"><span>Stampa la ricevuta da sola quando salvo un ordine nuovo · طباعة تلقائية عند الحفظ<small id="bp388PrintNote" class="bp388-note" style="display:block"></small></span></label>'
-   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · هجين نص (القديم + الجديد)</option><option value="ibrido2">Ibrido 2 · قريب من الكلاسيكو (علامات كبيرة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
+   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · مثل Ibrido 2 + السنسة والإضافات بخط القلم</option><option value="ibrido2">Ibrido 2 · قريب من الكلاسيكو (علامات كبيرة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
    + '<label class="bp388-chk"><input id="bp388Qr" type="checkbox"><span>QR mappa nella ricevuta di consegna · QR الخريطة في إيصال التوصيل<small class="bp388-note" style="display:block">Spegnilo per stampare più veloce · اقفله لو عايز طباعة أسرع</small></span></label>'
    + '<div id="bp388DefSt" class="bp388-st" style="display:none"></div>'
    + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bp388SyncNow" style="min-height:44px;font-weight:900">☁️ Invia ora a tutti i dispositivi · ارفع الآن</button></div>';

@@ -1,4 +1,6 @@
 /* Service worker dell'ordine online (order.html): pagina, config, foto e script restano sul telefono del cliente (anche offline).
+ * v87: insieme a b38.63 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v86: insieme a b38.62 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v85: insieme a b38.61 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v54: insieme a b38.43 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v22: insieme a b38.14 (stessa versione dei file condivisi): solo nuovo nome cache.
@@ -11,7 +13,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v85',
+var V='bp-order-v87',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','foto-menu.js?v=b14','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',
