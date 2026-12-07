@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.71` |
+| البيلد | `voice-v2026-12-07-b38.72` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v358` · `sw-order.js` = `bp-order-v94` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v359` · `sw-order.js` = `bp-order-v95` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -241,4 +241,5 @@
 - b38.69 Ibrido 1: PRIMA/DOPO FORNO وglutine/allergie بخط القلم · كاش sw v356 · sw-order v92
 - b38.70 Ibrido 1: قلم أصغر + ميزانية بايتات (حل شخبطة الإيصال الطويل) · كاش sw v357 · sw-order v93
 - b38.71 Ibrido 1: ميزانية القلم 1800/2600 بايت · كاش sw v358 · sw-order v94
+- b38.72 Baby في الشاشة السريعة وفي Metà/Gusti · كاش sw v359 · sw-order v95
 
