@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-07-b38.80 (admin menu: bottone «وحّد المكونات» Pom->Pomodoro, mozz->Mozzarella su tutto il menu, con anteprima, conferma e backup JSON) -->
+<!-- BUILD: voice-v2026-12-07-b38.81 (admin menu: bottone «وحّد المكونات» Pom->Pomodoro, mozz->Mozzarella su tutto il menu, con anteprima, conferma e backup JSON) -->
 <!-- BUILD: voice-v2026-12-07-b38.79 (bpRecipeSwap: confronto ingredienti in forma canonica (Pom/mozz = Pomodoro/Mozzarella, prosciutto cotto = prosciutto, wurstel/würstel); ora Prosciutto + Wurstel / Wurstel + Prosciutto cotto = Miami Beach anche dalla voce) -->
 <!-- BUILD: voice-v2026-12-07-b38.78 (lettore vocale arParse livello 46: «prosciutto wurstel» = una pizza Miami Beach; «beach/bich» senza «bacio» non aggiunge Bacio) -->
 <!-- BUILD: voice-v2026-12-07-b38.77 (voce: unione «prosciutto wurstel» anche dal percorso microfono (arProcess); «miami beach/mia mi beach/miami bich» non lasciano «beach» che diventava Bacio) -->
@@ -5494,7 +5494,7 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  </div>
  <!-- MODAL AGGIUNGI / MODIFICA PRODOTTO E INGREDIENTI (CON MENU A TENDINA INGREDIENTI) -->
  <div class="modal-backdrop hidden no-print" id="productModal">
- <div class="modal">
+ <div class="modal np-modal">
  <h3 id="prodModalTitle">
  Nuovo Prodotto
  </h3>
@@ -5506,21 +5506,21 @@ html body #resPanel,html body #bpCamOv,html body #bpInk{padding-top:env(safe-are
  </label>
  <input id="prodName" placeholder="Es. Pizza Margherita, Panino Kebab, Piadina..."/>
  </div>
- <div class="field full">
+ <div class="field full np-cat">
  <label>
  Categoria *
  <span class="muted">
  (scegli dal menu a tendina o scrivi nuova)
  </span>
  </label>
- <div style="display:flex;gap:6px">
+ <div class="np-sel">
  <select id="prodCatSelect" onchange="if(this.value)el('prodCat').value=this.value" style="flex:1;font-weight:750">
  <option value="">
  📂 Scegli categoria esistente...
  </option>
  </select>
- <input id="prodCat" list="catSuggestions" placeholder="O scrivi nuova (es. Piadine)" style="flex:1"/>
  </div>
+ <input id="prodCat" list="catSuggestions" placeholder="O scrivi nuova (es. Piadine)"/>
  <datalist id="catSuggestions">
  </datalist>
  </div>
@@ -37031,6 +37031,8 @@ window.BP_EMB=(function(L,M){var o={};for(var k in M)o[k]=L[M[k]];return o})([__
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[66],__BPI[67],__BPI[68],__BPI[69],__BPI[70],__BPI[71],__BPI[72],__BPI[73],__BPI[74],__BPI[75],__BPI[76],__BPI[77],__BPI[78],__BPI[79],__BPI[80]],{"quattro stagioni":0,"valdostana":1,"romana":2,"siciliana":2,"quattro salumi":3,"quattro formaggi":4,"pugliese":5,"piramidi":6,"pizza kebab":7,"gigi":8,"parmigiana":9,"patatosa":10,"mangia e taci":11,"bufala d'oro":12,"pantera rosa (gamberetti)":13,"contadina":14});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[81],__BPI[82],__BPI[83],__BPI[84],__BPI[85],__BPI[86],__BPI[87],__BPI[88]],{"mare e monti":0,"egiziana":1,"paradiso":2,"cinque stagioni":3,"mimo":4,"miami beach":5,"zigzag":6,"marinara":7});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[89],__BPI[90],__BPI[91],__BPI[92],__BPI[93]],{"bacio":0,"gio":1,"il po'":2,"nany":3,"sama":4});
+/* b38.81: foto «Pane Vuoto» (img/7c47b036ef.webp, indice 161 di images.js) */
+(function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[161]],{"pane vuoto":0,"pane":0});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[94], __BPI[95], __BPI[96], __BPI[97], __BPI[98], __BPI[99], __BPI[100], __BPI[101], __BPI[102], __BPI[103], __BPI[104], __BPI[105], __BPI[106], __BPI[107], __BPI[108], __BPI[109], __BPI[110], __BPI[111]],{"calzopizza": 0, "calzone kebab": 1, "calzoformaggio": 2, "calzone farcito": 3, "calzone": 4, "crispy": 5, "chicken burger": 6, "burger classico": 7, "burger al barbecue": 8, "menu piadina hot dog": 9, "menu piadina falafel": 10, "menu panino falafel": 11, "menu piadina kebab": 12, "menu panino kebab": 13, "menu pizza kebab": 14, "menu pizza margherita": 15, "panino falafel": 16, "panino kebab": 17});
 /* ---- product photos (compressed) ---- */
 (function(){var E=window.BP_EMB=window.BP_EMB||{};
@@ -38853,6 +38855,67 @@ body.qs-lock{overflow:hidden}
 })();
 </script>
 
+<style id="bpNewProdCss">
+/* ===== b38.81 · «Nuovo / Modifica prodotto» rifatto: ogni campo e' una scheda con la sua barra colorata; input + ✖ + 🎤 stanno sulla STESSA riga (niente piu' bottoni sopra al testo); prezzi affiancati; barra azioni fissa in basso. Solo CSS + la riga Categoria (select e campo su due righe). ===== */
+@media screen{
+html body #productModal .np-modal{padding:0!important;background:#fbf8f2!important;border-radius:22px 22px 0 0!important;overflow:hidden;display:flex;flex-direction:column;max-height:94vh}
+html body #productModal .np-modal>*{flex:0 0 auto}
+html body #productModal .np-modal>h3{margin:0!important;padding:16px 18px!important;background:linear-gradient(135deg,#7f1d1d,#b42318 55%,#d9480f)!important;color:#fff!important;font-size:21px!important;font-weight:900!important;letter-spacing:.2px;position:sticky;top:0;z-index:3}
+html body #productModal .np-modal>.fields,html body #productModal .np-modal>.bp-varbox,html body #productModal .np-modal>.muted{margin-left:14px!important;margin-right:14px!important}
+html body #productModal .np-modal>.fields{display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important;margin-top:14px!important}
+html body #productModal .np-modal{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+/* scheda di campo */
+html body #productModal .np-modal .field{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px;row-gap:8px;align-items:center;background:#fff!important;border:1px solid #eadfcc!important;border-left:6px solid #98a2b3!important;border-radius:16px!important;padding:12px 12px 14px!important;margin:0!important;box-shadow:0 2px 8px rgba(60,40,10,.06)}
+html body #productModal .np-modal .field.full{grid-column:1/-1}
+html body #productModal .np-modal .field>label{grid-column:1/-1;grid-row:1;margin:0!important;font-size:14px!important;font-weight:900!important;color:#1d2939!important;line-height:1.3;text-align:start!important}
+html body #productModal .np-modal .field>label .muted{font-weight:700;color:#98a2b3;font-size:12px}
+/* input/select a tutta riga + pulsanti sulla stessa riga */
+html body #productModal .np-modal .field>input:not([type=checkbox]):not([type=hidden]),html body #productModal .np-modal .field>.np-sel{grid-column:1;grid-row:2;width:100%!important;min-width:0;height:52px!important;min-height:52px!important;box-sizing:border-box;border:2px solid #e4d9c6!important;border-radius:14px!important;background:#fffdf9!important;font-size:18px!important;font-weight:800!important;padding:0 14px!important;color:#101828}
+html body #productModal .np-modal .field>input:focus{border-color:#2f8f4e!important;box-shadow:0 0 0 4px rgba(47,143,78,.16)!important;outline:0}
+html body #productModal .np-modal .field>.np-sel{padding:0!important;border:0!important;background:none!important;height:auto!important;grid-column:1/-1}
+html body #productModal .np-modal .field>.np-sel>div{display:flex;gap:8px;align-items:center}
+html body #productModal .np-modal .field>.np-sel select{flex:1;width:100%;height:52px!important;border:2px solid #e4d9c6!important;border-radius:14px!important;background:#fffdf9!important;font-size:18px!important;font-weight:800!important;padding:0 12px!important}
+html body #productModal .np-modal .field .mic-btn{position:static!important;grid-row:2;width:48px!important;height:48px!important;min-height:0!important;border-radius:14px!important;margin:0!important;font-size:20px!important}
+html body #productModal .np-modal .field .mic-btn.clr{grid-column:2;width:44px!important;background:#fef3f2!important;color:#b42318!important;border:1.5px solid #fda29b!important;font-size:15px!important}
+html body #productModal .np-modal .field .mic-btn:not(.clr){grid-column:3;background:linear-gradient(135deg,#175cd3,#2e90fa)!important;box-shadow:0 3px 8px rgba(23,92,211,.35)}
+html body #productModal .np-modal .field .has-mic2{padding-right:14px!important}
+html body #productModal .np-modal .field>*:not(label):not(input):not(.mic-btn):not(.np-sel){grid-column:1/-1}
+/* categoria: select sopra, campo + ✖ + 🎤 sotto */
+html body #productModal .np-modal .field.np-cat>.np-sel{grid-row:2}
+html body #productModal .np-modal .field.np-cat>input#prodCat{grid-row:3}
+html body #productModal .np-modal .field.np-cat .mic-btn{grid-row:3}
+/* colori per sezione */
+html body #productModal .np-modal .field:has(#prodName){border-left-color:#175cd3!important;background:linear-gradient(180deg,#f5f8ff,#fff)!important}
+html body #productModal .np-modal .field:has(#prodImage){border-left-color:#f79009!important;background:linear-gradient(180deg,#fffaf0,#fff)!important}
+html body #productModal .np-modal .field.np-cat{border-left-color:#7a3ff2!important;background:linear-gradient(180deg,#f7f2ff,#fff)!important}
+html body #productModal .np-modal .field:has(#modalIngChips){border-left-color:#2f8f4e!important;background:linear-gradient(180deg,#f0faf3,#fff)!important;display:block!important}
+html body #productModal .np-modal .field:has(#prodPriceNorm){border-left-color:#d92d20!important;background:linear-gradient(180deg,#fff5f3,#fff)!important}
+html body #productModal .np-modal .field:has(#prodPriceMaxi){border-left-color:#b54708!important;background:linear-gradient(180deg,#fff7ed,#fff)!important}
+html body #productModal .np-modal .field:has(#prodPriceNorm) .mic-btn.clr,html body #productModal .np-modal .field:has(#prodPriceMaxi) .mic-btn.clr{display:none!important}
+html body #productModal .np-modal .field:has(#prodPriceNorm) input,html body #productModal .np-modal .field:has(#prodPriceMaxi) input{font-size:22px!important;text-align:center}
+/* ingredienti */
+html body #productModal .np-modal .field:has(#modalIngChips) .fields{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;margin:6px 0 0!important}
+html body #productModal .np-modal .field:has(#modalIngChips) .fields>div{display:flex;gap:8px;align-items:center;width:100%}
+html body #productModal .np-modal .field:has(#modalIngChips) .fields select{height:52px!important;border-radius:14px!important;font-size:16px!important;width:100%}
+html body #productModal .np-modal .field:has(#modalIngChips) .fields>div>input{flex:1 1 0;min-width:0;height:52px!important;border-radius:14px!important;border:2px solid #e4d9c6!important;font-size:17px!important;padding:0 12px!important}
+html body #productModal .np-modal .field:has(#modalIngChips) .fields .mic-btn{position:static!important;flex:0 0 auto;width:48px!important;height:48px!important}
+html body #productModal .np-modal .field:has(#modalIngChips) .fields .btn-sm{height:48px;min-width:52px;border-radius:14px!important;font-size:22px!important}
+html body #productModal .np-modal .ing-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* disponibile */
+html body #productModal .np-modal .field:has(#prodActive){display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;border-left-color:#12b76a!important;background:#ecfdf3!important}
+html body #productModal .np-modal .field:has(#prodActive) input{width:26px!important;height:26px!important;min-height:0!important;accent-color:#12b76a}
+html body #productModal .np-modal .field:has(#prodActive) label{font-size:16px!important}
+/* varianti */
+html body #productModal .np-modal .bp-varbox{margin-top:12px!important;margin-bottom:0!important;border:2px dashed #a48afb!important;border-radius:16px!important;background:#f6f3ff!important;padding:12px!important}
+html body #productModal .np-modal .bp-varbox input{height:50px!important;border-radius:14px!important}
+html body #productModal .np-modal .bp-varbox .purple{height:50px!important;min-width:54px;border-radius:14px!important;font-size:22px!important}
+html body #productModal .np-modal #prodModalMsg{margin-top:10px!important}
+/* azioni fisse in basso */
+html body #productModal .np-modal>.actions{position:sticky;bottom:0;z-index:3;display:flex!important;gap:10px;margin:14px 0 0!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;background:rgba(251,248,242,.97);border-top:1px solid #eadfcc;box-shadow:0 -6px 16px rgba(60,40,10,.10)}
+html body #productModal .np-modal>.actions button{flex:1 1 0;min-height:54px!important;border-radius:16px!important;font-size:17px!important;font-weight:900!important}
+html body #productModal .np-modal>.actions #saveProductBtn{flex:2 1 0;background:linear-gradient(135deg,#2f8f4e,#12b76a)!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(18,183,106,.35)}
+}
+</style>
 <script id="bpUnifyIngJs">
 /* ===== b38.80 · «وحّد المكونات»: in tutto il menu Pom/pom/pomodoro -> Pomodoro, mozz/mozzarella -> Mozzarella (solo l'ingrediente intero, mai «mozzarella di bufala» o «pomodorini»). Anteprima + conferma + copia di sicurezza (localStorage + file JSON) prima di scrivere. Aggiorna solo il campo description della tabella menu. ===== */
 async function bpUnifyIngs(){
