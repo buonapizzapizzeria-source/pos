@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.77` |
+| البيلد | `voice-v2026-12-07-b38.78` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v364` · `sw-order.js` = `bp-order-v100` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v365` · `sw-order.js` = `bp-order-v101` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -247,4 +247,5 @@
 - b38.75 مطابقة الوصفة (Prosciutto+Wurstel=Miami Beach) + قلم كله/مفيش · كاش sw v362 · sw-order v98
 - b38.76 مطابقة الوصفة في الكارت والصوت · كاش sw v363 · sw-order v99
 - b38.77 دمج وصفة بالميكروفون + قاعدة Miami Beach · كاش sw v364 · sw-order v100
+- b38.78 قارئ الصوت: prosciutto wurstel = Miami Beach، beach مش Bacio · كاش sw v365 · sw-order v101
 

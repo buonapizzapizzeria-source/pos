@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.78 (lettore vocale arParse livello 46: «prosciutto wurstel» = una pizza Miami Beach; «beach/bich» senza «bacio» non aggiunge Bacio) -->
 <!-- BUILD: voice-v2026-12-07-b38.77 (voce: unione «prosciutto wurstel» anche dal percorso microfono (arProcess); «miami beach/mia mi beach/miami bich» non lasciano «beach» che diventava Bacio) -->
 <!-- BUILD: voice-v2026-12-07-b38.76 (carrello: Prosciutto + Wurstel aggiunto sulla riga = Miami Beach; voce «prosciutto wurstel» di seguito = una pizza) -->
 <!-- BUILD: voice-v2026-12-07-b38.75 (bpRecipeSwap: Prosciutto + Wurstel = Miami Beach (stessi ingredienti = pizza e prezzo del listino, senza extra); Ibrido 1: penna tutto-o-niente, niente righe miste) -->
@@ -38887,6 +38888,35 @@ body.qs-lock{overflow:hidden}
     }
    }catch(e){ try{ console.warn('[bp] recipe voce', e); }catch(_){} }
   }
+  /* 3) lettore vocale (arParse, livello 46 = sopra «prima il menu»): (a) «prosciutto wurstel» detto di seguito (senza e/più) = UNA pizza se gli ingredienti uniti sono una pizza del listino; (b) «beach/bich» di «Miami Beach» non diventa «Bacio» */
+  function arEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(46, function(text, next){
+   var items = next(text);
+   try{
+    var tt = ingNorm(String(text || '')), raw = ingNorm(String(window.__arOriginal || window.__arRawSpoken || text || ''));
+    if(items && items.length){
+     if(/(^|\s)(beach|bich|bic|bitch|bech|biche|beech)(\s|$)/.test(tt + ' ' + raw) && !/bacio|abbracci/.test(tt + ' ' + raw)){
+      var keep = items.filter(function(it){ return !(it && it.p && /^bacio$/i.test(String(it.p.name || '').trim())); });
+      if(keep.length !== items.length){ var up = items.unparsed; items = keep; items.unparsed = up; }
+     }
+     for(var i = 0; i + 1 < items.length; i++){
+      var A = items[i], B = items[i + 1];
+      var ok = function(x){ return x && !x.choice && !x.half && !x.menu && !x.baby && x.p && x.size !== 'Maxi' && !(x.rem && x.rem.length) && !(x.add && x.add.length); };
+      if(!ok(A) || !ok(B) || A.qty !== B.qty || !arIsPizza(A.p) || !arIsPizza(B.p) || String(A.p.id) === String(B.p.id)) continue;
+      var a = ingNorm(A.p.name), b = ingNorm(B.p.name);
+      if(!new RegExp('(^|\\s)' + arEsc(a) + '\\s+(con\\s+)?' + arEsc(b) + '(\\s|$)').test(raw) && !new RegExp('(^|\\s)' + arEsc(a) + '\\s+(con\\s+)?' + arEsc(b) + '(\\s|$)').test(tt)) continue;
+      var baseA = (parseIngredients(A.p.description) || []).map(ingNorm);
+      var extra = (parseIngredients(B.p.description) || []).filter(function(x){ return baseA.indexOf(ingNorm(x)) < 0; });
+      var hit = window.bpRecipeSwap ? window.bpRecipeSwap(A.p, 'Normale', [], extra) : null;
+      if(!hit || String(hit.id) === String(A.p.id) || String(hit.id) === String(B.p.id)) continue;
+      var up2 = items.unparsed;
+      items.splice(i, 2, {p: hit, qty: A.qty, explicit: !!(A.explicit || B.explicit), size: 'Normale', baby: false, rem: [], add: [], menu: false});
+      items.unparsed = up2;
+     }
+    }
+   }catch(e){ try{ console.warn('[bp] recipe parse', e); }catch(_){} }
+   return items;
+  });
   function snap(){ var b = {}; try{ cart.forEach(function(v, k){ b[k] = v.qty; }); }catch(e){} return b; }
   /* il microfono «Parla» passa da arProcess, la barra/testo da processSpokenOrder: si aggancia a entrambi (l'unione e' idempotente) */
   if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(110, function(t, isAuto, next){ var b = snap(), r = next(t, isAuto); voiceMerge(t, b); return r; });
