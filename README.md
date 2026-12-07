@@ -9,7 +9,7 @@
 
 الفرع الحالي «Buona Pizza» إعداداته في `config/tenant.js` و`config/brand/`. **القالب لسه مش نضيف بالكامل:** فيه اسم ثابت في بعض المطبوعات والتقارير، وملفات الـmanifest والصور والأيقونات في الجذر تخص الفرع الحالي، ومفيش SQL تأسيسي لفرع جديد.
 
-> آخر بيلد: **b38.82** (`index.html`) · كاش `sw.js` = `bp-pos-v369` · كاش `sw-order.js` = `bp-order-v105`.
+> آخر بيلد: **b38.83** (`index.html`) · كاش `sw.js` = `bp-pos-v370` · كاش `sw-order.js` = `bp-order-v106`.
 > ✅ **b38.15 معتمد على الموبايل (3/12/2026)** ونسخة الرجوع القديمة (commit `3e6e701`). Ibrido 2 (الإيصال) معتمد 7/12.
 > الحالة الحالية في `STATE.md`، والقرارات في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68).
 
@@ -55,7 +55,7 @@
 | `sw-order.js` | Service Worker صفحة الطلب، scope `./order.html` | **في الجذر بس.** الاسم `bp-order-vNN`. |
 | `manifest.json` / `manifest-order.json` | تثبيت التطبيق | **في الجذر بس.** الأيقونات في الجذر. |
 | `images.js` + `img/` | فهرس صور المنيو (162)؛ الصور نفسها ملفات في `img/` باسم بصمة المحتوى (من b38.38) | ارفعه **قبل** `index.html` لو اتغيّر. |
-| `foto-menu.js` | صور صفحة الطلب (2.8 MB base64 جوه الملف) | مرشّح للنقل لـ`img/` زي الكاشير. |
+| `img/foto-menu.js` | صور صفحة الطلب (2.8 MB base64 جوه الملف) | اتنقل لـ`img/` في b38.83 مع باقي الصور. |
 | `STATE.md` / `STATE_ARCHIVE.md` | الحالة الحالية / القديم | |
 | `DECISIONS.md` / `DECISIONS_ARCHIVE.md` | القرارات من D69 / D1–D68 | |
 | `check.html` | فحص ومقارنة بيلدين | `check.html?f=index.html`. |
@@ -392,7 +392,7 @@
 | الملف | الكاش | الـscope | بيخزّن |
 |---|---|---|---|
 | `sw.js` | `bp-pos-vNNN` | الفولدر كله | `index.html`، `images.js?v=b13`، `manifest.json`، الأيقونات، `config/` كلها، supabase-js 2.119.2 |
-| `sw-order.js` | `bp-order-vNN` | `./order.html` بس | `order.html`، `foto-menu.js`، `manifest-order.json`، `config/`، الأيقونات |
+| `sw-order.js` | `bp-order-vNN` | `./order.html` بس | `order.html`، `img/foto-menu.js`، `manifest-order.json`، `config/`، الأيقونات |
 
 **قواعد الشبكة:**
 - الصفحة بتستنى الشبكة 6 ث، والملفات 4 ث، وبعدها بتستخدم المتخزن. الشبكة بتكمّل وبتحدّث الكاش.
@@ -470,6 +470,7 @@
 
 | البيلد | الخلاصة |
 |---|---|
+| b38.83 | `foto-menu.js` اتنقل لـ`img/` (order.html وsw-order.js اتحدّثوا) |
 | b38.82 | `BP_BUILD` والعنوان بقوا يطابقوا البيلد الفعلي |
 | b38.81 | تصميم جديد لنافذة «منتج جديد»، صورة Pane Vuoto، توحيد Pomodoro/Mozzarella في المنيو |
 | b38.80 | زرار توحيد المكونات في إدارة المنتجات |
