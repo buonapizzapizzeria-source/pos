@@ -19,7 +19,7 @@ def block(b):
     if t == 'steps': return '<ol>' + ''.join('<li>' + two({l: re.sub(r'^\d+\)\s*', '', i.get(l, '')) for l in ('ar', 'it')}) + '</li>' for i in b['items']) + '</ol>'
     if t == 'btns': return '<ul class="btns">' + ''.join('<li><b>%s %s</b> %s</li>' % (esc(i.get('ico', '')), esc(i.get('lbl', '')), two(i)) for i in b['items']) + '</ul>'
     if t == 'formula': return '<div class="call"><code>%s</code> %s</div>' % (esc(b.get('text', '')), two(b))
-    if t == 'flow': return '<div class="flow">' + ' ➜ '.join('<span>%s %s</span>' % (esc(i.get('ico', '')), two(i)) for i in b['items']) + '</div>'
+    if t == 'flow': return '<div class="flow">' + ' ➜ '.join(('<span><a href="#%s">%s %s</a></span>' % (esc(i['go']), esc(i.get('ico', '')), two(i))) if i.get('go') else ('<span>%s %s</span>' % (esc(i.get('ico', '')), two(i))) for i in b['items']) + '</div>'
     if t == 'table':
         return '<div class="tw"><table><thead><tr>' + ''.join('<th>' + cell(h) + '</th>' for h in b['head']) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + cell(c) + '</td>' for c in r) + '</tr>' for r in b['rows']) + '</tbody></table></div>'
     if t == 'tabs':

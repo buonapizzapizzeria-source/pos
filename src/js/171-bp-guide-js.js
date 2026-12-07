@@ -39,7 +39,7 @@ function blockHtml(b){
     case 'steps': return '<ol class="g-steps">' + b.items.map(function(i){ return '<li>' + rich(T(i).replace(/^\d+\)\s*/, '')) + '</li>'; }).join('') + '</ol>';
     case 'btns': return '<div>' + b.items.map(function(i){ return '<div class="g-row"><span class="g-btn">' + esc(i.ico) + ' ' + esc(i.lbl) + '</span><span class="g-d">' + rich(T(i)) + '</span></div>'; }).join('') + '</div>';
     case 'formula': return '<div class="g-formula"><code>' + esc(b.text) + '</code><small>' + rich(T(b)) + '</small></div>';
-    case 'flow': return '<div class="g-flow">' + b.items.map(function(i, k){ return (k ? '<span class="g-arr">➜</span>' : '') + '<div class="g-node"><i>' + esc(i.ico) + '</i>' + esc(T(i)) + '</div>'; }).join('') + '</div>';
+    case 'flow': return '<div class="g-flow">' + b.items.map(function(i, k){ return (k ? '<span class="g-arr">➜</span>' : '') + (i.go ? '<a class="g-node g-link" href="#gs-' + esc(i.go) + '" data-gs="' + esc(i.go) + '"><i>' + esc(i.ico) + '</i>' + esc(T(i)) + '</a>' : '<div class="g-node"><i>' + esc(i.ico) + '</i>' + esc(T(i)) + '</div>'); }).join('') + '</div>';
     case 'table':
       h = '<div class="g-tw"><table><thead><tr>' + b.head.map(function(c){ return '<th>' + cell(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
       b.rows.forEach(function(r){ h += '<tr>' + r.map(function(c, j){ var th = b.head[j] != null ? plain(cellTxt(b.head[j])) : ''; return '<td' + (th ? ' data-th="' + esc(th) + '"' : '') + '>' + cell(c) + '</td>'; }).join('') + '</tr>'; });
