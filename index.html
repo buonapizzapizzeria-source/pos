@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.74 (Ibrido 1: orderDoc ricostruisce con meno penna se ricevuta+comanda > 14500 byte, cosi' l'invio resta unico <16 KB) -->
 <!-- BUILD: voice-v2026-12-07-b38.73 (Ibrido 1: penna SOLO per Senza/Extra/Note/glutine-come-nota, forno e allergia di nuovo testo grande; budget 7000 byte, oltre = riga piccola in grassetto) -->
 <!-- BUILD: voice-v2026-12-07-b38.72 (Baby: chip tra Normale e XL nella scheda rapida (qs) e nella finestra Metà/Gusti (bp36G); stesso prezzo/ingredienti del Normale, riga size Baby) -->
 <!-- BUILD: voice-v2026-12-07-b38.71 (Ibrido 1: budget immagini penna 1800/2600 byte per ricevuta) -->
@@ -29766,7 +29767,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready || (this._penB || 0) > 7000) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ if(!PEN.ready || PEN_CAP <= 0 || (this._penB || 0) > PEN_CAP) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
  var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
@@ -29787,7 +29788,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- if((this._penB || 0) + out.length > 8200) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ if((this._penB || 0) + out.length > PEN_CAP + 1200) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
@@ -30549,6 +30550,7 @@ try{
  var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
  function ibrStyle(){ return receiptStyle(); }
  function PEN_DISABLED_NOW(){ return !PEN.ready; }
+ var PEN_CAP = 7000; /* b38.74: budget byte dei righe a penna per documento; orderDoc lo abbassa se ricevuta + comanda superano ~15 KB (oltre 16 KB l'invio viene spezzato e la stampante sgorbia) */
  function ibrPenOff(){ try{ return localStorage.getItem('bp_ibr1_pen') === '0'; }catch(e){ return false; } } /* emergenza: localStorage.bp_ibr1_pen='0' = Ibrido 1 senza penna (uguale a Ibrido 2) */
  var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
  function ibrMods(B, inf, noFry){
@@ -30913,9 +30915,15 @@ try{
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
  var kit = hasKitchen(items) && (!!kitchenOnly || cfg.kitchen !== 0);
- var rc = null, kt = null;
- if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; }
- if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; }
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [7000, 3500, 1200, 0] : [PEN_CAP], ti, tot;
+ for(ti = 0; ti < tries.length; ti++){
+  PEN_CAP = tries[ti]; rc = null; kt = null; tot = 0;
+  try{
+   if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
+   if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
+  }finally{ PEN_CAP = 7000; }
+  if(tot <= 14500) break; /* b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
+ }
  var docs = [rc, kt].filter(Boolean);
  return {
  rc: rc, kt: kt,
