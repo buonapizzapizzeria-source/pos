@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.84` (مسح `logo.png` و`favicon.png` من الجذر، من غير تغيير منطق؛ b38.81 كان آخر بيلد فيه ميزات) |
-| الكاش | `sw.js` = `bp-pos-v371` · `sw-order.js` = `bp-order-v107` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-07-b38.85` (Gift Card: السطر تحت الكود قابل للتعديل؛ b38.81 كان آخر بيلد فيه ميزات كبيرة) |
+| الكاش | `sw.js` = `bp-pos-v372` · `sw-order.js` = `bp-order-v108` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -99,4 +99,5 @@
 - b38.81 إعادة تصميم نافذة «منتج جديد» (حقل+✖+🎤 على نفس السطر، بطاقات ملونة، أزرار حفظ ثابتة) + صورة «Pane Vuoto» (img/7c47b036ef.webp) + توحيد Pomodoro/Mozzarella في قاعدة البيانات (86 صنف، نسخة احتياطية menu_desc_backup_20261207) · كاش sw v368 · sw-order v104
 - b38.83 نقل `foto-menu.js` (2.8MB) من الجذر لـ`img/foto-menu.js` · مرجعه في `order.html` و`SHELL` بتاع `sw-order.js` بـ`?v=b38.83` · كاش sw v370 · sw-order v106
 - b38.84 مسح `logo.png` و`favicon.png` من الجذر · تنفيذ `vouchers_02_delete.sql` على القاعدة (بدون تغيير كود) · كاش sw v371 · sw-order v107
+- b38.85 Gift Card: خانة «السطر تحت الكود» قابلة للتعديل في «Le mie grafiche» (فاضية = أوتوماتيك) · كاش sw v372 · sw-order v108
 - b38.82 BP_BUILD والعنوان يطابقوا البيلد الفعلي (كان b38.43 وb38.15) · كاش sw v369 · sw-order v105 · PR #628
