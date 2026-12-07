@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.89` (index.html متقسّم لـ`src/`، نفس سلوك b38.88) |
-| الكاش | `sw.js` = `bp-pos-v376` · `sw-order.js` = `bp-order-v112` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-07-b38.90` (ترجمة عربية للميزات الجديدة؛ index.html متبني من `src/`) |
+| الكاش | `sw.js` = `bp-pos-v377` · `sw-order.js` = `bp-order-v113` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -104,4 +104,5 @@
 - b38.87 اختصار الماسح: `index.html?scan=1` بيفتح «Scansiona il QR» بعد الدخول + shortcut في `manifest.json` (ضغطة مطوّلة على أيقونة التطبيق في أندرويد) + أيقونة `icon-scan-*.png` · كاش sw v374 · sw-order v110
 - b38.88 زرار «📲 Aggiungi lo scanner alla Home» في شاشة الماسح وفي إعدادات الأكواد (شيت بخطوات حسب الجهاز + نسخ الرابط + Condividi/Installa) · كاش sw v375 · sw-order v111
 - b38.89 تقسيم index.html لأجزاء في src/ (336 جزء، أكبر جزء كود 143KB بدل 1.5MB) + tools/bpsrc.py + فحص CI · كاش sw v376 · sw-order v112
+- b38.90 مراجعة الترجمة العربية: فحص 487 زوج L(it,ar) (سليمة) + إضافة 14 مفتاح ناقص وقاعدة (دليل العملاء، الكاش غير المحصّل، تبديل المكوّن، POS…) · كاش sw v377 · sw-order v113
 - b38.82 BP_BUILD والعنوان يطابقوا البيلد الفعلي (كان b38.43 وb38.15) · كاش sw v369 · sw-order v105 · PR #628

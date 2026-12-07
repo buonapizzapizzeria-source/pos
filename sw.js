@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v377: b38.90 (traduzione araba: voci mancanti delle funzioni b38.16-b38.88): solo nuovo nome cache.
  * v376: b38.89 (index.html diviso in src/ + tools/bpsrc.py, nessun cambio di comportamento): solo nuovo nome cache.
  * v375: b38.88 (bottone «Aggiungi lo scanner alla Home» nello scanner e nelle impostazioni buoni): solo nuovo nome cache.
  * v374: b38.87 (collegamento diretto allo scanner buoni ?scan=1 + scorciatoia nel manifest): solo nuovo nome cache.
@@ -59,7 +60,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v376';
+const CACHE = 'bp-pos-v377';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
