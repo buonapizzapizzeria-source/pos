@@ -72,6 +72,7 @@ html.bp-dark #bpGuide,body.dark-mode #bpGuide{--g-head:#0e0805;--g-head2:#170e08
 #bpGuide .g-sh p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--g-mute)}
 #bpGuide .g-sb{padding:6px 16px 18px}
 #bpGuide .g-p{margin:10px 0;font-size:15.5px;line-height:1.85;color:var(--g-ink)}
+#bpGuide .g-h{margin:18px 0 4px;font-size:16.5px;font-weight:800;color:var(--sc)}
 #bpGuide .g-box[lang=it] .g-p{line-height:1.7}
 #bpGuide b{font-weight:700}
 #bpGuide code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--g-soft);padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere}
