@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.75 (bpRecipeSwap: Prosciutto + Wurstel = Miami Beach (stessi ingredienti = pizza e prezzo del listino, senza extra); Ibrido 1: penna tutto-o-niente, niente righe miste) -->
 <!-- BUILD: voice-v2026-12-07-b38.74 (Ibrido 1: orderDoc ricostruisce con meno penna se ricevuta+comanda > 14500 byte, cosi' l'invio resta unico <16 KB) -->
 <!-- BUILD: voice-v2026-12-07-b38.73 (Ibrido 1: penna SOLO per Senza/Extra/Note/glutine-come-nota, forno e allergia di nuovo testo grande; budget 7000 byte, oltre = riga piccola in grassetto) -->
 <!-- BUILD: voice-v2026-12-07-b38.72 (Baby: chip tra Normale e XL nella scheda rapida (qs) e nella finestra Metà/Gusti (bp36G); stesso prezzo/ingredienti del Normale, riga size Baby) -->
@@ -9812,7 +9813,7 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  const cleanIng = x => String(x || '').replace(/^\s*(senza|no|togli|aggiungi|aggiunta|extra|con)\s+/i, '').trim();
  let addedItemsLog = [];
  (finalRows || []).forEach(r => {
- const prod = r.prod;
+ let prod = r.prod;
  let isMaxi = String(r.size || '').toLowerCase().includes('maxi') && prod.price_maxi != null && Number(prod.price_maxi) > 0;
  let size = isMaxi ? 'Maxi' : 'Normale';
  let price = isMaxi ? Number(prod.price_maxi) : Number(prod.price_normal || 0);
@@ -9821,6 +9822,7 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  let add = (Array.isArray(r.add) ? r.add : []).map(cleanIng).filter(Boolean);
  try{ if(window.bpSmartExtras){ let __rr = window.bpSmartExtras([...rem.map(x => 'senza ' + x), ...add].join(' '), prod, rem, add); rem = __rr.removed; add = __rr.added; } }catch(_e){}
  add = gemDedupeBaseExtras(prod.name, add);
+ try{ const __rs = window.bpRecipeSwap && window.bpRecipeSwap(prod, isMaxi ? 'Maxi' : 'Normale', rem, add); if(__rs && !/baby/i.test(String(r.size || ''))){ prod = __rs; rem = []; add = []; price = isMaxi ? Number(prod.price_maxi) : Number(prod.price_normal || 0); } }catch(_e){} /* b38.75: ricetta uguale a un'altra pizza = quella pizza */
  const __before = new Map(); cart.forEach((v, k) => __before.set(k, v.qty));
 addVoiceItemToCart(prod, size, price, qty, rem, add);
 // chiave REALE della riga nel carrello (con extra a pagamento la chiave cambia: ingredienti canonici + "ext2"), cosi' Menu/Baby si applicano alla riga giusta
@@ -18012,8 +18014,32 @@ function bpSsAddItem(it){
  if(ex) ex.qty += moved; else { var c = JSON.parse(JSON.stringify(it0)); c.qty = moved; c.size = "Baby"; c.itemNote = ""; cart.set(bk, c); }
  if(moved >= it0.qty) cart.delete(key); else it0.qty -= moved;
 }
+/* b38.75: se Senza/Extra rendono la pizza IDENTICA (stessi ingredienti) a un'altra pizza a listino -> usa quella pizza e il suo prezzo, senza extra (Prosciutto + Wurstel = Miami Beach) */
+window.bpRecipeSwap = function(p, size, rem, add){
+ try{
+  if(!p || !((rem && rem.length) || (add && add.length))) return null;
+  if(/calzon|focacc|^men[u\u00F9]\b/i.test(String(p.category || '') + ' ' + String(p.name || ''))) return null;
+  if(getProductKind(p) !== 'pizza') return null;
+  var base = parseIngredients(p.description) || [], set = {}, k;
+  base.forEach(function(x){ set[ingNorm(x)] = 1; });
+  (rem || []).forEach(function(x){ delete set[ingNorm(x)]; });
+  (add || []).forEach(function(x){ set[ingNorm(x)] = 1; });
+  var want = Object.keys(set).sort().join('|'), maxi = (size === 'Maxi'), hit = null;
+  if(!want) return null;
+  (getActiveMenu() || []).forEach(function(q){
+   if(hit || !q || String(q.id) === String(p.id)) return;
+   if(/calzon|focacc|^men[u\u00F9]\b/i.test(String(q.category || '') + ' ' + String(q.name || ''))) return;
+   if(getProductKind(q) !== 'pizza') return;
+   if(maxi && !(q.price_maxi != null && Number(q.price_maxi) > 0)) return;
+   var qs = (parseIngredients(q.description) || []).map(ingNorm).filter(Boolean).sort().filter(function(v, i, a){ return a.indexOf(v) === i; }).join('|');
+   if(qs && qs === want) hit = q;
+  });
+  return hit;
+ }catch(e){ return null; }
+};
 function ssCartAdd(p, size, qty, rem, add, menu){
  rem = ssUniqNorm(rem); add = ssUniqNorm(add);
+ try{ var __rs = window.bpRecipeSwap(p, size, rem, add); if(__rs){ p = __rs; rem = []; add = []; try{ bpFlash('✨ ' + __rs.name); }catch(e0){} } }catch(e1){}
  var isM = size === "Maxi" && p.price_maxi != null && Number(p.price_maxi) > 0, sz = isM ? "Maxi" : "Normale", base = pkSizePrice(p, sz), ex = 0;
  add.forEach(function(a){ ex += ingPrice(a); }); ex = Math.round(ex * 100) / 100;
  var sig = [].concat(rem, add, ex > 0 ? "ext" + ex : "").filter(Boolean).join("_") || "base", key = p.id + "-" + sz + "-" + sig, e = cart.get(key);
@@ -29767,7 +29793,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready || PEN_CAP <= 0 || (this._penB || 0) > PEN_CAP) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ if(!PEN.ready || PEN_CAP <= 0 || (this._penB || 0) > PEN_CAP){ this._penFail = true; return false; } /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
  var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
@@ -29788,11 +29814,11 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- if((this._penB || 0) + out.length > PEN_CAP + 1200) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ if((this._penB || 0) + out.length > PEN_CAP + 1200){ this._penFail = true; return false; } this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
- }catch(e){ return false; }
+ }catch(e){ this._penFail = true; return false; }
  };
  /* v97: riga articolo a colonne fisse: qty (4) | nome (cols-4-8) | prezzo (8, a destra). A capo sotto il nome, mai sotto la quantita'. */
  Doc.prototype.item = function(qty, name, price, style, qw, pw){
@@ -30802,7 +30828,6 @@ try{
      if(IBR1 && b.tag && !PEN_DISABLED_NOW()){ /* b38.69: anche glutine/allergeni a penna */
       var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
       d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona */
-      d.p(({SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[b.tag] || '! ') + d.c(ptxt), {b: 1, h: 2}, 3); break; /* b38.73: se la penna e' esaurita o spenta: riga piccola in grassetto (non il disegno grande) */
      }
      (function(){
       var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
@@ -30915,14 +30940,14 @@ try{
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
  var kit = hasKitchen(items) && (!!kitchenOnly || cfg.kitchen !== 0);
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [7000, 3500, 1200, 0] : [PEN_CAP], ti, tot;
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [14000, 0] : [PEN_CAP], ti, tot;
  for(ti = 0; ti < tries.length; ti++){
   PEN_CAP = tries[ti]; rc = null; kt = null; tot = 0;
   try{
    if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
    if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
   }finally{ PEN_CAP = 7000; }
-  if(tot <= 14500) break; /* b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
+  if(tot <= 14500 && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
  }
  var docs = [rc, kt].filter(Boolean);
  return {
