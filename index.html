@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.72 (Baby: chip tra Normale e XL nella scheda rapida (qs) e nella finestra Metà/Gusti (bp36G); stesso prezzo/ingredienti del Normale, riga size Baby) -->
 <!-- BUILD: voice-v2026-12-07-b38.71 (Ibrido 1: budget immagini penna 1800/2600 byte per ricevuta) -->
 <!-- BUILD: voice-v2026-12-07-b38.70 (Ibrido 1: penna piu' piccola, budget 3200-4200 byte per ricevuta, nessuna immagine oltre) -->
 <!-- BUILD: voice-v2026-12-07-b38.69 (Ibrido 1: PRIMA/DOPO FORNO e senza glutine/allergie a penna; articoli sempre in grande) -->
@@ -21187,7 +21188,7 @@ openCartIngModal = function(key){
       return '<button type="button" data-gm="' + k + '" class="' + (m === k ? 'on' : '') + '"><b>' + GM[k].fr + '</b><span>' + (k === 'mm' ? 'Metà<i> metà</i>' : GM[k].n + ' gusti') + '</span></button>';
     }).join('') + '</div><div class="g1-sizes">' + SIZES.map(function(s){
       var dis = s === 'Maxi' && !ok;
-      return '<button type="button" data-gs="' + s + '" class="' + (G.size === s ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + (s === 'Maxi' ? 'Maxi' : 'Normale') + '</button>';
+      return '<button type="button" data-gs="' + s + '" class="' + (G.size === s && !G.baby ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + (s === 'Maxi' ? 'Maxi' : 'Normale') + '</button>' + (s === 'Normale' ? '<button type="button" data-gb="1" class="' + (G.baby ? 'on' : '') + '">👶 Baby</button>' : '');
     }).join('') + '</div></div>';
     h += '<div class="g1-slices n' + n + '">' + G.slots.map(function(p, i){ return gSliceHtml(p, i, n); }).join('') + '</div>';
     if(emp >= 2) h += '<button type="button" class="g1-fill' + (G.fill ? ' on' : '') + '" data-gfill>⚡ Riempi i restanti · املأ كل الشرائح الفارغة ' + (G.fill ? '✓ (tocca una pizza)' : '') + '</button>';
@@ -21221,15 +21222,16 @@ openCartIngModal = function(key){
  if(G.edit) resetG();
  G.q = ''; G.more = false; G.fill = false; G.pick = gFirstEmpty(0); drawG();
  }
+ function gSz(){ return (G.baby && G.size !== 'Maxi') ? 'Baby' : G.size; } /* b38.72: Baby = prezzo/ingredienti del Normale, riga con size Baby */
  function resetG(){
- G.edit = null; G.priceOv = null; G.menuAdd = 0; G.mode = 'mm'; G.size = 'Normale';
+ G.baby = false; G.edit = null; G.priceOv = null; G.menuAdd = 0; G.mode = 'mm'; G.size = 'Normale';
  G.slots = [null, null]; G.mods = []; G.qty = 1; G.note = ''; G.pick = -1; G.q = '';
  }
   /* da una pizza normale: la mette nella fetta 1 e lascia la fetta 2 attiva */
   function startG(p, mode, size, add, rem){
     if(!p){ openG(); return; }
     resetG(); setMode(GMK.indexOf(mode) >= 0 ? mode : 'mm');
-    G.size = (size === 'Maxi' && hasMaxi(p)) ? 'Maxi' : 'Normale';
+    G.size = (size === 'Maxi' && hasMaxi(p)) ? 'Maxi' : 'Normale'; G.baby = (size === 'Baby');
     G.slots[0] = p; var ad = new Set(add || []), rm = new Set(rem || []);
     if(ad.size || rm.size) G.mods[0] = {added: ad, removed: rm, other: []};
     G.q = ''; G.more = false; G.fill = false; G.pick = gFirstEmpty(1);
@@ -21252,7 +21254,7 @@ openCartIngModal = function(key){
  var mode = /metà/i.test(lab) ? 'mm' : (dm && GM['g' + dm[1]] && GM['g' + dm[1]].n === np ? 'g' + dm[1] : (np === 3 ? 'g3' : np === 4 ? 'g4' : 'g2'));
  if(GM[mode].n !== np) mode = np === 3 ? 'g3' : np === 4 ? 'g4' : 'g2';
  resetG();
- G.mode = mode; G.size = it.size === 'Maxi' ? 'Maxi' : 'Normale'; G.qty = Math.max(1, Number(it.qty) || 1); G.note = String(it.itemNote || '');
+ G.mode = mode; G.size = it.size === 'Maxi' ? 'Maxi' : 'Normale'; G.baby = /baby/i.test(String(it.size || '')); G.qty = Math.max(1, Number(it.qty) || 1); G.note = String(it.itemNote || '');
  var miss = [];
  G.slots = g.parts.map(function(nm){ var p = gFind(nm); if(!p) miss.push(nm); return p; });
  G.mods = g.parts.map(function(nm, i){
@@ -21280,8 +21282,8 @@ openCartIngModal = function(key){
  var m = G.mode, sel = G.slots.slice(), names = sel.map(function(p){ return p.name; }), fr = GM[m].fr;
  var name = 'Pizza ' + GM[m].label + ': ' + window.bpGroupGusti(names.map(function(n, i){ return n + gModTxt(i); }), names.length);
  var note = G.note.trim();
- var key = ['g', m, G.size, sel.map(function(p){ return p.id; }).join('+'), note, name].join('|') + (G.priceOv != null ? '|p' + G.priceOv : '');
- var ni = Object.assign({}, old, {menu_id: null, name: name, category: old.category || sel[0].category || 'Pizza', baseDesc: '', size: G.size, basePrice: price, extraPrice: 0, price: price, qty: G.qty, itemNote: note});
+ var key = ['g', m, gSz(), sel.map(function(p){ return p.id; }).join('+'), note, name].join('|') + (G.priceOv != null ? '|p' + G.priceOv : '');
+ var ni = Object.assign({}, old, {menu_id: null, name: name, category: old.category || sel[0].category || 'Pizza', baseDesc: '', size: gSz(), basePrice: price, extraPrice: 0, price: price, qty: G.qty, itemNote: note});
  var ex = (key !== oldKey) ? cart.get(key) : null;
  if(ex){ ex.qty += ni.qty; cart.delete(oldKey); }
  else if(key === oldKey){ cart.set(key, ni); }
@@ -21295,9 +21297,9 @@ openCartIngModal = function(key){
  var price = gPrice(); if(price == null) return;
  var m = G.mode, sel = G.slots.slice(), names = sel.map(function(p){ return p.name; });
  var fr = GM[m].fr, name = 'Pizza ' + GM[m].label + ': ' + window.bpGroupGusti(names.map(function(n, i){ return n + gModTxt(i); }), names.length);
- var key = ['g', m, G.size, sel.map(function(p){ return p.id; }).join('+'), G.note.trim(), name].join('|'), ex = cart.get(key);
+ var key = ['g', m, gSz(), sel.map(function(p){ return p.id; }).join('+'), G.note.trim(), name].join('|'), ex = cart.get(key);
  if(ex) ex.qty += G.qty;
- else cart.set(key, {menu_id: null, name: name, category: sel[0].category || 'Pizza', baseDesc: '', size: G.size, basePrice: price, extraPrice: 0, price: price, qty: G.qty, removedIngs: [], addedIngs: [], itemNote: G.note.trim()});
+ else cart.set(key, {menu_id: null, name: name, category: sel[0].category || 'Pizza', baseDesc: '', size: gSz(), basePrice: price, extraPrice: 0, price: price, qty: G.qty, removedIngs: [], addedIngs: [], itemNote: G.note.trim()});
  renderCart(); closeOv('bp36G'); flash('✅ ' + name);
  G.slots = G.slots.map(function(){ return null; }); G.mods = []; G.qty = 1; G.note = '';
  }
@@ -21415,7 +21417,8 @@ openCartIngModal = function(key){
  var t;
  if(e.target.closest('[data-gmic]')){ if(G.mic) gMicStop(), drawG(); else gMicStart(); return; }
  if((t = e.target.closest('[data-gm]'))){ setMode(t.getAttribute('data-gm')); G.priceOv = null; G.pick = gFirstEmpty(0); drawG(); return; }
- if((t = e.target.closest('[data-gs]'))){ if(!t.disabled){ G.size = t.getAttribute('data-gs'); G.priceOv = null; drawG(); } return; }
+ if((t = e.target.closest('[data-gb]'))){ G.size = 'Normale'; G.baby = !G.baby; G.priceOv = null; drawG(); return; }
+ if((t = e.target.closest('[data-gs]'))){ if(!t.disabled){ G.size = t.getAttribute('data-gs'); G.baby = false; G.priceOv = null; drawG(); } return; }
  if((t = e.target.closest('[data-gcp]'))){ if(!t.disabled){ var gs = Number(t.getAttribute('data-gcp')), gt = (G.pick >= 0 && !G.slots[G.pick]) ? G.pick : gFirstEmpty(gs + 1); if(gt >= 0){ gDup(gt, gs); drawG(); } } return; }
  if((t = e.target.closest('[data-gdup]'))){ if(!t.disabled){ var ds = t.getAttribute('data-gsrc'); gDup(Number(t.getAttribute('data-gdup')), ds == null ? null : Number(ds)); drawG(); } return; }
   if((t = e.target.closest('[data-gclr]'))){ gClr(Number(t.getAttribute('data-gclr'))); drawG(); return; }
@@ -37546,7 +37549,7 @@ body.qs-lock{overflow:hidden}
 #qsRoot .qs-solo{padding:4px 14px 6px}#qsRoot .qs-solo .pk-solo{padding:7px 12px;border-radius:16px;box-shadow:0 3px 0 #111827}#qsRoot .qs-solo .pk-solo.on{box-shadow:0 3px 0 #f79009,0 0 0 2px #fdb022}#qsRoot .qs-solo .pk-solo-ico{font-size:24px}#qsRoot .qs-solo .pk-solo-t{font-size:16px}
 .qs-il{padding:0 14px 8px;font-size:13px;line-height:1.35;color:#7a5c44;font-weight:600}
 .qs-il b{color:#2f8f4e;font-weight:800}
-.qs-sz{display:flex;gap:6px}
+.qs-sz{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.qs-sz .qs-c{padding-left:10px!important;padding-right:10px!important;font-size:15px!important}
 .qs-fm{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 4px;-webkit-overflow-scrolling:touch}
 .qs-f{flex:0 0 auto;width:74px;border:2px solid transparent;border-radius:14px;background:#fff;padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .qs-f.on{border-color:#d92d20;background:#fff1ee}
@@ -37768,8 +37771,9 @@ body.qs-lock{overflow:hidden}
    var t;
    if(e.target.closest('[data-x]'))return close();
    if(t=e.target.closest('[data-f]')){var p=menuAll().filter(function(x){return String(x.id)===t.getAttribute('data-f');})[0];if(p)open(p);return;}
-   if(t=e.target.closest('[data-g1]')){var gp=S.p,gz=S.size,ga=Array.from(S.add),gr=Array.from(S.rem),gmode=t.getAttribute('data-g1');close();try{bp36.startGusti(gp,gmode,gz,ga,gr);}catch(er){}return;}
-    if(t=e.target.closest('[data-sz]')){S.size=t.getAttribute('data-sz');return draw();}
+   if(t=e.target.closest('[data-g1]')){var gp=S.p,gz=S.baby?'Baby':S.size,ga=Array.from(S.add),gr=Array.from(S.rem),gmode=t.getAttribute('data-g1');close();try{bp36.startGusti(gp,gmode,gz,ga,gr);}catch(er){}return;}
+    if(t=e.target.closest('[data-bb]')){S.size='Normale';S.baby=!S.baby;return draw();}
+    if(t=e.target.closest('[data-sz]')){S.size=t.getAttribute('data-sz');S.baby=false;return draw();}
    if(e.target.closest('[data-solo]')){try{bpSoloToggle(S.p.name,ings(S.p),S.rem);}catch(er){}return draw();}
    if(t=e.target.closest('[data-i]')){var v=t.getAttribute('data-i');remHas(v)?remDel(v):S.rem.add(v);return draw();}
    if(t=e.target.closest('[data-q]')){var q=t.getAttribute('data-q');S.add.has(q)?S.add.delete(q):S.add.add(q);return draw();}
@@ -37790,7 +37794,7 @@ body.qs-lock{overflow:hidden}
   var p=S.p,im=pic(p),fm=fam(p),bs=ings(p),qk=quick(p),mx=p.price_maxi!=null&&Number(p.price_maxi)>0;
   try{normRem(bs);}catch(e){}
   var h='<div class="qs-ph">'+(im?'<img src="'+im+'" alt="">':'<span>🍽️</span>')+'<button type="button" data-x class="qs-x">✕</button></div>';
-  h+='<div class="qs-hd"><b>'+(S.edit?'✏️ ':'')+esc(p.name)+'</b>'+(mx?'<span class="qs-sz">'+chip('data-sz="Normale"','Normale '+euro(p.price_normal),S.size==='Normale')+chip('data-sz="Maxi"','XL '+euro(p.price_maxi),S.size==='Maxi')+'</span>':'')+'</div>';
+  h+='<div class="qs-hd"><b>'+(S.edit?'✏️ ':'')+esc(p.name)+'</b>'+((mx||isPz(p))?'<span class="qs-sz">'+chip('data-sz="Normale"','Normale '+euro(p.price_normal),S.size==='Normale'&&!S.baby)+(isPz(p)?chip('data-bb="1"','👶 Baby '+euro(p.price_normal),!!S.baby):'')+(mx?chip('data-sz="Maxi"','XL '+euro(p.price_maxi),S.size==='Maxi'):'')+'</span>':'')+'</div>';
   if(bs.length)h+='<div class="qs-t">Ingredienti · المكونات <small>tocca per togliere</small></div><div class="qs-g">'+bs.map(function(g){return chip('data-i="'+esc(g)+'"',esc(g),!remHas(g),remHas(g)?' off':'');}).join('')+'</div>';
   var lineIng=bs.filter(function(g){return !S.rem.has(g);}).map(function(g){return esc(g);});S.add.forEach(function(a){lineIng.push('<b>+'+esc(a)+'</b>');});
   if(lineIng.length)h+='<div class="qs-il">'+lineIng.join(' · ')+'</div>';
@@ -37839,7 +37843,7 @@ body.qs-lock{overflow:hidden}
    var old=S.edit?cart.get(S.edit):null;
    if(S.edit)cart.delete(S.edit);
    var before=new Set(cart.keys());
-   ssCartAdd(S.p,S.size,S.qty,Array.from(S.rem),Array.from(S.add));
+   if(S.baby&&S.size!=='Maxi')bpSsAddItem({p:S.p,size:'Normale',qty:S.qty,rem:Array.from(S.rem),add:Array.from(S.add),baby:true});else ssCartAdd(S.p,S.size,S.qty,Array.from(S.rem),Array.from(S.add));
    if(old){ /* mantiene nota e Menu +3 della riga modificata */
     var nk=null;cart.forEach(function(v,k){if(!nk&&String(v.menu_id)===String(S.p.id)&&v.size===(S.size==='Maxi'&&S.p.price_maxi?'Maxi':'Normale')&&JSON.stringify(v.removedIngs)===JSON.stringify(Array.from(S.rem))&&JSON.stringify(v.addedIngs)===JSON.stringify(Array.from(S.add)))nk=k;});
     var ne=nk&&cart.get(nk);
@@ -37885,7 +37889,7 @@ body.qs-lock{overflow:hidden}
  function openX(tab){buildX();S.xt=tab||'pop';S.xq='';$('#qsXq').value='';$('#qsXT').textContent='➕ '+S.p.name;drawX();xr.className='';}
  function closeX(){if(xr)xr.className='qs-hide';if(root&&!root.classList.contains('qs-hide'))draw();}
  function open(p,line){build();S={p:p,size:'Normale',qty:1,rem:new Set(),add:new Set(),xt:'pop',xq:''};
-  if(line&&line.key&&line.it){var it=line.it;S.edit=line.key;S.size=it.size==='Maxi'?'Maxi':'Normale';S.qty=Math.max(1,Number(it.qty)||1);S.rem=new Set(it.removedIngs||[]);S.add=new Set(it.addedIngs||[]);}
+  if(line&&line.key&&line.it){var it=line.it;S.edit=line.key;S.size=it.size==='Maxi'?'Maxi':'Normale';S.baby=/baby/i.test(String(it.size||''));S.qty=Math.max(1,Number(it.qty)||1);S.rem=new Set(it.removedIngs||[]);S.add=new Set(it.addedIngs||[]);}
   S.secs=getSecs();draw(true);root.className='';document.body.classList.add('qs-lock');}
  function editLine(key){
   var it=cart.get(key);if(!it)return false;
