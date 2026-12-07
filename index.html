@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.67 (Ibrido 1: barre PIZZE / PANINI e conteggio piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.66 (Ibrido 1: CONTROLLO BORSA a penna in riquadro con caselle; righe Senza/Extra a penna piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.65 («baby» non genera piu' l'avviso Non riconosciuto) -->
 <!-- BUILD: voice-v2026-12-07-b38.63 (Ibrido 1 nuovo = Ibrido 2 con righe Senza / Extra / Note a penna con icona; Ibrido 2 invariato) -->
@@ -30794,7 +30795,7 @@ try{
    var k = b.k, m = 40;
    if(k === 'time') return b.h === 3 ? 76 : 52;
    if(k === 'item' || k === 'sign' || k === 'gusto' || k === 'big' || k === 'forno' || k === 'id' || k === 'total' || k === 'dng') return 52;
-   if(k === 'bar' || k === 'sec' || k === 'cbar') return b.sz === 'l' ? 52 : 40;
+   if(k === 'bar' || k === 'sec' || k === 'cbar') return (b.sz === 'l' || (IBR1 && k === 'sec')) ? 52 : 40;
    if(k === 'center' || k === 'text' || k === 'lr') return hOf(SZ[b.sz || 'm']);
    if(k === 'box' || k === 'lines'){ (b.lines || []).forEach(function(ln){ m = Math.max(m, hOf(SZ[ln.sz || 'm'])); }); if(b.head) m = Math.max(m, 52); return m; }
    return 40;
@@ -30843,7 +30844,9 @@ try{
      break;
     case 'lr': d.lr(b.l, b.r, sz, 2); break;
     case 'bar': d.gap(7); d.bar(b.l, b.r || '', b.c ? {c: 1, b: 1, h: b.sz === 'l' ? 2 : 1} : {b: 1, h: b.sz === 'l' ? 2 : 1, pad: 1}); d.gap(4); break;
-    case 'sec': d.gap(8); d.bar(b.title, String(b.n), {b: 1, pad: 1}); d.gap(3); break;
+    case 'sec':
+     if(IBR1){ var secBig = (String(b.title).length + String(b.n).length + 3) <= Math.floor(cols / 2); d.gap(8); d.bar(b.title, String(b.n), {b: 1, pad: 1, h: 2, w: secBig ? 2 : 1}); d.gap(3); break; } /* b38.67: Ibrido 1 = barra sezione e conteggio piu' grandi */
+     d.gap(8); d.bar(b.title, String(b.n), {b: 1, pad: 1}); d.gap(3); break;
     case 'total': d.gap(5); d.bar(b.l, b.r, {b: 1, w: 2, h: 2, pad: 1}); d.gap(4); break;
     case 'id':
      d.gap(4); var L = d.c(b.id), R = d.c(b.right || '');
