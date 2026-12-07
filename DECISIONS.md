@@ -360,3 +360,7 @@
 
 ## D136 · b38.83
 - `foto-menu.js` (2.8MB) اتنقل من الجذر لـ`img/foto-menu.js` عشان الجذر يفضل نضيف. المرجع الوحيد كان `order.html` و`SHELL` في `sw-order.js`؛ الاتنين اتحدّثوا وبقوا بـ`?v=b38.83` عشان كاش الزبون يتجدد. `sw.js` ما بيمسّش الملف لأن قاعدة الصور عنده للأسماء الـhash بس. الكاشير مش بيستخدمه. لازم تجربة طلب أونلاين من موبايل (الصور تظهر).
+
+## D137 · b38.84
+- بموافقتك الصريحة 7/12: اتنفّذ `vouchers_02_delete.sql` على قاعدة «Buona Pizza» (`DROP POLICY IF EXISTS` ثم `CREATE POLICY v_delete` للـDELETE على `vouchers` للمدير بس). قبل التنفيذ اتأكدت: مفيش سياسة حذف، `bp_role()` موجودة، والجدول فيه 9 أكواد. بعده اتأكدت من السياسة في `pg_policies`. حذف كود بيمسح سجل استخداماته كمان (cascade). الرجوع: `drop policy v_delete on public.vouchers;`.
+- `logo.png` و`favicon.png` اتمسحوا من الجذر. الفحص: مفيش مرجع في الكود غير precache `favicon.png` في `sw.js` (اتشال)، والـmanifests بتستخدم `icon-*.png`، ودوال Edge التلاتة ما بتستخدمهمش (`wallet-logo.png` ملف تاني). النسخة الوحيدة في `config/brand/` ومتطابقة (md5). الرجوع: git revert.
