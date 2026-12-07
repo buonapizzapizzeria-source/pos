@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.69` |
+| البيلد | `voice-v2026-12-07-b38.70` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v356` · `sw-order.js` = `bp-order-v92` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v357` · `sw-order.js` = `bp-order-v93` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -239,4 +239,5 @@
 - b38.67 Ibrido 1: شرائط الأقسام والعدد أكبر · كاش sw v354 · sw-order v90
 - b38.68 Ibrido 1: BORSA نص كبير في إطار + القلم لـSenza/Extra بحجم وسط وبحد بايت (بعد شخبطة b38.66) · كاش sw v355 · sw-order v91
 - b38.69 Ibrido 1: PRIMA/DOPO FORNO وglutine/allergie بخط القلم · كاش sw v356 · sw-order v92
+- b38.70 Ibrido 1: قلم أصغر + ميزانية بايتات (حل شخبطة الإيصال الطويل) · كاش sw v357 · sw-order v93
 
