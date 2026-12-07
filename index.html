@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.77 (voce: unione «prosciutto wurstel» anche dal percorso microfono (arProcess); «miami beach/mia mi beach/miami bich» non lasciano «beach» che diventava Bacio) -->
 <!-- BUILD: voice-v2026-12-07-b38.76 (carrello: Prosciutto + Wurstel aggiunto sulla riga = Miami Beach; voce «prosciutto wurstel» di seguito = una pizza) -->
 <!-- BUILD: voice-v2026-12-07-b38.75 (bpRecipeSwap: Prosciutto + Wurstel = Miami Beach (stessi ingredienti = pizza e prezzo del listino, senza extra); Ibrido 1: penna tutto-o-niente, niente righe miste) -->
 <!-- BUILD: voice-v2026-12-07-b38.74 (Ibrido 1: orderDoc ricostruisce con meno penna se ricevuta+comanda > 14500 byte, cosi' l'invio resta unico <16 KB) -->
@@ -38864,10 +38865,7 @@ body.qs-lock{overflow:hidden}
   });
   /* 2) voce: due pizze dette di seguito senza congiunzione = una pizza con quegli ingredienti */
   function esc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(110, function(t, isAuto, next){
-   var before = {}, r;
-   try{ cart.forEach(function(v, k){ before[k] = v.qty; }); }catch(e){}
-   r = next(t, isAuto);
+  function voiceMerge(t, before){
    try{
     var tt = ingNorm(String(t || '')), news = [];
     cart.forEach(function(v, k){ var d = v.qty - (before[k] || 0); if(d === 1 && plain(v)) news.push({k: k, it: v}); });
@@ -38884,12 +38882,15 @@ body.qs-lock{overflow:hidden}
       if(cb.qty > 1) cb.qty -= 1; else cart.delete(B.k);
       ssCartAdd(q, 'Normale', 1, [], [], false);
       renderCart(); flash(q.name);
-      return r;
+      return;
      }
     }
    }catch(e){ try{ console.warn('[bp] recipe voce', e); }catch(_){} }
-   return r;
-  });
+  }
+  function snap(){ var b = {}; try{ cart.forEach(function(v, k){ b[k] = v.qty; }); }catch(e){} return b; }
+  /* il microfono «Parla» passa da arProcess, la barra/testo da processSpokenOrder: si aggancia a entrambi (l'unione e' idempotente) */
+  if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(110, function(t, isAuto, next){ var b = snap(), r = next(t, isAuto); voiceMerge(t, b); return r; });
+  if(typeof bpAddArProcessLayer === 'function') bpAddArProcessLayer(100, function(t, a, next){ var b = snap(), r = next(t, a); voiceMerge(t, b); return r; });
  }catch(e){ try{ console.error('[bp] bpRecipeJs', e); }catch(_){} }
 })();
 </script>
@@ -47664,7 +47665,7 @@ html.pos64 body #p64Bar button b{font-size:14px!important;font-weight:900!import
     {id: "famiglia-maxi", re: /\bfamiglia\s+(?=maxi)/gi, to: "", cust: true, src: "b38.7: «famiglia maximità» = maxi metà"},
     {id: "famiglia-meta", re: /\bfamiglia\s+(?=met[aà](?![a-zà-ù])|mezz[ae]\b)/gi, to: "maxi ", cust: true, src: "b38.7: «una famiglia metà …» = maxi metà (non è un nome)"},
     {id: "mona-una", re: /\bmona\s+(?=(?:pizza|margherit|marinar|diavol|capriccios|quattro|tonno|wurstel|patatos|napoli|bufal|kebab|panin|piadin|calzon|men[uù]|maxi|regina|ortolan|prosciutt|funghi|bianca|zola)\w*\b)/gi, to: "una ", cust: true, src: "b38.7: «Mona Margherita» = una Margherita"},
-    {id: "mia-mi-miami", re: /\bmia\s*mi\b|\bmiami\b(?!\s+beach)/gi, to: "Miami Beach", src: "b38.7: «una mia mi» = Miami Beach"},
+    {id: "mia-mi-miami", re: /\b(?:mia\s*mi|miami|maiami|mai\s*ami|ma\s*ami|my\s*ami|meiami)\b(?:\s+(?:beach|bich|bic|bitch|bech|biche|beech))?(?![a-zà-ù])/gi, to: "Miami Beach", src: "b38.7: «una mia mi» = Miami Beach; b38.77: «mia mi beach» / «miami bich» non lasciano «beach» (che diventava Bacio)"},
     {id: "piu-isola-zola", re: /\b(pi[uù]|con|e)\s+isol[ae]\b/gi, to: "$1 gorgonzola", src: "b38.7: «più isola» = più Zola"},
     {id: "una-zona-zola", re: /\b(una|la)\s+zona\b/gi, to: "$1 Zola", src: "b38.7: «una zona» = una Zola"},
     {id: "pennino-panino", re: /\bpennin([oi])\b/gi, to: "panin$1", src: "b38.7: «un pennino kebab» = un panino kebab"},
