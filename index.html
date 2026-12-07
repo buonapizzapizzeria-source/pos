@@ -53729,19 +53729,20 @@ body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
   if(e.readOnly || e.disabled || e.hasAttribute('data-nomic') || e.getAttribute('data-mic') || e.classList.contains('has-mic')) return false;
   if(/pass|pin|key|token|secret|otp|anon|apikey/i.test((e.id || '') + ' ' + (e.name || '') + ' ' + (e.getAttribute('autocomplete') || ''))) return false;
   var f = e.closest('.field') || e.parentNode; if(f && f.querySelector && f.querySelector('.mic-btn,[data-gmic],[data-mic-btn]')) return false;
+  try{ var hp = e.parentNode, lv = 0; while(hp && lv < 3){ var bs = hp.querySelectorAll ? hp.querySelectorAll('button') : []; for(var bi = 0; bi < bs.length && bi < 14; bi++){ if(/🎤|🎙/.test(bs[bi].textContent || '') || /mic/i.test((bs[bi].className || '') + ' ' + (bs[bi].id || ''))) return false; } hp = hp.parentNode; lv++; } }catch(x){}
   var r = e.getBoundingClientRect(); return r.width >= 60 && r.height >= 20;
  }
  function mk(){
   if(btn) return btn;
   btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', 'Dettatura vocale · إملاء صوتي'); btn.textContent = '🎤';
-  btn.style.cssText = 'position:fixed;z-index:2147483640;display:none;width:42px;height:42px;border-radius:21px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:20px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation';
-  ['pointerdown', 'mousedown', 'touchstart'].forEach(function(n){ btn.addEventListener(n, function(e){ e.preventDefault(); }, {passive: false}); });
+  btn.style.cssText = 'position:fixed;z-index:2147483640;display:none;width:36px;height:36px;border-radius:18px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:17px;line-height:1;padding:0;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.35);touch-action:manipulation';
+  btn.addEventListener('pointerdown', function(e){ e.preventDefault(); }); /* niente touchstart/mousedown: bloccherebbero il click */
   btn.addEventListener('click', toggle); document.body.appendChild(btn); return btn;
  }
  function place(){
   if(!cur || !btn) return; if(!document.body.contains(cur)){ btn.style.display = 'none'; return; }
   var r = cur.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight){ btn.style.display = 'none'; return; }
-  var x = Math.max(4, Math.min(r.right - 46, innerWidth - 48)), y = r.top - 22; if(y < 4) y = Math.min(r.top + 2, innerHeight - 48);
+  var x = Math.max(4, Math.min(r.right - 38, innerWidth - 42)), y = r.top - 40; if(y < 60) y = Math.min(r.bottom + 4, innerHeight - 90);
   btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.display = 'block';
  }
  function setOn(on){ if(btn){ btn.style.background = on ? '#dc2626' : '#1d4ed8'; btn.textContent = on ? '⏹' : '🎤'; } }
