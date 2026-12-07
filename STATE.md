@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.62` |
+| البيلد | `voice-v2026-12-07-b38.63` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v350` · `sw-order.js` = `bp-order-v86` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v351` · `sw-order.js` = `bp-order-v87` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -233,4 +233,5 @@
 - b38.60 إصلاح المايك العائم (الضغط + المكان) · كاش sw v348 · sw-order v84
 - b38.61 Baby في نافذة Personalizza (خيار ثالث جنب Normale/Maxi، نفس السعر، مكونات قابلة للتعديل) · كاش sw v349 · sw-order v85
 - b38.62 أمر Baby الصوتي في Personalizza + تصحيحات من لوج الصوت 3-7/12 · كاش sw v350 · sw-order v86
+- b38.63 Ibrido 1 جديد = Ibrido 2 + Senza/Extra/Note بخط القلم (Ibrido 2 معتمد) · كاش sw v351 · sw-order v87
 
