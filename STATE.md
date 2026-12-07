@@ -229,3 +229,4 @@
 - b38.56 Just Eat: Completo + استثناءات + رقم الدعم في التليفون + كود التحقق · كاش sw v344 · sw-order v80
 - b38.57 البوني: أزرار جاهزة + كرّر الأخير + حذف المدير (SQL مؤجل) · كاش sw v345 · sw-order v81
 - b38.58 زرار Sostituisci للمكوّن الخلصان (مجاني) · كاش sw v346 · sw-order v82
+- b38.59 Sostituisci بنافذة Personalizza نفسها (بدون سعر) · كاش sw v347 · sw-order v83
