@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-06-b38.42` |
+| البيلد | `voice-v2026-12-07-b38.61` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v317` · `sw-order.js` = `bp-order-v53` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v349` · `sw-order.js` = `bp-order-v85` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -231,3 +231,5 @@
 - b38.58 زرار Sostituisci للمكوّن الخلصان (مجاني) · كاش sw v346 · sw-order v82
 - b38.59 Sostituisci بنافذة Personalizza نفسها (بدون سعر) · كاش sw v347 · sw-order v83
 - b38.60 إصلاح المايك العائم (الضغط + المكان) · كاش sw v348 · sw-order v84
+- b38.61 Baby في نافذة Personalizza (خيار ثالث جنب Normale/Maxi، نفس السعر، مكونات قابلة للتعديل) · كاش sw v349 · sw-order v85
+
