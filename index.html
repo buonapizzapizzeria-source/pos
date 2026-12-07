@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.70 (Ibrido 1: penna piu' piccola, budget 3200-4200 byte per ricevuta, nessuna immagine oltre) -->
 <!-- BUILD: voice-v2026-12-07-b38.69 (Ibrido 1: PRIMA/DOPO FORNO e senza glutine/allergie a penna; articoli sempre in grande) -->
 <!-- BUILD: voice-v2026-12-07-b38.68 (Ibrido 1: CONTROLLO BORSA in testo grande in riquadro, penna solo per Senza/Extra/note con tetto di byte) -->
 <!-- BUILD: voice-v2026-12-07-b38.67 (Ibrido 1: barre PIZZE / PANINI e conteggio piu' grandi) -->
@@ -29760,8 +29761,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready || (this._penB || 0) > 8000) return false; /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
- var W = Number(cfg.dots) || 576, fz = 44, lh = 50, ic = 35, pad = 10, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ if(!PEN.ready || (this._penB || 0) > 3200) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
  var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
@@ -29773,7 +29774,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
  var cx = pad + ic / 2, cy = 4 + lh / 2;
  x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineCap = 'butt';
- if(plain){} else if(tag === 'SENZA'){ x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
+ if(plain){} else if(tag === 'SENZA'){ x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
  else if(tag === 'EXTRA'){ var th = 10, L = ic; x.fillRect(cx - L / 2, cy - th / 2, L, th); x.fillRect(cx - th / 2, cy - L / 2, th, L); }
  else if(tag === 'SOLO'){ x.fillRect(cx - ic / 2, cy - 9, ic, 6); x.fillRect(cx - ic / 2, cy + 3, ic, 6); }
  else { x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.fillRect(cx - 2.5, cy - 9, 5, 11); x.fillRect(cx - 2.5, cy + 5, 5, 5); }
@@ -29781,7 +29782,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ if((this._penB || 0) + out.length > 4200) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
