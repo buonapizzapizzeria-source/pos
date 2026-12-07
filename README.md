@@ -9,7 +9,11 @@
 
 الفرع الحالي «Buona Pizza» إعداداته في `config/tenant.js` و`config/brand/`. **القالب لسه مش نضيف بالكامل:** فيه اسم ثابت في بعض المطبوعات والتقارير، وملفات الـmanifest والصور والأيقونات في الجذر تخص الفرع الحالي، ومفيش SQL تأسيسي لفرع جديد.
 
-> آخر بيلد: **b38.90** (`index.html`، متبني من `src/`) · كاش `sw.js` = `bp-pos-v377` · كاش `sw-order.js` = `bp-order-v113`.
+[![📖 الدليل التفصيلي خطوة بخطوة · Guida passo passo](https://img.shields.io/badge/%F0%9F%93%96-%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D9%81%D8%B5%D9%8A%D9%84%D9%8A%20%C2%B7%20Guida%20passo%20passo-c8281e?style=for-the-badge)](https://buonapizzapizzeria-source.github.io/pos/docs/guide/)
+
+الدليل بالعربي والإيطالي، وبيشرح كل شاشة وميزة بخطوات، ومناسب لأي موظف جديد. نفس المحتوى جوه البرنامج من زر «📖».
+
+> آخر بيلد: **b38.91** (`index.html`، متبني من `src/`) · كاش `sw.js` = `bp-pos-v378` · كاش `sw-order.js` = `bp-order-v114`.
 > ✅ **b38.15 معتمد على الموبايل (3/12/2026)** ونسخة الرجوع القديمة (commit `3e6e701`). Ibrido 2 (الإيصال) معتمد 7/12.
 > الحالة الحالية في `STATE.md`، والقرارات في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68).
 
@@ -65,6 +69,9 @@
 | `config/tenant.js` | بيانات الفرع الحالي | الاسم والشوارع والطاولات والرسوم ورابط Supabase ومفتاح **anon** العام. |
 | `config/brand/logo.png`, `favicon.png` | هوية الفرع | |
 | `sql/*.sql` | سكريبتات القاعدة | مثلًا `sql/b38.8_shop_settings.sql`. اتنفّذ من SQL Editor. |
+| `src/` + `tools/bpsrc.py` | أجزاء `index.html` وأداة البناء (شوف `src/README.md`) | عدّل الأجزاء ثم `build` |
+| `docs/guide/index.html` | الدليل التفصيلي (متولّد من بيانات دليل البرنامج بـ`python3 tools/build_guide.py`) | عربي وإيطالي |
+| `.github/workflows/` | `auto-merge`، `check-build`، `build-index` | |
 | `README.md` | الملف ده | |
 
 **ممنوع:**
@@ -124,6 +131,25 @@
 
 - `sw.js` بيخزّن: `index.html`، `images.js`، `config/`، الأيقونات، و`supabase-js@2.119.2`.
 - الحفظ من غير نت بيتعمل بطبقة الحفظ 10، والطلب بيترفع لما النت يرجع.
+
+---
+
+## 2.5 الميزات الجديدة بإيجاز (b38.16 → b38.90)
+
+كل بند له شرح تفصيلي خطوة بخطوة في [الدليل](https://buonapizzapizzeria-source.github.io/pos/docs/guide/):
+
+| الميزة | باختصار | شرح تفصيلي |
+|---|---|---|
+| 🎟️ الأكواد والهدايا | إنشاء كود خصم أو Gift Card بصورة وQR، مسحه عند الكاشير، حذفه للمدير | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#buoni) |
+| ⚠️ الشكاوى | تسجيل شكوى بصورة وأولوية، الطلب يتلوّن بالأحمر | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#reclami) |
+| 📞 سجل المكالمات | مين اتصل، المتأخر، مكالمات بلا طلب | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#chiamate) |
+| 📒 دليل العملاء المحمي | بيانات الاسم والعنوان ما بتتكتبش فوقها، دمج المكرر، بحث صوتي | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#rubrica) |
+| 🤝 تسليم الوردية وPAGATO | عدّ الدرج، تسليم، البطاقة المحصّلة وغير المدفوع | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#turni) |
+| 🖨️ الطباعة وأشكال الإيصال | Compatto / Ibrido 1 / Ibrido 2 / Classico، طابور الإرسال | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#stampa) |
+| 🍕 Baby والمكوّن النافد | Baby، Sostituisci مجاني، وصفة مطابقة، طلبات متوازية | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#ordineplus) |
+| 📲 اختصار الشاشة الرئيسية | فتح الماسح بلمسة (أندرويد/آيفون) والجزيرة | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#home) |
+| 🔄 التحديث ورقم البيلد | ليه نفتح مرتين وإزاي أتأكد من الإصدار | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#aggiorna) |
+| 🏗️ فرع جديد | خطوات استخدام القالب لمطعم آخر | [📖](https://buonapizzapizzeria-source.github.io/pos/docs/guide/#nuovolocale) |
 
 ---
 
@@ -472,6 +498,7 @@
 | البيلد | الخلاصة |
 |---|---|
 | b38.88 | زرار «Aggiungi lo scanner alla Home» في الماسح وإعدادات الأكواد |
+| b38.91 | الدليل التفصيلي: 10 أقسام جديدة في دليل البرنامج + صفحة `docs/guide/` عربي/إيطالي + زرار في README |
 | b38.90 | مراجعة الترجمة العربية للميزات الجديدة (b38.16–b38.88) |
 | b38.89 | `index.html` اتقسّم لأجزاء صغيرة في `src/` + سكريبت بناء `tools/bpsrc.py` + فحص CI (نفس السلوك، الكاش +1) |
 | b38.88 | زرار «Aggiungi lo scanner alla Home» في الماسح وإعدادات الأكواد |

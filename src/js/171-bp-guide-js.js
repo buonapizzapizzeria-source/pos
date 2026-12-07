@@ -33,6 +33,7 @@ function blockHtml(b){
   var h = '';
   switch(b.t){
     case 'p': return '<p class="g-p">' + rich(T(b)) + '</p>';
+    case 'h': return '<h3 class="g-h">' + rich(T(b)) + '</h3>';
     case 'tip': return '<div class="g-call g-tip">💡 ' + rich(T(b)) + '</div>';
     case 'warn': return '<div class="g-call g-warn">⚠️ ' + rich(T(b)) + '</div>';
     case 'steps': return '<ol class="g-steps">' + b.items.map(function(i){ return '<li>' + rich(T(i).replace(/^\d+\)\s*/, '')) + '</li>'; }).join('') + '</ol>';
