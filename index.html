@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.68 (Ibrido 1: CONTROLLO BORSA in testo grande in riquadro, penna solo per Senza/Extra/note con tetto di byte) -->
 <!-- BUILD: voice-v2026-12-07-b38.67 (Ibrido 1: barre PIZZE / PANINI e conteggio piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.66 (Ibrido 1: CONTROLLO BORSA a penna in riquadro con caselle; righe Senza/Extra a penna piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.65 («baby» non genera piu' l'avviso Non riconosciuto) -->
@@ -29220,7 +29221,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var COOLDOWN = 300, JOB_MAX = 90000, LOG_KEY = 'pos_print_logs', LOG_MAX = 20;
  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
  function cfgNum(k, d){ try{ var v = localStorage.getItem(k); if(v === null || v === '') return d; var n = Number(v); return (isFinite(n) && n >= 0) ? n : d; }catch(e){ return d; } }
- function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : (function(){ try{ return receiptStyle() === 'ibrido1' ? 1024 : 4096; }catch(e){ return 4096; } })(); } /* b38.63: Ibrido 1 ha righe immagine: pezzi da 1024 */
+ function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : 4096; }
  /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
  function chunkDelay(){ return cfgNum('bp_print_delay', 40); }
  function toast(m, err){ try{ if(typeof ssToast === 'function') ssToast(m, !!err); }catch(e){} }
@@ -29758,8 +29759,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready) return false;
- var W = Number(cfg.dots) || 576, fz = 48, lh = 54, ic = 38, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ if(!PEN.ready || (this._penB || 0) > 6500) return false; /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ var W = Number(cfg.dots) || 576, fz = 44, lh = 50, ic = 35, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
  var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
@@ -29779,39 +29780,9 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
- return true;
- }catch(e){ return false; }
- };
- /* b38.66: CONTROLLO BORSA a penna: riquadro con barra nera, e per ogni articolo casella da spuntare + numero in negativo + nome grande. true = stampato */
- Doc.prototype.penBorsa = function(arr){
- try{
- if(!PEN.ready || !arr || !arr.length) return false;
- var W = Number(cfg.dots) || 576, rowH = 54, tbH = 50, pad = 14, fz = 44, self = this;
- var c = document.createElement('canvas'), x = c.getContext('2d'), labs = arr.map(function(it){ return self.c(String(it.lab || '')); });
- x.font = fz + 'px ' + PEN.fam;
- var lx = 120, mw = 0; labs.forEach(function(l){ mw = Math.max(mw, x.measureText(l).width); });
- x.font = '40px ' + PEN.fam; var tw = x.measureText('CONTROLLO BORSA').width;
- var w = Math.min(W, Math.ceil(Math.max(lx + mw + pad + 8, tw + 2 * pad + 8, 330) / 8) * 8), h = tbH + arr.length * rowH + 14;
- c.width = w; c.height = h; x = c.getContext('2d');
- x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
- x.fillStyle = '#000'; x.fillRect(0, 0, w, tbH);
- x.fillStyle = '#fff'; x.font = '40px ' + PEN.fam; x.textBaseline = 'alphabetic'; x.lineWidth = 1; x.strokeStyle = '#fff';
- x.fillText('CONTROLLO BORSA', Math.round((w - tw) / 2), 38); x.strokeText('CONTROLLO BORSA', Math.round((w - tw) / 2), 38);
- x.strokeStyle = '#000'; x.lineWidth = 5; x.strokeRect(2.5, 2.5, w - 5, h - 5);
- arr.forEach(function(it, i){
-  var y = tbH + 8 + i * rowH;
-  x.strokeStyle = '#000'; x.lineWidth = 4; x.strokeRect(pad, y + 6, 30, 30);
-  if(it.n){ x.fillStyle = '#000'; x.fillRect(pad + 44, y + 2, 46, 40); x.fillStyle = '#fff'; x.font = 'bold 34px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(String(it.n), pad + 44 + 23, y + 34); x.textAlign = 'left'; }
-  x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1.1; x.font = fz + 'px ' + PEN.fam;
-  x.fillText(labs[i], lx, y + 36); x.strokeText(labs[i], lx, y + 36);
- });
- var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
- for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- this.st({a: 'c'}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
- this.pv.push('[ CONTROLLO BORSA ]'); arr.forEach(function(it){ self.pv.push('[ ] ' + (it.n ? it.n + ' x ' : '') + it.lab); });
  return true;
  }catch(e){ return false; }
  };
@@ -30892,7 +30863,14 @@ try{
      })();
      break;
     case 'borsa':
-     if(IBR1 && !PEN_DISABLED_NOW()){ d.gap(3); if(d.penBorsa(b.arr)){ d.rule('-'); break; } } /* b38.63: Ibrido 1 = CONTROLLO BORSA a penna in riquadro */
+     if(IBR1){ /* b38.68: Ibrido 1 = CONTROLLO BORSA in testo normale ma grande, in riquadro (barra nera + caselle + numero in negativo); niente immagine */
+      ls(52); d.gap(4); d.rule('='); d.bar('CONTROLLO BORSA', '', {c: 1, b: 1, h: 2});
+      b.arr.forEach(function(it){
+       var num = it.n ? ' ' + it.n + ' ' : '', lim = Math.max(6, Math.floor(cols / 2) - 5 - num.length), LL = wrapText(d.c(String(it.lab || '')), lim, lim, 0);
+       LL.forEach(function(t, k){ d.st({b: 1, w: 2, h: 2}); if(k === 0){ d.put('[ ] ', true); if(num){ rv(1); d.put(d.c(num), true); rv(0); } d.put(' ', true); d.put(t); } else d.put(rep(' ', 5 + num.length) + t); });
+      });
+      d.rule('='); d.gap(3); break;
+     }
      (function(){
       var cur = 7, first = true;
       d.st({b: 1}); d.put('BORSA: ', true);
