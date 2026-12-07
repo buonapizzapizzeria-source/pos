@@ -29215,7 +29215,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var COOLDOWN = 300, JOB_MAX = 90000, LOG_KEY = 'pos_print_logs', LOG_MAX = 20;
  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
  function cfgNum(k, d){ try{ var v = localStorage.getItem(k); if(v === null || v === '') return d; var n = Number(v); return (isFinite(n) && n >= 0) ? n : d; }catch(e){ return d; } }
- function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : 4096; } /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
+ function chunkSize(len){ var v = null; try{ v = localStorage.getItem('bp_print_chunk'); }catch(e){} if(v !== null && v !== '') return cfgNum('bp_print_chunk', 0); return (len || 0) <= 16384 ? 0 : (function(){ try{ return receiptStyle() === 'ibrido1' ? 1024 : 4096; }catch(e){ return 4096; } })(); } /* b38.63: Ibrido 1 ha righe immagine: pezzi da 1024 */
+ /* b38.46: Ibrido 2 = immagine grande, pezzi piccoli e lenti (la stampante perdeva byte a 4096/40ms) */ /* b38.43b: lavoro piccolo = un solo invio (come prima del passo 1) */
  function chunkDelay(){ return cfgNum('bp_print_delay', 40); }
  function toast(m, err){ try{ if(typeof ssToast === 'function') ssToast(m, !!err); }catch(e){} }
  function afterPrint(){ try{ window.__bpPrinting = false; }catch(e){} try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} }
@@ -29748,6 +29749,36 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  this.st({}); this.raw(pr.bytes); this.raw([0x0A]);
  var self = this; pr.lines.forEach(function(t, k){ self.pv.push((k ? rep(' ', 8) : ' ') + t); });
  return true;
+ };
+ /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
+ Doc.prototype.penSign = function(tag, text){
+ try{
+ if(!PEN.ready) return false;
+ var W = Number(cfg.dots) || 576, fz = 40, lh = 46, ic = 32, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ var c = document.createElement('canvas'), x = c.getContext('2d');
+ x.font = fz + 'px ' + PEN.fam;
+ var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
+ words.forEach(function(wd){ var tt = cur ? cur + ' ' + wd : wd; if(x.measureText(tt).width <= lim || !cur) cur = tt; else { lines.push(cur); cur = wd; } });
+ if(cur) lines.push(cur);
+ lines.forEach(function(l){ mw = Math.max(mw, x.measureText(l).width); });
+ var w = Math.min(W, Math.ceil((ind + mw + 10) / 8) * 8), h = lines.length * lh + 8;
+ c.width = w; c.height = h; x = c.getContext('2d');
+ x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+ var cx = pad + ic / 2, cy = 4 + lh / 2;
+ x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineCap = 'butt';
+ if(tag === 'SENZA'){ x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
+ else if(tag === 'EXTRA'){ var th = 8, L = ic; x.fillRect(cx - L / 2, cy - th / 2, L, th); x.fillRect(cx - th / 2, cy - L / 2, th, L); }
+ else if(tag === 'SOLO'){ x.fillRect(cx - ic / 2, cy - 9, ic, 6); x.fillRect(cx - ic / 2, cy + 3, ic, 6); }
+ else { x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.fillRect(cx - 2.5, cy - 9, 5, 11); x.fillRect(cx - 2.5, cy + 5, 5, 5); }
+ x.font = fz + 'px ' + PEN.fam; x.textBaseline = 'alphabetic'; x.lineWidth = 1.1;
+ lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
+ var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
+ for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
+ this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[tag] || '! ';
+ lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
+ return true;
+ }catch(e){ return false; }
  };
  /* v97: riga articolo a colonne fisse: qty (4) | nome (cols-4-8) | prezzo (8, a destra). A capo sotto il nome, mai sotto la quantita'. */
  Doc.prototype.item = function(qty, name, price, style, qw, pw){
@@ -30501,13 +30532,16 @@ try{
  function ibrMarksAscii(){ try{ return localStorage.getItem('bp_marks') === 'ascii'; }catch(e){ return false; } }
  function ibrDefMarks(d){ if(ibrMarksAscii()) return; d.raw([0x1B, 0x26, 3, 0x60, 0x60, 12].concat(IBR_G_D)); d.raw([0x1B, 0x26, 3, 0x7E, 0x7E, 12].concat(IBR_G_N)); }
  function ibrPutMarks(d, str, nolf){ var asc = ibrMarksAscii(); String(str).split(/([`~])/).forEach(function(q){ if(q === '`' || q === '~'){ if(asc) d.put(q === '`' ? '/!\\' : '(/)', true); else { d.raw([0x1B, 0x25, 1]); d.put(q, true); d.raw([0x1B, 0x25, 0]); } } else if(q) d.put(q, true); }); if(!nolf) d.put(''); }
+ var IBR1 = false; /* b38.63: Ibrido 1 = layout di Ibrido 2 + righe Senza / Extra / Note a penna (immagine piccola) */
  var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
  function ibrStyle(){ return receiptStyle(); }
+ function PEN_DISABLED_NOW(){ return !PEN.ready; }
+ function ibrPenOff(){ try{ return localStorage.getItem('bp_ibr1_pen') === '0'; }catch(e){ return false; } } /* emergenza: localStorage.bp_ibr1_pen='0' = Ibrido 1 senza penna (uguale a Ibrido 2) */
  var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
  function ibrMods(B, inf, noFry){
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
   var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(!(t || keep)) return;
-   if(IBR2){ t = t.replace(/[`~]/g, "'"); if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '`', s: t, dng: false}); return; } var mk = {SENZA: '~', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t)}); return; }
+   if(IBR2){ t = t.replace(/[`~]/g, "'"); if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '`', s: t, dng: false}); return; } var mk = {SENZA: '~', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t), tag: tag}); return; }
    B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
   if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
@@ -30750,6 +30784,10 @@ try{
     case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
     case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
     case 'sign':
+     if(IBR1 && b.tag && !b.dng && b.mk !== '`' && !PEN_DISABLED_NOW()){
+      var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
+      d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona; altrimenti segue il disegno grande di Ibrido 2 */
+     }
      (function(){
       var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
       if(!both){ inner = Math.max(6, W2 - ml - 1); LL = wrapText(tc, inner, inner, 0); }
@@ -30838,13 +30876,13 @@ try{
  function ibrDispatch(d, o, items, kind){
   var s = ibrStyle(); if(s !== 'ibrido1' && s !== 'ibrido2') return false;
   var mk = {b: d.buf.length, p: d.pv.length}, ns0 = cfg.ns;
-  cfg.ns = 'std'; d.dd = true; IBR2 = (s === 'ibrido2');
+  cfg.ns = 'std'; d.dd = true; IBR2 = true; IBR1 = (s === 'ibrido1' && !ibrPenOff()); /* b38.63: Ibrido 1 = Ibrido 2 + penna */
   try{
    var B = kind === 'k' ? ibrBuildKitchen(o, items) : ibrBuildReceipt(o, items);
    ibrEsc(d, B);
    return true;
   }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; return false; }
-  finally{ cfg.ns = ns0; IBR2 = false; }
+  finally{ cfg.ns = ns0; IBR2 = false; IBR1 = false; }
  }
  function newDoc(){ return new Doc({cols: Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
