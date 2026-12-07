@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v358: b38.71 (budget penna ridotto, stampa piu' sicura): solo nuovo nome cache.
  * v357: b38.70 (penna piu' piccola + budget byte): solo nuovo nome cache.
  * v356: b38.69 (Ibrido 1: PRIMA/DOPO FORNO e glutine/allergie a penna): solo nuovo nome cache.
  * v355: b38.68 (Ibrido 1: BORSA di nuovo in testo grande, penna solo Senza/Extra): solo nuovo nome cache.
@@ -41,7 +42,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v357';
+const CACHE = 'bp-pos-v358';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
