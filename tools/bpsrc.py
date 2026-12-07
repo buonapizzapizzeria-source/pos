@@ -60,6 +60,7 @@ def do_split(h=None):
     old = {}
     if os.path.exists(MAN):
         for e in json.load(open(MAN, encoding='utf8'))['parts']: old.setdefault((e['type'], e.get('open', '')), []).append(e)
+    os.makedirs(SRC, exist_ok=True)
     for f in os.listdir(SRC):
         p = os.path.join(SRC, f)
         if os.path.isdir(p):
