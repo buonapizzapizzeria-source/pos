@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.66 (Ibrido 1: CONTROLLO BORSA a penna in riquadro con caselle; righe Senza/Extra a penna piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.65 («baby» non genera piu' l'avviso Non riconosciuto) -->
 <!-- BUILD: voice-v2026-12-07-b38.63 (Ibrido 1 nuovo = Ibrido 2 con righe Senza / Extra / Note a penna con icona; Ibrido 2 invariato) -->
 <!-- BUILD: voice-v2026-12-07-b38.62 (voce: «baby» in Personalizza; correzioni dal registro voce 3-7/12: attorno a=tonno e, senza pietà, pizza Max, 4 formaggi, solo carne + salsa bianca + patatine) -->
@@ -29757,7 +29758,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  Doc.prototype.penSign = function(tag, text){
  try{
  if(!PEN.ready) return false;
- var W = Number(cfg.dots) || 576, fz = 40, lh = 46, ic = 32, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ var W = Number(cfg.dots) || 576, fz = 48, lh = 54, ic = 38, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
  var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
@@ -29769,8 +29770,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
  var cx = pad + ic / 2, cy = 4 + lh / 2;
  x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineCap = 'butt';
- if(tag === 'SENZA'){ x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
- else if(tag === 'EXTRA'){ var th = 8, L = ic; x.fillRect(cx - L / 2, cy - th / 2, L, th); x.fillRect(cx - th / 2, cy - L / 2, th, L); }
+ if(tag === 'SENZA'){ x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
+ else if(tag === 'EXTRA'){ var th = 10, L = ic; x.fillRect(cx - L / 2, cy - th / 2, L, th); x.fillRect(cx - th / 2, cy - L / 2, th, L); }
  else if(tag === 'SOLO'){ x.fillRect(cx - ic / 2, cy - 9, ic, 6); x.fillRect(cx - ic / 2, cy + 3, ic, 6); }
  else { x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.fillRect(cx - 2.5, cy - 9, 5, 11); x.fillRect(cx - 2.5, cy + 5, 5, 5); }
  x.font = fz + 'px ' + PEN.fam; x.textBaseline = 'alphabetic'; x.lineWidth = 1.1;
@@ -29780,6 +29781,36 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
+ return true;
+ }catch(e){ return false; }
+ };
+ /* b38.66: CONTROLLO BORSA a penna: riquadro con barra nera, e per ogni articolo casella da spuntare + numero in negativo + nome grande. true = stampato */
+ Doc.prototype.penBorsa = function(arr){
+ try{
+ if(!PEN.ready || !arr || !arr.length) return false;
+ var W = Number(cfg.dots) || 576, rowH = 54, tbH = 50, pad = 14, fz = 44, self = this;
+ var c = document.createElement('canvas'), x = c.getContext('2d'), labs = arr.map(function(it){ return self.c(String(it.lab || '')); });
+ x.font = fz + 'px ' + PEN.fam;
+ var lx = 120, mw = 0; labs.forEach(function(l){ mw = Math.max(mw, x.measureText(l).width); });
+ x.font = '40px ' + PEN.fam; var tw = x.measureText('CONTROLLO BORSA').width;
+ var w = Math.min(W, Math.ceil(Math.max(lx + mw + pad + 8, tw + 2 * pad + 8, 330) / 8) * 8), h = tbH + arr.length * rowH + 14;
+ c.width = w; c.height = h; x = c.getContext('2d');
+ x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+ x.fillStyle = '#000'; x.fillRect(0, 0, w, tbH);
+ x.fillStyle = '#fff'; x.font = '40px ' + PEN.fam; x.textBaseline = 'alphabetic'; x.lineWidth = 1; x.strokeStyle = '#fff';
+ x.fillText('CONTROLLO BORSA', Math.round((w - tw) / 2), 38); x.strokeText('CONTROLLO BORSA', Math.round((w - tw) / 2), 38);
+ x.strokeStyle = '#000'; x.lineWidth = 5; x.strokeRect(2.5, 2.5, w - 5, h - 5);
+ arr.forEach(function(it, i){
+  var y = tbH + 8 + i * rowH;
+  x.strokeStyle = '#000'; x.lineWidth = 4; x.strokeRect(pad, y + 6, 30, 30);
+  if(it.n){ x.fillStyle = '#000'; x.fillRect(pad + 44, y + 2, 46, 40); x.fillStyle = '#fff'; x.font = 'bold 34px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(String(it.n), pad + 44 + 23, y + 34); x.textAlign = 'left'; }
+  x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1.1; x.font = fz + 'px ' + PEN.fam;
+  x.fillText(labs[i], lx, y + 36); x.strokeText(labs[i], lx, y + 36);
+ });
+ var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
+ for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
+ this.st({a: 'c'}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ this.pv.push('[ CONTROLLO BORSA ]'); arr.forEach(function(it){ self.pv.push('[ ] ' + (it.n ? it.n + ' x ' : '') + it.lab); });
  return true;
  }catch(e){ return false; }
  };
@@ -30858,6 +30889,7 @@ try{
      })();
      break;
     case 'borsa':
+     if(IBR1 && !PEN_DISABLED_NOW()){ d.gap(3); if(d.penBorsa(b.arr)){ d.rule('-'); break; } } /* b38.63: Ibrido 1 = CONTROLLO BORSA a penna in riquadro */
      (function(){
       var cur = 7, first = true;
       d.st({b: 1}); d.put('BORSA: ', true);
