@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.69 (Ibrido 1: PRIMA/DOPO FORNO e senza glutine/allergie a penna; articoli sempre in grande) -->
 <!-- BUILD: voice-v2026-12-07-b38.68 (Ibrido 1: CONTROLLO BORSA in testo grande in riquadro, penna solo per Senza/Extra/note con tetto di byte) -->
 <!-- BUILD: voice-v2026-12-07-b38.67 (Ibrido 1: barre PIZZE / PANINI e conteggio piu' grandi) -->
 <!-- BUILD: voice-v2026-12-07-b38.66 (Ibrido 1: CONTROLLO BORSA a penna in riquadro con caselle; righe Senza/Extra a penna piu' grandi) -->
@@ -29759,8 +29760,8 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready || (this._penB || 0) > 6500) return false; /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
- var W = Number(cfg.dots) || 576, fz = 44, lh = 50, ic = 35, pad = 10, ind = ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ if(!PEN.ready || (this._penB || 0) > 8000) return false; /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ var W = Number(cfg.dots) || 576, fz = 44, lh = 50, ic = 35, pad = 10, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
  var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
@@ -29772,7 +29773,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
  var cx = pad + ic / 2, cy = 4 + lh / 2;
  x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineCap = 'butt';
- if(tag === 'SENZA'){ x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
+ if(plain){} else if(tag === 'SENZA'){ x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx - ic * 0.32, cy - ic * 0.32); x.lineTo(cx + ic * 0.32, cy + ic * 0.32); x.stroke(); }
  else if(tag === 'EXTRA'){ var th = 10, L = ic; x.fillRect(cx - L / 2, cy - th / 2, L, th); x.fillRect(cx - th / 2, cy - L / 2, th, L); }
  else if(tag === 'SOLO'){ x.fillRect(cx - ic / 2, cy - 9, ic, 6); x.fillRect(cx - ic / 2, cy + 3, ic, 6); }
  else { x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, ic / 2 - 2, 0, Math.PI * 2); x.stroke(); x.fillRect(cx - 2.5, cy - 9, 5, 11); x.fillRect(cx - 2.5, cy + 5, 5, 5); }
@@ -29781,7 +29782,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
  this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
- var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[tag] || '! ';
+ var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
  }catch(e){ return false; }
@@ -30547,7 +30548,7 @@ try{
  function ibrMods(B, inf, noFry){
   var FRX = /patatin|fritt|chips/i, f = function(a){ return noFry ? a.filter(function(x){ return !FRX.test(x); }) : a; };
   var add = function(tag, t, keep){ t = String(t == null ? '' : t).trim(); if(!(t || keep)) return;
-   if(IBR2){ t = t.replace(/[`~]/g, "'"); if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '`', s: t, dng: false}); return; } var mk = {SENZA: '~', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t), tag: tag}); return; }
+   if(IBR2){ t = t.replace(/[`~]/g, "'"); if(tag === 'EXTRA' && /senza\s+(lattosio|glutine)/i.test(t)){ B.push({k: 'sign', mk: '`', s: t, dng: false, tag: 'NOTA'}); return; } var mk = {SENZA: '~', EXTRA: '++', NOTA: '!', SOLO: '='}[tag] || '!', tx = (tag === 'SENZA' ? 'SENZA ' : (tag === 'SOLO' ? 'SOLO ' : '')) + t; B.push({k: 'sign', mk: mk, s: tx, dng: IBR_ALG.test(t), tag: tag}); return; }
    B.push({k: 'mod', tag: tag, s: t}); };
   var one = function(t){ t = String(t); if(/^senza\s+/i.test(t)) add('SENZA', t.replace(/^senza\s+/i, '')); else if(t.charAt(0) === '+') add('EXTRA', t.replace(/^\+\s*/, '')); else add('NOTA', t.replace(/^!\s*/, '')); };
   if(inf.gusti){ inf.gusti.parts.forEach(function(pt){ B.push({k: 'gusto', s: '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()}); (pt.mods || []).forEach(one); }); }
@@ -30785,12 +30786,13 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
-    case 'dng': (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
+    case 'dng': if(IBR1 && !PEN_DISABLED_NOW()){ d.gap(3); if(d.penSign('NOTA', String(b.s).charAt(0) + String(b.s).slice(1).toLowerCase())) break; }
+     (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
     case 'cbar': d.gap(7); d.bar(b.l, b.r, {b: 1, pad: 1, h: 2}); d.gap(4); break;
     case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
     case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
     case 'sign':
-     if(IBR1 && b.tag && !b.dng && b.mk !== '`' && !PEN_DISABLED_NOW()){
+     if(IBR1 && b.tag && !PEN_DISABLED_NOW()){ /* b38.69: anche glutine/allergeni a penna */
       var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
       d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona; altrimenti segue il disegno grande di Ibrido 2 */
      }
@@ -30804,6 +30806,10 @@ try{
     case 'forno':
      d.gap(4); d.bar(b.head, '', {c: 1, b: 1, h: 2});
      b.G.forEach(function(g){
+      if(IBR1 && !PEN_DISABLED_NOW()){ /* b38.69: PRIMA/DOPO FORNO a penna (le note), gli articoli restano in grande */
+       var pl = String(g.big || '').toLowerCase().replace(/(^|\s)([a-zà-ù])/g, function(m, a, c){ return a + c.toUpperCase(); }) + (g.small ? '  ·  ' + g.small : '');
+       d.gap(2); if(d.penSign('PLAIN', pl)) return;
+      }
       var bigL = d.c(g.big), sm = d.c(g.small);
       if(bigL.length * 2 + 1 + sm.length <= cols){ d.st({b: 1, w: 2, h: 2}); d.put(bigL, true); d.st({f: 'B'}); d.put(' ' + sm); }
       else { d.p(bigL, {b: 1, w: 2, h: 2}); d.p('  ' + sm, {f: 'B'}); }
