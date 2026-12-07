@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.73 (Ibrido 1: penna SOLO per Senza/Extra/Note/glutine-come-nota, forno e allergia di nuovo testo grande; budget 7000 byte, oltre = riga piccola in grassetto) -->
 <!-- BUILD: voice-v2026-12-07-b38.72 (Baby: chip tra Normale e XL nella scheda rapida (qs) e nella finestra Metà/Gusti (bp36G); stesso prezzo/ingredienti del Normale, riga size Baby) -->
 <!-- BUILD: voice-v2026-12-07-b38.71 (Ibrido 1: budget immagini penna 1800/2600 byte per ricevuta) -->
 <!-- BUILD: voice-v2026-12-07-b38.70 (Ibrido 1: penna piu' piccola, budget 3200-4200 byte per ricevuta, nessuna immagine oltre) -->
@@ -29765,7 +29766,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
- if(!PEN.ready || (this._penB || 0) > 1800) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
+ if(!PEN.ready || (this._penB || 0) > 7000) return false; /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
  var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
@@ -29786,7 +29787,7 @@ html:not(.x) body #userBar button#thermalToggleBtn.ap-off,#thermalToggleBtn.ap-o
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- if((this._penB || 0) + out.length > 2600) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+ if((this._penB || 0) + out.length > 8200) return false; this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
@@ -30791,15 +30792,15 @@ try{
     case 'dot': d.rule('.'); break;
     case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
-    case 'dng': if(IBR1 && !PEN_DISABLED_NOW()){ d.gap(3); if(d.penSign('NOTA', String(b.s).charAt(0) + String(b.s).slice(1).toLowerCase())) break; }
-     (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
+    case 'dng': (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
     case 'cbar': d.gap(7); d.bar(b.l, b.r, {b: 1, pad: 1, h: 2}); d.gap(4); break;
     case 'time': d.gap(3); d.p(b.s, {a: 'c', b: 1, w: b.w, h: b.h}); d.gap(3); break;
     case 'lines': (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: 'l'}, SZ[ln.sz || 'm']), 0); }); break;
     case 'sign':
      if(IBR1 && b.tag && !PEN_DISABLED_NOW()){ /* b38.69: anche glutine/allergeni a penna */
       var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
-      d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona; altrimenti segue il disegno grande di Ibrido 2 */
+      d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona */
+      d.p(({SENZA: '(/) ', EXTRA: '++ ', SOLO: '= '}[b.tag] || '! ') + d.c(ptxt), {b: 1, h: 2}, 3); break; /* b38.73: se la penna e' esaurita o spenta: riga piccola in grassetto (non il disegno grande) */
      }
      (function(){
       var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
@@ -30811,10 +30812,6 @@ try{
     case 'forno':
      d.gap(4); d.bar(b.head, '', {c: 1, b: 1, h: 2});
      b.G.forEach(function(g){
-      if(IBR1 && !PEN_DISABLED_NOW()){ /* b38.69: PRIMA/DOPO FORNO a penna (le note), gli articoli restano in grande */
-       var pl = String(g.big || '').toLowerCase().replace(/(^|\s)([a-zà-ù])/g, function(m, a, c){ return a + c.toUpperCase(); }) + (g.small ? '  ·  ' + g.small : '');
-       d.gap(2); if(d.penSign('PLAIN', pl)) return;
-      }
       var bigL = d.c(g.big), sm = d.c(g.small);
       if(bigL.length * 2 + 1 + sm.length <= cols){ d.st({b: 1, w: 2, h: 2}); d.put(bigL, true); d.st({f: 'B'}); d.put(' ' + sm); }
       else { d.p(bigL, {b: 1, w: 2, h: 2}); d.p('  ' + sm, {f: 'B'}); }
