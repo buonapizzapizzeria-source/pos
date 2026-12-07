@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-07-b38.76 (carrello: Prosciutto + Wurstel aggiunto sulla riga = Miami Beach; voce «prosciutto wurstel» di seguito = una pizza) -->
 <!-- BUILD: voice-v2026-12-07-b38.75 (bpRecipeSwap: Prosciutto + Wurstel = Miami Beach (stessi ingredienti = pizza e prezzo del listino, senza extra); Ibrido 1: penna tutto-o-niente, niente righe miste) -->
 <!-- BUILD: voice-v2026-12-07-b38.74 (Ibrido 1: orderDoc ricostruisce con meno penna se ricevuta+comanda > 14500 byte, cosi' l'invio resta unico <16 KB) -->
 <!-- BUILD: voice-v2026-12-07-b38.73 (Ibrido 1: penna SOLO per Senza/Extra/Note/glutine-come-nota, forno e allergia di nuovo testo grande; budget 7000 byte, oltre = riga piccola in grassetto) -->
@@ -38832,6 +38833,66 @@ body.qs-lock{overflow:hidden}
 })();
 </script>
 
+<script id="bpRecipeJs">
+/* ===== b38.76 · ricetta uguale a una pizza del listino: (1) carrello: pizza + Senza/Extra = ingredienti identici a un'altra pizza -> diventa quella pizza al suo prezzo (anche dopo modifica Ingredienti sulla riga); (2) voce: «prosciutto wurstel» detto di seguito = UNA pizza (Miami Beach) invece di due righe. Solo livelli nuovi: bpCartBefore + bpAddSpokenLayer(110). ===== */
+(function(){
+ 'use strict';
+ try{
+  function prodOf(it){ try{ var m = getActiveMenu() || []; for(var i = 0; i < m.length; i++) if(String(m[i].id) === String(it.menu_id)) return m[i]; }catch(e){} return null; }
+  function plain(it){ return it && !it.menu && !(it.removedIngs && it.removedIngs.length) && !(it.addedIngs && it.addedIngs.length) && it.size === 'Normale'; }
+  function flash(n){ try{ bpFlash('✨ ' + n); }catch(e){} }
+  /* 1) carrello */
+  bpCartBefore(function(){
+   try{
+    if(!window.bpRecipeSwap) return;
+    var ents = Array.from(cart.entries()), changed = false, out = [], idx = {}, named = null;
+    ents.forEach(function(e){
+     var k = e[0], it = e[1], rem = it.removedIngs || [], add = it.addedIngs || [];
+     if(it.menu || /baby/i.test(String(it.size || '')) || !it.menu_id || !(rem.length || add.length)){ out.push([k, it]); return; }
+     var p = prodOf(it), q = p ? window.bpRecipeSwap(p, it.size, rem, add) : null;
+     if(!q){ out.push([k, it]); return; }
+     var base = pkSizePrice(q, it.size), nk = q.id + '-' + it.size + '-base';
+     var ni = Object.assign({}, it, {menu_id: q.id, name: q.name, category: q.category || '', baseDesc: q.description || '', basePrice: base, extraPrice: 0, price: base, removedIngs: [], addedIngs: []});
+     changed = true; named = q.name; out.push([nk, ni]);
+    });
+    if(!changed) return;
+    var seen = {}, res = [];
+    out.forEach(function(e){ if(seen[e[0]] !== undefined){ res[seen[e[0]]][1].qty += e[1].qty; } else { seen[e[0]] = res.length; res.push([e[0], Object.assign({}, e[1])]); } });
+    cart.clear(); res.forEach(function(e){ cart.set(e[0], e[1]); });
+    flash(named);
+   }catch(e){ try{ console.warn('[bp] recipe cart', e); }catch(_){} }
+  });
+  /* 2) voce: due pizze dette di seguito senza congiunzione = una pizza con quegli ingredienti */
+  function esc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  if(typeof bpAddSpokenLayer === 'function') bpAddSpokenLayer(110, function(t, isAuto, next){
+   var before = {}, r;
+   try{ cart.forEach(function(v, k){ before[k] = v.qty; }); }catch(e){}
+   r = next(t, isAuto);
+   try{
+    var tt = ingNorm(String(t || '')), news = [];
+    cart.forEach(function(v, k){ var d = v.qty - (before[k] || 0); if(d === 1 && plain(v)) news.push({k: k, it: v}); });
+    if(news.length >= 2 && window.bpRecipeSwap){
+     for(var i = 0; i < news.length; i++) for(var j = 0; j < news.length; j++){
+      if(i === j) continue;
+      var A = news[i], B = news[j], a = ingNorm(A.it.name), b = ingNorm(B.it.name);
+      if(!new RegExp('(^|\\s)' + esc(a) + '\\s+(con\\s+)?' + esc(b) + '(\\s|$)').test(tt)) continue;
+      var pa = prodOf(A.it), pb = prodOf(B.it); if(!pa || !pb) continue;
+      var q = window.bpRecipeSwap(pa, 'Normale', [], (parseIngredients(pb.description) || []).filter(function(x){ return (parseIngredients(pa.description) || []).map(ingNorm).indexOf(ingNorm(x)) < 0; }));
+      if(!q || String(q.id) === String(pb.id)) continue;
+      var ca = cart.get(A.k), cb = cart.get(B.k); if(!ca || !cb) continue;
+      if(ca.qty > 1) ca.qty -= 1; else cart.delete(A.k);
+      if(cb.qty > 1) cb.qty -= 1; else cart.delete(B.k);
+      ssCartAdd(q, 'Normale', 1, [], [], false);
+      renderCart(); flash(q.name);
+      return r;
+     }
+    }
+   }catch(e){ try{ console.warn('[bp] recipe voce', e); }catch(_){} }
+   return r;
+  });
+ }catch(e){ try{ console.error('[bp] bpRecipeJs', e); }catch(_){} }
+})();
+</script>
 <script id="bpBabyModalJs">
 /* ===== b38.61 · «Baby» anche nella finestra Personalizza: terzo formato accanto a Normale/Maxi, stesso prezzo e ingredienti del Normale, modificabili (Senza / Extra). Aggiunge una riga separata size="Baby" (come il pulsante 👶 della scheda, bpSsAddItem). Solo livello nuovo sopra ssOpen/ssClose/ssCtx/ssDrawCust ===== */
 (function(){
