@@ -171,9 +171,9 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-07-b38.80` |
+| البيلد | `voice-v2026-12-07-b38.81` |
 | الاعتماد | ⏳ b38.20: الشكل على الموبايل تمام (تأكيدك 4/12)؛ b38.38 معتمد على أجهزة المحل (تأكيدك 5/12: الصور والكود والـQR والطباعة)؛ من b38.39 لحد b38.42 لسه |
-| الكاش | `sw.js` = `bp-pos-v367` · `sw-order.js` = `bp-order-v103` (صور: `bpimg-v1`) |
+| الكاش | `sw.js` = `bp-pos-v368` · `sw-order.js` = `bp-order-v104` (صور: `bpimg-v1`) |
 | نسخة الرجوع | b38.15 |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -249,5 +249,6 @@
 - b38.77 دمج وصفة بالميكروفون + قاعدة Miami Beach · كاش sw v364 · sw-order v100
 - b38.78 قارئ الصوت: prosciutto wurstel = Miami Beach، beach مش Bacio · كاش sw v365 · sw-order v101
 - b38.79 مقارنة المكونات بالشكل القانوني (حل Prosciutto+Wurstel بالصوت) · كاش sw v366 · sw-order v102
+- b38.81 إعادة تصميم نافذة «منتج جديد» (حقل+✖+🎤 على نفس السطر، بطاقات ملونة، أزرار حفظ ثابتة) + صورة «Pane Vuoto» (img/7c47b036ef.webp) + توحيد Pomodoro/Mozzarella في قاعدة البيانات (86 صنف، نسخة احتياطية menu_desc_backup_20261207) · كاش sw v368 · sw-order v104
 - b38.80 زرار توحيد المكونات (Pom/mozz) في إدارة المنتجات · كاش sw v367 · sw-order v103
 

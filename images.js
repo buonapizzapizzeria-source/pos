@@ -162,5 +162,6 @@ window.__BPI=[
 "img/0898851cc6.webp",
 "img/f7094d830c.webp",
 "img/96b4e92bc2.jpg",
-"img/4e34bfa1c6.webp"
+"img/4e34bfa1c6.webp",
+"img/7c47b036ef.webp"
 ];
