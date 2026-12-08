@@ -423,7 +423,30 @@
  }
 
  /* nome della festa/modalità, stampato accanto ad ASPORTO sugli ordini con numero di sala */
- function salaTag(o){ if(!no(o)) return ''; var l = (typeof CFG !== 'undefined' && CFG && CFG.modes) || [], m = l.filter(function(x){ return x.id === CFG.active; })[0] || l[0]; return String((m && m.n) || 'EVENTO').toUpperCase(); }
+ function salaTag(o){
+  if(!no(o)) return '';
+  var l = (CFG && CFG.modes) || [], m = l.filter(function(x){ return x.id === CFG.active; })[0] || l[0];
+  /* il nome della modalita' vale solo per gli ordini di oggi: i vecchi restano «EVENTO» */
+  var fresh = !o.created_at || Date.now() - Date.parse(o.created_at) < 18 * 3600000;
+  return String((fresh && m && m.n) || 'EVENTO').toUpperCase();
+ }
+ /* b38.110: in Ordini e Storico gli ordini della festa hanno una fascia viola con nome e numero */
+ function mark(listId){
+  if(listId !== 'openOrders' && listId !== 'allOrders') return;
+  var box = el(listId); if(!box) return;
+  var byId = {}; try{ orders.forEach(function(o){ byId[String(o.id)] = o; }); }catch(e){}
+  Array.prototype.forEach.call(box.querySelectorAll('.order'), function(c){
+   var o = byId[String(bpOrderKey(c))], t = o && cfgOn() ? salaTag(o) : '', tag = c.querySelector(':scope>.bp-ev');
+   c.classList.toggle('bp-evc', !!t);
+   if(!t){ if(tag) tag.remove(); return; }
+   if(!tag){ tag = document.createElement('div'); tag.className = 'bp-ev'; tag.setAttribute('data-noar', '1'); c.insertBefore(tag, c.firstChild); }
+   var txt = '\uD83C\uDFAA ' + t + ' \u00B7 N.' + no(o);
+   if(tag.textContent !== txt) tag.textContent = txt;
+  });
+ }
+ window.bpOrderListAfter = window.bpOrderListAfter || [];
+ window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
