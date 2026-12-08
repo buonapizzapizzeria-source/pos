@@ -435,6 +435,7 @@
  function mark(listId){
   if(listId !== 'openOrders' && listId !== 'allOrders') return;
   var box = el(listId); if(!box) return;
+  if(listId === 'openOrders') doneBox();
   var byId = {}; try{ orders.forEach(function(o){ byId[String(o.id)] = o; }); }catch(e){}
   Array.prototype.forEach.call(box.querySelectorAll('.order'), function(c){
    var o = byId[String(bpOrderKey(c))], t = o && cfgOn() ? salaTag(o) : '', tag = c.querySelector(':scope>.bp-ev');
@@ -488,13 +489,30 @@
     if(served(o)) h += btn('cash', '\uD83D\uDCB6 ' + L('Incassa', 'حصّل'));
     else {
      if(normStatus(o.status) === 'Pronto') h += btn('back', '\u21A9\uFE0F ' + L('Non pronto', 'مش جاهز'));
+     else if(String(o.id).indexOf('OFF-') !== 0){
+      var first = linkFrom && find(linkFrom);
+      h += btn('link', first ? (first.id === o.id ? '\u2716 ' + L('Annulla legame', 'إلغاء الربط') : '\uD83D\uDD17 ' + L('Lega con', 'اربط مع') + ' ' + esc(label(first))) : '\uD83D\uDD17 ' + L('Lega', 'اربط'));
+     }
+     if(o.sala_group){
+      var mates = list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; });
+      if(mates.length) h += btn('unlink', '\u2702\uFE0F ' + L('Slega da', 'فك من') + ' ' + esc(mates.map(label).join(', ')));
+     }
      h += btn('give', o.table_no ? '\uD83C\uDF7D\uFE0F ' + L('Servito', 'اتقدّم') : '\u2705 ' + L('Consegnato', 'اتسلّم'));
     }
    }
   }catch(e){}
+  c.classList.toggle('bp-evsel', !!h && !!linkFrom && !!o && String(linkFrom) === String(o.id));
   if(!h){ if(r) r.remove(); return; }
   if(!r){ r = document.createElement('div'); r.className = 'bp-evrow no-print'; r.setAttribute('data-noar', '1'); c.appendChild(r); }
   if(r._h !== h){ r._h = h; r.innerHTML = h; }
+ }
+ function doneBox(){
+  var box = el('openOrders'), d = document.getElementById('bpEvDone'); if(!box) return;
+  var dn = []; try{ if(cfgOn() && window.bpSala && window.bpSala.can()) dn = done10(); }catch(e){}
+  if(!dn.length){ if(d) d.remove(); return; }
+  if(!d){ d = document.createElement('div'); d.id = 'bpEvDone'; d.className = 'no-print'; d.setAttribute('data-noar', '1'); box.parentNode.insertBefore(d, box.nextSibling); }
+  var h = '<b>\u2705 ' + L('Festa: consegnati (tocca per riportare)', 'المناسبة: اتسلّموا (دوس للرجوع)') + '</b><div>' + dn.map(function(o){ return '<button type="button" data-oid="' + esc(o.id) + '">\u21A9\uFE0F ' + esc(no(o)) + '</button>'; }).join('') + '</div>';
+  if(d._h !== h){ d._h = h; d.innerHTML = h; }
  }
  var actBusy = {};
  async function cardAct(a, id){
@@ -502,7 +520,8 @@
   actBusy[id] = 1;
   try{
    /* qui non c'è «annulla»: un tocco per sbaglio non deve chiudere l'ordine */
-   if(a !== 'give' || !(paid(o) || o.table_no) || confirm('#' + o.id + ' \u00B7 ' + label(o) + ' \u2014 ' + (o.table_no ? L('Servito al tavolo?', 'اتقدّم على الترابيزة؟') : L('Consegnato al cliente?', 'اتسلّم للزبون؟')))){
+   var ask = a === 'undo' ? confirm('#' + o.id + ' \u00B7 ' + label(o) + ' \u2014 ' + L('Riportarlo in Ordini come Pronto? Il numero viene richiamato.', 'ترجّعه لـOrdini جاهز؟ الرقم هيتنده تاني.')) : null;
+   if(a === 'undo' ? ask : a !== 'give' || !(paid(o) || o.table_no) || confirm('#' + o.id + ' \u00B7 ' + label(o) + ' \u2014 ' + (o.table_no ? L('Servito al tavolo?', 'اتقدّم على الترابيزة؟') : L('Consegnato al cliente?', 'اتسلّم للزبون؟')))){
     await act(a, o);
     if(a !== 'qr'){ await loadOrders(); mark('openOrders'); }
    }
@@ -551,6 +570,7 @@
  document.addEventListener('click', function(e){
   var rc = e.target.closest && e.target.closest('.bp-evcall'); if(rc){ e.preventDefault(); e.stopPropagation(); recall(rc); return; }
   var ac = e.target.closest && e.target.closest('.bp-evrow'); if(ac){ e.preventDefault(); e.stopPropagation(); var x = e.target.closest('[data-evact]'); if(x) cardAct(x.getAttribute('data-evact'), x.getAttribute('data-oid')); return; }
+  var un = e.target.closest && e.target.closest('#bpEvDone [data-oid]'); if(un){ e.preventDefault(); e.stopPropagation(); cardAct('undo', un.getAttribute('data-oid')); return; }
   var b = e.target.closest && e.target.closest('[data-evsw]'); if(!b) return;
   e.preventDefault(); e.stopPropagation(); swap(b.getAttribute('data-oid'), b.getAttribute('data-evsw'));
  }, true);
@@ -565,7 +585,7 @@
  });
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
- (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:97;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; st.textContent += 'html body .order>.bp-evrow,html body #openOrders .order>.bp-evrow.bp-evrow.bp-evrow{display:flex!important;gap:6px;order:98;grid-column:1/-1;flex:1 0 100%;width:100%;margin:6px 0 0}html body #openOrders .order>.bp-evrow>button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 4px;border:2px solid #6d28d9;border-radius:12px;background:#fff;color:#5b21b6;font-weight:900;font-size:14px;line-height:1.15;box-shadow:none}'; document.head.appendChild(st); })();
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:97;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; st.textContent += 'html body .order>.bp-evrow,html body #openOrders .order>.bp-evrow.bp-evrow.bp-evrow{display:flex!important;flex-wrap:wrap;gap:6px;order:98;grid-column:1/-1;flex:1 0 100%;width:100%;margin:6px 0 0}html body #openOrders .order>.bp-evrow>button{flex:1 1 30%;min-width:0;min-height:44px;margin:0;padding:6px 4px;border:2px solid #6d28d9;border-radius:12px;background:#fff;color:#5b21b6;font-weight:900;font-size:14px;line-height:1.15;box-shadow:none}html body #openOrders>.order.bp-evsel{outline:5px solid #175cd3!important;outline-offset:4px}#bpEvDone{margin:14px 0 90px;padding:10px;border:2px dashed #6d28d9;border-radius:14px;color:#5b21b6;font-size:14px}#bpEvDone div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#bpEvDone button{min-height:42px;min-width:80px;border:0;border-radius:10px;background:#ede9fe;color:#4c1d95;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
