@@ -69,4 +69,9 @@ html body .order.bpcc-has,html body .route-stop-item.bpcc-has{background:#ffd9d6
 html body .order.bpcc-has.bpcc-done,html body .route-stop-item.bpcc-has.bpcc-done{background:#fbeeea!important}
 html body .bpcc-has.bpcc-done{box-shadow:0 0 0 2px #b4836f!important}
 .bpcc-has.bpcc-done::before{background:#8a6257}
+html body #openOrders .order.bpcc-has.bpcc-tagged::before,html body #allOrders .order.bpcc-has.bpcc-tagged::before{display:none}
+html body .order>.bpcc-tag,html body #openOrders .order>.bpcc-tag.bpcc-tag.bpcc-tag{display:block!important;grid-column:1/-1;flex:1 0 100%;width:100%;box-sizing:border-box;margin:0 0 6px;min-height:42px;padding:8px;border:0;border-radius:10px;background:#b42318;color:#fff;font:900 15px/1.3 system-ui,sans-serif;text-align:center;box-shadow:none;cursor:pointer}
+html body #openOrders .order.bpcc-done>.bpcc-tag.bpcc-tag.bpcc-tag,html body #allOrders .order.bpcc-done>.bpcc-tag{background:#8a6257}
+html body #openOrders .order.ocf-min>.bpcc-tag.bpcc-tag.bpcc-tag{order:-1;margin:6px 0 0}
+body:has(#bpCcAdm) #bpCcOnline{display:none}
 #openOrders .order.bpcc-has,#allOrders .order.bpcc-has,.route-stop-item.bpcc-has,.pz-row.bpcc-has{flex-wrap:wrap}
