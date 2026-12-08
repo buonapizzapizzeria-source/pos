@@ -45,7 +45,7 @@
 
  /* ---------- stili ---------- */
  var css = document.createElement('style');
- css.textContent = '#bpSalaFab{position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;border:0;border-radius:999px;padding:12px 16px;font-weight:900;font-size:15px;background:#344054;color:#fff;box-shadow:0 6px 18px #0004}'
+ css.textContent = '#bpSalaFab{position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;border:0;border-radius:999px;padding:12px 16px;font-weight:900;font-size:15px;background:#344054;color:#fff;border:2px solid #fff;transform:translateZ(0)}' /* niente ombra sfocata e livello proprio: non si ridisegna mentre si scorre */
   + '#bpSalaFab.on{background:#e8590c}#bpSalaFab b{background:#fff;color:#1f2328;border-radius:999px;padding:1px 8px;margin-inline-start:6px}'
   + '.bpsl-w{position:fixed;inset:0;z-index:100000;background:#f6f4ef;color:#1f2328;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px 90px}'
   + '.bpsl-ask{position:fixed;inset:0;z-index:100001;background:#0009;display:flex;align-items:flex-end;justify-content:center}'
@@ -202,7 +202,7 @@
  function btnPref(){ try{ return localStorage.getItem('bp_sala_btn') || 'auto'; }catch(e){ return 'auto'; } }
  function paintSet(can){
   var c = document.getElementById('bpSalaSet'); if(!c) return;
-  c.style.display = can ? '' : 'none'; if(!can) return;
+  var d = can ? '' : 'none'; if(c.style.display !== d) c.style.display = d; if(!can) return;
   var p = btnPref(), box = c.querySelector('[data-body]'), key = p + (mode() ? 1 : 0) + L('a', 'b');
   if(box.getAttribute('data-key') === key) return;
   box.setAttribute('data-key', key);
@@ -218,6 +218,8 @@
   else if(s === 'modes') window.bpSalaModes();
   else { try{ localStorage.setItem('bp_sala_btn', s); }catch(x){} paintFab(); }
  });
+ /* b38.98: nello Storico la sala non disegna niente: lo scorrimento deve restare leggero anche a evento acceso */
+ function quiet(){ var t = document.getElementById('allTab'); return !!(t && !t.classList.contains('hidden')); }
  function paintFab(){
   var f = document.getElementById('bpSalaFab'), role = ''; try{ role = BP_ROLE; }catch(e){}
   var logged = false; try{ logged = !!role; }catch(e){}
@@ -225,12 +227,13 @@
   paintSet(can);
   /* di norma nascosto: compare solo con l'evento acceso o con ordini di sala aperti (scelta per dispositivo) */
   var bar = document.getElementById('bpSalaBar'), pref = btnPref(), show = can && !(bar && bar.offsetParent) && /* la barra sala ha già il suo 📣 */ (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
+  if(show && quiet()) show = false;
   if(!show){ if(f) f.remove(); return; }
   if(!f){ f = document.createElement('button'); f.id = 'bpSalaFab'; f.type = 'button'; f.setAttribute('data-noar', '1'); f.onclick = openBoard; document.body.appendChild(f); }
   var n = list().filter(function(o){ return !served(o); }).length;
   var h = '📣 ' + L('Sala', 'الصالة') + (n ? '<b>' + n + '</b>' : '');
   if(f.innerHTML !== h) f.innerHTML = h;
-  f.className = mode() ? 'on' : '';
+  var cl = mode() ? 'on' : ''; if(f.className !== cl) f.className = cl;
  }
  function render(){
   paintFab();
