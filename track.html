@@ -509,7 +509,7 @@ window.addEventListener('focus', load);
   async function go(){
     try{ var r=await sb.rpc('bp_sala_track',{p_token:token}); var d=r&&r.data;
       if(!d||!d.n){ if(++tries<3) setTimeout(go,4000); return; }
-      box.innerHTML='<div class="card" style="text-align:center"><p class="sub">Il tuo numero</p><div style="font-size:96px;font-weight:900;line-height:1">'+esc(d.n)+'</div><p class="sub">Quando è pronto, ritira al banco. '+(d.paid?'✅ Pagato':'💶 Da pagare al banco')+'</p></div>';
+      box.innerHTML='<div class="card" style="text-align:center"><p class="sub">'+(d.tbl?'Il tuo tavolo':'Il tuo numero')+'</p><div style="font-size:96px;font-weight:900;line-height:1">'+esc(d.tbl||d.n)+'</div><p class="sub">'+(d.tbl?'Te lo portiamo al tavolo. ':'Quando è pronto, ritira al banco. ')+'+(d.paid?'✅ Pagato':'💶 Da pagare al banco')+'</p></div>';
       setTimeout(go,15000);
     }catch(_){ if(++tries<3) setTimeout(go,4000); }
   }

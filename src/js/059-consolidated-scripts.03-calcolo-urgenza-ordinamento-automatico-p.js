@@ -678,8 +678,8 @@ function splitTimeAndNotes(rawNotes){
  cashInfo = cm[1].trim();
  str = cm[2].trim();
  }
- let salaTag = (String(rawNotes||'').match(/\[SALA(?: [A-Z]\d+)?\]/) || [''])[0]; /* b38.93 */
- str = str.replace(/\s*\[SALA(?: [A-Z]\d+)?\]/g, '').trim();
+ let salaTag = (String(rawNotes||'').match(/\[(?:SALA(?: [A-Z]\d+)?|SERVITO)\]/g) || []).join(' '); /* b38.93 */
+ str = str.replace(/\s*\[(?:SALA(?: [A-Z]\d+)?|SERVITO)\]/g, '').trim();
  return { time, cashInfo, cleanNotes: str, paid, salaTag };
 }
 

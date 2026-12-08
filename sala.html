@@ -34,11 +34,33 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
 .k div{font-size:2.8vh;font-weight:700;border-top:1px solid #ddd;padding:.4vh 0}
 .empty{font-size:3vh;opacity:.5}
 #err{font-size:2.2vh;color:#fdb022}
+.last b.t{font-size:20vh;line-height:1.5}
+#scene{position:fixed;inset:0;background:#111418;display:none;flex-direction:column;padding:3vh 3vw;z-index:5}
+#scene.on{display:flex;animation:in .7s ease-out}@keyframes in{from{opacity:0;transform:scale(.97)}}
+#scene h1{font-size:6vh;margin-bottom:2vh;text-align:center}
+.mn{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:2vh 1.4vw;min-height:0}
+.it{background:#1c2127;border-radius:2vh;overflow:hidden;display:flex;flex-direction:column;min-height:0;animation:up .6s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(4vh)}}
+.it i{flex:1;min-height:0;background:#2a3038 center/cover;display:grid;place-items:center;font:normal 10vh system-ui}
+.it p{padding:.8vh .8vw;font-size:2.8vh;font-weight:800;display:flex;justify-content:space-between;gap:.5vw}
+.it p b{color:#fdb022;white-space:nowrap}
+.it small{padding:0 .8vw 1vh;font-size:1.9vh;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr{flex:1;display:flex;justify-content:center;align-items:center;gap:3vw}
+.pz{text-align:center;width:28vw}
+.pz .disc{width:26vh;height:26vh;margin:0 auto 2vh;border-radius:50%;background:#f3d9a4 center/cover;border:1.6vh solid #d9a85c;animation:spin 14s linear infinite}
+.pz.s0 .disc{background-image:none!important}.pz.s2 .disc{box-shadow:0 0 6vh 2vh #e8590c;animation:spin 14s linear infinite,hot 1.2s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes hot{to{box-shadow:0 0 9vh 3vh #fdb022}}
+.pz b{display:block;font-size:7vh}.pz span{display:block;font-size:3vh;font-weight:700}.pz em{display:block;font-style:normal;font-size:2.6vh;color:#fdb022;margin-top:1vh}
+.qz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5vh;max-width:75vw;margin:0 auto;width:100%;text-align:center}
+.qz h3{font-size:6vh}.qz div{font-size:4.6vh;font-weight:800;background:#1c2127;border-radius:2vh;padding:2vh}
+.qz div.ok{animation:ok .4s 7s forwards}@keyframes ok{to{background:#067647;transform:scale(1.05)}}
+.bar{height:1.4vh;background:#e8590c;border-radius:1vh;animation:bar 7s linear forwards}@keyframes bar{to{width:0}}
 </style>
 </head>
 <body>
 <header><span id="brand" data-tpl="restaurant.name"></span><span id="err"></span><button id="snd" type="button">🔊 Attiva audio</button></header>
 <main id="m"></main>
+<div id="scene"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 (function(){
@@ -63,6 +85,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .55);
   });
  }
+ function nm(r){ return r.tbl ? 'Tavolo ' + r.tbl : String(r.n); }
  function announce(n, test){
   if(!soundOn) return;
   queue.push({n: n, test: test}); pump();
@@ -75,7 +98,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
   setTimeout(function(){
    try{
     if(x.test || !window.speechSynthesis) return end();
-    var u = new SpeechSynthesisUtterance('Numero ' + String(x.n).replace(/^([A-Z])/, '$1 ') + '!');
+    var u = new SpeechSynthesisUtterance(/^Tavolo/.test(x.n) ? x.n + ', pronto!' : 'Numero ' + String(x.n).replace(/^([A-Z])/, '$1 ') + '!');
     u.lang = 'it-IT'; u.rate = .9; u.onend = end; u.onerror = end; speechSynthesis.speak(u);
     setTimeout(end, 5000);
    }catch(e){ end(); }
@@ -85,7 +108,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
  function paint(rows){
   if(kitchen){
    var w = rows.filter(function(r){ return !ready(r); });
-   m.innerHTML = w.map(function(r){ return '<div class="k"><b class="n">' + esc(r.n) + '</b>' + r.items.map(function(i){ return '<div>' + esc(i.q) + '× ' + esc(i.n) + (i.s && i.s !== 'Normale' ? ' (' + esc(i.s) + ')' : '') + '</div>'; }).join('') + '</div>'; }).join('') || '<p class="empty">Nessun ordine in attesa</p>';
+   m.innerHTML = w.map(function(r){ return '<div class="k"><b class="n">' + esc(nm(r)) + '</b>' + r.items.map(function(i){ return '<div>' + esc(i.q) + '× ' + esc(i.n) + (i.s && i.s !== 'Normale' ? ' (' + esc(i.s) + ')' : '') + '</div>'; }).join('') + '</div>'; }).join('') || '<p class="empty">Nessun ordine in attesa</p>';
    return;
   }
   var rd = rows.filter(ready), wt = rows.filter(function(r){ return !ready(r); });
@@ -94,28 +117,79 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
   rd.slice().sort(function(a, b){ return (b.ago || 0) - (a.ago || 0); }).forEach(function(r){
    var s = seen[r.id], step = Math.min(2, Math.floor((r.ago || 0) / 300));
    alive[r.id] = 1;
-   if(!s || s.calls !== r.calls){ seen[r.id] = {calls: r.calls, step: step}; if(!first){ flashId = r.id; announce(r.n); } }
-   else if(step > s.step){ s.step = step; announce(r.n); }
+   if(!s || s.calls !== r.calls){ seen[r.id] = {calls: r.calls, step: step}; if(!first){ flashId = r.id; announce(nm(r)); showNumbers(); } }
+   else if(step > s.step){ s.step = step; announce(nm(r)); showNumbers(); }
   });
   Object.keys(seen).forEach(function(k){ if(!alive[k]) delete seen[k]; });
   first = false;
   var newest = rd.slice().sort(function(a, b){ return (a.ago || 0) - (b.ago || 0); })[0];
   var flash = newest && flashId === newest.id; if(flash) flashId = null;
   var oldest = rd.filter(function(r){ return !newest || r.id !== newest.id; }).sort(function(a, b){ return (b.ago || 0) - (a.ago || 0); });
-  var html = '<section>' + (newest ? '<div class="last' + (flash ? ' flash' : '') + '"><small>Ritira al banco</small><b>' + esc(newest.n) + '</b></div>' : '<h2>✅ Pronti</h2><p class="empty">—</p>')
-   + (oldest.length ? '<h2>⏳ Pronti, ti aspettiamo</h2><div class="nums">' + oldest.map(function(r){ var mn = Math.floor((r.ago || 0) / 60); return '<span class="chip' + (mn >= 5 ? ' late' : '') + '">' + esc(r.n) + '<small>' + mn + ' min</small></span>'; }).join('') + '</div>' : '')
-   + '</section><section class="wait"><h2>👨‍🍳 In preparazione</h2><div class="nums">' + (wt.map(function(r){ return '<span class="chip">' + esc(r.n) + '</span>'; }).join('') || '<p class="empty">—</p>') + '</div></section>';
-  if(!flash && m.querySelector('.last.flash') && newest && m.querySelector('.last b').textContent === String(newest.n)) html = html.replace('class="last"', 'class="last flash"');
+  var html = '<section>' + (newest ? '<div class="last' + (flash ? ' flash' : '') + '"><small>' + (newest.tbl ? 'Arriva al tavolo' : 'Ritira al banco') + '</small><b' + (newest.tbl ? ' class="t"' : '') + '>' + esc(nm(newest)) + '</b></div>' : '<h2>✅ Pronti</h2><p class="empty">—</p>')
+   + (oldest.length ? '<h2>⏳ Pronti, ti aspettiamo</h2><div class="nums">' + oldest.map(function(r){ var mn = Math.floor((r.ago || 0) / 60); return '<span class="chip' + (mn >= 5 ? ' late' : '') + '">' + esc(nm(r)) + '<small>' + mn + ' min</small></span>'; }).join('') + '</div>' : '')
+   + '</section><section class="wait"><h2>👨‍🍳 In preparazione</h2><div class="nums">' + (wt.map(function(r){ return '<span class="chip">' + esc(nm(r)) + '</span>'; }).join('') || '<p class="empty">—</p>') + '</div></section>';
+  if(!flash && m.querySelector('.last.flash') && newest && m.querySelector('.last b').textContent === nm(newest)) html = html.replace('class="last"', 'class="last flash"');
   if(m._h !== html){ m._h = html; m.innerHTML = html; }
  }
  var busy = false;
  async function load(){
   if(busy) return; busy = true;
-  try{ var r = await sb.rpc('bp_sala_board'); if(r.error) throw r.error; err.textContent = ''; paint(r.data || []); }
+  try{ var r = await sb.rpc('bp_sala_board'); if(r.error) throw r.error; err.textContent = ''; ROWS = r.data || []; paint(ROWS); }
   catch(e){ err.textContent = '⚠️ Connessione assente, riprovo…'; }
   busy = false;
  }
  load(); setInterval(load, 3000);
+
+ /* ================= العروض بين الأرقام (حسب «الوضع» المختار في الكاشير) ================= */
+ var ROWS = [], CFG = {}, MENU = [], step = 0, page = 0, qi = 0, hold = 0, born = {};
+ var sc = document.getElementById('scene');
+ function showNumbers(){ sc.className = ''; sc.innerHTML = ''; hold = Date.now() + 20000; }
+ function mode(){ var l = CFG.modes || []; return l.filter(function(x){ return x.id === CFG.active; })[0] || l[0] || {items: [], pr: {}, tv: {menu: 1, fun: 1}}; }
+ function on(){ return CFG.on === true && Date.now() - Date.parse(CFG.at || 0) < 18 * 3600000; }
+ function key(n){ return String(n || '').replace(/\s*\(.*$/, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+ function photo(n, p){ return (window.BP_PHOTOS && window.BP_PHOTOS[key(n)]) || (p && p.image_url) || ''; }
+ function bg(u){ return u ? ' style="background-image:url(&quot;' + esc(u) + '&quot;)"' : ''; }
+ function items(){ var md = mode(), l = MENU; if((md.items || []).length) l = l.filter(function(p){ return md.items.indexOf(p.id) >= 0; }); return l; }
+ function menuScene(){
+  var l = items(); if(!l.length) return '';
+  var pages = Math.ceil(l.length / 8); page = page % pages; var part = l.slice(page * 8, page * 8 + 8), md = mode(); page++;
+  return '<h1>📋 ' + esc(part[0].category || 'Il nostro menu') + ' · ' + (page) + '/' + pages + '</h1><div class="mn">' + part.map(function(p, i){
+   var pr = (md.pr || {})[p.id]; pr = pr != null ? pr : p.pn; var u = photo(p.name);
+   return '<div class="it" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + Number(pr || 0).toFixed(2).replace('.', ',') + '</b></p><small>' + esc(p.description || '') + '</small></div>';
+  }).join('') + '</div>';
+ }
+ /* المراحل تقديرية بالوقت (المطبخ مش بيدوس): «جاهز» الوحيد الحقيقي هو النداء */
+ function journeyScene(){
+  var w = ROWS.filter(function(r){ return !ready(r) && r.items.length; }).slice(0, 3); if(!w.length) return '';
+  return '<h1>👨‍🍳 Le stiamo preparando per voi</h1><div class="jr">' + w.map(function(r){
+   var s = Math.floor((Date.now() - (born[r.id] || Date.now())) / 60000), k = s < 2 ? 0 : s < 5 ? 1 : 2, it = r.items[0];
+   return '<div class="pz s' + k + '"><div class="disc"' + bg(photo(it.n)) + '></div><b>' + esc(nm(r)) + '</b><span>' + esc(it.n) + (r.items.length > 1 ? ' + altro' : '') + '</span><em>' + ['Stendiamo l’impasto 🤌', 'Aggiungiamo gli ingredienti 🍅', 'Il forno è caldo 🔥'][k] + '</em></div>';
+  }).join('') + '</div>';
+ }
+ var QZ = [['In quale città nasce, secondo la tradizione, la Margherita?', 'Napoli', 'Roma', 'Milano'], ['Come si chiama il bordo gonfio della pizza?', 'Cornicione', 'Cornice', 'Corona'], ['Quale pizza classica non ha la mozzarella?', 'Marinara', 'Margherita', 'Diavola'],
+  ['Quanto cuoce una pizza napoletana nel forno a legna?', '60–90 secondi', '10 minuti', '20 minuti'], ['Che forma ha il calzone?', 'A mezzaluna', 'Quadrata', 'A stella'], ['Cosa vuol dire «döner kebab» in turco?', 'Carne che gira', 'Pane caldo', 'Salsa bianca'],
+  ['Con quale latte si fa il fior di latte?', 'Di mucca', 'Di capra', 'Di pecora'], ['Da dove arriva il pomodoro?', 'Dalle Americhe', 'Dall’Asia', 'Dall’Africa']];
+ function quizScene(){
+  var q = QZ[qi++ % QZ.length], a = [1, 2, 3].sort(function(){ return Math.random() - .5; });
+  return '<h1>🎯 Quiz della pizza</h1><div class="qz"><h3>' + esc(q[0]) + '</h3>' + a.map(function(i){ return '<div' + (i === 1 ? ' class="ok"' : '') + '>' + esc(q[i]) + '</div>'; }).join('') + '<span class="bar"></span></div>';
+ }
+ function next(){
+  if(kitchen) return;
+  ROWS.forEach(function(r){ if(!born[r.id]) born[r.id] = Date.now(); });
+  if(!on() || Date.now() < hold || sc.className){ if(sc.className) { sc.className = ''; sc.innerHTML = ''; } return; }
+  var tv = mode().tv || {}, list = [];
+  if(tv.menu) list.push(menuScene);
+  if(tv.fun) list.push(journeyScene, quizScene);
+  if(!list.length) return;
+  var h = ''; for(var i = 0; i < list.length && !h; i++) h = list[step++ % list.length]();
+  if(h){ sc.innerHTML = h; sc.className = 'on'; }
+ }
+ async function slow(){
+  try{ var c = await sb.rpc('bp_sala_cfg'); if(!c.error && c.data) CFG = c.data; }catch(e){}
+  if(!MENU.length && !kitchen){ try{ var r = await sb.rpc('get_online_menu'); if(r.data && r.data.menu) MENU = r.data.menu; }catch(e){} }
+ }
+ if(!kitchen){ var ps = document.createElement('script'); ps.src = 'img/foto-menu.js?v=b38.83'; document.body.appendChild(ps); }
+ slow(); setInterval(slow, 15000); setInterval(next, 12000);
 })();
 </script>
 </body>
