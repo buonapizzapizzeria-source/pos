@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     if (!r) return out({ ok: false, error: "BAD_REASON" }, 404);
     const { data: c } = await sb.from("customer_complaints").select("id")
       .eq("order_id", o.id).eq("reason_id", r.id).neq("status", "rejected_abuse").is("photo_url", null)
-      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
+      .gte("created_at", new Date(Date.now() - 3 * 86_400_000).toISOString())
       .limit(1).maybeSingle();
     if (!c) return out({ ok: false, error: "NO_COMPLAINT" }, 409);
 

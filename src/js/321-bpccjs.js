@@ -396,7 +396,7 @@ try{(function(){
  function beep(){try{var C=window.AudioContext||window.webkitAudioContext,a=new C();[0,.28,.56].forEach(function(t){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.18)});setTimeout(function(){a.close()},1200)}catch(e){}}
  function pollOnline(){
   if(!allowed()||!navigator.onLine)return;
-  sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
+  sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-3*86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
    if(r.error||!r.data)return;var old=seen(),list=r.data.filter(function(x){return old.indexOf(x.id)<0}),el=$('bpCcOnline');
    if(!list.length){if(el)el.remove();return}
    if(!el){el=document.createElement('div');el.id='bpCcOnline';el.setAttribute('data-noar','1');document.body.appendChild(el)}
