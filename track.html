@@ -583,12 +583,14 @@ window.addEventListener('focus', load);
   }
   function stop(){
     ringing=false; clearTimeout(stopTm); clearInterval(tm); tm=null; buzz(0);
-    if(au) au.pause();
+    /* resta il sottofondo quasi muto: cosi' la pagina e' viva per il prossimo «Richiama» */
+    if(au){ if(armed&&!gone) play(quietWav()); else au.pause(); }
     if(over){ over.remove(); over=null; }
-    try{ if(reg) reg.getNotifications({tag:'bp-pronto'}).then(function(l){l.forEach(function(n){n.close()})}); }catch(_){}
+    try{ if(reg) reg.getNotifications().then(function(l){l.forEach(function(n){n.close()})}); }catch(_){}
   }
   function ring(){
-    ringing=true; if(armed){ clearTimeout(stopTm); play(ringWav()); }
+    if(over){ over.remove(); over=null; } clearInterval(tm);
+    ringing=true; if(armed){ clearTimeout(stopTm); if(au){ try{au.currentTime=0}catch(_){} } play(ringWav()); }
     notify();
     over=document.createElement('div'); over.className='rgo'; over.setAttribute('role','alertdialog');
     over.innerHTML='<div class="bl">🔔</div><b>È PRONTO!</b><div class="n">'+esc(tbl||num)+'</div><b style="font-size:22px">'+(tbl?'Sta arrivando al tuo tavolo':'Ritira al banco')+'</b><button type="button">👍 HO CAPITO</button>';
@@ -596,12 +598,16 @@ window.addEventListener('focus', load);
     document.body.appendChild(over);
     var n=0; buzz([600,200,600]); tm=setInterval(function(){ if(++n>40){ stop(); return; } buzz([600,200,600]); },2200);
   }
-  function end(){ gone=true; stop(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
-  var busy=false;
+  function end(){ gone=true; stop(); if(au) au.pause(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
+  var busy=false, lastUp='';
+  try{ navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='bp-call'&&!gone){ rung=true; ring(); } }); navigator.serviceWorker.startMessages(); }catch(_){}
   async function poll(){
     if(busy||gone) return; busy=true;
     try{ var r=await sb.rpc('get_order_tracking',{p_token:token}), st=r&&r.data&&r.data.status;
-      if(st==='Pronto'){ if(!rung){ rung=true; ring(); } }
+      if(st==='Pronto'){ var up=String(r.data.updated_at||'');
+        if(!rung){ rung=true; ring(); }
+        else if(!pushed&&lastUp&&up&&up!==lastUp) ring(); /* senza notifiche (iPhone): «Richiama» si vede da updated_at */
+        lastUp=up; }
       else if(st==='Completato'||st==='Annullato') end();
       else if(st){ if(rung) { rung=false; stop(); if(armed) play(quietWav()); } }
     }catch(_){}
