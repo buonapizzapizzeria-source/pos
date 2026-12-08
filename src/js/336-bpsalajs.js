@@ -1,0 +1,298 @@
+
+/* ===== b38.93 · وضع الصالة / المناسبة: أرقام نداء، دفع مقدم، لوحة تسليم (sql/sala_01.sql) =====
+   الميزة بتفضل مخفية لحد ما أعمدة sala_01 تكون موجودة في القاعدة. */
+(function(){
+ 'use strict';
+ var MK = 'bp_sala_mode', LK = 'bp_sala_local';
+ var TAG_RE = /\s*\[SALA(?: ([A-Z]\d+))?\]/g, PAID = '[✅ PAGATO]';
+ var ready = false, open = false, linkFrom = null, busy = {};
+ function cfgOn(){ try{ return !window.TemplateConfig || window.TemplateConfig.feature('salaQueue'); }catch(e){ return true; } }
+ function mode(){ try{ return ready && localStorage.getItem(MK) === '1'; }catch(e){ return false; } }
+ function L(it, ar){ try{ return bpL(it, ar); }catch(e){ return it; } }
+ function code(o){ var m = String((o && o.notes) || '').match(/\[SALA ([A-Z]\d+)\]/); return m ? m[1] : ''; }
+ function no(o){ if(!o) return ''; return o.call_no ? String(o.call_no) : code(o); }
+ function paid(o){ return /PAGATO\]/.test(String(o.notes || '')); }
+ window.bpSalaNo = no;
+
+ /* ---------- codice locale di riserva (solo offline): lettera del dispositivo + progressivo ---------- */
+ function localCode(){
+  var s = {}; try{ s = JSON.parse(localStorage.getItem(LK) || '{}'); }catch(e){}
+  if(!s.l) s.l = 'ABCDEFGHJKMNPRSTUVWXYZ'.charAt(Math.floor(Math.random() * 22));
+  s.n = (Number(s.n) || 0) % 99 + 1;
+  try{ localStorage.setItem(LK, JSON.stringify(s)); }catch(e){}
+  return s.l + s.n;
+ }
+
+ /* ---------- stili ---------- */
+ var css = document.createElement('style');
+ css.textContent = '#bpSalaFab{position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;border:0;border-radius:999px;padding:12px 16px;font-weight:900;font-size:15px;background:#344054;color:#fff;box-shadow:0 6px 18px #0004}'
+  + '#bpSalaFab.on{background:#e8590c}#bpSalaFab b{background:#fff;color:#1f2328;border-radius:999px;padding:1px 8px;margin-inline-start:6px}'
+  + '.bpsl-w{position:fixed;inset:0;z-index:100000;background:#f6f4ef;color:#1f2328;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px 90px}'
+  + '.bpsl-ask{position:fixed;inset:0;z-index:100001;background:#0009;display:flex;align-items:flex-end;justify-content:center}'
+  + '.bpsl-box{background:#fff;color:#1f2328;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));text-align:center;max-height:92vh;overflow:auto}'
+  + '.bpsl-box button,.bpsl-w button{border:0;border-radius:12px;font-weight:900;font-size:16px;padding:13px 10px;cursor:pointer;background:#eaecf0;color:#1f2328}'
+  + '.bpsl-box button{display:block;width:100%;margin-top:9px}.bpsl-box input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid #d0d5dd;font-size:17px;margin-top:9px}'
+  + '.bpsl-w button.g,.bpsl-box button.g{background:#067647;color:#fff}.bpsl-w button.o,.bpsl-box button.o{background:#e8590c;color:#fff}.bpsl-w button.b,.bpsl-box button.b{background:#175cd3;color:#fff}'
+  + '.bpsl-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bpsl-h strong{font-size:20px;flex:1}'
+  + '.bpsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}'
+  + '.bpsl-c{background:#fff;border-radius:16px;padding:12px;border:3px solid #e4e7ec}.bpsl-c.rd{border-color:#067647;background:#ecfdf3}.bpsl-c.late{border-color:#e8590c;background:#fff4ed}.bpsl-c.sel{outline:4px solid #175cd3}'
+  + '.bpsl-t{display:flex;justify-content:space-between;align-items:center}.bpsl-n{font-size:46px;font-weight:950;line-height:1}'
+  + '.bpsl-p{font-weight:900;border-radius:8px;padding:4px 9px;color:#fff;background:#067647;font-size:13px}.bpsl-p.no{background:#b42318}'
+  + '.bpsl-i{margin:8px 0;font-size:14px;line-height:1.45}.bpsl-b{display:flex;gap:6px}.bpsl-b button{flex:1;font-size:14px;padding:12px 4px}'
+  + '.bpsl-big{font-size:96px;font-weight:950;line-height:1}.bpsl-qr svg{width:220px;height:220px}';
+ document.head.appendChild(css);
+
+ function sheet(html){
+  var w = document.createElement('div'); w.className = 'bpsl-ask'; w.setAttribute('data-noar', '1');
+  w.innerHTML = '<div class="bpsl-box">' + html + '</div>'; document.body.appendChild(w); return w;
+ }
+ function say(msg){ var w = sheet('<p style="font-weight:800">' + esc(msg) + '</p><button data-k="x">OK</button>'); w.onclick = function(e){ if(e.target === w || e.target.closest('button')) w.remove(); }; }
+
+ /* ---------- al salvataggio: come paga? (pagamento anticipato = regola, eccezione col nome) ---------- */
+ function askPay(){
+  return new Promise(function(done){
+   var w = sheet('<div style="font-size:20px;font-weight:950">📣 ' + L('Ordine in sala', 'أوردر صالة') + ' · ' + euro(getGrandTotal()) + '</div>'
+    + '<button class="g" data-k="Contanti">✅ 💶 ' + L('PAGATO in contanti', 'دفع كاش') + '</button>'
+    + '<button class="b" data-k="Carta">✅ 💳 ' + L('PAGATO con POS', 'دفع POS') + '</button>'
+    + '<button data-k="no">⏳ ' + L('Non ha pagato (eccezione)', 'ما دفعش (استثناء)') + '</button>'
+    + '<div data-ex hidden><input maxlength="40" placeholder="' + L('Nome del cliente', 'اسم الزبون') + '"><button class="o" data-k="ex">' + L('Conferma: paga al ritiro', 'تأكيد: يدفع وقت الاستلام') + '</button></div>'
+    + '<button data-k="norm">🧾 ' + L('Ordine normale (non sala)', 'أوردر عادي (مش صالة)') + '</button>'
+    + '<button data-k="x">✖ ' + L('Annulla', 'إلغاء') + '</button>');
+   var inp = w.querySelector('input'), t0 = Date.now();
+   inp.value = el('customer').value.trim();
+   w.onclick = function(e){
+    if(Date.now() - t0 < 300) return;
+    var b = e.target.closest('button'); if(!b) return;
+    var k = b.getAttribute('data-k');
+    if(k === 'no'){ w.querySelector('[data-ex]').hidden = false; inp.focus(); return; }
+    if(k === 'ex'){ var n = inp.value.trim(); if(n.length < 2){ inp.style.borderColor = '#b42318'; inp.focus(); return; } el('customer').value = n; }
+    w.remove(); done(k === 'x' ? null : k);
+   };
+  });
+ }
+ function isSalaCandidate(){
+  var t = el('type'), a = el('address');
+  var editing = false; try{ editing = !!editingOrderId; }catch(e){}
+  return mode() && !editing && cart.size && t && t.value !== 'Tavolo' && !(a && a.value.trim());
+ }
+ if(typeof bpAddSaveLayer === 'function'){
+  /* esterno: in modalità evento un ordine senza indirizzo e senza tavolo è un Asporto (niente avvisi «cliente senza dati») */
+  bpAddSaveLayer(96, async function(next){
+   if(isSalaCandidate() && el('type').value !== 'Asporto'){ el('type').value = 'Asporto'; try{ toggleAddress(); }catch(e){} }
+   return next();
+  });
+  /* interno, subito sopra l'offline (10): aggiunge pagamento e marcatore alle note */
+  bpAddSaveLayer(15, async function(next){
+   if(!isSalaCandidate()) return next();
+   var k = await askPay();
+   if(!k) return null;
+   if(k === 'norm') return next();
+   var before = el('notes').value, payBefore = el('payment').value, local = localCode();
+   var clean = before.replace(TAG_RE, '').replace(/\s*\[✅ PAGATO\]/g, '').trim();
+   if(k === 'ex'){
+    if(el('payment').value === 'Da pagare') el('payment').value = 'Contanti';
+    el('notes').value = (clean + ' [SALA ' + local + ']').trim();
+   } else {
+    el('payment').value = k;
+    el('notes').value = (clean + ' [SALA ' + local + '] ' + PAID).trim();
+   }
+   try{ onPaymentMethodChange(); }catch(e){}
+   var id = await next();
+   if(!id){ if(cart.size){ el('notes').value = before; el('payment').value = payBefore; } return id; }
+   showNumber(id, local);
+   return id;
+  });
+ } else console.error('[bp] bpAddSaveLayer mancante: modalità sala non attiva');
+
+ /* ---------- numero grande + QR sullo schermo di chi ha preso l'ordine ---------- */
+ var qrLoad = null;
+ function loadQr(){
+  if(window.qrcode) return Promise.resolve();
+  if(!qrLoad) qrLoad = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = function(){ qrLoad = null; ko(); }; document.head.appendChild(s); });
+  return qrLoad;
+ }
+ async function showNumber(id, local){
+  var offline = String(id).indexOf('OFF-') === 0, o = null;
+  if(!offline){
+   o = (orders || []).find(function(x){ return String(x.id) === String(id); });
+   if(!o || !o.track_token){ try{ var r = await sb.from('orders').select('*').eq('id', id).maybeSingle(); o = r.data || o; }catch(e){} }
+  }
+  var n = (o && no(o)) || local;
+  var w = sheet('<div style="font-weight:900">' + L('NUMERO', 'رقم النداء') + '</div><div class="bpsl-big">' + esc(n) + '</div>'
+   + (offline ? '<p style="font-weight:800;color:#b54708">📴 ' + L('Offline: scrivi il numero per il cliente', 'أوفلاين: قول الرقم للزبون') + '</p>' : '<div class="bpsl-qr"></div>')
+   + '<button class="g" data-k="x">OK</button>');
+  w.onclick = function(e){ if(e.target === w || e.target.closest('button')) w.remove(); };
+  if(o && o.track_token){ try{ await loadQr(); var q = window.qrcode(0, 'M'); q.addData(trackingUrl(o)); q.make(); var h = w.querySelector('.bpsl-qr'); if(h) h.innerHTML = q.createSvgTag(5, 8); }catch(e){} }
+ }
+
+ /* ---------- ricevuta (ESC/POS): stato pagamento + QR di tracking ---------- */
+ function escFoot(d, o){
+  if(!no(o)) return;
+  d.blank(1);
+  d.p('NUMERO ' + no(o), {a: 'c', b: 1, w: 3, h: 3});
+  d.bar(paid(o) ? 'PAGATO' : 'DA PAGARE', '', {c: 1, b: 1, w: 2, h: 2});
+  var u = ''; try{ u = trackingUrl(o); }catch(e){}
+  if(u && !isPrivateUrl(u)){ d.p('Segui il tuo ordine:', {a: 'c', b: 1}); d.qrCode(u, 6); }
+  d.p('Quando il numero compare, ritira al banco', {a: 'c', f: 'B'});
+ }
+
+ /* ---------- stampa a immagine (RawBT / browser): stesso blocco in HTML, sotto la ricevuta ---------- */
+ if(typeof bpAddPrintReceiptLayer === 'function') bpAddPrintReceiptLayer(15, function(format, next){
+  var box = null;
+  try{
+   var po = currentPrintedOrder, rc = document.getElementById('receiptContainer');
+   if(po && rc && rc.firstElementChild && no(po) && !document.body.classList.contains('bp23-kitchen-print')){
+    var u = ''; try{ u = trackingUrl(po); }catch(e){}
+    var img = '';
+    if(u && window.qrcode && !isPrivateUrl(u)){ var q = window.qrcode(0, 'M'); q.addData(u); q.make(); img = '<div>Segui il tuo ordine:</div><img alt="" style="width:200px;height:200px" src="' + q.createDataURL(4, 4) + '">'; }
+    box = document.createElement('div'); box.setAttribute('style', 'text-align:center;color:#000;background:#fff;font-weight:900;padding:6px 0');
+    box.innerHTML = '<div style="font-size:30px">NUMERO ' + esc(no(po)) + '</div><div style="font-size:20px;border:3px solid #000;margin:4px 0">' + (paid(po) ? 'PAGATO' : 'DA PAGARE') + '</div>' + img;
+    rc.insertBefore(box, rc.firstElementChild.nextSibling);
+   }
+  }catch(e){ console.warn('[bpSala] stampa', e); }
+  var off = function(){ try{ if(box) box.remove(); }catch(e){} };
+  var r; try{ r = next(format); }catch(e){ off(); throw e; }
+  return Promise.resolve(r).then(function(v){ off(); return v; }, function(e){ off(); throw e; });
+ });
+
+ /* ---------- lista ---------- */
+ function list(){ return (orders || []).filter(function(o){ var s = normStatus(o.status); return no(o) && s !== 'Completato' && s !== 'Annullato' && Date.now() - new Date(o.created_at).getTime() < 18 * 3600000; }); }
+ function done10(){ return (orders || []).filter(function(o){ return no(o) && normStatus(o.status) === 'Completato' && Date.now() - new Date(o.called_at || o.updated_at || o.created_at).getTime() < 3600000; }).slice(0, 6); }
+ function find(id){ return (orders || []).find(function(x){ return String(x.id) === String(id); }); }
+ function mins(o){ return o.called_at ? Math.max(0, Math.floor((Date.now() - new Date(o.called_at).getTime()) / 60000)) : 0; }
+ function itemsHtml(o){
+  return (itemsByOrder.get(o.id) || []).filter(function(i){ return String(i.size || '') !== 'Servizio'; })
+   .map(function(i){ return '<div><b>' + esc(i.quantity) + '×</b> ' + esc(i.product_name) + (i.size && i.size !== 'Normale' ? ' (' + esc(i.size) + ')' : '') + '</div>'; }).join('');
+ }
+ function card(o){
+  var rd = normStatus(o.status) === 'Pronto', m = mins(o);
+  return '<div class="bpsl-c' + (rd ? (m >= 5 ? ' late' : ' rd') : '') + (linkFrom === o.id ? ' sel' : '') + '" data-id="' + esc(o.id) + '">'
+   + '<div class="bpsl-t"><span class="bpsl-n">' + esc(no(o)) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : 'DA PAGARE ' + euro(o.total)) + '</span></div>'
+   + (o.customer_name ? '<b>' + esc(o.customer_name) + '</b>' : '') + (o.sala_group ? ' 🔗 ' + esc(list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }).map(no).join(', ')) : '')
+   + (rd ? '<div style="font-weight:900">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + ' min</div>' : '')
+   + '<div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b">'
+   + (rd ? '<button data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button><button data-a="back">↩</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button><button data-a="link">🔗</button>')
+   + '<button class="g" data-a="give">✅ ' + L('Consegnato', 'اتسلّم') + '</button></div></div>';
+ }
+ var lastHtml = '';
+ function paintFab(){
+  var f = document.getElementById('bpSalaFab'), role = ''; try{ role = BP_ROLE; }catch(e){}
+  var logged = false; try{ logged = !!role; }catch(e){}
+  var show = ready && cfgOn() && logged && role !== 'viewer' && role !== 'pizzaiolo' && role !== 'driver';
+  if(!show){ if(f) f.remove(); return; }
+  if(!f){ f = document.createElement('button'); f.id = 'bpSalaFab'; f.type = 'button'; f.setAttribute('data-noar', '1'); f.onclick = openBoard; document.body.appendChild(f); }
+  var n = list().length;
+  var h = '📣 ' + L('Sala', 'الصالة') + (n ? '<b>' + n + '</b>' : '');
+  if(f.innerHTML !== h) f.innerHTML = h;
+  f.className = mode() ? 'on' : '';
+ }
+ function render(){
+  paintFab();
+  var w = document.getElementById('bpSalaBoard'); if(!w || !open) return;
+  var all = list(), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
+  var wt = all.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
+  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Modalità evento ACCESA', 'وضع المناسبة شغال') : '⚪ ' + L('Accendi modalità evento', 'شغّل وضع المناسبة')) + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
+   + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero', 'دوس 🔗 على الرقم التاني') + '</p>' : '')
+   + (rd.length ? '<h3>🔔 ' + L('Pronti, da ritirare', 'جاهز ومستني') + ' (' + rd.length + ')</h3><div class="bpsl-g">' + rd.map(card).join('') + '</div>' : '')
+   + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p>—</p>') + '</div>';
+  var dn = done10();
+  if(dn.length) h += '<h3>✅ ' + L('Consegnati (annulla)', 'اتسلّموا (رجوع)') + '</h3><div class="bpsl-b" style="flex-wrap:wrap">' + dn.map(function(o){ return '<button data-a="undo" data-id="' + esc(o.id) + '" style="flex:0 0 auto;min-width:80px">↩ ' + esc(no(o)) + '</button>'; }).join('') + '</div>';
+  if(h !== lastHtml){ lastHtml = h; var y = w.scrollTop; w.innerHTML = h; w.scrollTop = y; }
+ }
+
+ /* aggiornamento condizionato: se un altro dispositivo ha già cambiato lo stato, non succede nulla due volte */
+ async function move(o, to, extra){
+  if(!navigator.onLine){ await updateOrderStatus(o.id, to); return true; }
+  var patch = Object.assign({status: to}, extra || {});
+  var r = await sb.from('orders').update(patch).eq('id', o.id).eq('status', o.status).select('id');
+  if(r.error){ say('Errore: ' + r.error.message); return false; }
+  if(!r.data || !r.data.length){ await loadOrders(); return false; }
+  Object.assign(o, patch); if(to === 'Pronto') o.called_at = new Date().toISOString();
+  return true;
+ }
+ function askCollect(o){
+  return new Promise(function(done){
+   var w = sheet('<div class="bpsl-big" style="font-size:60px">' + esc(no(o)) + '</div><div style="font-weight:950;font-size:22px;color:#b42318">DA PAGARE ' + euro(o.total) + '</div>'
+    + '<button class="g" data-k="Contanti">💶 ' + L('Incassato in contanti', 'قبضت كاش') + '</button><button class="b" data-k="Carta">💳 ' + L('Incassato con POS', 'قبضت POS') + '</button><button data-k="x">✖ ' + L('Annulla', 'إلغاء') + '</button>');
+   var t0 = Date.now();
+   w.onclick = function(e){ var b = e.target.closest('button'); if(!b || Date.now() - t0 < 300) return; w.remove(); var k = b.getAttribute('data-k'); done(k === 'x' ? null : k); };
+  });
+ }
+ async function act(a, o){
+  if(a === 'call'){
+   var mates = o.sala_group ? list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id && normStatus(x.status) !== 'Pronto'; }) : [];
+   if(mates.length && !confirm('🔗 ' + L('Chiamare insieme anche', 'أنادي معاه كمان') + ' ' + mates.map(no).join(', ') + '?\n' + L('Annulla = aspetta', 'إلغاء = استنى'))) return;
+   await move(o, 'Pronto');
+   for(var i = 0; i < mates.length; i++) await move(mates[i], 'Pronto');
+  } else if(a === 'back'){ await move(o, 'In preparazione');
+  } else if(a === 'recall'){
+   var r = await sb.from('orders').update({called_at: new Date().toISOString(), call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).select('id');
+   if(r.error) say('Errore: ' + r.error.message); else await loadOrders();
+  } else if(a === 'give'){
+   var extra = null;
+   if(!paid(o)){
+    var m = await askCollect(o); if(!m) return;
+    extra = {payment_method: m, notes: (String(o.notes || '') + ' ' + PAID).trim()};
+    if(o.payment_method === 'Da pagare') extra.paid_at = new Date().toISOString();
+   }
+   await move(o, 'Completato', extra);
+  } else if(a === 'undo'){ await move(o, 'Pronto');
+  } else if(a === 'link'){
+   if(!linkFrom){ linkFrom = o.id; return; }
+   var first = find(linkFrom); linkFrom = null;
+   if(!first || first.id === o.id) return;
+   var g = first.sala_group || ('g' + first.id);
+   var u = await sb.from('orders').update({sala_group: g}).in('id', [first.id, o.id]).select('id');
+   if(u.error) say('Errore: ' + u.error.message); else { first.sala_group = g; o.sala_group = g; }
+  }
+ }
+ function settings(){
+  var base = ''; try{ base = trackingBase(); }catch(e){}
+  var w = sheet('<div style="font-weight:950">⚙️ ' + L('Schermi e numeri', 'الشاشات والأرقام') + '</div>'
+   + '<p style="margin:10px 0 0">' + L('Apri questi indirizzi sulle TV:', 'افتح العناوين دي على التلفزيونين:') + '</p>'
+   + '<p style="word-break:break-all;font-weight:800">👥 ' + esc(base) + 'sala.html<br>👨‍🍳 ' + esc(base) + 'sala.html?v=cucina</p>'
+   + '<button data-k="tv">👥 ' + L('Apri schermo clienti', 'افتح شاشة الزباين') + '</button><button data-k="kit">👨‍🍳 ' + L('Apri schermo cucina', 'افتح شاشة المطبخ') + '</button>'
+   + '<input type="number" inputmode="numeric" min="20" max="999" placeholder="' + L('Numero massimo (es. 100 o 150)', 'أقصى رقم (مثلاً 100 أو 150)') + '"><button class="g" data-k="max">' + L('Salva il massimo', 'احفظ أقصى رقم') + '</button><p style="margin:12px 0 0">🖨️ ' + L('Questo dispositivo stampa (stampa diretta):', 'الجهاز ده بيطبع (الطباعة المباشرة):') + '</p>'
+   + [['', L('Tutto (come adesso)', 'الكل (زي دلوقتي)')], ['rc', L('Solo foglio cliente', 'ورقة الزبون بس')], ['kit', L('Solo cucina', 'المطبخ بس')]].map(function(x){ var cur = ''; try{ cur = localStorage.getItem('bp_print_role') || ''; }catch(e){} return '<button data-k="role" data-v="' + x[0] + '"' + (cur === x[0] ? ' class="b"' : '') + '>' + x[1] + '</button>'; }).join('')
+   + '<button data-k="x">✖</button>');
+  w.onclick = async function(e){
+   var b = e.target.closest('button'); if(!b){ if(e.target === w) w.remove(); return; }
+   var k = b.getAttribute('data-k');
+   if(k === 'role'){ try{ localStorage.setItem('bp_print_role', b.getAttribute('data-v')); }catch(x){} w.remove(); settings(); }
+   else if(k === 'tv') window.open('sala.html', '_blank');
+   else if(k === 'kit') window.open('sala.html?v=cucina', '_blank');
+   else if(k === 'max'){ var v = Number(w.querySelector('input').value); if(!v) return; var r = await sb.rpc('bp_sala_set_max', {p_max: v}); w.remove(); say(r.error ? 'Errore: ' + r.error.message : '✅ 1 → ' + r.data); }
+   else w.remove();
+  };
+ }
+ function openBoard(){
+  var w = document.getElementById('bpSalaBoard');
+  if(!w){
+   w = document.createElement('div'); w.id = 'bpSalaBoard'; w.className = 'bpsl-w'; w.setAttribute('data-noar', '1'); document.body.appendChild(w);
+   w.addEventListener('click', async function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var a = b.getAttribute('data-a');
+    if(a === 'close'){ open = false; linkFrom = null; w.remove(); lastHtml = ''; return; }
+    if(a === 'mode'){ try{ localStorage.setItem(MK, mode() ? '0' : '1'); }catch(x){} render(); return; }
+    if(a === 'set'){ settings(); return; }
+    var host = b.closest('[data-id]'), o = host && find(host.getAttribute('data-id'));
+    if(!o || busy[o.id]) return;
+    busy[o.id] = 1;
+    try{ await act(a, o); }catch(x){ console.warn('[bpSala]', x); say('Errore: ' + (x && x.message || x)); }
+    setTimeout(function(){ delete busy[o.id]; }, 700);
+    render();
+   });
+  }
+  open = true; lastHtml = ''; render();
+  try{ loadOrders(); }catch(e){}
+ }
+
+ window.bpSala = {no: no, paid: paid, escFoot: escFoot, open: openBoard};
+
+ async function probe(){
+  if(ready || !cfgOn()) return;
+  try{ if(!sb || !BP_ROLE) return; var r = await sb.from('orders').select('call_no').limit(1); if(!r.error){ ready = true; render(); loadQr().catch(function(){}); } }catch(e){}
+ }
+ setInterval(function(){ if(document.hidden) return; if(!ready) probe(); else render(); }, 4000);
+ setTimeout(probe, 2500);
+})();

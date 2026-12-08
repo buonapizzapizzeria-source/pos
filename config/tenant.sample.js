@@ -75,7 +75,7 @@
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
-      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true
+      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true
     }
   };
   window.TEMPLATE_TENANT = {

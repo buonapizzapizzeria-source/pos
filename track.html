@@ -500,5 +500,21 @@ window.addEventListener('focus', load);
   check(); setInterval(check,20000);
 })();
 </script>
+<script>
+/* b38.93: ordine in sala = numero di chiamata grande in cima (rpc bp_sala_track, sql/sala_01.sql) */
+(function(){
+  var host=document.getElementById('root'); if(!host||!token) return;
+  var box=document.createElement('div'); host.parentNode.insertBefore(box,host);
+  var tries=0;
+  async function go(){
+    try{ var r=await sb.rpc('bp_sala_track',{p_token:token}); var d=r&&r.data;
+      if(!d||!d.n){ if(++tries<3) setTimeout(go,4000); return; }
+      box.innerHTML='<div class="card" style="text-align:center"><p class="sub">Il tuo numero</p><div style="font-size:96px;font-weight:900;line-height:1">'+esc(d.n)+'</div><p class="sub">Quando è pronto, ritira al banco. '+(d.paid?'✅ Pagato':'💶 Da pagare al banco')+'</p></div>';
+      setTimeout(go,15000);
+    }catch(_){ if(++tries<3) setTimeout(go,4000); }
+  }
+  go();
+})();
+</script>
 </body>
 </html>
