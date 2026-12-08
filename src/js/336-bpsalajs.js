@@ -253,11 +253,11 @@
  /* aggiornamento condizionato: se un altro dispositivo ha già cambiato lo stato, non succede nulla due volte */
  async function move(o, to, extra){
   if(!navigator.onLine){ await updateOrderStatus(o.id, to); return true; }
-  var patch = Object.assign({status: to}, extra || {});
+  var patch = Object.assign({status: to}, extra || {}), was = o.status;
   var r = await sb.from('orders').update(patch).eq('id', o.id).eq('status', o.status).select('id');
   if(r.error){ say('Errore: ' + r.error.message); return false; }
   if(!r.data || !r.data.length){ await loadOrders(); return false; }
-  Object.assign(o, patch); if(to === 'Pronto') o.called_at = new Date().toISOString();
+  Object.assign(o, patch); if(to === 'Pronto' && was !== 'Pronto') o.called_at = new Date().toISOString();
   return true;
  }
  function askCollect(o){
@@ -295,7 +295,7 @@
   } else if(a === 'unlink'){ linkFrom = null; await unlink(o);
   } else if(a === 'back'){ await move(o, 'In preparazione');
   } else if(a === 'recall'){
-   var r = await sb.from('orders').update({called_at: new Date().toISOString(), call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).select('id');
+   var r = await sb.from('orders').update({call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).select('id');
    if(r.error) say('Errore: ' + r.error.message); else await loadOrders();
   } else if(a === 'give' && o.table_no && !paid(o)){
    /* al tavolo si può pagare dopo: servito, resta aperto fino all'incasso */

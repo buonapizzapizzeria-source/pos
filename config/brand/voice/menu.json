@@ -1,0 +1,724 @@
+{
+"words": {
+"Red Bull": "red bul",
+"American Fries": "american fràis",
+"Cheddar": "ceddar",
+"Fries": "fràis",
+"Stikes": "stics",
+"Burger": "bùrgher",
+"Chicken": "cìcken",
+"Nuggets": "nàghets",
+"Beach": "bìc",
+"Miami": "Maiàmi",
+"Crispy": "crìspi",
+"Body": "Bòdi",
+"Wurstel": "vùrstel",
+"Speck": "spec",
+"Chips": "cips",
+"Brie": "brì",
+"Sprite": "spràit",
+"Doner": "dòner"
+},
+"items": [
+{
+"name": "Acqua Frizzante 0.5L",
+"say": "Acqua frizzante da mezzo litro",
+"art": "un'"
+},
+{
+"name": "Acqua Frizzante 1.5L",
+"say": "Acqua frizzante da un litro e mezzo",
+"art": "un'"
+},
+{
+"name": "Acqua Naturale 1.5L",
+"say": "Acqua naturale da un litro e mezzo",
+"art": "un'"
+},
+{
+"name": "Acqua Naturale 0.5L",
+"say": "Acqua naturale da mezzo litro",
+"art": "un'"
+},
+{
+"name": "Acqua Naturale",
+"say": "Acqua Naturale",
+"art": "un'"
+},
+{
+"name": "Birra (Analcolica)",
+"say": "Birra analcolica",
+"art": "una "
+},
+{
+"name": "Coca",
+"say": "Coca",
+"art": "una "
+},
+{
+"name": "coca grande",
+"say": "coca grande",
+"art": "una "
+},
+{
+"name": "Coca Zero",
+"say": "Coca Zero",
+"art": "una "
+},
+{
+"name": "Fanta",
+"say": "Fanta",
+"art": "una "
+},
+{
+"name": "Monster",
+"say": "Monster",
+"art": "un "
+},
+{
+"name": "Red Bull",
+"say": "Red Bull",
+"art": "una "
+},
+{
+"name": "Sprite",
+"say": "Sprite",
+"art": "una "
+},
+{
+"name": "Te Limone",
+"say": "tè al limone",
+"art": "un "
+},
+{
+"name": "Te Pesca",
+"say": "tè alla pesca",
+"art": "un "
+},
+{
+"name": "Burger al Barbecue",
+"say": "Burger al Barbecue",
+"art": "un "
+},
+{
+"name": "Burger Classico",
+"say": "Burger Classico",
+"art": "un "
+},
+{
+"name": "Chicken Burger",
+"say": "Chicken Burger",
+"art": "un "
+},
+{
+"name": "Crispy",
+"say": "Crispy",
+"art": "un "
+},
+{
+"name": "KETCHUP",
+"say": "checiap",
+"art": ""
+},
+{
+"name": "MAIONESE",
+"say": "maionese",
+"art": ""
+},
+{
+"name": "Calzoformaggio",
+"say": "Calzoformaggio",
+"art": "un "
+},
+{
+"name": "Calzone",
+"say": "Calzone",
+"art": "un "
+},
+{
+"name": "Calzone Farcito",
+"say": "Calzone Farcito",
+"art": "un "
+},
+{
+"name": "Calzone Kebab",
+"say": "Calzone Kebab",
+"art": "un "
+},
+{
+"name": "Calzopizza",
+"say": "Calzopizza",
+"art": "un "
+},
+{
+"name": "Baklava",
+"say": "Baklava",
+"art": "una "
+},
+{
+"name": "Calzone Nutella",
+"say": "Calzone Nutella",
+"art": "un "
+},
+{
+"name": "Primo Amore (Focaccia Nutella)",
+"say": "Primo Amore",
+"art": "un "
+},
+{
+"name": "American Fries",
+"say": "American Fries",
+"art": ""
+},
+{
+"name": "Anelli di Cipolla",
+"say": "Anelli di Cipolla",
+"art": ""
+},
+{
+"name": "Calamari",
+"say": "Calamari",
+"art": ""
+},
+{
+"name": "Cheddar al Peperone",
+"say": "Cheddar al Peperone",
+"art": ""
+},
+{
+"name": "Cheddar Fries",
+"say": "Cheddar Fries",
+"art": ""
+},
+{
+"name": "Cheddar Stikes",
+"say": "Cheddar Stikes",
+"art": ""
+},
+{
+"name": "Chicken Tender",
+"say": "Chicken Tender",
+"art": ""
+},
+{
+"name": "Crocchette di Patate",
+"say": "Crocchette di Patate",
+"art": ""
+},
+{
+"name": "Formaggio al Peperone",
+"say": "Formaggio al Peperone",
+"art": ""
+},
+{
+"name": "Fritto Misto",
+"say": "Fritto Misto",
+"art": "un "
+},
+{
+"name": "Mozzarelline",
+"say": "Mozzarelline",
+"art": ""
+},
+{
+"name": "Nuggets",
+"say": "Nuggets",
+"art": ""
+},
+{
+"name": "Panzerotto",
+"say": "Panzerotto",
+"art": "un "
+},
+{
+"name": "Patatine Fritte",
+"say": "Patatine Fritte",
+"art": ""
+},
+{
+"name": "Patatine Grigliate",
+"say": "Patatine Grigliate",
+"art": ""
+},
+{
+"name": "Verdure Miste",
+"say": "Verdure Miste",
+"art": ""
+},
+{
+"name": "Menu Panino Falafel",
+"say": "Menu Panino Falafel",
+"art": "un "
+},
+{
+"name": "Menu Panino Kebab",
+"say": "Menu Panino Kebab",
+"art": "un "
+},
+{
+"name": "Menu Piadina Falafel",
+"say": "Menu Piadina Falafel",
+"art": "un "
+},
+{
+"name": "Menu piadina Hot Dog",
+"say": "Menu piadina Hot Dog",
+"art": "un "
+},
+{
+"name": "Menu Piadina Kebab",
+"say": "Menu Piadina Kebab",
+"art": "un "
+},
+{
+"name": "Menu Pizza Kebab",
+"say": "Menu Pizza Kebab",
+"art": "un "
+},
+{
+"name": "Menu Pizza Margherita",
+"say": "Menu Pizza Margherita",
+"art": "un "
+},
+{
+"name": "Pane Vuoto",
+"say": "Pane Vuoto",
+"art": "un "
+},
+{
+"name": "Panino Falafel",
+"say": "Panino Falafel",
+"art": "un "
+},
+{
+"name": "Panino Kebab",
+"say": "Panino Kebab",
+"art": "un "
+},
+{
+"name": "Piadina Cotto Brie",
+"say": "Piadina Cotto Brie",
+"art": "una "
+},
+{
+"name": "Piadina Falafel",
+"say": "Piadina Falafel",
+"art": "una "
+},
+{
+"name": "Piadina Hot Dog",
+"say": "Piadina Hot Dog",
+"art": "una "
+},
+{
+"name": "Piadina Kebab",
+"say": "Piadina Kebab",
+"art": "una "
+},
+{
+"name": "Piadina Kebab Champignon",
+"say": "Piadina Kebab Champignon",
+"art": "una "
+},
+{
+"name": "Piadina Tonno",
+"say": "Piadina Tonno",
+"art": "una "
+},
+{
+"name": "Bacio",
+"say": "Bacio",
+"art": "una "
+},
+{
+"name": "Bianca",
+"say": "Bianca",
+"art": "una "
+},
+{
+"name": "Bismark",
+"say": "Bismark",
+"art": "una "
+},
+{
+"name": "Body",
+"say": "Body",
+"art": "una "
+},
+{
+"name": "Bomba Atomica",
+"say": "Bomba Atomica",
+"art": "una "
+},
+{
+"name": "Boscaiola",
+"say": "Boscaiola",
+"art": "una "
+},
+{
+"name": "Bufala",
+"say": "Bufala",
+"art": "una "
+},
+{
+"name": "Bufala d'Oro",
+"say": "Bufala d'Oro",
+"art": "una "
+},
+{
+"name": "Buona Pizza",
+"say": "Buona Pizza",
+"art": "una "
+},
+{
+"name": "Campagnola",
+"say": "Campagnola",
+"art": "una "
+},
+{
+"name": "Capricciosa",
+"say": "Capricciosa",
+"art": "una "
+},
+{
+"name": "Cinque Stagioni",
+"say": "Cinque Stagioni",
+"art": "una "
+},
+{
+"name": "Cleopatra",
+"say": "Cleopatra",
+"art": "una "
+},
+{
+"name": "Contadina",
+"say": "Contadina",
+"art": "una "
+},
+{
+"name": "Diavola",
+"say": "Diavola",
+"art": "una "
+},
+{
+"name": "Egiziana",
+"say": "Egiziana",
+"art": "una "
+},
+{
+"name": "Focaccia",
+"say": "Focaccia",
+"art": "una "
+},
+{
+"name": "Focaccia Liscia",
+"say": "Focaccia Liscia",
+"art": "una "
+},
+{
+"name": "Frutti di Mare",
+"say": "Frutti di Mare",
+"art": "una "
+},
+{
+"name": "Funghi",
+"say": "Funghi",
+"art": "una "
+},
+{
+"name": "Gamberetti",
+"say": "Gamberetti",
+"art": "una "
+},
+{
+"name": "Genovese",
+"say": "Genovese",
+"art": "una "
+},
+{
+"name": "Gigi",
+"say": "Gigi",
+"art": "una "
+},
+{
+"name": "Gio",
+"say": "Gio",
+"art": "una "
+},
+{
+"name": "Il Po'",
+"say": "Il Po'",
+"art": "una "
+},
+{
+"name": "Mangia e Taci",
+"say": "Mangia e Taci",
+"art": "una "
+},
+{
+"name": "Mare e Monti",
+"say": "Mare e Monti",
+"art": "una "
+},
+{
+"name": "Margherita",
+"say": "Margherita",
+"art": "una "
+},
+{
+"name": "Marinara",
+"say": "Marinara",
+"art": "una "
+},
+{
+"name": "Miami Beach",
+"say": "Miami Beach",
+"art": "una "
+},
+{
+"name": "Mimo",
+"say": "Mimo",
+"art": "una "
+},
+{
+"name": "Nany",
+"say": "Nany",
+"art": "una "
+},
+{
+"name": "Napoli",
+"say": "Napoli",
+"art": "una "
+},
+{
+"name": "Nocino",
+"say": "Nocino",
+"art": "una "
+},
+{
+"name": "Olive",
+"say": "Olive",
+"art": "una "
+},
+{
+"name": "Olive cipolle",
+"say": "Olive cipolle",
+"art": "una "
+},
+{
+"name": "Ortolana",
+"say": "Ortolana",
+"art": "una "
+},
+{
+"name": "Pantera Rosa",
+"say": "Pantera Rosa",
+"art": "una "
+},
+{
+"name": "Paradiso",
+"say": "Paradiso",
+"art": "una "
+},
+{
+"name": "Parmigiana",
+"say": "Parmigiana",
+"art": "una "
+},
+{
+"name": "Patatosa",
+"say": "Patatosa",
+"art": "una "
+},
+{
+"name": "Pazza",
+"say": "Pazza",
+"art": "una "
+},
+{
+"name": "Piramidi",
+"say": "Piramidi",
+"art": "una "
+},
+{
+"name": "Pizza Kebab",
+"say": "Pizza Kebab",
+"art": "una "
+},
+{
+"name": "Prosciutto",
+"say": "Prosciutto",
+"art": "una "
+},
+{
+"name": "Pugliese",
+"say": "Pugliese",
+"art": "una "
+},
+{
+"name": "Quattro Formaggi",
+"say": "Quattro Formaggi",
+"art": "una "
+},
+{
+"name": "Quattro Salumi",
+"say": "Quattro Salumi",
+"art": "una "
+},
+{
+"name": "Quattro Stagioni",
+"say": "Quattro Stagioni",
+"art": "una "
+},
+{
+"name": "Regina",
+"say": "Regina",
+"art": "una "
+},
+{
+"name": "Romana",
+"say": "Romana",
+"art": "una "
+},
+{
+"name": "Salsiccia cipolla",
+"say": "Salsiccia cipolla",
+"art": "una "
+},
+{
+"name": "Salsiccia e Scamorza",
+"say": "Salsiccia e Scamorza",
+"art": "una "
+},
+{
+"name": "Salsiccia Friarielli",
+"say": "Salsiccia Friarielli",
+"art": "una "
+},
+{
+"name": "Salsiccia Funghi",
+"say": "Salsiccia Funghi",
+"art": "una "
+},
+{
+"name": "Sama",
+"say": "Sama",
+"art": "una "
+},
+{
+"name": "Sei Stagioni",
+"say": "Sei Stagioni",
+"art": "una "
+},
+{
+"name": "Sfiziosa",
+"say": "Sfiziosa",
+"art": "una "
+},
+{
+"name": "Siciliana",
+"say": "Siciliana",
+"art": "una "
+},
+{
+"name": "Simpatia",
+"say": "Simpatia",
+"art": "una "
+},
+{
+"name": "Speck Brie",
+"say": "Speck Brie",
+"art": "una "
+},
+{
+"name": "Speck Rucola Grana",
+"say": "Speck Rucola Grana",
+"art": "una "
+},
+{
+"name": "Super Ortolana",
+"say": "Super Ortolana",
+"art": "una "
+},
+{
+"name": "Tonno",
+"say": "Tonno",
+"art": "una "
+},
+{
+"name": "Tonno e Cipolla",
+"say": "Tonno e Cipolla",
+"art": "una "
+},
+{
+"name": "Tonno patatine",
+"say": "Tonno patatine",
+"art": "una "
+},
+{
+"name": "Trevisana",
+"say": "Trevisana",
+"art": "una "
+},
+{
+"name": "Valdostana",
+"say": "Valdostana",
+"art": "una "
+},
+{
+"name": "Wurstel",
+"say": "Wurstel",
+"art": "una "
+},
+{
+"name": "Wurstel e Patatine",
+"say": "Wurstel e Patatine",
+"art": "una "
+},
+{
+"name": "Zigzag",
+"say": "Zigzag",
+"art": "una "
+},
+{
+"name": "Zola",
+"say": "Zola",
+"art": "una "
+},
+{
+"name": "Chips",
+"say": "Chips",
+"art": ""
+},
+{
+"name": "Doner Box",
+"say": "Doner Box",
+"art": "un "
+},
+{
+"name": "Falafel Box",
+"say": "Falafel Box",
+"art": "un "
+},
+{
+"name": "Vaschetta Falafel (Grande)",
+"say": "Vaschetta falafel grande",
+"art": "una "
+},
+{
+"name": "Vaschetta Falafel (Piccola)",
+"say": "Vaschetta falafel piccola",
+"art": "una "
+},
+{
+"name": "Vaschetta Kebab (Grande)",
+"say": "Vaschetta kebab grande",
+"art": "una "
+},
+{
+"name": "Vaschetta Kebab (Piccola)",
+"say": "Vaschetta kebab piccola",
+"art": "una "
+}
+]
+}
