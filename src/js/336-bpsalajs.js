@@ -192,7 +192,7 @@
   var rd = normStatus(o.status) === 'Pronto', m = mins(o);
   return '<div class="bpsl-c' + (rd ? (m >= 5 ? ' late' : ' rd') : '') + (linkFrom === o.id ? ' sel' : '') + '" data-id="' + esc(o.id) + '">'
    + '<div class="bpsl-t"><span class="bpsl-n">' + (o.table_no ? '<small style="font-size:18px">' + L('Tavolo', 'ترابيزة') + ' </small>' + esc(o.table_no) : esc(no(o))) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : 'DA PAGARE ' + euro(o.total)) + '</span></div>'
-   + (o.customer_name ? '<b>' + esc(o.customer_name) + '</b>' : '') + (o.sala_group ? ' 🔗 ' + esc(list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }).map(no).join(', ')) : '')
+   + (o.customer_name ? '<b>' + esc(o.customer_name) + '</b>' : '') + (o.sala_group ? '<div><button data-a="unlink" style="min-height:40px">✂️ ' + L('Slega da', 'فك الربط مع') + ' ' + esc(list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }).map(label).join(', ')) + '</button></div>' : '')
    + (rd ? '<div style="font-weight:900">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + ' min</div>' : '')
    + '<div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b">'
    + (rd ? '<button data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button><button data-a="back">↩</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button><button data-a="link">🔗</button>')
@@ -224,7 +224,7 @@
   var can = ready && cfgOn() && logged && role !== 'viewer' && role !== 'pizzaiolo' && role !== 'driver';
   paintSet(can);
   /* di norma nascosto: compare solo con l'evento acceso o con ordini di sala aperti (scelta per dispositivo) */
-  var pref = btnPref(), show = can && (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
+  var bar = document.getElementById('bpSalaBar'), pref = btnPref(), show = can && !(bar && bar.offsetParent) && /* la barra sala ha già il suo 📣 */ (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
   if(!show){ if(f) f.remove(); return; }
   if(!f){ f = document.createElement('button'); f.id = 'bpSalaFab'; f.type = 'button'; f.setAttribute('data-noar', '1'); f.onclick = openBoard; document.body.appendChild(f); }
   var n = list().filter(function(o){ return !served(o); }).length;
@@ -238,7 +238,7 @@
   var every = list(), all = every.filter(function(o){ return !served(o); }), due = every.filter(served), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
   var wt = all.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
   var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Evento ACCESO (tutti)', 'المناسبة شغالة (الكل)') : '⚪ ' + L('Accendi evento (tutti)', 'شغّل المناسبة (الكل)')) + '</button><button class="b" data-a="quick">⚡ ' + L('Cassa rapida', 'أزرار الأوردر') + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
-   + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero', 'دوس 🔗 على الرقم التاني') + '</p>' : '')
+   + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero (sullo stesso = annulla)', 'دوس 🔗 على الرقم التاني (على نفسه = إلغاء)') + '</p>' : '')
    + (rd.length ? '<h3>🔔 ' + L('Pronti, da ritirare', 'جاهز ومستني') + ' (' + rd.length + ')</h3><div class="bpsl-g">' + rd.map(card).join('') + '</div>' : '')
    + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p>—</p>') + '</div>';
   if(due.length) h += '<h3>💶 ' + L('Serviti, da incassare', 'اتقدّم ولسه ما دفعش') + ' (' + due.length + ')</h3><div class="bpsl-g">' + due.map(function(o){ return '<div class="bpsl-c late" data-id="' + esc(o.id) + '"><div class="bpsl-t"><span class="bpsl-n">' + esc(label(o)) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : euro(o.total)) + '</span></div><div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b"><button class="g" data-a="cash">💶 ' + (paid(o) ? L('Chiudi', 'اقفل') : L('Incassa', 'حصّل')) + '</button></div></div>'; }).join('') + '</div>';
@@ -265,12 +265,31 @@
    w.onclick = function(e){ var b = e.target.closest('button'); if(!b || Date.now() - t0 < 300) return; w.remove(); var k = b.getAttribute('data-k'); done(k === 'x' ? null : k); };
   });
  }
+ function askMates(o, mates){
+  return new Promise(function(done){
+   var w = sheet('<div style="font-weight:950;font-size:20px">🔗 ' + esc(label(o)) + ' + ' + esc(mates.map(label).join(', ')) + '</div>'
+    + '<button class="o" data-k="all">🔔 ' + L('Chiama insieme', 'نادي الاتنين مع بعض') + '</button><button class="b" data-k="one">✂️ ' + L('Chiama solo', 'نادي') + ' ' + esc(label(o)) + L('', ' لوحده وفك الربط') + '</button><button data-k="x">✖ ' + L('Aspetta', 'استنى') + '</button>');
+   var t0 = Date.now();
+   w.onclick = function(e){ var b = e.target.closest('button'); if(!b || Date.now() - t0 < 300) return; w.remove(); var k = b.getAttribute('data-k'); done(k === 'x' ? null : k); };
+  });
+ }
+ /* toglie un numero dal gruppo; se resta da solo anche l'altro si slega */
+ async function unlink(o){
+  var rest = list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }), hit = [o].concat(rest.length === 1 ? rest : []);
+  var u = await sb.from('orders').update({sala_group: null}).in('id', hit.map(function(x){ return x.id; })).select('id');
+  if(u.error){ say('Errore: ' + u.error.message); return; }
+  hit.forEach(function(x){ x.sala_group = null; });
+ }
  async function act(a, o){
   if(a === 'call'){
    var mates = o.sala_group ? list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id && normStatus(x.status) !== 'Pronto'; }) : [];
-   if(mates.length && !confirm('🔗 ' + L('Chiamare insieme anche', 'أنادي معاه كمان') + ' ' + mates.map(no).join(', ') + '?\n' + L('Annulla = aspetta', 'إلغاء = استنى'))) return;
+   if(mates.length){
+    var how = await askMates(o, mates); if(!how) return;
+    if(how === 'one'){ await unlink(o); mates = []; }
+   }
    await move(o, 'Pronto');
    for(var i = 0; i < mates.length; i++) await move(mates[i], 'Pronto');
+  } else if(a === 'unlink'){ linkFrom = null; await unlink(o);
   } else if(a === 'back'){ await move(o, 'In preparazione');
   } else if(a === 'recall'){
    var r = await sb.from('orders').update({called_at: new Date().toISOString(), call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).select('id');
@@ -340,7 +359,7 @@
   try{ loadOrders(); }catch(e){}
  }
 
- window.bpSala = {cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
+ window.bpSala = {count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
   if(ready || !cfgOn()) return;
