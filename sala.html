@@ -62,12 +62,65 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
 .qz h3{font-size:6vh}.qz div{font-size:4.6vh;font-weight:800;background:#1c2127;border-radius:2vh;padding:2vh}
 .qz div.ok{animation:ok .4s 7s forwards}@keyframes ok{to{background:#067647;transform:scale(1.05)}}
 .bar{height:1.4vh;background:#e8590c;border-radius:1vh;animation:bar 7s linear forwards}@keyframes bar{to{width:0}}
+/* ===== b38.101: عروض الانتظار ===== */
+body{cursor:none}
+#scene{padding-bottom:11vh}
+#tick{position:absolute;left:0;right:0;bottom:0;height:9vh;display:flex;align-items:center;gap:2vw;padding:0 2vw;background:#1c2127;font-size:3.4vh;font-weight:800;white-space:nowrap;overflow:hidden}
+#tick b{display:inline-block;background:#067647;border-radius:1.2vh;padding:.3vh 1.2vw;margin-left:.7vw;font-size:4.6vh;font-weight:900}
+#tick .w b{background:#e8590c}
+/* بيتزا الزبون */
+.mk{flex:1;display:flex;align-items:center;justify-content:center;gap:5vw;min-height:0}
+.stage{position:relative;width:60vh;height:60vh;flex:none}
+.stage>div{position:absolute;border-radius:50%}
+.dough{left:0;top:0;right:0;bottom:0;background:radial-gradient(circle,#f6dfae 55%,#e9c17c 78%,#c98f45);box-shadow:0 2vh 5vh #000a}
+.sauce{left:7%;top:7%;right:7%;bottom:7%;background:radial-gradient(circle,#d8402a,#a82414)}
+.white{left:7%;top:7%;right:7%;bottom:7%;background:radial-gradient(circle,#f9e9bd,#edd08f)}
+.stage.s0 .dough{animation:stretch 3.5s cubic-bezier(.2,1.4,.4,1) both}
+.stage.s0 .sauce,.stage.s0 .white{animation:spread 4s 3.5s ease-out both}
+@keyframes stretch{from{transform:scale(.25) rotate(-200deg)}}@keyframes spread{from{transform:scale(0) rotate(-270deg)}}
+.stage i{position:absolute;display:block;animation:drop .7s cubic-bezier(.3,1.5,.5,1) both}
+.stage.s2 i{animation:none}
+@keyframes drop{from{opacity:0;transform:translateY(-35vh) scale(1.8) rotate(120deg)}}
+.stage.s2{animation:spin 24s linear infinite}
+.oven{position:relative;display:flex;align-items:center;justify-content:center}
+.oven.hot{padding:4vh 4vh 7vh;border-radius:40vh 40vh 3vh 3vh;background:radial-gradient(ellipse at 50% 100%,#ff8a00 0,#7a1f00 45%,#1a0a05 75%);border:2.5vh solid #8d4a32}
+.oven.hot .stage{width:48vh;height:48vh}
+.fl{position:absolute;left:8%;right:8%;bottom:0;height:9vh;display:flex;justify-content:space-around;align-items:flex-end}
+.fl u{width:5vh;height:8vh;border-radius:50% 50% 30% 30%;background:linear-gradient(#ffe66d,#ff7b00 60%,#d62d00);transform-origin:bottom;animation:fire .45s ease-in-out infinite alternate}
+@keyframes fire{to{transform:scaleY(1.5) scaleX(.75);opacity:.8}}
+.who{width:36vw}
+.who h2{font-size:4vh;margin:0}.who .num{font-size:22vh;font-weight:900;line-height:1.05;color:#fdb022}
+.who h3{font-size:6vh;margin-bottom:1.5vh}
+.who span{display:inline-block;font-size:2.8vh;font-weight:700;background:#2a3038;border-radius:5vh;padding:.8vh 1.2vw;margin:0 .6vw 1vh 0;animation:up .5s ease-out both}
+.steps{display:flex;gap:.8vw;margin-top:2vh}.steps em{flex:1;font-style:normal;font-size:2.2vh;font-weight:800;text-align:center;border-top:1.2vh solid #343a42;padding-top:1vh;opacity:.45}
+.steps em.d{border-color:#067647;opacity:1}.steps em.c{border-color:#fdb022;opacity:1;animation:blink 1s ease-in-out infinite alternate}@keyframes blink{to{opacity:.45}}
+/* خمّن البيتزا */
+.gs{flex:1;display:flex;align-items:center;justify-content:center;gap:5vw;min-height:0}
+.lens{width:62vh;height:62vh;border-radius:50%;overflow:hidden;flex:none;border:1.5vh solid #fdb022}
+.lens i{display:block;width:100%;height:100%;background:center/cover;animation:zoom 10s cubic-bezier(.5,0,.8,.6) both}
+@keyframes zoom{from{transform:scale(5) rotate(25deg)}to{transform:scale(1.05)}}
+.gs .qz{flex:none;width:36vw;margin:0}.gs .qz div.ok{animation-delay:10s}.gs .bar{animation-duration:10s}
+/* بيتزا اليوم */
+.sp{flex:1;display:flex;align-items:center;gap:4vw;min-height:0}
+.sp .ph{width:48vw;height:100%;border-radius:3vh;overflow:hidden;flex:none}
+.sp .ph i{display:block;width:100%;height:100%;background:center/cover;animation:ken 14s ease-out both}
+@keyframes ken{from{transform:scale(1.35)}to{transform:scale(1)}}
+.sp h2{font-size:10vh;line-height:1.05}.sp p{font-size:3.8vh;line-height:1.4;opacity:.85;margin:2vh 0}.sp b{font-size:11vh;color:#fdb022}
+/* احتفال: رقمك جاهز */
+#boom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#0a9a5c,#05492c);overflow:hidden}
+#boom.on{display:flex;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+#boom h2{font-size:7vh}#boom .big{font-size:36vh;font-weight:900;line-height:1.05;text-shadow:0 1vh 3vh #0006}
+#boom .big.t{font-size:22vh}
+#boom .plates{display:flex;justify-content:center;gap:3vw;margin-top:2vh}
+#boom figure{font-size:3.2vh;font-weight:800;max-width:22vw}#boom figure i{display:block;width:20vh;height:20vh;margin:0 auto 1vh;border-radius:50%;background:#fff3 center/cover;border:.8vh solid #fff}
+#boom u{position:absolute;top:-6vh;width:1.4vh;height:3vh;animation:fall 3s linear infinite}@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 </style>
 </head>
 <body>
 <header><span id="brand" data-tpl="restaurant.name"></span><span id="err"></span><button id="snd" type="button">▶️ Avvia schermo</button></header>
 <main id="m"></main>
 <div id="scene"></div>
+<div id="boom"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 (function(){
@@ -156,7 +209,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
      t += b.duration + (i ? .22 : .6);
     });
     var left = (t - audio.currentTime) * 1000;
-    if(!x.test) keep(left);
+    if(!x.test){ keep(left); boomFor(left + 1500); }
     src.onended = end; setTimeout(end, left + 1500);
    }catch(e){ fail(); }
   });
@@ -170,12 +223,23 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
    setTimeout(end, 5000 + x.items.length * 2000);
   }catch(e){ end(); }
  }
+ /* رقمك جاهز: الشاشة كلها، بصور الأصناف، طول القراءة */
+ var bm = document.getElementById('boom'), bmT = 0;
+ function boomFor(ms){ clearTimeout(bmT); bmT = setTimeout(function(){ bm.className = ''; bm.innerHTML = ''; }, Math.max(8000, ms)); }
+ function boom(x){
+  var tbl = /^Tavolo/.test(x.n), col = ['#fdb022', '#fff', '#e8590c', '#ff5d8f', '#4dd4ff'], h = '';
+  for(var i = 0; i < 36; i++) h += '<u style="left:' + (i * 2.8) + '%;background:' + col[i % 5] + ';animation-delay:-' + (Math.random() * 3).toFixed(2) + 's"></u>';
+  h += '<h2>🎉 ' + (tbl ? 'Arriva al tavolo!' : 'È pronto! Ritira al banco') + '</h2><div class="big' + (tbl ? ' t' : '') + '">' + esc(x.n) + '</div><div class="plates">'
+   + x.items.slice(0, 4).map(function(i){ return '<figure><i' + bg(photo(i.n)) + '></i>' + esc(i.q) + '× ' + esc(key2(i.n)) + '</figure>'; }).join('') + '</div>';
+  bm.innerHTML = h; bm.className = ''; void bm.offsetWidth; bm.className = 'on'; boomFor(9000);
+ }
+ function key2(n){ return String(n || '').replace(/\s*\(\s*(\+|Senza).*$/i, ''); }
  function pump(){
   if(speaking || !queue.length) return;
   speaking = true; var x = queue.shift(), over = false;
   function end(){ if(over) return; over = true; speaking = false; setTimeout(pump, 500); }
   chime();
-  if(!x.test) keep(0);
+  if(!x.test){ keep(0); boom(x); }
   setTimeout(function(){ playClips(x, end, function(){ speak(x, end); }); }, 800);
  }
  function ready(r){ return /pront/i.test(r.st || ''); }
@@ -250,13 +314,75 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
    return '<div class="it' + (p.category === 'Bevande' ? ' whole' : '') + '" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></p><small>' + esc(p.description || '') + '</small></div>';
   }).join('') + '</div>';
  }
- /* المراحل تقديرية بالوقت (المطبخ مش بيدوس): «جاهز» الوحيد الحقيقي هو النداء */
+ /* ---- بيتزا الزبون بتتعمل قدامه. المراحل تقديرية بالوقت (المطبخ مش بيدوس): «جاهز» الوحيد الحقيقي هو النداء ---- */
+ var TOP = [ /* كلمة في الوصف ، العدد ، الحجم ، الشكل */
+  [/mozzarell|bufala|scamorza|fontina|ricotta|brie|gorgonzola|zola/, 9, 11, 'background:#fff6dc;border-radius:45% 55% 60% 40%'],
+  [/salame|salamino|diavol/, 9, 12, 'background:radial-gradient(circle,#8f1710 55%,#5e0d08);border:.5vh solid #e9806b;border-radius:50%'],
+  [/salsiccia|kebab|carne/, 12, 7, 'background:#7b4a2b;border-radius:45% 55% 40% 60%'],
+  [/wurstel/, 10, 7, 'background:#d9825b;border:.5vh solid #a8532f;border-radius:50%'],
+  [/prosciutto|speck|cotto|crudo|bresaola/, 8, 12, 'background:#e8848a;border-radius:30% 70% 45% 55%'],
+  [/fung|porcin|champignon/, 9, 8, 'background:#cdb08a;border:.4vh solid #8a6a47;border-radius:50% 50% 25% 25%'],
+  [/oliv/, 11, 5, 'background:#3a1f33;border:1vh solid #241220;border-radius:50%'],
+  [/cipoll/, 8, 9, 'border:.9vh solid #c9a0dc;border-radius:50%'],
+  [/peperon|friariell/, 10, 9, 'height:2.4vh;background:#e0a100;border-radius:2vh'],
+  [/zucchin|melanzan|verdur|spinac|asparag|carciof/, 9, 9, 'background:#7e9c4a;border:.7vh solid #4d6b24;border-radius:50%'],
+  [/patatin/, 14, 11, 'height:2.2vh;background:#f2c14e;border-radius:.6vh'],
+  [/gamber|frutti di mare|calamar/, 8, 8, 'border:1.8vh solid #ff9a76;border-bottom-color:transparent;border-radius:50%'],
+  [/tonno|acciugh/, 9, 8, 'height:4vh;background:#b98d7a;border-radius:50%'],
+  [/mais/, 20, 3, 'background:#ffd93b;border-radius:40%'],
+  [/uov/, 1, 18, 'background:radial-gradient(circle,#ffb300 0 32%,#fff 34%);border-radius:50%'],
+  [/pomodorin/, 8, 8, 'background:#e5382b;border:.5vh solid #a81f16;border-radius:50%'],
+  [/basilico|rucola|origano/, 7, 8, 'height:4.5vh;background:#2f8f3a;border-radius:0 100% 0 100%']];
+ function product(n){ var k = key(n); return MENU.filter(function(p){ return key(p.name) === k; })[0]; }
+ function sprinkle(words, cls){
+  var out = '', t = 0, used = 0;
+  words.forEach(function(w){
+   if(used >= 5) return;
+   var d = TOP.filter(function(x){ return x[0].test(w.toLowerCase()); })[0]; if(!d) return;
+   used++;
+   for(var i = 0; i < d[1]; i++){
+    var a = i * 2.4 + used * 1.3, r = d[1] === 1 ? 0 : 37 * Math.sqrt((i + .5) / d[1]);
+    out += '<i style="left:' + (50 + r * Math.cos(a) - d[2] / 2).toFixed(1) + '%;top:' + (50 + r * Math.sin(a) - d[2] / 2).toFixed(1) + '%;width:' + d[2] + '%;height:' + d[2] + '%;' + d[3].replace(/height:([\d.]+)vh/, 'height:' + (d[2] * .35) + '%') + ';' + (cls ? '' : 'animation-delay:' + t.toFixed(2) + 's') + '"></i>';
+    t += .22;
+   }
+  });
+  return out;
+ }
+ var mkAt = 0;
  function journeyScene(){
-  var w = ROWS.filter(function(r){ return !ready(r) && r.items.length; }).slice(0, 3); if(!w.length) return '';
-  return '<h1>👨‍🍳 Le stiamo preparando per voi</h1><div class="jr">' + w.map(function(r){
-   var s = Math.floor((Date.now() - (born[r.id] || Date.now())) / 60000), k = s < 2 ? 0 : s < 5 ? 1 : 2, it = r.items[0];
-   return '<div class="pz s' + k + '"><div class="disc"' + bg(photo(it.n)) + '></div><b>' + esc(nm(r)) + '</b><span>' + esc(it.n) + (r.items.length > 1 ? ' + altro' : '') + '</span><em>' + ['Stendiamo l’impasto 🤌', 'Aggiungiamo gli ingredienti 🍅', 'Il forno è caldo 🔥'][k] + '</em></div>';
-  }).join('') + '</div>';
+  var w = ROWS.filter(function(r){ return !ready(r) && r.items.length; }); if(!w.length) return '';
+  var r = w[mkAt++ % w.length], it = null, p = null;
+  r.items.some(function(i){ var x = product(i.n); if(x && /pizz|calzon|focacc/i.test(x.category + ' ' + x.name)){ it = i; p = x; return true; } return false; });
+  if(!it){ it = r.items[0]; p = product(it.n); }
+  var pizza = p && /^pizze$/i.test(p.category);
+  var mins = (Date.now() - (born[r.id] || Date.now())) / 60000, k = mins < 2 ? 0 : mins < 5 ? 1 : 2;
+  var ing = String(p && p.description || '').split(/[,+]/).map(function(x){ return x.trim(); }).filter(Boolean);
+  var red = !ing.length || /pomodoro(?!\s*in|rin)|^pom/i.test(ing[0]);
+  var art;
+  if(pizza){
+   art = '<div class="stage s' + k + '"><div class="dough"></div><div class="' + (red ? 'sauce' : 'white') + '"></div>' + (k ? sprinkle(ing, k === 2) : '') + '</div>';
+   art = k === 2 ? '<div class="oven hot">' + art + '<div class="fl"><u></u><u style="animation-delay:.15s"></u><u></u><u style="animation-delay:.3s"></u><u></u></div></div>' : '<div class="oven">' + art + '</div>';
+  } else art = '<div class="lens"><i' + bg(photo(it.n)) + '></i></div>';
+  var names = pizza ? ['Impasto', 'Condimenti', 'Forno', 'Pronta!'] : ['Ordine', 'Prepariamo', 'Quasi', 'Pronto!'];
+  return '<h1>👨‍🍳 ' + (pizza ? ['Stendiamo il tuo impasto', 'Ora il condimento', 'È nel forno 🔥'][k] : 'Lo stiamo preparando') + '</h1><div class="mk">' + art
+   + '<div class="who"><h2>' + (r.tbl ? '' : 'Numero') + '</h2><div class="num">' + esc(nm(r)) + '</div><h3>' + esc(key2(it.n)) + (r.items.length > 1 ? ' + altro' : '') + '</h3><div>'
+   + ing.slice(0, 7).map(function(x, i){ return '<span style="animation-delay:' + (i * .6) + 's">' + esc(x) + '</span>'; }).join('') + '</div><div class="steps">'
+   + names.map(function(n, i){ return '<em class="' + (i < k ? 'd' : i === k ? 'c' : '') + '">' + n + '</em>'; }).join('') + '</div></div></div>';
+ }
+ /* ---- خمّن البيتزا من صورتها، وبيتزا في دائرة الضوء ---- */
+ function shuffled(a){ return a.map(function(x){ return [Math.random(), x]; }).sort(function(x, y){ return x[0] - y[0]; }).map(function(x){ return x[1]; }); }
+ function pizzas(){ return items().filter(function(p){ return /^pizze$/i.test(p.category) && photo(p.name, p); }); }
+ function guessScene(){
+  var l = shuffled(pizzas()).slice(0, 3); if(l.length < 3) return '';
+  var win = l[0];
+  return '<h1>🔍 Indovina la pizza!</h1><div class="gs"><div class="lens"><i' + bg(photo(win.name, win)) + '></i></div><div class="qz">'
+   + shuffled(l).map(function(p){ return '<div' + (p === win ? ' class="ok"' : '') + '>' + esc(p.name) + '</div>'; }).join('') + '<span class="bar"></span></div></div>';
+ }
+ var spBag = [];
+ function spotScene(){
+  if(!spBag.length) spBag = shuffled(pizzas());
+  var p = spBag.pop(); if(!p) return '';
+  return '<h1>⭐ La prossima volta provala</h1><div class="sp"><div class="ph"><i' + bg(photo(p.name, p)) + '></i></div><div><h2>' + esc(p.name) + '</h2><p>' + esc(p.description || '') + '</p><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></div></div>';
  }
  var QZ = [['In quale città nasce, secondo la tradizione, la Margherita?', 'Napoli', 'Roma', 'Milano'], ['Come si chiama il bordo gonfio della pizza?', 'Cornicione', 'Cornice', 'Corona'], ['Quale pizza classica non ha la mozzarella?', 'Marinara', 'Margherita', 'Diavola'],
   ['Quanto cuoce una pizza napoletana nel forno a legna?', '60–90 secondi', '10 minuti', '20 minuti'], ['Che forma ha il calzone?', 'A mezzaluna', 'Quadrata', 'A stella'], ['Cosa vuol dire «döner kebab» in turco?', 'Carne che gira', 'Pane caldo', 'Salsa bianca'],
@@ -265,23 +391,38 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
   var q = QZ[qi++ % QZ.length], a = [1, 2, 3].sort(function(){ return Math.random() - .5; });
   return '<h1>🎯 Quiz della pizza</h1><div class="qz"><h3>' + esc(q[0]) + '</h3>' + a.map(function(i){ return '<div' + (i === 1 ? ' class="ok"' : '') + '>' + esc(q[i]) + '</div>'; }).join('') + '<span class="bar"></span></div>';
  }
+ /* الأرقام تفضل قدام الزبون حتى وهو بيتفرج */
+ function ticker(){
+  var el = document.getElementById('tick'); if(!el) return;
+  var rd = ROWS.filter(ready), wt = ROWS.filter(function(r){ return !ready(r); });
+  var h = (rd.length ? '<span>✅ Pronti' + rd.slice(0, 8).map(function(r){ return '<b>' + esc(nm(r)) + '</b>'; }).join('') + '</span>' : '')
+   + (wt.length ? '<span class="w">👨‍🍳 In preparazione' + wt.slice(0, 10).map(function(r){ return '<b>' + esc(nm(r)) + '</b>'; }).join('') + '</span>' : '')
+   || '<span>🍕 Buon appetito!</span>';
+  if(el._h !== h){ el._h = h; el.innerHTML = h; }
+ }
+ /* أرقام 10 ثواني، بعدين عرض 15 ثانية */
  function next(){
-  if(kitchen) return;
-  ROWS.forEach(function(r){ if(!born[r.id]) born[r.id] = Date.now(); });
-  if(!on() || Date.now() < hold || sc.className){ if(sc.className) { sc.className = ''; sc.innerHTML = ''; } return; }
-  var tv = mode().tv || {}, list = [];
-  if(tv.menu) list.push(menuScene);
-  if(tv.fun) list.push(journeyScene, quizScene);
-  if(!list.length) return;
-  var h = ''; for(var i = 0; i < list.length && !h; i++) h = list[step++ % list.length]();
-  if(h){ sc.innerHTML = h; sc.className = 'on'; }
+  var wait = 3000;
+  try{
+   ROWS.forEach(function(r){ if(!born[r.id]) born[r.id] = Date.now(); });
+   if(sc.className){ sc.className = ''; sc.innerHTML = ''; wait = 10000; }
+   else if(on() && Date.now() >= hold){
+    var tv = mode().tv || {}, list = [];
+    if(tv.fun) list.push(journeyScene);
+    if(tv.menu) list.push(menuScene);
+    if(tv.fun) list.push(guessScene, journeyScene, spotScene, quizScene);
+    var h = ''; for(var i = 0; i < list.length && !h; i++) h = list[step++ % list.length]();
+    if(h){ sc.innerHTML = h + '<div id="tick"></div>'; sc.className = 'on'; ticker(); wait = 15000; }
+   }
+  }catch(e){}
+  setTimeout(next, wait);
  }
  async function slow(){
   try{ var c = await sb.rpc('bp_sala_cfg'); if(!c.error && c.data) CFG = c.data; }catch(e){}
   if(!MENU.length && !kitchen){ try{ var r = await sb.rpc('get_online_menu'); if(r.data && r.data.menu) MENU = r.data.menu; }catch(e){} }
  }
  if(!kitchen){ var ps = document.createElement('script'); ps.src = 'img/foto-menu.js?v=b38.83'; document.body.appendChild(ps); }
- slow(); setInterval(slow, 15000); setInterval(next, 12000);
+ slow(); setInterval(slow, 15000); if(!kitchen){ setTimeout(next, 8000); setInterval(ticker, 3000); }
 })();
 </script>
 </body>
