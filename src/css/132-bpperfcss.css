@@ -13,3 +13,7 @@ html #newTab #bpmGrid .bpm-tile.pa .bpm-act button{transition:none!important}
 #bp36G.bp36-ov{background:rgba(2,3,10,.95)!important}
 #bp36G .bp36-seg button,#bp36G .bp36-slot,#bp36G .bp36-pi{transition:background-color .15s,border-color .15s!important}
 @media(hover:hover){.bpm-tile:hover{transform:none;box-shadow:none}}
+/* b38.107: Cassa leggera da scorrere: niente ombre, ogni riquadro si disegna per conto suo */
+#cassaTab *{box-shadow:none!important;text-shadow:none!important}
+#cassaTab .panel,#cassaTab .cassa-card{contain:layout paint}
+

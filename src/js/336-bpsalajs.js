@@ -220,7 +220,7 @@
   else { try{ localStorage.setItem('bp_sala_btn', s); }catch(x){} paintFab(); }
  });
  /* b38.98: nello Storico la sala non disegna niente: lo scorrimento deve restare leggero anche a evento acceso */
- function quiet(){ var t = document.getElementById('allTab'); return !!(t && !t.classList.contains('hidden')); }
+ function quiet(){ return ['allTab', 'cassaTab'].some(function(id){ var t = document.getElementById(id); return !!(t && !t.classList.contains('hidden')); }); } /* b38.107: anche in Cassa */
  function paintFab(){
   var f = document.getElementById('bpSalaFab'), role = ''; try{ role = BP_ROLE; }catch(e){}
   var logged = false; try{ logged = !!role; }catch(e){}
@@ -409,6 +409,6 @@
   if(ready || !cfgOn()) return;
   try{ if(!sb || !BP_ROLE) return; var r = await sb.from('orders').select('call_no').limit(1); if(!r.error){ ready = true; await pull(); render(); loadQr().catch(function(){}); } }catch(e){}
  }
- setInterval(function(){ if(document.hidden) return; if(!ready) probe(); else pull().then(render, render); }, 4000);
+ setInterval(function(){ if(document.hidden || (!open && quiet())) return; if(!ready) probe(); else pull().then(render, render); }, 4000);
  setTimeout(probe, 2500);
 })();
