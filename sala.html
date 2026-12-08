@@ -120,7 +120,7 @@ body{cursor:none}
 .dl b{display:block;font-size:4.2vh}.dl span{display:block;font-size:5.5vh;font-weight:900;color:#fdb022}
 .cta{text-align:center;font-size:4vh;font-weight:800;margin-top:1vh}
 .rv{flex:1;display:flex;justify-content:center;align-items:center;gap:6vw}
-.rv .code{width:54vh;height:54vh;background:#fff;border-radius:3vh;padding:2vh;flex:none}.rv .code svg{width:100%;height:100%}
+.rv .code{width:54vh;height:54vh;background:#fff;border-radius:3vh;padding:1vh;flex:none;image-rendering:pixelated}
 .rv h2{font-size:7vh;line-height:1.2;max-width:38vw}.rv p{font-size:3.8vh;opacity:.85;margin-top:2vh;max-width:36vw}.rv .st{font-size:8vh;color:#fdb022;letter-spacing:1vw}
 </style>
 </head>
@@ -417,15 +417,15 @@ body{cursor:none}
   }).join('') + '</div><div class="cta">👉 Chiedilo al banco, lo prepariamo con il tuo ordine</div>';
  }
  /* QR تقييم Google من إعدادات الفرع (restaurant.reviewUrl). من غير رابط أو مكتبة QR = المشهد ما يظهرش */
- var REVIEW = String(TPL.get('restaurant.reviewUrl', '') || ''), qrSvg = '';
+ var REVIEW = String(TPL.get('restaurant.reviewUrl', '') || ''), qrImg = '';
  if(!kitchen && /^https:/.test(REVIEW)){
   var qs = document.createElement('script'); qs.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-  qs.onload = function(){ try{ var q = window.qrcode(0, 'M'); q.addData(REVIEW); q.make(); qrSvg = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); }catch(e){} };
+  qs.onload = function(){ try{ var q = window.qrcode(0, 'M'); q.addData(REVIEW); q.make(); qrImg = q.createDataURL(10, 20); }catch(e){} };
   document.body.appendChild(qs);
  }
  function reviewScene(){
-  if(!qrSvg) return '';
-  return '<h1>💬 La tua opinione conta</h1><div class="rv"><div class="code">' + qrSvg + '</div><div><div class="st">★★★★★</div><h2>Lasciaci una recensione su Google</h2><p>📱 Inquadra il codice con la fotocamera: ci vuole un minuto. Grazie!</p></div></div>';
+  if(!qrImg) return '';
+  return '<h1>💬 La tua opinione conta</h1><div class="rv"><img class="code" alt="QR" src="' + qrImg + '"><div><div class="st">★★★★★</div><h2>Lasciaci una recensione su Google</h2><p>📱 Inquadra il codice con la fotocamera: ci vuole un minuto. Grazie!</p></div></div>';
  }
  var QZ = [['In quale città nasce, secondo la tradizione, la Margherita?', 'Napoli', 'Roma', 'Milano'], ['Come si chiama il bordo gonfio della pizza?', 'Cornicione', 'Cornice', 'Corona'], ['Quale pizza classica non ha la mozzarella?', 'Marinara', 'Margherita', 'Diavola'],
   ['Quanto cuoce una pizza napoletana nel forno a legna?', '60–90 secondi', '10 minuti', '20 minuti'], ['Che forma ha il calzone?', 'A mezzaluna', 'Quadrata', 'A stella'], ['Cosa vuol dire «döner kebab» in turco?', 'Carne che gira', 'Pane caldo', 'Salsa bianca'],
