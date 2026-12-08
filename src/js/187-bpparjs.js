@@ -162,7 +162,7 @@
   layer.appendChild(gh);
   var pid=t.getAttribute('data-id'),hasX=!!t.querySelector('[data-a="Maxi"]');
   D={t:t,pid:pid,hasX:hasX,gh:gh,z:z,offX:x-r.left,offY:y-r.top,x:x,y:y,tgt:null};
-  t.classList.add('bpd-src');
+  t.classList.add('bpd-src');t.addEventListener('touchmove',stopTouch,{passive:false});
   var d=ensureDz(),rr=R.getBoundingClientRect();
   d.style.left=(rr.left/z)+'px';d.style.top=(rr.top/z)+'px';d.style.width=(rr.width/z)+'px';d.style.height=(rr.height/z)+'px';
   d.querySelector('.dz-x').classList.toggle('no',!hasX);
@@ -201,9 +201,10 @@
   var sign=rr&&(rr.left+rr.width/2)<(tr.left+tr.width/2)?-1:1;
   if(dx*sign>=10&&Math.abs(dx)>=Math.abs(dy)*0.8)startDrag(e.clientX,e.clientY);
  }
+ function stopTouch(e){if(D&&e.cancelable)e.preventDefault();}
  function cancelP(){P=null;unbind();}
  function cleanup(){
-  if(D){try{D.gh.remove();}catch(e){}D.t.classList.remove('bpd-src');}
+  if(D){D.t.removeEventListener('touchmove',stopTouch);try{D.gh.remove();}catch(e){}D.t.classList.remove('bpd-src');}
   if(dz)dz.classList.remove('on');
   Array.prototype.forEach.call(document.querySelectorAll('#bpPar .par-t.drop'),function(n){n.classList.remove('drop');});
   document.documentElement.classList.remove('bpd-drag');
@@ -225,7 +226,7 @@
   }catch(e){console.warn(e);}
  }
  document.addEventListener('pointerdown',onDown,true);
- document.addEventListener('touchmove',function(e){if(D&&e.cancelable)e.preventDefault();},{passive:false,capture:true});
+ /* b38.106: il blocco dello scorrimento si aggancia solo alla piastrella trascinata (startDrag) e si toglie in cleanup */
  document.addEventListener('click',function(e){if(Date.now()<swallow&&e.target.closest&&e.target.closest('.bpm-tile')){e.stopPropagation();e.preventDefault();}},true);
  document.addEventListener('contextmenu',function(e){if(D||P)e.preventDefault();});
 })();
