@@ -113,6 +113,7 @@ h1{font-size:22px;margin:0 0 4px}
 .qzc button.bad{background:#b42318;border-color:#b42318;color:#fff}
 .qzc button.nx{background:var(--run);border-color:var(--run);color:#fff}
 .qzr{margin:12px 0 0;font-size:14.5px;line-height:1.45}.qzr:empty{display:none}
+  .cc-ph{flex:1;display:block;text-align:center;border:2px dashed #b9bfca;border-radius:12px;padding:12px 6px;font-weight:800;cursor:pointer}
 .cc-cta{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-bottom:14px;background:#e8590c;color:#fff;font:800 16px/1.35 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.35)}
 .cc-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .cc-r button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
@@ -469,18 +470,46 @@ window.addEventListener('focus', load);
 (function(){
   var box=document.getElementById('ccBox'); if(!box||!token) return;
   var info=null, open=false, sel='', sent=false, busy=false, sig='';
+  /* b38.121: foto del cliente (funzione cc-photo). Il riquadro compare solo se la funzione risponde. */
+  var canPhoto=false, pic=null, photoFail=false, probed=false;
+  function probe(){ if(probed) return; probed=true;
+    try{ sb.functions.invoke('cc-photo',{body:{ping:true}}).then(function(r){ canPhoto=!!(r&&r.data&&r.data.ok); if(canPhoto&&open&&!sent) addPhoto(); },function(){}); }catch(_){} }
+  function shrink(file){ return new Promise(function(ok,ko){
+    var u=URL.createObjectURL(file), i=new Image();
+    i.onerror=function(){ URL.revokeObjectURL(u); ko(); };
+    i.onload=function(){ URL.revokeObjectURL(u);
+      var side=[1024,800,640], q=[0.75,0.6];
+      for(var a=0;a<side.length;a++){ var k=Math.min(1,side[a]/Math.max(i.width,i.height)), c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(i.width*k)); c.height=Math.max(1,Math.round(i.height*k));
+        c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+        for(var b=0;b<q.length;b++){ var d=c.toDataURL('image/webp',q[b]); if(d.indexOf('data:image/webp')!==0) d=c.toDataURL('image/jpeg',q[b]);
+          if(d.length<200000) return ok(d); } }
+      ko(); };
+    i.src=u; }); }
+  function addPhoto(){
+    var msg=document.getElementById('ccMsg'); if(!msg||document.getElementById('ccPh')) return;
+    var d=document.createElement('div'); d.id='ccPh';
+    d.innerHTML='<div class="sub" style="margin:10px 0 6px">📷 Aggiungi una foto (facoltativa)</div><div style="display:flex;gap:8px">'
+      +'<label class="cc-ph">📸 Scatta<input type="file" accept="image/*" capture="environment" hidden></label><label class="cc-ph">🖼️ Galleria<input type="file" accept="image/*" hidden></label></div><img alt="" hidden style="max-width:100%;max-height:220px;border-radius:12px;margin-top:8px">';
+    msg.parentNode.insertBefore(d,msg);
+    var img=d.querySelector('img'); if(pic){ img.src=pic; img.hidden=false; }
+    d.addEventListener('change',function(e){ var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+      msg.textContent='Preparo la foto…';
+      shrink(f).then(function(x){ pic=x; img.src=x; img.hidden=false; msg.textContent=''; },function(){ msg.textContent='Foto non leggibile, prova un\'altra.'; }); });
+  }
   function paint(){
-    if(sent){ box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">🙏</div><strong>Grazie, abbiamo ricevuto la tua segnalazione.</strong><p class="sub">Ci scusiamo: la stiamo guardando subito e ti ricontattiamo.</p></div>'; return; }
+    if(sent){ box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">🙏</div><strong>Grazie, abbiamo ricevuto la tua segnalazione.</strong>'+(photoFail?'<p class="sub">La foto non è partita: puoi mostrarcela al banco.</p>':'')+'<p class="sub">Ci scusiamo: la stiamo guardando subito e ti ricontattiamo.</p></div>'; return; }
     if(!info||!info.show){ box.innerHTML=''; return; }
     if(!info.can_send){ box.innerHTML='<div class="card" style="text-align:center">✅ Segnalazione ricevuta, ce ne stiamo occupando.</div>'; return; }
     if(!open){ box.innerHTML='<button type="button" class="cc-cta" data-cca="open">🆘 Qualcosa non va con il tuo ordine?<br>Dillo prima a noi: rimediamo subito</button>'; return; }
     box.innerHTML='<div class="card"><strong>Cosa è successo?</strong><div class="cc-r">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>'+
       '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">Invia segnalazione</button></div>';
+    if(canPhoto) addPhoto();
   }
   async function check(){
     if(sent||open||busy||document.hidden) return;
     try{ var r=await sb.rpc('get_track_complaint',{p_token:token}); if(r.error||!r.data||open||sent) return;
-      var s=JSON.stringify(r.data); if(s===sig) return; sig=s; info=r.data; paint(); }catch(_){}
+      var s=JSON.stringify(r.data); if(s===sig) return; sig=s; info=r.data; if(info.show&&info.can_send) probe(); paint(); }catch(_){}
   }
   box.addEventListener('click',async function(e){
     var b=e.target.closest('button'); if(!b) return;
@@ -493,6 +522,8 @@ window.addEventListener('focus', load);
     try{
       var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:document.getElementById('ccNote').value||null});
       if(r.error||!r.data||!r.data.ok) throw 0;
+      if(pic&&canPhoto){ msg.textContent='Invio la foto…';
+        try{ var f=await sb.functions.invoke('cc-photo',{body:{token:token,reason:sel,image:pic}}); photoFail=!(f&&f.data&&f.data.ok); }catch(_){ photoFail=true; } }
       sent=true; paint();
     }catch(_){ b.disabled=false; msg.textContent='Invio non riuscito. Riprova o chiamaci.'; }
     busy=false;

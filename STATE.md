@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-09-b38.120` (تعليمات المتابعة للزبون في track.html) |
-| الكاش | `sw.js` = `bp-pos-v407` · `sw-order.js` = `bp-order-v143` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-09-b38.121` (شريط الشكوى بيفتحها، وصورة من الزبون) |
+| الكاش | `sw.js` = `bp-pos-v408` · `sw-order.js` = `bp-order-v144` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -34,7 +34,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `sw-track.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..06`. `supabase/functions/cust-notify` (إشعار الزبون).
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..06`. `supabase/functions/cust-notify` (إشعار الزبون)، `supabase/functions/cc-photo` (صورة شكوى الزبون، **لسه ما اتنشرتش**).
 - `logo.png` و`favicon.png` اتمسحوا من الجذر في b38.84 (النسخة الوحيدة في `config/brand/`). اتفحصت دوال Edge (`wallet-issue` و`wallet-sync` و`order-notify`) ومفيش حد بيستخدمهم، و`wallet-logo.png` ملف تاني بيفضل.
 
 ## مفتوح
@@ -139,3 +139,4 @@
 - b38.118 الإشعار في الخلفية ورنة Richiama اتأكدوا منك 9/12. الكارت المقفول في Ordini ما بقاش فيه تداخل، وأوردر المناسبة تحته QR و«مش جاهز» و«اتسلّم/اتقدّم/حصّل»، وشريط المناسبة في Nuovo بيتقفل بـ▼ · كاش sw v405 · sw-order v141 (**محتاج تجربتك**)
 - b38.119 Ordini: «اربط/فك» على كارت المناسبة، وتحت القايمة أرقام اللي اتسلّموا من أقل من ساعة للرجوع. شاشة الصالة زي ما هي · كاش sw v406 · sw-order v142 (**محتاج تجربتك**)
 - b38.120 صفحة الزبون: تعليمات للكل «سيب الصفحة مفتوحة أو افتحها كل شوية، وبص على التلفزيون». الإشعار والرنة في الخلفية على أندرويد اتأكدوا منك · كاش sw v407 · sw-order v143 (**الآيفون لسه ما اتجربش**)
+- b38.121 شريط «RECLAMO» في Ordini/Storico زرار بيفتح شكوى الأوردر. رفع صورة من صفحة الزبون جاهز لكن مخفي لحد نشر دالة `cc-photo` (**مستني موافقتك**) · كاش sw v408 · sw-order v144
