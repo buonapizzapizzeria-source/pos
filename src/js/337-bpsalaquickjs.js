@@ -1,5 +1,5 @@
 
-/* ===== b38.95 · cassa rapida della sala + «modi» salvati (menu, prezzi, TV). Dati condivisi in bp_sala_counter.cfg ===== */
+/* ===== b38.96 · cassa rapida della sala + «modi» salvati (menu, prezzi, TV). Dati condivisi in bp_sala_counter.cfg ===== */
 (function(){
  'use strict';
  var DEF = [{id: 'we', n: 'Weekend'}, {id: 'nb', n: 'Notte Bianca'}, {id: 'sc', n: 'Uscita scuole'}];
@@ -12,88 +12,122 @@
  function active(){ var m = modes(), id = S().cfg().active; return m.filter(function(x){ return x.id === id; })[0] || m[0]; }
  function menu(){ return (allMenu || []).filter(function(p){ return p.active !== false; }); }
  function priceOf(md, p){ var v = md.pr[p.id]; return v != null && v !== '' ? Number(v) : Number(p.price_normal || 0); }
- function photo(p){ var n = String(p.name || '').toLowerCase().replace(/\s+/g, ' ').trim(); return (window.BP_PHOTOS && window.BP_PHOTOS[n]) || p.image_url || ''; }
- var photosAsked = false;
- function loadPhotos(cb){
-  if(window.BP_PHOTOS || photosAsked) return;
-  photosAsked = true; var s = document.createElement('script'); s.src = 'img/foto-menu.js?v=b38.83'; s.onload = cb; s.onerror = function(){ photosAsked = false; }; document.head.appendChild(s);
- }
-
  var css = document.createElement('style');
  css.textContent = '.bpsq{position:fixed;inset:0;z-index:100000;background:#f6f4ef;color:#1f2328;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}'
   + '.bpsq button{border:0;border-radius:12px;font-weight:900;cursor:pointer;background:#eaecf0;color:#1f2328;font-size:15px;padding:10px 12px}'
   + '.bpsq .g{background:#067647;color:#fff}.bpsq .b{background:#175cd3;color:#fff}.bpsq .o{background:#e8590c;color:#fff}'
   + '.bpsq-h,.bpsq-r{display:flex;gap:6px;overflow-x:auto;padding:8px;flex:none;align-items:center}.bpsq-r button,.bpsq-h button{white-space:nowrap;flex:none}'
-  + '.bpsq-g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;padding:8px;align-content:start}'
-  + '.bpsq-g button{position:relative;padding:0 0 6px;background:#fff;border:2px solid #e4e7ec;overflow:hidden;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.2}'
-  + '.bpsq-g button.on{border-color:#e8590c;background:#fff4ed}.bpsq-g img,.bpsq-g .ph{width:100%;height:78px;object-fit:cover;display:grid;place-items:center;font-size:36px;margin-bottom:4px}'
-  + '.bpsq-g .q{position:absolute;top:4px;right:4px;background:#e8590c;color:#fff;border-radius:999px;min-width:28px;padding:3px 6px;font-size:16px}'
   + '.bpsq-f{flex:none;background:#fff;border-top:2px solid #e4e7ec;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}.bpsq-c{max-height:84px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}'
-  + '.bpsq-c button{font-size:13px;padding:6px 9px;background:#fff4ed}.bpsq-p{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.bpsq-p button{padding:15px 4px;font-size:16px}'
+  + '#bpSalaBar{flex:0 0 auto;background:#fff4ed;border:2px solid #e8590c;border-radius:16px;padding:6px;margin-top:6px;color:#1f2328}'
+  + '#bpSalaBar.fx{position:fixed;left:6px;right:6px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:8000;max-width:560px;margin:0 auto}'
+  + '#bpSalaBar .r{display:flex;gap:6px}#bpSalaBar .r+.r{margin-top:6px}'
+  + '#bpSalaBar button,#bpSalaBar select{border:0;border-radius:10px;font-weight:900;font-size:14px;min-height:40px;padding:0 10px;background:#fff;color:#1f2328;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  + '#bpSalaBar select{flex:1;min-width:0}#bpSalaBar .p button{flex:1;min-height:48px;font-size:16px}'
+  + '#bpSalaBar .g{background:#067647;color:#fff}#bpSalaBar .b{background:#175cd3;color:#fff}#bpSalaBar .o{background:#e8590c;color:#fff}'
+  /* sul telefono la pagina scorre e «Ordine ›» resta incollato in basso: la barra sta sopra di lui */
+  + '@media (orientation:portrait) and (max-width:899px),(orientation:landscape) and (max-height:560px) and (max-width:899px){html.pos64:not(.p64-ticket) body #bpSalaBar:not(.fx){position:sticky!important;bottom:58px;z-index:7;margin-left:14px}}'
   + '.bpsq-l{flex:1;overflow:auto;padding:8px}.bpsq-l label{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px;margin-bottom:5px;font-weight:700}.bpsq-l label span{flex:1}'
   + '.bpsq-l input[type=checkbox]{width:22px;height:22px}.bpsq-l input[type=number]{width:76px;padding:7px;border:1px solid #d0d5dd;border-radius:8px;font-size:15px}.bpsq-l input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d0d5dd;border-radius:10px;font-size:16px;margin-bottom:6px}';
  document.head.appendChild(css);
 
- /* ================= CASSA RAPIDA ================= */
- var cat = '', table = '', saving = false;
+ /* ================= CASSA RAPIDA: la schermata d'ordine di sempre + una barra per tavolo e pagamento ================= */
+ var showAll = false, saving = false;
+ function on(){ return !!(S() && S().can() && S().mode()); }
+ function editing(){ try{ return !!editingOrderId; }catch(e){ return false; } }
+
+ /* prezzo speciale del modo: solo su articoli al prezzo di listino (non su Maxi, metà/metà, menu) */
+ if(typeof bpCartBefore === 'function') bpCartBefore(function(){
+  try{
+   if(!on() || editing()) return;
+   var md = active();
+   cart.forEach(function(it){
+    var sp = md.pr[it.menu_id]; if(sp == null || sp === '' || it.size !== 'Normale' || it.menu) return;
+    var p = menu().filter(function(x){ return String(x.id) === String(it.menu_id); })[0];
+    if(!p || Number(it.basePrice) !== Number(p.price_normal)) return;
+    it.basePrice = Number(sp); it.price = Number(sp) + Number(it.extraPrice || 0);
+   });
+  }catch(e){ console.warn('[bpSala] prezzo', e); }
+ });
+
+ /* sulle schede del menu: mostra solo i prodotti del modo (la ricerca trova sempre tutto) e il prezzo speciale */
+ function decorate(){
+  var g = document.getElementById('bpmGrid'); if(!g) return;
+  var live = on(), md = live ? active() : null, q = document.getElementById('bpmQ'), only = live && md.items.length && !showAll && !(q && q.value.trim()), ok = {};
+  if(only) md.items.forEach(function(i){ ok[i] = 1; });
+  [].forEach.call(g.querySelectorAll('.bpm-tile[data-id]'), function(t){
+   var id = t.getAttribute('data-id'), d = only && !ok[id] ? 'none' : '';
+   if(t.style.display !== d) t.style.display = d;
+   var i = t.querySelector('.bpm-main > i'); if(!i) return;
+   var sp = live ? md.pr[id] : null;
+   if(sp != null && sp !== ''){ if(!i.hasAttribute('data-o')) i.setAttribute('data-o', i.textContent); var v = euro(Number(sp)); if(i.textContent !== v) i.textContent = v; }
+   else if(i.hasAttribute('data-o')){ i.textContent = i.getAttribute('data-o'); i.removeAttribute('data-o'); }
+  });
+ }
+ var watched = null;
+ function watch(){ var g = document.getElementById('bpmGrid'); if(g && g !== watched){ watched = g; new MutationObserver(decorate).observe(g, {childList: true}); } }
+
+ function tables(){ var n = 30; try{ n = Math.min(99, Number(window.TemplateConfig.get('ops.tables', 30)) || 30); }catch(e){} return n; }
+ function busyTables(){ var b = {}; try{ (orders || []).forEach(function(o){ var s = normStatus(o.status); if(o.table_no && s !== 'Completato' && s !== 'Annullato') b[o.table_no] = 1; }); }catch(e){} return b; }
+ function bar(){
+  var w = document.getElementById('bpSalaBar'), tab = document.getElementById('newTab'), app = document.getElementById('app');
+  var show = on() && !editing() && tab && !tab.classList.contains('hidden') && app && !app.classList.contains('hidden')
+   && !document.documentElement.classList.contains('p64-ticket') && !(el('address') && el('address').value.trim());
+  if(!show){ if(w) w.remove(); return; }
+  if(!w){
+   w = document.createElement('div'); w.id = 'bpSalaBar'; w.setAttribute('data-noar', '1');
+   w.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var a = b.getAttribute('data-a');
+    if(a === 'board') S().open();
+    else if(a === 'mode') window.bpSalaModes();
+    else if(a === 'all'){ showAll = !showAll; decorate(); bar(); }
+    else if(b.hasAttribute('data-pay')) save(b.getAttribute('data-pay'));
+   });
+   w.addEventListener('change', function(e){
+    var v = e.target.value;
+    el('type').value = v ? 'Tavolo' : 'Asporto'; toggleAddress(); if(el('tableNo')) el('tableNo').value = v;
+   });
+  }
+  var anchor = document.getElementById('p64CartBar'), inFlow = anchor && anchor.offsetParent;
+  if(inFlow){ if(w.nextSibling !== anchor) anchor.parentNode.insertBefore(w, anchor); }
+  else if(w.parentNode !== document.body) document.body.appendChild(w);
+  w.className = inFlow ? '' : 'fx';
+  var md = active(), cur = el('type').value === 'Tavolo' && el('tableNo') ? el('tableNo').value : '', busy = busyTables(), n = S().count();
+  var key = JSON.stringify([md.n, md.items.length, showAll, cur, Object.keys(busy), n, cart.size > 0, L('i', 'a')]);
+  if(w.getAttribute('data-key') === key || document.activeElement && document.activeElement.parentNode && w.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
+  w.setAttribute('data-key', key);
+  var opt = '<option value="">🛍️ ' + L('Al banco', 'على الكاشير') + '</option>';
+  for(var i = 1; i <= tables(); i++) opt += '<option value="' + i + '"' + (String(cur) === String(i) ? ' selected' : '') + (busy[i] ? ' disabled' : '') + '>🍽️ ' + L('Tavolo', 'ترابيزة') + ' ' + i + (busy[i] ? ' •' : '') + '</option>';
+  w.innerHTML = '<div class="r"><select aria-label="Tavolo">' + opt + '</select><button type="button" class="o" data-a="board">📣' + (n ? ' ' + n : '') + '</button><button type="button" data-a="mode">📋 ' + esc(md.n) + '</button>'
+   + (md.items.length ? '<button type="button" data-a="all">' + (showAll ? '👁️ ' + L('Tutto', 'الكل') : '⭐ ' + md.items.length) + '</button>' : '') + '</div>'
+   + (cart.size ? '<div class="r p"><button type="button" class="g" data-pay="Contanti">💶 ' + L('Contanti', 'كاش') + '</button><button type="button" class="b" data-pay="Carta">💳 POS</button><button type="button" data-pay="dopo">⏳ ' + L('Dopo', 'بعدين') + '</button></div>' : '');
+ }
+ async function save(k){
+  if(saving || !cart.size) return;
+  var tbl = el('type').value === 'Tavolo' && el('tableNo') && el('tableNo').value.trim();
+  if(k === 'dopo') k = tbl ? 'later' : 'ex';
+  if(k === 'ex' && !(el('customer').value.trim().length >= 2)){ var nm = (prompt(L('Nome del cliente (paga al ritiro)', 'اسم الزبون (يدفع وقت الاستلام)')) || '').trim(); if(nm.length < 2) return; el('customer').value = nm; }
+  saving = true;
+  try{
+   if(!tbl){ el('type').value = 'Asporto'; toggleAddress(); }
+   if(k === 'ex' || k === 'later') el('cashGivenInput').value = String(getGrandTotal()); /* paga dopo: niente «resto» proposto */
+   else el('payment').value = k;
+   window.__bpSalaPay = k; window.__cfBusy = true; /* un tocco = salvato: niente schermata di conferma */
+   var id = await doSaveOrder();
+   if(id){ el('type').value = 'Asporto'; toggleAddress(); if(el('tableNo')) el('tableNo').value = ''; }
+  } finally{ saving = false; window.__cfBusy = false; window.__bpSalaPay = null; bar(); }
+ }
  window.bpSalaQuick = function(){
-  var old = document.getElementById('bpsQuick'); if(old) old.remove();
-  var w = document.createElement('div'); w.id = 'bpsQuick'; w.className = 'bpsq'; w.setAttribute('data-noar', '1'); document.body.appendChild(w);
-  var md = active();
-  function items(){ var l = menu(); if(md.items.length){ var ok = {}; md.items.forEach(function(i){ ok[i] = 1; }); l = l.filter(function(p){ return ok[p.id]; }); } return l; }
-  function busyTables(){ var b = {}; (orders || []).forEach(function(o){ var s = normStatus(o.status); if(o.table_no && s !== 'Completato' && s !== 'Annullato') b[o.table_no] = 1; }); return b; }
-  function paint(){
-   var all = items(), cats = []; all.forEach(function(p){ var c = p.category || '—'; if(cats.indexOf(c) < 0) cats.push(c); });
-   if(cat && cats.indexOf(cat) < 0) cat = '';
-   var g = w.querySelector('.bpsq-g'), y = g ? g.scrollTop : 0, busy = busyTables(), n = 30;
-   try{ n = Math.min(99, Number(window.TemplateConfig.get('ops.tables', 30)) || 30); }catch(e){}
-   var tabs = '<button data-t=""' + (table === '' ? ' class="o"' : '') + '>🛍️ ' + L('Al banco', 'على الكاشير') + '</button>';
-   for(var i = 1; i <= n; i++) tabs += '<button data-t="' + i + '"' + (String(table) === String(i) ? ' class="o"' : '') + (busy[i] ? ' disabled style="opacity:.35"' : '') + '>T' + i + '</button>';
-   var cartH = []; cart.forEach(function(it, k){ cartH.push('<button data-rm="' + esc(k) + '">' + esc(it.qty) + '× ' + esc(it.name) + ' ✖</button>'); });
-   w.innerHTML = '<div class="bpsq-h"><button data-a="close">✖</button><button data-a="mode">📋 ' + esc(md.n) + '</button><button data-a="more">✏️ ' + L('Modifiche', 'تعديلات') + '</button>'
-    + '<button data-c=""' + (!cat ? ' class="b"' : '') + '>' + L('Tutto', 'الكل') + '</button>' + cats.map(function(c){ return '<button data-c="' + esc(c) + '"' + (c === cat ? ' class="b"' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>'
-    + '<div class="bpsq-g">' + all.filter(function(p){ return !cat || (p.category || '—') === cat; }).map(function(p){
-       var q = qtyInCart(p), u = photo(p);
-       return '<button data-p="' + esc(p.id) + '"' + (q ? ' class="on"' : '') + '>' + (u ? '<img loading="lazy" alt="" src="' + esc(u) + '">' : '<span class="ph">🍕</span>') + '<span>' + esc(p.name) + '</span><b>' + euro(priceOf(md, p)) + '</b>' + (q ? '<span class="q">' + q + '</span>' : '') + '</button>';
-      }).join('') + '</div>'
-    + '<div class="bpsq-f"><div class="bpsq-r" style="padding:0 0 6px">' + tabs + '</div><div class="bpsq-c">' + cartH.join('') + '</div>'
-    + '<div style="font-weight:950;font-size:20px;text-align:center;margin-bottom:5px">' + euro(getGrandTotal()) + '</div>'
-    + '<div class="bpsq-p"><button class="g" data-pay="Contanti">✅ 💶 ' + L('Contanti', 'كاش') + '</button><button class="b" data-pay="Carta">✅ 💳 POS</button><button data-pay="' + (table ? 'later' : 'ex') + '">⏳ ' + L('Dopo', 'بعدين') + '</button></div></div>';
-   w.querySelector('.bpsq-g').scrollTop = y;
-  }
-  function add(p){
-   addQuick(p, 'Normale');
-   var it = cart.get(p.id + '-Normale-base'), sp = md.pr[p.id];
-   if(it && sp != null && sp !== ''){ it.basePrice = Number(sp); it.price = Number(sp) + Number(it.extraPrice || 0); renderCart(); }
-  }
-  async function save(k){
-   if(saving || !cart.size) return;
-   if(k === 'ex'){ var nm = (prompt(L('Nome del cliente (paga al ritiro)', 'اسم الزبون (يدفع وقت الاستلام)')) || '').trim(); if(nm.length < 2) return; el('customer').value = nm; }
-   saving = true;
-   try{
-    if(!S().mode()){ S().say(L('Prima accendi l\'evento in 📣 Sala.', 'شغّل المناسبة الأول من 📣.')); return; }
-    el('address').value = ''; el('type').value = table ? 'Tavolo' : 'Asporto'; toggleAddress(); if(el('tableNo')) el('tableNo').value = table || '';
-    if(k === 'ex' || k === 'later') el('cashGivenInput').value = String(getGrandTotal()); /* paga dopo: niente «resto» proposto */
-    window.__bpSalaPay = k; window.__cfBusy = true; /* un tocco = salvato: niente schermata di conferma */
-    var id = await doSaveOrder();
-    if(id){ table = ''; w.remove(); }
-    else paint();
-   } finally{ saving = false; window.__cfBusy = false; window.__bpSalaPay = null; }
-  }
-  w.onclick = function(e){
-   var b = e.target.closest('button'); if(!b || b.disabled) return;
-   if(b.hasAttribute('data-p')){ var p = menu().filter(function(x){ return String(x.id) === b.getAttribute('data-p'); })[0]; if(p){ add(p); paint(); } }
-   else if(b.hasAttribute('data-rm')){ var k = b.getAttribute('data-rm'), it = cart.get(k) || cart.get(Number(k)); if(it){ it.qty -= 1; if(it.qty <= 0){ cart.delete(k); cart.delete(Number(k)); } renderCart(); paint(); } }
-   else if(b.hasAttribute('data-c')){ cat = b.getAttribute('data-c'); paint(); }
-   else if(b.hasAttribute('data-t')){ table = b.getAttribute('data-t'); paint(); }
-   else if(b.hasAttribute('data-pay')) save(b.getAttribute('data-pay'));
-   else if(b.getAttribute('data-a') === 'close') w.remove();
-   else if(b.getAttribute('data-a') === 'more'){ w.remove(); var bd = document.getElementById('bpSalaBoard'); if(bd) bd.querySelector('[data-a="close"]').click(); try{ switchTab('new'); }catch(x){} }
-   else if(b.getAttribute('data-a') === 'mode') window.bpSalaModes();
-  };
-  loadPhotos(function(){ if(w.isConnected) paint(); });
-  paint();
+  if(!S().mode()){ S().say(L('Prima accendi l\'evento in 📣 Sala.', 'شغّل المناسبة الأول من 📣.')); return; }
+  S().closeBoard();
+  try{ switchTab('new'); }catch(e){}
+  document.documentElement.classList.remove('p64-ticket');
+  showAll = false; watch();
+  if(active().items.length){ var all = document.querySelector('#bpmCats [data-cat="__all"]'); if(all) all.click(); }
+  decorate(); bar();
  };
+ setInterval(function(){ if(document.hidden || !S()) return; try{ watch(); decorate(); bar(); }catch(e){ console.warn('[bpSala] barra', e); } }, 700);
+ if(typeof bpCartAfter === 'function') bpCartAfter(function(){ try{ if(S()) bar(); }catch(e){} });
 
  /* ================= MODI: scegli menu, prezzi, cosa mostra la TV ================= */
  window.bpSalaModes = function(){
@@ -141,7 +175,7 @@
    else if(a === 'del'){ if(list.length < 2 || !confirm(L('Eliminare il modo', 'تمسح الوضع') + ' «' + md.n + '»?')) return; list.splice(list.indexOf(md), 1); cur = list[0].id; }
    else if(a === 'save'){
     try{ await S().setCfg({modes: list, active: md.id}); }catch(x){ S().say('Errore: ' + (x.message || x)); return; }
-    w.remove(); if(document.getElementById('bpsQuick')) window.bpSalaQuick(); return;
+    w.remove(); showAll = false; try{ renderCart(); decorate(); bar(); }catch(x){} return;
    } else return;
    var sc = w.querySelector('.bpsq-l'), y = sc ? sc.scrollTop : 0; paint(); w.querySelector('.bpsq-l').scrollTop = b.hasAttribute('data-cat') ? y : 0;
   });
