@@ -350,7 +350,8 @@
  var P = null, D = null;
  function zEff(){ try{ return (window.bpZoom && window.bpZoom.supported) ? window.bpZoom.get() : 1; }catch(e){ return 1; } }
  function cancelPending(){ if(P && P.wait) clearTimeout(P.wait); P = null; }
- function unbind(){ document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
+ var TM = null; function stopTouch(e){ if(D && e.cancelable) e.preventDefault(); }
+ function unbind(){ if(TM){ TM.removeEventListener('touchmove', stopTouch); TM = null; } document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
  function dragStart(p){
  var g = $('#bpmGrid'); if(!g || !p.t.isConnected) return;
  if(!bpIsMgr()) return;
@@ -417,6 +418,7 @@
  P = {t: t, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: touch, wait: null};
  unbind();
  document.addEventListener('pointermove', onMove, true); document.addEventListener('pointerup', onUp, true); document.addEventListener('pointercancel', onUp, true);
+ if(touch){ TM = t; TM.addEventListener('touchmove', stopTouch, {passive: false}); }
  if(grip){ e.preventDefault(); begin(); }
  else if(M.edit && !touch){ /* il mouse parte dopo 5px di movimento */ }
  else P.wait = setTimeout(begin, M.edit ? 200 : 550);
@@ -433,7 +435,7 @@
  function initSortUI(){
  var g = $('#bpmGrid'); if(!g || g.__bpSort) return; g.__bpSort = 1;
  g.addEventListener('pointerdown', onDown);
- g.addEventListener('touchmove', function(e){ if(D && e.cancelable) e.preventDefault(); }, {passive: false});
+ /* b38.106: niente touchmove bloccante sulla griglia: solo sulla piastrella, in modalita' riordino (onDown) */
  g.addEventListener('contextmenu', function(e){ if(M.edit || P || D) e.preventDefault(); });
  var sb = $('#bpmSort'); if(sb) sb.onclick = function(){ if(!bpIsMgr()) return; setEdit(!M.edit); vib(); };
  var dn = $('#bpmSortDone'); if(dn) dn.onclick = function(){ setEdit(false); };

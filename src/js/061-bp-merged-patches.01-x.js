@@ -278,7 +278,8 @@ try{
  return null;
  }
  function cancelPending(){ if(P && P.wait) clearTimeout(P.wait); P = null; }
- function unbind(){ document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
+ var TM = null; function stopTouch(e){ if(D && e.cancelable) e.preventDefault(); }
+ function unbind(){ if(TM){ TM.removeEventListener('touchmove', stopTouch); TM = null; } document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
  function begin(){
  if(!P) return; var p = P; if(p.wait) clearTimeout(p.wait); P = null;
  var t = p.tg, el = t.el; if(!el.isConnected) return;
@@ -371,7 +372,7 @@ try{
  cancelPending(); unbind();
  P = {tg: tg, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', wait: null};
  document.addEventListener('pointermove', onMove, true); document.addEventListener('pointerup', onUp, true); document.addEventListener('pointercancel', onUp, true);
- if(P.touch) P.wait = setTimeout(begin, 380);
+ if(P.touch){ TM = tg.el; TM.addEventListener('touchmove', stopTouch, {passive: false}); P.wait = setTimeout(begin, 380); }
  }
  function onMove(e){
  if(D){ D.x = e.clientX; D.y = e.clientY; move(); if(e.cancelable) e.preventDefault(); return; }
@@ -383,7 +384,7 @@ try{
  }
  function onUp(){ if(D) end(); cancelPending(); unbind(); }
  document.addEventListener('pointerdown', onDown, true);
- document.addEventListener('touchmove', function(e){ if(D && e.cancelable) e.preventDefault(); }, {passive: false});
+ /* b38.106: niente touchmove bloccante su tutto il documento (lo scorrimento aspettava il programma): si aggancia solo all'elemento toccato, in onDown */
  document.addEventListener('contextmenu', function(e){ if(D || P){ e.preventDefault(); } }, true);
  /* تلميح مرة واحدة */
  document.addEventListener('click', function(e){
