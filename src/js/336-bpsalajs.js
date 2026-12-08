@@ -440,6 +440,7 @@
    var o = byId[String(bpOrderKey(c))], t = o && cfgOn() ? salaTag(o) : '', tag = c.querySelector(':scope>.bp-ev');
    swapBtn(c, o, t);
    recallBtn(c, o, t, listId);
+   ctrlRow(c, o, t, listId);
    c.classList.toggle('bp-evc', !!t);
    if(!t){ if(tag) tag.remove(); return; }
    if(!tag){ tag = document.createElement('div'); tag.className = 'bp-ev'; tag.setAttribute('data-noar', '1'); c.insertBefore(tag, c.firstChild); }
@@ -476,6 +477,37 @@
   if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evcall no-print'; b.setAttribute('data-noar', '1'); c.appendChild(b); }
   b.setAttribute('data-oid', o.id);
   if(!b.disabled){ var rd = normStatus(o.status) === 'Pronto', lab = '\uD83D\uDCE3 ' + (rd ? L('Richiama', 'نادي تاني') : L('Pronto: chiama', 'جاهز: نادي')) + ' N.' + no(o); if(b.textContent !== lab) b.textContent = lab; }
+ }
+ /* b38.118: tutti i comandi della festa anche in Ordini (scheda chiusa o aperta) */
+ function ctrlRow(c, o, t, listId){
+  var r = c.querySelector(':scope>.bp-evrow'), h = '';
+  try{
+   if(listId === 'openOrders' && t && !/Annullato|Completato/.test(normStatus(o.status)) && window.bpSala && window.bpSala.can()){
+    var btn = function(a, txt){ return '<button type="button" data-evact="' + a + '" data-oid="' + esc(o.id) + '">' + txt + '</button>'; };
+    if(String(o.id).indexOf('OFF-') !== 0) h += btn('qr', '\uD83D\uDCF1 QR');
+    if(served(o)) h += btn('cash', '\uD83D\uDCB6 ' + L('Incassa', 'حصّل'));
+    else {
+     if(normStatus(o.status) === 'Pronto') h += btn('back', '\u21A9\uFE0F ' + L('Non pronto', 'مش جاهز'));
+     h += btn('give', o.table_no ? '\uD83C\uDF7D\uFE0F ' + L('Servito', 'اتقدّم') : '\u2705 ' + L('Consegnato', 'اتسلّم'));
+    }
+   }
+  }catch(e){}
+  if(!h){ if(r) r.remove(); return; }
+  if(!r){ r = document.createElement('div'); r.className = 'bp-evrow no-print'; r.setAttribute('data-noar', '1'); c.appendChild(r); }
+  if(r._h !== h){ r._h = h; r.innerHTML = h; }
+ }
+ var actBusy = {};
+ async function cardAct(a, id){
+  var o = find(id); if(!o || actBusy[id]) return;
+  actBusy[id] = 1;
+  try{
+   /* qui non c'è «annulla»: un tocco per sbaglio non deve chiudere l'ordine */
+   if(a !== 'give' || !(paid(o) || o.table_no) || confirm('#' + o.id + ' \u00B7 ' + label(o) + ' \u2014 ' + (o.table_no ? L('Servito al tavolo?', 'اتقدّم على الترابيزة؟') : L('Consegnato al cliente?', 'اتسلّم للزبون؟')))){
+    await act(a, o);
+    if(a !== 'qr'){ await loadOrders(); mark('openOrders'); }
+   }
+  }catch(e){ say('Errore: ' + (e && e.message || e)); }
+  setTimeout(function(){ delete actBusy[id]; }, 700);
  }
  async function recall(b){
   var o = null; try{ o = orders.filter(function(x){ return String(x.id) === String(b.getAttribute('data-oid')); })[0]; }catch(e){}
@@ -518,6 +550,7 @@
  }
  document.addEventListener('click', function(e){
   var rc = e.target.closest && e.target.closest('.bp-evcall'); if(rc){ e.preventDefault(); e.stopPropagation(); recall(rc); return; }
+  var ac = e.target.closest && e.target.closest('.bp-evrow'); if(ac){ e.preventDefault(); e.stopPropagation(); var x = e.target.closest('[data-evact]'); if(x) cardAct(x.getAttribute('data-evact'), x.getAttribute('data-oid')); return; }
   var b = e.target.closest && e.target.closest('[data-evsw]'); if(!b) return;
   e.preventDefault(); e.stopPropagation(); swap(b.getAttribute('data-oid'), b.getAttribute('data-evsw'));
  }, true);
@@ -532,7 +565,7 @@
  });
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
- (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:98;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:97;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; st.textContent += 'html body .order>.bp-evrow,html body #openOrders .order>.bp-evrow.bp-evrow.bp-evrow{display:flex!important;gap:6px;order:98;grid-column:1/-1;flex:1 0 100%;width:100%;margin:6px 0 0}html body #openOrders .order>.bp-evrow>button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 4px;border:2px solid #6d28d9;border-radius:12px;background:#fff;color:#5b21b6;font-weight:900;font-size:14px;line-height:1.15;box-shadow:none}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){

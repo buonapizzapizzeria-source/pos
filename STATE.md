@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-09-b38.117` (زرار النداء في Ordini لأوردر المناسبة في أي حالة) |
-| الكاش | `sw.js` = `bp-pos-v404` · `sw-order.js` = `bp-order-v140` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-09-b38.118` (ترتيب الكارت المقفول، تحكمات المناسبة في Ordini، وشريط Nuovo بيتخفي) |
+| الكاش | `sw.js` = `bp-pos-v405` · `sw-order.js` = `bp-order-v141` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -47,7 +47,7 @@
 
 ## مفاتيح التحكم
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
-- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`.
+- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل آخر البيلدات (الأحدث تحت)
@@ -136,3 +136,4 @@
 - b38.115 الإشعار في الخلفية اتأكد منك 9/12؛ دلوقتي كل Richiama بيعمل إشعار جديد ويشغّل الرنة الطويلة تاني · كاش sw v402 · sw-order v138 (**محتاج تأكيدك**)
 - b38.116 كل Pronto/Richiama = 4 إشعارات كل 3 ثواني (دالة `cust-notify` اتحدّثت)، الرنة الطويلة بتكمّل لو الإشعار وقّفها، «Richiama» تحت في كارت Ordini، وعلامات المناسبة بترجع لو الكارت اترسم من جديد · كاش sw v403 · sw-order v139 (**محتاج تأكيدك**)
 - b38.117 Ordini: أوردر المناسبة المفتوح عليه دايمًا زرار نداء: «Pronto: chiama» (يخليه جاهز وينادي) أو «Richiama» · كاش sw v404 · sw-order v140 (**محتاج تجربتك**)
+- b38.118 الإشعار في الخلفية ورنة Richiama اتأكدوا منك 9/12. الكارت المقفول في Ordini ما بقاش فيه تداخل، وأوردر المناسبة تحته QR و«مش جاهز» و«اتسلّم/اتقدّم/حصّل»، وشريط المناسبة في Nuovo بيتقفل بـ▼ · كاش sw v405 · sw-order v141 (**محتاج تجربتك**)

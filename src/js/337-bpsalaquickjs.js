@@ -20,6 +20,7 @@
   + '.bpsq-f{flex:none;background:#fff;border-top:2px solid #e4e7ec;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}.bpsq-c{max-height:84px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}'
   + '#bpSalaBar{flex:0 0 auto;background:#fff4ed;border:2px solid #e8590c;border-radius:16px;padding:6px;margin-top:6px;color:#1f2328}'
   + '#bpSalaBar.fx{position:fixed;left:6px;right:6px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:8000;max-width:560px;margin:0 auto}'
+  + '#bpSalaBar.mn{background:none;border:0;padding:0;align-self:flex-start}#bpSalaBar.fx.mn{right:auto}#bpSalaBar.mn button{min-height:36px;font-size:13px}'
   + '#bpSalaBar .r{display:flex;gap:6px}#bpSalaBar .r+.r{margin-top:6px}'
   + '#bpSalaBar button,#bpSalaBar select{border:0;border-radius:10px;font-weight:900;font-size:14px;min-height:40px;padding:0 10px;background:#fff;color:#1f2328;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   + '#bpSalaBar select{flex:1;min-width:0}#bpSalaBar .p button{flex:1;min-height:48px;font-size:16px}'
@@ -32,6 +33,8 @@
 
  /* ================= CASSA RAPIDA: la schermata d'ordine di sempre + una barra per tavolo e pagamento ================= */
  var showAll = false, saving = false;
+ /* b38.118: la barra si può chiudere (scelta salvata sul dispositivo) */
+ function small(){ try{ return localStorage.getItem('bp_sala_bar_min') === '1'; }catch(e){ return false; } }
  function on(){ return !!(S() && S().can() && S().mode()); }
  function editing(){ try{ return !!editingOrderId; }catch(e){ return false; } }
 
@@ -78,7 +81,8 @@
    w.addEventListener('click', function(e){
     var b = e.target.closest('button'); if(!b) return;
     var a = b.getAttribute('data-a');
-    if(a === 'board') S().open();
+    if(a === 'min' || a === 'max'){ try{ localStorage.setItem('bp_sala_bar_min', a === 'min' ? '1' : '0'); }catch(x){} bar(); }
+    else if(a === 'board') S().open();
     else if(a === 'mode') window.bpSalaModes();
     else if(a === 'all'){ showAll = !showAll; decorate(); bar(); }
     else if(b.hasAttribute('data-pay')) save(b.getAttribute('data-pay'));
@@ -91,15 +95,17 @@
   var anchor = document.getElementById('p64CartBar'), inFlow = anchor && anchor.offsetParent;
   if(inFlow){ if(w.nextSibling !== anchor) anchor.parentNode.insertBefore(w, anchor); }
   else if(w.parentNode !== document.body) document.body.appendChild(w);
-  w.className = inFlow ? '' : 'fx';
+  var mn = small(), cl = (inFlow ? '' : 'fx') + (mn ? ' mn' : '');
+  if(w.className !== cl) w.className = cl;
   var md = active(), cur = el('type').value === 'Tavolo' && el('tableNo') ? el('tableNo').value : '', busy = busyTables(), n = S().count();
-  var key = JSON.stringify([md.n, md.items.length, showAll, cur, Object.keys(busy), n, cart.size > 0, L('i', 'a')]);
+  var key = JSON.stringify([md.n, md.items.length, showAll, cur, Object.keys(busy), n, cart.size > 0, L('i', 'a'), mn]);
   if(w.getAttribute('data-key') === key || document.activeElement && document.activeElement.parentNode && w.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
   w.setAttribute('data-key', key);
+  if(mn){ w.innerHTML = '<button type="button" class="o" data-a="max">🎪 ' + esc(md.n) + ' ▲</button>'; return; }
   var opt = '<option value="">🛍️ ' + L('Al banco', 'على الكاشير') + '</option>';
   for(var i = 1; i <= tables(); i++) opt += '<option value="' + i + '"' + (String(cur) === String(i) ? ' selected' : '') + (busy[i] ? ' disabled' : '') + '>🍽️ ' + L('Tavolo', 'ترابيزة') + ' ' + i + (busy[i] ? ' •' : '') + '</option>';
   w.innerHTML = '<div class="r"><select aria-label="Tavolo">' + opt + '</select><button type="button" class="o" data-a="board">📣' + (n ? ' ' + n : '') + '</button><button type="button" data-a="mode">📋 ' + esc(md.n) + '</button>'
-   + (md.items.length ? '<button type="button" data-a="all">' + (showAll ? '👁️ ' + L('Tutto', 'الكل') : '⭐ ' + md.items.length) + '</button>' : '') + '</div>'
+   + (md.items.length ? '<button type="button" data-a="all">' + (showAll ? '👁️ ' + L('Tutto', 'الكل') : '⭐ ' + md.items.length) + '</button>' : '') + '<button type="button" data-a="min" aria-label="Nascondi">▼</button></div>'
    + (cart.size ? '<div class="r p"><button type="button" class="g" data-pay="Contanti">💶 ' + L('Contanti', 'كاش') + '</button><button type="button" class="b" data-pay="Carta">💳 POS</button><button type="button" data-pay="dopo">⏳ ' + L('Dopo', 'بعدين') + '</button></div>' : '');
  }
  async function save(k){
