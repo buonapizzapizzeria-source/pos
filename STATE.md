@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-08-b38.107` (تبويب Cassa أخف في السكرول) |
-| الكاش | `sw.js` = `bp-pos-v394` · `sw-order.js` = `bp-order-v130` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-08-b38.108` (رسالة الواتساب: اختياراتك بتتحفظ ومن غير أوردرات قديمة) |
+| الكاش | `sw.js` = `bp-pos-v395` · `sw-order.js` = `bp-order-v131` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -47,7 +47,7 @@
 
 ## مفاتيح التحكم
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
-- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_ibr1_pen`، `bp_marks`.
+- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل آخر البيلدات (الأحدث تحت)
@@ -126,3 +126,4 @@
 - b38.105 زرار «🧾 المكونات» في الوضع، وزرار «📱 QR» على كارت الأوردر في الصالة · كاش sw v392 · sw-order v128 (**محتاج تجربتك**)
 - b38.106 خط القلم في Ibrido 1 بصور أخف (وملاحظة الأوردر بالقلم)، ومستمعات السحب ما بتعطلش السكرول · كاش sw v393 · sw-order v129 (**محتاج تجربة طباعة وسكرول وسحب**)
 - b38.107 سكرول Cassa: إعادة الرسم لما حاجة تتغيّر بس ومش وقت السكرول، من غير ظلال، والصالة ساكتة هناك · كاش sw v394 · sw-order v130 (**محتاج تأكيدك على الموبايل**)
+- b38.108 رسالة الواتساب: «cosa scrivere» بتتحفظ على الموبايل (`bp_wa_chips`)، وأوردرات النهارده بس · كاش sw v395 · sw-order v131 (**محتاج تجربتك**)

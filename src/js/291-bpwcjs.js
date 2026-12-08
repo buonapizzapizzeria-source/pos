@@ -105,19 +105,33 @@ try{(function(){
   var o=S.o,it=await itemsOf(o); if(!S||S.o!==o) return; S.items=it; paint(true);
  }
  function pick(o){ S.o=o; S.items=null; paint(); loadItems() }
+ /* b38.108: nel messaggio solo gli ordini di oggi (o prenotati da oggi in poi): quelli ancora aperti, altrimenti l'ultimo. I vecchi non compaiono */
+ function msgOrders(phone,orderId){
+  var all=ordersFor(phone),start=new Date(); start.setHours(0,0,0,0);
+  var fresh=all.filter(function(x){ return normStatus(x.status)!=='Annullato' && (new Date(x.created_at)>=start || (x.is_scheduled&&x.scheduled_at&&new Date(x.scheduled_at)>=start)) });
+  var openOnes=fresh.filter(function(x){ return normStatus(x.status)!=='Completato' });
+  var list=openOnes.length?openOnes:fresh.slice(0,1);
+  if(orderId!=null) all.forEach(function(x){ if(String(x.id)===String(orderId)&&list.indexOf(x)<0) list=[x].concat(list) });
+  return list;
+ }
+ /* b38.108: le scelte «cosa scrivere» restano su questo telefono per tutti i messaggi successivi */
+ var CHKEY='bp_wa_chips';
+ function savedSel(){ try{ return JSON.parse(localStorage.getItem(CHKEY)||'null')||{} }catch(e){ return {} } }
+ function saveSel(sel){ try{ localStorage.setItem(CHKEY,JSON.stringify(sel)) }catch(e){} }
  function open(opts){
   close();
-  var list=ordersFor(opts.phone),o=null;
+  var list=msgOrders(opts.phone,opts.orderId),o=null;
   if(opts.orderId!=null){ list.forEach(function(x){ if(String(x.id)===String(opts.orderId)) o=x }) }
-  if(!o) o=todayOrder(opts.phone)||null;
+  if(!o) o=list[0]||null;
   var M=MC(),nm=opts.name||(o&&o.customer_name)||'';
   S={phone:opts.phone,name:nm,list:list,o:o,items:null,preset:null,mins:10,
    sel:{order:!!M.order,items:!!M.items,total:!!M.total,time:!!M.time,status:!!M.status,link:!!M.link,offers:!!M.offers}};
+  var sv=savedSel(); Object.keys(S.sel).forEach(function(k){ if(typeof sv[k]==='boolean') S.sel[k]=sv[k] });
   if(opts.presetKey){ S.preset=(M.presets||[]).filter(function(p){return p.on&&p.k===opts.presetKey})[0]||null }
   dirty=false;
   sheet=document.createElement('div'); sheet.id='bpWc';
   sheet.innerHTML='<div class="bpwc-box"><div class="bpwc-h"><b>💬 '+esc(nm||opts.phone)+'</b><small>'+esc(opts.phone)+'</small></div>'
-   +'<div class="bpwc-body"><div id="bpwcO"></div><div class="bpwc-lbl">Cosa scrivere nel messaggio</div><div class="bpwc-row" id="bpwcC"></div>'
+   +'<div class="bpwc-body"><div id="bpwcO"></div><div class="bpwc-lbl">Cosa scrivere nel messaggio <span class="bpwc-mute">· la scelta viene ricordata</span></div><div class="bpwc-row" id="bpwcC"></div>'
    +'<div class="bpwc-lbl">Messaggi pronti</div><div class="bpwc-row" id="bpwcP"></div>'
    +'<div id="bpwcMW" class="bpwc-row" style="display:none;align-items:center"><span>Arriviamo tra</span><input id="bpwcM" type="number" min="1" max="120" value="10" class="bpwc-min"><span>minuti</span></div>'
    +'<div class="bpwc-lbl">Anteprima (puoi modificarla)</div><textarea id="bpwcT" rows="8"></textarea><div class="bpwc-mute" id="bpwcNote"></div></div>'
@@ -127,7 +141,7 @@ try{(function(){
    if(e.target===sheet){close();return}
    var c=e.target.closest('.bpwc-chip'); 
    if(c&&!c.disabled){
-    if(c.hasAttribute('data-k')){ var k=c.getAttribute('data-k'); S.sel[k]=!S.sel[k]; paint(); if(k==='items') loadItems(); return }
+    if(c.hasAttribute('data-k')){ var k=c.getAttribute('data-k'); S.sel[k]=!S.sel[k]; saveSel(S.sel); paint(); if(k==='items') loadItems(); return }
     if(c.hasAttribute('data-p')){ var P=(MC().presets||[]).filter(function(p){return p.on})[+c.getAttribute('data-p')]; S.preset=(S.preset&&P&&S.preset.k===P.k)?null:P; paint(); return }
     if(c.hasAttribute('data-o')){ pick(S.list[+c.getAttribute('data-o')]); return }
    }
