@@ -242,22 +242,22 @@ body{cursor:none}
   bm.innerHTML = h; bm.className = ''; void bm.offsetWidth; bm.className = 'on'; boomFor(9000);
  }
  function key2(n){ return String(n || '').replace(/\s*\(\s*(\+|Senza).*$/i, ''); }
- /* مزيكا هادية (sounds/musica.mp3، من tools/build_music.py): وقت المناسبة بس، وبتوطى وقت النداء. تتقفل من الكاشير (🎵 في الوضع) */
- var MUSIC = .16, mus = null, musGain = null, musBuf = null, musBusy = false;
- function level(v){ if(musGain) try{ musGain.gain.setTargetAtTime(v, audio.currentTime, .25); }catch(e){} }
+ /* أغاني الفرع (مرفوعة من الكاشير: ⚙️ ← 🎵): وقت المناسبة بس، بتوطى وقت النداء، وتتقفل بزرار 🎵 في الوضع. مفيش أغاني = سكوت */
+ var MUSIC = .25, player = null, track = 0, nowPath = '';
+ function level(v){ if(player) player.volume = v; }
+ function songs(){ return (CFG.songs || []).filter(function(x){ return x && x.p; }); }
  function music(){
-  if(kitchen || !audio || !soundOn) return;
-  var want = on() && (mode().tv || {}).music !== 0;
-  if(!want){ if(mus){ try{ mus.stop(); }catch(e){} mus = null; } return; }
-  if(mus || musBusy) return;
-  if(!musBuf){
-   musBusy = true;
-   fetch('sounds/musica.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
-    .then(function(a){ audio.decodeAudioData(a, function(b){ musBuf = b; musBusy = false; music(); }, function(){}); }).catch(function(){ musBusy = false; });
-   return;
+  if(kitchen || !soundOn) return;
+  var l = songs(), want = l.length && on() && (mode().tv || {}).music !== 0;
+  if(!want){ if(player && !player.paused) player.pause(); return; }
+  if(!player){ player = new Audio(); player.onended = player.onerror = function(){ track++; nowPath = ''; }; }
+  var gone = !l.some(function(x){ return x.p === nowPath; });
+  if(gone){
+   nowPath = l[track % l.length].p;
+   player.src = sb.storage.from('sala-music').getPublicUrl(nowPath).data.publicUrl;
   }
-  musGain = musGain || audio.createGain(); musGain.gain.value = speaking ? .02 : MUSIC; musGain.connect(audio.destination);
-  mus = audio.createBufferSource(); mus.buffer = musBuf; mus.loop = true; mus.connect(musGain); mus.start();
+  level(speaking ? .04 : MUSIC);
+  if(player.paused){ var pr = player.play(); if(pr && pr.catch) pr.catch(function(){}); }
  }
  function pump(){
   if(speaking || !queue.length) return;
