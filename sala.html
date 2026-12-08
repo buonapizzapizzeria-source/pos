@@ -20,7 +20,11 @@ section{background:#1c2127;border-radius:2vh;padding:2vh 1.5vw;min-height:0;over
 h2{font-size:3.6vh;margin-bottom:1.5vh}
 .last{text-align:center;background:#067647;border-radius:2vh;padding:1vh;margin-bottom:2vh}
 .last small{display:block;font-size:3vh;font-weight:800}
-.last b{display:block;font-size:30vh;line-height:1.05;font-weight:900}
+.last .dt{font-size:3.2vh;font-weight:700;line-height:1.35;padding:0 1vw 1vh;max-height:18vh;overflow:hidden}
+.pay{display:inline-block;margin-top:.8vh;padding:.4vh 1.2vw;border-radius:1vh;background:#fff;color:#067647;font-weight:900}.pay.no{color:#b42318}
+.last .pay{font-size:3vh}.chip .pay{display:block;font-size:2.2vh}
+.chip .d{display:block;font-size:2vh;font-weight:700;max-width:22vw;line-height:1.3}
+.last b{display:block;font-size:24vh;line-height:1.05;font-weight:900}
 .last.flash{animation:f .7s ease-in-out 6 alternate}
 @keyframes f{to{background:#e8590c}}
 .nums{display:flex;flex-wrap:wrap;gap:1.2vh;align-content:flex-start}
@@ -28,13 +32,14 @@ h2{font-size:3.6vh;margin-bottom:1.5vh}
 .chip small{display:block;font-size:2.2vh;font-weight:700}
 .chip.late{background:#e8590c}
 .wait .chip{background:#343a42}
+@media (orientation:portrait){main.tv{grid-template-columns:1fr;grid-template-rows:3fr 2fr}h2{font-size:5vw}.last b{font-size:30vw}.last b.t{font-size:18vw}.last .dt{font-size:4.2vw}.chip{font-size:10vw}.chip .d{font-size:3vw;max-width:40vw}.chip .pay,.last .pay{font-size:3.2vw}.last b{font-size:24vw}}
 main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow:hidden;align-content:start}
 .k{background:#fff;color:#111;border-radius:1.5vh;padding:1.2vh 1vw}
 .k b.n{font-size:7vh;font-weight:900;display:block;line-height:1}
 .k div{font-size:2.8vh;font-weight:700;border-top:1px solid #ddd;padding:.4vh 0}
 .empty{font-size:3vh;opacity:.5}
 #err{font-size:2.2vh;color:#fdb022}
-.last b.t{font-size:20vh;line-height:1.5}
+.last b.t{font-size:17vh;line-height:1.4}
 #scene{position:fixed;inset:0;background:#111418;display:none;flex-direction:column;padding:3vh 3vw;z-index:5}
 #scene.on{display:flex;animation:in .7s ease-out}@keyframes in{from{opacity:0;transform:scale(.97)}}
 #scene h1{font-size:6vh;margin-bottom:2vh;text-align:center}
@@ -58,7 +63,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
 </style>
 </head>
 <body>
-<header><span id="brand" data-tpl="restaurant.name"></span><span id="err"></span><button id="snd" type="button">🔊 Attiva audio</button></header>
+<header><span id="brand" data-tpl="restaurant.name"></span><span id="err"></span><button id="snd" type="button">▶️ Avvia schermo</button></header>
 <main id="m"></main>
 <div id="scene"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
@@ -68,13 +73,23 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
  var kitchen = new URLSearchParams(location.search).get('v') === 'cucina';
  var m = document.getElementById('m'), btn = document.getElementById('snd'), err = document.getElementById('err');
  var seen = {}, first = true, audio = null, soundOn = false, queue = [], speaking = false, flashId = null;
- if(kitchen){ btn.style.display = 'none'; m.className = 'kit'; } else m.className = 'tv';
+ m.className = kitchen ? 'kit' : 'tv';
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  /* ضغطة واحدة (زرار OK في الريموت) عشان المتصفح يسمح بالصوت */
+ /* schermo intero: via la barra del browser e l'indirizzo davanti al cliente. Serve un tocco (o OK sul telecomando). */
+ function full(){
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+  if(!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try{ var p = req.call(d, {navigationUI: 'hide'}); if(p && p.catch) p.catch(function(){}); }catch(e){}
+ }
+ document.addEventListener('click', full);
+ function wake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} }
+ document.addEventListener('visibilitychange', function(){ if(!document.hidden && soundOn) wake(); });
  btn.onclick = function(){
+  full();
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); }catch(e){}
-  soundOn = true; btn.style.display = 'none'; announce('1', true);
-  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen'); }catch(e){}
+  soundOn = true; btn.style.display = 'none'; if(!kitchen) announce('1', true);
+  wake();
  };
  btn.focus();
  function chime(){
@@ -85,6 +100,9 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .55);
   });
  }
+ /* dettagli dell'ordine chiamato: articoli e (se il server lo manda) pagato o no */
+ function lines(r){ return (r.items || []).map(function(i){ return esc(i.q) + '× ' + esc(i.n) + (i.s && i.s !== 'Normale' ? ' (' + esc(i.s) + ')' : ''); }); }
+ function payTag(r){ return r.paid === true ? '<span class="pay">✅ PAGATO</span>' : r.paid === false ? '<span class="pay no">💶 Da pagare</span>' : ''; }
  function nm(r){ return r.tbl ? 'Tavolo ' + r.tbl : String(r.n); }
  function announce(n, test){
   if(!soundOn) return;
@@ -125,8 +143,8 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
   var newest = rd.slice().sort(function(a, b){ return (a.ago || 0) - (b.ago || 0); })[0];
   var flash = newest && flashId === newest.id; if(flash) flashId = null;
   var oldest = rd.filter(function(r){ return !newest || r.id !== newest.id; }).sort(function(a, b){ return (b.ago || 0) - (a.ago || 0); });
-  var html = '<section>' + (newest ? '<div class="last' + (flash ? ' flash' : '') + '"><small>' + (newest.tbl ? 'Arriva al tavolo' : 'Ritira al banco') + '</small><b' + (newest.tbl ? ' class="t"' : '') + '>' + esc(nm(newest)) + '</b></div>' : '<h2>✅ Pronti</h2><p class="empty">—</p>')
-   + (oldest.length ? '<h2>⏳ Pronti, ti aspettiamo</h2><div class="nums">' + oldest.map(function(r){ var mn = Math.floor((r.ago || 0) / 60); return '<span class="chip' + (mn >= 5 ? ' late' : '') + '">' + esc(nm(r)) + '<small>' + mn + ' min</small></span>'; }).join('') + '</div>' : '')
+  var html = '<section>' + (newest ? '<div class="last' + (flash ? ' flash' : '') + '"><small>' + (newest.tbl ? 'Arriva al tavolo' : 'Ritira al banco') + '</small><b' + (newest.tbl ? ' class="t"' : '') + '>' + esc(nm(newest)) + '</b><div class="dt">' + lines(newest).join(' · ') + '</div>' + payTag(newest) + '</div>' : '<h2>✅ Pronti</h2><p class="empty">—</p>')
+   + (oldest.length ? '<h2>⏳ Pronti, ti aspettiamo</h2><div class="nums">' + oldest.map(function(r){ var mn = Math.floor((r.ago || 0) / 60); return '<span class="chip' + (mn >= 5 ? ' late' : '') + '">' + esc(nm(r)) + '<small>' + mn + ' min</small><span class="d">' + lines(r).join('<br>') + '</span>' + payTag(r) + '</span>'; }).join('') + '</div>' : '')
    + '</section><section class="wait"><h2>👨‍🍳 In preparazione</h2><div class="nums">' + (wt.map(function(r){ return '<span class="chip">' + esc(nm(r)) + '</span>'; }).join('') || '<p class="empty">—</p>') + '</div></section>';
   if(!flash && m.querySelector('.last.flash') && newest && m.querySelector('.last b').textContent === nm(newest)) html = html.replace('class="last"', 'class="last flash"');
   if(m._h !== html){ m._h = html; m.innerHTML = html; }
