@@ -5,7 +5,7 @@ self.addEventListener('push', function(e){
   var url = new URL('track.html' + (d.t ? '?t=' + encodeURIComponent(d.t) : ''), self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function(l){
     /* pagina ancora viva in sottofondo: risuona la suoneria lunga, anche ad ogni «Richiama» */
-    l.forEach(function(c){ if(d.t && c.url.indexOf(encodeURIComponent(d.t)) >= 0) c.postMessage({type: 'bp-call'}); });
+    l.forEach(function(c){ if(d.t && c.url.indexOf(encodeURIComponent(d.t)) >= 0) c.postMessage({type: 'bp-call', c: d.c}); });
     return self.registration.getNotifications();
   }).then(function(old){
     old.forEach(function(n){ n.close(); });
