@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v396: b38.109 (tagliando cliente staccato, MAXI/BABY in barra, modifiche distinte, nome festa).
  * v395: b38.108 (WhatsApp: scelte ricordate, solo ordini di oggi).
  * v394: b38.107 (Cassa: ridisegno solo se cambia qualcosa, niente ombre, sala ferma).
  * v393: b38.106 (penna leggera in Ibrido 1, touchmove bloccante solo durante il trascinamento).
@@ -78,7 +79,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v395';
+const CACHE = 'bp-pos-v396';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';

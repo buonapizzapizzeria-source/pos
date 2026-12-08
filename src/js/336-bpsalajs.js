@@ -148,14 +148,33 @@
  }
 
  /* ---------- ricevuta (ESC/POS): stato pagamento + QR di tracking ---------- */
+ /* b38.109: tagliando del cliente, staccato dalla ricevuta: numero grande, stato e istruzioni in tre passi */
  function escFoot(d, o){
   if(!no(o)) return;
-  d.blank(1);
+  var big = {a: 'c', b: 1, w: 2, h: 2}, mid = {a: 'c', b: 1, h: 2};
+  d.cut();
+  d.raw([0x1B, 0x32]); /* interlinea normale: niente righe sopra il QR */
+  try{ d.p(String(bpBrandName()).toUpperCase(), mid); }catch(e){}
   d.p(o.table_no ? 'TAVOLO ' + o.table_no : 'NUMERO ' + no(o), {a: 'c', b: 1, w: 3, h: 3});
   d.bar(paid(o) ? 'PAGATO' : 'DA PAGARE', '', {c: 1, b: 1, w: 2, h: 2});
   var u = ''; try{ u = trackingUrl(o); }catch(e){}
-  if(u && !isPrivateUrl(u)){ d.p('Segui il tuo ordine:', {a: 'c', b: 1}); d.qrCode(u, 6); }
-  d.p(o.table_no ? 'Ti serviamo al tavolo' : 'Quando il numero compare, ritira al banco', {a: 'c', f: 'B'});
+  var qr = !!u && !isPrivateUrl(u), n = 1;
+  d.gap(18);
+  if(qr){
+   d.p((n++) + '. INQUADRA IL QR', big);
+   d.p('con la fotocamera: segui il tuo ordine', mid);
+   d.gap(16); d.qrCode(u, 7); d.gap(40);
+  }
+  if(o.table_no){
+   d.p((n++) + '. RESTA AL TAVOLO', big);
+   d.p('ti serviamo noi', mid);
+  } else {
+   d.p((n++) + '. GUARDA LA TV', big);
+   d.p('aspetta il numero ' + no(o), mid);
+   d.gap(12);
+   d.p((n++) + '. RITIRA AL BANCO', big);
+   d.p('con questo biglietto', mid);
+  }
  }
 
  /* ---------- stampa a immagine (RawBT / browser): stesso blocco in HTML, sotto la ricevuta ---------- */
@@ -403,7 +422,9 @@
   try{ loadOrders(); }catch(e){}
  }
 
- window.bpSala = {count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
+ /* nome della festa/modalità, stampato accanto ad ASPORTO sugli ordini con numero di sala */
+ function salaTag(o){ if(!no(o)) return ''; var l = (typeof CFG !== 'undefined' && CFG && CFG.modes) || [], m = l.filter(function(x){ return x.id === CFG.active; })[0] || l[0]; return String((m && m.n) || 'EVENTO').toUpperCase(); }
+ window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
   if(ready || !cfgOn()) return;
