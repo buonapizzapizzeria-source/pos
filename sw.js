@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v386: b38.99 (sala.html: voce registrata in sounds/it, menu TV senza prezzi a zero). Le voci non sono in precache: le usa solo la TV.
  * v385: b38.98 (sala silenziosa nello Storico).
  * v384: b38.97 (modi sala: tutto/nessuno e filtro categorie; sala.html a schermo intero).
  * v383: b38.96 (cassa rapida sul menu normale, slega numeri).
@@ -68,7 +69,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v385';
+const CACHE = 'bp-pos-v386';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';

@@ -88,7 +88,7 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
  btn.onclick = function(){
   full();
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); }catch(e){}
-  soundOn = true; btn.style.display = 'none'; if(!kitchen) announce('1', true);
+  soundOn = true; btn.style.display = 'none'; if(!kitchen) announce('', true);
   wake();
  };
  btn.focus();
@@ -108,19 +108,46 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
   if(!soundOn) return;
   queue.push({n: n, test: test}); pump();
  }
+ /* صوت مسجّل (sounds/it، من tools/build_voice.py) بيتشغل بنفس مشغّل الدنج: متصفحات التلفزيون ممكن ما يكونش فيها نطق.
+    الملف مش موجود أو ما اشتغلش (رقم فوق VOICE_MAX، كود أوفلاين بحرف، مفيش نت) = النطق العادي. */
+ var VOICE_MAX = 150, clips = {};
+ function clipName(x){
+  if(x.test) return 'ok';
+  var a = /^(Tavolo )?([1-9]\d*)$/.exec(String(x.n));
+  return a && +a[2] <= VOICE_MAX ? (a[1] ? 't' : 'n') + a[2] : '';
+ }
+ function playClip(name, end, fail){
+  if(!audio || !name) return fail();
+  var over = false, t = setTimeout(no, 4000);
+  function no(){ if(over) return; over = true; clearTimeout(t); fail(); }
+  function play(buf){
+   if(over) return;
+   try{
+    audio.resume();
+    var src = audio.createBufferSource(); src.buffer = buf; src.connect(audio.destination); src.onended = end; src.start();
+    over = true; clearTimeout(t); setTimeout(end, buf.duration * 1000 + 1000);
+   }catch(e){ no(); }
+  }
+  if(clips[name]) return play(clips[name]);
+  try{
+   fetch('sounds/it/' + name + '.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(a){ audio.decodeAudioData(a, function(buf){ clips[name] = buf; play(buf); }, no); }).catch(no);
+  }catch(e){ no(); }
+ }
+ function speak(x, end){
+  try{
+   if(x.test || !window.speechSynthesis) return end();
+   var u = new SpeechSynthesisUtterance(/^Tavolo/.test(x.n) ? x.n + ', pronto!' : 'Numero ' + String(x.n).replace(/^([A-Z])/, '$1 ') + '!');
+   u.lang = 'it-IT'; u.rate = .9; u.onend = end; u.onerror = end; speechSynthesis.speak(u);
+   setTimeout(end, 5000);
+  }catch(e){ end(); }
+ }
  function pump(){
   if(speaking || !queue.length) return;
   speaking = true; var x = queue.shift(), over = false;
   function end(){ if(over) return; over = true; speaking = false; setTimeout(pump, 500); }
   chime();
-  setTimeout(function(){
-   try{
-    if(x.test || !window.speechSynthesis) return end();
-    var u = new SpeechSynthesisUtterance(/^Tavolo/.test(x.n) ? x.n + ', pronto!' : 'Numero ' + String(x.n).replace(/^([A-Z])/, '$1 ') + '!');
-    u.lang = 'it-IT'; u.rate = .9; u.onend = end; u.onerror = end; speechSynthesis.speak(u);
-    setTimeout(end, 5000);
-   }catch(e){ end(); }
-  }, 800);
+  setTimeout(function(){ playClip(clipName(x), end, function(){ speak(x, end); }); }, 800);
  }
  function ready(r){ return /pront/i.test(r.st || ''); }
  function paint(rows){
@@ -167,13 +194,15 @@ main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow
  function key(n){ return String(n || '').replace(/\s*\(.*$/, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
  function photo(n, p){ return (window.BP_PHOTOS && window.BP_PHOTOS[key(n)]) || (p && p.image_url) || ''; }
  function bg(u){ return u ? ' style="background-image:url(&quot;' + esc(u) + '&quot;)"' : ''; }
- function items(){ var md = mode(), l = MENU; if((md.items || []).length) l = l.filter(function(p){ return md.items.indexOf(p.id) >= 0; }); return l; }
+ function price(p){ var pr = (mode().pr || {})[p.id]; return Number(pr != null ? pr : p.pn) || 0; }
+ /* صنف سعره صفر ما يظهرش في منيو التلفزيون */
+ function items(){ var md = mode(), l = MENU; if((md.items || []).length) l = l.filter(function(p){ return md.items.indexOf(p.id) >= 0; }); return l.filter(function(p){ return price(p) > 0; }); }
  function menuScene(){
   var l = items(); if(!l.length) return '';
-  var pages = Math.ceil(l.length / 8); page = page % pages; var part = l.slice(page * 8, page * 8 + 8), md = mode(); page++;
+  var pages = Math.ceil(l.length / 8); page = page % pages; var part = l.slice(page * 8, page * 8 + 8); page++;
   return '<h1>📋 ' + esc(part[0].category || 'Il nostro menu') + ' · ' + (page) + '/' + pages + '</h1><div class="mn">' + part.map(function(p, i){
-   var pr = (md.pr || {})[p.id]; pr = pr != null ? pr : p.pn; var u = photo(p.name);
-   return '<div class="it" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + Number(pr || 0).toFixed(2).replace('.', ',') + '</b></p><small>' + esc(p.description || '') + '</small></div>';
+   var u = photo(p.name);
+   return '<div class="it" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></p><small>' + esc(p.description || '') + '</small></div>';
   }).join('') + '</div>';
  }
  /* المراحل تقديرية بالوقت (المطبخ مش بيدوس): «جاهز» الوحيد الحقيقي هو النداء */
