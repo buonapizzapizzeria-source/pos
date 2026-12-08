@@ -329,6 +329,8 @@ body{cursor:none}
  function price(p){ var pr = (mode().pr || {})[p.id]; return Number(pr != null ? pr : p.pn) || 0; }
  /* صنف سعره صفر ما يظهرش في منيو التلفزيون */
  function items(){ var md = mode(), l = MENU; if((md.items || []).length) l = l.filter(function(p){ return md.items.indexOf(p.id) >= 0; }); return l.filter(function(p){ return price(p) > 0; }); }
+ /* زرار «المكونات» في الوضع (الكاشير): مطفي = من غير وصف على المنيو وبيتزا الزبون وبيتزا الضوء */
+ function showIng(){ return (mode().tv || {}).ing !== 0; }
  function menuScene(){
   var l = items(); if(!l.length) return '';
   var all = [], cats = {};
@@ -337,7 +339,7 @@ body{cursor:none}
   var pages = all.length; page = page % pages; var part = all[page]; page++;
   return '<h1>📋 ' + esc(part[0].category || 'Il nostro menu') + ' · ' + (page) + '/' + pages + '</h1><div class="mn">' + part.map(function(p, i){
    var u = photo(p.name, p);
-   return '<div class="it' + (p.category === 'Bevande' ? ' whole' : '') + '" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></p><small>' + esc(p.description || '') + '</small></div>';
+   return '<div class="it' + (p.category === 'Bevande' ? ' whole' : '') + '" style="animation-delay:' + (i * .08) + 's"><i' + bg(u) + '>' + (u ? '' : '🍕') + '</i><p><span>' + esc(p.name) + '</span><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></p>' + (showIng() ? '<small>' + esc(p.description || '') + '</small>' : '') + '</div>';
   }).join('') + '</div>';
  }
  /* ---- بيتزا الزبون بتتعمل قدامه. المراحل تقديرية بالوقت (المطبخ مش بيدوس): «جاهز» الوحيد الحقيقي هو النداء ---- */
@@ -392,7 +394,7 @@ body{cursor:none}
   var names = pizza ? ['Impasto', 'Condimenti', 'Forno', 'Pronta!'] : ['Ordine', 'Prepariamo', 'Quasi', 'Pronto!'];
   return '<h1>👨‍🍳 ' + (pizza ? ['Stendiamo il tuo impasto', 'Ora il condimento', 'È nel forno 🔥'][k] : 'Lo stiamo preparando') + '</h1><div class="mk">' + art
    + '<div class="who"><h2>' + (r.tbl ? '' : 'Numero') + '</h2><div class="num">' + esc(nm(r)) + '</div><h3>' + esc(key2(it.n)) + (r.items.length > 1 ? ' + altro' : '') + '</h3><div>'
-   + ing.slice(0, 7).map(function(x, i){ return '<span style="animation-delay:' + (i * .6) + 's">' + esc(x) + '</span>'; }).join('') + '</div><div class="steps">'
+   + (showIng() ? ing.slice(0, 7) : []).map(function(x, i){ return '<span style="animation-delay:' + (i * .6) + 's">' + esc(x) + '</span>'; }).join('') + '</div><div class="steps">'
    + names.map(function(n, i){ return '<em class="' + (i < k ? 'd' : i === k ? 'c' : '') + '">' + n + '</em>'; }).join('') + '</div></div></div>';
  }
  /* ---- خمّن البيتزا من صورتها، وبيتزا في دائرة الضوء ---- */
@@ -408,7 +410,7 @@ body{cursor:none}
  function spotScene(){
   if(!spBag.length) spBag = shuffled(pizzas());
   var p = spBag.pop(); if(!p) return '';
-  return '<h1>⭐ La prossima volta provala</h1><div class="sp"><div class="ph"><i' + bg(photo(p.name, p)) + '></i></div><div><h2>' + esc(p.name) + '</h2><p>' + esc(p.description || '') + '</p><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></div></div>';
+  return '<h1>⭐ La prossima volta provala</h1><div class="sp"><div class="ph"><i' + bg(photo(p.name, p)) + '></i></div><div><h2>' + esc(p.name) + '</h2>' + (showIng() ? '<p>' + esc(p.description || '') + '</p>' : '') + '<b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></div></div>';
  }
  function sweetScene(){
   var l = shuffled(items().filter(function(p){ return /^dolci$/i.test(p.category) && photo(p.name, p); })).slice(0, 3); if(!l.length) return '';

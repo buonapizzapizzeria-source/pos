@@ -167,7 +167,7 @@
   function paint(){
    var md = M();
    w.innerHTML = '<div class="bpsq-h"><button data-a="close">✖</button>' + list.map(function(x){ return '<button data-m="' + esc(x.id) + '"' + (x.id === md.id ? ' class="o"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '<button data-a="new">➕</button></div>'
-    + '<div class="bpsq-h" style="padding-top:0;flex-wrap:wrap"><button data-a="name">✏️ ' + L('Nome', 'الاسم') + '</button><button data-a="tvm"' + (md.tv.menu ? ' class="b"' : '') + '>📺 Menu</button><button data-a="tvz"' + (md.tv.music !== 0 ? ' class="b"' : '') + '>🎵 ' + L('Musica', 'مزيكا') + '</button><button data-a="tvf"' + (md.tv.fun ? ' class="b"' : '') + '>📺 ' + L('Giochi', 'تسلية') + '</button><button data-a="del">🗑️</button></div>'
+    + '<div class="bpsq-h" style="padding-top:0;flex-wrap:wrap"><button data-a="name">✏️ ' + L('Nome', 'الاسم') + '</button><button data-a="tvm"' + (md.tv.menu ? ' class="b"' : '') + '>📺 Menu</button><button data-a="tvz"' + (md.tv.music !== 0 ? ' class="b"' : '') + '>🎵 ' + L('Musica', 'مزيكا') + '</button><button data-a="tvi"' + (md.tv.ing !== 0 ? ' class="b"' : '') + '>🧾 ' + L('Ingredienti', 'المكونات') + '</button><button data-a="tvf"' + (md.tv.fun ? ' class="b"' : '') + '>📺 ' + L('Giochi', 'تسلية') + '</button><button data-a="del">🗑️</button></div>'
     + '<div class="bpsq-h" style="padding-top:0"><button class="g" data-a="all" style="flex:1">✔ ' + L('Tutto il menu', 'المنيو كلها') + '</button><button data-a="none" style="flex:1">✖ ' + L('Nessuno', 'شيل الكل') + '</button></div>'
     + '<div class="bpsq-h" style="padding-top:0"><button data-f=""' + (!onlyCat ? ' class="o"' : '') + '>' + L('Tutte', 'كل الأقسام') + '</button>' + cats().map(function(c){ return '<button data-f="' + esc(c) + '"' + (onlyCat === c ? ' class="o"' : '') + '>' + esc(c || '—') + '</button>'; }).join('') + '</div>'
     + '<div class="bpsq-l"><input type="text" data-find placeholder="🔎 ' + L('Cerca', 'دوّر') + '" value="' + esc(find) + '"><p style="margin:0 2px 4px;font-weight:900" data-count></p><p style="margin:0 2px 8px;font-size:12px">' + L('Spunta i prodotti del modo. Prezzo vuoto = prezzo del menu.', 'علّم أصناف الوضع. السعر الفاضي = سعر المنيو.') + '</p><div data-rows>' + rows() + '</div></div>'
@@ -196,6 +196,7 @@
    else if(a === 'tvm') md.tv.menu = md.tv.menu ? 0 : 1;
    else if(a === 'tvf') md.tv.fun = md.tv.fun ? 0 : 1;
    else if(a === 'tvz') md.tv.music = md.tv.music === 0 ? 1 : 0;
+   else if(a === 'tvi') md.tv.ing = md.tv.ing === 0 ? 1 : 0;
    else if(a === 'del'){ if(list.length < 2 || !confirm(L('Eliminare il modo', 'تمسح الوضع') + ' «' + md.n + '»?')) return; list.splice(list.indexOf(md), 1); cur = list[0].id; }
    else if(a === 'save'){
     if(!chosen(md)){ S().say(L('Scegli almeno un prodotto, oppure «Tutto il menu».', 'اختار صنف واحد على الأقل، أو «المنيو كلها».')); return; }

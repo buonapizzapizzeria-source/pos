@@ -196,6 +196,7 @@
    + (rd ? '<div style="font-weight:900">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + ' min</div>' : '')
    + '<div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b">'
    + (rd ? '<button data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button><button data-a="back">↩</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button><button data-a="link">🔗</button>')
+   + (String(o.id).indexOf('OFF-') === 0 ? '' : '<button data-a="qr">📱 QR</button>')
    + '<button class="g" data-a="give">' + (o.table_no ? '🍽️ ' + L('Servito', 'اتقدّم') : '✅ ' + L('Consegnato', 'اتسلّم')) + '</button></div></div>';
  }
  var lastHtml = '';
@@ -310,6 +311,8 @@
    if(o.table_no) extra = Object.assign({table_no: null}, extra || {}); /* come il resto del programma: tavolo di nuovo libero */
    await move(o, 'Completato', extra);
   } else if(a === 'undo'){ await move(o, 'Pronto');
+  } else if(a === 'qr'){
+   showNumber(o.id, no(o));
   } else if(a === 'link'){
    if(!linkFrom){ linkFrom = o.id; return; }
    var first = find(linkFrom); linkFrom = null;
