@@ -471,17 +471,20 @@
  /* b38.114: in Ordini l'ordine della festa gia' Pronto si richiama dalla sua scheda (TV + notifica al cliente) */
  function recallBtn(c, o, t, listId){
   var b = c.querySelector(':scope>.bp-evcall'), want = false;
-  try{ want = listId === 'openOrders' && !!t && normStatus(o.status) === 'Pronto' && !served(o) && !!window.bpSala && window.bpSala.can(); }catch(e){}
+  try{ want = listId === 'openOrders' && !!t && !/Annullato|Completato/.test(normStatus(o.status)) && !served(o) && !!window.bpSala && window.bpSala.can(); }catch(e){}
   if(!want){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evcall no-print'; b.setAttribute('data-noar', '1'); c.appendChild(b); }
   b.setAttribute('data-oid', o.id);
-  if(!b.disabled){ var lab = '\uD83D\uDCE3 ' + L('Richiama', 'نادي تاني') + ' N.' + no(o); if(b.textContent !== lab) b.textContent = lab; }
+  if(!b.disabled){ var rd = normStatus(o.status) === 'Pronto', lab = '\uD83D\uDCE3 ' + (rd ? L('Richiama', 'نادي تاني') : L('Pronto: chiama', 'جاهز: نادي')) + ' N.' + no(o); if(b.textContent !== lab) b.textContent = lab; }
  }
  async function recall(b){
   var o = null; try{ o = orders.filter(function(x){ return String(x.id) === String(b.getAttribute('data-oid')); })[0]; }catch(e){}
   if(!o || b.disabled) return;
   b.disabled = true; /* niente doppio avviso */
   try{
+   if(normStatus(o.status) !== 'Pronto'){ /* non ancora pronto: segna Pronto e chiama, come in Sala */
+    await act('call', o); b.disabled = false; await loadOrders(); mark('openOrders'); return;
+   }
    var r = await sb.from('orders').update({call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).eq('status', o.status).select('id');
    if(r.error) throw r.error;
    if(!r.data || !r.data.length){ await loadOrders(); b.disabled = false; return; }
