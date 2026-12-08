@@ -540,6 +540,7 @@ window.addEventListener('focus', load);
    +'.rg .bl{font-size:58px;line-height:1;display:inline-block;transform-origin:50% 8%;animation:rgSw 1.6s ease-in-out infinite}'
    +'.rg h2{margin:8px 0 4px;font-size:23px;line-height:1.2;color:#fff}.rg p{margin:0 0 12px;font-size:15px;opacity:.95}'
    +'.rg button{width:100%;border:0;border-radius:16px;padding:17px;font-family:inherit;font-weight:900;font-size:20px;background:#fff;color:#a50f24;animation:rgPu 1.5s ease-in-out infinite}'
+   +'.rg .tip{margin-top:12px;background:#fff;color:#1f2328;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4;text-align:center}'
    +'.rg.on{background:linear-gradient(135deg,#1a8a57,#0f6b41);box-shadow:0 10px 26px rgba(15,107,65,.3)}.rg.on button{animation:none;background:rgba(255,255,255,.18);color:#fff;font-size:15px;padding:12px}'
    +'.rgo{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#c8102e;animation:rgBg 1s steps(2,end) infinite}'
    +'.rgo .bl{font-size:110px;animation:rgSw .5s ease-in-out infinite;transform-origin:50% 8%}.rgo b{font-size:38px;line-height:1.1}.rgo .n{font-size:130px;font-weight:900;line-height:1;background:#fff;color:#c8102e;border-radius:28px;padding:6px 34px}'
@@ -550,9 +551,11 @@ window.addEventListener('focus', load);
   function paint(){
     if(!card){ card=document.createElement('div'); root.parentNode.insertBefore(card,root); card.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; if(armed) test(); else arm(); }); }
     card.className='rg'+(armed?' on':'');
-    card.innerHTML=armed
+    /* b38.120: istruzioni per tutti (su iPhone la pagina deve stare aperta) */
+    var tip='<div class="tip">👀 <b>Tieni aperta questa pagina</b>, oppure riaprila ogni tanto, per seguire il tuo ordine.'+(tbl?'':' Guarda anche il tuo numero <b>sulla TV</b>.')+' Quando è pronto ti chiamiamo!</div>';
+    card.innerHTML=(armed
       ? '<span class="bl">✅</span><h2>Perfetto! Ti avvisiamo noi</h2><p>'+(pushed?'Puoi usare altre app o spegnere lo schermo: <b>ti arriva la notifica</b>. Alza il volume.':'Alza il volume e <b>lascia aperta questa pagina</b>.')+'</p><button type="button">🔊 Prova la suoneria</button>'
-      : '<span class="bl">🔔</span><h2>Il tuo telefono squilla quando è pronto!</h2><p>Rilassati: niente occhi fissi sullo schermo.</p><button type="button">📲 AVVISAMI</button>';
+      : '<span class="bl">🔔</span><h2>Il tuo telefono squilla quando è pronto!</h2><p>Rilassati: niente occhi fissi sullo schermo.</p><button type="button">📲 AVVISAMI</button>')+tip;
   }
   function arm(){
     armed=true; play(quietWav()); meta(); wake(); buzz(80); paint();
