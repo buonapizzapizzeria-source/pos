@@ -14,6 +14,25 @@
  function paid(o){ return /PAGATO\]/.test(String(o.notes || '')); }
  window.bpSalaNo = no;
 
+ /* ---------- b38.94: modalità evento unica per tutti i dispositivi (sql/sala_02.sql). MK = copia locale (offline) ---------- */
+ var shared = false, setAt = 0;
+ function keep(c){
+  if(!c || c.on === undefined) return;
+  var on = c.on === true && Date.now() - Date.parse(c.at || 0) < 18 * 3600000; /* dimenticata accesa: si spegne da sola il giorno dopo */
+  try{ localStorage.setItem(MK, on ? '1' : '0'); }catch(e){}
+ }
+ async function pull(){
+  if(Date.now() - setAt < 3000) return;
+  try{ var t = Date.now(), r = await sb.rpc('bp_sala_cfg'); if(!r.error && t > setAt){ shared = true; keep(r.data); } }catch(e){}
+ }
+ async function setMode(on){
+  setAt = Date.now();
+  try{ localStorage.setItem(MK, on ? '1' : '0'); }catch(e){}
+  render();
+  try{ var r = await sb.rpc('bp_sala_set_cfg', {p: {on: on}}); if(r.error) throw r.error; shared = true; keep(r.data); }
+  catch(e){ say(L('Salvato solo su questo dispositivo (nessuna connessione o SQL mancante).', 'اتحفظ على الجهاز ده بس (مفيش نت أو SQL ناقص).')); }
+ }
+
  /* ---------- codice locale di riserva (solo offline): lettera del dispositivo + progressivo ---------- */
  function localCode(){
   var s = {}; try{ s = JSON.parse(localStorage.getItem(LK) || '{}'); }catch(e){}
@@ -191,7 +210,7 @@
   var w = document.getElementById('bpSalaBoard'); if(!w || !open) return;
   var all = list(), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
   var wt = all.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
-  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Modalità evento ACCESA', 'وضع المناسبة شغال') : '⚪ ' + L('Accendi modalità evento', 'شغّل وضع المناسبة')) + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
+  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Evento ACCESO (tutti)', 'المناسبة شغالة (الكل)') : '⚪ ' + L('Accendi evento (tutti)', 'شغّل المناسبة (الكل)')) + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
    + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero', 'دوس 🔗 على الرقم التاني') + '</p>' : '')
    + (rd.length ? '<h3>🔔 ' + L('Pronti, da ritirare', 'جاهز ومستني') + ' (' + rd.length + ')</h3><div class="bpsl-g">' + rd.map(card).join('') + '</div>' : '')
    + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p>—</p>') + '</div>';
@@ -273,7 +292,7 @@
     var b = e.target.closest('button'); if(!b) return;
     var a = b.getAttribute('data-a');
     if(a === 'close'){ open = false; linkFrom = null; w.remove(); lastHtml = ''; return; }
-    if(a === 'mode'){ try{ localStorage.setItem(MK, mode() ? '0' : '1'); }catch(x){} render(); return; }
+    if(a === 'mode'){ var on = !mode(); if(!on && !confirm(L('Spegnere la modalità evento su TUTTI i dispositivi?', 'تقفل وضع المناسبة على كل الأجهزة؟'))) return; await setMode(on); render(); return; }
     if(a === 'set'){ settings(); return; }
     var host = b.closest('[data-id]'), o = host && find(host.getAttribute('data-id'));
     if(!o || busy[o.id]) return;
@@ -291,8 +310,8 @@
 
  async function probe(){
   if(ready || !cfgOn()) return;
-  try{ if(!sb || !BP_ROLE) return; var r = await sb.from('orders').select('call_no').limit(1); if(!r.error){ ready = true; render(); loadQr().catch(function(){}); } }catch(e){}
+  try{ if(!sb || !BP_ROLE) return; var r = await sb.from('orders').select('call_no').limit(1); if(!r.error){ ready = true; await pull(); render(); loadQr().catch(function(){}); } }catch(e){}
  }
- setInterval(function(){ if(document.hidden) return; if(!ready) probe(); else render(); }, 4000);
+ setInterval(function(){ if(document.hidden) return; if(!ready) probe(); else pull().then(render, render); }, 4000);
  setTimeout(probe, 2500);
 })();
