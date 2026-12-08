@@ -2645,6 +2645,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/336-bpsalajs.js"
+   ],
+   "open": "<script id=\"bpSalaJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

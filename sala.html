@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sala</title>
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<style>
+/* شاشة التلفزيون: ?v=cucina للمطبخ، ومن غيرها شاشة الزباين. للعرض بس. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111418;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:2vh 2vw}
+header{display:flex;justify-content:space-between;align-items:center;font-size:3.4vh;font-weight:800;margin-bottom:1.5vh}
+#snd{font:800 2.8vh system-ui;border:0;border-radius:1.5vh;padding:1.2vh 2vw;background:#e8590c;color:#fff}
+#snd:focus{outline:.6vh solid #fff}
+main{flex:1;display:grid;gap:2vw;min-height:0}
+main.tv{grid-template-columns:3fr 2fr}
+section{background:#1c2127;border-radius:2vh;padding:2vh 1.5vw;min-height:0;overflow:hidden}
+h2{font-size:3.6vh;margin-bottom:1.5vh}
+.last{text-align:center;background:#067647;border-radius:2vh;padding:1vh;margin-bottom:2vh}
+.last small{display:block;font-size:3vh;font-weight:800}
+.last b{display:block;font-size:30vh;line-height:1.05;font-weight:900}
+.last.flash{animation:f .7s ease-in-out 6 alternate}
+@keyframes f{to{background:#e8590c}}
+.nums{display:flex;flex-wrap:wrap;gap:1.2vh;align-content:flex-start}
+.chip{background:#067647;border-radius:1.5vh;padding:.8vh 1.4vw;font-size:7vh;font-weight:900;text-align:center;line-height:1.05}
+.chip small{display:block;font-size:2.2vh;font-weight:700}
+.chip.late{background:#e8590c}
+.wait .chip{background:#343a42}
+main.kit{grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;overflow:hidden;align-content:start}
+.k{background:#fff;color:#111;border-radius:1.5vh;padding:1.2vh 1vw}
+.k b.n{font-size:7vh;font-weight:900;display:block;line-height:1}
+.k div{font-size:2.8vh;font-weight:700;border-top:1px solid #ddd;padding:.4vh 0}
+.empty{font-size:3vh;opacity:.5}
+#err{font-size:2.2vh;color:#fdb022}
+</style>
+</head>
+<body>
+<header><span id="brand" data-tpl="restaurant.name"></span><span id="err"></span><button id="snd" type="button">🔊 Attiva audio</button></header>
+<main id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script>
+(function(){
+ var TPL = window.TemplateConfig, sb = TPL.supabase(); TPL.applyBranding({title:'Sala'});
+ var kitchen = new URLSearchParams(location.search).get('v') === 'cucina';
+ var m = document.getElementById('m'), btn = document.getElementById('snd'), err = document.getElementById('err');
+ var seen = {}, first = true, audio = null, soundOn = false, queue = [], speaking = false, flashId = null;
+ if(kitchen){ btn.style.display = 'none'; m.className = 'kit'; } else m.className = 'tv';
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ /* ضغطة واحدة (زرار OK في الريموت) عشان المتصفح يسمح بالصوت */
+ btn.onclick = function(){
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); }catch(e){}
+  soundOn = true; btn.style.display = 'none'; announce('1', true);
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen'); }catch(e){}
+ };
+ btn.focus();
+ function chime(){
+  if(!audio) return;
+  [880, 660].forEach(function(f, i){
+   var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .28;
+   o.frequency.value = f; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.6, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+   o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .55);
+  });
+ }
+ function announce(n, test){
+  if(!soundOn) return;
+  queue.push({n: n, test: test}); pump();
+ }
+ function pump(){
+  if(speaking || !queue.length) return;
+  speaking = true; var x = queue.shift(), over = false;
+  function end(){ if(over) return; over = true; speaking = false; setTimeout(pump, 500); }
+  chime();
+  setTimeout(function(){
+   try{
+    if(x.test || !window.speechSynthesis) return end();
+    var u = new SpeechSynthesisUtterance('Numero ' + String(x.n).replace(/^([A-Z])/, '$1 ') + '!');
+    u.lang = 'it-IT'; u.rate = .9; u.onend = end; u.onerror = end; speechSynthesis.speak(u);
+    setTimeout(end, 5000);
+   }catch(e){ end(); }
+  }, 800);
+ }
+ function ready(r){ return /pront/i.test(r.st || ''); }
+ function paint(rows){
+  if(kitchen){
+   var w = rows.filter(function(r){ return !ready(r); });
+   m.innerHTML = w.map(function(r){ return '<div class="k"><b class="n">' + esc(r.n) + '</b>' + r.items.map(function(i){ return '<div>' + esc(i.q) + '× ' + esc(i.n) + (i.s && i.s !== 'Normale' ? ' (' + esc(i.s) + ')' : '') + '</div>'; }).join('') + '</div>'; }).join('') || '<p class="empty">Nessun ordine in attesa</p>';
+   return;
+  }
+  var rd = rows.filter(ready), wt = rows.filter(function(r){ return !ready(r); });
+  /* نداء أول مرة، وأي «نادي تاني»، وتلقائي بعد 5 و10 دقايق (مرتين بحد أقصى) */
+  var alive = {};
+  rd.slice().sort(function(a, b){ return (b.ago || 0) - (a.ago || 0); }).forEach(function(r){
+   var s = seen[r.id], step = Math.min(2, Math.floor((r.ago || 0) / 300));
+   alive[r.id] = 1;
+   if(!s || s.calls !== r.calls){ seen[r.id] = {calls: r.calls, step: step}; if(!first){ flashId = r.id; announce(r.n); } }
+   else if(step > s.step){ s.step = step; announce(r.n); }
+  });
+  Object.keys(seen).forEach(function(k){ if(!alive[k]) delete seen[k]; });
+  first = false;
+  var newest = rd.slice().sort(function(a, b){ return (a.ago || 0) - (b.ago || 0); })[0];
+  var flash = newest && flashId === newest.id; if(flash) flashId = null;
+  var oldest = rd.filter(function(r){ return !newest || r.id !== newest.id; }).sort(function(a, b){ return (b.ago || 0) - (a.ago || 0); });
+  var html = '<section>' + (newest ? '<div class="last' + (flash ? ' flash' : '') + '"><small>Ritira al banco</small><b>' + esc(newest.n) + '</b></div>' : '<h2>✅ Pronti</h2><p class="empty">—</p>')
+   + (oldest.length ? '<h2>⏳ Pronti, ti aspettiamo</h2><div class="nums">' + oldest.map(function(r){ var mn = Math.floor((r.ago || 0) / 60); return '<span class="chip' + (mn >= 5 ? ' late' : '') + '">' + esc(r.n) + '<small>' + mn + ' min</small></span>'; }).join('') + '</div>' : '')
+   + '</section><section class="wait"><h2>👨‍🍳 In preparazione</h2><div class="nums">' + (wt.map(function(r){ return '<span class="chip">' + esc(r.n) + '</span>'; }).join('') || '<p class="empty">—</p>') + '</div></section>';
+  if(!flash && m.querySelector('.last.flash') && newest && m.querySelector('.last b').textContent === String(newest.n)) html = html.replace('class="last"', 'class="last flash"');
+  if(m._h !== html){ m._h = html; m.innerHTML = html; }
+ }
+ var busy = false;
+ async function load(){
+  if(busy) return; busy = true;
+  try{ var r = await sb.rpc('bp_sala_board'); if(r.error) throw r.error; err.textContent = ''; paint(r.data || []); }
+  catch(e){ err.textContent = '⚠️ Connessione assente, riprovo…'; }
+  busy = false;
+ }
+ load(); setInterval(load, 3000);
+})();
+</script>
+</body>
+</html>

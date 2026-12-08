@@ -678,7 +678,9 @@ function splitTimeAndNotes(rawNotes){
  cashInfo = cm[1].trim();
  str = cm[2].trim();
  }
- return { time, cashInfo, cleanNotes: str, paid };
+ let salaTag = (String(rawNotes||'').match(/\[SALA(?: [A-Z]\d+)?\]/) || [''])[0]; /* b38.93 */
+ str = str.replace(/\s*\[SALA(?: [A-Z]\d+)?\]/g, '').trim();
+ return { time, cashInfo, cleanNotes: str, paid, salaTag };
 }
 
 /* b38.36: «PAGATO» (💰) è l'unico segno di pagamento. 💳 è solo il promemoria «paga col POS» (metodo Carta, NON pagato). */

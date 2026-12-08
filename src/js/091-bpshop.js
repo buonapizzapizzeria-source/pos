@@ -158,17 +158,20 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  }
 
  /* intestazione comune alle due ricevute (HTML) */
+ /* b38.93: per gli ordini in sala il numero grande è quello di chiamata */
+ function salaNo(o){ try{ return window.bpSalaNo ? window.bpSalaNo(o) : ''; }catch(e){ return ''; } }
+ function bigNo(o){ return salaNo(o) || fmt(seqOf(o)); }
  function bannerHtml(o){
- var n = fmt(seqOf(o)), cp = isCopy(o);
+ var n = bigNo(o), cp = isCopy(o);
  return '<div class="bp-seq-banner" data-oid="' + esc(o.id) + '" data-day="' + dayKey(o.created_at) + '" data-seq="' + n + '" data-copy="' + (cp ? 1 : 0) + '" style="text-align:center;padding:6px 4px 5px;border-bottom:2px solid #000;color:#000;background:#fff">' +
- '<div style="font-size:11px;font-weight:800;letter-spacing:2px">N\u00B0 GIORNALIERO</div>' +
+ '<div style="font-size:11px;font-weight:800;letter-spacing:2px">' + (salaNo(o) ? 'NUMERO DI CHIAMATA' : 'N\u00B0 GIORNALIERO') + '</div>' +
  '<div style="font-size:46px;font-weight:950;line-height:1.05;letter-spacing:2px">' + n + '</div>' +
  (cp ? '<div class="bp-copia" style="' + COPIA_STYLE + '">*** COPIA ***</div>' : '') + '</div>';
  }
  /* intestazione comune (ESC/POS) */
  function doc(d, o){
- var n = fmt(seqOf(o));
- d.p('N\u00B0 GIORNALIERO', {a: 'c', f: 'B'});
+ var n = bigNo(o);
+ d.p(salaNo(o) ? 'NUMERO DI CHIAMATA' : 'N\u00B0 GIORNALIERO', {a: 'c', f: 'B'});
  d.p(n, {a: 'c', b: 1, w: 3, h: 3});
  if(isCopy(o)) d.bar('*** COPIA ***', '', {c: 1, b: 1, w: 2, h: 2});
  }
@@ -301,7 +304,8 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  if(!window.confirm('\u26A0\uFE0F Ordine N\u00B0 ' + b.getAttribute('data-seq') + ' gi\u00E0 stampato.\n\nVuoi stamparne una COPIA?')) return;
  JOB[id] = {copy: true, t: Date.now()}; patchCopy();
  } else { JOB[id] = {copy: false, t: Date.now()}; }
- markPrinted(id, day);
+ var kr = false; try{ kr = localStorage.getItem('bp_print_role') === 'kit'; }catch(e){}
+ if(!kr) markPrinted(id, day); /* b38.93: la comanda non segna la ricevuta come stampata */
  }
  }catch(e){ console.warn('[bpShop]', e); }
  return next(format);
@@ -314,10 +318,12 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  if(!o) return;
  var self = this, args = arguments, id = String(o.id), day = dayKey(o.created_at);
  (async function(){
- if(isPrinted(id)) return;
- var c = await claim(id, day);
- if(c === 'dup'){ PR[id] = Date.now(); return; } /* un altro dispositivo l'ha gia' presa */
- markLocal(id);
+ var kd = false; try{ kd = localStorage.getItem('bp_print_role') === 'kit'; }catch(e){} /* b38.93: la stampante cucina prenota con una chiave sua */
+ var rid = kd ? id + '-k' : id;
+ if(isPrinted(rid)) return;
+ var c = await claim(rid, day);
+ if(c === 'dup'){ PR[rid] = Date.now(); return; } /* un altro dispositivo l'ha gia' presa */
+ markLocal(rid);
  JOB[id] = {copy: false, t: Date.now(), ttl: 600000, auto: true};
  try{ await Promise.race([ensureRank(o), new Promise(function(r){ setTimeout(r, 2500); })]); }catch(e){}
  prevAuto.apply(self, args);
@@ -475,5 +481,5 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var boot = setInterval(function(){ if(db()){ clearInterval(boot); start(); } }, 1000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && started) tick(); });
 
- window.bpShop = {popt: popt, setPopt: setPopt, mountOpts: mountOpts, cfg: cfg, seq: function(o){ return fmt(seqOf(o)); }, isPrinted: isPrinted, isCopy: isCopy, markPrinted: markPrinted, bannerHtml: bannerHtml, doc: doc, custHeadHtml: custHeadHtml, cutLineHtml: cutLineHtml, docCustHead: docCustHead, docKitHead: docKitHead, docCutLine: docCutLine, logoRaster: logoRaster, escStyle: escStyle, applyFonts: applyFonts, JOB: JOB, SQL: SQL, _refreshRank: refreshRank, _refreshPrinted: refreshPrinted, _start: start, _sync: function(){ return sync; }};
+ window.bpShop = {popt: popt, setPopt: setPopt, mountOpts: mountOpts, cfg: cfg, seq: function(o){ return bigNo(o); }, isPrinted: isPrinted, isCopy: isCopy, markPrinted: markPrinted, bannerHtml: bannerHtml, doc: doc, custHeadHtml: custHeadHtml, cutLineHtml: cutLineHtml, docCustHead: docCustHead, docKitHead: docKitHead, docCutLine: docCutLine, logoRaster: logoRaster, escStyle: escStyle, applyFonts: applyFonts, JOB: JOB, SQL: SQL, _refreshRank: refreshRank, _refreshPrinted: refreshPrinted, _start: start, _sync: function(){ return sync; }};
 })();

@@ -188,7 +188,7 @@ async function startEditOrder(o){
 
  let parsedNotes = splitTimeAndNotes(o.notes);
  setDeliveryTimeDropdown(parsedNotes.time || 'Prima possibile');
- el('notes').value = (parsedNotes.cleanNotes || '') + (parsedNotes.paid ? ' [✅ PAGATO]' : ''); /* b38.35 */
+ el('notes').value = (parsedNotes.cleanNotes || '') + (parsedNotes.salaTag ? ' ' + parsedNotes.salaTag : '') + (parsedNotes.paid ? ' [✅ PAGATO]' : ''); /* b38.35 */
  window.__bpEditPaidId = null;
  bpFillSchedule(o);
 

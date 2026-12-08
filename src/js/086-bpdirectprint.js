@@ -1466,12 +1466,15 @@ try{
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
- var kit = hasKitchen(items) && (!!kitchenOnly || cfg.kitchen !== 0);
+ /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
+ var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
+ if(role === 'kit') kitchenOnly = true;
+ var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
  var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [14000, 0] : [PEN_CAP], ti, tot;
  for(ti = 0; ti < tries.length; ti++){
   PEN_CAP = tries[ti]; rc = null; kt = null; tot = 0;
   try{
-   if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
+   if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); try{ if(window.bpSala) window.bpSala.escFoot(d, o); }catch(e){} if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
    if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
   }finally{ PEN_CAP = 7000; }
   if(tot <= 14500 && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
