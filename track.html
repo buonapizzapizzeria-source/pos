@@ -594,13 +594,17 @@ window.addEventListener('focus', load);
     notify();
     over=document.createElement('div'); over.className='rgo'; over.setAttribute('role','alertdialog');
     over.innerHTML='<div class="bl">🔔</div><b>È PRONTO!</b><div class="n">'+esc(tbl||num)+'</div><b style="font-size:22px">'+(tbl?'Sta arrivando al tuo tavolo':'Ritira al banco')+'</b><button type="button">👍 HO CAPITO</button>';
-    over.querySelector('button').onclick=stop;
+    over.querySelector('button').onclick=function(){ acked=lastCall; stop(); };
     document.body.appendChild(over);
-    var n=0; buzz([600,200,600]); tm=setInterval(function(){ if(++n>40){ stop(); return; } buzz([600,200,600]); },2200);
+    var n=0; buzz([600,200,600]); tm=setInterval(function(){ if(++n>80){ stop(); return; } resume(); if(n%2===0) buzz([600,200,600]); },1100);
   }
+  /* il suono della notifica puo' mettere in pausa la suoneria: la facciamo ripartire */
+  function resume(){ if(ringing&&armed&&au&&au.paused){ var p=au.play(); if(p&&p.catch)p.catch(function(){}); } }
   function end(){ gone=true; stop(); if(au) au.pause(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
-  var busy=false, lastUp='';
-  try{ navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='bp-call'&&!gone){ rung=true; ring(); } }); navigator.serviceWorker.startMessages(); }catch(_){}
+  var busy=false, lastUp='', lastCall=null, acked=null;
+  try{ navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data; if(!m||m.type!=='bp-call'||gone) return;
+    if(m.c!=null&&m.c===acked) return; /* gia' risposto a questo richiamo */
+    lastCall=m.c; rung=true; if(!ringing) ring(); else resume(); }); navigator.serviceWorker.startMessages(); }catch(_){}
   async function poll(){
     if(busy||gone) return; busy=true;
     try{ var r=await sb.rpc('get_order_tracking',{p_token:token}), st=r&&r.data&&r.data.status;

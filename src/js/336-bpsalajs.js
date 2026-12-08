@@ -473,7 +473,7 @@
   var b = c.querySelector(':scope>.bp-evcall'), want = false;
   try{ want = listId === 'openOrders' && !!t && normStatus(o.status) === 'Pronto' && !served(o) && !!window.bpSala && window.bpSala.can(); }catch(e){}
   if(!want){ if(b) b.remove(); return; }
-  if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evcall no-print'; b.setAttribute('data-noar', '1'); var tag = c.querySelector(':scope>.bp-ev'); c.insertBefore(b, tag ? tag.nextSibling : c.firstChild); }
+  if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evcall no-print'; b.setAttribute('data-noar', '1'); c.appendChild(b); }
   b.setAttribute('data-oid', o.id);
   if(!b.disabled){ var lab = '\uD83D\uDCE3 ' + L('Richiama', 'نادي تاني') + ' N.' + no(o); if(b.textContent !== lab) b.textContent = lab; }
  }
@@ -518,9 +518,18 @@
   var b = e.target.closest && e.target.closest('[data-evsw]'); if(!b) return;
   e.preventDefault(); e.stopPropagation(); swap(b.getAttribute('data-oid'), b.getAttribute('data-evsw'));
  }, true);
+ /* b38.116: se una scheda viene ridisegnata da un altro punto, fascia e pulsanti tornano da soli */
+ var markTm = {};
+ function remark(id){ if(markTm[id]) return; markTm[id] = setTimeout(function(){ markTm[id] = 0; try{ mark(id); }catch(e){} }, 120); }
+ ['openOrders', 'allOrders'].forEach(function(id){
+  var box = el(id); if(!box || !window.MutationObserver) return;
+  new MutationObserver(function(list){
+   for(var i = 0; i < list.length; i++){ var t = list[i].target; if(t === box || (t.classList && t.classList.contains('order'))){ remark(id); return; } }
+  }).observe(box, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+ });
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
- (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:-1;grid-column:1/-1;width:100%;margin:0 0 8px;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:98;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
