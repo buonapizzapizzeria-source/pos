@@ -2,10 +2,18 @@
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('push', function(e){
   var d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){}
-  e.waitUntil(self.registration.showNotification(d.title || '🔔 È PRONTO!', {
-    body: d.body || '', tag: 'bp-pronto', renotify: true, requireInteraction: true,
-    vibrate: [600, 200, 600, 200, 600, 200, 900],
-    data: {url: new URL('track.html' + (d.t ? '?t=' + encodeURIComponent(d.t) : ''), self.registration.scope).href}
+  var url = new URL('track.html' + (d.t ? '?t=' + encodeURIComponent(d.t) : ''), self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function(l){
+    /* pagina ancora viva in sottofondo: risuona la suoneria lunga, anche ad ogni «Richiama» */
+    l.forEach(function(c){ if(d.t && c.url.indexOf(encodeURIComponent(d.t)) >= 0) c.postMessage({type: 'bp-call'}); });
+    return self.registration.getNotifications();
+  }).then(function(old){
+    old.forEach(function(n){ n.close(); });
+    /* etichetta sempre nuova: il telefono suona e vibra ogni volta */
+    return self.registration.showNotification(d.title || '🔔 È PRONTO!', {
+      body: d.body || '', tag: 'bp-pronto-' + Date.now(), requireInteraction: true,
+      vibrate: [600, 200, 600, 200, 600, 200, 900], data: {url: url}
+    });
   }));
 });
 self.addEventListener('notificationclick', function(e){
