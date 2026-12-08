@@ -707,7 +707,7 @@ el('kitchenTab').addEventListener('click', function(e){
  /* ---- UX: tipo movimento + motivo a un tocco ---- */
  function uxSync(){
  var t = (el('csMvType') || {}).value, r = (el('csMvReasonSel') || {}).value, p = el('csMovesPanel');
- if(p && t) p.setAttribute('data-mt', t);
+ if(p && t && p.getAttribute('data-mt') !== t) p.setAttribute('data-mt', t);
  Array.prototype.forEach.call(document.querySelectorAll('#uxMvSeg [data-t]'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
  Array.prototype.forEach.call(document.querySelectorAll('#uxMvChips [data-r]'), function(b){ b.classList.toggle('on', !!r && b.getAttribute('data-r') === r); });
  }
@@ -835,6 +835,10 @@ el('kitchenTab').addEventListener('click', function(e){
  };
 
  /* ---------- render principale (sostituisce quello base) ---------- */
+ /* b38.107: niente ridisegno se i dati sono gli stessi, e mai mentre il dito sta scorrendo */
+ var lastScroll = 0; window.addEventListener('scroll', function(){ lastScroll = Date.now(); }, {passive: true, capture: true});
+ function still(){ return new Promise(function(ok){ (function wait(n){ if(n > 20 || Date.now() - lastScroll > 400) ok(); else setTimeout(function(){ wait(n + 1); }, 300); })(0); }); }
+ function sigNow(date){ var it = []; try{ cassaDayItems.forEach(function(l, id){ it.push(id + ':' + l.map(function(i){ return i.product_name + '*' + i.quantity + '@' + i.price; }).join(',')); }); }catch(e){} return date + JSON.stringify(CS.D) + JSON.stringify(cassaDayOrders) + it.sort().join(';'); }
  window.renderCassaReport = async function(){
  var uv = el('cassaUnlockedView');
  if(!uv || uv.classList.contains('hidden')) return;
@@ -848,8 +852,12 @@ el('kitchenTab').addEventListener('click', function(e){
  var changed = CS.date !== date || !CS.D;
  CS.date = date;
  if(changed) CS.D = getDay(date);
+ var sig = sigNow(date);
+ if(!changed && sig === CS.sig && Date.now() - CS.paintedAt < 60000) return;
+ if(!changed){ await still(); if(seq !== CS.seq) return; }
  CS.st = computeDayStats(cassaDayOrders);
  paint(changed);
+ CS.sig = sigNow(date); CS.paintedAt = Date.now();
  pullRemote(date);
  };
  window.addEventListener('beforeunload', flush);

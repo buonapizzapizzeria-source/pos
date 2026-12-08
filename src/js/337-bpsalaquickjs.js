@@ -133,7 +133,7 @@
    var tab = document.getElementById('newTab');
    if(!tab || tab.classList.contains('hidden')){
     var b = document.getElementById('bpSalaBar'); if(b) b.remove();
-    var h = document.getElementById('allTab'), f = document.getElementById('bpSalaFab'); if(f && h && !h.classList.contains('hidden')) f.remove();
+    var h = document.getElementById('allTab'), f = document.getElementById('bpSalaFab'); var k = document.getElementById('cassaTab'); if(f && ((h && !h.classList.contains('hidden')) || (k && !k.classList.contains('hidden')))) f.remove();
     return;
    }
    watch(); decorate(); bar();
