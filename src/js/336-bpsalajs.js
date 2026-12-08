@@ -319,12 +319,49 @@
    if(u.error) say('Errore: ' + u.error.message); else { first.sala_group = g; o.sala_group = g; }
   }
  }
+ /* أغاني تلفزيون الصالة: الملفات في storage «sala-music»، والقايمة في إعدادات الصالة المشتركة (cfg.songs) */
+ var SONG_TYPES = {mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg'};
+ async function songsSheet(){
+  var c = await sb.rpc('bp_sala_cfg'); if(c.error){ say('Errore: ' + c.error.message); return; }
+  var l = (c.data && c.data.songs) || [];
+  async function save(next){ var r = await sb.rpc('bp_sala_set_cfg', {p: {songs: next}}); if(r.error) throw r.error; }
+  var w = sheet('<div style="font-weight:950">🎵 ' + L('Musica della TV', 'أغاني التلفزيون') + '</div>'
+   + '<p style="margin:10px 0">' + L('Carica solo brani che hai il diritto di far sentire nel locale. MP3, M4A o OGG, massimo 15 MB. Suonano con la modalità evento accesa.', 'ارفع بس الأغاني اللي معاك حق تشغّلها في المحل. MP3 أو M4A أو OGG، أقصى 15 ميجا. بتشتغل ووضع المناسبة شغال.') + '</p>'
+   + (l.map(function(x, i){ return '<button data-k="del" data-i="' + i + '">🗑️ ' + esc(x.n) + '</button>'; }).join('') || '<p>' + L('Nessun brano: la TV resta in silenzio.', 'مفيش أغاني: التلفزيون ساكت.') + '</p>')
+   + '<input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg" multiple><button class="g" data-k="up">⬆️ ' + L('Carica', 'ارفع') + '</button><button data-k="x">✖</button>');
+  var busy = false;
+  w.onclick = async function(e){
+   var b = e.target.closest('button'); if(!b || busy){ if(!busy && e.target === w) w.remove(); return; }
+   var k = b.getAttribute('data-k');
+   try{
+    if(k === 'del'){
+     var i = Number(b.getAttribute('data-i'));
+     if(!confirm(L('Eliminare', 'تمسح') + ' «' + l[i].n + '»?')) return;
+     busy = true;
+     var d = await sb.storage.from('sala-music').remove([l[i].p]); if(d.error) throw d.error;
+     await save(l.filter(function(x, n){ return n !== i; }));
+    } else if(k === 'up'){
+     var files = [].slice.call(w.querySelector('input').files || []); if(!files.length) return;
+     busy = true; b.textContent = '⏳ ' + L('Carico…', 'بيترفع…');
+     for(var f = 0; f < files.length; f++){
+      var file = files[f], ext = (file.name.split('.').pop() || '').toLowerCase(), type = SONG_TYPES[ext];
+      if(!type || file.size > 15728640 || l.length >= 20){ say('⚠️ ' + file.name + ': ' + L('formato non valido, file troppo grande o lista piena', 'نوع غير مدعوم أو ملف كبير أو القايمة مليانة')); continue; }
+      var path = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      var u = await sb.storage.from('sala-music').upload(path, file, {contentType: type, cacheControl: '31536000'}); if(u.error) throw u.error;
+      l = l.concat([{p: path, n: file.name.slice(0, 60)}]); await save(l);
+     }
+    }
+   }catch(x){ say('Errore: ' + (x && x.message || x)); }
+   w.remove(); if(busy) songsSheet();
+  };
+ }
  function settings(){
   var base = ''; try{ base = trackingBase(); }catch(e){}
   var w = sheet('<div style="font-weight:950">⚙️ ' + L('Schermi e numeri', 'الشاشات والأرقام') + '</div>'
    + '<p style="margin:10px 0 0">' + L('Apri questi indirizzi sulle TV:', 'افتح العناوين دي على التلفزيونين:') + '</p>'
    + '<p style="word-break:break-all;font-weight:800">👥 ' + esc(base) + 'sala.html<br>👨‍🍳 ' + esc(base) + 'sala.html?v=cucina</p>'
    + '<button class="o" data-k="modes">📋 ' + L('Modi, menu e prezzi', 'الأوضاع والمنيو والأسعار') + '</button><button data-k="tv">👥 ' + L('Apri schermo clienti', 'افتح شاشة الزباين') + '</button><button data-k="kit">👨‍🍳 ' + L('Apri schermo cucina', 'افتح شاشة المطبخ') + '</button>'
+   + '<button data-k="songs">🎵 ' + L('Musica della TV', 'أغاني التلفزيون') + '</button>'
    + '<input type="number" inputmode="numeric" min="20" max="999" placeholder="' + L('Numero massimo (es. 100 o 150)', 'أقصى رقم (مثلاً 100 أو 150)') + '"><button class="g" data-k="max">' + L('Salva il massimo', 'احفظ أقصى رقم') + '</button><p style="margin:12px 0 0">🖨️ ' + L('Questo dispositivo stampa (stampa diretta):', 'الجهاز ده بيطبع (الطباعة المباشرة):') + '</p>'
    + [['', L('Tutto (come adesso)', 'الكل (زي دلوقتي)')], ['rc', L('Solo foglio cliente', 'ورقة الزبون بس')], ['kit', L('Solo cucina', 'المطبخ بس')]].map(function(x){ var cur = ''; try{ cur = localStorage.getItem('bp_print_role') || ''; }catch(e){} return '<button data-k="role" data-v="' + x[0] + '"' + (cur === x[0] ? ' class="b"' : '') + '>' + x[1] + '</button>'; }).join('')
    + '<button data-k="x">✖</button>');
@@ -332,6 +369,7 @@
    var b = e.target.closest('button'); if(!b){ if(e.target === w) w.remove(); return; }
    var k = b.getAttribute('data-k');
    if(k === 'modes'){ w.remove(); window.bpSalaModes(); }
+   else if(k === 'songs'){ w.remove(); songsSheet(); }
    else if(k === 'role'){ try{ localStorage.setItem('bp_print_role', b.getAttribute('data-v')); }catch(x){} w.remove(); settings(); }
    else if(k === 'tv') window.open('sala.html', '_blank');
    else if(k === 'kit') window.open('sala.html?v=cucina', '_blank');

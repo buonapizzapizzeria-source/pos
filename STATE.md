@@ -5,15 +5,15 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-08-b38.103` (مزيكا وحلو وQR تقييم على التلفزيون) |
-| الكاش | `sw.js` = `bp-pos-v390` · `sw-order.js` = `bp-order-v126` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-08-b38.104` (مزيكا وحلو وQR تقييم على التلفزيون) |
+| الكاش | `sw.js` = `bp-pos-v391` · `sw-order.js` = `bp-order-v127` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
 | الاعتماد على الأجهزة | b38.20 (الشكل) وb38.38 (الصور والكود والـQR والطباعة) معتمدين. Ibrido 2 معتمد 7/12 (D118). **من b38.39 لحد b38.81 لسه ما اتأكدش على الموبايل والطابعة** (ما عدا اللي اتذكر في DECISIONS) |
 
 ## مستني منك
-- **تلفزيون TCL (b38.102):** Refresh، «Avvia schermo»، اسمع المزيكا والنداء فوقها، وشوف سلاسة الحركة، ونادي أوردر واسمع القراءة، وجرّب «Richiama» (الوقت ما يرجعش صفر). افتح الكاشير مرتين الأول.
+- **تلفزيون TCL (b38.102):** Refresh، «Avvia schermo»، شوف الـQR و سلاسة الحركة، ونادي أوردر واسمع القراءة، وجرّب «Richiama» (الوقت ما يرجعش صفر). افتح الكاشير مرتين الأول.
 - **صور مطلوبة منك:** Zola، Salsiccia e Scamorza، Speck Rucola Grana، Chips.
 0. **تجربة وضع الصالة (b38.97)** على التابلت والموبايلات والتلفزيونين قبل أي مناسبة: الرقم، ورقة الطباعة والـQR، التسليم والتحصيل، صوت التلفزيون، مكان زرار 📣.
 1. تجربة الأجهزة: سكرول Storico (b38.42)، البلاطات والكتابة السريعة (b38.41)، طابور الطباعة وشكل الإيصال (b38.43 وما بعده)، أوامر Baby والصوت (b38.52 إلى b38.81).
@@ -34,7 +34,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`.
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..04`.
 - `logo.png` و`favicon.png` اتمسحوا من الجذر في b38.84 (النسخة الوحيدة في `config/brand/`). اتفحصت دوال Edge (`wallet-issue` و`wallet-sync` و`order-notify`) ومفيش حد بيستخدمهم، و`wallet-logo.png` ملف تاني بيفضل.
 
 ## مفتوح
@@ -122,3 +122,4 @@
 - b38.101 عروض الانتظار: بيتزا الزبون بمكوناتها، خمّن البيتزا، بيتزا في الضوء، شريط الأرقام، احتفال النداء · كاش sw v388 · sw-order v124 (**محتاج تجربة سلاسة الحركة على TCL**)
 - b38.102 مزيكا أصلية، مشهد الحلو، QR تقييم Google · كاش sw v389 · sw-order v125
 - b38.103 QR التقييم بقى صورة (كان أبيض على TCL، **محتاج تأكيدك**) · كاش sw v390 · sw-order v126
+- b38.104 رفع أغاني التلفزيون من الكاشير (`sql/sala_04_music.sql` اتنفّذ 8/12 بموافقتك) وشيل اللحن المولّد · كاش sw v391 · sw-order v127 (**الرفع محتاج تجربة من الموبايل**)
