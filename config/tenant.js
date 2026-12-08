@@ -19,6 +19,7 @@
     rev: 1,
     // الكاشير (index.html): بتتفرض مرة لكل rev. ops.tables = نفس عدد صفحة الطلب (كان 10 في الكاشير و30 في order.html)
     enforce: ['ops.tables', 'features', 'backend.supabaseUrl', 'backend.supabaseAnonKey'],
+    push: { vapidPublicKey: "BL8fomYxaOFaIEZDQNk4_wFvz1CNlody1eJhWhZIroymNhTqs8Ol2vC05JYtBqbp0faBBbe2af5rStAQJl4dd_U" },
     restaurant: {
       name: "Buona Pizza",
       shortName: "Buona Pizza",

@@ -15,6 +15,7 @@
     setupDone: false,             // true = index.html ما يفتحش معالج الإعداد أول مرة
     rev: 1,
     enforce: ['ops.tables', 'features'],   // مثال: نفس عدد الطاولات والميزات في الكاشير وصفحة الطلب
+    push: { vapidPublicKey: "" },   // المفتاح العام للإشعارات (رنة الزبون)؛ فاضي = من غير إشعار من السيرفر
     restaurant: {
       name: "",                   // اسم النشاط (العنوان، الشعار، الرسائل)
       shortName: "",

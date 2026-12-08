@@ -521,7 +521,7 @@ window.addEventListener('focus', load);
    La pagina deve restare aperta; un audio quasi muto in sottofondo la tiene viva anche con lo schermo spento (dove il telefono lo permette). */
 (function(){
   var root=document.getElementById('root'); if(!root||!token) return;
-  var num='', tbl='', armed=false, rung=false, ringing=false, over=null, card=null, lock=null, tm=null, reg=null, au=null, urls={}, stopTm=null, gone=false;
+  var pushed=false, num='', tbl='', armed=false, rung=false, ringing=false, over=null, card=null, lock=null, tm=null, reg=null, au=null, urls={}, stopTm=null, gone=false;
 
   function wav(sec,fn){ var sr=8000,n=Math.floor(sr*sec),b=new DataView(new ArrayBuffer(44+n*2));
     function s(o,t){for(var i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))}
@@ -551,18 +551,35 @@ window.addEventListener('focus', load);
     if(!card){ card=document.createElement('div'); root.parentNode.insertBefore(card,root); card.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; if(armed) test(); else arm(); }); }
     card.className='rg'+(armed?' on':'');
     card.innerHTML=armed
-      ? '<span class="bl">✅</span><h2>Perfetto! Squilliamo noi</h2><p>Alza il volume e <b>lascia aperta questa pagina</b>.</p><button type="button">🔊 Prova la suoneria</button>'
+      ? '<span class="bl">✅</span><h2>Perfetto! Ti avvisiamo noi</h2><p>'+(pushed?'Puoi usare altre app o spegnere lo schermo: <b>ti arriva la notifica</b>. Alza il volume.':'Alza il volume e <b>lascia aperta questa pagina</b>.')+'</p><button type="button">🔊 Prova la suoneria</button>'
       : '<span class="bl">🔔</span><h2>Il tuo telefono squilla quando è pronto!</h2><p>Rilassati: niente occhi fissi sullo schermo.</p><button type="button">📲 AVVISAMI</button>';
   }
   function arm(){
     armed=true; play(quietWav()); meta(); wake(); buzz(80); paint();
-    try{ if(navigator.serviceWorker) navigator.serviceWorker.register('sw-track.js',{scope:'./track.html'}).then(function(r){reg=r},function(){}); }catch(_){}
-    try{ if(window.Notification&&Notification.permission==='default') Notification.requestPermission(); }catch(_){}
+    subscribe().catch(function(e){ console.warn('[avvisami] push', e); });
     poll();
+  }
+  /* notifica dal server: arriva anche con la pagina in secondo piano (sql/sala_06_push.sql) */
+  async function subscribe(){
+    if(!navigator.serviceWorker) return;
+    var perm=Promise.resolve(window.Notification?Notification.permission:'denied');
+    if(window.Notification&&Notification.permission==='default') perm=Notification.requestPermission(); /* subito, dentro il tocco */
+    reg=await navigator.serviceWorker.register('sw-track.js',{scope:'./track.html'});
+    var key=String(TPL.get('push.vapidPublicKey','')||'');
+    if(await perm!=='granted'||!key||!reg.pushManager) return;
+    var w=reg.installing||reg.waiting;
+    if(!reg.active&&w) await new Promise(function(ok){ w.addEventListener('statechange',function(){ if(w.state==='activated') ok(); }); setTimeout(ok,5000); });
+    var raw=atob((key+'==='.slice((key.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/')), k=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++) k[i]=raw.charCodeAt(i);
+    var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+    var j=sub.toJSON();
+    var r=await sb.rpc('bp_push_sub',{p_token:token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(r&&r.data===true){ pushed=true; paint(); }
   }
   function test(){ if(ringing)return; play(ringWav()); buzz([300,150,300]); clearTimeout(stopTm); stopTm=setTimeout(function(){ if(!ringing&&armed) play(quietWav()); },2200); }
   function notify(){
-    try{ if(reg&&window.Notification&&Notification.permission==='granted') reg.showNotification('🔔 È PRONTO! '+(tbl?'Tavolo '+tbl:'Numero '+num),{body:tbl?'Sta arrivando al tavolo':'Ritira al banco',tag:'bp-pronto',renotify:true,requireInteraction:true,vibrate:[500,200,500,200,800],data:{url:location.href}}); }catch(_){}
+    if(pushed) return; /* la manda gia' il server */
+    try{ if(reg&&window.Notification&&Notification.permission==='granted') reg.showNotification('🔔 È PRONTO! '+(tbl?'Tavolo '+tbl:'Numero '+num),{body:tbl?'Sta arrivando al tavolo':'Ritira al banco',tag:'bp-pronto',renotify:true,requireInteraction:true,vibrate:[500,200,500,200,800],data:{url:location.href}}).catch(function(){}); }catch(_){}
   }
   function stop(){
     ringing=false; clearTimeout(stopTm); clearInterval(tm); tm=null; buzz(0);
