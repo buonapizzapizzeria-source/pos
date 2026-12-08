@@ -126,7 +126,20 @@
   if(active().items.length){ var all = document.querySelector('#bpmCats [data-cat="__all"]'); if(all) all.click(); }
   decorate(); bar();
  };
- setInterval(function(){ if(document.hidden || !S()) return; try{ watch(); decorate(); bar(); }catch(e){ console.warn('[bpSala] barra', e); } }, 700);
+ setInterval(function(){
+  if(document.hidden || !S()) return;
+  try{
+   /* b38.98: fuori da «Nuovo» non si fa nessun lavoro */
+   var tab = document.getElementById('newTab');
+   if(!tab || tab.classList.contains('hidden')){
+    var b = document.getElementById('bpSalaBar'); if(b) b.remove();
+    var h = document.getElementById('allTab'), f = document.getElementById('bpSalaFab'); if(f && h && !h.classList.contains('hidden')) f.remove();
+    return;
+   }
+   watch(); decorate(); bar();
+   var fb = document.getElementById('bpSalaFab'), br = document.getElementById('bpSalaBar'); if(fb && br && br.offsetParent) fb.remove(); /* la barra ha già il suo 📣 */
+  }catch(e){ console.warn('[bpSala] barra', e); }
+ }, 700);
  if(typeof bpCartAfter === 'function') bpCartAfter(function(){ try{ if(S()) bar(); }catch(e){} });
 
  /* ================= MODI: scegli menu, prezzi, cosa mostra la TV ================= */
