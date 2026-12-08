@@ -437,6 +437,7 @@
   var byId = {}; try{ orders.forEach(function(o){ byId[String(o.id)] = o; }); }catch(e){}
   Array.prototype.forEach.call(box.querySelectorAll('.order'), function(c){
    var o = byId[String(bpOrderKey(c))], t = o && cfgOn() ? salaTag(o) : '', tag = c.querySelector(':scope>.bp-ev');
+   swapBtn(c, o, t);
    c.classList.toggle('bp-evc', !!t);
    if(!t){ if(tag) tag.remove(); return; }
    if(!tag){ tag = document.createElement('div'); tag.className = 'bp-ev'; tag.setAttribute('data-noar', '1'); c.insertBefore(tag, c.firstChild); }
@@ -444,9 +445,57 @@
    if(tag.textContent !== txt) tag.textContent = txt;
   });
  }
+ /* b38.111: dentro la scheda dell'ordine si corregge lo sbaglio: festa <-> ordine normale */
+ var canJoin = false, joinAsked = false; /* «aggiungi» compare solo se la funzione bp_sala_join esiste (sql/sala_05_join.sql) */
+ function probeJoin(){
+  if(joinAsked || !ready) return; joinAsked = true;
+  sb.rpc('bp_sala_join', {p_id: 0}).then(function(r){ canJoin = !r.error; if(canJoin){ mark('openOrders'); mark('allOrders'); } }, function(){ joinAsked = false; });
+ }
+ function swapBtn(c, o, t){
+  var b = c.querySelector(':scope>.bp-evsw'), want = '';
+  try{
+   if(o && window.bpSala && window.bpSala.can()){
+    probeJoin();
+    if(t) want = 'out';
+    else if(canJoin && mode() && !/consegna|domicilio/i.test(String(o.order_type || '')) && !/Annullato|Completato/.test(String(o.status || '')) && Date.now() - Date.parse(o.created_at) < 18 * 3600000) want = 'in';
+   }
+  }catch(e){}
+  if(!want){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evsw no-print'; b.setAttribute('data-noar', '1'); c.appendChild(b); }
+  b.setAttribute('data-evsw', want); b.setAttribute('data-oid', o.id);
+  var lab = want === 'out' ? '\u21A9\uFE0F ' + L('Togli dalla festa (ordine normale)', 'خليه أوردر عادي (مش مناسبة)') : '\uD83C\uDFAA ' + L('Aggiungi alla festa', 'ضيفه لأوردرات المناسبة');
+  if(b.textContent !== lab) b.textContent = lab;
+ }
+ function swap(id, want){
+  var o = null; try{ o = orders.filter(function(x){ return String(x.id) === String(id); })[0]; }catch(e){}
+  if(!o) return;
+  var out = want === 'out';
+  var w = sheet('<p style="font-weight:900;font-size:18px">#' + esc(o.id) + (out ? ' · N.' + esc(no(o)) : '') + '</p><p style="font-weight:800">'
+   + (out ? L('Diventa un ordine normale: il numero sparisce dalla TV e il tagliando del cliente non vale più. Pagamento e prodotti restano.', 'هيبقى أوردر عادي: الرقم هيختفي من التلفزيون وورقة الزبون مش هتشتغل. الدفع والأصناف زي ما هم.')
+          : L('Riceve un numero di chiamata e compare sulla TV. Poi ristampa lo scontrino per dare il tagliando al cliente.', 'هياخد رقم نداء ويظهر على التلفزيون. اطبع الإيصال تاني علشان تدي الزبون ورقته.'))
+   + '</p><button class="g" data-k="ok">\u2705 ' + L('Conferma', 'تأكيد') + '</button><button data-k="x">\u2716 ' + L('Annulla', 'إلغاء') + '</button>');
+  var done = false;
+  w.onclick = async function(e){
+   if(e.target === w){ w.remove(); return; }
+   var b = e.target.closest('button'); if(!b || done) return;
+   done = true; w.remove();
+   if(b.getAttribute('data-k') !== 'ok') return;
+   try{
+    var r = out ? await sb.from('orders').update({call_no: null, called_at: null, sala_group: null, notes: String(o.notes || '').replace(TAG_RE, '').trim()}).eq('id', o.id).select('id')
+                : await sb.rpc('bp_sala_join', {p_id: o.id});
+    if(r.error) throw r.error;
+    if(!r.data || (out && !r.data.length)) throw new Error(L('ordine non modificato', 'الأوردر ما اتعدلش'));
+    await loadOrders(); mark('openOrders'); mark('allOrders');
+   }catch(err){ say(L('Non salvato: ', 'ما اتحفظش: ') + (err && err.message || err)); }
+  };
+ }
+ document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-evsw]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation(); swap(b.getAttribute('data-oid'), b.getAttribute('data-evsw'));
+ }, true);
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
- (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; document.head.appendChild(st); })();
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evsw{width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
