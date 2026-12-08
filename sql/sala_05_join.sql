@@ -1,5 +1,5 @@
 -- sala_05: إضافة أوردر محفوظ لأوردرات المناسبة (رقم نداء) من جوه الأوردر. إضافة دالة فقط، لا يمسح ولا يعدّل بيانات وقت التنفيذ.
--- **لسه ما اتنفّذش: محتاج موافقة صاحب المحل.** الرجوع: drop function public.bp_sala_join(bigint);
+-- اتنفّذ 8/12 بموافقة صاحب المحل. الرجوع: drop function public.bp_sala_join(bigint);
 create or replace function public.bp_sala_join(p_id bigint) returns integer
 language plpgsql security definer set search_path = public as $$
 declare c record; o record; n integer; i integer;

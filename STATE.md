@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-08-b38.111` (من جوه الأوردر: شيله من المناسبة أو ضيفه) |
-| الكاش | `sw.js` = `bp-pos-v398` · `sw-order.js` = `bp-order-v134` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-08-b38.112` (ورقة الزبون سطر لكل خطوة، ورنة على تليفون الزبون) |
+| الكاش | `sw.js` = `bp-pos-v399` · `sw-order.js` = `bp-order-v135` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -33,8 +33,8 @@
 - المستودع عام: مفيش أرقام زباين ولا أسرار في ملفات التوثيق.
 
 ## الملفات (`main`)
-- الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..04`.
+- الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `sw-track.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..05`.
 - `logo.png` و`favicon.png` اتمسحوا من الجذر في b38.84 (النسخة الوحيدة في `config/brand/`). اتفحصت دوال Edge (`wallet-issue` و`wallet-sync` و`order-notify`) ومفيش حد بيستخدمهم، و`wallet-logo.png` ملف تاني بيفضل.
 
 ## مفتوح
@@ -130,3 +130,4 @@
 - b38.109 الإيصال: قص قبل ورقة الزبون وتعليمات 3 خطوات، شريط MAXI/BABY، Senza/Extra/Note مختلفين عن الصنف، «ASPORTO (المناسبة)» · كاش sw v396 · sw-order v132 (**محتاج تجربة طباعة**)
 - b38.110 Ordini وStorico: أوردر المناسبة بشريط «🎪 اسم الوضع · N.» وإطار بنفسجي، والعادي زي ما هو · كاش sw v397 · sw-order v133 (**محتاج تأكيدك**)
 - b38.111 زرار في كارت الأوردر المفتوح «خليه أوردر عادي»؛ والعكس «ضيفه للمناسبة» مخفي لحد تنفيذ `sql/sala_05_join.sql` (**مستني موافقتك**) · كاش sw v398 · sw-order v134
+- b38.112 `sql/sala_05_join.sql` اتنفّذ 8/12 بموافقتك («ضيفه للمناسبة» شغال)، ورقة الزبون مضغوطة، «AVVISAMI» في track.html (رنة وهزة وإشعار، `sw-track.js`)، وإصلاح كارت رقم الزبون اللي ما كانش بيظهر · كاش sw v399 · sw-order v135 (**محتاج تجربة على أندرويد وآيفون والشاشة مقفولة**)

@@ -148,33 +148,33 @@
  }
 
  /* ---------- ricevuta (ESC/POS): stato pagamento + QR di tracking ---------- */
- /* b38.109: tagliando del cliente, staccato dalla ricevuta: numero grande, stato e istruzioni in tre passi */
+ /* b38.112: tagliando del cliente compatto: ogni passo su una sola riga (max 42 caratteri) */
+ function steps(o, qr){
+  var l = [], n = 1;
+  if(qr) l.push((n++) + '. INQUADRA IL QR per seguire l\'ordine');
+  if(o.table_no) l.push((n++) + '. RESTA AL TAVOLO: ti serviamo noi');
+  else { l.push((n++) + '. GUARDA LA TV: aspetta il numero ' + no(o)); l.push((n++) + '. RITIRA AL BANCO con questo biglietto'); }
+  return l;
+ }
+ var RING = 'Premi AVVISAMI: il telefono squilla!';
  function escFoot(d, o){
   if(!no(o)) return;
-  var big = {a: 'c', b: 1, w: 2, h: 2}, mid = {a: 'c', b: 1, h: 2};
+  var mid = {a: 'c', b: 1, h: 2};
   d.cut();
   d.raw([0x1B, 0x32]); /* interlinea normale: niente righe sopra il QR */
   try{ d.p(String(bpBrandName()).toUpperCase(), mid); }catch(e){}
   d.p(o.table_no ? 'TAVOLO ' + o.table_no : 'NUMERO ' + no(o), {a: 'c', b: 1, w: 3, h: 3});
   d.bar(paid(o) ? 'PAGATO' : 'DA PAGARE', '', {c: 1, b: 1, w: 2, h: 2});
   var u = ''; try{ u = trackingUrl(o); }catch(e){}
-  var qr = !!u && !isPrivateUrl(u), n = 1;
-  d.gap(18);
+  var qr = !!u && !isPrivateUrl(u), l = steps(o, qr), i = 0;
+  d.gap(14);
   if(qr){
-   d.p((n++) + '. INQUADRA IL QR', big);
-   d.p('con la fotocamera: segui il tuo ordine', mid);
-   d.gap(16); d.qrCode(u, 7); d.gap(40);
+   d.p(l[i++], mid);
+   d.gap(10); d.qrCode(u, 6); d.gap(16);
+   d.bar(RING, '', {c: 1, b: 1, h: 2});
+   d.gap(14);
   }
-  if(o.table_no){
-   d.p((n++) + '. RESTA AL TAVOLO', big);
-   d.p('ti serviamo noi', mid);
-  } else {
-   d.p((n++) + '. GUARDA LA TV', big);
-   d.p('aspetta il numero ' + no(o), mid);
-   d.gap(12);
-   d.p((n++) + '. RITIRA AL BANCO', big);
-   d.p('con questo biglietto', mid);
-  }
+  for(; i < l.length; i++){ d.p(l[i], mid); d.gap(8); }
  }
 
  /* ---------- stampa a immagine (RawBT / browser): stesso blocco in HTML, sotto la ricevuta ---------- */
@@ -184,8 +184,9 @@
    var po = currentPrintedOrder, rc = document.getElementById('receiptContainer');
    if(po && rc && rc.firstElementChild && no(po) && !document.body.classList.contains('bp23-kitchen-print')){
     var u = ''; try{ u = trackingUrl(po); }catch(e){}
-    var img = '';
-    if(u && window.qrcode && !isPrivateUrl(u)){ var q = window.qrcode(0, 'M'); q.addData(u); q.make(); img = '<div>Segui il tuo ordine:</div><img alt="" style="width:200px;height:200px" src="' + q.createDataURL(4, 4) + '">'; }
+    var img = '', qr = !!(u && window.qrcode && !isPrivateUrl(u)), l = steps(po, qr), li = function(t){ return '<div style="font-size:13px;white-space:nowrap">' + esc(t) + '</div>'; };
+    if(qr){ var q = window.qrcode(0, 'M'); q.addData(u); q.make(); img = li(l.shift()) + '<img alt="" style="width:190px;height:190px" src="' + q.createDataURL(4, 4) + '"><div style="font-size:13px;background:#000;color:#fff;padding:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">' + esc(RING) + '</div>'; }
+    img += l.map(li).join('');
     box = document.createElement('div'); box.setAttribute('style', 'text-align:center;color:#000;background:#fff;font-weight:900;padding:6px 0');
     box.innerHTML = '<div style="font-size:30px">' + esc(po.table_no ? 'TAVOLO ' + po.table_no : 'NUMERO ' + no(po)) + '</div><div style="font-size:20px;border:3px solid #000;margin:4px 0">' + (paid(po) ? 'PAGATO' : 'DA PAGARE') + '</div>' + img;
     rc.insertBefore(box, rc.firstElementChild.nextSibling);
