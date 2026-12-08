@@ -1133,6 +1133,7 @@ try{
   var sm = base.match(/\s+(maxi|baby|xl|piccola|media|grande)\s*$/i); if(sm){ size = sm[1].toUpperCase(); base = base.slice(0, sm.index); }
   return {base: base.trim(), desc: [menu, size].concat(par).filter(Boolean).join(' ')};
  }
+ function ibrEvent(o){ try{ var t = window.bpSala && window.bpSala.tag(o); return t ? ' (' + t + ')' : ''; }catch(e){ return ''; } }
  function ibrItem(B, i, o2){
   o2 = o2 || {}; var inf = itemInfo(i), hd, lab = '';
   if(inf.service){ if(!o2.kit) B.push({k: 'lr', l: inf.title, r: money(i.line_total)}); return inf; }
@@ -1140,7 +1141,9 @@ try{
   if(o2.kit) hd = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
   else { hd = inf.head; if(inf.menuRow && !/^men[uù]\b/i.test(hd)) hd = 'Menu ' + hd; if(lab) hd += ' (' + lab + ')'; }
   var sp = IBR2 ? ibrSplitName(hd) : {base: hd, desc: ''};
-  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: sp.desc, price: o2.kit ? '' : money(i.line_total)});
+  var desc = sp.desc, szTag = IBR2 && (inf.tag === 'MAXI' || inf.tag === 'BABY') ? inf.tag : '';
+  if(szTag){ B.push({k: 'size', s: szTag}); desc = String(desc || '').replace(new RegExp('\\b' + szTag + '\\b'), '').trim(); } /* b38.109: formato in una barra grande sopra il nome */
+  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total)});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
   ibrMods(B, inf, o2.noFry);
   return inf;
@@ -1243,7 +1246,7 @@ try{
   try{ if(window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); B.push({k: 'center', s: String(c0.name || bpBrandName()).toUpperCase(), sz: 'l'}); } }catch(e){}
   B.push({k: 'center', s: 'DOCUMENTO NON FISCALE - uso interno', sz: 's'});
   try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
-  B.push({k: 'bar', l: tl, c: 1, sz: 'l'});
+  B.push({k: 'bar', l: tl + ibrEvent(o), c: 1, sz: 'l'});
   ibrTimeBlock(B, pn);
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
@@ -1297,7 +1300,7 @@ try{
   try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
   var tm = pn.time ? String(pn.time) : '', tt = tm ? (/^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase()) : '';
   var kl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'));
-  if(IBR2){ B.push({k: 'bar', l: kl, c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
+  if(IBR2){ B.push({k: 'bar', l: kl + ibrEvent(o), c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   if(IBR2) B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''}); else B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
   try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
@@ -1363,6 +1366,23 @@ try{
       var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
       d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona */
      }
+     if(!b.dng && b.mk !== '`'){ /* b38.109: Senza / Extra / Note diversi dal nome: rientrati, piu' stretti; SENZA in negativo, note sottolineate */
+      (function(){
+       var inv = b.tag === 'SENZA' || b.tag === 'SOLO', und = b.tag === 'NOTA', mk = b.mk, w = Math.max(10, cols - 4 - mk.length - 3), LL = wrapText(d.c(String(b.s).toUpperCase().replace(/[`~]/g, "'")), w, w, 0), k;
+       d.gap(4);
+       for(k = 0; k < LL.length; k++){
+        d.st({b: 1, h: 2}); d.put('    ', true);
+        if(inv) rv(1);
+        ibrPutMarks(d, ' ' + (k ? rep(' ', mk.length) : mk) + ' ', true);
+        if(und) d.st({b: 1, h: 2, u: 1});
+        d.put(LL[k], true);
+        if(und) d.st({b: 1, h: 2});
+        if(inv){ d.put(' ', true); rv(0); }
+        d.put('');
+       }
+      })();
+      break;
+     }
      (function(){
       var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
       if(!both){ inner = Math.max(6, W2 - ml - 1); LL = wrapText(tc, inner, inner, 0); }
@@ -1399,6 +1419,7 @@ try{
      (b.lines || []).forEach(function(ln){ if(IBR1 && b.head === 'NOTE' && !PEN_LIGHT && !PEN_DISABLED_NOW() && d.penSign('NOTA', ln.s)) return; /* b38.106: anche la nota dell'ordine a penna */ d.p(ln.s, Object.assign({a: ln.c ? 'c' : 'l'}, SZ[ln.sz || 'm']), 0); });
      d.rule('='); d.gap(3);
      break;
+    case 'size': d.raw([0x1B, 0x32]); curLs = -1; d.gap(6); d.bar('>>> ' + b.s + ' <<<', '', {c: 1, b: 1, w: 3, h: 3}); break;
     case 'item':
      (function(){
       var W2 = Math.floor(cols / 2), pr = String(b.price || '').trim(), bd = ' ' + b.qty + ' ', ind = bd.length + 1;
