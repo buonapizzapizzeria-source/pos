@@ -114,6 +114,14 @@ body{cursor:none}
 #boom .plates{display:flex;justify-content:center;gap:3vw;margin-top:2vh}
 #boom figure{font-size:3.2vh;font-weight:800;max-width:22vw}#boom figure i{display:block;width:20vh;height:20vh;margin:0 auto 1vh;border-radius:50%;background:#fff3 center/cover;border:.8vh solid #fff}
 #boom u{position:absolute;top:-6vh;width:1.4vh;height:3vh;animation:fall 3s linear infinite}@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+/* حلو + تقييم جوجل */
+.dl{flex:1;display:flex;justify-content:center;align-items:center;gap:4vw}
+.dl figure{text-align:center;width:26vw;animation:up .7s ease-out both}.dl i{display:block;width:40vh;height:40vh;margin:0 auto 2.5vh;border-radius:50%;background:#2a3038 center/cover;border:1.2vh solid #fdb022}
+.dl b{display:block;font-size:4.2vh}.dl span{display:block;font-size:5.5vh;font-weight:900;color:#fdb022}
+.cta{text-align:center;font-size:4vh;font-weight:800;margin-top:1vh}
+.rv{flex:1;display:flex;justify-content:center;align-items:center;gap:6vw}
+.rv .code{width:54vh;height:54vh;background:#fff;border-radius:3vh;padding:2vh;flex:none}.rv .code svg{width:100%;height:100%}
+.rv h2{font-size:7vh;line-height:1.2;max-width:38vw}.rv p{font-size:3.8vh;opacity:.85;margin-top:2vh;max-width:36vw}.rv .st{font-size:8vh;color:#fdb022;letter-spacing:1vw}
 </style>
 </head>
 <body>
@@ -234,10 +242,28 @@ body{cursor:none}
   bm.innerHTML = h; bm.className = ''; void bm.offsetWidth; bm.className = 'on'; boomFor(9000);
  }
  function key2(n){ return String(n || '').replace(/\s*\(\s*(\+|Senza).*$/i, ''); }
+ /* مزيكا هادية (sounds/musica.mp3، من tools/build_music.py): وقت المناسبة بس، وبتوطى وقت النداء. تتقفل من الكاشير (🎵 في الوضع) */
+ var MUSIC = .16, mus = null, musGain = null, musBuf = null, musBusy = false;
+ function level(v){ if(musGain) try{ musGain.gain.setTargetAtTime(v, audio.currentTime, .25); }catch(e){} }
+ function music(){
+  if(kitchen || !audio || !soundOn) return;
+  var want = on() && (mode().tv || {}).music !== 0;
+  if(!want){ if(mus){ try{ mus.stop(); }catch(e){} mus = null; } return; }
+  if(mus || musBusy) return;
+  if(!musBuf){
+   musBusy = true;
+   fetch('sounds/musica.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function(a){ audio.decodeAudioData(a, function(b){ musBuf = b; musBusy = false; music(); }, function(){}); }).catch(function(){ musBusy = false; });
+   return;
+  }
+  musGain = musGain || audio.createGain(); musGain.gain.value = speaking ? .02 : MUSIC; musGain.connect(audio.destination);
+  mus = audio.createBufferSource(); mus.buffer = musBuf; mus.loop = true; mus.connect(musGain); mus.start();
+ }
  function pump(){
   if(speaking || !queue.length) return;
   speaking = true; var x = queue.shift(), over = false;
-  function end(){ if(over) return; over = true; speaking = false; setTimeout(pump, 500); }
+  function end(){ if(over) return; over = true; speaking = false; level(MUSIC); setTimeout(pump, 500); }
+  level(.02);
   chime();
   if(!x.test){ keep(0); boom(x); }
   setTimeout(function(){ playClips(x, end, function(){ speak(x, end); }); }, 800);
@@ -384,6 +410,23 @@ body{cursor:none}
   var p = spBag.pop(); if(!p) return '';
   return '<h1>⭐ La prossima volta provala</h1><div class="sp"><div class="ph"><i' + bg(photo(p.name, p)) + '></i></div><div><h2>' + esc(p.name) + '</h2><p>' + esc(p.description || '') + '</p><b>€ ' + price(p).toFixed(2).replace('.', ',') + '</b></div></div>';
  }
+ function sweetScene(){
+  var l = shuffled(items().filter(function(p){ return /^dolci$/i.test(p.category) && photo(p.name, p); })).slice(0, 3); if(!l.length) return '';
+  return '<h1>🍯 E per finire, un dolce?</h1><div class="dl">' + l.map(function(p, i){
+   return '<figure style="animation-delay:' + (i * .25) + 's"><i' + bg(photo(p.name, p)) + '></i><b>' + esc(key2(p.name).replace(/\s*\(.*$/, '')) + '</b><span>€ ' + price(p).toFixed(2).replace('.', ',') + '</span></figure>';
+  }).join('') + '</div><div class="cta">👉 Chiedilo al banco, lo prepariamo con il tuo ordine</div>';
+ }
+ /* QR تقييم Google من إعدادات الفرع (restaurant.reviewUrl). من غير رابط أو مكتبة QR = المشهد ما يظهرش */
+ var REVIEW = String(TPL.get('restaurant.reviewUrl', '') || ''), qrSvg = '';
+ if(!kitchen && /^https:/.test(REVIEW)){
+  var qs = document.createElement('script'); qs.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  qs.onload = function(){ try{ var q = window.qrcode(0, 'M'); q.addData(REVIEW); q.make(); qrSvg = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); }catch(e){} };
+  document.body.appendChild(qs);
+ }
+ function reviewScene(){
+  if(!qrSvg) return '';
+  return '<h1>💬 La tua opinione conta</h1><div class="rv"><div class="code">' + qrSvg + '</div><div><div class="st">★★★★★</div><h2>Lasciaci una recensione su Google</h2><p>📱 Inquadra il codice con la fotocamera: ci vuole un minuto. Grazie!</p></div></div>';
+ }
  var QZ = [['In quale città nasce, secondo la tradizione, la Margherita?', 'Napoli', 'Roma', 'Milano'], ['Come si chiama il bordo gonfio della pizza?', 'Cornicione', 'Cornice', 'Corona'], ['Quale pizza classica non ha la mozzarella?', 'Marinara', 'Margherita', 'Diavola'],
   ['Quanto cuoce una pizza napoletana nel forno a legna?', '60–90 secondi', '10 minuti', '20 minuti'], ['Che forma ha il calzone?', 'A mezzaluna', 'Quadrata', 'A stella'], ['Cosa vuol dire «döner kebab» in turco?', 'Carne che gira', 'Pane caldo', 'Salsa bianca'],
   ['Con quale latte si fa il fior di latte?', 'Di mucca', 'Di capra', 'Di pecora'], ['Da dove arriva il pomodoro?', 'Dalle Americhe', 'Dall’Asia', 'Dall’Africa']];
@@ -410,7 +453,9 @@ body{cursor:none}
     var tv = mode().tv || {}, list = [];
     if(tv.fun) list.push(journeyScene);
     if(tv.menu) list.push(menuScene);
-    if(tv.fun) list.push(guessScene, journeyScene, spotScene, quizScene);
+    if(tv.fun) list.push(guessScene);
+    if(tv.menu) list.push(sweetScene);
+    if(tv.fun) list.push(journeyScene, spotScene, quizScene, reviewScene);
     var h = ''; for(var i = 0; i < list.length && !h; i++) h = list[step++ % list.length]();
     if(h){ sc.innerHTML = h + '<div id="tick"></div>'; sc.className = 'on'; ticker(); wait = 15000; }
    }
@@ -422,7 +467,7 @@ body{cursor:none}
   if(!MENU.length && !kitchen){ try{ var r = await sb.rpc('get_online_menu'); if(r.data && r.data.menu) MENU = r.data.menu; }catch(e){} }
  }
  if(!kitchen){ var ps = document.createElement('script'); ps.src = 'img/foto-menu.js?v=b38.83'; document.body.appendChild(ps); }
- slow(); setInterval(slow, 15000); if(!kitchen){ setTimeout(next, 8000); setInterval(ticker, 3000); }
+ slow(); setInterval(slow, 15000); if(!kitchen){ setTimeout(next, 8000); setInterval(ticker, 3000); setInterval(music, 3000); }
 })();
 </script>
 </body>
