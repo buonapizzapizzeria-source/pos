@@ -2653,6 +2653,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/337-bpsalaquickjs.js"
+   ],
+   "open": "<script id=\"bpSalaQuickJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

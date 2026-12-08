@@ -30,7 +30,7 @@
  var phoneInput = document.getElementById("phone");
  var nameInput = document.getElementById("customer") || document.getElementById("customer_name");
  var typeInput = document.getElementById("type");
- var isRitiro = !!typeInput && typeInput.value === "Asporto";
+ var isRitiro = (!!typeInput && typeInput.value === "Asporto") || !!window.__bpSalaPay; /* cassa rapida sala: il numero basta */
  var phoneVal = phoneInput ? phoneInput.value.trim() : "";
  var nameVal = nameInput ? nameInput.value.trim() : "";
  

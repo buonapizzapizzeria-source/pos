@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  var MK = 'bp_sala_mode', LK = 'bp_sala_local';
- var TAG_RE = /\s*\[SALA(?: ([A-Z]\d+))?\]/g, PAID = '[✅ PAGATO]';
+ var TAG_RE = /\s*\[SALA(?: [A-Z]\d+)?\]|\s*\[SERVITO\]/g, PAID = '[✅ PAGATO]';
  var ready = false, open = false, linkFrom = null, busy = {};
  function cfgOn(){ try{ return !window.TemplateConfig || window.TemplateConfig.feature('salaQueue'); }catch(e){ return true; } }
  function mode(){ try{ return ready && localStorage.getItem(MK) === '1'; }catch(e){ return false; } }
@@ -15,8 +15,9 @@
  window.bpSalaNo = no;
 
  /* ---------- b38.94: modalità evento unica per tutti i dispositivi (sql/sala_02.sql). MK = copia locale (offline) ---------- */
- var shared = false, setAt = 0;
+ var shared = false, setAt = 0, CFG = {};
  function keep(c){
+  if(c) CFG = c;
   if(!c || c.on === undefined) return;
   var on = c.on === true && Date.now() - Date.parse(c.at || 0) < 18 * 3600000; /* dimenticata accesa: si spegne da sola il giorno dopo */
   try{ localStorage.setItem(MK, on ? '1' : '0'); }catch(e){}
@@ -69,11 +70,13 @@
 
  /* ---------- al salvataggio: come paga? (pagamento anticipato = regola, eccezione col nome) ---------- */
  function askPay(){
+  var q = window.__bpSalaPay; if(q){ window.__bpSalaPay = null; return Promise.resolve(q); } /* cassa rapida: già scelto */
+  var tbl = el('type').value === 'Tavolo';
   return new Promise(function(done){
    var w = sheet('<div style="font-size:20px;font-weight:950">📣 ' + L('Ordine in sala', 'أوردر صالة') + ' · ' + euro(getGrandTotal()) + '</div>'
     + '<button class="g" data-k="Contanti">✅ 💶 ' + L('PAGATO in contanti', 'دفع كاش') + '</button>'
     + '<button class="b" data-k="Carta">✅ 💳 ' + L('PAGATO con POS', 'دفع POS') + '</button>'
-    + '<button data-k="no">⏳ ' + L('Non ha pagato (eccezione)', 'ما دفعش (استثناء)') + '</button>'
+    + (tbl ? '<button data-k="later">⏳ ' + L('Paga dopo (al tavolo)', 'يدفع بعد ما ياكل') + '</button>' : '<button data-k="no">⏳ ' + L('Non ha pagato (eccezione)', 'ما دفعش (استثناء)') + '</button>')
     + '<div data-ex hidden><input maxlength="40" placeholder="' + L('Nome del cliente', 'اسم الزبون') + '"><button class="o" data-k="ex">' + L('Conferma: paga al ritiro', 'تأكيد: يدفع وقت الاستلام') + '</button></div>'
     + '<button data-k="norm">🧾 ' + L('Ordine normale (non sala)', 'أوردر عادي (مش صالة)') + '</button>'
     + '<button data-k="x">✖ ' + L('Annulla', 'إلغاء') + '</button>');
@@ -92,12 +95,12 @@
  function isSalaCandidate(){
   var t = el('type'), a = el('address');
   var editing = false; try{ editing = !!editingOrderId; }catch(e){}
-  return mode() && !editing && cart.size && t && t.value !== 'Tavolo' && !(a && a.value.trim());
+  return mode() && !editing && cart.size && t && !(a && a.value.trim());
  }
  if(typeof bpAddSaveLayer === 'function'){
   /* esterno: in modalità evento un ordine senza indirizzo e senza tavolo è un Asporto (niente avvisi «cliente senza dati») */
   bpAddSaveLayer(96, async function(next){
-   if(isSalaCandidate() && el('type').value !== 'Asporto'){ el('type').value = 'Asporto'; try{ toggleAddress(); }catch(e){} }
+   if(isSalaCandidate() && el('type').value !== 'Asporto' && el('type').value !== 'Tavolo'){ el('type').value = 'Asporto'; try{ toggleAddress(); }catch(e){} }
    return next();
   });
   /* interno, subito sopra l'offline (10): aggiunge pagamento e marcatore alle note */
@@ -108,7 +111,7 @@
    if(k === 'norm') return next();
    var before = el('notes').value, payBefore = el('payment').value, local = localCode();
    var clean = before.replace(TAG_RE, '').replace(/\s*\[✅ PAGATO\]/g, '').trim();
-   if(k === 'ex'){
+   if(k === 'ex' || k === 'later'){
     if(el('payment').value === 'Da pagare') el('payment').value = 'Contanti';
     el('notes').value = (clean + ' [SALA ' + local + ']').trim();
    } else {
@@ -136,8 +139,8 @@
    o = (orders || []).find(function(x){ return String(x.id) === String(id); });
    if(!o || !o.track_token){ try{ var r = await sb.from('orders').select('*').eq('id', id).maybeSingle(); o = r.data || o; }catch(e){} }
   }
-  var n = (o && no(o)) || local;
-  var w = sheet('<div style="font-weight:900">' + L('NUMERO', 'رقم النداء') + '</div><div class="bpsl-big">' + esc(n) + '</div>'
+  var n = (o && no(o)) || local, tb = o && o.table_no;
+  var w = sheet('<div style="font-weight:900">' + (tb ? L('TAVOLO', 'ترابيزة') : L('NUMERO', 'رقم النداء')) + '</div><div class="bpsl-big">' + esc(tb || n) + '</div>'
    + (offline ? '<p style="font-weight:800;color:#b54708">📴 ' + L('Offline: scrivi il numero per il cliente', 'أوفلاين: قول الرقم للزبون') + '</p>' : '<div class="bpsl-qr"></div>')
    + '<button class="g" data-k="x">OK</button>');
   w.onclick = function(e){ if(e.target === w || e.target.closest('button')) w.remove(); };
@@ -148,11 +151,11 @@
  function escFoot(d, o){
   if(!no(o)) return;
   d.blank(1);
-  d.p('NUMERO ' + no(o), {a: 'c', b: 1, w: 3, h: 3});
+  d.p(o.table_no ? 'TAVOLO ' + o.table_no : 'NUMERO ' + no(o), {a: 'c', b: 1, w: 3, h: 3});
   d.bar(paid(o) ? 'PAGATO' : 'DA PAGARE', '', {c: 1, b: 1, w: 2, h: 2});
   var u = ''; try{ u = trackingUrl(o); }catch(e){}
   if(u && !isPrivateUrl(u)){ d.p('Segui il tuo ordine:', {a: 'c', b: 1}); d.qrCode(u, 6); }
-  d.p('Quando il numero compare, ritira al banco', {a: 'c', f: 'B'});
+  d.p(o.table_no ? 'Ti serviamo al tavolo' : 'Quando il numero compare, ritira al banco', {a: 'c', f: 'B'});
  }
 
  /* ---------- stampa a immagine (RawBT / browser): stesso blocco in HTML, sotto la ricevuta ---------- */
@@ -165,7 +168,7 @@
     var img = '';
     if(u && window.qrcode && !isPrivateUrl(u)){ var q = window.qrcode(0, 'M'); q.addData(u); q.make(); img = '<div>Segui il tuo ordine:</div><img alt="" style="width:200px;height:200px" src="' + q.createDataURL(4, 4) + '">'; }
     box = document.createElement('div'); box.setAttribute('style', 'text-align:center;color:#000;background:#fff;font-weight:900;padding:6px 0');
-    box.innerHTML = '<div style="font-size:30px">NUMERO ' + esc(no(po)) + '</div><div style="font-size:20px;border:3px solid #000;margin:4px 0">' + (paid(po) ? 'PAGATO' : 'DA PAGARE') + '</div>' + img;
+    box.innerHTML = '<div style="font-size:30px">' + esc(po.table_no ? 'TAVOLO ' + po.table_no : 'NUMERO ' + no(po)) + '</div><div style="font-size:20px;border:3px solid #000;margin:4px 0">' + (paid(po) ? 'PAGATO' : 'DA PAGARE') + '</div>' + img;
     rc.insertBefore(box, rc.firstElementChild.nextSibling);
    }
   }catch(e){ console.warn('[bpSala] stampa', e); }
@@ -178,6 +181,8 @@
  function list(){ return (orders || []).filter(function(o){ var s = normStatus(o.status); return no(o) && s !== 'Completato' && s !== 'Annullato' && Date.now() - new Date(o.created_at).getTime() < 18 * 3600000; }); }
  function done10(){ return (orders || []).filter(function(o){ return no(o) && normStatus(o.status) === 'Completato' && Date.now() - new Date(o.called_at || o.updated_at || o.created_at).getTime() < 3600000; }).slice(0, 6); }
  function find(id){ return (orders || []).find(function(x){ return String(x.id) === String(id); }); }
+ function served(o){ return /\[SERVITO\]/.test(String(o.notes || '')); }
+ function label(o){ return o.table_no ? 'T' + o.table_no : no(o); }
  function mins(o){ return o.called_at ? Math.max(0, Math.floor((Date.now() - new Date(o.called_at).getTime()) / 60000)) : 0; }
  function itemsHtml(o){
   return (itemsByOrder.get(o.id) || []).filter(function(i){ return String(i.size || '') !== 'Servizio'; })
@@ -186,21 +191,43 @@
  function card(o){
   var rd = normStatus(o.status) === 'Pronto', m = mins(o);
   return '<div class="bpsl-c' + (rd ? (m >= 5 ? ' late' : ' rd') : '') + (linkFrom === o.id ? ' sel' : '') + '" data-id="' + esc(o.id) + '">'
-   + '<div class="bpsl-t"><span class="bpsl-n">' + esc(no(o)) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : 'DA PAGARE ' + euro(o.total)) + '</span></div>'
+   + '<div class="bpsl-t"><span class="bpsl-n">' + (o.table_no ? '<small style="font-size:18px">' + L('Tavolo', 'ترابيزة') + ' </small>' + esc(o.table_no) : esc(no(o))) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : 'DA PAGARE ' + euro(o.total)) + '</span></div>'
    + (o.customer_name ? '<b>' + esc(o.customer_name) + '</b>' : '') + (o.sala_group ? ' 🔗 ' + esc(list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }).map(no).join(', ')) : '')
    + (rd ? '<div style="font-weight:900">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + ' min</div>' : '')
    + '<div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b">'
    + (rd ? '<button data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button><button data-a="back">↩</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button><button data-a="link">🔗</button>')
-   + '<button class="g" data-a="give">✅ ' + L('Consegnato', 'اتسلّم') + '</button></div></div>';
+   + '<button class="g" data-a="give">' + (o.table_no ? '🍽️ ' + L('Servito', 'اتقدّم') : '✅ ' + L('Consegnato', 'اتسلّم')) + '</button></div></div>';
  }
  var lastHtml = '';
+ function btnPref(){ try{ return localStorage.getItem('bp_sala_btn') || 'auto'; }catch(e){ return 'auto'; } }
+ function paintSet(can){
+  var c = document.getElementById('bpSalaSet'); if(!c) return;
+  c.style.display = can ? '' : 'none'; if(!can) return;
+  var p = btnPref(), box = c.querySelector('[data-body]'), key = p + (mode() ? 1 : 0) + L('a', 'b');
+  if(box.getAttribute('data-key') === key) return;
+  box.setAttribute('data-key', key);
+  box.innerHTML = '<button type="button" class="green" data-s="open">📣 ' + L('Apri la Sala', 'افتح الصالة') + (mode() ? ' · ' + L('evento acceso', 'المناسبة شغالة') : '') + '</button>'
+   + '<button type="button" class="secondary btn-sm" data-s="modes">📋 ' + L('Modi, menu e prezzi', 'الأوضاع والمنيو والأسعار') + '</button>'
+   + '<div style="font-weight:800;font-size:13px">' + L('Pulsante 📣 in basso (su questo dispositivo):', 'زرار 📣 اللي تحت (على الجهاز ده):') + '</div>'
+   + [['auto', L('Solo quando serve (consigliato)', 'وقت اللزوم بس (المقترح)')], ['always', L('Sempre visibile', 'ظاهر دايماً')], ['never', L('Mai', 'مخفي خالص')]].map(function(x){ return '<button type="button" class="' + (p === x[0] ? 'green' : 'secondary') + ' btn-sm" data-s="' + x[0] + '">' + (p === x[0] ? '✔ ' : '') + x[1] + '</button>'; }).join('');
+ }
+ document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#bpSalaSet [data-s]'); if(!b) return;
+  var s = b.getAttribute('data-s');
+  if(s === 'open') openBoard();
+  else if(s === 'modes') window.bpSalaModes();
+  else { try{ localStorage.setItem('bp_sala_btn', s); }catch(x){} paintFab(); }
+ });
  function paintFab(){
   var f = document.getElementById('bpSalaFab'), role = ''; try{ role = BP_ROLE; }catch(e){}
   var logged = false; try{ logged = !!role; }catch(e){}
-  var show = ready && cfgOn() && logged && role !== 'viewer' && role !== 'pizzaiolo' && role !== 'driver';
+  var can = ready && cfgOn() && logged && role !== 'viewer' && role !== 'pizzaiolo' && role !== 'driver';
+  paintSet(can);
+  /* di norma nascosto: compare solo con l'evento acceso o con ordini di sala aperti (scelta per dispositivo) */
+  var pref = btnPref(), show = can && (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
   if(!show){ if(f) f.remove(); return; }
   if(!f){ f = document.createElement('button'); f.id = 'bpSalaFab'; f.type = 'button'; f.setAttribute('data-noar', '1'); f.onclick = openBoard; document.body.appendChild(f); }
-  var n = list().length;
+  var n = list().filter(function(o){ return !served(o); }).length;
   var h = '📣 ' + L('Sala', 'الصالة') + (n ? '<b>' + n + '</b>' : '');
   if(f.innerHTML !== h) f.innerHTML = h;
   f.className = mode() ? 'on' : '';
@@ -208,12 +235,13 @@
  function render(){
   paintFab();
   var w = document.getElementById('bpSalaBoard'); if(!w || !open) return;
-  var all = list(), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
+  var every = list(), all = every.filter(function(o){ return !served(o); }), due = every.filter(served), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
   var wt = all.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
-  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Evento ACCESO (tutti)', 'المناسبة شغالة (الكل)') : '⚪ ' + L('Accendi evento (tutti)', 'شغّل المناسبة (الكل)')) + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
+  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Evento ACCESO (tutti)', 'المناسبة شغالة (الكل)') : '⚪ ' + L('Accendi evento (tutti)', 'شغّل المناسبة (الكل)')) + '</button><button class="b" data-a="quick">⚡ ' + L('Cassa rapida', 'أزرار الأوردر') + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
    + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero', 'دوس 🔗 على الرقم التاني') + '</p>' : '')
    + (rd.length ? '<h3>🔔 ' + L('Pronti, da ritirare', 'جاهز ومستني') + ' (' + rd.length + ')</h3><div class="bpsl-g">' + rd.map(card).join('') + '</div>' : '')
    + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p>—</p>') + '</div>';
+  if(due.length) h += '<h3>💶 ' + L('Serviti, da incassare', 'اتقدّم ولسه ما دفعش') + ' (' + due.length + ')</h3><div class="bpsl-g">' + due.map(function(o){ return '<div class="bpsl-c late" data-id="' + esc(o.id) + '"><div class="bpsl-t"><span class="bpsl-n">' + esc(label(o)) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : euro(o.total)) + '</span></div><div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b"><button class="g" data-a="cash">💶 ' + (paid(o) ? L('Chiudi', 'اقفل') : L('Incassa', 'حصّل')) + '</button></div></div>'; }).join('') + '</div>';
   var dn = done10();
   if(dn.length) h += '<h3>✅ ' + L('Consegnati (annulla)', 'اتسلّموا (رجوع)') + '</h3><div class="bpsl-b" style="flex-wrap:wrap">' + dn.map(function(o){ return '<button data-a="undo" data-id="' + esc(o.id) + '" style="flex:0 0 auto;min-width:80px">↩ ' + esc(no(o)) + '</button>'; }).join('') + '</div>';
   if(h !== lastHtml){ lastHtml = h; var y = w.scrollTop; w.innerHTML = h; w.scrollTop = y; }
@@ -247,13 +275,17 @@
   } else if(a === 'recall'){
    var r = await sb.from('orders').update({called_at: new Date().toISOString(), call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).select('id');
    if(r.error) say('Errore: ' + r.error.message); else await loadOrders();
-  } else if(a === 'give'){
+  } else if(a === 'give' && o.table_no && !paid(o)){
+   /* al tavolo si può pagare dopo: servito, resta aperto fino all'incasso */
+   await move(o, 'Pronto', {notes: (String(o.notes || '') + ' [SERVITO]').trim()});
+  } else if(a === 'give' || a === 'cash'){
    var extra = null;
    if(!paid(o)){
     var m = await askCollect(o); if(!m) return;
     extra = {payment_method: m, notes: (String(o.notes || '') + ' ' + PAID).trim()};
     if(o.payment_method === 'Da pagare') extra.paid_at = new Date().toISOString();
    }
+   if(o.table_no) extra = Object.assign({table_no: null}, extra || {}); /* come il resto del programma: tavolo di nuovo libero */
    await move(o, 'Completato', extra);
   } else if(a === 'undo'){ await move(o, 'Pronto');
   } else if(a === 'link'){
@@ -270,14 +302,15 @@
   var w = sheet('<div style="font-weight:950">⚙️ ' + L('Schermi e numeri', 'الشاشات والأرقام') + '</div>'
    + '<p style="margin:10px 0 0">' + L('Apri questi indirizzi sulle TV:', 'افتح العناوين دي على التلفزيونين:') + '</p>'
    + '<p style="word-break:break-all;font-weight:800">👥 ' + esc(base) + 'sala.html<br>👨‍🍳 ' + esc(base) + 'sala.html?v=cucina</p>'
-   + '<button data-k="tv">👥 ' + L('Apri schermo clienti', 'افتح شاشة الزباين') + '</button><button data-k="kit">👨‍🍳 ' + L('Apri schermo cucina', 'افتح شاشة المطبخ') + '</button>'
+   + '<button class="o" data-k="modes">📋 ' + L('Modi, menu e prezzi', 'الأوضاع والمنيو والأسعار') + '</button><button data-k="tv">👥 ' + L('Apri schermo clienti', 'افتح شاشة الزباين') + '</button><button data-k="kit">👨‍🍳 ' + L('Apri schermo cucina', 'افتح شاشة المطبخ') + '</button>'
    + '<input type="number" inputmode="numeric" min="20" max="999" placeholder="' + L('Numero massimo (es. 100 o 150)', 'أقصى رقم (مثلاً 100 أو 150)') + '"><button class="g" data-k="max">' + L('Salva il massimo', 'احفظ أقصى رقم') + '</button><p style="margin:12px 0 0">🖨️ ' + L('Questo dispositivo stampa (stampa diretta):', 'الجهاز ده بيطبع (الطباعة المباشرة):') + '</p>'
    + [['', L('Tutto (come adesso)', 'الكل (زي دلوقتي)')], ['rc', L('Solo foglio cliente', 'ورقة الزبون بس')], ['kit', L('Solo cucina', 'المطبخ بس')]].map(function(x){ var cur = ''; try{ cur = localStorage.getItem('bp_print_role') || ''; }catch(e){} return '<button data-k="role" data-v="' + x[0] + '"' + (cur === x[0] ? ' class="b"' : '') + '>' + x[1] + '</button>'; }).join('')
    + '<button data-k="x">✖</button>');
   w.onclick = async function(e){
    var b = e.target.closest('button'); if(!b){ if(e.target === w) w.remove(); return; }
    var k = b.getAttribute('data-k');
-   if(k === 'role'){ try{ localStorage.setItem('bp_print_role', b.getAttribute('data-v')); }catch(x){} w.remove(); settings(); }
+   if(k === 'modes'){ w.remove(); window.bpSalaModes(); }
+   else if(k === 'role'){ try{ localStorage.setItem('bp_print_role', b.getAttribute('data-v')); }catch(x){} w.remove(); settings(); }
    else if(k === 'tv') window.open('sala.html', '_blank');
    else if(k === 'kit') window.open('sala.html?v=cucina', '_blank');
    else if(k === 'max'){ var v = Number(w.querySelector('input').value); if(!v) return; var r = await sb.rpc('bp_sala_set_max', {p_max: v}); w.remove(); say(r.error ? 'Errore: ' + r.error.message : '✅ 1 → ' + r.data); }
@@ -294,6 +327,7 @@
     if(a === 'close'){ open = false; linkFrom = null; w.remove(); lastHtml = ''; return; }
     if(a === 'mode'){ var on = !mode(); if(!on && !confirm(L('Spegnere la modalità evento su TUTTI i dispositivi?', 'تقفل وضع المناسبة على كل الأجهزة؟'))) return; await setMode(on); render(); return; }
     if(a === 'set'){ settings(); return; }
+    if(a === 'quick'){ window.bpSalaQuick(); return; }
     var host = b.closest('[data-id]'), o = host && find(host.getAttribute('data-id'));
     if(!o || busy[o.id]) return;
     busy[o.id] = 1;
@@ -306,7 +340,7 @@
   try{ loadOrders(); }catch(e){}
  }
 
- window.bpSala = {no: no, paid: paid, escFoot: escFoot, open: openBoard};
+ window.bpSala = {cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
   if(ready || !cfgOn()) return;

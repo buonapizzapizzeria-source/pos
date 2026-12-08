@@ -70,7 +70,11 @@
   warn:'تُحفظ الإعدادات ووضع الذروة على الجهاز الذي ضبطتهما منه فقط.'}
  };
  var MAP=[[/dati attivit|ricevute/i,'shop'],[/opzioni scontrino|خيارات الفيشة/i,'receipt'],[/الخطوط الحرارية|thermal/i,'fonts'],[/رادار|الإلحاح/i,'radar'],[/audio|notifiche/i,'audio'],[/stampa\s*&|stampanti/i,'print'],[/traduzion/i,'transl'],[/account\s*&|sistema/i,'account'],[/gestione rapida/i,'quick'],[/إعدادات القالب/i,'template'],[/تقفيل الدرج/i,'daycash'],[/دور هذا الجهاز/i,'role'],[/google maps|quota/i,'gq'],[/orario smart|picco/i,'p5']];
- var BYID={bpTemplateCard:'template',bpDayCashCard:'daycash',bpDeviceRoleCard:'role',bpGqCard:'gq',bpP5Card:'p5'};
+ G.sala={ic:'📣',t:'الصالة والمناسبات',sub:'Sala & Eventi',what:'أرقام نداء أو رقم ترابيزة، أوردر بتكة واحدة، وشاشات تلفزيون للزباين والمطبخ.',
+  steps:['افتح <b>Apri la Sala</b> وشغّل المناسبة (بتشتغل على كل الأجهزة).','<b>Modi, menu e prezzi</b>: اختار الوضع (Weekend / Notte Bianca / Uscita scuole)، علّم الأصناف، واكتب سعر خاص لو عايز.','<b>Cassa rapida</b>: دوس على الأصناف، اختار الترابيزة أو الكاشير، وبعدين كاش أو POS أو «بعدين».','من لوحة الصالة: <b>Chiama</b> لما الأكل يجهز، وبعدين <b>Consegnato / Servito</b>. اللي ما دفعش يفضل في «Serviti, da incassare».','على التلفزيون افتح <b>sala.html</b> ودوس <b>Attiva audio</b> مرة واحدة.'],
+  tip:'اعمل بروفة قبل أي مناسبة، وبعدها ألغي أوردرات البروفة علشان ما تدخلش في حساب اليوم.',
+  warn:'ترابيزة عليها أوردر مفتوح بتظهر باهتة: لو الزبون طلب حاجة زيادة، عدّل الأوردر من خريطة الترابيزات.'};
+ var BYID={bpSalaSet:'sala',bpTemplateCard:'template',bpDayCashCard:'daycash',bpDeviceRoleCard:'role',bpGqCard:'gq',bpP5Card:'p5'};
  function keyOf(c){
   if(c.id&&BYID[c.id])return BYID[c.id];
   var h=c.querySelector('h3,h2,h4,.bp-set-head');var t=(h?h.textContent:c.textContent.slice(0,120));
