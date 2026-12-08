@@ -1,12 +1,12 @@
 # STATE — Buona Pizza POS
 
-آخر تحديث: الثلاثاء 8 ديسمبر 2026 · التفاصيل التاريخية في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68) · الأقسام القديمة من الملف ده في `STATE_ARCHIVE.md`.
+آخر تحديث: الأربعاء 9 ديسمبر 2026 · التفاصيل التاريخية في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68) · الأقسام القديمة من الملف ده في `STATE_ARCHIVE.md`.
 
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-08-b38.113` (إشعار من السيرفر لتليفون الزبون) |
-| الكاش | `sw.js` = `bp-pos-v400` · `sw-order.js` = `bp-order-v136` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-09-b38.114` (Richiama من Ordini لأوردرات المناسبة) |
+| الكاش | `sw.js` = `bp-pos-v401` · `sw-order.js` = `bp-order-v137` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -132,3 +132,4 @@
 - b38.111 زرار في كارت الأوردر المفتوح «خليه أوردر عادي»؛ والعكس «ضيفه للمناسبة» مخفي لحد تنفيذ `sql/sala_05_join.sql` (**مستني موافقتك**) · كاش sw v398 · sw-order v134
 - b38.112 `sql/sala_05_join.sql` اتنفّذ 8/12 بموافقتك («ضيفه للمناسبة» شغال)، ورقة الزبون مضغوطة، «AVVISAMI» في track.html (رنة وهزة وإشعار، `sw-track.js`)، وإصلاح كارت رقم الزبون اللي ما كانش بيظهر · كاش sw v399 · sw-order v135 (**محتاج تجربة على أندرويد وآيفون والشاشة مقفولة**)
 - b38.113 إشعار حقيقي للزبون عند Pronto/Richiama: `sql/sala_06_push.sql` ودالة `cust-notify` اتنفّذوا 8/12 بموافقتك؛ المفتاح العام في `config/tenant.js` (`push.vapidPublicKey`) · كاش sw v400 · sw-order v136 (**محتاج تجربة والموبايل في الخلفية**)
+- b38.114 Ordini: أوردر المناسبة لما يبقى Pronto عليه زرار «📣 Richiama N.» (تلفزيون + إشعار الزبون) · كاش sw v401 · sw-order v137 (**محتاج تجربتك**)

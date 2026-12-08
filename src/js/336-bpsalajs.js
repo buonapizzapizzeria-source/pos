@@ -439,6 +439,7 @@
   Array.prototype.forEach.call(box.querySelectorAll('.order'), function(c){
    var o = byId[String(bpOrderKey(c))], t = o && cfgOn() ? salaTag(o) : '', tag = c.querySelector(':scope>.bp-ev');
    swapBtn(c, o, t);
+   recallBtn(c, o, t, listId);
    c.classList.toggle('bp-evc', !!t);
    if(!t){ if(tag) tag.remove(); return; }
    if(!tag){ tag = document.createElement('div'); tag.className = 'bp-ev'; tag.setAttribute('data-noar', '1'); c.insertBefore(tag, c.firstChild); }
@@ -467,6 +468,28 @@
   var lab = want === 'out' ? '\u21A9\uFE0F ' + L('Togli dalla festa (ordine normale)', 'خليه أوردر عادي (مش مناسبة)') : '\uD83C\uDFAA ' + L('Aggiungi alla festa', 'ضيفه لأوردرات المناسبة');
   if(b.textContent !== lab) b.textContent = lab;
  }
+ /* b38.114: in Ordini l'ordine della festa gia' Pronto si richiama dalla sua scheda (TV + notifica al cliente) */
+ function recallBtn(c, o, t, listId){
+  var b = c.querySelector(':scope>.bp-evcall'), want = false;
+  try{ want = listId === 'openOrders' && !!t && normStatus(o.status) === 'Pronto' && !served(o) && !!window.bpSala && window.bpSala.can(); }catch(e){}
+  if(!want){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'bp-evcall no-print'; b.setAttribute('data-noar', '1'); var tag = c.querySelector(':scope>.bp-ev'); c.insertBefore(b, tag ? tag.nextSibling : c.firstChild); }
+  b.setAttribute('data-oid', o.id);
+  if(!b.disabled){ var lab = '\uD83D\uDCE3 ' + L('Richiama', 'نادي تاني') + ' N.' + no(o); if(b.textContent !== lab) b.textContent = lab; }
+ }
+ async function recall(b){
+  var o = null; try{ o = orders.filter(function(x){ return String(x.id) === String(b.getAttribute('data-oid')); })[0]; }catch(e){}
+  if(!o || b.disabled) return;
+  b.disabled = true; /* niente doppio avviso */
+  try{
+   var r = await sb.from('orders').update({call_count: (Number(o.call_count) || 1) + 1}).eq('id', o.id).eq('status', o.status).select('id');
+   if(r.error) throw r.error;
+   if(!r.data || !r.data.length){ await loadOrders(); b.disabled = false; return; }
+   o.call_count = (Number(o.call_count) || 1) + 1;
+   b.textContent = '\u2705 ' + L('Chiamato di nuovo', 'اتنده تاني');
+   setTimeout(function(){ b.disabled = false; mark('openOrders'); loadOrders(); }, 5000);
+  }catch(e){ b.disabled = false; say(L('Non salvato: ', 'ما اتحفظش: ') + (e && e.message || e)); }
+ }
  function swap(id, want){
   var o = null; try{ o = orders.filter(function(x){ return String(x.id) === String(id); })[0]; }catch(e){}
   if(!o) return;
@@ -491,12 +514,13 @@
   };
  }
  document.addEventListener('click', function(e){
+  var rc = e.target.closest && e.target.closest('.bp-evcall'); if(rc){ e.preventDefault(); e.stopPropagation(); recall(rc); return; }
   var b = e.target.closest && e.target.closest('[data-evsw]'); if(!b) return;
   e.preventDefault(); e.stopPropagation(); swap(b.getAttribute('data-oid'), b.getAttribute('data-evsw'));
  }, true);
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
- (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evsw{width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
+ (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:-1;grid-column:1/-1;width:100%;margin:0 0 8px;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
  window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
