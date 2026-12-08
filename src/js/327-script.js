@@ -63,7 +63,7 @@
    var stl=i.st;try{stl=bpStLabel(o,i.st).lab}catch(e){}
    var fxt=null;if(fx){fxt=span('bpfx-tag','🛵 Esente');fxt.setAttribute('data-noar','1')}
    sum.appendChild(line(nm,src,fxt,span('ocf-tot',euro(o.total)),span('ocf-arrow','▼')));
-   sum.appendChild(line(span('ocf-time','🕒 '+when),span('ocf-type',type),span('ocf-st',stl),span('ocf-due'+(d.late?' late':''),d.t)));
+   var l2=line(span('ocf-time','🕒 '+when),span('ocf-type',type),span('ocf-st',stl),span('ocf-due'+(d.late?' late':''),d.t));l2.className+=' ocf-l2';sum.appendChild(l2);
    var l3=line(span('ocf-pay',pay(o,p)),span('ocf-it',pieces(o)));l3.className+=' ocf-l3';sum.appendChild(l3);
   }
   card.classList.toggle('ocf-min',!open);
