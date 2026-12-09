@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v413: b38.126 (Esauriti: scroll + scelta prodotto/ingrediente).
  * v412: b38.125 (Esauriti: prodotti interi, non solo ingredienti).
  * v411: b38.124 (preset 3 volti nella campagna recensioni).
  * v410: b38.123 (campagna recensioni: nuovo script nel POS).
@@ -95,7 +96,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v412';
+const CACHE = 'bp-pos-v413';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
