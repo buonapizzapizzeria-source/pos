@@ -2661,6 +2661,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/338-bpreviewcampaign.js"
+   ],
+   "open": "<script id=\"bpReviewCampaignJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

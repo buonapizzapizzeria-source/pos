@@ -133,7 +133,7 @@ function paintPanel(){
  var s=CFG.wa.states;
  ov.querySelector('.au-box').innerHTML=
  '<h2>⚙️ Automazioni</h2><p class="au-note">Tutto è <b>spento</b> finché non lo accendi tu. Modalità <b>1 tocco</b>: WhatsApp si apre con il messaggio già scritto, la cassa preme solo Invia.</p>'+
- '<div class="au-sec"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="blue btn-sm" id="auFb">⭐ Feedback clienti<span id="auFbN"></span></button><button type="button" class="blue btn-sm" id="auWb">💤 Clienti inattivi</button></div></div>'+
+ '<div class="au-sec"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="blue btn-sm" id="auFb">⭐ Feedback clienti<span id="auFbN"></span></button><button type="button" class="blue btn-sm" id="auWb">💤 Clienti inattivi</button><button type="button" class="blue btn-sm" id="auRc">📣 Campagna recensioni</button></div></div>'+
  '<div class="au-sec"><div class="au-row"><label for="auWa">📲 Messaggio al cliente quando cambia lo stato</label>'+sw('auWa',CFG.wa.on)+'</div>'+
  '<div class="au-sub" style="'+(CFG.wa.on?'':'opacity:.45;pointer-events:none')+'">'+
  ['In preparazione','Pronto','In consegna'].map(function(k,i){return '<div class="au-row"><label for="auS'+i+'">'+({'In preparazione':'👨‍🍳 In preparazione','Pronto':'✅ Pronto','In consegna':'🛵 In consegna'})[k]+'</label>'+sw('auS'+i,s[k])+'</div>'}).join('')+'</div></div>'+
@@ -148,7 +148,7 @@ function paintPanel(){
  bind('auBase',function(e){CFG.base=cleanBase(e.value)});
  bind('auOn',function(e){CFG.online.on=e.checked});
  bind('auPromo',function(e){CFG.online.promo=e.checked});
- $q('#auFb',b).onclick=openFeedback; $q('#auWb',b).onclick=function(){openWinback(30)};
+ $q('#auFb',b).onclick=openFeedback; $q('#auWb',b).onclick=function(){openWinback(30)}; $q('#auRc',b).onclick=function(){ if(window.bpReviewCampaign){ if(ov){ov.remove();ov=null} window.bpReviewCampaign.open(); } };
  fbCount().then(function(n){ var e=$q('#auFbN',b); if(e&&n) e.textContent=' ('+n+')'; });
  bind('auFee',function(e){CFG.online.fee=Number(e.value)||0});
  bind('auMin',function(e){CFG.online.min=Math.max(0,Number(e.value)||0)});
