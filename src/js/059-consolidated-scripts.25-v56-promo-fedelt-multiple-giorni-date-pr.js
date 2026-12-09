@@ -433,8 +433,8 @@ css.textContent =
 '.bp58-tabs{display:flex;gap:6px}.bp58-tabs button{flex:1;border:2px solid #d0d5dd;background:#fff;color:#344054;border-radius:12px;font-weight:900;padding:10px 6px;font-size:14px}.bp58-tabs button.on{background:#101828;color:#fff;border-color:#101828}' +
 '.bp58-cats{display:none;gap:6px;overflow-x:auto;padding-bottom:2px}.bp58-cats button{flex:none;border:2px solid #d0d5dd;background:#fff;color:#344054;border-radius:99px;font-weight:850;padding:7px 13px;font-size:13px}.bp58-cats button.on{background:#b42318;border-color:#b42318;color:#fff}' +
 '#bp58Sheet .bp58-sh{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#bp58Sheet .bp58-sh>*{flex:none}#bp58Sheet .bp58-grid{overflow:visible;max-height:none}#bp58Sheet .bp58-h{position:sticky;top:-12px;background:#fff;z-index:3;padding:14px 0 10px;margin-top:-6px;box-shadow:0 6px 8px -6px #0003}#bp58Sheet .bp58-cats{min-height:46px}' +
-'#bp58Pick{display:none}.bp58-pkv #bp58Pick{display:block}.bp58-pkv .hp{display:none!important}' +
-'.bp58-back{border:0;background:#f2f4f7;border-radius:10px;padding:9px 14px;font-weight:900;color:#344054}.bp58-ptitle{font-size:20px;font-weight:900;margin:10px 0}' +
+'#bp58Pick{display:none}.bp58-pkv #bp58Pick{display:flex}#bp58Pick{position:fixed;inset:0;z-index:9;background:#000a;align-items:center;justify-content:center;padding:14px}.bp58-pop{background:#fff;color:#101828;width:100%;max-width:480px;max-height:78vh;overflow-y:auto;border-radius:22px;padding:14px 14px 16px;box-shadow:0 20px 60px #0008;animation:bp58pop .18s ease-out;-webkit-overflow-scrolling:touch}@keyframes bp58pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}.bp58-phead{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+'.bp58-back{border:0;background:#f2f4f7;border-radius:10px;padding:9px 14px;font-weight:900;color:#344054}.bp58-ptitle{font-size:21px;font-weight:900;margin:2px 0 10px}' +
 '.bp58-whole{display:block;width:100%;min-height:62px;border-radius:14px;border:2px solid #fda29b;background:#fef3f2;color:#b42318;font-weight:900;font-size:17px;margin-bottom:12px}.bp58-whole.off{border-color:#abefc6;background:#ecfdf3;color:#067647}' +
 '.bp58-pgrid{margin-top:6px}.bp58-done{display:block;width:100%;min-height:52px;border-radius:14px;border:0;background:#101828;color:#fff;font-weight:900;font-size:16px;margin-top:14px}' +
 '.bp58-add{display:flex;gap:6px}.bp58-add button{border-radius:12px;font-weight:900;padding:0 14px;background:#b42318;color:#fff;border:0}' +
@@ -471,14 +471,13 @@ function nProd(){ return Object.keys(OFF).filter(function(k){ return k.indexOf('
 function drawPick(){
  var p = findProd(pick), box = $('#bp58Pick'); if(!p){ pick = null; return; }
  var pkk = pk(p.name), of = !!OFF[pkk], ings = parseIngredients(p.description);
- box.innerHTML = '<button type="button" class="bp58-back" data-pback>‹ Indietro</button>' +
- '<div class="bp58-ptitle">' + X(p.name) + '</div>' +
+ box.innerHTML = '<div class="bp58-pop"><div class="bp58-phead"><div class="bp58-ptitle">' + X(p.name) + '</div><button type="button" class="bp58-back" data-pback>✕</button></div>' +
  '<button type="button" class="bp58-whole' + (of ? ' off' : '') + '" data-pk="' + X(pkk) + '" data-n="' + X(p.name) + '">' + (of ? '✅ Riattiva «' + X(p.name) + '»' : '🚫 Tutto «' + X(p.name) + '» è esaurito') + '</button>' +
- (ings.length ? '<div class="bp58-sec">Oppure è finito solo un ingrediente di questo prodotto:</div><div class="bp58-grid bp58-pgrid">' + ings.map(function(i){
+ (ings.length ? '<div class="bp58-sec">Oppure solo un ingrediente (tocca, puoi sceglierne più di uno):</div><div class="bp58-grid bp58-pgrid">' + ings.map(function(i){
  var k = canon(i), io = !!OFF[k];
  return '<button type="button" class="' + (io ? 'off' : '') + '" data-k="' + X(k) + '">' + (io ? '⛔ ' : '✅ ') + X(cap(i)) + '</button>';
  }).join('') + '</div>' : '') +
- '<button type="button" class="bp58-done" data-pback>✔ Fatto</button>';
+ '<button type="button" class="bp58-done" data-pback>✔ Fatto</button></div>';
 }
 function drawSheet(){
  var o = $('#bp58Sheet'); if(!o || !o.classList.contains('on')) return;
@@ -505,8 +504,8 @@ function drawSheet(){
  });
  $('#bp58List').innerHTML = items.length ? items.map(function(p){
  var k = pk(p.name), of = !!OFF[k];
- var hasIng = !of && parseIngredients(p.description).length > 0;
- return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '" data-n="' + X(p.name) + '"' + (hasIng ? ' data-pick="' + X(p.name) + '"' : '') + '>' + (of ? '🚫 ' : '✅ ') + X(p.name) + (hasIng ? '<small>👆 prodotto o ingrediente</small>' : '') + '</button>';
+ var pings = parseIngredients(p.description), hasIng = !of && pings.length > 0, nOffI = pings.filter(function(i){ return OFF[canon(i)]; }).length;
+ return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '" data-n="' + X(p.name) + '"' + (hasIng ? ' data-pick="' + X(p.name) + '"' : '') + '>' + (of ? '🚫 ' : '✅ ') + X(p.name) + (hasIng ? '<small>' + (nOffI ? '⛔ ' + nOffI + ' ingrediente esaurito' : '👆 tocca per scegliere') + '</small>' : '') + '</button>';
  }).join('') : '<span class="bp58-note">Nessun prodotto. Scrivilo qui sotto e premi Aggiungi.</span>';
  } else {
  cats.style.display = 'none';
@@ -538,7 +537,8 @@ function openSheet(){
  $('#bp58Q', o).oninput = drawSheet;
  o.onclick = function(e){
  var b = e.target.closest('button');
- if(e.target === o || (b && b.hasAttribute('data-x'))){ o.classList.remove('on'); sheetOpen = false; return; }
+ if(e.target.id === 'bp58Pick'){ pick = null; drawSheet(); return; }
+ if(e.target === o || (b && b.hasAttribute('data-x'))){ pick = null; o.classList.remove('on'); sheetOpen = false; return; }
  if(!b) return;
  if(b.hasAttribute('data-pback')){ pick = null; drawSheet(); return; }
  if(b.hasAttribute('data-pk')){
@@ -547,7 +547,7 @@ function openSheet(){
  else { setProd(nn, true); toast('🚫 ' + nn + ' esaurito', true); S(function(){ if(scanCart().length) openCartAlert(); }); pick = null; drawSheet(); }
  return;
  }
- if(b.hasAttribute('data-pick')){ pick = b.getAttribute('data-pick'); drawSheet(); var sh2 = o.firstChild; if(sh2) sh2.scrollTop = 0; return; }
+ if(b.hasAttribute('data-pick')){ pick = b.getAttribute('data-pick'); drawSheet(); return; }
  if(b.hasAttribute('data-tab')){ pick = null; tab = b.getAttribute('data-tab'); var qq = $('#bp58Q', o); if(qq) qq.value = ''; drawSheet(); return; }
  if(b.hasAttribute('data-cat')){ pcat = b.getAttribute('data-cat'); drawSheet(); return; }
  if(b.hasAttribute('data-all')){
@@ -579,7 +579,7 @@ function openSheet(){
  }
  };
  }
- o.classList.add('on'); sheetOpen = true; drawSheet();
+ pick = null; o.classList.add('on'); sheetOpen = true; drawSheet();
 }
 document.addEventListener('click', function(e){ /* il vecchio pulsante «Esauriti» ora apre gli ingredienti */
  var b = e.target.closest && e.target.closest('#b52Out'); if(!b) return;
