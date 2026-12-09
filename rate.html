@@ -38,6 +38,26 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px
 .err{color:#d92d20;font-size:14px;margin-top:8px}
 .tick{width:74px;height:74px;border-radius:50%;background:var(--ok);color:#fff;font-size:42px;line-height:74px;margin:0 auto 10px;animation:pop .45s}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font:600 14px inherit;font-family:inherit;margin-top:14px;cursor:pointer}
+
+/* b38.124: look caldo e colorato, cambia umore col voto */
+body{background:linear-gradient(160deg,#fff1e6 0%,#ffe0d1 45%,#ffd1dc 100%) fixed;transition:background .6s}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(160deg,#2a1a14,#3a1c1f 60%,#2a1626) fixed}}
+body.m5{background:linear-gradient(160deg,#fff3c4,#ffd6e0 55%,#ffb3c7) fixed}
+body.m4{background:linear-gradient(160deg,#e6f7d4,#fff3c4 60%,#ffe0b8) fixed}
+body.m2,body.m1{background:linear-gradient(160deg,#e3ecff,#efe4ff 60%,#ffe4ec) fixed}
+.brand{font-size:22px;color:#c8102e;text-shadow:0 2px 0 #fff8}
+.card{border:0;border-radius:26px;box-shadow:0 14px 40px #c8102e26;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#c8102e,#e8590c,#f5a524,#16794b)}
+h1{background:linear-gradient(90deg,#c8102e,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars button{font-size:50px;text-shadow:0 2px 0 #0000000f}
+.stars button.on{color:#f5a524;filter:drop-shadow(0 3px 6px #f5a52477)}
+.stars button:nth-child(1).on{color:#ef6a4a}.stars button:nth-child(2).on{color:#f08a3c}.stars button:nth-child(3).on{color:#f5a524}.stars button:nth-child(4).on{color:#9ccc3c}.stars button:nth-child(5).on{color:#2fb86a}
+.face{font-size:76px;filter:drop-shadow(0 6px 10px #0002)}
+.btn{background:linear-gradient(135deg,#16794b,#2fb86a);box-shadow:0 8px 18px #16794b44}
+.btn.warn{background:linear-gradient(135deg,#e8590c,#c8102e);box-shadow:0 8px 18px #c8102e44}
+.chips button.on{background:linear-gradient(135deg,#e8590c,#c8102e);border-color:transparent}
+.cf{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:9;animation:cf 2.6s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
 </style>
 </head>
 <body><div class="wrap"><div class="brand">🍕 <span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
@@ -51,6 +71,9 @@ TPL.applyBranding({title:'Come è andata?'});
 var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c');
 var rating=0,name='',info=null,canPhoto=false,probed=false,pic=null,sel='',busy=false;
 var FACE=['😋','😞','😕','😐','😊','😍'],LBL=['','Pessimo','Così così','Ok','Buono','Fantastico!'];
+
+function mood(n){document.body.className=n?'m'+n:''}
+function confetti(){var e=['🍕','⭐','🎉','❤️','✨','🍅'];for(var i=0;i<22;i++){var d=document.createElement('span');d.className='cf';d.textContent=e[i%e.length];d.style.left=Math.random()*100+'vw';d.style.animationDelay=(Math.random()*.9)+'s';d.style.fontSize=(18+Math.random()*18)+'px';document.body.appendChild(d);setTimeout(function(x){x.remove()},4000,d)}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
 /* link Google per tutti, qualunque sia il voto (regole Google: niente selezione delle recensioni) */
 function gLink(){return GOOGLE?'<a class="btn" style="background:#1a73e8" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">📍 Lascia una recensione su Google</a>':''}
@@ -88,23 +111,24 @@ function photoBox(){
 /* schermate */
 function home(){
   rating=0;
-  c.innerHTML='<div class="face" id="fc">😋</div><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Tocca le stelle per votare il tuo ordine.</p>'+stars()+'<div class="lbl" id="lb">&nbsp;</div><div id="rp">'+reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto')+'</div>';
+  c.innerHTML='<div class="face" id="fc">😋</div><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Tocca una stella: ci vogliono 3 secondi e per noi vale tantissimo 🧡</p>'+stars()+'<div class="lbl" id="lb">&nbsp;</div><div id="rp">'+reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto')+'</div>';
 }
-function paintStars(n){document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=n)});
+function paintStars(n){mood(n);document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=n)});
   var f=document.getElementById('fc'),l=document.getElementById('lb'); if(f){f.textContent=FACE[n]||FACE[0];f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')} if(l) l.textContent=LBL[n]||''}
 function thanks(){
-  c.innerHTML='<div class="tick">✓</div><h1>Grazie! 🎉</h1><p class="mut">'+(GOOGLE?'Siamo contenti che ti sia piaciuto. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.':'Siamo contenti che ti sia piaciuto. A presto! 🍕')+'</p>'+(GOOGLE?'<a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'')+reportBtn('Qualcosa non va con l’ordine? Segnalalo');
+  if(rating>=4) confetti();
+  c.innerHTML='<div class="tick">✓</div><h1>Grazie di cuore! 🎉</h1><p class="mut">'+(GOOGLE?'Ci hai fatto un bel regalo, davvero. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.':'Siamo contenti che ti sia piaciuto. A presto! 🍕')+'</p>'+(GOOGLE?'<a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'')+reportBtn('Qualcosa non va con l’ordine? Segnalalo');
 }
 function form(low){
   sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
   var chips=canReport()?'<div class="chips">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>':'';
-  c.innerHTML=(low?'<div class="face">😔</div><h1>Ci dispiace</h1><p class="mut">Dicci cosa non è andato bene: lo leggiamo personalmente e ci facciamo sentire noi.</p>':'<div class="face">🆘</div><h1>Cosa è successo?</h1><p class="mut">Dillo prima a noi: rimediamo subito.</p>')+
+  c.innerHTML=(low?'<div class="face">😔</div><h1>Ci dispiace davvero 💛</h1><p class="mut">Raccontaci cosa non è andato: lo leggiamo noi, di persona, e rimediamo.</p>':'<div class="face">🆘</div><h1>Cosa è successo?</h1><p class="mut">Dillo prima a noi: rimediamo subito.</p>')+
     chips+'<textarea id="t" rows="4" maxlength="'+(canReport()?300:500)+'" placeholder="'+(low?'Cosa possiamo migliorare?':'Dettagli (facoltativo)')+'"></textarea><div id="phBox"></div><div class="err" id="em"></div><button class="btn'+(low?'':' warn')+'" id="s" type="button">Invia</button>'+
     (low?'':'<button class="btn ghost" type="button" data-a="back">Indietro</button>');
   if(canReport()){probe();photoBox()}
 }
 function done(photoFail,sentComplaint){
-  c.innerHTML='<div class="tick">✓</div><h1>Grazie 🙏</h1><p class="mut">Abbiamo ricevuto il tuo messaggio e ti contatteremo presto.'+(photoFail?'<br>La foto non è partita: puoi mostrarcela al banco.':'')+'</p>'+gLink();
+  c.innerHTML='<div class="tick">✓</div><h1>Grazie per avercelo detto 🙏</h1><p class="mut">Abbiamo ricevuto tutto e ti contatteremo presto, promesso.'+(photoFail?'<br>La foto non è partita: puoi mostrarcela al banco.':'')+'</p>'+gLink();
 }
 async function save(r,comment){
   var x=await sb.rpc('submit_feedback',{p_token:token,p_rating:r,p_comment:comment||''});
@@ -132,15 +156,20 @@ async function init(){
   try{var r=await sb.rpc('get_order_tracking',{p_token:token}); if(r.error||!r.data){c.innerHTML='<p class="mut">Ordine non trovato. Controlla il link.</p>';return} name=r.data.first_name||'';}
   catch(e){c.innerHTML='<p class="mut">Impossibile caricare. Riprova tra poco.</p>';return}
   home(); loadInfo();
+  /* link a un tocco dalla campagna: ?r=5 (😍) · 4 (🙂) · 2 (😕). Un solo voto per link. */
+  var q=+(new URLSearchParams(location.search).get('r')||0), prev=''; try{prev=localStorage.getItem('bp_rated_'+token)||''}catch(_){}
+  if(q>=1&&q<=5&&!prev) vote(q,true);
+  else if(prev&&q){ var pv=+prev; if(pv>=4) thanks(); else form(true); rating=pv; }
+}
+async function vote(v,quick){
+  rating=v; paintStars(v);
+  try{await save(v)}catch(err){rating=0;paintStars(0);var h=document.getElementById('rp');if(h)h.insertAdjacentHTML('beforeend','<p class="err">Errore: '+esc(err.message||err)+'</p>');return}
+  try{localStorage.setItem('bp_rated_'+token,String(v))}catch(_){}
+  setTimeout(function(){ if(v>=4) thanks(); else form(true); },quick?250:450);
 }
 c.onclick=async function(e){
   var b=e.target.closest('button,a'); if(!b) return;
-  if(b.hasAttribute('data-r')&&!rating){
-    var v=+b.getAttribute('data-r'); rating=v; paintStars(v);
-    try{await save(v)}catch(err){rating=0;paintStars(0);var h=document.getElementById('rp');if(h)h.insertAdjacentHTML('beforeend','<p class="err">Errore: '+esc(err.message||err)+'</p>');return}
-    setTimeout(function(){ if(v>=4) thanks(); else form(true); },450);
-    return;
-  }
+  if(b.hasAttribute('data-r')&&!rating){ vote(+b.getAttribute('data-r')); return; }
   if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); c.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
   if(b.getAttribute('data-a')==='report'){ form(false); return; }
   if(b.getAttribute('data-a')==='back'){ rating?thanks():home(); return; }
