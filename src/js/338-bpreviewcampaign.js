@@ -8,6 +8,7 @@ try{(function(){
  var PRESETS=[
   {k:'std',it:'⭐ Classico',ar:'⭐ عادي',t:'Ciao {nome}! 🍕 Com’è andata con il tuo ordine da {locale}? Ci dai un voto in 10 secondi: {link}'},
   {k:'foto',it:'📷 Con foto',ar:'📷 مع صورة',t:'Ciao {nome}! 🍕 Grazie per aver ordinato da {locale}. Com’è andata? Vota in 10 secondi e, se qualcosa non è andato bene, scrivicelo anche con una foto: {link}'},
+  {k:'face',it:'😍🙂😕 3 volti (1 tocco)',ar:'😍🙂😕 ٣ وجوه (لمسة واحدة)',t:'Ciao {nome}! 🍕 Com’è andata con il tuo ordine da {locale}? Tocca il volto:\n😍 Ottima: {link5}\n🙂 Buona: {link4}\n😕 Poteva andare meglio: {link2}'},
   {k:'brev',it:'✂️ Corto',ar:'✂️ قصير',t:'Ciao {nome}! Com’è andata? ⭐ {link}'}
  ];
  var DEF={day:'today',type:'all',done:true,msg:PRESETS[0].t,mode:'now',time:'11:00',sched:null};
@@ -78,7 +79,9 @@ try{(function(){
  function filt(){var rg=range(cfg.day);return {from:rg[0].toISOString(),to:rg[1].toISOString(),type:cfg.type,done:!!cfg.done}}
  function compose(g,msg){
   var link=rateLink(g.o.track_token)||googleUrl();
-  var t=String(msg||'').replace(/\{nome\}/g,g.name).replace(/\{locale\}/g,brand()).replace(/\{link\}/g,link);
+  var t=String(msg||'').replace(/\{nome\}/g,g.name).replace(/\{locale\}/g,brand());
+  [5,4,2].forEach(function(r){t=t.replace(new RegExp('\\{link'+r+'\\}','g'),link?link+(link.indexOf('?')<0?'?':'&')+'r='+r:'')});
+  t=t.replace(/\{link\}/g,link);
   return t.replace(/Ciao\s+!/g,'Ciao!').replace(/[ \t]{2,}/g,' ');
  }
  function chosen(){return S.rows.filter(function(g){return S.sel[g.k]})}
@@ -137,7 +140,7 @@ try{(function(){
   +S.rows.map(function(g){var tag=g.voted?'<span class="rv-tag g">⭐ '+L('ha votato','قيّم')+'</span>':g.sent?'<span class="rv-tag">✓ '+L('inviato','أُرسل')+'</span>':'';
    return '<label class="rv-row"><input type="checkbox" data-k="'+esc(g.k)+'"'+(S.sel[g.k]?' checked':'')+'><span class="t"><b>'+esc(g.name||g.phone)+'</b><small>#'+esc(g.o.id)+(g.n>1?' +'+(g.n-1):'')+' · '+esc(g.o.order_type||'')+' · '+hhmm(g.o.created_at)+'</small></span>'+tag+'</label>'}).join('')+'</div>'
   +'<div class="rv-l">'+L('2 · Messaggio','٢ · الرسالة')+'</div><div class="rv-r">'+PRESETS.map(function(p){return '<button type="button" class="rv-c'+(cfg.msg===p.t?' on':'')+'" data-p="'+p.k+'">'+L(p.it,p.ar)+'</button>'}).join('')+'</div>'
-  +'<textarea id="rvMsg" rows="4">'+esc(cfg.msg)+'</textarea><div class="rv-note">{nome} {locale} {link}</div>'+(prev?'<div class="rv-prev">'+esc(prev)+'</div>':'')
+  +'<textarea id="rvMsg" rows="4">'+esc(cfg.msg)+'</textarea><div class="rv-note">{nome} {locale} {link} {link5} {link4} {link2}</div>'+(prev?'<div class="rv-prev">'+esc(prev)+'</div>':'')
   +'<div class="rv-l">'+L('3 · Quando','٣ · متى')+'</div><div class="rv-r">'+chip('mode','now','▶ '+L('Ora','الآن'),mode)+chip('mode','today','📅 '+L('Oggi alle','اليوم الساعة'),mode)+chip('mode','tomorrow','🌅 '+L('Domani alle','غدًا الساعة'),mode)+'</div>'
   +(mode!=='now'?'<div class="rv-r" style="margin-top:8px;align-items:center"><input type="time" id="rvTm" value="'+esc(tm)+'">'+['11:00','15:00','18:00','21:00'].map(function(h){return '<button type="button" class="rv-c'+(tm===h?' on':'')+'" data-t="'+h+'">'+h+'</button>'}).join('')+'</div>'
    +'<p class="rv-note">'+L('All’ora scelta questo telefono suona e riapre la coda: serve l’app aperta. Ogni cliente è un tocco su «Invia».','عند الموعد يرنّ هذا الهاتف ويفتح قائمة الإرسال: يجب أن يكون التطبيق مفتوحًا، وكل عميل بضغطة على «إرسال».')+'</p>'+(past?'<div class="rv-warn">'+L('L’ora è già passata: scegli «Domani» o un altro orario.','الوقت مضى: اختر «غدًا» أو وقتًا آخر.')+'</div>':''):'')
