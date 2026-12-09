@@ -34,7 +34,7 @@
 
 ## الملفات (`main`)
 - الجذر: `index.html`، `order.html`، `track.html`، `register.html`، `rate.html`، `check.html`، `sw.js`، `sw-order.js`، `sw-track.js`، `manifest.json`، `manifest-order.json`، `images.js`، `img/foto-menu.js` (2.8MB، اتنقل في b38.83)، `img/`، الأيقونات وصور الـWallet، `README.md`، `DECISIONS.md`، `DECISIONS_ARCHIVE.md`، `STATE.md`، `STATE_ARCHIVE.md`.
-- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..06`. `supabase/functions/cust-notify` (إشعار الزبون)، `supabase/functions/cc-photo` (صورة شكوى الزبون، **لسه ما اتنشرتش**).
+- `config/`: `template.config.js` (v4)، `tenant.sample.js`، `tenant.js`، `brand/` (شعار، أيقونة، أكواد الخصم). `sql/`: `b38.8_shop_settings`، `complaints_01..03`، `vouchers_01..02`، `customers_01`، `turni_01`، `sala_01..06`، `complaints_04_3days`. `supabase/functions/cust-notify` (إشعار الزبون)، `supabase/functions/cc-photo` (صورة شكوى الزبون، اتنشرت 9/12).
 - `logo.png` و`favicon.png` اتمسحوا من الجذر في b38.84 (النسخة الوحيدة في `config/brand/`). اتفحصت دوال Edge (`wallet-issue` و`wallet-sync` و`order-notify`) ومفيش حد بيستخدمهم، و`wallet-logo.png` ملف تاني بيفضل.
 
 ## مفتوح
@@ -139,5 +139,5 @@
 - b38.118 الإشعار في الخلفية ورنة Richiama اتأكدوا منك 9/12. الكارت المقفول في Ordini ما بقاش فيه تداخل، وأوردر المناسبة تحته QR و«مش جاهز» و«اتسلّم/اتقدّم/حصّل»، وشريط المناسبة في Nuovo بيتقفل بـ▼ · كاش sw v405 · sw-order v141 (**محتاج تجربتك**)
 - b38.119 Ordini: «اربط/فك» على كارت المناسبة، وتحت القايمة أرقام اللي اتسلّموا من أقل من ساعة للرجوع. شاشة الصالة زي ما هي · كاش sw v406 · sw-order v142 (**محتاج تجربتك**)
 - b38.120 صفحة الزبون: تعليمات للكل «سيب الصفحة مفتوحة أو افتحها كل شوية، وبص على التلفزيون». الإشعار والرنة في الخلفية على أندرويد اتأكدوا منك · كاش sw v407 · sw-order v143 (**الآيفون لسه ما اتجربش**)
-- b38.121 شريط «RECLAMO» في Ordini/Storico زرار بيفتح شكوى الأوردر. رفع صورة من صفحة الزبون جاهز لكن مخفي لحد نشر دالة `cc-photo` (**مستني موافقتك**) · كاش sw v408 · sw-order v144
-- b38.122 تنبيه الشكوى الأونلاين في الكاشير 3 أيام. مهلة زرار 🆘 (`sql/complaints_04_3days.sql`) ودالة `cc-photo` **لسه ما اتنفّذوش** (**مستني موافقتك**) · كاش sw v409 · sw-order v145
+- b38.121 شريط «RECLAMO» في Ordini/Storico زرار بيفتح شكوى الأوردر. رفع صورة من صفحة الزبون (دالة `cc-photo`) · كاش sw v408 · sw-order v144
+- b38.122 تنبيه الشكوى الأونلاين في الكاشير 3 أيام. مهلة زرار 🆘 بقت 3 أيام (`sql/complaints_04_3days.sql`) ودالة `cc-photo` اتنشرت 9/12 بموافقتك (**محتاج تجربة رفع صورة من موبايل**) · كاش sw v409 · sw-order v145
