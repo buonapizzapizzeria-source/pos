@@ -75,3 +75,6 @@ html body #openOrders .order.bpcc-done>.bpcc-tag.bpcc-tag.bpcc-tag,html body #al
 html body #openOrders .order.ocf-min>.bpcc-tag.bpcc-tag.bpcc-tag{order:-1;margin:6px 0 0}
 body:has(#bpCcAdm) #bpCcOnline{display:none}
 #openOrders .order.bpcc-has,#allOrders .order.bpcc-has,.route-stop-item.bpcc-has,.pz-row.bpcc-has{flex-wrap:wrap}
+#bpCcAdm .cc-oid{border:0;background:#eef4ff;color:#3538cd;font:inherit;font-weight:800;padding:3px 9px;border-radius:9px;min-height:30px}
+#allOrders .order.cc-flash{animation:ccFlash 3s ease-out}
+@keyframes ccFlash{0%,30%{box-shadow:0 0 0 4px #e8590c,0 0 24px #e8590c99}100%{box-shadow:0 0 0 0 #e8590c00}}

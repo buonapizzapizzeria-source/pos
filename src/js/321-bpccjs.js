@@ -275,6 +275,7 @@ try{(function(){
   if(a==='chip')return openAlert();
   if(a==='adm')return admOpen('all');
   if(a==='admr'){admOpen('reasons');return loadAllReasons()}
+  if(a==='gostor')return goStor(t.getAttribute('data-oid-cc'));
   if(a==='onopen'||a==='onseen'){var el=$('bpCcOnline');if(el){setSeen(el._ids||[]);el.remove()}return a==='onopen'?admOpen('online'):undefined}
   if(t.closest('#bpCcModal'))close();
   if(a==='shut')return;
@@ -421,6 +422,24 @@ try{(function(){
   loadReasons().then(admPaint);admLoad();
  }
  function admClose(){var m=$('bpCcAdm');if(m)m.remove()}
+ /* b38.128: dal reclamo apre l'ordine nello Storico (cerca il n° e lo evidenzia) */
+ function goStor(id){
+  id=String(id||'');if(!/^\d+$/.test(id))return;
+  admClose();
+  try{if(typeof switchTab==='function')switchTab('all')}catch(e){console.warn('[cc]',e)}
+  var n=0;(function w(){
+   var q=document.getElementById('storQ');
+   if(!q){if(n++<25)setTimeout(w,150);return}
+   q.value=id;q.dispatchEvent(new Event('input',{bubbles:true}));
+   try{q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}catch(e){}
+   var k=0;(function f(){
+    var box=document.getElementById('allOrders'),cs=box?box.getElementsByClassName('order'):[];
+    for(var i=0;i<cs.length;i++){var h=cs[i].querySelector('h3'),m=h&&/#(\d+)/.exec(h.textContent);
+     if(m&&m[1]===id){cs[i].scrollIntoView({block:'start',behavior:'smooth'});cs[i].classList.add('cc-flash');(function(c){setTimeout(function(){c.classList.remove('cc-flash')},3000)})(cs[i]);return}}
+    if(k++<30)setTimeout(f,200);
+   })();
+  })();
+ }
  function admLoad(){
   adm.loading=true;admPaint();
   var q=sb.from('customer_complaints').select('*,complaint_reasons(label_it,label_ar,emoji)').order('created_at',{ascending:false}).limit(1000);
@@ -431,7 +450,7 @@ try{(function(){
  }
  function reasonOf(c){return c.complaint_reasons||reasons.filter(function(r){return r.id===c.reason_id})[0]||{label_it:'?',label_ar:'؟'}}
  function card(c){
-  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · #'+c.order_id:'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
+  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · <button type="button" class="cc-oid" data-cc="gostor" data-oid-cc="'+esc(c.order_id)+'" title="'+L('Apri nello Storico','افتح في السجل')+'">#'+esc(c.order_id)+' ↗</button>':'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
   if(c.note)h+='<div>«'+esc(c.note)+'»</div>';
   if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → #'+c.comp_order_id:'')+'</div>';
   if(window.bpCcPhoto)h+=window.bpCcPhoto.cardThumb(c);
