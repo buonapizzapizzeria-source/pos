@@ -77,7 +77,7 @@
   });
   var acc=E('bpAccBox');if(acc&&!acc.querySelector('.bp-rm')){var x=E('bpAccX');if(x&&x.parentNode)x.parentNode.insertBefore(mkBtn('accessi'),x);}
   var rh=document.querySelector('#resPanel .rp-h');if(rh&&!rh.querySelector('.bp-rm')){var nb=E('rpNew');rh.insertBefore(mkBtn('prenotazioni'),nb||null);}
-  var ub=E('userBar');if(ub&&!E('bpStrRm')){var s=document.createElement('button');s.type='button';s.id='bpStrRm';s.className='secondary btn-sm';s.title='Readme · دليل قائمة Strumenti';s.onclick=function(e){e.stopPropagation();R.show(G.strumenti);};ub.insertBefore(s,ub.firstChild);}
+  var ub=E('userBar');if(ub&&!E('bpStrRm')){var s=document.createElement('button');s.type='button';s.id='bpStrRm';s.className='secondary btn-sm';s.title='Readme · دليل قائمة Strumenti';s.onclick=function(e){e.stopPropagation();R.show(G.strumenti);};var acc=E('bpAccBtn');if(acc&&acc.parentNode===ub)ub.insertBefore(s,acc.nextSibling);else ub.insertBefore(s,ub.firstChild);}/* b38.148: ترتيب ثابت 🛡️ ثم 📖 مهما كان مين اتركّب الأول */
  }
  setInterval(mount,800);setTimeout(mount,500);
 })();

@@ -17,4 +17,6 @@ try{(function(){
   }catch(e){}
  }
  setInterval(tick,800);window.addEventListener('resize',tick);
+ /* b38.148: تاب «Chiamate» يبان قبل أول رسم لشريط التنقل */
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 })()}catch(e){console.error('[rb-nav]',e)}
