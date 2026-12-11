@@ -1,6 +1,8 @@
 /* ===== bpV91 ===== */
 try{
-setInterval(function(){try{var ub=document.getElementById('userBar');if(!ub)return;['bpLangBtn','bpThemeBtn'].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==ub)ub.appendChild(b)})}catch(e){}},700);
+var __bpMv=function(){try{var ub=document.getElementById('userBar');if(!ub)return;['bpLangBtn','bpThemeBtn'].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==ub)ub.appendChild(b)})}catch(e){}};
+setInterval(__bpMv,700);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',__bpMv);else __bpMv(); /* b38.156: نقل زرارين اللغة/الثيم عند الجاهزية */
 }catch(e){console.error("[bp] bpV91",e)}
 
 /* ===== bpV93 ===== */

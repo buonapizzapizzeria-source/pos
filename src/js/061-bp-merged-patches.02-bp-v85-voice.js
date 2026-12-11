@@ -395,8 +395,11 @@ document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.targe
 
 /* ===== bpV87 ===== */
 try{
-setInterval(function(){try{var ub=document.getElementById('userBar');if(!ub)return;var n=0;[].forEach.call(ub.children,function(c){if(c.tagName==='BUTTON'&&c.offsetParent!==null)n++});
-var chip=ub.querySelector('#userEmail'),ne=n+(chip&&chip.offsetParent!==null?3:0),cols=Math.max(4,Math.floor((ub.clientWidth+6)/46));if(ne>2*cols)cols=Math.ceil(ne/2);var v=String(cols);if(ub.style.getPropertyValue('--hc')!==v)ub.style.setProperty('--hc',v)}catch(e){}},800);
+var __bpHc=function(){try{var ub=document.getElementById('userBar');if(!ub)return;var n=0;[].forEach.call(ub.children,function(c){if(c.tagName==='BUTTON'&&c.offsetParent!==null)n++});
+var chip=ub.querySelector('#userEmail'),ne=n+(chip&&chip.offsetParent!==null?3:0),cols=Math.max(4,Math.floor((ub.clientWidth+6)/46));if(ne>2*cols)cols=Math.ceil(ne/2);var v=String(cols);if(ub.style.getPropertyValue('--hc')!==v)ub.style.setProperty('--hc',v)}catch(e){}};
+window.__bpHc=__bpHc;
+setInterval(__bpHc,800);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(__bpHc,0)});else setTimeout(__bpHc,0); /* b38.156: عدد أعمدة الشريط عند الجاهزية */
 }catch(e){console.error("[bp] bpV87",e)}
 
 /* ===== bpV88 ===== */
