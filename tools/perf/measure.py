@@ -103,6 +103,8 @@ def run_one(pw, port, name, dev, run_idx):
     sess = {'access_token': tok, 'token_type': 'bearer', 'expires_in': 7200, 'expires_at': exp, 'refresh_token': 'r',
             'user': {'id': 'u1', 'email': 'demo@example.com', 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script('try{localStorage.setItem("sb-jfgizazsjjgzyhqfngnl-auth-token",%s);localStorage.setItem("bp_role_demo@example.com","manager");}catch(e){}window.__BPM_WINDOW=%d;' % (json.dumps(json.dumps(sess)), WINDOW))
+    if os.environ.get('BP_LS'):  # extra localStorage, es. BP_LS='{"bp_curtain":"0"}'
+        ctx.add_init_script('try{var o=%s;for(var k in o)localStorage.setItem(k,o[k])}catch(e){}' % os.environ['BP_LS'])
     ctx.add_init_script(INSTR)
     page = ctx.new_page(); route_all(page)
     if CPU > 1:

@@ -1,0 +1,7717 @@
+{
+ "phone-portrait": {
+  "timing_ms": {
+   "first-paint": 104,
+   "first-contentful-paint": 172,
+   "dcl": 2335,
+   "load": 2398,
+   "appVisible": 343,
+   "reveal": 343,
+   "stableFrom": 3968
+  },
+  "cls_total": 0.0669,
+  "cls_after_app": 0.0669,
+  "shift_sources": [
+   [
+    "div.grid",
+    0.1988091820433054
+   ],
+   [
+    "b",
+    0.0018750066479539475
+   ],
+   [
+    "button#bpmPadBtn.bpm-x",
+    0.0018750066479539475
+   ],
+   [
+    "span.e.ph",
+    0.0018750066479539475
+   ],
+   [
+    "i",
+    0.0018750066479539475
+   ]
+  ],
+  "writes_after_first_paint": 1416,
+  "elements_changed": 75,
+  "element_changes": 280.8,
+  "elements_appeared_late": 62,
+  "top_writers": [
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "fn": "?",
+    "n": 192.0,
+    "kinds": {
+     "insert": 360,
+     "class": 216
+    },
+    "targets": [
+     [
+      "div.bpm-tile",
+      432
+     ],
+     [
+      "div.bpm-tile.pa",
+      144
+     ]
+    ],
+    "lines": [
+     41333
+    ],
+    "tmax": 2750,
+    "blame": 640.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.24-b38-15-guida-messaggi-di-sistema-a.js",
+    "fn": "?",
+    "n": 162.7,
+    "kinds": {
+     "attr": 488
+    },
+    "targets": [
+     [
+      "span.bpm-grip",
+      216
+     ],
+     [
+      "button.mic-btn.clr",
+      48
+     ],
+     [
+      "button.mic-btn",
+      45
+     ],
+     [
+      "button.bpm-chip.on",
+      32
+     ],
+     [
+      "button.mic-btn.inline",
+      24
+     ]
+    ],
+    "lines": [
+     29935
+    ],
+    "tmax": 7656,
+    "blame": 435.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "fn": "?",
+    "n": 39.3,
+    "kinds": {
+     "append": 118
+    },
+    "targets": [
+     [
+      "div#adminMenuList.menu-admin-list",
+      90
+     ],
+     [
+      "div#statusFilters.status-filters",
+      28
+     ]
+    ],
+    "lines": [
+     16816,
+     16856,
+     17292
+    ],
+    "tmax": 2222,
+    "blame": 390.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
+    "fn": "?",
+    "n": 90.0,
+    "kinds": {
+     "html": 270
+    },
+    "targets": [
+     [
+      "h1",
+      54
+     ],
+     [
+      "button.secondary.btn-sm",
+      36
+     ],
+     [
+      "button.secondary",
+      27
+     ],
+     [
+      "button.green",
+      27
+     ],
+     [
+      "button.blue.btn-sm",
+      18
+     ]
+    ],
+    "lines": [
+     25007,
+     25061
+    ],
+    "tmax": 4376,
+    "blame": 360.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "fn": "?",
+    "n": 24.0,
+    "kinds": {
+     "insert": 72
+    },
+    "targets": [
+     [
+      "div.admin-actions",
+      72
+     ]
+    ],
+    "lines": [
+     21325
+    ],
+    "tmax": 33,
+    "blame": 312.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "?",
+    "n": 19.0,
+    "kinds": {
+     "class": 9,
+     "text": 48
+    },
+    "targets": [
+     [
+      "span.bpf-n",
+      48
+     ],
+     [
+      "button.bpf-chip",
+      9
+     ]
+    ],
+    "lines": [
+     39864,
+     39865
+    ],
+    "tmax": 2224,
+    "blame": 255.0
+   },
+   {
+    "part": "js/163-v120js.js",
+    "fn": "?",
+    "n": 24.0,
+    "kinds": {
+     "insert": 72
+    },
+    "targets": [
+     [
+      "div.bp-set-card",
+      27
+     ],
+     [
+      "div#bp388Def.bp-set-card",
+      3
+     ],
+     [
+      "div#bp388Voc.bp-set-card",
+      3
+     ],
+     [
+      "div#bpSalaSet.bp-set-card",
+      3
+     ],
+     [
+      "div#bpGuideCard.bp-set-card",
+      3
+     ]
+    ],
+    "lines": [
+     43324
+    ],
+    "tmax": 4617,
+    "blame": 245.3
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "fn": "mkBar",
+    "n": 5.0,
+    "kinds": {
+     "append": 15
+    },
+    "targets": [
+     [
+      "div#p64Bar",
+      12
+     ],
+     [
+      "body.bp-v40.bp-filt-fold",
+      3
+     ]
+    ],
+    "lines": [
+     56160,
+     56163
+    ],
+    "tmax": 1912,
+    "blame": 200.0
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "fn": "refresh",
+    "n": 14.0,
+    "kinds": {
+     "text": 12,
+     "class": 21,
+     "html": 9
+    },
+    "targets": [
+     [
+      "div#bpGqBadge",
+      24
+     ],
+     [
+      "div#bpGqLine.gq-line",
+      9
+     ],
+     [
+      "i",
+      9
+     ]
+    ],
+    "lines": [
+     38882,
+     38883,
+     38890
+    ],
+    "tmax": 7105,
+    "blame": 170.0
+   },
+   {
+    "part": "js/241-bp-pizzaiolo.js",
+    "fn": "?",
+    "n": 2.0,
+    "kinds": {
+     "append": 6
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ]
+    ],
+    "lines": [
+     47031
+    ],
+    "tmax": 2007,
+    "blame": 138.0
+   },
+   {
+    "part": "js/123-script.js",
+    "fn": "paint",
+    "n": 8.0,
+    "kinds": {
+     "text": 12,
+     "class": 6,
+     "attr": 6
+    },
+    "targets": [
+     [
+      "button#bpScreenFreeze.ops-chip",
+      12
+     ],
+     [
+      "button#bpScreenFreeze",
+      6
+     ],
+     [
+      "span#bpFreezeNote",
+      6
+     ]
+    ],
+    "lines": [
+     40226,
+     40227,
+     40228
+    ],
+    "tmax": 2104,
+    "blame": 136.0
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "?",
+    "n": 27.0,
+    "kinds": {
+     "append": 66,
+     "class": 9,
+     "text": 3,
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div#bpSmFoot",
+      63
+     ],
+     [
+      "div#bpSmChips",
+      6
+     ],
+     [
+      "button.green.btn-sm",
+      6
+     ],
+     [
+      "button.blue.btn-sm",
+      3
+     ],
+     [
+      "button.secondary.btn-sm",
+      3
+     ]
+    ],
+    "lines": [
+     50023,
+     50036,
+     50037
+    ],
+    "tmax": 6210,
+    "blame": 127.0
+   },
+   {
+    "part": "js/097-script.js",
+    "fn": "mount",
+    "n": 9.0,
+    "kinds": {
+     "insert": 3,
+     "append": 3,
+     "class": 3,
+     "attr": 18
+    },
+    "targets": [
+     [
+      "textarea#voiceSmartInput",
+      18
+     ],
+     [
+      "div.voice-actions-bar",
+      6
+     ],
+     [
+      "button#bpSmartBack.secondary",
+      3
+     ]
+    ],
+    "lines": [
+     38053,
+     38057,
+     38059
+    ],
+    "tmax": 79,
+    "blame": 123.0
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "fn": "mountBar",
+    "n": 3.0,
+    "kinds": {
+     "insert": 9
+    },
+    "targets": [
+     [
+      "div#ordersTab.hidden",
+      9
+     ]
+    ],
+    "lines": [
+     45166,
+     45167,
+     45168
+    ],
+    "tmax": 1993,
+    "blame": 115.0
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "fn": "mount",
+    "n": 9.0,
+    "kinds": {
+     "append": 3,
+     "style:--bpc": 12,
+     "attr": 6,
+     "html": 3,
+     "text": 3
+    },
+    "targets": [
+     [
+      "div#userBar",
+      12
+     ],
+     [
+      "button#bpSyncBtn",
+      9
+     ],
+     [
+      "header.no-print",
+      3
+     ],
+     [
+      "small",
+      3
+     ]
+    ],
+    "lines": [
+     40310,
+     40315,
+     40316
+    ],
+    "tmax": 3093,
+    "blame": 85.0
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "?",
+    "n": 35.0,
+    "kinds": {
+     "append": 105
+    },
+    "targets": [
+     [
+      "div#opsChips.ops-chips",
+      105
+     ]
+    ],
+    "lines": [
+     725,
+     726
+    ],
+    "tmax": 4277,
+    "blame": 74.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "fn": "?",
+    "n": 20.0,
+    "kinds": {
+     "attr": 33,
+     "text": 27
+    },
+    "targets": [
+     [
+      "button.secondary.btn-sm",
+      12
+     ],
+     [
+      "button#promoBtn.btn-sm",
+      9
+     ],
+     [
+      "button#autoBtn.btn-sm",
+      9
+     ],
+     [
+      "button#pushBtn.sound-btn",
+      6
+     ],
+     [
+      "button#soundToggleBtn.sound-btn.off",
+      6
+     ]
+    ],
+    "lines": [
+     31503
+    ],
+    "tmax": 4108,
+    "blame": 74.7
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "?",
+    "n": 16.0,
+    "kinds": {
+     "class": 24,
+     "text": 24
+    },
+    "targets": [
+     [
+      "div.bp388-st.bp388-sync",
+      45
+     ],
+     [
+      "div.bp388-sync.bp388-st",
+      3
+     ]
+    ],
+    "lines": [
+     49646
+    ],
+    "tmax": 7709,
+    "blame": 74.0
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "paintVocSum",
+    "n": 14.0,
+    "kinds": {
+     "class": 21,
+     "text": 21
+    },
+    "targets": [
+     [
+      "div#bp388VocSum.bp388-st",
+      42
+     ]
+    ],
+    "lines": [
+     49762,
+     49763
+    ],
+    "tmax": 7709,
+    "blame": 74.0
+   },
+   {
+    "part": "js/285-bptrackcfg.js",
+    "fn": "mount",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "div.bp-set-grid",
+      3
+     ]
+    ],
+    "lines": [
+     50742
+    ],
+    "tmax": 2033,
+    "blame": 70.7
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "fn": "ResizeObserver.updateSafeAreasAndOffsets",
+    "n": 6.7,
+    "kinds": {
+     "style:--bp-hdr": 10,
+     "style:--p64-top": 8,
+     "style:--p64-bot": 2
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      20
+     ]
+    ],
+    "lines": [
+     31904,
+     31905,
+     31911
+    ],
+    "tmax": 1816,
+    "blame": 69.0
+   },
+   {
+    "part": "js/158-v118js.js",
+    "fn": "row",
+    "n": 1.0,
+    "kinds": {
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div.rd-acc-body",
+      3
+     ]
+    ],
+    "lines": [
+     42807
+    ],
+    "tmax": 1983,
+    "blame": 69.0
+   },
+   {
+    "part": "js/158-v118js.js",
+    "fn": "paint",
+    "n": 1.0,
+    "kinds": {
+     "html": 3
+    },
+    "targets": [
+     [
+      "div#bpPref",
+      3
+     ]
+    ],
+    "lines": [
+     42818
+    ],
+    "tmax": 1984,
+    "blame": 69.0
+   },
+   {
+    "part": "js/160-v119js.js",
+    "fn": "mountSet",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "div.bp-set-grid",
+      3
+     ]
+    ],
+    "lines": [
+     43153
+    ],
+    "tmax": 1986,
+    "blame": 69.0
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "fn": "mountSet",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "div.bp-set-grid",
+      3
+     ]
+    ],
+    "lines": [
+     45238
+    ],
+    "tmax": 1995,
+    "blame": 69.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "refreshComposer",
+    "n": 5.0,
+    "kinds": {
+     "text": 3,
+     "html": 12
+    },
+    "targets": [
+     [
+      "span#rdAccIngSum.rd-acc-sum",
+      3
+     ],
+     [
+      "div#pkIngChips.rd-chips",
+      3
+     ],
+     [
+      "div#pkSizeSeg.rd-seglist",
+      3
+     ],
+     [
+      "div#pkQtyStep.rd-qty",
+      3
+     ],
+     [
+      "button#pkAddCartBtn.green",
+      3
+     ]
+    ],
+    "lines": [
+     12050,
+     12051,
+     12057
+    ],
+    "tmax": 22,
+    "blame": 65.0
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "fn": "?",
+    "n": 2.0,
+    "kinds": {
+     "append": 6
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ]
+    ],
+    "lines": [
+     47248
+    ],
+    "tmax": 2028,
+    "blame": 61.3
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "fn": "?",
+    "n": 30.0,
+    "kinds": {
+     "attr": 90
+    },
+    "targets": [
+     [
+      "button.par-t.on",
+      45
+     ],
+     [
+      "button.par-t",
+      45
+     ]
+    ],
+    "lines": [
+     44469
+    ],
+    "tmax": 7142,
+    "blame": 60.0
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "build",
+    "n": 9.0,
+    "kinds": {
+     "insert": 6,
+     "text": 3,
+     "attr": 3,
+     "append": 9,
+     "style:cssText": 6
+    },
+    "targets": [
+     [
+      "div.rd-acc-body",
+      6
+     ],
+     [
+      "button.secondary.btn-sm",
+      6
+     ],
+     [
+      "div#bpSmTools",
+      6
+     ],
+     [
+      "button#bpSmartBack.secondary.bp-keep",
+      3
+     ],
+     [
+      "button#bpInkBtn.voice-btn.bp-keep",
+      3
+     ]
+    ],
+    "lines": [
+     50014,
+     50019,
+     50021
+    ],
+    "tmax": 1678,
+    "blame": 57.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.06-function-addvoiceitemtocart-p-size-pri.js",
+    "fn": "renderCategories",
+    "n": 4.0,
+    "kinds": {
+     "html": 12
+    },
+    "targets": [
+     [
+      "select#categorySelect.dd-select-big.cat",
+      3
+     ],
+     [
+      "datalist#catSuggestions",
+      3
+     ],
+     [
+      "select#prodCatSelect",
+      3
+     ],
+     [
+      "select#oldCatSelect",
+      3
+     ]
+    ],
+    "lines": [
+     16061,
+     16069,
+     16070
+    ],
+    "tmax": 16,
+    "blame": 52.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "onProductDropdownChange",
+    "n": 4.0,
+    "kinds": {
+     "text": 3,
+     "html": 9
+    },
+    "targets": [
+     [
+      "span#ddBaseIngText.muted",
+      3
+     ],
+     [
+      "select#ddSizeSelect.dd-select-big",
+      3
+     ],
+     [
+      "select#ddRemoveIngSelect.dd-select-big.senza",
+      3
+     ],
+     [
+      "select#ddAddIngSelect.dd-select-big.extra",
+      3
+     ]
+    ],
+    "lines": [
+     12366,
+     12376,
+     12380
+    ],
+    "tmax": 20,
+    "blame": 52.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "buildBar",
+    "n": 3.0,
+    "kinds": {
+     "insert": 9
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ],
+     [
+      "div.rd-acc-body",
+      3
+     ]
+    ],
+    "lines": [
+     39779,
+     39780
+    ],
+    "tmax": 2103,
+    "blame": 51.0
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "fillDef",
+    "n": 12.0,
+    "kinds": {
+     "html": 27,
+     "text": 9
+    },
+    "targets": [
+     [
+      "select#bp388Type",
+      9
+     ],
+     [
+      "select#bp388Pay",
+      9
+     ],
+     [
+      "select#bp388Fee",
+      9
+     ],
+     [
+      "small#bp388PrintNote.bp388-note",
+      9
+     ]
+    ],
+    "lines": [
+     49693,
+     49694,
+     49698
+    ],
+    "tmax": 4210,
+    "blame": 50.7
+   },
+   {
+    "part": "js/116-bpvoiceaddr.js",
+    "fn": "mount",
+    "n": 4.0,
+    "kinds": {
+     "attr": 6,
+     "append": 6
+    },
+    "targets": [
+     [
+      "input#address.has-mic2",
+      6
+     ],
+     [
+      "div#addressField.field.full",
+      6
+     ]
+    ],
+    "lines": [
+     39651,
+     39661
+    ],
+    "tmax": 90,
+    "blame": 44.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "sync",
+    "n": 25.0,
+    "kinds": {
+     "text": 72,
+     "class": 3
+    },
+    "targets": [
+     [
+      "b",
+      24
+     ],
+     [
+      "i",
+      24
+     ],
+     [
+      "span.e.ph",
+      21
+     ],
+     [
+      "span.e",
+      3
+     ],
+     [
+      "button#bpcFav.bpc-q",
+      3
+     ]
+    ],
+    "lines": [
+     45987,
+     45988,
+     45991
+    ],
+    "tmax": 7150,
+    "blame": 42.0
+   },
+   {
+    "part": "js/337-bpsalaquickjs.js",
+    "fn": "?",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "head",
+      3
+     ]
+    ],
+    "lines": [
+     55676
+    ],
+    "tmax": 1909,
+    "blame": 40.0
+   },
+   {
+    "part": "js/338-bpreviewcampaign.js",
+    "fn": "?",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "head",
+      3
+     ]
+    ],
+    "lines": [
+     55990
+    ],
+    "tmax": 1910,
+    "blame": 40.0
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "fn": "apply",
+    "n": 1.0,
+    "kinds": {
+     "class": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      3
+     ]
+    ],
+    "lines": [
+     56150
+    ],
+    "tmax": 1912,
+    "blame": 40.0
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "fn": "applyCfg",
+    "n": 1.0,
+    "kinds": {
+     "class": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      3
+     ]
+    ],
+    "lines": [
+     56190
+    ],
+    "tmax": 1912,
+    "blame": 40.0
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "fn": "ui",
+    "n": 4.0,
+    "kinds": {
+     "append": 3,
+     "text": 9
+    },
+    "targets": [
+     [
+      "div#bpTrSyncSt",
+      9
+     ],
+     [
+      "div#translationsSection",
+      3
+     ]
+    ],
+    "lines": [
+     37164,
+     37165,
+     37166
+    ],
+    "tmax": 2999,
+    "blame": 39.3
+   }
+  ],
+  "top_moved": [
+   {
+    "el": "button@⚙️",
+    "n": 17.0,
+    "appear": 35.0,
+    "kinds": {
+     "move": 27,
+     "hide": 24
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154
+    ]
+   },
+   {
+    "el": "button@👶Baby",
+    "n": 15.0,
+    "appear": 33.0,
+    "kinds": {
+     "move": 27,
+     "hide": 18
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154
+    ]
+   },
+   {
+    "el": "button@🍟+3",
+    "n": 15.0,
+    "appear": 33.0,
+    "kinds": {
+     "move": 27,
+     "hide": 18
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154,
+     2154
+    ]
+   },
+   {
+    "el": "button@XL13,00 €",
+    "n": 3.0,
+    "appear": 7.0,
+    "kinds": {
+     "move": 6,
+     "hide": 3
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     2473
+    ]
+   },
+   {
+    "el": "button@XL14,00 €",
+    "n": 3.0,
+    "appear": 7.0,
+    "kinds": {
+     "move": 6,
+     "hide": 3
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     2473
+    ]
+   },
+   {
+    "el": "button@XL15,00 €",
+    "n": 3.0,
+    "appear": 7.0,
+    "kinds": {
+     "move": 6,
+     "hide": 3
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     2473
+    ]
+   },
+   {
+    "el": "button#resOpenBtn.secondary.btn-sm",
+    "n": 8.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     420,
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bpLangBtn.secondary.bp-theme-btn",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     420,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bpThemeBtn.secondary.bp-theme-btn",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     420,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bpStrRm.secondary.btn-sm",
+    "n": 7.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#pushBtn.sound-btn",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#soundToggleBtn.sound-btn.off",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#autoPrintToggleBtn.secondary.btn-sm",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#thermalToggleBtn.secondary.btn-sm",
+    "n": 7.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#directPrintBtn.secondary.btn-sm",
+    "n": 7.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#pkExitBtn.rd-exit",
+    "n": 8.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 24
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button@XL16,00 €",
+    "n": 2.7,
+    "appear": 4.7,
+    "kinds": {
+     "move": 3,
+     "hide": 5
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     3133
+    ]
+   },
+   {
+    "el": "button@XL17,00 €",
+    "n": 2.7,
+    "appear": 4.7,
+    "kinds": {
+     "move": 3,
+     "hide": 5
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     3133
+    ]
+   },
+   {
+    "el": "button@XL12,00 €",
+    "n": 2.7,
+    "appear": 4.7,
+    "kinds": {
+     "move": 3,
+     "hide": 5
+    },
+    "ts": [
+     2154,
+     2154,
+     2154,
+     2290,
+     2290,
+     2290,
+     2473,
+     3133
+    ]
+   },
+   {
+    "el": "div#newTab",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 10,
+     "resize": 11
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2154,
+     2290,
+     2362,
+     2414
+    ]
+   },
+   {
+    "el": "div#bpHdrR",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "resize": 15,
+     "move": 6
+    },
+    "ts": [
+     420,
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bpAccBtn.secondary.btn-sm",
+    "n": 6.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     2154,
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "div#bpMenu",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 6
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     488,
+     2154,
+     2290
+    ]
+   },
+   {
+    "el": "div#bpmGrid.bpm-grid",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 3
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     488,
+     2154,
+     2290
+    ]
+   },
+   {
+    "el": "div#userBar",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "resize": 13,
+     "move": 6
+    },
+    "ts": [
+     420,
+     2154,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bp35LateBtn",
+    "n": 5.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 14,
+     "resize": 1
+    },
+    "ts": [
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button#bpQuietBtn.secondary.bp-theme-btn",
+    "n": 4.3,
+    "appear": 1.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     2290,
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "input#bpmQ",
+    "n": 5.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 2
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2154,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpmPadBtn.bpm-x",
+    "n": 5.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 15
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2154,
+     2290
+    ]
+   },
+   {
+    "el": "button.secondary.btn-sm@🔄 Cambia utente",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     1983,
+     2154,
+     2290,
+     2362,
+     2414
+    ]
+   },
+   {
+    "el": "button#bpmMic.bpm-ib",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpmLang.bpm-ib",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpmSort.bpm-ib",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpmZm",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "b#bpmZv",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpmZp",
+    "n": 4.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13
+    },
+    "ts": [
+     393,
+     401,
+     420,
+     438,
+     2290
+    ]
+   },
+   {
+    "el": "button#bpSyncBtn",
+    "n": 3.3,
+    "appear": 1.0,
+    "kinds": {
+     "move": 8,
+     "resize": 2
+    },
+    "ts": [
+     2362,
+     2414,
+     3288,
+     3341
+    ]
+   },
+   {
+    "el": "button.bpm-main@MargheritaPomodoro",
+    "n": 1.0,
+    "appear": 3.0,
+    "kinds": {
+     "move": 2,
+     "resize": 1
+    },
+    "ts": [
+     2154,
+     2290,
+     2473,
+     3133
+    ]
+   },
+   {
+    "el": "button.bpm-main@MarinaraPomodoro ·",
+    "n": 1.0,
+    "appear": 3.0,
+    "kinds": {
+     "move": 2,
+     "resize": 1
+    },
+    "ts": [
+     2154,
+     2290,
+     2473,
+     3133
+    ]
+   },
+   {
+    "el": "button.bpm-main@DiavolaPomodoro · ",
+    "n": 1.0,
+    "appear": 3.0,
+    "kinds": {
+     "move": 2,
+     "resize": 1
+    },
+    "ts": [
+     2154,
+     2290,
+     2473,
+     3133
+    ]
+   }
+  ],
+  "intervals": [
+   {
+    "part": "js/040-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/050-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1000,
+    "count": 15
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.21-v43-lista-extra-modificabile-durante-l-o.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/097-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/101-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/133-bptouchrescue.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/144-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/145-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/147-v114js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/149-v117js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/165-v121js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/171-bp-guide-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/187-bpparjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/191-bpcustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/193-bpcarteditjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/205-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/210-bptblpickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/218-bpcatorderjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/236-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/258-bpslimcartjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/260-bpvoicecustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/262-bpcashmainjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/274-bprestoquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/282-bprubricanav.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/288-bplayoutv2js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/291-bpwcjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/308-bp-lettura-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/311-bpvoicedock.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/312-bptableslip.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/321-bpccjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/325-bpstilljs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/329-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/337-bpsalaquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/135-bpscrollfixjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/323-bpvoucherjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/116-bpvoiceaddr.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/142-script.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1400,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 1500,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/093-bptrtool.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/115-bpgeo.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/161-bpprepcard.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/163-v120js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/200-bpgirislots.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/241-bp-pizzaiolo.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/285-bptrackcfg.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/315-bpqtilesjs.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/299-bppendjs.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2100,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2400,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/263-bpv-voice-boost.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3000,
+    "count": 2
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/018-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.13-function.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 4000,
+    "count": 2
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/256-script.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/336-bpsalajs.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.25-v56-promo-fedelt-multiple-giorni-date-pr.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/327-script.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/338-bpreviewcampaign.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 25000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "npm/@supabase/supabase-js@2.119.2",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/174-script.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.12-function.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 300000,
+    "count": 1
+   }
+  ],
+  "n_intervals": 186,
+  "errors": [],
+  "frames": 371
+ },
+ "phone-landscape": {
+  "timing_ms": {
+   "first-paint": 113,
+   "first-contentful-paint": 184,
+   "dcl": 3025,
+   "load": 3204,
+   "appVisible": 422,
+   "reveal": 422,
+   "stableFrom": 4628
+  },
+  "cls_total": 0.5319,
+  "cls_after_app": 0.5319,
+  "shift_sources": [
+   [
+    "div.grid",
+    1.2789847772317136
+   ],
+   [
+    "section.panel",
+    1.2789847772317136
+   ],
+   [
+    "button.hd",
+    1.2101012166261316
+   ],
+   [
+    "button",
+    0.708269474599744
+   ],
+   [
+    "button.par-t",
+    0.5018317420263876
+   ],
+   [
+    "div#newTab",
+    0.1699992605925223
+   ],
+   [
+    "div.bpo-seg.four",
+    0.11445492226104258
+   ],
+   [
+    "details#rdAccCust.rd-acc",
+    0.07713452550701828
+   ],
+   [
+    "div.extra-box",
+    0.07713452550701828
+   ],
+   [
+    "details#rdAccNote.rd-acc",
+    0.07713452550701828
+   ],
+   [
+    "button.secondary.btn-sm",
+    0.04365174869710472
+   ],
+   [
+    "div#p64Mid",
+    0.03732039675402429
+   ]
+  ],
+  "writes_after_first_paint": 1417,
+  "elements_changed": 148,
+  "element_changes": 597.2,
+  "elements_appeared_late": 88,
+  "top_writers": [
+   {
+    "part": "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
+    "fn": "?",
+    "n": 90.0,
+    "kinds": {
+     "html": 270
+    },
+    "targets": [
+     [
+      "h1",
+      54
+     ],
+     [
+      "button.secondary.btn-sm",
+      36
+     ],
+     [
+      "button.secondary",
+      27
+     ],
+     [
+      "button.green",
+      27
+     ],
+     [
+      "button.blue.btn-sm",
+      18
+     ]
+    ],
+    "lines": [
+     25007,
+     25061
+    ],
+    "tmax": 4341,
+    "blame": 2420.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "fn": "?",
+    "n": 44.0,
+    "kinds": {
+     "append": 132
+    },
+    "targets": [
+     [
+      "div#adminMenuList.menu-admin-list",
+      90
+     ],
+     [
+      "div#statusFilters.status-filters",
+      42
+     ]
+    ],
+    "lines": [
+     16816,
+     16856,
+     17292
+    ],
+    "tmax": 3330,
+    "blame": 1560.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.24-b38-15-guida-messaggi-di-sistema-a.js",
+    "fn": "?",
+    "n": 163.0,
+    "kinds": {
+     "attr": 489
+    },
+    "targets": [
+     [
+      "span.bpm-grip",
+      216
+     ],
+     [
+      "button.mic-btn.clr",
+      48
+     ],
+     [
+      "button.mic-btn",
+      45
+     ],
+     [
+      "button.bpm-chip.on",
+      30
+     ],
+     [
+      "button.mic-btn.inline",
+      24
+     ]
+    ],
+    "lines": [
+     29935
+    ],
+    "tmax": 7986,
+    "blame": 1151.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "fn": "?",
+    "n": 24.0,
+    "kinds": {
+     "insert": 72
+    },
+    "targets": [
+     [
+      "div.admin-actions",
+      72
+     ]
+    ],
+    "lines": [
+     21325
+    ],
+    "tmax": 58,
+    "blame": 1032.0
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "fn": "?",
+    "n": 192.0,
+    "kinds": {
+     "insert": 360,
+     "class": 216
+    },
+    "targets": [
+     [
+      "div.bpm-tile",
+      432
+     ],
+     [
+      "div.bpm-tile.pa",
+      144
+     ]
+    ],
+    "lines": [
+     41333
+    ],
+    "tmax": 4186,
+    "blame": 987.3
+   },
+   {
+    "part": "js/163-v120js.js",
+    "fn": "?",
+    "n": 24.0,
+    "kinds": {
+     "insert": 72
+    },
+    "targets": [
+     [
+      "div.bp-set-card",
+      27
+     ],
+     [
+      "div#bpSalaSet.bp-set-card",
+      3
+     ],
+     [
+      "div#bpGuideCard.bp-set-card",
+      3
+     ],
+     [
+      "div#bpwCard.bp-set-card",
+      3
+     ],
+     [
+      "div#bpP5Card.bp-set-card",
+      3
+     ]
+    ],
+    "lines": [
+     43324
+    ],
+    "tmax": 6305,
+    "blame": 359.7
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "?",
+    "n": 25.0,
+    "kinds": {
+     "append": 60,
+     "class": 9,
+     "text": 3,
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div#bpSmFoot",
+      57
+     ],
+     [
+      "div#bpSmChips",
+      6
+     ],
+     [
+      "button.green.btn-sm",
+      6
+     ],
+     [
+      "button.blue.btn-sm",
+      3
+     ],
+     [
+      "button.secondary.btn-sm",
+      3
+     ]
+    ],
+    "lines": [
+     50023,
+     50036,
+     50037
+    ],
+    "tmax": 6918,
+    "blame": 302.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "MutationObserver.sync",
+    "n": 26.0,
+    "kinds": {
+     "text": 72,
+     "class": 3,
+     "style:--bpc-img": 3
+    },
+    "targets": [
+     [
+      "span.e.ph",
+      24
+     ],
+     [
+      "b",
+      24
+     ],
+     [
+      "i",
+      24
+     ],
+     [
+      "span.e",
+      6
+     ]
+    ],
+    "lines": [
+     45987,
+     45988
+    ],
+    "tmax": 4190,
+    "blame": 258.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "?",
+    "n": 23.0,
+    "kinds": {
+     "class": 9,
+     "text": 60
+    },
+    "targets": [
+     [
+      "span.bpf-n",
+      60
+     ],
+     [
+      "button.bpf-chip",
+      9
+     ]
+    ],
+    "lines": [
+     39864,
+     39865
+    ],
+    "tmax": 3389,
+    "blame": 250.0
+   },
+   {
+    "part": "js/241-bp-pizzaiolo.js",
+    "fn": "?",
+    "n": 2.0,
+    "kinds": {
+     "append": 6
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ]
+    ],
+    "lines": [
+     47031
+    ],
+    "tmax": 3112,
+    "blame": 208.7
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "fn": "?",
+    "n": 2.0,
+    "kinds": {
+     "append": 6
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ]
+    ],
+    "lines": [
+     47248
+    ],
+    "tmax": 3127,
+    "blame": 208.7
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "build",
+    "n": 9.0,
+    "kinds": {
+     "insert": 6,
+     "text": 3,
+     "attr": 3,
+     "append": 9,
+     "style:cssText": 6
+    },
+    "targets": [
+     [
+      "div.rd-acc-body",
+      6
+     ],
+     [
+      "button.secondary.btn-sm",
+      6
+     ],
+     [
+      "div#bpSmTools",
+      6
+     ],
+     [
+      "button#bpSmartBack.secondary.bp-keep",
+      3
+     ],
+     [
+      "button#bpInkBtn.voice-btn.bp-keep",
+      3
+     ]
+    ],
+    "lines": [
+     50014,
+     50019,
+     50021
+    ],
+    "tmax": 3398,
+    "blame": 198.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "fn": "?",
+    "n": 91.0,
+    "kinds": {
+     "text": 3,
+     "style:--cc": 270
+    },
+    "targets": [
+     [
+      "div.bpm-tile.pa",
+      216
+     ],
+     [
+      "button.bpm-chip.bpc-ph",
+      54
+     ],
+     [
+      "b",
+      3
+     ]
+    ],
+    "lines": [
+     31617,
+     31628,
+     31629
+    ],
+    "tmax": 4189,
+    "blame": 190.0
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "fn": "mount",
+    "n": 9.0,
+    "kinds": {
+     "append": 3,
+     "style:--bpc": 12,
+     "attr": 6,
+     "html": 3,
+     "text": 3
+    },
+    "targets": [
+     [
+      "div#userBar",
+      12
+     ],
+     [
+      "button#bpSyncBtn",
+      9
+     ],
+     [
+      "header.no-print",
+      3
+     ],
+     [
+      "small",
+      3
+     ]
+    ],
+    "lines": [
+     40310,
+     40315,
+     40316
+    ],
+    "tmax": 3391,
+    "blame": 183.3
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "fn": "ensureUI",
+    "n": 3.0,
+    "kinds": {
+     "append": 6,
+     "insert": 3
+    },
+    "targets": [
+     [
+      "head",
+      3
+     ],
+     [
+      "body.bp-v40.bp-filt-fold",
+      3
+     ],
+     [
+      "div.tabs",
+      3
+     ]
+    ],
+    "lines": [
+     51548,
+     51549,
+     51554
+    ],
+    "tmax": 4272,
+    "blame": 181.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
+    "fn": "retitle",
+    "n": 6.0,
+    "kinds": {
+     "text": 18
+    },
+    "targets": [
+     [
+      "b",
+      9
+     ],
+     [
+      "span",
+      9
+     ]
+    ],
+    "lines": [
+     25073,
+     25074
+    ],
+    "tmax": 4341,
+    "blame": 161.3
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "fn": "mountBar",
+    "n": 3.0,
+    "kinds": {
+     "insert": 9
+    },
+    "targets": [
+     [
+      "div#ordersTab.hidden",
+      9
+     ]
+    ],
+    "lines": [
+     45166,
+     45167,
+     45168
+    ],
+    "tmax": 3101,
+    "blame": 157.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "sync",
+    "n": 23.0,
+    "kinds": {
+     "text": 66,
+     "class": 3
+    },
+    "targets": [
+     [
+      "b",
+      22
+     ],
+     [
+      "i",
+      22
+     ],
+     [
+      "span.e.ph",
+      19
+     ],
+     [
+      "span.e",
+      3
+     ],
+     [
+      "button#bpcFav.bpc-q",
+      3
+     ]
+    ],
+    "lines": [
+     45987,
+     45988,
+     45991
+    ],
+    "tmax": 7370,
+    "blame": 156.7
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "?",
+    "n": 13.3,
+    "kinds": {
+     "class": 20,
+     "text": 20
+    },
+    "targets": [
+     [
+      "div.bp388-st.bp388-sync",
+      37
+     ],
+     [
+      "div.bp388-sync.bp388-st",
+      3
+     ]
+    ],
+    "lines": [
+     49646
+    ],
+    "tmax": 7692,
+    "blame": 154.0
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "paintVocSum",
+    "n": 11.3,
+    "kinds": {
+     "class": 17,
+     "text": 17
+    },
+    "targets": [
+     [
+      "div#bp388VocSum.bp388-st",
+      34
+     ]
+    ],
+    "lines": [
+     49762,
+     49763
+    ],
+    "tmax": 7693,
+    "blame": 154.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "?",
+    "n": 72.0,
+    "kinds": {
+     "attr": 72,
+     "style:--bpc-img": 72,
+     "class": 72
+    },
+    "targets": [
+     [
+      "button.bpm-chip",
+      189
+     ],
+     [
+      "button.bpm-chip.on",
+      27
+     ]
+    ],
+    "lines": [
+     45914
+    ],
+    "tmax": 4187,
+    "blame": 152.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "refreshComposer",
+    "n": 5.0,
+    "kinds": {
+     "text": 3,
+     "html": 12
+    },
+    "targets": [
+     [
+      "span#rdAccIngSum.rd-acc-sum",
+      3
+     ],
+     [
+      "div#pkIngChips.rd-chips",
+      3
+     ],
+     [
+      "div#pkSizeSeg.rd-seglist",
+      3
+     ],
+     [
+      "div#pkQtyStep.rd-qty",
+      3
+     ],
+     [
+      "button#pkAddCartBtn.green",
+      3
+     ]
+    ],
+    "lines": [
+     12050,
+     12051,
+     12057
+    ],
+    "tmax": 46,
+    "blame": 143.3
+   },
+   {
+    "part": "js/266-bp388.js",
+    "fn": "fillDef",
+    "n": 12.0,
+    "kinds": {
+     "html": 27,
+     "text": 9
+    },
+    "targets": [
+     [
+      "select#bp388Type",
+      9
+     ],
+     [
+      "select#bp388Pay",
+      9
+     ],
+     [
+      "select#bp388Fee",
+      9
+     ],
+     [
+      "small#bp388PrintNote.bp388-note",
+      9
+     ]
+    ],
+    "lines": [
+     49693,
+     49694,
+     49698
+    ],
+    "tmax": 6728,
+    "blame": 133.3
+   },
+   {
+    "part": "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "fn": "renderAdminMenu",
+    "n": 3.0,
+    "kinds": {
+     "html": 9
+    },
+    "targets": [
+     [
+      "div#menuStats.stats-bar",
+      3
+     ],
+     [
+      "select#adminCategorySelect.cat-select",
+      3
+     ],
+     [
+      "div#adminMenuList.menu-admin-list",
+      3
+     ]
+    ],
+    "lines": [
+     16788,
+     16796,
+     16806
+    ],
+    "tmax": 49,
+    "blame": 129.0
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "fn": "updateBadge",
+    "n": 4.0,
+    "kinds": {
+     "text": 6,
+     "class": 6
+    },
+    "targets": [
+     [
+      "span#bpPnBadge.bpPnB",
+      12
+     ]
+    ],
+    "lines": [
+     51683
+    ],
+    "tmax": 7754,
+    "blame": 120.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "onProductDropdownChange",
+    "n": 4.0,
+    "kinds": {
+     "text": 3,
+     "html": 9
+    },
+    "targets": [
+     [
+      "span#ddBaseIngText.muted",
+      3
+     ],
+     [
+      "select#ddSizeSelect.dd-select-big",
+      3
+     ],
+     [
+      "select#ddRemoveIngSelect.dd-select-big.senza",
+      3
+     ],
+     [
+      "select#ddAddIngSelect.dd-select-big.extra",
+      3
+     ]
+    ],
+    "lines": [
+     12366,
+     12376,
+     12380
+    ],
+    "tmax": 44,
+    "blame": 114.7
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "fn": "mkBar",
+    "n": 5.0,
+    "kinds": {
+     "append": 15
+    },
+    "targets": [
+     [
+      "div#p64Bar",
+      12
+     ],
+     [
+      "body.bp-v40.bp-filt-fold",
+      3
+     ]
+    ],
+    "lines": [
+     56160,
+     56163
+    ],
+    "tmax": 3230,
+    "blame": 111.7
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "fn": "?",
+    "n": 27.3,
+    "kinds": {
+     "attr": 82
+    },
+    "targets": [
+     [
+      "button.par-t.on",
+      41
+     ],
+     [
+      "button.par-t",
+      41
+     ]
+    ],
+    "lines": [
+     44469
+    ],
+    "tmax": 7321,
+    "blame": 111.3
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "fn": "?",
+    "n": 2.0,
+    "kinds": {
+     "class": 3,
+     "text": 3
+    },
+    "targets": [
+     [
+      "span#bp23ConnBadge.bp23-conn-pill",
+      3
+     ],
+     [
+      "span#bp23ConnTxt",
+      3
+     ]
+    ],
+    "lines": [
+     19944,
+     19945
+    ],
+    "tmax": 3830,
+    "blame": 106.0
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "fn": "refresh",
+    "n": 1.0,
+    "kinds": {
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div.field.full",
+      3
+     ]
+    ],
+    "lines": [
+     47188
+    ],
+    "tmax": 3124,
+    "blame": 104.3
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "fn": "put",
+    "n": 1.0,
+    "kinds": {
+     "html": 3
+    },
+    "targets": [
+     [
+      "div#ovLine",
+      3
+     ]
+    ],
+    "lines": [
+     47180
+    ],
+    "tmax": 3125,
+    "blame": 104.3
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "?",
+    "n": 32.7,
+    "kinds": {
+     "append": 98
+    },
+    "targets": [
+     [
+      "div#opsChips.ops-chips",
+      98
+     ]
+    ],
+    "lines": [
+     725,
+     726
+    ],
+    "tmax": 4474,
+    "blame": 102.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.06-function-addvoiceitemtocart-p-size-pri.js",
+    "fn": "bpCartBase",
+    "n": 8.0,
+    "kinds": {
+     "html": 18,
+     "text": 6
+    },
+    "targets": [
+     [
+      "div#cart",
+      12
+     ],
+     [
+      "div#subtotalsBox.subtotals-box",
+      6
+     ],
+     [
+      "span#total",
+      6
+     ]
+    ],
+    "lines": [
+     16083,
+     16084,
+     16147
+    ],
+    "tmax": 4165,
+    "blame": 102.7
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "fn": "label",
+    "n": 2.0,
+    "kinds": {
+     "text": 3,
+     "class": 3
+    },
+    "targets": [
+     [
+      "b#bpKzV",
+      3
+     ],
+     [
+      "button.kz-t",
+      3
+     ]
+    ],
+    "lines": [
+     47738,
+     47739
+    ],
+    "tmax": 3051,
+    "blame": 102.0
+   },
+   {
+    "part": "js/093-bptrtool.js",
+    "fn": "paint",
+    "n": 2.0,
+    "kinds": {
+     "text": 6
+    },
+    "targets": [
+     [
+      "span#trtFrom.trt-lang",
+      3
+     ],
+     [
+      "span#trtTo.trt-lang",
+      3
+     ]
+    ],
+    "lines": [
+     36936,
+     36937
+    ],
+    "tmax": 3058,
+    "blame": 102.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "fn": "measure",
+    "n": 3.0,
+    "kinds": {
+     "style:--p64-left": 6,
+     "style:--p64-bot": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      9
+     ]
+    ],
+    "lines": [
+     31536
+    ],
+    "tmax": 2856,
+    "blame": 90.7
+   },
+   {
+    "part": "js/097-script.js",
+    "fn": "mount",
+    "n": 9.0,
+    "kinds": {
+     "insert": 3,
+     "append": 3,
+     "class": 3,
+     "attr": 18
+    },
+    "targets": [
+     [
+      "textarea#voiceSmartInput",
+      18
+     ],
+     [
+      "div.voice-actions-bar",
+      6
+     ],
+     [
+      "button#bpSmartBack.secondary",
+      3
+     ]
+    ],
+    "lines": [
+     38053,
+     38057,
+     38059
+    ],
+    "tmax": 164,
+    "blame": 90.0
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "fn": "fit",
+    "n": 3.3,
+    "kinds": {
+     "style:--bpcp-z": 3,
+     "style:--bpcp-up": 4,
+     "style:--bpcp-h": 3
+    },
+    "targets": [
+     [
+      "section.panel",
+      10
+     ]
+    ],
+    "lines": [
+     56338,
+     56339,
+     56340
+    ],
+    "tmax": 3646,
+    "blame": 90.0
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "fn": "ResizeObserver.updateSafeAreasAndOffsets",
+    "n": 3.3,
+    "kinds": {
+     "style:--p64-top": 4,
+     "style:--bp-hdr": 6
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      10
+     ]
+    ],
+    "lines": [
+     31904,
+     31905
+    ],
+    "tmax": 112,
+    "blame": 87.0
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "fn": "refresh",
+    "n": 12.7,
+    "kinds": {
+     "text": 11,
+     "class": 19,
+     "html": 8
+    },
+    "targets": [
+     [
+      "div#bpGqBadge",
+      22
+     ],
+     [
+      "div#bpGqLine.gq-line",
+      8
+     ],
+     [
+      "i",
+      8
+     ]
+    ],
+    "lines": [
+     38882,
+     38883,
+     38890
+    ],
+    "tmax": 7617,
+    "blame": 86.7
+   }
+  ],
+  "top_moved": [
+   {
+    "el": "button@⚙️",
+    "n": 22.0,
+    "appear": 40.0,
+    "kinds": {
+     "move": 36,
+     "hide": 24,
+     "show": 6
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921
+    ]
+   },
+   {
+    "el": "button@👶Baby",
+    "n": 19.0,
+    "appear": 39.0,
+    "kinds": {
+     "move": 48,
+     "hide": 9
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921
+    ]
+   },
+   {
+    "el": "button@🍟+3",
+    "n": 19.0,
+    "appear": 37.0,
+    "kinds": {
+     "move": 36,
+     "hide": 15,
+     "show": 6
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921,
+     2921
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🍕Pizze Classiche1",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🍕Pizze Speciali5",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🥪Panini3",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🍟Fritti2",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🍰Dolci1",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.bpm-chip.bpc-ph@🥤Bevande3",
+    "n": 13.7,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4,
+     "paint": 37
+    },
+    "ts": [
+     2921,
+     3059,
+     3309,
+     3324,
+     3354,
+     3363,
+     3379,
+     3395
+    ]
+   },
+   {
+    "el": "button.mic-btn@🎤",
+    "n": 15.3,
+    "appear": 1.0,
+    "kinds": {
+     "move": 31,
+     "show": 3,
+     "hide": 12
+    },
+    "ts": [
+     589,
+     589,
+     589,
+     607,
+     607,
+     607,
+     654,
+     743
+    ]
+   },
+   {
+    "el": "button.mic-btn.clr@✖",
+    "n": 15.3,
+    "appear": 1.0,
+    "kinds": {
+     "move": 31,
+     "show": 3,
+     "hide": 12
+    },
+    "ts": [
+     589,
+     589,
+     589,
+     607,
+     607,
+     607,
+     654,
+     743
+    ]
+   },
+   {
+    "el": "button@XL13,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "button@XL14,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "button@XL15,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "button@XL16,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "button@XL17,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "button@XL12,00 €",
+    "n": 3.7,
+    "appear": 7.0,
+    "kinds": {
+     "move": 8,
+     "hide": 3
+    },
+    "ts": [
+     2921,
+     2921,
+     2921,
+     3059,
+     3059,
+     3059,
+     3309,
+     3309
+    ]
+   },
+   {
+    "el": "div#userBar",
+    "n": 7.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 23
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     2743,
+     3059,
+     3245,
+     3354,
+     3889
+    ]
+   },
+   {
+    "el": "button.secondary.btn-sm@🧹",
+    "n": 7.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 22
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3106,
+     3245
+    ]
+   },
+   {
+    "el": "button.on@Contanti",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button@Carta",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button@App",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button@Da pagare",
+    "n": 7.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 21
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "div#bpOrder",
+    "n": 6.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18,
+     "resize": 2
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button.on@Domicilio",
+    "n": 6.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18,
+     "resize": 2
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button@Ritiro",
+    "n": 6.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 20
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "button@Tavolo",
+    "n": 6.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 20
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3245
+    ]
+   },
+   {
+    "el": "input#bpmQ",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 6
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3324
+    ]
+   },
+   {
+    "el": "button#bpmPadBtn.bpm-x",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 19
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059,
+     3324
+    ]
+   },
+   {
+    "el": "button.bpm-gchip@½🍕Metà",
+    "n": 3.3,
+    "appear": 3.0,
+    "kinds": {
+     "move": 10
+    },
+    "ts": [
+     589,
+     607,
+     2921,
+     3059,
+     3309,
+     3889
+    ]
+   },
+   {
+    "el": "div#bpSplit1.bp-split.on",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 3
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     809,
+     2921,
+     3059
+    ]
+   },
+   {
+    "el": "button#pkUiMinus.secondary.btn-sm",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     3059,
+     3245,
+     3889
+    ]
+   },
+   {
+    "el": "button#pkUiPlus.secondary.btn-sm",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     3059,
+     3245,
+     3889
+    ]
+   },
+   {
+    "el": "button#pushBtn.sound-btn",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     3059,
+     3245,
+     3889
+    ]
+   },
+   {
+    "el": "button#soundToggleBtn.sound-btn.off",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     3059,
+     3245,
+     3889
+    ]
+   },
+   {
+    "el": "button#autoPrintToggleBtn.secondary.btn-sm",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     635,
+     743,
+     871,
+     3059,
+     3245,
+     3889
+    ]
+   },
+   {
+    "el": "div#bpMenu",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 3
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059
+    ]
+   },
+   {
+    "el": "div#bpmCats.bpm-cats",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 3
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059
+    ]
+   },
+   {
+    "el": "div#bpmGrid.bpm-grid",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "resize": 3
+    },
+    "ts": [
+     589,
+     607,
+     743,
+     2921,
+     3059
+    ]
+   },
+   {
+    "el": "span#userEmail.muted",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     635,
+     743,
+     3059,
+     3245,
+     3889
+    ]
+   }
+  ],
+  "intervals": [
+   {
+    "part": "js/040-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/050-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1000,
+    "count": 15
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.21-v43-lista-extra-modificabile-durante-l-o.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/097-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/101-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/133-bptouchrescue.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/144-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/145-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/147-v114js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/149-v117js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/165-v121js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/171-bp-guide-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/187-bpparjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/191-bpcustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/193-bpcarteditjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/205-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/210-bptblpickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/218-bpcatorderjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/236-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/258-bpslimcartjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/260-bpvoicecustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/262-bpcashmainjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/274-bprestoquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/282-bprubricanav.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/288-bplayoutv2js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/291-bpwcjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/308-bp-lettura-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/311-bpvoicedock.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/312-bptableslip.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/321-bpccjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/325-bpstilljs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/329-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/337-bpsalaquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/135-bpscrollfixjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/323-bpvoucherjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/116-bpvoiceaddr.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/142-script.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1400,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 1500,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/093-bptrtool.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/115-bpgeo.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/161-bpprepcard.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/163-v120js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/200-bpgirislots.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/241-bp-pizzaiolo.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/285-bptrackcfg.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/315-bpqtilesjs.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/299-bppendjs.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2100,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2400,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/263-bpv-voice-boost.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3000,
+    "count": 2
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/018-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.13-function.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 4000,
+    "count": 2
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/256-script.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/336-bpsalajs.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.25-v56-promo-fedelt-multiple-giorni-date-pr.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/327-script.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/338-bpreviewcampaign.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 25000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "npm/@supabase/supabase-js@2.119.2",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/174-script.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.12-function.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 300000,
+    "count": 1
+   }
+  ],
+  "n_intervals": 186,
+  "errors": [],
+  "frames": 333
+ },
+ "tablet-landscape": {
+  "timing_ms": {
+   "first-paint": 112,
+   "first-contentful-paint": 158,
+   "dcl": 2568,
+   "load": 2633,
+   "appVisible": 355,
+   "reveal": 355,
+   "stableFrom": 5591
+  },
+  "cls_total": 0.7272,
+  "cls_after_app": 0.7272,
+  "shift_sources": [
+   [
+    "section.panel",
+    3.386214505898953
+   ],
+   [
+    "div.grid",
+    1.7239414335250856
+   ],
+   [
+    "div#bpUR",
+    0.9143006072998048
+   ],
+   [
+    "button.par-t",
+    0.4587445220947266
+   ],
+   [
+    "div#newTab",
+    0.22616729736328123
+   ],
+   [
+    "button#bpmMicIn",
+    0.07096207226514817
+   ],
+   [
+    "button#bpmPadBtn.bpm-x",
+    0.07096207226514817
+   ],
+   [
+    "div#bpSplit1.bp-split.on",
+    0.016648471355438232
+   ],
+   [
+    "div#p64Foot",
+    0.0019937301635742193
+   ],
+   [
+    "div#cart",
+    0.0008141651153564454
+   ]
+  ],
+  "writes_after_first_paint": 1436,
+  "elements_changed": 162,
+  "element_changes": 551.9,
+  "elements_appeared_late": 100,
+  "top_writers": [
+   {
+    "part": "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "fn": "?",
+    "n": 44.0,
+    "kinds": {
+     "append": 132
+    },
+    "targets": [
+     [
+      "div#adminMenuList.menu-admin-list",
+      90
+     ],
+     [
+      "div#statusFilters.status-filters",
+      42
+     ]
+    ],
+    "lines": [
+     16816,
+     16856,
+     17292
+    ],
+    "tmax": 2519,
+    "blame": 2373.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "?",
+    "n": 27.0,
+    "kinds": {
+     "class": 9,
+     "text": 72
+    },
+    "targets": [
+     [
+      "span.bpf-n",
+      72
+     ],
+     [
+      "button.bpf-chip",
+      9
+     ]
+    ],
+    "lines": [
+     39864,
+     39865
+    ],
+    "tmax": 2523,
+    "blame": 1891.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "fn": "?",
+    "n": 24.0,
+    "kinds": {
+     "insert": 72
+    },
+    "targets": [
+     [
+      "div.admin-actions",
+      72
+     ]
+    ],
+    "lines": [
+     21325
+    ],
+    "tmax": 56,
+    "blame": 1848.0
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "fn": "refresh",
+    "n": 14.0,
+    "kinds": {
+     "text": 12,
+     "class": 21,
+     "html": 9
+    },
+    "targets": [
+     [
+      "div#bpGqBadge",
+      24
+     ],
+     [
+      "div#bpGqLine.gq-line",
+      9
+     ],
+     [
+      "i",
+      9
+     ]
+    ],
+    "lines": [
+     38882,
+     38883,
+     38890
+    ],
+    "tmax": 7418,
+    "blame": 1236.7
+   },
+   {
+    "part": "js/123-script.js",
+    "fn": "paint",
+    "n": 8.0,
+    "kinds": {
+     "text": 12,
+     "class": 6,
+     "attr": 6
+    },
+    "targets": [
+     [
+      "button#bpScreenFreeze.ops-chip",
+      12
+     ],
+     [
+      "button#bpScreenFreeze",
+      6
+     ],
+     [
+      "span#bpFreezeNote",
+      6
+     ]
+    ],
+    "lines": [
+     40226,
+     40227,
+     40228
+    ],
+    "tmax": 2417,
+    "blame": 989.3
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "?",
+    "n": 27.0,
+    "kinds": {
+     "append": 66,
+     "class": 9,
+     "text": 3,
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div#bpSmFoot",
+      63
+     ],
+     [
+      "div#bpSmChips",
+      6
+     ],
+     [
+      "button.green.btn-sm",
+      6
+     ],
+     [
+      "button.blue.btn-sm",
+      3
+     ],
+     [
+      "button.secondary.btn-sm",
+      3
+     ]
+    ],
+    "lines": [
+     50023,
+     50036,
+     50037
+    ],
+    "tmax": 7790,
+    "blame": 923.0
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "?",
+    "n": 35.0,
+    "kinds": {
+     "append": 105
+    },
+    "targets": [
+     [
+      "div#opsChips.ops-chips",
+      105
+     ]
+    ],
+    "lines": [
+     725,
+     726
+    ],
+    "tmax": 4305,
+    "blame": 816.7
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "fn": "mount",
+    "n": 9.0,
+    "kinds": {
+     "append": 3,
+     "style:--bpc": 12,
+     "attr": 6,
+     "html": 3,
+     "text": 3
+    },
+    "targets": [
+     [
+      "div#userBar",
+      12
+     ],
+     [
+      "button#bpSyncBtn",
+      9
+     ],
+     [
+      "header.no-print",
+      3
+     ],
+     [
+      "small",
+      3
+     ]
+    ],
+    "lines": [
+     40310,
+     40315,
+     40316
+    ],
+    "tmax": 3132,
+    "blame": 618.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.24-b38-15-guida-messaggi-di-sistema-a.js",
+    "fn": "?",
+    "n": 163.7,
+    "kinds": {
+     "attr": 491
+    },
+    "targets": [
+     [
+      "span.bpm-grip",
+      216
+     ],
+     [
+      "button.mic-btn.clr",
+      48
+     ],
+     [
+      "button.mic-btn",
+      45
+     ],
+     [
+      "button.bpm-chip.on",
+      32
+     ],
+     [
+      "button.mic-btn.inline",
+      24
+     ]
+    ],
+    "lines": [
+     29935
+    ],
+    "tmax": 7975,
+    "blame": 568.3
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "fn": "build",
+    "n": 9.0,
+    "kinds": {
+     "insert": 6,
+     "text": 3,
+     "attr": 3,
+     "append": 9,
+     "style:cssText": 6
+    },
+    "targets": [
+     [
+      "div.rd-acc-body",
+      6
+     ],
+     [
+      "button.secondary.btn-sm",
+      6
+     ],
+     [
+      "div#bpSmTools",
+      6
+     ],
+     [
+      "button#bpSmartBack.secondary.bp-keep",
+      3
+     ],
+     [
+      "button#bpInkBtn.voice-btn.bp-keep",
+      3
+     ]
+    ],
+    "lines": [
+     50014,
+     50019,
+     50021
+    ],
+    "tmax": 2134,
+    "blame": 516.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
+    "fn": "?",
+    "n": 90.0,
+    "kinds": {
+     "html": 270
+    },
+    "targets": [
+     [
+      "h1",
+      54
+     ],
+     [
+      "button.secondary.btn-sm",
+      36
+     ],
+     [
+      "button.secondary",
+      27
+     ],
+     [
+      "button.green",
+      27
+     ],
+     [
+      "button.blue.btn-sm",
+      18
+     ]
+    ],
+    "lines": [
+     25007,
+     25061
+    ],
+    "tmax": 4343,
+    "blame": 480.0
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "fn": "?",
+    "n": 192.0,
+    "kinds": {
+     "insert": 360,
+     "class": 216
+    },
+    "targets": [
+     [
+      "div.bpm-tile",
+      432
+     ],
+     [
+      "div.bpm-tile.pa",
+      144
+     ]
+    ],
+    "lines": [
+     41333
+    ],
+    "tmax": 3033,
+    "blame": 384.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "buildBar",
+    "n": 3.0,
+    "kinds": {
+     "insert": 9
+    },
+    "targets": [
+     [
+      "div.topline",
+      6
+     ],
+     [
+      "div.rd-acc-body",
+      3
+     ]
+    ],
+    "lines": [
+     39779,
+     39780
+    ],
+    "tmax": 2416,
+    "blame": 371.0
+   },
+   {
+    "part": "js/014-script.js",
+    "fn": "applyTiles",
+    "n": 3.0,
+    "kinds": {
+     "style:--bp-tile-min": 3,
+     "style:--bp-tile-font": 3,
+     "style:--bp-cols": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      9
+     ]
+    ],
+    "lines": [
+     412,
+     413,
+     414
+    ],
+    "tmax": 2395,
+    "blame": 341.0
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "fn": "?",
+    "n": 28.7,
+    "kinds": {
+     "attr": 86
+    },
+    "targets": [
+     [
+      "button.par-t.on",
+      43
+     ],
+     [
+      "button.par-t",
+      43
+     ]
+    ],
+    "lines": [
+     44469
+    ],
+    "tmax": 7179,
+    "blame": 330.0
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "refreshComposer",
+    "n": 5.0,
+    "kinds": {
+     "text": 3,
+     "html": 12
+    },
+    "targets": [
+     [
+      "span#rdAccIngSum.rd-acc-sum",
+      3
+     ],
+     [
+      "div#pkIngChips.rd-chips",
+      3
+     ],
+     [
+      "div#pkSizeSeg.rd-seglist",
+      3
+     ],
+     [
+      "div#pkQtyStep.rd-qty",
+      3
+     ],
+     [
+      "button#pkAddCartBtn.green",
+      3
+     ]
+    ],
+    "lines": [
+     12050,
+     12051,
+     12057
+    ],
+    "tmax": 45,
+    "blame": 256.7
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "fn": "ui",
+    "n": 4.0,
+    "kinds": {
+     "append": 3,
+     "text": 9
+    },
+    "targets": [
+     [
+      "div#bpTrSyncSt",
+      9
+     ],
+     [
+      "div#translationsSection",
+      3
+     ]
+    ],
+    "lines": [
+     37164,
+     37165,
+     37166
+    ],
+    "tmax": 3411,
+    "blame": 250.3
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "refreshAlert",
+    "n": 5.0,
+    "kinds": {
+     "insert": 3,
+     "class": 6,
+     "html": 6
+    },
+    "targets": [
+     [
+      "div#bpfStreetAlert.hidden",
+      12
+     ],
+     [
+      "div#suggestAddress.auto-suggest-box.hidden",
+      3
+     ]
+    ],
+    "lines": [
+     39933,
+     39940
+    ],
+    "tmax": 2416,
+    "blame": 247.3
+   },
+   {
+    "part": "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
+    "fn": "renderAdminMenu",
+    "n": 3.0,
+    "kinds": {
+     "html": 9
+    },
+    "targets": [
+     [
+      "div#menuStats.stats-bar",
+      3
+     ],
+     [
+      "select#adminCategorySelect.cat-select",
+      3
+     ],
+     [
+      "div#adminMenuList.menu-admin-list",
+      3
+     ]
+    ],
+    "lines": [
+     16788,
+     16796,
+     16806
+    ],
+    "tmax": 46,
+    "blame": 231.0
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "renderChips",
+    "n": 6.0,
+    "kinds": {
+     "insert": 3,
+     "text": 15
+    },
+    "targets": [
+     [
+      "div#opsChips.ops-chips",
+      15
+     ],
+     [
+      "div#ordersTab.hidden",
+      3
+     ]
+    ],
+    "lines": [
+     722,
+     724
+    ],
+    "tmax": 4305,
+    "blame": 230.3
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "renderTableMap",
+    "n": 6.0,
+    "kinds": {
+     "append": 3,
+     "text": 15
+    },
+    "targets": [
+     [
+      "div#opsTableMap.ops-tmap",
+      15
+     ],
+     [
+      "div#tableSelector.field.full",
+      3
+     ]
+    ],
+    "lines": [
+     757,
+     761
+    ],
+    "tmax": 4305,
+    "blame": 230.3
+   },
+   {
+    "part": "js/017-script.js",
+    "fn": "HTMLDocument.init",
+    "n": 2.0,
+    "kinds": {
+     "append": 6
+    },
+    "targets": [
+     [
+      "div.bp-set-grid",
+      6
+     ]
+    ],
+    "lines": [
+     1157,
+     1158
+    ],
+    "tmax": 2396,
+    "blame": 227.3
+   },
+   {
+    "part": "js/059-consolidated-scripts.02-function-addquick-p-size.js",
+    "fn": "onProductDropdownChange",
+    "n": 4.0,
+    "kinds": {
+     "text": 3,
+     "html": 9
+    },
+    "targets": [
+     [
+      "span#ddBaseIngText.muted",
+      3
+     ],
+     [
+      "select#ddSizeSelect.dd-select-big",
+      3
+     ],
+     [
+      "select#ddRemoveIngSelect.dd-select-big.senza",
+      3
+     ],
+     [
+      "select#ddAddIngSelect.dd-select-big.extra",
+      3
+     ]
+    ],
+    "lines": [
+     12366,
+     12376,
+     12380
+    ],
+    "tmax": 42,
+    "blame": 205.3
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "MutationObserver.sync",
+    "n": 26.0,
+    "kinds": {
+     "text": 72,
+     "class": 3,
+     "style:--bpc-img": 3
+    },
+    "targets": [
+     [
+      "span.e.ph",
+      24
+     ],
+     [
+      "b",
+      24
+     ],
+     [
+      "i",
+      24
+     ],
+     [
+      "span.e",
+      6
+     ]
+    ],
+    "lines": [
+     45987,
+     45988
+    ],
+    "tmax": 3034,
+    "blame": 198.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "sync",
+    "n": 24.0,
+    "kinds": {
+     "text": 69,
+     "class": 3
+    },
+    "targets": [
+     [
+      "b",
+      23
+     ],
+     [
+      "i",
+      23
+     ],
+     [
+      "span.e.ph",
+      20
+     ],
+     [
+      "span.e",
+      3
+     ],
+     [
+      "button#bpcFav.bpc-q",
+      3
+     ]
+    ],
+    "lines": [
+     45987,
+     45988,
+     45991
+    ],
+    "tmax": 7197,
+    "blame": 198.0
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "fn": "ResizeObserver.updateSafeAreasAndOffsets",
+    "n": 4.0,
+    "kinds": {
+     "style:--p64-top": 6,
+     "style:--bp-hdr": 6
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      12
+     ]
+    ],
+    "lines": [
+     31904,
+     31905
+    ],
+    "tmax": 88,
+    "blame": 181.7
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "fn": "?",
+    "n": 91.0,
+    "kinds": {
+     "text": 3,
+     "style:--cc": 270
+    },
+    "targets": [
+     [
+      "div.bpm-tile.pa",
+      216
+     ],
+     [
+      "button.bpm-chip.bpc-ph",
+      54
+     ],
+     [
+      "b",
+      3
+     ]
+    ],
+    "lines": [
+     31617,
+     31628,
+     31629
+    ],
+    "tmax": 3034,
+    "blame": 175.7
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "fn": "mountBar",
+    "n": 3.0,
+    "kinds": {
+     "insert": 9
+    },
+    "targets": [
+     [
+      "div#ordersTab.hidden",
+      9
+     ]
+    ],
+    "lines": [
+     45166,
+     45167,
+     45168
+    ],
+    "tmax": 2348,
+    "blame": 166.0
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "fn": "?",
+    "n": 72.0,
+    "kinds": {
+     "attr": 72,
+     "style:--bpc-img": 72,
+     "class": 72
+    },
+    "targets": [
+     [
+      "button.bpm-chip",
+      189
+     ],
+     [
+      "button.bpm-chip.on",
+      27
+     ]
+    ],
+    "lines": [
+     45914
+    ],
+    "tmax": 3033,
+    "blame": 136.0
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "fn": "drawVie",
+    "n": 2.0,
+    "kinds": {
+     "html": 6
+    },
+    "targets": [
+     [
+      "div#bpfVie.bpf-vie",
+      6
+     ]
+    ],
+    "lines": [
+     39884
+    ],
+    "tmax": 2519,
+    "blame": 126.7
+   },
+   {
+    "part": "js/092-script.js",
+    "fn": "renderTranslationSection",
+    "n": 1.0,
+    "kinds": {
+     "html": 3
+    },
+    "targets": [
+     [
+      "div#translationsSection",
+      3
+     ]
+    ],
+    "lines": [
+     36766
+    ],
+    "tmax": 2412,
+    "blame": 123.7
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "fn": "mount",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "div.brand",
+      3
+     ]
+    ],
+    "lines": [
+     38719
+    ],
+    "tmax": 2412,
+    "blame": 123.7
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "fn": "paint",
+    "n": 1.0,
+    "kinds": {
+     "text": 3
+    },
+    "targets": [
+     [
+      "small",
+      3
+     ]
+    ],
+    "lines": [
+     38694
+    ],
+    "tmax": 2412,
+    "blame": 123.7
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "fn": "mountBadge",
+    "n": 1.0,
+    "kinds": {
+     "insert": 3
+    },
+    "targets": [
+     [
+      "header.no-print",
+      3
+     ]
+    ],
+    "lines": [
+     38908
+    ],
+    "tmax": 2413,
+    "blame": 123.7
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "fn": "mountCard",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "div.bp-set-grid",
+      3
+     ]
+    ],
+    "lines": [
+     38921
+    ],
+    "tmax": 2413,
+    "blame": 123.7
+   },
+   {
+    "part": "js/123-script.js",
+    "fn": "mountButton",
+    "n": 1.0,
+    "kinds": {
+     "insert": 3
+    },
+    "targets": [
+     [
+      "div#ordersTab.hidden",
+      3
+     ]
+    ],
+    "lines": [
+     40269
+    ],
+    "tmax": 2417,
+    "blame": 123.7
+   },
+   {
+    "part": "js/135-bpscrollfixjs.js",
+    "fn": "sync",
+    "n": 1.0,
+    "kinds": {
+     "class": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      3
+     ]
+    ],
+    "lines": [
+     41447
+    ],
+    "tmax": 2419,
+    "blame": 123.7
+   },
+   {
+    "part": "js/014-script.js",
+    "fn": "injectCss",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "head",
+      3
+     ]
+    ],
+    "lines": [
+     400
+    ],
+    "tmax": 2394,
+    "blame": 113.7
+   },
+   {
+    "part": "js/014-script.js",
+    "fn": "?",
+    "n": 1.0,
+    "kinds": {
+     "class": 3
+    },
+    "targets": [
+     [
+      "html.bpz-detail.bph-new",
+      3
+     ]
+    ],
+    "lines": [
+     410
+    ],
+    "tmax": 2395,
+    "blame": 113.7
+   },
+   {
+    "part": "js/015-script.js",
+    "fn": "injectCss",
+    "n": 1.0,
+    "kinds": {
+     "append": 3
+    },
+    "targets": [
+     [
+      "head",
+      3
+     ]
+    ],
+    "lines": [
+     797
+    ],
+    "tmax": 2395,
+    "blame": 113.7
+   }
+  ],
+  "top_moved": [
+   {
+    "el": "button@⚙️",
+    "n": 32.0,
+    "appear": 72.0,
+    "kinds": {
+     "move": 96
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617
+    ]
+   },
+   {
+    "el": "button@👶Baby",
+    "n": 20.0,
+    "appear": 45.0,
+    "kinds": {
+     "move": 60
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617
+    ]
+   },
+   {
+    "el": "button@🍟+3",
+    "n": 20.0,
+    "appear": 45.0,
+    "kinds": {
+     "move": 60
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617,
+     2617
+    ]
+   },
+   {
+    "el": "button@XL13,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button@XL14,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button@XL15,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button@XL16,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button@XL17,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button@XL12,00 €",
+    "n": 5.3,
+    "appear": 12.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     2617,
+     2617,
+     2617,
+     2617,
+     2738,
+     2738,
+     2738,
+     2738
+    ]
+   },
+   {
+    "el": "button.mic-btn@🎤",
+    "n": 12.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 24,
+     "hide": 12
+    },
+    "ts": [
+     522,
+     522,
+     522,
+     522,
+     545,
+     545,
+     545,
+     545
+    ]
+   },
+   {
+    "el": "button.mic-btn.clr@✖",
+    "n": 12.0,
+    "appear": 1.0,
+    "kinds": {
+     "move": 24,
+     "hide": 12
+    },
+    "ts": [
+     522,
+     522,
+     522,
+     522,
+     545,
+     545,
+     545,
+     545
+    ]
+   },
+   {
+    "el": "button.bpm-chip.on@⭐24",
+    "n": 9.3,
+    "appear": 3.0,
+    "kinds": {
+     "move": 23,
+     "resize": 5
+    },
+    "ts": [
+     2617,
+     2738,
+     3032,
+     3061,
+     3078,
+     3493,
+     3510,
+     3516
+    ]
+   },
+   {
+    "el": "div#bpMenu",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 3
+    },
+    "ts": [
+     522,
+     545,
+     621,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "input#bpmQ",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 3
+    },
+    "ts": [
+     522,
+     545,
+     621,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "div#bpmGrid.bpm-grid",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 3
+    },
+    "ts": [
+     522,
+     545,
+     621,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "div#bpSplit1.bp-split.on",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 19
+    },
+    "ts": [
+     522,
+     545,
+     621,
+     641,
+     2617,
+     2738,
+     2863
+    ]
+   },
+   {
+    "el": "div#userBar",
+    "n": 6.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 19
+    },
+    "ts": [
+     564,
+     2436,
+     2617,
+     2738,
+     2863,
+     3297,
+     3662
+    ]
+   },
+   {
+    "el": "button.bpm-gchip@½🍕Metà",
+    "n": 3.0,
+    "appear": 3.0,
+    "kinds": {
+     "move": 9
+    },
+    "ts": [
+     522,
+     545,
+     621,
+     2617,
+     3032,
+     3493
+    ]
+   },
+   {
+    "el": "details#bpAccCart.rd-acc",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16,
+     "resize": 2
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268,
+     3297
+    ]
+   },
+   {
+    "el": "div#cart",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 18
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268,
+     3297
+    ]
+   },
+   {
+    "el": "button.secondary@✖ Azzera",
+    "n": 6.0,
+    "appear": 0.0,
+    "kinds": {
+     "move": 12,
+     "hide": 6
+    },
+    "ts": [
+     522,
+     522,
+     545,
+     545,
+     2617,
+     2617
+    ]
+   },
+   {
+    "el": "button#bpmPadBtn.bpm-x",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button.secondary.btn-sm@🧹",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "div#bpOrder",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button.on@Domicilio",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button@Ritiro",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button@Tavolo",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button.on@Contanti",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button@Carta",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button@App",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button@Da pagare",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "div#subtotalsBox.subtotals-box",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 13,
+     "hide": 3
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     2990
+    ]
+   },
+   {
+    "el": "span#total",
+    "n": 5.3,
+    "appear": 0.0,
+    "kinds": {
+     "move": 16
+    },
+    "ts": [
+     522,
+     545,
+     2617,
+     2738,
+     2863,
+     3268
+    ]
+   },
+   {
+    "el": "button#pkUiMinus.secondary.btn-sm",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     564,
+     2436,
+     2738,
+     2863,
+     3662
+    ]
+   },
+   {
+    "el": "button#pkUiPlus.secondary.btn-sm",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     564,
+     2436,
+     2738,
+     2863,
+     3662
+    ]
+   },
+   {
+    "el": "button#pushBtn.sound-btn",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     564,
+     2436,
+     2738,
+     2863,
+     3662
+    ]
+   },
+   {
+    "el": "button#soundToggleBtn.sound-btn.off",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     564,
+     2436,
+     2738,
+     2863,
+     3662
+    ]
+   },
+   {
+    "el": "button#autoPrintToggleBtn.secondary.btn-sm",
+    "n": 4.7,
+    "appear": 0.0,
+    "kinds": {
+     "move": 14
+    },
+    "ts": [
+     564,
+     2436,
+     2738,
+     2863,
+     3662
+    ]
+   },
+   {
+    "el": "button.bpm-main@MargheritaPomodoro",
+    "n": 1.3,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4
+    },
+    "ts": [
+     2617,
+     2738,
+     2863,
+     3032,
+     3493
+    ]
+   },
+   {
+    "el": "button.bpm-main@MarinaraPomodoro ·",
+    "n": 1.3,
+    "appear": 3.0,
+    "kinds": {
+     "move": 4
+    },
+    "ts": [
+     2617,
+     2738,
+     2863,
+     3032,
+     3493
+    ]
+   }
+  ],
+  "intervals": [
+   {
+    "part": "js/040-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/050-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1000,
+    "count": 15
+   },
+   {
+    "part": "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.21-v43-lista-extra-modificabile-durante-l-o.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.27-pos64-behaviour.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/097-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/101-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/121-bpfscript.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/126-bphdrmodernjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/133-bptouchrescue.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/144-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/145-bpb-js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/147-v114js.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/149-v117js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/165-v121js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/171-bp-guide-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/187-bpparjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/189-bppendjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/191-bpcustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/193-bpcarteditjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/205-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/208-bpcatnavjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/210-bptblpickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/218-bpcatorderjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/236-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/258-bpslimcartjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/260-bpvoicecustjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/262-bpcashmainjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/274-bprestoquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/282-bprubricanav.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/288-bplayoutv2js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/291-bpwcjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 1000,
+    "count": 3
+   },
+   {
+    "part": "js/308-bp-lettura-js.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/311-bpvoicedock.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/312-bptableslip.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/321-bpccjs.js",
+    "ms": 1000,
+    "count": 2
+   },
+   {
+    "part": "js/325-bpstilljs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/329-script.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/337-bpsalaquickjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/135-bpscrollfixjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/323-bpvoucherjs.js",
+    "ms": 1000,
+    "count": 1
+   },
+   {
+    "part": "js/116-bpvoiceaddr.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/142-script.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/259-bptopupjs.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/339-bpcartpro.js",
+    "ms": 1200,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1400,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 1500,
+    "count": 3
+   },
+   {
+    "part": "js/061-bp-merged-patches.01-x.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/093-bptrtool.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/115-bpgeo.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/128-bpphotolib.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/131-bptileart.02-window-bpartkind-kindof.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 1500,
+    "count": 2
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/161-bpprepcard.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/163-v120js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/200-bpgirislots.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/241-bp-pizzaiolo.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/242-bp-forno.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/247-bpv4js.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/285-bptrackcfg.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/315-bpqtilesjs.js",
+    "ms": 1500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 1600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/299-bppendjs.js",
+    "ms": 2000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2100,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 2400,
+    "count": 2
+   },
+   {
+    "part": "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/263-bpv-voice-boost.js",
+    "ms": 2500,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3000,
+    "count": 2
+   },
+   {
+    "part": "js/199-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/228-bpquietjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/269-bpsmartuijs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/018-script.js",
+    "ms": 3000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 3600,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.13-function.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 4000,
+    "count": 2
+   },
+   {
+    "part": "js/061-bp-merged-patches.02-bp-v85-voice.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/160-v119js.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/256-script.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/336-bpsalajs.js",
+    "ms": 4000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.25-v56-promo-fedelt-multiple-giorni-date-pr.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/114-bpgqscript.js",
+    "ms": 5000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 8000,
+    "count": 1
+   },
+   {
+    "part": "js/177-script.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/305-bpannunci.js",
+    "ms": 10000,
+    "count": 1
+   },
+   {
+    "part": "js/061-bp-merged-patches.03-bpv91.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/327-script.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/338-bpreviewcampaign.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/277-bpcallerjs.js",
+    "ms": 15000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/198-bpshiftscript.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/266-bp388.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 20000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 25000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "npm/@supabase/supabase-js@2.119.2",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.01-x.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/110-bpsmartsync.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/280-bpcalllogjs.js",
+    "ms": 30000,
+    "count": 1
+   },
+   {
+    "part": "js/099-script.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 45000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.10-v19-end.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.26-function-menuterms.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/091-bpshop.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/094-bptrsync.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/122-bpstaffaccess.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/174-script.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/248-bp-voicelog.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/293-bppiano.js",
+    "ms": 60000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.05-function-gemnorm-s.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.12-function.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
+    "ms": 300000,
+    "count": 1
+   },
+   {
+    "part": "js/158-v118js.js",
+    "ms": 300000,
+    "count": 1
+   }
+  ],
+  "n_intervals": 186,
+  "errors": [],
+  "frames": 344
+ }
+}
