@@ -3,7 +3,7 @@
    بتغطّي الصفحة من أول لحظة بلون الخلفية والشعار، وبتتشال لما كل السكريبتات تخلص (DOMContentLoaded)
    والواجهة تهدى (مفيش تغيير في الشكل لمدة QUIET ms)، أو بعد MAX ms مهما حصل (مهلة أمان).
    المهلة كمان في CSS (animation) علشان تشتغل حتى لو المعالج مشغول.
-   مفاتيح localStorage: bp_curtain='0' = إيقاف · bp_curtain_max = المهلة (ms، افتراضي 3500) · bp_curtain_log = آخر 10 فتحات.
+   مفاتيح localStorage: bp_curtain='0' = إيقاف · bp_curtain_max = المهلة (ms، افتراضي 3500) · bp_curtain_log = آخر 10 فتحات · bp_curtain_strict='1' = عدّ أي تغيير (قبل b38.144).
    ما بيلمسش body ولا أي طبقة؛ بيحط كلاس على <html> بس. */
 (function(){
   var d = document.documentElement, ls = null;
@@ -49,8 +49,32 @@
   function watch(){
     dcl = now(); lastMut = dcl;
     try {
-      mo = new MutationObserver(function(){ lastMut = now(); });
-      mo.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden']});
+      /* b38.144: بنعدّ بس التغيير اللي ممكن يبان: قيمة اتغيرت فعلاً، في عنصر أبوه ظاهر.
+         الكتابة بنفس القيمة (نفس النص/الكلاس) أو جوه شاشة مقفولة ما بتأخرش الشيل.
+         bp_curtain_strict='1' = السلوك القديم (أي تغيير). */
+      var strict = g('bp_curtain_strict') === '1';
+      var vis = function(n){ try { return !!n && (n === document.body || n === d || (n.isConnected && n.getClientRects().length > 0)); } catch(e){ return true; } };
+      var same = function(a, b){
+        if (a.length !== b.length || !a.length) return false;
+        for (var i = 0; i < a.length; i++){
+          var x = a[i], y = b[i]; if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) return false;
+          if (x.nodeType === 3 ? x.data !== y.data : (x.nodeType === 1 && x.outerHTML !== y.outerHTML)) return false;
+        }
+        return true;
+      };
+      var real = function(r){
+        if (r.type === 'attributes'){
+          if (r.oldValue === r.target.getAttribute(r.attributeName)) return false;
+          return vis(r.target.parentElement || r.target);
+        }
+        if (same(r.removedNodes, r.addedNodes)) return false;
+        return vis(r.target);
+      };
+      mo = new MutationObserver(function(rs){
+        if (strict) { lastMut = now(); return; }
+        for (var i = 0; i < rs.length; i++){ if (real(rs[i])) { lastMut = now(); window.__bpCurtainLast = rs[i]; return; } }
+      });
+      mo.observe(document.body, {subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden']});
     } catch(e){ return lift('nomo'); }
     (function tick(){
       if (done) return;

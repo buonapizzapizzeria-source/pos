@@ -200,6 +200,8 @@
  setInterval(fit,1200); setTimeout(fit,600);
  function tick(){ mkBar(); mkTog(); addX(); }
  apply();
+ /* b38.144: أول تركيب فوراً وعند DOMContentLoaded بدل ما يستنى أول نبضة 500ms */
+ try{ tick(); }catch(e){} document.addEventListener('DOMContentLoaded',function(){ try{ tick(); fit(); }catch(e){} });
  var n=0, iv=setInterval(function(){ tick(); if(++n>60) clearInterval(iv); },500);
  try{ new MutationObserver(function(){ var b=document.getElementById('p64Bar'); if(b&&!b.querySelector('[data-bpcp=vou]')) mkBar(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
