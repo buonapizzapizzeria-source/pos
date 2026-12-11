@@ -12,7 +12,8 @@
    var a=document.createElement('button'); a.type='button'; a.setAttribute('data-bpcp','vou'); a.innerHTML='<span>🎟️</span><b>Sconto</b>';
    var b=document.createElement('button'); b.type='button'; b.setAttribute('data-bpcp','paid'); b.innerHTML='<span>💳</span><b>Pagato</b>';
    var g=document.createElement('button'); g.type='button'; g.id='bpcpGear'; g.innerHTML='<span>🎛️</span><b>Vista</b>';
-   bar.appendChild(a); bar.appendChild(b); bar.appendChild(g); applyCfg();
+   var rp=document.createElement('button'); rp.type='button'; rp.setAttribute('data-bpcp','rep'); rp.innerHTML='<span>🔁</span><b>Ripeti</b>';
+   bar.appendChild(rp); bar.appendChild(a); bar.appendChild(b); bar.appendChild(g); applyCfg();
   }
   if(!document.getElementById('bpcpBk')){
    var k=document.createElement('div'); k.id='bpcpBk'; k.setAttribute('data-bpclose','1'); document.body.appendChild(k);
@@ -27,18 +28,18 @@
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('[data-bpcp],#bpcpBk,#bpCartPaid button,#bpCartVou [data-bpv=cartcode]'):null; if(!t) return;
   if(t.id==='bpcpBk'){ close(); return; }
-  if(t.hasAttribute&&t.hasAttribute('data-bpcp')){ open(t.getAttribute('data-bpcp')); return; }
+  if(t.hasAttribute&&t.hasAttribute('data-bpcp')){ if(t.getAttribute('data-bpcp')==='rep'){ close(); repSheet(); return; } open(t.getAttribute('data-bpcp')); return; }
   setTimeout(close,350);
  },true);
 
 
  /* ===== Personalizza il carrello (densità, testo, cosa mostrare, ordine chip, modo di eliminare) ===== */
- var CHIPS=[['cust','👤 Cliente'],['time','⏰ Orario'],['note','📝 Note'],['extra','➕ Extra'],['cash','💵 Resto'],['vou','🎟️ Sconto'],['paid','💳 Pagato']];
- var DEF={dens:'c',fs:'m',unit:1,menu:1,size:1,del:'swipe',chips:['cust','time','note','extra','cash','vou','paid'],hide:[]};
+ var CHIPS=[['cust','👤 Cliente'],['rep','🔁 Ripeti'],['time','⏰ Orario'],['note','📝 Note'],['extra','➕ Extra'],['cash','💵 Resto'],['vou','🎟️ Sconto'],['paid','💳 Pagato']];
+ var DEF={dens:'c',fs:'m',unit:1,menu:1,size:1,del:'swipe',grp:'a',chips:['cust','rep','time','note','extra','cash','vou','paid'],hide:[]};
  var CFG=load();
  function load(){ var c={}; try{ c=JSON.parse(localStorage.getItem('bp_cp_cfg')||'{}')||{}; }catch(e){} var o={}; for(var k in DEF) o[k]=(c[k]!==undefined?c[k]:DEF[k]); if(!Array.isArray(o.chips)||o.chips.length!==DEF.chips.length) o.chips=DEF.chips.slice(); if(!Array.isArray(o.hide)) o.hide=[]; return o; }
  function save(){ try{ localStorage.setItem('bp_cp_cfg',JSON.stringify(CFG)); }catch(e){} applyCfg(); }
- function chipEl(k){ var b=document.getElementById('p64Bar'); if(!b) return null; return b.querySelector(k==='vou'||k==='paid'?'[data-bpcp='+k+']':'[data-w='+k+']'); }
+ function chipEl(k){ var b=document.getElementById('p64Bar'); if(!b) return null; return b.querySelector(k==='vou'||k==='paid'||k==='rep'?'[data-bpcp='+k+']':'[data-w='+k+']'); }
  function applyCfg(){
   var c=H.classList; c.toggle('bpcp-compact',CFG.dens==='k'); c.toggle('bpcp-fs-s',CFG.fs==='s'); c.toggle('bpcp-fs-l',CFG.fs==='l');
   c.toggle('bpcp-no-unit',!CFG.unit); c.toggle('bpcp-no-menu',!CFG.menu); c.toggle('bpcp-no-size',!CFG.size);
@@ -60,6 +61,7 @@
    +'<div class="sc"><div class="lb">Densità</div>'+seg('dens',[['c','Comoda'],['k','Compatta']])
    +'<div class="lb">Dimensione del testo</div>'+seg('fs',[['s','Piccolo'],['m','Medio'],['l','Grande']])
    +'<div class="lb">Cosa mostrare sugli articoli</div>'+tg('unit','Prezzo unitario')+tg('menu','Pulsante «Menu +3 €»')+tg('size','Etichetta taglia (Normale / Maxi / Baby)')
+   +'<div class="lb">Raggruppa per categoria</div>'+seg('grp',[['0','No'],['a','Auto (da 5 articoli)'],['1','Sempre']])
    +'<div class="lb">Come eliminare un articolo</div>'+seg('del',[['swipe','Scorri'],['btn','Pulsante ✕']])
    +'<div class="lb">Barra rapida (mostra e ordina)</div><div class="cl">'+rows+'</div>'
    +'<button type="button" class="rs" data-reset="1">↺ Ripristina predefiniti</button></div></div>';
@@ -80,6 +82,60 @@
   else if(t.hasAttribute('data-c')){ var k=t.getAttribute('data-c'), i=CFG.hide.indexOf(k); if(t.checked&&i>=0) CFG.hide.splice(i,1); if(!t.checked&&i<0) CFG.hide.push(k); save(); }
  },true);
  if(typeof bpCartAfter==='function') bpCartAfter(addX);
+
+ /* ===== Ripeti un ordine recente ===== */
+ function hm(t){ try{ var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }catch(e){ return ''; } }
+ function eur(n){ try{ return (typeof euro==='function')?euro(n):(Number(n||0).toFixed(2).replace('.',',')+' €'); }catch(e){ return ''; } }
+ function recent(){
+  var out=[]; try{
+   var arr=(typeof orders!=='undefined'&&orders)?orders.slice():[];
+   arr.sort(function(a,b){ return new Date(b.created_at)-new Date(a.created_at); });
+   for(var i=0;i<arr.length&&out.length<8;i++){ var o=arr[i]; if(/annull/i.test(String(o.status||''))) continue;
+    var its=(typeof itemsByOrder!=='undefined'&&itemsByOrder.get(o.id)||[]).filter(function(x){ return !(typeof bpIsSvc==='function'&&bpIsSvc(x.product_name)); });
+    if(its.length) out.push({o:o,items:its}); }
+  }catch(e){} return out;
+ }
+ function repSheet(){
+  var o=document.getElementById('bpcpRep'); if(o) o.remove();
+  var list=recent();
+  o=document.createElement('div'); o.id='bpcpRep'; o.setAttribute('data-bpclose','1');
+  var rows=list.length?list.map(function(r,i){
+   var od=r.o, sum=r.items.map(function(x){ return (x.quantity||1)+'× '+(x.product_name||'')+((x.size&&x.size!=='Normale')?' ('+x.size+')':''); }).join(' · ');
+   return '<button type="button" class="rr" data-i="'+i+'"><b>#'+od.id+' · '+hm(od.created_at)+' · '+(od.customer_name?String(od.customer_name).replace(/</g,'&lt;'):(od.order_type||'Banco'))+'</b><i>'+eur(od.total)+'</i><span>'+sum.replace(/</g,'&lt;')+'</span></button>';
+  }).join(''):'<div class="em">Nessun ordine recente da ripetere.</div>';
+  o.innerHTML='<div class="sh"><div class="hd"><b>🔁 Ripeti un ordine</b><button type="button" class="fine" data-bpclose="1">Chiudi</button></div><div class="sc">'+rows+'</div></div>';
+  document.body.appendChild(o);
+  o._list=list;
+ }
+ document.addEventListener('click',function(e){
+  var o=document.getElementById('bpcpRep'); if(!o||!o.contains(e.target)) return;
+  var t=e.target; if(t===o||t.closest('.fine')){ o.remove(); return; }
+  var b=t.closest('.rr'); if(!b) return; var r=o._list[+b.getAttribute('data-i')]; if(!r) return;
+  try{ repeatOrderIntoCart(r.o,r.items,false); toast('🔁 Ordine #'+r.o.id+' aggiunto'); }catch(er){ console.warn('[bpcp]',er); }
+  o.remove();
+ },true);
+ /* ===== Raggruppa per categoria ===== */
+ var COLL={};
+ function group(){
+  var box=document.getElementById('cart'); if(!box) return;
+  box.querySelectorAll('.bpcp-gh').forEach(function(h){ h.remove(); });
+  var rows=rowsOf(), keys=Array.from(cart.keys());
+  rows.forEach(function(r,i){ r.setAttribute('data-bpk',i); r.classList.remove('bpcp-hide'); });
+  var on=H.classList.contains('bpcp')&&(CFG.grp==='1'||(CFG.grp==='a'&&rows.length>=5));
+  if(!on||rows.length!==keys.length) return;
+  var order=[], g={};
+  rows.forEach(function(r,i){ var it=cart.get(keys[i])||{}; var c=it.category||'Altro'; if(!g[c]){ g[c]=[]; order.push(c); } g[c].push([r,it]); });
+  if(order.length<2) return;
+  order.forEach(function(c){
+   var n=0,sum=0; g[c].forEach(function(p){ n+=p[1].qty||1; sum+=(p[1].price||0)*(p[1].qty||1); });
+   var h=document.createElement('button'); h.type='button'; h.className='bpcp-gh'+(COLL[c]?' off':''); h.setAttribute('data-c',c);
+   h.innerHTML='<span class="ch">'+(COLL[c]?'▸':'▾')+'</span><b>'+String(c).replace(/</g,'&lt;')+'</b><em>'+n+'</em><i>'+eur(sum)+'</i>';
+   box.appendChild(h);
+   g[c].forEach(function(p){ p[0].classList.toggle('bpcp-hide',!!COLL[c]); box.appendChild(p[0]); });
+  });
+ }
+ document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('.bpcp-gh'); if(!h) return; e.stopPropagation(); var c=h.getAttribute('data-c'); COLL[c]=!COLL[c]; group(); },true);
+ if(typeof bpCartAfter==='function') bpCartAfter(group);
  /* ===== scorri a sinistra = elimina (con Annulla) ===== */
  var undo=null, undoT=0, swiped=0;
  function toast(msg){
@@ -90,8 +146,8 @@
  }
  function rowsOf(){ return Array.from(document.querySelectorAll('#cart > .cartrow')); }
  function delRow(r){
-  var rows=rowsOf(), i=rows.indexOf(r), keys=Array.from(cart.keys());
-  if(rows.length!==keys.length||i<0) return false;
+  var rows=rowsOf(), i=r.hasAttribute('data-bpk')?+r.getAttribute('data-bpk'):rows.indexOf(r), keys=Array.from(cart.keys());
+  if(rows.length!==keys.length||i<0||i>=keys.length) return false;
   var k=keys[i], v=cart.get(k); r.classList.add('bpcp-out');
   setTimeout(function(){ undo={k:k,v:v,i:i}; cart.delete(k); renderCart(); toast('🗑️ '+(v.name||'Articolo')+' eliminato'); },170);
   return true;
