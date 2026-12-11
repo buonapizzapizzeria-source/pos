@@ -49,6 +49,17 @@ try{
  setTimeout(updateSafeAreasAndOffsets, 80);
  setTimeout(updateSafeAreasAndOffsets, 500);
 
+ /* b38.133: traccia le finestre a schermo intero aggiunte al body dopo l'avvio */
+ (function(){
+ var list=[];
+ function ok(el){
+ try{ if(!el||!el.isConnected||el.nodeType!==1) return false; var cs=getComputedStyle(el); if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') return false;
+ var z=parseInt(cs.zIndex,10)||0; if(z<1000) return false; var r=el.getBoundingClientRect(); return r.width>=innerWidth*0.9&&r.height>=innerHeight*0.5; }catch(_){ return false; }
+ }
+ window.__bpDynTop=function(){ for(var i=list.length-1;i>=0;i--){ if(ok(list[i])) return list[i]; if(!list[i].isConnected) list.splice(i,1); } return null; };
+ try{ new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType!==1||/^(SCRIPT|STYLE|LINK)$/.test(n.tagName)) return; setTimeout(function(){ if(ok(n)&&list.indexOf(n)<0) list.push(n); },60); }); }); }).observe(document.body,{childList:true}); }catch(_){}
+ })();
+
  /* 2. إصلاح زر الرجوع (Back) في الأندرويد والآيفون لإغلاق شاشة السلة والنوافذ الفرعية */
  window.addEventListener('popstate', function(e){
  /* il history.back() fatto dalla chiusura automatica del pannello 🤖 NON deve chiudere la finestra di controllo ordine né altre finestre */
@@ -68,6 +79,15 @@ try{
  var gemRev = document.getElementById('gemReviewBack');
  if(gemRev){
  gemRev.remove();
+ e.stopImmediatePropagation();
+ try{ history.pushState({rd: 1}, ''); }catch(_){}
+ return;
+ }
+ /* b38.133: finestre create al volo (Automazioni, Campagna recensioni, QR, Sala...): Indietro chiude solo l'ultima aperta */
+ var dyn = window.__bpDynTop && window.__bpDynTop();
+ if(dyn){
+ var cb = dyn.querySelector('#auClose,[data-a=close],.rv-x,[data-k=x],[data-bpclose]');
+ try{ if(cb) cb.click(); else dyn.remove(); }catch(_){ try{ dyn.remove(); }catch(__){} }
  e.stopImmediatePropagation();
  try{ history.pushState({rd: 1}, ''); }catch(_){}
  return;

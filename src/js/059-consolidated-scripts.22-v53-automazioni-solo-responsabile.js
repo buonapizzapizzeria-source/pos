@@ -103,6 +103,31 @@ var st=document.createElement('style');
 st.textContent='#autoBtn{background:#6941c6;color:#fff}.au-ov{position:fixed;inset:0;background:#0007;z-index:99999;display:flex;align-items:flex-end;justify-content:center}.au-box{background:#fff;color:#101828;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}.au-box h2{margin:0 0 4px;font-size:19px}.au-sec{border:1px solid #e4e7ec;border-radius:12px;padding:12px;margin:12px 0}.au-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}.au-row label{flex:1 1 0;min-width:40%;font-weight:700}.au-row select,.au-row input[type=number],.au-row input[type=time]{width:auto!important;flex:0 0 auto;max-width:52%}.au-sub{margin:4px 0 0 0;padding-left:6px;border-left:3px solid #e4e7ec}.au-sw{width:46px;height:26px;flex:none;appearance:none;-webkit-appearance:none;background:#d0d5dd;border-radius:99px;position:relative;cursor:pointer;border:0;padding:0}.au-sw:checked{background:#16794b}.au-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}.au-sw:checked::after{left:23px}.au-note{font-size:12.5px;color:#667085;margin:6px 0 0}.au-warn{background:#fffaeb;border:1px solid #fdb022;color:#93370d;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}#auStack{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99998;display:flex;flex-direction:column;gap:8px;max-width:520px;margin:0 auto}.au-t{background:#101828;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0006}.au-t span{flex:1;font-size:14px}.au-t button{padding:9px 12px;font-weight:800}';
 document.head.appendChild(st);
 
+/* b38.133: look nuovo del pannello (solo stile + intestazioni di sezione) */
+var st2=document.createElement('style');
+st2.textContent='html body .au-box{background:#f6f3ee;padding:0 14px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;max-height:93vh;position:relative;--c:#6941c6}'
++'html body .au-box>h2{margin:0 -14px 12px;padding:24px 18px 20px;background:linear-gradient(135deg,#6941c6 0%,#c8102e 62%,#e8590c 120%);color:#fff;font:900 25px/1.1 system-ui,-apple-system,Roboto,sans-serif;font-style:normal;border-radius:26px 26px 0 0;letter-spacing:-.3px}'
++'html body .au-box>.bp-rm{position:absolute;right:14px;top:16px;z-index:4;float:none;margin:0;background:#ffffff33;color:#fff;border-radius:999px;font-size:13px;padding:8px 12px}'
++'html body .au-box>h2+.au-note{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45;color:#475467;box-shadow:0 4px 14px #7a4a1c12}'
++'html body .au-box .au-sec{background:#fff;border:0;border-top:5px solid var(--c);border-radius:22px;padding:14px 14px 10px;margin:0 0 14px;box-shadow:0 8px 24px #7a4a1c14}'
++'.au-s1{--c:#6941c6}.au-s2{--c:#175cd3}.au-s3{--c:#f79009}.au-s4{--c:#16794b}.au-s5{--c:#0e9384}.au-s6{--c:#667085}'
++'.au-sh{display:flex;align-items:center;gap:11px;margin:0 0 8px}.au-sh>i{width:44px;height:44px;border-radius:15px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-style:normal;flex:none;box-shadow:0 6px 14px #0002}'
++'.au-sh b{display:block;font-size:17px;color:#1d1a16}.au-sh small{display:block;color:#8a7f73;font-weight:600;font-size:12.5px;line-height:1.3;margin-top:1px}'
++'html body .au-box .au-row{padding:11px 0;border-bottom:1px dashed #eadfd2;gap:12px;margin:0}html body .au-box .au-row:last-child{border-bottom:0}'
++'html body .au-box .au-row>label{font-weight:800;font-size:15px;line-height:1.3;color:#1d1a16}'
++'html body .au-box input.au-sw{-webkit-appearance:none;appearance:none;flex:none;width:54px;height:32px;border-radius:99px;background:#d6cdc2;position:relative;border:0;transition:.2s;outline:0}'
++'html body .au-box input.au-sw:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0004;transition:.2s}'
++'html body .au-box input.au-sw:checked{background:var(--c)}html body .au-box input.au-sw:checked:after{left:25px}'
++'html body .au-box input[type=text],html body .au-box input[type=url],html body .au-box input[type=number],html body .au-box input[type=time],html body .au-box select,html body .au-box textarea{border:2px solid #eadfd2;border-radius:14px;padding:11px 12px;background:#fffdfa;font:700 15px inherit;font-family:inherit;color:#1d1a16;box-sizing:border-box}'
++'html body .au-box textarea{width:100%;font-weight:600}html body .au-box .au-sub{margin-inline-start:6px;padding-inline-start:10px;border-inline-start:3px solid #e1e7ef}'
++'html body .au-box .au-note{color:#8a7f73;font-size:12.5px;line-height:1.45;margin:6px 2px}'
++'html body .au-box .au-warn{background:#fffaeb;color:#b54708;border-radius:14px;padding:11px 13px;font-weight:700;margin:8px 0}'
++'.au-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.au-tile{border:0;border-radius:18px;padding:15px 4px 12px;color:#fff;font:900 13px/1.25 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 8px 18px #0003}'
++'.au-tile i{font-size:32px;font-style:normal;filter:drop-shadow(0 3px 3px #0003)}.au-tile.t1{background:linear-gradient(135deg,#f79009,#dc6803)}.au-tile.t2{background:linear-gradient(135deg,#7a5af8,#5925dc)}.au-tile.t3{background:linear-gradient(135deg,#e8590c,#c8102e)}'
++'html body .au-box button.blue.btn-sm{border-radius:14px;padding:11px 14px;font-weight:800}'
++'html body .au-box #auClose{position:sticky;bottom:0;border:0;border-radius:18px;padding:15px;font:900 17px inherit;font-family:inherit;background:linear-gradient(135deg,#16794b,#2fb86a);color:#fff;box-shadow:0 10px 22px #16794b44;margin-top:6px}';
+document.head.appendChild(st2);
+
 /* ---------- pannello ---------- */
 var ov=null;
 function sw(id,on){return '<input type="checkbox" class="au-sw" id="'+id+'"'+(on?' checked':'')+'>'}
@@ -110,7 +135,7 @@ function orderLink(){return trackingBase()+'order.html'}
 function onlineSec(){
  var O=CFG.online,link=orderLink(),bad=isPrivateUrl(link),qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(link);
  var fees=[0,1,1.5,2,2.5,3].map(function(v){return '<option value="'+v+'"'+(Number(O.fee)===v?' selected':'')+'>'+(v?'€ '+String(v).replace('.',','):'Gratis')+'</option>'}).join('');
- return '<div class="au-sec"><div class="au-row"><label for="auOn">🌐 Ordini online (menu per i clienti)</label>'+sw('auOn',O.on)+'</div>'+
+ return '<div class="au-sec au-s4"><div class="au-sh"><i>🌐</i><span><b>Ordini online</b><small>Menu per i clienti, consegna e orari</small></span></div><div class="au-row"><label for="auOn">🌐 Ordini online (menu per i clienti)</label>'+sw('auOn',O.on)+'</div>'+
  '<div style="'+(O.on?'':'opacity:.45;pointer-events:none')+'">'+
  '<div class="au-row"><label for="auFee">Supplemento consegna</label><select id="auFee">'+fees+'</select></div>'+
  '<div class="au-row"><label for="auMin">Ordine minimo (€)</label><input id="auMin" type="number" min="0" step="0.5" value="'+O.min+'" style="width:90px"></div>'+
@@ -122,7 +147,7 @@ function onlineSec(){
 }
 function msgSec(){
  var M=CFG.msg, rows=[['order','🔢 Numero ordine'],['items','🍕 Elenco prodotti'],['time','⏰ Orario consegna / ritiro'],['total','💶 Totale'],['status','📌 Stato dell’ordine'],['link','🌐 Link “Ordina online”'+(CFG.online.on?'':' (ordini online spenti)')],['offers','🎁 Offerte / fedeltà']];
- return '<div class="au-sec"><div class="au-row"><b>💬 Messaggio WhatsApp al cliente</b></div><p class="au-note">Scegli cosa è <b>acceso di default</b> nel messaggio. Prima di inviare, dalla schermata del messaggio si può cambiare caso per caso. Vale per tutti i dispositivi.</p>'+
+ return '<div class="au-sec au-s5"><div class="au-sh"><i>💬</i><span><b>Testo dei messaggi</b><small>Cosa c’è dentro il messaggio WhatsApp</small></span></div><p class="au-note">Scegli cosa è <b>acceso di default</b> nel messaggio. Prima di inviare, dalla schermata del messaggio si può cambiare caso per caso. Vale per tutti i dispositivi.</p>'+
  rows.map(function(r){return '<div class="au-row"><label for="auM_'+r[0]+'">'+r[1]+'</label>'+sw('auM_'+r[0],M[r[0]])+'</div>'}).join('')+
  '<div class="au-row"><label for="auMOffer">Testo offerta</label></div><textarea id="auMOffer" rows="2" style="width:100%">'+esc(M.offerText)+'</textarea>'+
  '<div class="au-row" style="margin-top:8px"><b>Messaggi pronti</b></div><p class="au-note">Usa {min} dove vuoi i minuti (si scelgono nella schermata del messaggio).</p>'+
@@ -133,22 +158,22 @@ function paintPanel(){
  var s=CFG.wa.states;
  ov.querySelector('.au-box').innerHTML=
  '<h2>⚙️ Automazioni</h2><p class="au-note">Tutto è <b>spento</b> finché non lo accendi tu. Modalità <b>1 tocco</b>: WhatsApp si apre con il messaggio già scritto, la cassa preme solo Invia.</p>'+
- '<div class="au-sec"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="blue btn-sm" id="auFb">⭐ Feedback clienti<span id="auFbN"></span></button><button type="button" class="blue btn-sm" id="auWb">💤 Clienti inattivi</button><button type="button" class="blue btn-sm" id="auRc">📣 Campagna recensioni</button></div></div>'+
- '<div class="au-sec"><div class="au-row"><label for="auWa">📲 Messaggio al cliente quando cambia lo stato</label>'+sw('auWa',CFG.wa.on)+'</div>'+
+ '<div class="au-sec au-s1"><div class="au-sh"><i>⚡</i><span><b>Strumenti rapidi</b><small>Voti dei clienti, clienti che non ordinano da un po’, campagna recensioni</small></span></div><div class="au-tiles"><button type="button" class="au-tile t1" id="auFb"><i>⭐</i><span>Feedback<span id="auFbN"></span></span></button><button type="button" class="au-tile t2" id="auWb"><i>💤</i><span>Clienti inattivi</span></button><button type="button" class="au-tile t3" id="auRc"><i>📣</i><span>Campagna recensioni</span></button></div></div>'+
+ '<div class="au-sec au-s2"><div class="au-sh"><i>📲</i><span><b>Avvisi sullo stato</b><small>Messaggio WhatsApp al cliente mentre l’ordine avanza</small></span></div><div class="au-row"><label for="auWa">📲 Messaggio al cliente quando cambia lo stato</label>'+sw('auWa',CFG.wa.on)+'</div>'+
  '<div class="au-sub" style="'+(CFG.wa.on?'':'opacity:.45;pointer-events:none')+'">'+
  ['In preparazione','Pronto','In consegna'].map(function(k,i){return '<div class="au-row"><label for="auS'+i+'">'+({'In preparazione':'👨‍🍳 In preparazione','Pronto':'✅ Pronto','In consegna':'🛵 In consegna'})[k]+'</label>'+sw('auS'+i,s[k])+'</div>'}).join('')+'</div></div>'+
- '<div class="au-sec"><div class="au-row"><label for="auRv">⭐ Richiesta recensione dopo la consegna</label>'+sw('auRv',CFG.review.on)+'</div>'+
+ '<div class="au-sec au-s3"><div class="au-sh"><i>⭐</i><span><b>Richiesta recensione</b><small>Dopo la consegna chiediamo il voto in automatico</small></span></div><div class="au-row"><label for="auRv">⭐ Richiesta recensione dopo la consegna</label>'+sw('auRv',CFG.review.on)+'</div>'+
  '<div class="au-row" style="'+(CFG.review.on?'':'opacity:.45;pointer-events:none')+'"><label for="auDl">Dopo quanti minuti</label><select id="auDl">'+[15,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(CFG.review.delay===m?' selected':'')+'>'+m+' min</option>'}).join('')+'</select></div></div>'+
  onlineSec()+msgSec()+
- '<div class="au-sec"><div class="au-row"><label for="auBase">🌐 Cartella pubblica del sito (finisce con /pos/)</label></div><input id="auBase" type="url" placeholder="https://il-tuo-sito.netlify.app/" value="'+esc(CFG.base)+'" style="width:100%"><p class="au-note">Solo la cartella, senza order.html o track.html. Non usare localhost.</p></div>'+
+ '<div class="au-sec au-s6"><div class="au-sh"><i>🔗</i><span><b>Indirizzo del sito</b><small>Serve per i link ai clienti</small></span></div><div class="au-row"><label for="auBase">🌐 Cartella pubblica del sito (finisce con /pos/)</label></div><input id="auBase" type="url" placeholder="https://il-tuo-sito.netlify.app/" value="'+esc(CFG.base)+'" style="width:100%"><p class="au-note">Solo la cartella, senza order.html o track.html. Non usare localhost.</p></div>'+
  (shared?'<p class="au-note">✅ Salvato su Supabase: vale per tutti i dispositivi.</p>':'<div class="au-warn">⚠️ Salvato solo su questo dispositivo. Per condividerlo esegui <b>02_automation.sql</b> in Supabase.</div>')+
- '<button type="button" class="secondary" id="auClose" style="width:100%;margin-top:10px;padding:12px">Chiudi</button>';
+ '<button type="button" class="secondary" id="auClose" style="width:100%;margin-top:10px;padding:12px">✓ Fatto</button>';
  var b=ov.querySelector('.au-box');
  function bind(id,fn){var e=$q('#'+id,b); if(e) e.onchange=function(){fn(e);push()}}
  bind('auBase',function(e){CFG.base=cleanBase(e.value)});
  bind('auOn',function(e){CFG.online.on=e.checked});
  bind('auPromo',function(e){CFG.online.promo=e.checked});
- $q('#auFb',b).onclick=openFeedback; $q('#auWb',b).onclick=function(){openWinback(30)}; $q('#auRc',b).onclick=function(){ if(window.bpReviewCampaign){ if(ov){ov.remove();ov=null} window.bpReviewCampaign.open(); } };
+ $q('#auFb',b).onclick=openFeedback; $q('#auWb',b).onclick=function(){openWinback(30)}; $q('#auRc',b).onclick=function(){ if(window.bpReviewCampaign){ window.bpReviewCampaign.open(); } };
  fbCount().then(function(n){ var e=$q('#auFbN',b); if(e&&n) e.textContent=' ('+n+')'; });
  bind('auFee',function(e){CFG.online.fee=Number(e.value)||0});
  bind('auMin',function(e){CFG.online.min=Math.max(0,Number(e.value)||0)});
