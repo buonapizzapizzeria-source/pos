@@ -14,7 +14,7 @@ WINDOW = int(sys.argv[sys.argv.index('--window') + 1]) if '--window' in sys.argv
 SUPA_JS = os.environ.get('BP_SUPA_JS') or os.path.join(HERE, 'vendor/package/dist/umd/supabase.js')
 if not os.path.exists(SUPA_JS):  # scarica una volta supabase-js (stessa versione della pagina) da npm
     import subprocess; vd = os.path.join(HERE, 'vendor'); os.makedirs(vd, exist_ok=True)
-    subprocess.run('npm pack @supabase/supabase-js@2.119.2 >/dev/null && tar xzf supabase-supabase-js-2.119.2.tgz', shell=True, cwd=vd, check=True)
+    subprocess.run('npm pack @supabase/supabase-js@2.119.2 >/dev/null 2>&1 && tar xzf supabase-supabase-js-2.119.2.tgz', shell=True, cwd=vd, check=True)
 INSTR = open(os.path.join(HERE, 'instrument.js'), encoding='utf8').read()
 
 DEVICES = {
