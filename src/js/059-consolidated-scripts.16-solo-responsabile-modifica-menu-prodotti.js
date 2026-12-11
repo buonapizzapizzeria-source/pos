@@ -198,6 +198,7 @@
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  bpEvery(function(){ safe(syncNav); }, 600);
+ try{ if(localStorage.getItem('bp_nav_obs')!=='0'){ var __ap=document.getElementById('app'); if(__ap){ new MutationObserver(function(){ safe(syncNav); }).observe(__ap,{attributes:true,attributeFilter:['class']}); } document.addEventListener('DOMContentLoaded',function(){ safe(syncNav); }); } }catch(e){} /* b38.157: الشريط السفلي يظهر مع #app مش بعده بدورة المؤقت */
 
  /* ---------- 2) TITOLI E PULSANTI A ICONE ---------- */
  function retitle(){
@@ -314,7 +315,9 @@
  else list = all.filter(function(p){ return (p.category || 'Menu') === M.cat; });
  if(!M.q) list = applyOrder(list, M.cat);
  var g = $('#bpmGrid'), st = g.scrollTop;
- g.innerHTML = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
+ var __gh = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
+ /* b38.157: نفس الـHTML بالظبط = ما نبدّلش البلاطات (كان بيتبنى 4 مرات أول ما التطبيق يفتح) */
+ if(!(g.__bpH === __gh && g.firstChild && localStorage.getItem('bp_grid_same') !== '0')){ g.innerHTML = __gh; g.__bpH = __gh; }
  g.scrollTop = st; M.pop = null;
  $('#bpmX').classList.toggle('hidden', !M.q);
  M.sig = sigNow();
