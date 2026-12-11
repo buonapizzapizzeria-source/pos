@@ -23,7 +23,7 @@
   function log(why, ms){
     try {
       var a = JSON.parse(g('bp_curtain_log') || '[]'); if (!Array.isArray(a)) a = [];
-      a.push({t: new Date().toISOString().slice(5, 16), ms: Math.round(ms), dcl: Math.round(dcl), why: why, w: window.innerWidth, h: window.innerHeight, n: nReal, lt: lastAt ? Math.round(lastAt - dcl) : 0, lw: lastWho});
+      a.push({t: new Date().toISOString().slice(5, 16), ms: Math.round(ms), dcl: Math.round(dcl), why: why, w: window.innerWidth, h: window.innerHeight, n: nReal, lt: lastAt ? Math.round(lastAt - dcl) : 0, lw: lastWho, gw: window.__bpGridWhy || ''});
       ls.setItem('bp_curtain_log', JSON.stringify(a.slice(-10)));
     } catch(e){}
   }
@@ -46,7 +46,7 @@
       last.forEach(function(x){ if (x && x.ms > 0){ n++; sm += x.ms; sd += (x.dcl || 0); } });
       var lines = ['SIPARIO / ستارة  (ms)'];
       if (n) lines.push('media ' + Math.round(sm / n) + '  ·  dcl ' + Math.round(sd / n) + '  ·  n=' + n);
-      last.forEach(function(x){ lines.push((x.t || '').slice(6) + '   ' + x.ms + '   dcl ' + x.dcl + '   ' + x.why); if (x.lw) lines.push('   ↳ +' + x.lt + 'ms  n=' + x.n + '  ' + String(x.lw).slice(0, 44)); });
+      last.forEach(function(x){ lines.push((x.t || '').slice(6) + '   ' + x.ms + '   dcl ' + x.dcl + '   ' + x.why); if (x.lw) lines.push('   ↳ +' + x.lt + 'ms  n=' + x.n + '  ' + String(x.lw).slice(0, 44)); if (x.gw) lines.push('   ▦ ' + String(x.gw).slice(0, 44)); });
       lines.push((window.BP_BUILD || '').replace('voice-v2026-12-11-', '') + '  ' + window.innerWidth + 'x' + window.innerHeight + '  · tocca per chiudere');
       var host = document.createElement('div');
       host.setAttribute('translate', 'no'); host.className = 'notranslate';
