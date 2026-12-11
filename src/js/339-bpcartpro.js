@@ -118,6 +118,26 @@
  document.addEventListener('touchend',endSwipe,{passive:true});
  document.addEventListener('touchcancel',endSwipe,{passive:true});
  document.addEventListener('click',function(e){ if(Date.now()-swiped<350&&e.target.closest&&e.target.closest('#cart')){ e.stopPropagation(); e.preventDefault(); } },true);
+ /* orizzontale: il pannello cassa deve stare dentro lo schermo (testa e piede sempre visibili) */
+ function fit(){
+  try{
+   var p=document.querySelector('#newTab>.grid>section.panel:nth-child(2)'); if(!p) return;
+   var vh=(window.visualViewport&&visualViewport.height)||innerHeight;
+   var land=innerWidth>innerHeight&&innerHeight<600;
+   if(!land||!H.classList.contains('bpcp')){ p.style.removeProperty('--bpcp-h'); p.style.removeProperty('--bpcp-up'); return; }
+   if(!p.getClientRects().length) return;
+   var up=parseFloat(p.style.getPropertyValue('--bpcp-up'))||0;
+   var r=p.getBoundingClientRect(), natTop=r.top+up;           /* posizione naturale (senza spostamento) */
+   var hd=document.querySelector('header'), hb=hd?hd.getBoundingClientRect().bottom:0; if(hb<0) hb=0;
+   var tgt=Math.round(hb+4);
+   var newUp=(r.left>innerWidth*0.45&&natTop>tgt)?Math.round(natTop-tgt):0;   /* sale fino sotto la barra rossa */
+   var top=natTop-newUp, h=Math.max(200,Math.floor(vh-top-6));
+   if(p.style.getPropertyValue('--bpcp-up')!==newUp+'px') p.style.setProperty('--bpcp-up',newUp+'px');
+   if(p.style.getPropertyValue('--bpcp-h')!==h+'px') p.style.setProperty('--bpcp-h',h+'px');
+  }catch(e){}
+ }
+ window.addEventListener('resize',fit); window.addEventListener('orientationchange',function(){ setTimeout(fit,250); });
+ setInterval(fit,1200); setTimeout(fit,600);
  function tick(){ mkBar(); mkTog(); addX(); }
  apply();
  var n=0, iv=setInterval(function(){ tick(); if(++n>60) clearInterval(iv); },500);
