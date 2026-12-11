@@ -576,6 +576,7 @@
  initSortUI(); safe(padInit);
  renderMenu(); return true;
  }
+ window.__bpMenuRender = function(){ safe(function(){ if($('#bpMenu')) renderMenu(); }); }; /* b38.161: يتنادى لما لون/خلفية البلاطة يتعرّفوا */
  bpCartAfter(function(){  sched(); });
  bpEvery(function(){ safe(function(){ if(!$('#bpMenu')) buildMenu(); else if(M.sig !== sigNow()) renderMenu(); }); }, 900);
  safe(buildMenu);
