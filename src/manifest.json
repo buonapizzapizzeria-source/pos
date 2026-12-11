@@ -40,6 +40,14 @@
   {
    "type": "script",
    "files": [
+    "js/002c-bpwrite.js"
+   ],
+   "open": "<script id=\"bpWriteJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
     "js/003-script.js"
    ],
    "open": "<script src=\"images.js?v=b38\">",

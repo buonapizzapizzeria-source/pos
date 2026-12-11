@@ -360,7 +360,7 @@ function recog(){if(editingOrderId)return;var k=pk(el('phone').value);
  if(lo&&lo.order_type==='Asporto')setSel('type','Asporto');else if(ad)setSel('type','Consegna');
  S(hideAllAutoSuggest);S(checkAndShowLastOrderBanner);S(rdAccRefresh);toast('✅ Cliente riconosciuto · '+(nm||el('phone').value))}
 function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrderId&&CU.key)?custOrders(CU.key):[];
- if(!list.length){box.style.display='none';document.body.classList.remove('b52-cu');box.removeAttribute('data-s');return}
+ if(!list.length){box.style.display='none';bpW.cls(document.body,'b52-cu',false);box.removeAttribute('data-s');return}
  var s=CU.key+'|'+list.length+'|'+list[0].id+'|'+off().length;if(box.getAttribute('data-s')===s)return;box.setAttribute('data-s',s);
  var lo=list[0],g={},ls=sig(lo);list.forEach(function(o){var k=sig(o);(g[k]=g[k]||{n:0,o:o}).n++});
  var fr=Object.keys(g).filter(function(k){return g[k].n>=2&&k!==ls}).sort(function(a,b){return g[b].n-g[a].n}).slice(0,3);
@@ -370,7 +370,7 @@ function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrde
  box.innerHTML='<div class="r">✅ <b>'+esc(nm)+'</b> · '+list.length+' ordini · '+(lo.address?'📍 '+esc(lo.address):'🛍️ Asporto')+'</div>'+
  '<div class="r"><span>🕒 Ultimo:</span><button type="button" data-i="0"'+(hasOff(lo)?' class="off"':'')+'>🔄 '+(hasOff(lo)?'⛔ ':'')+esc(lbl(lo))+'</button></div>'+
  (fr.length?'<div class="r"><span>⭐ Spesso:</span>'+fr.map(function(k,i){var o=g[k].o;return'<button type="button" class="f'+(hasOff(o)?' off':'')+'" data-i="'+(i+1)+'">×'+g[k].n+' · '+esc(lbl(o))+'</button>'}).join('')+'</div>':'');
- box.style.display='flex';document.body.classList.add('b52-cu')}
+ box.style.display='flex';bpW.cls(document.body,'b52-cu',true)}
 
 /* ---- 5) orario consigliato secondo il carico forno ---- */
 function cap(){return+(localStorage.getItem('bp52_cap')||8)}

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-11-b38.145 (bpW: i timer riscrivono il DOM solo se il valore cambia davvero; a riposo 0 scritture inutili) -->
 <!-- BUILD: voice-v2026-12-11-b38.144 (sipario: conta solo i cambi visibili e reali, non le riscritture uguali o dentro schermate nascoste; tileart non ricostruisce piu' le tessere identiche; Promo/Automazioni/Carrello PRO montati prima della rivelazione. Ritorno: localStorage.bp_curtain_strict='1') -->
 <!-- BUILD: voice-v2026-12-11-b38.143 (CSS in testa al <body>: i 115 blocchi <style> che stavano dopo #app ora sono subito dopo <body>, stesso ordine e stessa cascata finale; lo stile vale dal primo disegno. Ritorno: localStorage.bp_css_early='0') -->
 <!-- BUILD: voice-v2026-12-11-b38.142 (sipario di apertura: copre la pagina col colore di sfondo e il logo finché gli script finiscono e l'interfaccia è ferma, max 3,5 s; meta viewport spostato in cima a <head>; spegnere: localStorage.bp_curtain='0') -->
@@ -53,7 +54,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-11-b38.144";</script>
+<script>window.BP_BUILD="voice-v2026-12-11-b38.145";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -160,6 +161,32 @@ html.bp-curtain.bp-curtain-off::before,html.bp-curtain.bp-curtain-off::after{opa
     })();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+</script>
+<script id="bpWriteJs">/* b38.145 · bpW: كتابة في الشاشة بس لو القيمة اتغيرت (خطوة 4، جزء 2).
+   المؤقتات اللي بتحدّث زرار/شارة كل ثانية كانت بتكتب نفس القيمة تاني، والمتصفح بيعيد حساب الشكل على الفاضي.
+   ما بنغيّرش أي سلوك: لو القيمة مختلفة بتتكتب عادي.
+   رجوع: localStorage.bp_wguard='0' = كل الكتابات بتحصل زي الأول. */
+(function(){
+ var on = true; try{ on = localStorage.getItem('bp_wguard') !== '0'; }catch(e){}
+ /* طبقة اللغة (وضع إيطالي بس / عربي) بتعدّل النص بعد ما يتكتب؛ فبنعتبر الشكل المترجم «نفس القيمة» عشان ما يحصلش شد وجذب */
+ function view(v){ try{ return (window.BPAR && BPAR.view) ? String(BPAR.view(v)) : v; }catch(e){ return v; } }
+ function eq(cur, v){ return cur === v || (typeof cur === 'string' && cur !== '' && cur === view(v)); }
+ function same1(e, v){ var f = e.firstChild; return v === '' ? !f : (!!f && f === e.lastChild && f.nodeType === 3 && eq(f.data, v)); }
+ window.bpW = {
+  on: on,
+  /* textContent */
+  txt: function(e, v){ if(!e) return false; v = v == null ? '' : String(v); if(on && same1(e, v)) return false; e.textContent = v; return true; },
+  /* innerHTML: بنقارن بالـHTML اللي كتبناه آخر مرة + شكله الحالي (لو حد تاني غيّره بنكتب تاني) */
+  html: function(e, h){ if(!e) return false; h = h == null ? '' : String(h); if(on && e.__bpWh === h && e.innerHTML === e.__bpWs) return false; e.innerHTML = h; e.__bpWh = h; e.__bpWs = e.innerHTML; return true; },
+  attr: function(e, n, v){ if(!e) return false; if(v == null || v === false){ if(on && !e.hasAttribute(n)) return false; e.removeAttribute(n); return true; } v = v === true ? '' : String(v); if(on && eq(e.getAttribute(n), v)) return false; e.setAttribute(n, v); return true; },
+  /* className كامل */
+  cn: function(e, v){ if(!e) return false; v = String(v); if(on && e.className === v) return false; e.className = v; return true; },
+  /* classList.toggle(c, on) */
+  cls: function(e, c, s){ if(!e) return false; s = !!s; if(on && e.classList.contains(c) === s) return false; e.classList.toggle(c, s); return true; },
+  /* خاصية زي disabled / hidden / title */
+  prop: function(e, p, v){ if(!e) return false; if(on && (e[p] === v || (typeof v === 'string' && eq(e[p], v)))) return false; e[p] = v; return true; }
+ };
 })();
 </script>
 <script src="images.js?v=b38"></script>
@@ -1424,7 +1451,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.144
+ POS Pro v94 · b38.145
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -4132,7 +4159,7 @@ window.bpTypeIcon=function(t){ var s=String(t||'').toLowerCase(), k=/consegna|do
     ok=cs.display==='grid' && cs.gridTemplateColumns.trim().split(/\s+/).length>=2 &&
        getComputedStyle(L).display!=='none' && getComputedStyle(R).display!=='none' && L.offsetWidth>0 && R.offsetWidth>0;
    }
-   if(!ok){ h.classList.remove('on'); if(C && window.innerWidth<900) C.style.removeProperty('grid-template-columns'); return; }
+   if(!ok){ bpW.cls(h,'on',false); if(C && window.innerWidth<900) C.style.removeProperty('grid-template-columns'); return; }
    if(h.parentNode!==host){ if(getComputedStyle(host).position==='static') host.style.position='relative'; host.appendChild(h); }
    var saved=lsGet(c.key);
    if(dragging!==c && isFinite(saved) && saved>0.1 && saved<0.9){
@@ -4146,7 +4173,7 @@ window.bpTypeIcon=function(t){ var s=String(t||'').toLowerCase(), k=/consegna|do
    var hr=host.getBoundingClientRect(), k=kOf(host), lr=L.getBoundingClientRect(), rr=R.getBoundingClientRect();
    var a=Math.min(lr.right,rr.right), b=Math.max(lr.left,rr.left);
    h.style.left=((((a+b)/2)-hr.left)/k-host.clientLeft+host.scrollLeft)+'px';
-   h.classList.add('on');
+   bpW.cls(h,'on',true);
   });
  }
  var raf=0; function sched(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; tick(); }); }
@@ -11962,7 +11989,7 @@ function refreshTimeBtn(){
  var diff = m ? (Number(m[1]) * 60 + Number(m[2])) - (d.getHours() * 60 + d.getMinutes()) : 0;
  main = t; sub = (diff >= 0 ? "tra " + diff + " min" : "orario già passato") + " · tocca per cambiare";
  }
- b.innerHTML = '<span class="pk-bico">⏰</span><span class="pk-btxt"><b>' + main + '</b><small>' + sub + '</small></span>';
+ bpW.html(b, '<span class="pk-bico">⏰</span><span class="pk-btxt"><b>' + main + '</b><small>' + sub + '</small></span>');
 }
 function openTimePicker(){
  pkOpen();
@@ -28976,7 +29003,7 @@ function recog(){if(editingOrderId)return;var k=pk(el('phone').value);
  if(lo&&lo.order_type==='Asporto')setSel('type','Asporto');else if(ad)setSel('type','Consegna');
  S(hideAllAutoSuggest);S(checkAndShowLastOrderBanner);S(rdAccRefresh);toast('✅ Cliente riconosciuto · '+(nm||el('phone').value))}
 function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrderId&&CU.key)?custOrders(CU.key):[];
- if(!list.length){box.style.display='none';document.body.classList.remove('b52-cu');box.removeAttribute('data-s');return}
+ if(!list.length){box.style.display='none';bpW.cls(document.body,'b52-cu',false);box.removeAttribute('data-s');return}
  var s=CU.key+'|'+list.length+'|'+list[0].id+'|'+off().length;if(box.getAttribute('data-s')===s)return;box.setAttribute('data-s',s);
  var lo=list[0],g={},ls=sig(lo);list.forEach(function(o){var k=sig(o);(g[k]=g[k]||{n:0,o:o}).n++});
  var fr=Object.keys(g).filter(function(k){return g[k].n>=2&&k!==ls}).sort(function(a,b){return g[b].n-g[a].n}).slice(0,3);
@@ -28986,7 +29013,7 @@ function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrde
  box.innerHTML='<div class="r">✅ <b>'+esc(nm)+'</b> · '+list.length+' ordini · '+(lo.address?'📍 '+esc(lo.address):'🛍️ Asporto')+'</div>'+
  '<div class="r"><span>🕒 Ultimo:</span><button type="button" data-i="0"'+(hasOff(lo)?' class="off"':'')+'>🔄 '+(hasOff(lo)?'⛔ ':'')+esc(lbl(lo))+'</button></div>'+
  (fr.length?'<div class="r"><span>⭐ Spesso:</span>'+fr.map(function(k,i){var o=g[k].o;return'<button type="button" class="f'+(hasOff(o)?' off':'')+'" data-i="'+(i+1)+'">×'+g[k].n+' · '+esc(lbl(o))+'</button>'}).join('')+'</div>':'');
- box.style.display='flex';document.body.classList.add('b52-cu')}
+ box.style.display='flex';bpW.cls(document.body,'b52-cu',true)}
 
 /* ---- 5) orario consigliato secondo il carico forno ---- */
 function cap(){return+(localStorage.getItem('bp52_cap')||8)}
@@ -30114,6 +30141,7 @@ window.BPAR = {
  add: function(map){ Object.keys(map || {}).forEach(function(k){ EXTRA[k.toLowerCase()] = map[k]; DICT[k.toLowerCase()] = map[k]; });
  try{ localStorage.setItem('bp_ar_extra', JSON.stringify(EXTRA)); }catch(e){} buildRx(); reapply(); },
  tr: function(s){ return T(s); }, trIt: function(s){ return TI(s); },
+ view: function(s){ return on ? T(s) : (itOn() ? TI(s) : s); }, /* b38.145: الشكل اللي هيظهر فعلاً (للحارس bpW) */
  replaceExtra: function(map){ var nm = {}; Object.keys(map || {}).forEach(function(k){ nm[String(k).toLowerCase()] = map[k]; });
   Object.keys(EXTRA).forEach(function(k){ if(!(k in nm)){ if(D[k] !== undefined) DICT[k] = D[k]; else delete DICT[k]; } });
   EXTRA = nm; Object.keys(EXTRA).forEach(function(k){ DICT[k] = EXTRA[k]; });
@@ -38086,7 +38114,7 @@ window.bpTrSync = {sync: sync, sql: SQL, state: function(){ return state; }};
     m.onclick = function(){ cfg.max = !cfg.max; saveCfg(); applyMax(); };
     bar.appendChild(m); applyMax();
    }
-   var back = document.getElementById('bpSmartBack'); if(back) back.classList.add('bp-keep');
+   var back = document.getElementById('bpSmartBack'); if(back) bpW.cls(back, 'bp-keep', true);
    var t = document.getElementById('voiceSmartInput');
    if(t && !t.__bpPen){
     t.__bpPen = 1;
@@ -38909,20 +38937,20 @@ function resolveLodiVecchioStreet(rawInput) { return resolveLodiVecchioStreets(r
  function refresh(){
   var s = state(), b = document.getElementById('bpGqBadge');
   if(b){
-   b.textContent = '🗺️ Google API: متبقي ' + s.rem + ' طلب (شامل المرحّل)' + (s.cls === 'gq-full' ? ' · locale' : '');
-   b.className = s.cls;
-   var ub = document.getElementById('userBar'); b.style.display = (ub && ub.classList.contains('hidden')) ? 'none' : ''; /* visibile solo dopo il login */
-   b.title = s.cls === 'gq-full' ? MSG : (s.cls === 'gq-warn' ? 'Attenzione: 80% quota Google raggiunta' : 'Richieste Google Maps disponibili (base giornaliera + riporto dei giorni scorsi). Tocca per le impostazioni.');
+   bpW.txt(b, '🗺️ Google API: متبقي ' + s.rem + ' طلب (شامل المرحّل)' + (s.cls === 'gq-full' ? ' · locale' : ''));
+   bpW.cn(b, s.cls);
+   var ub = document.getElementById('userBar'); bpW.prop(b.style, 'display', (ub && ub.classList.contains('hidden')) ? 'none' : ''); /* visibile solo dopo il login */
+   bpW.prop(b, 'title', s.cls === 'gq-full' ? MSG : (s.cls === 'gq-warn' ? 'Attenzione: 80% quota Google raggiunta' : 'Richieste Google Maps disponibili (base giornaliera + riporto dei giorni scorsi). Tocca per le impostazioni.'));
   }
   var l = document.getElementById('bpGqLine');
   if(l){
    var ks = kinds();
-   l.innerHTML = 'Disponibili: <b>' + s.rem + '</b> richieste (incluso il riporto) · usate nel mese <b>' + s.w.used + '/' + s.w.credit + '</b> (' + Math.round(s.pct * 100) + '%)'
+   bpW.html(l, 'Disponibili: <b>' + s.rem + '</b> richieste (incluso il riporto) · usate nel mese <b>' + s.w.used + '/' + s.w.credit + '</b> (' + Math.round(s.pct * 100) + '%)'
     + '<br>Oggi usate: ' + todayUsed() + ' (Geocoding ' + (ks.geocoding || 0) + ' · Places ' + (ks.places || 0) + ' · Routes ' + (ks.routes || 0) + ')'
     + '<br><span style="opacity:.75">Azzeramento totale automatico: ' + nextReset() + '</span>'
-    + (s.cls === 'gq-full' ? '<br><b style="color:#d92d20">🔒 ' + MSG + '</b>' : (s.cls === 'gq-warn' ? '<br><b style="color:#f79009">⚠️ Attenzione: 80% quota Google raggiunta</b>' : ''));
+    + (s.cls === 'gq-full' ? '<br><b style="color:#d92d20">🔒 ' + MSG + '</b>' : (s.cls === 'gq-warn' ? '<br><b style="color:#f79009">⚠️ Attenzione: 80% quota Google raggiunta</b>' : '')));
    var bar = document.querySelector('#bpGqCard .gq-bar>i');
-   if(bar){ bar.style.width = Math.min(100, Math.round(s.pct * 100)) + '%'; bar.className = s.cls === 'gq-full' ? 'f' : (s.cls === 'gq-warn' ? 'w' : ''); }
+   if(bar){ bpW.prop(bar.style, 'width', Math.min(100, Math.round(s.pct * 100)) + '%'); bpW.cn(bar, s.cls === 'gq-full' ? 'f' : (s.cls === 'gq-warn' ? 'w' : '')); }
   }
  }
  function mountBadge(){
@@ -41420,7 +41448,7 @@ function addUi(){
  f.appendChild(d);
  var st=function(t){var e=document.getElementById('bpTaSt');if(e)e.textContent=t;};
  var pid=function(){var e=document.getElementById('prodId');return e&&e.value;};
- var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){im.src=src;im.classList.remove('hidden');}else im.classList.add('hidden');};
+ var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){if(im.getAttribute('src')!==src)im.src=src;bpW.cls(im,'hidden',false);}else bpW.cls(im,'hidden',true);};
  $$('[data-f]',d).forEach(function(inp){inp.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(!fl)return;if(!isMgr()){alert('Solo il responsabile può cambiare le foto.');return;}var id=pid();if(!id){window.__bpTaPending=fl;st('✅ foto pronta: verrà salvata con il prodotto (premi Salva)');return;}st('⏳ ...');savePhoto(String(id),fl,function(t){st(t);prev();}).catch(function(){st('⚠️ foto non valida');});};});
  setInterval(prev,1500);
  d.querySelector('#bpTaDel').onclick=function(){if(!isMgr()){alert('Solo il responsabile.');return;}var id=pid();window.__bpTaPending=null;if(id)delPhoto(String(id),st);};
@@ -42343,10 +42371,10 @@ try{if(typeof doSaveProduct==='function'&&!window.__bpTaHook){window.__bpTaHook=
    bar.innerHTML='<button type="button" data-u title="Annulla · تراجع">↶</button><button type="button" data-r title="Ripristina · إعادة">↷</button><button type="button" data-h class="hd" title="Sospendi ordine · تعليق">⏸</button><button type="button" data-l class="ls" title="Ordini sospesi · المعلّقة">📋<i></i></button>';
    bar.addEventListener('click',function(e){if(e.target.closest('[data-u]'))undo();else if(e.target.closest('[data-r]'))redo();else if(e.target.closest('[data-h]'))hold();else if(e.target.closest('[data-l]'))openHd();});
    document.body.appendChild(bar);}
-  var m=E('bpMenu'),vis=!!(m&&m.offsetParent);bar.style.display=vis?'flex':'none';if(!vis)return;
+  var m=E('bpMenu'),vis=!!(m&&m.offsetParent);bpW.prop(bar.style,'display',vis?'flex':'none');if(!vis)return;
   var u=bar.querySelector('[data-u]'),r=bar.querySelector('[data-r]'),h=bar.querySelector('[data-h]'),l=bar.querySelector('[data-l]'),n=held().length;
-  u.disabled=!st.length;r.disabled=!rd.length;r.style.display=rd.length?'flex':'none';
-  h.disabled=!curHasContent();l.style.display=n?'flex':'none';var b=l.querySelector('i');if(b)b.textContent=n;
+  bpW.prop(u,'disabled',!st.length);bpW.prop(r,'disabled',!rd.length);bpW.prop(r.style,'display',rd.length?'flex':'none');
+  bpW.prop(h,'disabled',!curHasContent());bpW.prop(l.style,'display',n?'flex':'none');var b=l.querySelector('i');if(b)bpW.txt(b,n);
  }
  setInterval(ui,1000);
 
@@ -45877,7 +45905,7 @@ try{(function(){
   var html = parts().map(function(p){ return '<span class="fh-pill ' + p[1] + '">' + esc(p[0]) + '</span>'; }).join('');
   if(html !== last){ last = html; h.querySelector('.fh-sum').innerHTML = html; }
  }
- function apply(){ document.body.classList.toggle('bp-filt-fold', folded); var h = document.getElementById('bpFiltHead'); if(h) h.setAttribute('data-open', folded ? '0' : '1'); }
+ function apply(){ bpW.cls(document.body, 'bp-filt-fold', folded); var h = document.getElementById('bpFiltHead'); if(h) bpW.attr(h, 'data-open', folded ? '0' : '1'); }
  function ensure(){
   var tab = document.getElementById('ordersTab'); if(!tab) return;
   var anchor = tab.querySelector('.sort-toggle-bar') || tab.querySelector('.bpf-bar') || document.getElementById('bpShiftBar');
@@ -46015,12 +46043,12 @@ try{(function(){
  function sync(){
   var bar=$('#bpcBar'); if(!bar) return;
   var list=chips(), c=cur(list), main=$('#bpcOpen');
-  list.forEach(function(x){ var t=(x.key==='__top'?'Top · المفضلة':x.name); if(x.el.title!==t) x.el.title=t; });
+  list.forEach(function(x){ var t=(x.key==='__top'?'Top · المفضلة':x.name); bpW.prop(x.el,'title',t); });
   if(c){
-   var me=$('.e',main); me.textContent=c.ph?'':c.emoji; me.classList.toggle('ph',!!c.ph); if(c.ph) me.style.setProperty('--bpc-img',cssUrl(c.ph)); else me.style.removeProperty('--bpc-img');
-   $('b',main).textContent=(c.key==='__top'?'Top · ⭐':c.name); $('i',main).textContent=c.count;
+   var me=$('.e',main); bpW.txt(me,c.ph?'':c.emoji); bpW.cls(me,'ph',!!c.ph); if(c.ph) me.style.setProperty('--bpc-img',cssUrl(c.ph)); else me.style.removeProperty('--bpc-img');
+   bpW.txt($('b',main),(c.key==='__top'?'Top · ⭐':c.name)); bpW.txt($('i',main),c.count);
    if(c.cc) main.style.setProperty('--cc',c.cc); else main.style.removeProperty('--cc');
-  } else { var me2=$('.e',main); me2.classList.remove('ph'); me2.textContent='🔍'; $('b',main).textContent='Ricerca'; $('i',main).textContent=''; main.style.removeProperty('--cc'); }
+  } else { var me2=$('.e',main); bpW.cls(me2,'ph',false); bpW.txt(me2,'🔍'); bpW.txt($('b',main),'Ricerca'); bpW.txt($('i',main),''); main.style.removeProperty('--cc'); }
   $('#bpcFav').classList.toggle('on',!!(c&&c.key==='__top'));
   if(!restored && list.length>2){ restored=true; var last=lsGet(LSK_LAST);
    if(last && last!=='__top' && !(c&&c.key===last) && list.some(function(x){ return x.key===last; })) setTimeout(function(){ pick(last); },0); }
@@ -48854,7 +48882,7 @@ if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500
       p2.style.marginTop=(-(rg.top-rp.top)/s)+'px';
       H.style.setProperty('--bpur-left',(r2.left-6-BAR)+'px');
       H.style.setProperty('--bpur-top',(rp.top+(rp.height-30)/2)+'px');
-      H.classList.add('bpTopUp');
+      bpW.cls(H,'bpTopUp',true);
     }catch(e){}
   }
   var raf=0; function sched(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(fit); }
@@ -49676,7 +49704,7 @@ try{(function(){
  }
  function paintSync(){
   var st = syncText();
-  Array.prototype.forEach.call(document.querySelectorAll('.bp388-sync'), function(el){ el.className = 'bp388-st bp388-sync ' + st[0]; el.textContent = st[1]; });
+  Array.prototype.forEach.call(document.querySelectorAll('.bp388-sync'), function(el){ bpW.cn(el, 'bp388-st bp388-sync ' + st[0]); bpW.txt(el, st[1]); });
  }
 
  /* ---------- 2) card «Predefiniti e comportamento ordine» ---------- */
@@ -49792,8 +49820,8 @@ try{(function(){
  function paintVocSum(){
   var e = $('bp388VocSum'); if(!e) return;
   var L = learned(), bad = L.filter(function(x){ return x.p.indexOf('ing:') !== 0 && x.p.indexOf('txt:') !== 0 && shadowOf(x.k, x.p); }).length;
-  e.className = 'bp388-st' + (bad ? ' err' : '');
-  e.textContent = 'Personalizzate: ' + custom().length + ' · Nomi appresi: ' + L.length + ' · Correzioni: ' + corrs().length + (bad ? ' · ⚠️ ' + bad + ' nomi appresi coprono un prodotto vero' : '');
+  bpW.cn(e, 'bp388-st' + (bad ? ' err' : ''));
+  bpW.txt(e, 'Personalizzate: ' + custom().length + ' · Nomi appresi: ' + L.length + ' · Correzioni: ' + corrs().length + (bad ? ' · ⚠️ ' + bad + ' nomi appresi coprono un prodotto vero' : ''));
  }
  var DX = {tab: 'base', edit: null};
  function ensureModal(){
@@ -50071,7 +50099,10 @@ try{(function(){
     else if(/Pulisci|Cancella tutto/.test(tx)){ b.classList.add('bp-clr'); foot.appendChild(b); }
    });
    /* ordine fisso: primario, AI, Pulisci testo (b38.9: Log voce e cestino stanno nella riga «Registro voce» sotto, separata) */
-   ['.bp-primary', '.bp-ai', '.bp-clr'].forEach(function(s){ var n = foot.querySelector(s); if(n) foot.appendChild(n); });
+   /* b38.145: نعيد الترتيب بس لو مختلف (كان بيشيل ويرجّع الزراير كل 3 ث) */
+   var want = ['.bp-primary', '.bp-ai', '.bp-clr'].map(function(s){ return foot.querySelector(s); }).filter(Boolean);
+   var tail = Array.prototype.slice.call(foot.children).slice(-want.length);
+   if(!bpW.on || want.some(function(n, i){ return tail[i] !== n; })) want.forEach(function(n){ foot.appendChild(n); });
    ['#bpVlogBtn', '.bp-vlog-del', '.bp-trash'].forEach(function(s){ var n = foot.querySelector(s); var vr = $('bpVlogRow'); if(n && vr) vr.appendChild(n); });
    var vrow = $('bpVlogRow'); if(vrow && vrow.parentNode === row && row.parentNode){ row.parentNode.insertBefore(vrow, row.nextSibling); }
    /* elimina i contenitori ormai vuoti */
@@ -50783,7 +50814,7 @@ try{(function(){
  var open=false;
  function tile(b,icon,label){ if(!b||b.querySelector('.kl')) return; var im=b.querySelector('img'); b.setAttribute('aria-label',b.textContent.trim()||label); b.title=b.getAttribute('aria-label');
   var i=document.createElement('i'); i.className='ki'; if(im) i.appendChild(im); else i.textContent=icon; var s=document.createElement('span'); s.className='kl'; s.textContent=label; b.textContent=''; b.appendChild(i); b.appendChild(s); }
- function apply(){ var t=document.getElementById('kitchenTab'),b=document.getElementById('bpKSet'); if(t) t.classList.toggle('bp-kset',open); if(b) b.setAttribute('aria-expanded',String(open)); }
+ function apply(){ var t=document.getElementById('kitchenTab'),b=document.getElementById('bpKSet'); if(t) bpW.cls(t,'bp-kset',open); if(b) bpW.attr(b,'aria-expanded',String(open)); }
  function ensure(){
   var t=document.getElementById('kitchenTab'); if(!t) return; var tl=t.querySelector('.topline'); if(!tl) return;
   tile(document.getElementById('bp35KdsBtn'),'📺','Schermo'); tile(tl.querySelector('.pz-open'),'👨‍🍳','Pizzaiolo'); tile(tl.querySelector('.ov-open2'),'🔥','Forno');
@@ -51713,7 +51744,7 @@ try{(function(){
  function updateBadge(P){
   var b=$('bpPnBadge'); if(!b) return;
   P=P||buildPlan(); var n=P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length;
-  b.textContent=n; b.className='bpPnB'+(n?' hot':'');
+  bpW.txt(b,n); bpW.cn(b,'bpPnB'+(n?' hot':''));
  }
 
  function setStaff(fn){ var C=cfg(), d=new Date().getDay(); var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; save(C); paint(); }
@@ -52095,7 +52126,7 @@ try{(function(){
  }
  setInterval(paintBtn, 700);
  /* pulsanti in ⚙️ Impostazioni -> Audio & Notifiche */
- function setSw(b, v){ if(!b) return; b.textContent = v ? '🔊 ON' : '🔇 OFF'; b.style.background = v ? '#16794b' : '#b42318'; b.style.color = '#fff'; }
+ function setSw(b, v){ if(!b) return; bpW.txt(b, v ? '🔊 ON' : '🔇 OFF'); b.style.background = v ? '#16794b' : '#b42318'; b.style.color = '#fff'; }
  function paintSet(){
   setSw(document.getElementById('setVoiceReplyBtn'), !!(window.bpFeat && bpFeat('voiceReply')));
   setSw(document.getElementById('setAnnOnBtn'), on);
@@ -52463,9 +52494,9 @@ try{(function(){
   ORDER.forEach(function(id){ var b=document.getElementById(id); if(b){ want.push(b); if(!b.hidden) any=true; } });
   want.forEach(function(b,i){ if(d.children[i]!==b) d.insertBefore(b, d.children[i]||x); });
   var full=vis(document.getElementById('bpPn'))||vis(document.getElementById('bpPZ'))||vis(document.getElementById('bp35KDS'));
-  d.hidden=!any; d.classList.toggle('full',full); d.classList.toggle('min',min);
-  document.documentElement.classList.toggle('bp-vd-on', any && !min);
-  x.textContent=min?'🔊':'⌄'; x.title=min?'Mostra barra voce · إظهار شريط الصوت':'Riduci · تصغير';
+  bpW.prop(d,'hidden',!any); bpW.cls(d,'full',full); bpW.cls(d,'min',min);
+  bpW.cls(document.documentElement,'bp-vd-on', any && !min);
+  bpW.txt(x,min?'🔊':'⌄'); bpW.prop(x,'title',min?'Mostra barra voce · إظهار شريط الصوت':'Riduci · تصغير');
  }
  setInterval(tick,400); tick();
 })();

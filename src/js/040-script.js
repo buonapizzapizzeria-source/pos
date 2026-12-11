@@ -121,7 +121,7 @@
     ok=cs.display==='grid' && cs.gridTemplateColumns.trim().split(/\s+/).length>=2 &&
        getComputedStyle(L).display!=='none' && getComputedStyle(R).display!=='none' && L.offsetWidth>0 && R.offsetWidth>0;
    }
-   if(!ok){ h.classList.remove('on'); if(C && window.innerWidth<900) C.style.removeProperty('grid-template-columns'); return; }
+   if(!ok){ bpW.cls(h,'on',false); if(C && window.innerWidth<900) C.style.removeProperty('grid-template-columns'); return; }
    if(h.parentNode!==host){ if(getComputedStyle(host).position==='static') host.style.position='relative'; host.appendChild(h); }
    var saved=lsGet(c.key);
    if(dragging!==c && isFinite(saved) && saved>0.1 && saved<0.9){
@@ -135,7 +135,7 @@
    var hr=host.getBoundingClientRect(), k=kOf(host), lr=L.getBoundingClientRect(), rr=R.getBoundingClientRect();
    var a=Math.min(lr.right,rr.right), b=Math.max(lr.left,rr.left);
    h.style.left=((((a+b)/2)-hr.left)/k-host.clientLeft+host.scrollLeft)+'px';
-   h.classList.add('on');
+   bpW.cls(h,'on',true);
   });
  }
  var raf=0; function sched(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; tick(); }); }

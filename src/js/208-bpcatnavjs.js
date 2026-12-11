@@ -115,12 +115,12 @@
  function sync(){
   var bar=$('#bpcBar'); if(!bar) return;
   var list=chips(), c=cur(list), main=$('#bpcOpen');
-  list.forEach(function(x){ var t=(x.key==='__top'?'Top · المفضلة':x.name); if(x.el.title!==t) x.el.title=t; });
+  list.forEach(function(x){ var t=(x.key==='__top'?'Top · المفضلة':x.name); bpW.prop(x.el,'title',t); });
   if(c){
-   var me=$('.e',main); me.textContent=c.ph?'':c.emoji; me.classList.toggle('ph',!!c.ph); if(c.ph) me.style.setProperty('--bpc-img',cssUrl(c.ph)); else me.style.removeProperty('--bpc-img');
-   $('b',main).textContent=(c.key==='__top'?'Top · ⭐':c.name); $('i',main).textContent=c.count;
+   var me=$('.e',main); bpW.txt(me,c.ph?'':c.emoji); bpW.cls(me,'ph',!!c.ph); if(c.ph) me.style.setProperty('--bpc-img',cssUrl(c.ph)); else me.style.removeProperty('--bpc-img');
+   bpW.txt($('b',main),(c.key==='__top'?'Top · ⭐':c.name)); bpW.txt($('i',main),c.count);
    if(c.cc) main.style.setProperty('--cc',c.cc); else main.style.removeProperty('--cc');
-  } else { var me2=$('.e',main); me2.classList.remove('ph'); me2.textContent='🔍'; $('b',main).textContent='Ricerca'; $('i',main).textContent=''; main.style.removeProperty('--cc'); }
+  } else { var me2=$('.e',main); bpW.cls(me2,'ph',false); bpW.txt(me2,'🔍'); bpW.txt($('b',main),'Ricerca'); bpW.txt($('i',main),''); main.style.removeProperty('--cc'); }
   $('#bpcFav').classList.toggle('on',!!(c&&c.key==='__top'));
   if(!restored && list.length>2){ restored=true; var last=lsGet(LSK_LAST);
    if(last && last!=='__top' && !(c&&c.key===last) && list.some(function(x){ return x.key===last; })) setTimeout(function(){ pick(last); },0); }

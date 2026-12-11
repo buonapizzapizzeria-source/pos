@@ -197,7 +197,7 @@ function addUi(){
  f.appendChild(d);
  var st=function(t){var e=document.getElementById('bpTaSt');if(e)e.textContent=t;};
  var pid=function(){var e=document.getElementById('prodId');return e&&e.value;};
- var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){im.src=src;im.classList.remove('hidden');}else im.classList.add('hidden');};
+ var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){if(im.getAttribute('src')!==src)im.src=src;bpW.cls(im,'hidden',false);}else bpW.cls(im,'hidden',true);};
  $$('[data-f]',d).forEach(function(inp){inp.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(!fl)return;if(!isMgr()){alert('Solo il responsabile può cambiare le foto.');return;}var id=pid();if(!id){window.__bpTaPending=fl;st('✅ foto pronta: verrà salvata con il prodotto (premi Salva)');return;}st('⏳ ...');savePhoto(String(id),fl,function(t){st(t);prev();}).catch(function(){st('⚠️ foto non valida');});};});
  setInterval(prev,1500);
  d.querySelector('#bpTaDel').onclick=function(){if(!isMgr()){alert('Solo il responsabile.');return;}var id=pid();window.__bpTaPending=null;if(id)delPhoto(String(id),st);};

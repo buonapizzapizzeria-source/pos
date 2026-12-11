@@ -177,7 +177,7 @@ function refreshTimeBtn(){
  var diff = m ? (Number(m[1]) * 60 + Number(m[2])) - (d.getHours() * 60 + d.getMinutes()) : 0;
  main = t; sub = (diff >= 0 ? "tra " + diff + " min" : "orario già passato") + " · tocca per cambiare";
  }
- b.innerHTML = '<span class="pk-bico">⏰</span><span class="pk-btxt"><b>' + main + '</b><small>' + sub + '</small></span>';
+ bpW.html(b, '<span class="pk-bico">⏰</span><span class="pk-btxt"><b>' + main + '</b><small>' + sub + '</small></span>');
 }
 function openTimePicker(){
  pkOpen();

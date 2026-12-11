@@ -15,7 +15,7 @@
       p2.style.marginTop=(-(rg.top-rp.top)/s)+'px';
       H.style.setProperty('--bpur-left',(r2.left-6-BAR)+'px');
       H.style.setProperty('--bpur-top',(rp.top+(rp.height-30)/2)+'px');
-      H.classList.add('bpTopUp');
+      bpW.cls(H,'bpTopUp',true);
     }catch(e){}
   }
   var raf=0; function sched(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(fit); }

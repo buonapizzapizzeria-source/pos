@@ -206,7 +206,7 @@
  }
  setInterval(paintBtn, 700);
  /* pulsanti in ⚙️ Impostazioni -> Audio & Notifiche */
- function setSw(b, v){ if(!b) return; b.textContent = v ? '🔊 ON' : '🔇 OFF'; b.style.background = v ? '#16794b' : '#b42318'; b.style.color = '#fff'; }
+ function setSw(b, v){ if(!b) return; bpW.txt(b, v ? '🔊 ON' : '🔇 OFF'); b.style.background = v ? '#16794b' : '#b42318'; b.style.color = '#fff'; }
  function paintSet(){
   setSw(document.getElementById('setVoiceReplyBtn'), !!(window.bpFeat && bpFeat('voiceReply')));
   setSw(document.getElementById('setAnnOnBtn'), on);

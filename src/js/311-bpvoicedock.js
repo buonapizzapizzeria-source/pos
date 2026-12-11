@@ -12,9 +12,9 @@
   ORDER.forEach(function(id){ var b=document.getElementById(id); if(b){ want.push(b); if(!b.hidden) any=true; } });
   want.forEach(function(b,i){ if(d.children[i]!==b) d.insertBefore(b, d.children[i]||x); });
   var full=vis(document.getElementById('bpPn'))||vis(document.getElementById('bpPZ'))||vis(document.getElementById('bp35KDS'));
-  d.hidden=!any; d.classList.toggle('full',full); d.classList.toggle('min',min);
-  document.documentElement.classList.toggle('bp-vd-on', any && !min);
-  x.textContent=min?'🔊':'⌄'; x.title=min?'Mostra barra voce · إظهار شريط الصوت':'Riduci · تصغير';
+  bpW.prop(d,'hidden',!any); bpW.cls(d,'full',full); bpW.cls(d,'min',min);
+  bpW.cls(document.documentElement,'bp-vd-on', any && !min);
+  bpW.txt(x,min?'🔊':'⌄'); bpW.prop(x,'title',min?'Mostra barra voce · إظهار شريط الصوت':'Riduci · تصغير');
  }
  setInterval(tick,400); tick();
 })();

@@ -3,7 +3,7 @@ try{(function(){
  var open=false;
  function tile(b,icon,label){ if(!b||b.querySelector('.kl')) return; var im=b.querySelector('img'); b.setAttribute('aria-label',b.textContent.trim()||label); b.title=b.getAttribute('aria-label');
   var i=document.createElement('i'); i.className='ki'; if(im) i.appendChild(im); else i.textContent=icon; var s=document.createElement('span'); s.className='kl'; s.textContent=label; b.textContent=''; b.appendChild(i); b.appendChild(s); }
- function apply(){ var t=document.getElementById('kitchenTab'),b=document.getElementById('bpKSet'); if(t) t.classList.toggle('bp-kset',open); if(b) b.setAttribute('aria-expanded',String(open)); }
+ function apply(){ var t=document.getElementById('kitchenTab'),b=document.getElementById('bpKSet'); if(t) bpW.cls(t,'bp-kset',open); if(b) bpW.attr(b,'aria-expanded',String(open)); }
  function ensure(){
   var t=document.getElementById('kitchenTab'); if(!t) return; var tl=t.querySelector('.topline'); if(!tl) return;
   tile(document.getElementById('bp35KdsBtn'),'📺','Schermo'); tile(tl.querySelector('.pz-open'),'👨‍🍳','Pizzaiolo'); tile(tl.querySelector('.ov-open2'),'🔥','Forno');
