@@ -48,6 +48,14 @@
   {
    "type": "script",
    "files": [
+    "js/002d-bpearlyui.js"
+   ],
+   "open": "<script id=\"bpEarlyUiJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
     "js/003-script.js"
    ],
    "open": "<script src=\"images.js?v=b38\">",

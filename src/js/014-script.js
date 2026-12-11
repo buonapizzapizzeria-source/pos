@@ -217,6 +217,10 @@
     }
   };
 
+  /* b38.146 (خطوة 5): مقاس البلاطات (كلاس + متغيرات على <html>) بيتطبّق فوراً من الإعدادات المحفوظة، مش عند DOMContentLoaded.
+     applyLayout (اللي بينقل عناصر) لسه بيستنى init. رجوع: bp_early_ui='0'. */
+  var early = true; try { early = global.localStorage.getItem('bp_early_ui') !== '0'; } catch (e) {}
+  if (early && doc && doc.readyState === 'loading') { try { injectCss(); applyTiles(); } catch (e) {} }
   if (doc && doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
   else init();
 })(typeof window !== 'undefined' ? window : globalThis);
