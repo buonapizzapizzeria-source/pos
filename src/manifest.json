@@ -2613,6 +2613,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/332-bptoolscss.css"
+   ],
+   "open": "<style id=\"bpToolsCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/331-bpturnijs.js"

@@ -1,0 +1,70 @@
+/* b38.135: Strumenti = griglia di tessere grandi, colorate, con il nome (l'etichetta arriva dal title del pulsante) */
+@media (max-width:899px){
+ html.pos64:not(.bp-shut) header #userBar{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;max-width:560px!important;padding:2px 0 4px}
+ html.pos64:not(.bp-shut) header #userBar>:not(button){display:none}
+ html.pos64:not(.bp-shut) header #userBar button[type=button],html.pos64:not(.bp-shut) header #userBar>button{
+  --t1:#fff7ea;--t2:#ffe6c2;--tc:#4a2a12;
+  aspect-ratio:auto!important;max-height:none!important;min-height:92px!important;height:auto!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:12px 6px 10px!important;border:0!important;border-radius:22px!important;
+  background:linear-gradient(160deg,var(--t1),var(--t2))!important;color:var(--tc)!important;
+  box-shadow:0 8px 18px -8px rgba(80,40,10,.45),inset 0 1px 0 #fff9!important;
+  text-align:center;overflow:hidden;
+ }
+ html.pos64:not(.bp-shut) header #userBar button[type=button]::before{font-size:34px!important;line-height:1!important;width:auto!important;height:auto!important;margin:0!important}
+ html.pos64:not(.bp-shut) header #userBar #bpLangBtn,html.pos64:not(.bp-shut) header #userBar #bpThemeBtn{font-size:34px!important;line-height:1!important}
+ html.pos64:not(.bp-shut) header #userBar #pkUiMinus,html.pos64:not(.bp-shut) header #userBar #pkUiPlus,html.pos64:not(.bp-shut) header #userBar button[onclick*="playOrderChime"]{display:none!important}
+ html.pos64:not(.bp-shut) header #userBar button[type=button]::after{
+  content:attr(title);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font:800 12px/1.2 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.1px;max-width:100%;word-break:break-word;opacity:.95;
+ }
+ html.pos64:not(.bp-shut) header #userBar button[type=button]:not([title])::after{content:none}
+ /* colori per funzione */
+ #userBar #promoBtn{--t1:#ffb84d;--t2:#f57c00;--tc:#fff}
+ #userBar #autoBtn{--t1:#9b7bff;--t2:#5b2fd6;--tc:#fff}
+ #userBar #bp35LateBtn{--t1:#ff7a6b;--t2:#d92d20;--tc:#fff}
+ #userBar #bpAccBtn{--t1:#ff6b7d;--t2:#b4162f;--tc:#fff}
+ #userBar #bpStrRm{--t1:#3b3128;--t2:#1d1209;--tc:#fff}
+ #userBar #pushBtn{--t1:#5aa9ff;--t2:#1f6fe0;--tc:#fff}
+ #userBar #soundToggleBtn{--t1:#4cd08b;--t2:#16794b;--tc:#fff}
+ #userBar #soundToggleBtn.off{--t1:#f1ebe3;--t2:#d9cfc2;--tc:#6b5f52}
+ #userBar #autoPrintToggleBtn,#userBar #thermalToggleBtn,#userBar #directPrintBtn{--t1:#35c6b5;--t2:#0e8f80;--tc:#fff}
+ #userBar #autoPrintToggleBtn.ap-off,#userBar #thermalToggleBtn.ap-off,#userBar #directPrintBtn.dp-off{--t1:#f1ebe3;--t2:#d9cfc2;--tc:#6b5f52}
+ #userBar #resOpenBtn{--t1:#ffa45c;--t2:#e8590c;--tc:#fff}
+ #userBar #pkExitBtn{--t1:#7a2a2a;--t2:#3d0f0f;--tc:#fff}
+ #userBar button[onclick*="doLogout"]{--t1:#8896ab;--t2:#475467;--tc:#fff}
+ #userBar #bpLangBtn,#userBar #bpThemeBtn{--t1:#7ea6d6;--t2:#3c6aa3;--tc:#fff}
+ html.pos64:not(.bp-shut) header #userBar button[type=button]:active{transform:scale(.94)}
+ /* stato di avviso (tessera accesa) */
+ html.pos64:not(.bp-shut) header #userBar button[type=button]{transition:transform .12s,filter .2s}
+
+ /* etichette corte (il title resta com'è per l'accessibilità) */
+ html.pos64:not(.bp-shut) header #userBar #promoBtn::after{content:"Promo"}
+ html.pos64:not(.bp-shut) header #userBar #autoBtn::after{content:"Automazioni"}
+ html.pos64:not(.bp-shut) header #userBar #bp35LateBtn::after{content:"Allarme ritardi"}
+ html.pos64:not(.bp-shut) header #userBar #bpAccBtn::after{content:"Accessi staff"}
+ html.pos64:not(.bp-shut) header #userBar #bpStrRm::after{content:"Guida"}
+ html.pos64:not(.bp-shut) header #userBar #pushBtn::after{content:"Notifiche"}
+ html.pos64:not(.bp-shut) header #userBar #resOpenBtn::after{content:"Tavoli"}
+ html.pos64:not(.bp-shut) header #userBar #pkExitBtn::after{content:"Esci"}
+ html.pos64:not(.bp-shut) header #userBar #bpLangBtn::after{content:"العربية"}
+ html.pos64:not(.bp-shut) header #userBar #bpThemeBtn::after{content:"Notte / Giorno"}
+ html.pos64:not(.bp-shut) header #userBar #soundToggleBtn::after{content:"Audio · ON"}
+ html.pos64:not(.bp-shut) header #userBar #soundToggleBtn.off::after{content:"Audio · OFF"}
+ html.pos64:not(.bp-shut) header #userBar button[onclick*="doLogout"]::after{content:"Cambia utente"}
+ html.pos64:not(.bp-shut) header #userBar #autoPrintToggleBtn::after{content:"Auto · ON"}
+ html.pos64:not(.bp-shut) header #userBar #autoPrintToggleBtn.ap-off::after{content:"Auto · OFF"}
+ html.pos64:not(.bp-shut) header #userBar #thermalToggleBtn::after{content:"Termica · ON"}
+ html.pos64:not(.bp-shut) header #userBar #thermalToggleBtn.ap-off::after{content:"Termica · OFF"}
+ html.pos64:not(.bp-shut) header #userBar #directPrintBtn::after{content:"ESC/POS · ON"}
+ html.pos64:not(.bp-shut) header #userBar #directPrintBtn.dp-off::after{content:"ESC/POS · OFF"}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn.ap-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn.ap-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn.dp-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn.ap-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn.ap-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn.dp-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+}
