@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-11-b38.135` (Strumenti: مربعات كبيرة ملوّنة بأسماء) |
-| الكاش | `sw.js` = `bp-pos-v422` · `sw-order.js` = `bp-order-v158` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-11-b38.136` (السلة PRO: هيكل جديد + كروت أصناف + سحب للحذف) |
+| الكاش | `sw.js` = `bp-pos-v423` · `sw-order.js` = `bp-order-v159` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -154,3 +154,5 @@
 - b38.133 «⚙️ Automazioni» بشكل جديد (رأس ملوّن، 6 أقسام بألوان وعناوين، أزرار كبيرة، مفاتيح جديدة، زرار «✓ Fatto» ثابت). زرار الرجوع (Android) بيقفل آخر نافذة اتفتحت بس: تتبّع النوافذ الجاية على الشاشة في `061-bp-merged-patches` (`__bpDynTop`). فتح «Campagna recensioni» ما بقاش يقفل Automazioni · كاش sw v420 · sw-order v156 (**محتاج تجربة موبايل**)
 - b38.134 طابور التقييمات: زرار «🖼️ Invia con l'immagine» (قايمة مشاركة الموبايل، الصورة + النص بالرابط) لأن واتساب ما بيولّدش كارت المعاينة للرسائل اللي بتتفتح من wa.me. المعاينة الأوتوماتيكة لسه قيد التشخيص · كاش sw v421 · sw-order v157 (**محتاج تجربة موبايل**)
 - b38.135 شاشة «Strumenti»: الأيقونات الصغيرة بقت مربعات كبيرة ملوّنة (3 في الصف) بأسماء قصيرة، وحالة التشغيل ON/OFF مكتوبة على أزرار الطباعة والصوت. CSS فقط في `css/332-bptoolscss.css` (جزء جديد في manifest)، من غير ما نلمس الأزرار ولا وظايفها · كاش sw v422 · sw-order v158 (**محتاج تجربة موبايل**)
+
+- b38.136 (11/12): السلة PRO (`src/css/339-bpcartpro.css` + `src/js/339-bpcartpro.js`): صف علوي رفيع، نوع الطلب والدفع صفّين مضغوطين، شارات (Cliente/Subito/Note/Extra/Resto + Sconto + Pagato)، الإجمالي كبير وSalva ثابت تحت، كروت أصناف جديدة، سحب لليسار = حذف مع «Annulla». مفتاح «Carrello · PRO/Classico» في Strumenti (localStorage `bp_cartpro`). أيقونة Automazioni (QR) بقت بيضاء. caches v423/v159.
