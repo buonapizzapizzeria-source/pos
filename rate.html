@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<!-- b38.125: anteprima ricca in WhatsApp (un solo link, il cliente vede la scheda e non l'URL lungo). Per un altro locale: cambia l'indirizzo assoluto e img/rate-card.jpg -->
+<!-- b38.125: anteprima ricca in WhatsApp (un solo link, il cliente vede la scheda e non l'URL lungo). Per un altro locale: cambia l'indirizzo assoluto e img/rate-card2.jpg -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Com’è andata con il tuo ordine? 🍕⭐">
 <meta property="og:description" content="Tocca le stelle: bastano 3 secondi e per noi vale tantissimo 🧡">
-<meta property="og:image" content="https://buonapizzapizzeria-source.github.io/pos/img/rate-card.jpg">
+<meta property="og:image" content="https://buonapizzapizzeria-source.github.io/pos/img/rate-card2.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Come è andata?</title>
@@ -65,9 +65,51 @@ h1{background:linear-gradient(90deg,#c8102e,#e8590c);-webkit-background-clip:tex
 .chips button.on{background:linear-gradient(135deg,#e8590c,#c8102e);border-color:transparent}
 .cf{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:9;animation:cf 2.6s linear forwards}
 @keyframes cf{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+
+/* b38.130: look premium */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;font-style:normal;opacity:.18;animation:fl 14s ease-in-out infinite}
+.bg i:nth-child(1){left:6%;top:12%;font-size:46px}.bg i:nth-child(2){left:82%;top:8%;font-size:34px;animation-delay:-3s}.bg i:nth-child(3){left:12%;top:70%;font-size:40px;animation-delay:-6s}.bg i:nth-child(4){left:86%;top:62%;font-size:44px;animation-delay:-9s}.bg i:nth-child(5){left:48%;top:90%;font-size:34px;animation-delay:-4s}.bg i:nth-child(6){left:70%;top:36%;font-size:30px;animation-delay:-7s}.bg i:nth-child(7){left:24%;top:40%;font-size:28px;animation-delay:-11s}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
+.wrap{position:relative;z-index:1}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 16px}
+.brand .lg{width:44px;height:44px;border-radius:13px;box-shadow:0 6px 16px #c8102e44;border:2px solid #fff}
+.card{background:#ffffffeb;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:26px 16px 22px}
+@media(prefers-color-scheme:dark){.card{background:#202327ee}}
+.hero{position:relative;width:128px;height:128px;margin:-2px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe8c9 60%,#ffd1a1);box-shadow:0 12px 30px #e8590c44,inset 0 -6px 12px #e8590c22;display:flex;align-items:center;justify-content:center}
+.hero:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px dashed #e8590c55;animation:sp 18s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hero .face{font-size:74px;height:auto;margin:0;animation:bob 2.6s ease-in-out infinite}
+.hero .face.pop{animation:pop .45s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 6px}
+.faces button{border:2px solid transparent;background:#f4f1ec;border-radius:18px;padding:10px 0 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;color:inherit;transition:transform .15s,background .2s,box-shadow .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+@media(prefers-color-scheme:dark){.faces button{background:#2c3035}}
+.faces .fe{font-size:34px;line-height:1;transition:transform .2s;filter:grayscale(.55) opacity(.85)}
+.faces .fl{font-size:11px;font-weight:800;color:var(--mut)}
+.faces button:active{transform:scale(.92)}
+.faces button.on{background:linear-gradient(160deg,#fff7d6,#ffe0a3);border-color:#f5a524;box-shadow:0 8px 18px #f5a52466;transform:translateY(-4px) scale(1.07)}
+.faces button.on .fe{transform:scale(1.25);filter:none}
+.faces button.on .fl{color:#c8102e}
+.faces.sel button:not(.on){opacity:.45}
+.faces button:nth-child(1).on{background:linear-gradient(160deg,#ffe3dc,#ffc4b4);border-color:#ef6a4a}
+.faces button:nth-child(2).on{background:linear-gradient(160deg,#ffe9d6,#ffd2ac);border-color:#f08a3c}
+.faces button:nth-child(5).on{background:linear-gradient(160deg,#ffe0ec,#ffb9d1);border-color:#ec4899}
+.lbl{font-size:20px;min-height:30px;margin-top:8px;color:#c8102e}
+.sec{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.sec h2{font-size:16px;margin:0 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.tags button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;transition:all .15s}
+.tags button.on{background:linear-gradient(135deg,#f5a524,#e8590c);border-color:transparent;color:#fff;transform:scale(1.05);box-shadow:0 6px 14px #e8590c44}
+.saved{height:18px;font-size:12px;color:var(--ok);font-weight:800;margin-top:6px}
+.btn.g{background:linear-gradient(135deg,#1a73e8,#4285f4);box-shadow:0 10px 22px #1a73e855;font-size:17px;padding:16px;position:relative;overflow:hidden}
+.btn.g:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6,transparent);animation:sh 2.8s infinite}
+@keyframes sh{to{left:130%}}
+.pr{display:flex;justify-content:center;gap:4px;margin:0 0 6px;font-size:26px}
+.trust{margin-top:14px;font-size:12px;color:var(--mut)}
 </style>
 </head>
-<body><div class="wrap"><div class="brand">🍕 <span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
+<body><div class="wrap"><div class="bg" aria-hidden="true"><i>🍕</i><i>⭐</i><i>🍅</i><i>🧀</i><i>🌿</i><i>🍕</i><i>⭐</i></div><div class="brand"><img class="lg" src="config/brand/logo.png" alt="" onerror="this.remove()"><span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 /* connessione e dati del locale: config/template.config.js + config/tenant.js */
@@ -116,15 +158,26 @@ function photoBox(){
 }
 
 /* schermate */
+var SHORT=['','Male','Così così','Ok','Bene','Top!'],FB=['','😞','😕','😐','😊','😍'];
+function faces(){return '<div class="faces" id="fcs">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-r="'+i+'" aria-label="'+LBL[i]+'"><span class="fe">'+FB[i]+'</span><span class="fl">'+SHORT[i]+'</span></button>'}).join('')+'</div>'}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}}
 function home(){
   rating=0;
-  c.innerHTML='<div class="face" id="fc">😋</div><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Tocca una stella: ci vogliono 3 secondi e per noi vale tantissimo 🧡</p>'+stars()+'<div class="lbl" id="lb">&nbsp;</div><div id="rp">'+reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto')+'</div>';
+  c.innerHTML='<div class="hero"><div class="face" id="fc">😋</div></div><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Scegli la faccia che ti somiglia: ci vogliono 3 secondi e per noi vale tantissimo 🧡</p>'+faces()+'<div class="lbl" id="lb">&nbsp;</div><div id="rp">'+reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto')+'</div><div class="trust">🔒 Il tuo voto arriva direttamente a noi</div>';
 }
-function paintStars(n){mood(n);document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=n)});
-  var f=document.getElementById('fc'),l=document.getElementById('lb'); if(f){f.textContent=FACE[n]||FACE[0];f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')} if(l) l.textContent=LBL[n]||''}
+function paintStars(n){mood(n);var fs=document.getElementById('fcs');if(fs)fs.classList.toggle('sel',!!n);document.querySelectorAll('.faces button').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-r')===n)});
+  var f=document.getElementById('fc'),l=document.getElementById('lb'); if(f){f.textContent=FACE[n]||FACE[0];f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')} if(l) l.textContent=LBL[n]||''; if(n) buzz(n>=4?[18,40,18]:30)}
+var TAGS=[['🍕','Pizza'],['😊','Servizio'],['⚡','Velocità'],['📦','Confezione'],['💰','Prezzo'],['🔥','Ben calda']],picked={},tmr=0;
+function shareUrl(){return location.href.replace(/rate\.html.*$/,'order.html')}
+function tagSave(){clearTimeout(tmr);tmr=setTimeout(async function(){var k=Object.keys(picked).filter(function(x){return picked[x]});var m=document.getElementById('sv');try{await save(rating,k.length?'Piaciuto: '+k.join(', '):'');if(m)m.textContent=k.length?'✓ Grazie, segnato!':''}catch(_){}},500)}
 function thanks(){
-  if(rating>=4) confetti();
-  c.innerHTML='<div class="tick">✓</div><h1>Grazie di cuore! 🎉</h1><p class="mut">'+(GOOGLE?'Ci hai fatto un bel regalo, davvero. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.':'Siamo contenti che ti sia piaciuto. A presto! 🍕')+'</p>'+(GOOGLE?'<a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'')+reportBtn('Qualcosa non va con l’ordine? Segnalalo');
+  var hi=rating>=4;
+  if(hi){ confetti(); buzz([30,60,30,60,90]); }
+  c.innerHTML='<div class="hero"><div class="face pop">'+(hi?'🥰':'🙏')+'</div></div><div class="pr">'+[1,2,3,4,5].map(function(i){return '<span style="color:'+(i<=rating?'#f5a524':'#d9d4cc')+'">★</span>'}).join('')+'</div><h1>Grazie di cuore! 🎉</h1><p class="mut">'+(hi?'Il tuo voto ci rende felici. Un’ultima cosa che per un piccolo locale vale oro:':'Grazie per la sincerità, ci aiuta a migliorare.')+'</p>'+
+   (GOOGLE?'<a class="btn g" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a><div class="mut" style="margin-top:6px;font-size:12px">Ci vuole un minuto, ma per noi cambia tutto.</div>':'')+
+   (hi?'<div class="sec"><h2>Cosa ti è piaciuto di più?</h2><div class="tags" id="tg">'+TAGS.map(function(t){return '<button type="button" data-tg="'+t[1]+'">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div><div class="saved" id="sv"></div></div>':'')+
+   (hi&&navigator.share?'<button class="btn ghost" type="button" data-a="share">🎁 Fai conoscere il locale a un amico</button>':'')+
+   reportBtn('Qualcosa non va con l’ordine? Segnalalo');
 }
 function form(low){
   sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
@@ -178,6 +231,8 @@ c.onclick=async function(e){
   var b=e.target.closest('button,a'); if(!b) return;
   if(b.hasAttribute('data-r')&&!rating){ vote(+b.getAttribute('data-r')); return; }
   if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); c.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
+  if(b.hasAttribute('data-tg')){var k=b.getAttribute('data-tg');picked[k]=!picked[k];b.classList.toggle('on',!!picked[k]);buzz(12);tagSave();return}
+  if(b.getAttribute('data-a')==='share'){try{navigator.share({title:document.title,text:'Prova questa pizzeria 🍕',url:shareUrl()})}catch(_){}return}
   if(b.getAttribute('data-a')==='report'){ form(false); return; }
   if(b.getAttribute('data-a')==='back'){ rating?thanks():home(); return; }
   if(b.id==='s'){ send(rating>0&&rating<4); }
