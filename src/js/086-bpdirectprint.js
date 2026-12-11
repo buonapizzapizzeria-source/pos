@@ -1871,6 +1871,7 @@ try{
  b.style.cssText = 'font-weight:900;margin-left:6px;cursor:pointer'; b.onclick = openModal;
  }
  if(anchor.nextSibling !== b) anchor.insertAdjacentElement('afterend', b);
+ try{ if(cfg.transport === 'rawbt' && enabled() && !C && localStorage.getItem('bp_dp_early') !== '0') C = {type: 'rawbt', name: 'RawBT (testo)'}; }catch(e){} /* b38.160: RawBT = جاهز من أول رسم، من غير ما يستنى 1.5 ث */
  paint();
  }
  [300, 1000, 2500, 5000, 8000, 12000].forEach(function(ms){ setTimeout(place, ms); });
