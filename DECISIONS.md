@@ -640,3 +640,5 @@
 ## D187 · 11/12 · b38.139: السلة PRO بكل المساحة
 - الشرط بقى `orientation:landscape` (مش max-height) فيشمل التابلت. الارتفاع محسوب من `visualViewport` ومقسوم على زوم الواجهة (الـUI zoom بيقلّل القياس البصري)، وبنطرح `env(safe-area-inset-bottom)` علشان iPhone.
 - تذييل السلة (`#p64Foot`) لازم يحافظ على `padding-bottom` فيه `env(safe-area-inset-bottom)` (في b38.138 اتكتب غلط من غيرها واتصلح هنا).
+
+- D188 (b38.140): التجميع بالقسم يعيد ترتيب صفوف DOM فقط (الـ Map كما هي) ويحمل كل صف `data-bpk` = فهرسه في الـ Map، فيظل حذف السحب/✕ سليماً. «Ripeti» يعيد استخدام `repeatOrderIntoCart` الموجودة بدون لمس البانر القديم.
