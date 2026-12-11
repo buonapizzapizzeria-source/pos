@@ -1874,6 +1874,7 @@ try{
  paint();
  }
  [300, 1000, 2500, 5000, 8000, 12000].forEach(function(ms){ setTimeout(place, ms); });
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place(); /* b38.151: الزرار من أول رسم */
  setTimeout(function(){ if(enabled()) ensureConn().then(paint); }, 1500);
  try{ if(navigator.usb) navigator.usb.addEventListener('disconnect', function(){ C = null; paint(); }); }catch(e){}
 

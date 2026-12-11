@@ -133,7 +133,7 @@ function bpStLabel(o, s){
  }
  return {ico: ico, lab: lab, hide: hide};
 }
-const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n||0));
+const __bpEurF=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});const euro=n=>__bpEurF.format(Number(n||0)); /* b38.151: منسّق واحد بدل واحد جديد مع كل سعر (نفس النتيجة) */
 
 function toLocalDateStr(d){
  let dt = d ? new Date(d) : new Date();
