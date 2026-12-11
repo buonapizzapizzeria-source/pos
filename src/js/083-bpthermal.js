@@ -332,4 +332,5 @@
  if(ap.nextSibling !== b) ap.insertAdjacentElement('afterend', b);
  }
  [300, 1000, 2500, 5000, 8000].forEach(function(ms){ setTimeout(place, ms); });
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place(); /* b38.151: الزرار من أول رسم */
 })();
