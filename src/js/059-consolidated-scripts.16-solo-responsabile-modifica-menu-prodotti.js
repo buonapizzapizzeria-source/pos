@@ -249,9 +249,10 @@
   var __h = tile0(p); if(!bpmMenuIntent(p)) return __h;
   return __h.split('<b>' + esc(p.name) + '</b>').join('<b>🍟🥤 Menu ' + esc(p.name) + '</b>').split('<i>' + euro(p.price_normal) + '</i>').join('<i>' + euro(Number(p.price_normal) + 3) + '</i>');
  }
+ function bpCcAttr(c){ try{ if(localStorage.getItem('bp_cc_inline')==='0') return ''; var v=window.bpCatColor&&window.bpCatColor(c); return v?' style="--cc:'+v+'"':''; }catch(e){ return ''; } }
  function tile0(p){
  var n = qtyInCart(p), maxi = p.price_maxi != null && Number(p.price_maxi) > 0, id = String(p.id);
- return '<div class="bpm-tile' + (n ? ' has' : '') + (M.pop === id ? ' pop' : '') + '" data-id="' + esc(id) + '" data-cat="' + esc(p.category || 'Menu') + '" title="' + esc(parseIngredients(p.description).join(', ')) + '">' +
+ return '<div class="bpm-tile' + (n ? ' has' : '') + (M.pop === id ? ' pop' : '') + '" data-id="' + esc(id) + '" data-cat="' + esc(p.category || 'Menu') + '"' + bpCcAttr(p.category || 'Menu') + ' title="' + esc(parseIngredients(p.description).join(', ')) + '">' +
  (n ? '<span class="bpm-n">' + n + '</span>' : '') +
  '<span class="bpm-grip" title="Trascina · اسحب">⠿</span>' +
  '<button type="button" class="bpm-main" data-a="Normale"><b>' + esc(p.name) + '</b><small class="bpm-desc">' + esc(parseIngredients(p.description).join(' · ')) + '</small><i>' + euro(p.price_normal) + '</i></button>' +

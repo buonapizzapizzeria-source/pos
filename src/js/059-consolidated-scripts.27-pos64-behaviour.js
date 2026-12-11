@@ -104,6 +104,7 @@
  /* colori per categoria */
  var RULES=[[/pizz/,'#d92d20'],[/panin|kebab|burger/,'#f79009'],[/piadin|wrap/,'#ca8504'],[/bibit|bevand|drink|acqua|cola|pepsi|birr|vino/,'#1570ef'],[/dolc|dessert|gelat|tiramis/,'#d444a0'],[/insal/,'#16b364'],[/frit|antipast|stuzz|contorn/,'#7a5af8'],[/calzon|focacc/,'#b54708']];
  function colorOf(cat){ var c=(cat||'').toLowerCase(); for(var i=0;i<RULES.length;i++) if(RULES[i][0].test(c)) return RULES[i][1]; var h=0; for(var j=0;j<c.length;j++) h=(h*31+c.charCodeAt(j))%360; return 'hsl('+h+',60%,42%)'; }
+ window.bpCatColor=function(c){ try{ return colorOf(c); }catch(e){ return ''; } }; /* b38.154: اللون يتكتب مع البلاطة نفسها */
  function paint(){
  var m=[]; try{ m=getActiveMenu(); }catch(e){}
  var byId={}; m.forEach(function(p){ byId[String(p.id)]=p; });
