@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-11-b38.136` (السلة PRO: هيكل جديد + كروت أصناف + سحب للحذف) |
-| الكاش | `sw.js` = `bp-pos-v423` · `sw-order.js` = `bp-order-v159` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-11-b38.137` (السلة PRO: سكرول القايمة + شارة «Vista» للتخصيص) |
+| الكاش | `sw.js` = `bp-pos-v424` · `sw-order.js` = `bp-order-v160` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
@@ -156,3 +156,4 @@
 - b38.135 شاشة «Strumenti»: الأيقونات الصغيرة بقت مربعات كبيرة ملوّنة (3 في الصف) بأسماء قصيرة، وحالة التشغيل ON/OFF مكتوبة على أزرار الطباعة والصوت. CSS فقط في `css/332-bptoolscss.css` (جزء جديد في manifest)، من غير ما نلمس الأزرار ولا وظايفها · كاش sw v422 · sw-order v158 (**محتاج تجربة موبايل**)
 
 - b38.136 (11/12): السلة PRO (`src/css/339-bpcartpro.css` + `src/js/339-bpcartpro.js`): صف علوي رفيع، نوع الطلب والدفع صفّين مضغوطين، شارات (Cliente/Subito/Note/Extra/Resto + Sconto + Pagato)، الإجمالي كبير وSalva ثابت تحت، كروت أصناف جديدة، سحب لليسار = حذف مع «Annulla». مفتاح «Carrello · PRO/Classico» في Strumenti (localStorage `bp_cartpro`). أيقونة Automazioni (QR) بقت بيضاء. caches v423/v159.
+- b38.137 (11/12): إصلاح سكرول السلة (القايمة بتسكرول لوحدها والإجمالي وSalva ثابتين). شارة «🎛️ Vista»: كثافة مريحة/مضغوطة، حجم الخط، إظهار سعر الوحدة / زرار Menu +3€ / تسمية الحجم، الحذف بالسحب أو زرار ✕، وإظهار وترتيب شارات الشريط السريع (localStorage `bp_cp_cfg`). caches v424/v160.
