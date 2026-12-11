@@ -174,6 +174,7 @@ try{(function(){
   box.innerHTML='<div class="rv-h"><b>📣 '+L('Invio','الإرسال')+' '+(S.qi+1)+'/'+tot+'</b><button type="button" class="rv-x" data-a="close">✕</button></div>'
   +'<div class="rv-b"><div class="rv-bar"><i style="width:'+Math.round(S.qi/tot*100)+'%"></i></div><div class="rv-q"><div class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</div><h2 style="margin:4px 0">'+esc(g.name||g.phone)+'</h2><div class="rv-note">'+esc(g.phone)+' · #'+esc(g.o.id)+'</div></div>'
   +bubble(txt)
+  +(!S.awaiting&&/rate\.html/.test(txt)?'<div class="rv-note">💡 '+L('In WhatsApp aspetta 2 secondi finché sotto il testo compare la scheda con la foto, poi premi Invia.','في واتساب استنى ثانيتين لحد ما يظهر الكارت بالصورة تحت النص، وبعدين اضغط إرسال.')+'</div>':'')
   +(S.awaiting?'<div class="rv-ok"><span>'+L('Hai premuto Invia in WhatsApp? Torna qui e vai avanti.','هل ضغطت «إرسال» في واتساب؟ ارجع إلى هنا وتابع.')+'</span></div>':'')+'</div>'
   +'<div class="rv-f"><button type="button" class="rv-go" data-a="'+(S.awaiting?'next':'send')+'">'+(S.awaiting?'➜ '+L('Prossimo','التالي'):'📲 '+L('Invia a','أرسل إلى')+' '+esc(g.name||g.phone))+'</button>'
   +'<div class="rv-r" style="margin-top:8px;justify-content:center"><button type="button" class="rv-c" data-a="skip">'+L('Salta','تخطَّ')+'</button><button type="button" class="rv-c" data-a="stop">'+L('Esci','خروج')+'</button></div></div>';
