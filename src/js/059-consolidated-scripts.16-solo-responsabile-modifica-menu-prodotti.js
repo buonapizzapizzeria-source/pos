@@ -231,6 +231,15 @@
  function topList(){
  var m = menu(), by = {}, out = [], seen = {}, freq = {};
  m.forEach(function(p){ by[p.name.toLowerCase().trim()] = p; });
+ /* b38.160: لو أصناف الأوردرات لسه ما وصلتش، نستخدم آخر ترتيب «Top» محفوظ بدل ما الشبكة تتبدّل لما توصل */
+ var __tc = false; try{ __tc = localStorage.getItem('bp_top_cache') !== '0'; }catch(e){}
+ try{
+  if(__tc && !(typeof itemsByOrder !== 'undefined' && itemsByOrder && itemsByOrder.size > 0)){
+   var __ids = JSON.parse(localStorage.getItem('bp_top_ids') || '[]'), __by = {}; m.forEach(function(p){ __by[String(p.id)] = p; });
+   var __c = []; (Array.isArray(__ids) ? __ids : []).forEach(function(id){ if(__by[String(id)] && __c.indexOf(__by[String(id)]) < 0) __c.push(__by[String(id)]); });
+   if(__c.length >= 6) return __c.slice(0, 30);
+  }
+ }catch(e){}
  try{
   var os = (orders || []).slice().sort(function(a, b){ return new Date(b.created_at) - new Date(a.created_at); });
   for(var i = 0; i < os.length && out.length < 30; i++){
@@ -243,6 +252,7 @@
   }
  }catch(e){}
  if(out.length < 30) m.filter(function(p){ return !seen[p.id]; }).sort(function(a, b){ return (freq[b.name.toLowerCase()] || 0) - (freq[a.name.toLowerCase()] || 0); }).slice(0, 30 - out.length).forEach(function(p){ out.push(p); });
+ try{ if(__tc && typeof itemsByOrder !== 'undefined' && itemsByOrder && itemsByOrder.size > 0 && out.length >= 6) localStorage.setItem('bp_top_ids', JSON.stringify(out.map(function(p){ return p.id; }))); }catch(e){}
  return out;
  }
  function bpPrepRow(p){ try{ var a = (window.bpPreFo ? bpPreFo.badge(p) : '') + (window.bpPB ? bpPB.badge(p) : ''); return a ? '<div class="bp-prep' + (a.split('<span class="pp-t">').length > 2 ? ' two' : '') + '">' + a + '</div>' : ''; }catch(e){ return ''; } }
