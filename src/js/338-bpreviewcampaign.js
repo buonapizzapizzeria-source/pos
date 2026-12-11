@@ -177,6 +177,7 @@ try{(function(){
   +(!S.awaiting&&/rate\.html/.test(txt)?'<div class="rv-note">💡 '+L('In WhatsApp aspetta 2 secondi finché sotto il testo compare la scheda con la foto, poi premi Invia.','في واتساب استنى ثانيتين لحد ما يظهر الكارت بالصورة تحت النص، وبعدين اضغط إرسال.')+'</div>':'')
   +(S.awaiting?'<div class="rv-ok"><span>'+L('Hai premuto Invia in WhatsApp? Torna qui e vai avanti.','هل ضغطت «إرسال» في واتساب؟ ارجع إلى هنا وتابع.')+'</span></div>':'')+'</div>'
   +'<div class="rv-f"><button type="button" class="rv-go" data-a="'+(S.awaiting?'next':'send')+'">'+(S.awaiting?'➜ '+L('Prossimo','التالي'):'📲 '+L('Invia a','أرسل إلى')+' '+esc(g.name||g.phone))+'</button>'
+  +(!S.awaiting&&/rate\.html/.test(txt)&&navigator.canShare?'<button type="button" class="rv-c" data-a="shareimg" style="width:100%;margin-top:8px;border-color:#0e9384;color:#0e9384">🖼️ '+L('Invia con l’immagine (scegli il contatto)','أرسل مع الصورة (اختر جهة الاتصال)')+'</button>':'')
   +'<div class="rv-r" style="margin-top:8px;justify-content:center"><button type="button" class="rv-c" data-a="skip">'+L('Salta','تخطَّ')+'</button><button type="button" class="rv-c" data-a="stop">'+L('Esci','خروج')+'</button></div></div>';
  }
  function paintDone(box){
@@ -240,6 +241,12 @@ try{(function(){
    var f=filt();cfg.sched={at:d.getTime(),from:f.from,to:f.to,type:f.type,done:f.done,msg:cfg.msg};save();arm();
    close();toastMsg('⏰ '+L('Programmato','تمت الجدولة')+': '+whenLabel(cfg.sched.at));return}
   if(k==='one'){var kk=a.getAttribute('data-k2'),gg=S.rows.filter(function(x){return x.k===kk})[0];if(gg){var nm;try{nm=waPhone(gg.phone)}catch(e){nm=String(gg.phone).replace(/\D+/g,'')}gg.ids.forEach(markSent);gg.sent=true;window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(compose(gg,cfg.msg)),'_blank');paint()}return}
+  if(k==='shareimg'){var cg=S.queue[S.qi];if(!cg)return;
+   fetch('img/rate-card2.jpg').then(function(r){return r.blob()}).then(function(bl){
+    var f=new File([bl],'valutaci.jpg',{type:'image/jpeg'}),dt={files:[f],text:compose(cg,S.msg)};
+    if(navigator.canShare&&navigator.canShare(dt)){navigator.share(dt).then(function(){cg.ids.forEach(markSent);S.done++;S.awaiting=true;paint()},function(){})}
+    else toastMsg(L('Condivisione con immagine non supportata su questo telefono','المشاركة بالصورة غير مدعومة على هذا الهاتف'));
+   }).catch(function(){toastMsg(L('Immagine non disponibile (offline?)','الصورة غير متاحة (أوفلاين؟)'))});return}
   if(k==='send'){sendCurrent();return}
   if(k==='next'){next();return}
   if(k==='skip'){S.awaiting=false;next();return}
