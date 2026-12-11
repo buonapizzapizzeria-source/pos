@@ -1,3 +1,4 @@
+- b38.154 (11/12): `--cc` (لون فئة البلاطة) كان بيتكتب بـ`paint()` في pos64 على مؤقت بعد ما البلاطة تتبني، ودي آخر تغيير بيأخر الستارة على موبايلك. دلوقتي `bpCatColor` (من pos64) بيتنادى وقت بناء البلاطة (`bpCcAttr`) فتتولد بـ`style="--cc"` جاهز؛ `paint()` فضل زي ما هو وبيلاقي القيمة نفسها فمش بيكتب. في الاختبار: كتابات style على البلاطات 72 ← 0. مفتاح الرجوع `bp_cc_inline='0'`.
 # STATE — Buona Pizza POS
 
 آخر تحديث: الأربعاء 9 ديسمبر 2026 · التفاصيل التاريخية في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68) · الأقسام القديمة من الملف ده في `STATE_ARCHIVE.md`.
@@ -5,14 +6,15 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-11-b38.153` (موبايل باللمس: مسح قواعد hover بعد الستارة) |
-| الكاش | `sw.js` = `bp-pos-v440` · `sw-order.js` = `bp-order-v176` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-11-b38.154` (لون البلاطة بيتكتب مع البلاطة نفسها، مش بعدها) |
+| الكاش | `sw.js` = `bp-pos-v441` · `sw-order.js` = `bp-order-v177` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
 | الاعتماد على الأجهزة | b38.20 (الشكل) وb38.38 (الصور والكود والـQR والطباعة) معتمدين. Ibrido 2 معتمد 7/12 (D118). **من b38.39 لحد b38.81 لسه ما اتأكدش على الموبايل والطابعة** (ما عدا اللي اتذكر في DECISIONS) |
 
 ## مستني منك
+- **لون البلاطات (b38.154):** أرقامك على b38.153 كانت 3 فتحات من 5 على الحد الأقصى 3.5 ث، وآخر تغيير بيأخر الستارة = `style` على `div.bpm-tile.pa` (10 بلاطات) = لون الفئة `--cc` كان بيتكتب بعد بناء البلاطة. دلوقتي بيتكتب مع البلاطة. افتح `?curtainlog` 3 مرات وابعتلي الأرقام، وشوف ألوان البلاطات (بيتزا أحمر، بانيني برتقالي، مشروبات أزرق) ظاهرة من أول لحظة.
 - **سبب انتظار الستارة على موبايلك (b38.152 ← b38.153):** نتيجة b38.152: آخر تغيير ظاهر +0.17–0.5 ث (خلفيات البلاطات) لكن الكشف +0.9–1.3 ث = المعالج مشغول. بعد b38.153 افتح `…/pos/?curtainlog` 3–4 مرات وابعت صورة. تحت كل فتحة سطر «↳ +ms n= …» = آخر تغيير ظاهر أخّرها ووقته بعد الجاهزية. (أرقام b38.151: media 2643 / dcl 1612، متذبذبة 1.5–3.7 ث.)
 - **أرقام الستارة من موبايلك (b38.150 ← b38.151):** أرقامك على b38.150: media 1750 / dcl 1202. بعد b38.151 افتح `…/pos/?curtainlog` 3 مرات (ريفرش بين كل مرة)، الشريط فوق هيوضّح آخر 5 فتحات والمتوسط («media» و«dcl»). ابعتلي صورته: الرقم ده هيحدد الخطوة الجاية (دفعة صغيرة أو تقسيم الصفحة).
 - **تحميل أخف (b38.149):** على الموبايل الأقدم/الأبطأ الفتح المفروض يبقى أسرع وأهدى. افتح 3 مرات، وجرّب Nuovo وOrdini والمطبخ والطباعة والصوت عادي. لو حاجة اتأخرت أو وقفت: `localStorage.bp_tick_load='0'` وريفرش وقولّي.
@@ -57,7 +59,7 @@
 
 ## مفاتيح التحكم
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
-- `localStorage`: `bp_ing_lazy` ('0' = تقطيع صور المكونات كلها عند الفتح زي قبل b38.148)، `bp_tick_first` ('0' = مؤقتات الواجهة تستنى أول دورة كاملة زي قبل b38.148)، `bp_tick_load` ('0' = المؤقتات تشتغل وقت تحميل الصفحة زي قبل b38.149)، `bp_hover_now` ('1' = مسح hover عند load زي قبل b38.153)، `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_curtain_strict`، `bp_wguard`، `bp_early_ui`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
+- `localStorage`: `bp_cc_inline` ('0' = لون البلاطة يتكتب بعد البناء زي قبل b38.154)، `bp_ing_lazy` ('0' = تقطيع صور المكونات كلها عند الفتح زي قبل b38.148)، `bp_tick_first` ('0' = مؤقتات الواجهة تستنى أول دورة كاملة زي قبل b38.148)، `bp_tick_load` ('0' = المؤقتات تشتغل وقت تحميل الصفحة زي قبل b38.149)، `bp_hover_now` ('1' = مسح hover عند load زي قبل b38.153)، `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_curtain_strict`، `bp_wguard`، `bp_early_ui`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل آخر البيلدات (الأحدث تحت)
