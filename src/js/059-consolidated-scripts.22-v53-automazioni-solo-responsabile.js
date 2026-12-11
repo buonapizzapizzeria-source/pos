@@ -336,6 +336,8 @@ setInterval(fbPoll,300000); setTimeout(fbPoll,25000);
 
 /* ---------- avvio ---------- */
 var _ar=bpApplyRole; bpApplyRole=function(){var r=_ar.apply(this,arguments); try{mountBtn()}catch(e){} return r};
+/* b38.144: لو الدخول حصل قبل ما السكريبت ده يتحمّل، ركّب الزرار دلوقتي (قبل الكشف) بدل ما يستنى bpSlow2 */
+try{ if(window.__bpShowAppRan) mountBtn(); else document.addEventListener('DOMContentLoaded',function(){ try{ if(window.__bpShowAppRan) mountBtn(); }catch(e){} }); }catch(e){}
 bpSlow2(function(){
  var a=$q('#app'); if(!a||a.classList.contains('hidden')) return;
  mountBtn();

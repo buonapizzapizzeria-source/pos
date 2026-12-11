@@ -5,14 +5,15 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-11-b38.143` (CSS كله في أول الـbody: الشكل النهائي من أول رسمة، فوق ستارة الفتح b38.142) |
-| الكاش | `sw.js` = `bp-pos-v430` · `sw-order.js` = `bp-order-v166` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-11-b38.144` (الستارة بتتشال أبدر + الطبقات بتكتب أقل بعد الفتح) |
+| الكاش | `sw.js` = `bp-pos-v431` · `sw-order.js` = `bp-order-v167` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
 | الاعتماد على الأجهزة | b38.20 (الشكل) وb38.38 (الصور والكود والـQR والطباعة) معتمدين. Ibrido 2 معتمد 7/12 (D118). **من b38.39 لحد b38.81 لسه ما اتأكدش على الموبايل والطابعة** (ما عدا اللي اتذكر في DECISIONS) |
 
 ## مستني منك
+- **الفتح أسرع (b38.144):** افتح 3 مرات على كل جهاز وبص: الستارة أقصر؟ والزراير اللي فوق (Promo/Automazioni/مفتاح السلة) موجودة من أول ما الشاشة تبان؟ ابعتلي `?curtainlog` (المفروض «quiet» مش «max»). لو حاجة غريبة: `localStorage.bp_curtain_strict='1'`.
 - **CSS في الأول (b38.143):** افتح التطبيق بعد التحديث وشوف كل الشاشات (السلة، Strumenti، Ordini، المطبخ، Pizzaiolo، Cassa، الإعدادات) على الموبايل والتابلت والآيفون: المفروض شكلها زي ما هو بالظبط. لو أي حاجة شكلها غريب: `localStorage.bp_css_early='0'` وريفرش وقولي.
 - **ستارة الفتح (b38.142):** افتح التطبيق 3 مرات على كل جهاز (موبايل عمودي/أفقي، تابلت، وآيفون عمر من الشاشة الرئيسية). المفروض تشوف الشعار على خلفية فاتحة لحظة وبعدها الشكل النهائي على طول. افتح `index.html?curtainlog` وابعتلي الأرقام اللي تحت (وقت الستارة وDCL). لو حسيتها طويلة: `localStorage.bp_curtain_max='2500'`؛ للإيقاف: `localStorage.bp_curtain='0'`.
 - **تلفزيون TCL (b38.102):** Refresh، «Avvia schermo»، شوف الـQR و سلاسة الحركة، ونادي أوردر واسمع القراءة، وجرّب «Richiama» (الوقت ما يرجعش صفر). افتح الكاشير مرتين الأول.
@@ -49,7 +50,7 @@
 
 ## مفاتيح التحكم
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
-- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
+- `localStorage`: `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_curtain_strict`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل آخر البيلدات (الأحدث تحت)
@@ -166,3 +167,4 @@
 - b38.141 (11/12): «ثبات الواجهة عند الفتح» خطوة 1 = قياس بس، من غير تغيير في التطبيق: `tools/perf/` (Playwright: وقت الفتح، العناصر اللي بتتحرك بعد أول رسمة، الطبقة المسؤولة، المؤقتات) + `docs/perf/b38.140-baseline.md`. النتيجة: الواجهة بتظهر ~0.3 ث والشكل بيتغيّر لحد ~4.3 ث (300 تغيير عمودي، 700–780 أفقي/تابلت). كاش v428/v164.
 - b38.142 (11/12): خطوة 2 = ستارة الفتح (`src/css/002a-bpcurtain.css` + `src/js/002b-bpcurtain.js` في أول الـhead): غطا بلون الخلفية والشعار على `<html>` بس، بيتشال بعد DOMContentLoaded لما الشكل يهدى 160ms، أو بعد 3.5 ث (مهلة في JS وفي CSS). سطر `<meta viewport>` اتنقل لأول الـhead (نفس المحتوى). التغييرات الظاهرة بعد الكشف نزلت ~93–95% (`docs/perf/b38.142-curtain.md`). مفاتيح: `bp_curtain='0'`، `bp_curtain_max`، `bp_curtain_log`، `?curtainlog`. كاش v429/v165.
 - b38.143 (11/12): خطوة 3 = الـ115 بلوك `<style>` اللي كانوا بعد `#app` اتنقلوا لأول `<body>` بنفس الترتيب (الـcascade النهائي متطابق: اتقارن ~5000 عنصر × 8 شاشات). التغييرات بعد أول رسمة (من غير ستارة) قلّت 5% / 23% / 31% (عمودي/أفقي/تابلت) وCLS قلّ (`docs/perf/b38.143-css-early.md`). أداة `tools/perf/equiv.py` للمقارنة. رجوع: `bp_css_early='0'`. كاش v430/v166.
+- b38.144 (11/12): خطوة 4 (جزء 1) = الستارة بتعدّ بس التغيير اللي يبان فعلاً (مش إعادة كتابة نفس النص/الكلاس كل ثانية، ولا جوه شاشة مقفولة)، فبتتشال بعد ~0.4–0.9 ث من تحميل الكود بدل ما توصل للمهلة على الموبايل. `131-bptileart` ما بقاش يشيل ويرجّع خلفيات البلاطات عند `load` لو الصورة هي هي. زراير Promo وAutomazioni ومفتاح السلة PRO وحساب ارتفاع السلة بيتركّبوا عند DOMContentLoaded بدل ما يظهروا بعد الكشف. كاش v431/v167.

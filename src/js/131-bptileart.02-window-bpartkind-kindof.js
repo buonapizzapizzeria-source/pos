@@ -136,8 +136,11 @@ function decorate(force){
   var p=by[t.getAttribute('data-id')];if(!p)return;
   var sig=[p.id,p.name,p.category,p.description,p.image_url,CUS[String(p.id)]?1:0,URLC[p.image_url]?1:0].join('|');
   if(!force&&t.__pa===sig&&t.querySelector('.bpm-bg'))return;
-  t.__pa=sig;var o=t.querySelector('.bpm-bg');if(o)o.remove();
-  var s=document.createElement('span');s.className='bpm-bg';s.innerHTML=bgHtml(p);t.insertBefore(s,t.firstChild);t.classList.add('pa');
+  /* b38.144: نفس الصورة بالظبط = ما نعيدش بناء الخلفية (كان decorate(true) عند load بيشيل ويرجّع كل البلاطات) */
+  var h=bgHtml(p),o=t.querySelector('.bpm-bg');t.__pa=sig;
+  if(o&&t.__paH===h&&o.parentNode===t){if(!t.classList.contains('pa'))t.classList.add('pa');return;}
+  if(o)o.remove();t.__paH=h;
+  var s=document.createElement('span');s.className='bpm-bg';s.innerHTML=h;t.insertBefore(s,t.firstChild);if(!t.classList.contains('pa'))t.classList.add('pa');
  });
 }
 var obs=null,obsEl=null;
