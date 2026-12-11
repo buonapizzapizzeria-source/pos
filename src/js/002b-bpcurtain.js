@@ -12,14 +12,18 @@
   if (g('bp_curtain') === '0') return;
   var MAX = Math.max(600, Math.min(15000, parseInt(g('bp_curtain_max'), 10) || 3500)), QUIET = 160;
   var now = function(){ return (window.performance && performance.now) ? performance.now() : Date.now(); };
-  var done = false, lastMut = now(), mo = null, dcl = 0;
+  var done = false, lastMut = now(), mo = null, dcl = 0, nReal = 0, lastAt = 0, lastWho = '';
+  /* b38.152: مين آخر تغيير ظاهر أخّر الشيل (للتشخيص في ?curtainlog) */
+  function who(r){ try { var e = r.target && r.target.nodeType === 1 ? r.target : (r.target && r.target.parentElement); var x = (r.addedNodes && r.addedNodes[0] && r.addedNodes[0].nodeType === 1) ? r.addedNodes[0] : null;
+    function nm(n){ if (!n) return ''; var c = (typeof n.className === 'string' && n.className) ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : ''; return (n.id ? '#' + n.id : n.tagName.toLowerCase() + c); }
+    return (r.type === 'attributes' ? '@' + r.attributeName + ' ' : (x ? '+' : '~')) + nm(e) + (x ? '>' + nm(x) : ''); } catch(e){ return '?'; } }
   if (g('bp_dark_mode') === '1') d.classList.add('bp-dark-pre');
   d.style.setProperty('--bp-curtain-max', Math.max(0, (MAX - now()) / 1000).toFixed(2) + 's');
   d.classList.add('bp-curtain');
   function log(why, ms){
     try {
       var a = JSON.parse(g('bp_curtain_log') || '[]'); if (!Array.isArray(a)) a = [];
-      a.push({t: new Date().toISOString().slice(5, 16), ms: Math.round(ms), dcl: Math.round(dcl), why: why, w: window.innerWidth, h: window.innerHeight});
+      a.push({t: new Date().toISOString().slice(5, 16), ms: Math.round(ms), dcl: Math.round(dcl), why: why, w: window.innerWidth, h: window.innerHeight, n: nReal, lt: lastAt ? Math.round(lastAt - dcl) : 0, lw: lastWho});
       ls.setItem('bp_curtain_log', JSON.stringify(a.slice(-10)));
     } catch(e){}
   }
@@ -42,7 +46,7 @@
       last.forEach(function(x){ if (x && x.ms > 0){ n++; sm += x.ms; sd += (x.dcl || 0); } });
       var lines = ['SIPARIO / ستارة  (ms)'];
       if (n) lines.push('media ' + Math.round(sm / n) + '  ·  dcl ' + Math.round(sd / n) + '  ·  n=' + n);
-      last.forEach(function(x){ lines.push((x.t || '').slice(6) + '   ' + x.ms + '   dcl ' + x.dcl + '   ' + x.why); });
+      last.forEach(function(x){ lines.push((x.t || '').slice(6) + '   ' + x.ms + '   dcl ' + x.dcl + '   ' + x.why); if (x.lw) lines.push('   ↳ +' + x.lt + 'ms  n=' + x.n + '  ' + String(x.lw).slice(0, 44)); });
       lines.push((window.BP_BUILD || '').replace('voice-v2026-12-11-', '') + '  ' + window.innerWidth + 'x' + window.innerHeight + '  · tocca per chiudere');
       var host = document.createElement('div');
       host.setAttribute('translate', 'no'); host.className = 'notranslate';
@@ -85,7 +89,7 @@
       };
       mo = new MutationObserver(function(rs){
         if (strict) { lastMut = now(); return; }
-        for (var i = 0; i < rs.length; i++){ if (real(rs[i])) { lastMut = now(); window.__bpCurtainLast = rs[i]; return; } }
+        for (var i = 0; i < rs.length; i++){ if (real(rs[i])) { lastMut = now(); nReal++; lastAt = lastMut; lastWho = who(rs[i]); window.__bpCurtainLast = rs[i]; return; } }
       });
       mo.observe(document.body, {subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden']});
     } catch(e){ return lift('nomo'); }
