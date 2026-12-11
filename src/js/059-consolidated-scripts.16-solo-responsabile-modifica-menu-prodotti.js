@@ -198,7 +198,7 @@
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  bpEvery(function(){ safe(syncNav); }, 600);
- try{ if(localStorage.getItem('bp_nav_obs')!=='0'){ var __ap=document.getElementById('app'); if(__ap){ new MutationObserver(function(){ safe(syncNav); }).observe(__ap,{attributes:true,attributeFilter:['class']}); } document.addEventListener('DOMContentLoaded',function(){ safe(syncNav); }); } }catch(e){} /* b38.157: الشريط السفلي يظهر مع #app مش بعده بدورة المؤقت */
+ try{ if(localStorage.getItem('bp_nav_obs')!=='0'){ var __ap=document.getElementById('app'); if(__ap){ new MutationObserver(function(){ safe(syncNav); }).observe(__ap,{attributes:true,attributeFilter:['class']}); } document.addEventListener('DOMContentLoaded',function(){ safe(syncNav); }); var __tb=document.querySelector('.tabs'); if(__tb){ new MutationObserver(function(){ safe(syncNav); }).observe(__tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); } } }catch(e){} /* b38.157: الشريط السفلي يظهر مع #app مش بعده بدورة المؤقت · b38.158: وكمان لما تتضاف/تتخبّى تابات (Piano وChiamate) */
 
  /* ---------- 2) TITOLI E PULSANTI A ICONE ---------- */
  function retitle(){
