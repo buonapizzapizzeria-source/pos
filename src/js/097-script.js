@@ -863,7 +863,7 @@
     m.onclick = function(){ cfg.max = !cfg.max; saveCfg(); applyMax(); };
     bar.appendChild(m); applyMax();
    }
-   var back = document.getElementById('bpSmartBack'); if(back) back.classList.add('bp-keep');
+   var back = document.getElementById('bpSmartBack'); if(back) bpW.cls(back, 'bp-keep', true);
    var t = document.getElementById('voiceSmartInput');
    if(t && !t.__bpPen){
     t.__bpPen = 1;

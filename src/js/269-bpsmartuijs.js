@@ -91,7 +91,10 @@
     else if(/Pulisci|Cancella tutto/.test(tx)){ b.classList.add('bp-clr'); foot.appendChild(b); }
    });
    /* ordine fisso: primario, AI, Pulisci testo (b38.9: Log voce e cestino stanno nella riga «Registro voce» sotto, separata) */
-   ['.bp-primary', '.bp-ai', '.bp-clr'].forEach(function(s){ var n = foot.querySelector(s); if(n) foot.appendChild(n); });
+   /* b38.145: نعيد الترتيب بس لو مختلف (كان بيشيل ويرجّع الزراير كل 3 ث) */
+   var want = ['.bp-primary', '.bp-ai', '.bp-clr'].map(function(s){ return foot.querySelector(s); }).filter(Boolean);
+   var tail = Array.prototype.slice.call(foot.children).slice(-want.length);
+   if(!bpW.on || want.some(function(n, i){ return tail[i] !== n; })) want.forEach(function(n){ foot.appendChild(n); });
    ['#bpVlogBtn', '.bp-vlog-del', '.bp-trash'].forEach(function(s){ var n = foot.querySelector(s); var vr = $('bpVlogRow'); if(n && vr) vr.appendChild(n); });
    var vrow = $('bpVlogRow'); if(vrow && vrow.parentNode === row && row.parentNode){ row.parentNode.insertBefore(vrow, row.nextSibling); }
    /* elimina i contenitori ormai vuoti */

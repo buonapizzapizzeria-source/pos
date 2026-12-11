@@ -91,10 +91,10 @@
    bar.innerHTML='<button type="button" data-u title="Annulla · تراجع">↶</button><button type="button" data-r title="Ripristina · إعادة">↷</button><button type="button" data-h class="hd" title="Sospendi ordine · تعليق">⏸</button><button type="button" data-l class="ls" title="Ordini sospesi · المعلّقة">📋<i></i></button>';
    bar.addEventListener('click',function(e){if(e.target.closest('[data-u]'))undo();else if(e.target.closest('[data-r]'))redo();else if(e.target.closest('[data-h]'))hold();else if(e.target.closest('[data-l]'))openHd();});
    document.body.appendChild(bar);}
-  var m=E('bpMenu'),vis=!!(m&&m.offsetParent);bar.style.display=vis?'flex':'none';if(!vis)return;
+  var m=E('bpMenu'),vis=!!(m&&m.offsetParent);bpW.prop(bar.style,'display',vis?'flex':'none');if(!vis)return;
   var u=bar.querySelector('[data-u]'),r=bar.querySelector('[data-r]'),h=bar.querySelector('[data-h]'),l=bar.querySelector('[data-l]'),n=held().length;
-  u.disabled=!st.length;r.disabled=!rd.length;r.style.display=rd.length?'flex':'none';
-  h.disabled=!curHasContent();l.style.display=n?'flex':'none';var b=l.querySelector('i');if(b)b.textContent=n;
+  bpW.prop(u,'disabled',!st.length);bpW.prop(r,'disabled',!rd.length);bpW.prop(r.style,'display',rd.length?'flex':'none');
+  bpW.prop(h,'disabled',!curHasContent());bpW.prop(l.style,'display',n?'flex':'none');var b=l.querySelector('i');if(b)bpW.txt(b,n);
  }
  setInterval(ui,1000);
 

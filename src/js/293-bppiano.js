@@ -462,7 +462,7 @@
  function updateBadge(P){
   var b=$('bpPnBadge'); if(!b) return;
   P=P||buildPlan(); var n=P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length;
-  b.textContent=n; b.className='bpPnB'+(n?' hot':'');
+  bpW.txt(b,n); bpW.cn(b,'bpPnB'+(n?' hot':''));
  }
 
  function setStaff(fn){ var C=cfg(), d=new Date().getDay(); var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; save(C); paint(); }

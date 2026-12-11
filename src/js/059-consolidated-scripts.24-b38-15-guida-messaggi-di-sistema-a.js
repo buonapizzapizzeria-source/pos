@@ -543,6 +543,7 @@ window.BPAR = {
  add: function(map){ Object.keys(map || {}).forEach(function(k){ EXTRA[k.toLowerCase()] = map[k]; DICT[k.toLowerCase()] = map[k]; });
  try{ localStorage.setItem('bp_ar_extra', JSON.stringify(EXTRA)); }catch(e){} buildRx(); reapply(); },
  tr: function(s){ return T(s); }, trIt: function(s){ return TI(s); },
+ view: function(s){ return on ? T(s) : (itOn() ? TI(s) : s); }, /* b38.145: الشكل اللي هيظهر فعلاً (للحارس bpW) */
  replaceExtra: function(map){ var nm = {}; Object.keys(map || {}).forEach(function(k){ nm[String(k).toLowerCase()] = map[k]; });
   Object.keys(EXTRA).forEach(function(k){ if(!(k in nm)){ if(D[k] !== undefined) DICT[k] = D[k]; else delete DICT[k]; } });
   EXTRA = nm; Object.keys(EXTRA).forEach(function(k){ DICT[k] = EXTRA[k]; });

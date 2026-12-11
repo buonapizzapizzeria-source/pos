@@ -62,7 +62,7 @@ try{(function(){
  }
  function paintSync(){
   var st = syncText();
-  Array.prototype.forEach.call(document.querySelectorAll('.bp388-sync'), function(el){ el.className = 'bp388-st bp388-sync ' + st[0]; el.textContent = st[1]; });
+  Array.prototype.forEach.call(document.querySelectorAll('.bp388-sync'), function(el){ bpW.cn(el, 'bp388-st bp388-sync ' + st[0]); bpW.txt(el, st[1]); });
  }
 
  /* ---------- 2) card «Predefiniti e comportamento ordine» ---------- */
@@ -178,8 +178,8 @@ try{(function(){
  function paintVocSum(){
   var e = $('bp388VocSum'); if(!e) return;
   var L = learned(), bad = L.filter(function(x){ return x.p.indexOf('ing:') !== 0 && x.p.indexOf('txt:') !== 0 && shadowOf(x.k, x.p); }).length;
-  e.className = 'bp388-st' + (bad ? ' err' : '');
-  e.textContent = 'Personalizzate: ' + custom().length + ' · Nomi appresi: ' + L.length + ' · Correzioni: ' + corrs().length + (bad ? ' · ⚠️ ' + bad + ' nomi appresi coprono un prodotto vero' : '');
+  bpW.cn(e, 'bp388-st' + (bad ? ' err' : ''));
+  bpW.txt(e, 'Personalizzate: ' + custom().length + ' · Nomi appresi: ' + L.length + ' · Correzioni: ' + corrs().length + (bad ? ' · ⚠️ ' + bad + ' nomi appresi coprono un prodotto vero' : ''));
  }
  var DX = {tab: 'base', edit: null};
  function ensureModal(){

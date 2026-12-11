@@ -93,20 +93,20 @@
  function refresh(){
   var s = state(), b = document.getElementById('bpGqBadge');
   if(b){
-   b.textContent = '🗺️ Google API: متبقي ' + s.rem + ' طلب (شامل المرحّل)' + (s.cls === 'gq-full' ? ' · locale' : '');
-   b.className = s.cls;
-   var ub = document.getElementById('userBar'); b.style.display = (ub && ub.classList.contains('hidden')) ? 'none' : ''; /* visibile solo dopo il login */
-   b.title = s.cls === 'gq-full' ? MSG : (s.cls === 'gq-warn' ? 'Attenzione: 80% quota Google raggiunta' : 'Richieste Google Maps disponibili (base giornaliera + riporto dei giorni scorsi). Tocca per le impostazioni.');
+   bpW.txt(b, '🗺️ Google API: متبقي ' + s.rem + ' طلب (شامل المرحّل)' + (s.cls === 'gq-full' ? ' · locale' : ''));
+   bpW.cn(b, s.cls);
+   var ub = document.getElementById('userBar'); bpW.prop(b.style, 'display', (ub && ub.classList.contains('hidden')) ? 'none' : ''); /* visibile solo dopo il login */
+   bpW.prop(b, 'title', s.cls === 'gq-full' ? MSG : (s.cls === 'gq-warn' ? 'Attenzione: 80% quota Google raggiunta' : 'Richieste Google Maps disponibili (base giornaliera + riporto dei giorni scorsi). Tocca per le impostazioni.'));
   }
   var l = document.getElementById('bpGqLine');
   if(l){
    var ks = kinds();
-   l.innerHTML = 'Disponibili: <b>' + s.rem + '</b> richieste (incluso il riporto) · usate nel mese <b>' + s.w.used + '/' + s.w.credit + '</b> (' + Math.round(s.pct * 100) + '%)'
+   bpW.html(l, 'Disponibili: <b>' + s.rem + '</b> richieste (incluso il riporto) · usate nel mese <b>' + s.w.used + '/' + s.w.credit + '</b> (' + Math.round(s.pct * 100) + '%)'
     + '<br>Oggi usate: ' + todayUsed() + ' (Geocoding ' + (ks.geocoding || 0) + ' · Places ' + (ks.places || 0) + ' · Routes ' + (ks.routes || 0) + ')'
     + '<br><span style="opacity:.75">Azzeramento totale automatico: ' + nextReset() + '</span>'
-    + (s.cls === 'gq-full' ? '<br><b style="color:#d92d20">🔒 ' + MSG + '</b>' : (s.cls === 'gq-warn' ? '<br><b style="color:#f79009">⚠️ Attenzione: 80% quota Google raggiunta</b>' : ''));
+    + (s.cls === 'gq-full' ? '<br><b style="color:#d92d20">🔒 ' + MSG + '</b>' : (s.cls === 'gq-warn' ? '<br><b style="color:#f79009">⚠️ Attenzione: 80% quota Google raggiunta</b>' : '')));
    var bar = document.querySelector('#bpGqCard .gq-bar>i');
-   if(bar){ bar.style.width = Math.min(100, Math.round(s.pct * 100)) + '%'; bar.className = s.cls === 'gq-full' ? 'f' : (s.cls === 'gq-warn' ? 'w' : ''); }
+   if(bar){ bpW.prop(bar.style, 'width', Math.min(100, Math.round(s.pct * 100)) + '%'); bpW.cn(bar, s.cls === 'gq-full' ? 'f' : (s.cls === 'gq-warn' ? 'w' : '')); }
   }
  }
  function mountBadge(){
