@@ -53,6 +53,7 @@ var BP_HOME = {manager:'new', cashier:'new', kitchen:'kitchen', driver:'orders',
 function bpApplyRole(role){
  if(!BP_TABS[role]) role = 'cashier';
  BP_ROLE = role; document.body.setAttribute('data-role', role);
+ try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', BP_TABS[role].indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
  try{
