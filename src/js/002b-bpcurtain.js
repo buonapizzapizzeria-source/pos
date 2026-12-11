@@ -35,12 +35,25 @@
   }
   /* index.html?curtainlog : شريط صغير 10 ثواني بآخر أوقات الستارة (للتجربة على الموبايل) */
   function showLog(){
+    /* b38.150: الشريط جوه Shadow DOM علشان الترجمة وCSS الصفحة ما يقصّوش الأرقام (كان بيظهر «Sipario 360x759» بس). */
     try {
-      var a = JSON.parse(g('bp_curtain_log') || '[]'), b = document.createElement('div');
-      b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483646;background:#111;color:#fff;font:600 12px/1.45 monospace;padding:8px 10px;border-radius:10px;opacity:.92;white-space:pre-wrap';
-      b.textContent = 'Sipario · ستارة (ms)\n' + a.slice(-5).reverse().map(function(x){ return x.t + '  ' + x.ms + '  dcl ' + x.dcl + '  ' + x.why + '  ' + x.w + 'x' + x.h; }).join('\n');
-      b.onclick = function(){ b.remove(); };
-      document.body.appendChild(b); setTimeout(function(){ try { b.remove(); } catch(e){} }, 10000);
+      var a = JSON.parse(g('bp_curtain_log') || '[]'); if (!Array.isArray(a)) a = [];
+      var last = a.slice(-5).reverse(), n = 0, sm = 0, sd = 0;
+      last.forEach(function(x){ if (x && x.ms > 0){ n++; sm += x.ms; sd += (x.dcl || 0); } });
+      var lines = ['SIPARIO / ستارة  (ms)'];
+      if (n) lines.push('media ' + Math.round(sm / n) + '  ·  dcl ' + Math.round(sd / n) + '  ·  n=' + n);
+      last.forEach(function(x){ lines.push((x.t || '').slice(6) + '   ' + x.ms + '   dcl ' + x.dcl + '   ' + x.why); });
+      lines.push((window.BP_BUILD || '').replace('voice-v2026-12-11-', '') + '  ' + window.innerWidth + 'x' + window.innerHeight + '  · tocca per chiudere');
+      var host = document.createElement('div');
+      host.setAttribute('translate', 'no'); host.className = 'notranslate';
+      host.style.cssText = 'all:initial;position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:2147483647';
+      var root = host.attachShadow ? host.attachShadow({mode: 'open'}) : host;
+      var box = document.createElement('pre');
+      box.style.cssText = 'margin:0;background:#111;color:#fff;font:700 13px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:12px;opacity:.95;white-space:pre;overflow-x:auto;max-height:none;height:auto;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+      box.textContent = lines.join('\n');
+      root.appendChild(box);
+      host.onclick = function(){ host.remove(); };
+      d.appendChild(host); setTimeout(function(){ try { host.remove(); } catch(e){} }, 20000);
     } catch(e){}
   }
   window.bpCurtainLift = lift;
