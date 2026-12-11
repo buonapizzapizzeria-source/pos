@@ -5,14 +5,15 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-11-b38.148` (فتح أسرع: الستارة بتترفع في ~1.4–1.9 ث بدل ~3.3) |
-| الكاش | `sw.js` = `bp-pos-v435` · `sw-order.js` = `bp-order-v171` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-11-b38.149` (المؤقتات ساكتة وقت تحميل الصفحة: الجاهزية على موبايل بطيء ~4.8 ← ~2.6 ث) |
+| الكاش | `sw.js` = `bp-pos-v436` · `sw-order.js` = `bp-order-v172` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
 | الاعتماد على الأجهزة | b38.20 (الشكل) وb38.38 (الصور والكود والـQR والطباعة) معتمدين. Ibrido 2 معتمد 7/12 (D118). **من b38.39 لحد b38.81 لسه ما اتأكدش على الموبايل والطابعة** (ما عدا اللي اتذكر في DECISIONS) |
 
 ## مستني منك
+- **تحميل أخف (b38.149):** على الموبايل الأقدم/الأبطأ الفتح المفروض يبقى أسرع وأهدى. افتح 3 مرات، وجرّب Nuovo وOrdini والمطبخ والطباعة والصوت عادي. لو حاجة اتأخرت أو وقفت: `localStorage.bp_tick_load='0'` وريفرش وقولّي.
 - **فتح أسرع (b38.148):** افتح التطبيق 3 مرات على كل جهاز: الستارة لازم تبقى أقصر بشكل واضح، ومفيش زرار يتنقل بعد ما الشاشة تبان (خصوصاً شريط التنقل تحت: Piano وChiamate، والأيقونات فوق). افتح Personalizza على بيتزا وشوف صور المكونات (أول مرة ممكن تاخد لحظة صغيرة، وبعد كده فورية). رجوع: `bp_ing_lazy='0'` و/أو `bp_tick_first='0'`.
 - **الإعدادات من أول لحظة (b38.146):** أيقونات الشريط العلوي بقت دايماً بنفس الترتيب: Promo، Automazioni، المتأخر، الإشعارات، الصوت، اللغة، الثيم، مفتاح السلة. اتأكد إن ده مريحك على الموبايل والتابلت والآيفون. جرّب كمان تغيّر «🎛️ Vista» في السلة (مضغوطة/خط كبير/زرار ✕) وتقفل وتفتح: المفروض الشكل يفضل زي ما اخترت. لو حاجة غريبة: `localStorage.bp_early_ui='0'` وريفرش.
 - **هدوء الشاشة (b38.145):** سيب التطبيق مفتوح على أي شاشة دقيقتين واستخدمه عادي: الساعة على زرار الميعاد، شارة Google، العدّاد في Piano، أزرار الصوت، تراجع/إعادة، ولغة IT/AR لازم يتحدّثوا لما يتغيروا. البطارية/السخونة المفروض أقل شوية. لو حاجة وقفت تتحدّث: `localStorage.bp_wguard='0'` وريفرش وقولّي.
@@ -54,7 +55,7 @@
 
 ## مفاتيح التحكم
 - `BP_TIMER_ON` = `{s13_badge, s16_wake, s19_probe, s19_sync}` كلها true، و`s19_sync` لازم يفضل. `BP_TIMER_SLOW` = 3.
-- `localStorage`: `bp_ing_lazy` ('0' = تقطيع صور المكونات كلها عند الفتح زي قبل b38.148)، `bp_tick_first` ('0' = مؤقتات الواجهة تستنى أول دورة كاملة زي قبل b38.148)، `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_curtain_strict`، `bp_wguard`، `bp_early_ui`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
+- `localStorage`: `bp_ing_lazy` ('0' = تقطيع صور المكونات كلها عند الفتح زي قبل b38.148)، `bp_tick_first` ('0' = مؤقتات الواجهة تستنى أول دورة كاملة زي قبل b38.148)، `bp_tick_load` ('0' = المؤقتات تشتغل وقت تحميل الصفحة زي قبل b38.149)، `bpPerf`، `bp_lang`، `bp_ar_extra`، `bp_guide_lang`، `bp_tpl_config_v1`، `bp_tpl_tenant_rev`، `bp_tpl_sync_pending`، `bp_auto_print`، `bp_print_chunk`، `bp_print_delay`، `bp_curtain`، `bp_curtain_max`، `bp_css_early`، `bp_curtain_strict`، `bp_wguard`، `bp_early_ui`، `bp_ibr1_pen`، `bp_marks`، `bp_wa_chips`، `bp_sala_bar_min`.
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل آخر البيلدات (الأحدث تحت)
@@ -176,3 +177,4 @@
 - b38.146 (11/12): خطوة 5 = `src/js/002d-bpearlyui.js` في أول الـhead بيطبّق من التخزين: السلة PRO وخيارات Vista (`bp_cartpro`، `bp_cp_cfg`)، نبض المعلّق (`bp_pend_cfg` → `data-bpw`)، و`bp-mgr` من آخر دور محفوظ لو فيه جلسة. `014` بيطبّق مقاس البلاطات فوراً. `bpApplyRole` بيحط `bp-mgr` فوراً. ترتيب ثابت لأيقونات `#userBar` بـCSS `order`. رجوع: `bp_early_ui='0'`. كاش v433/v169.
 - b38.147 (11/12): خطوة 6 = `tools/predeploy/` (`static_checks.py`: الكاش، رقم البيلد، STATE، أسرار وأرقام تليفونات، الطبقات والـhooks، safe-area، ملفات precache · `smoke.py`: Chromium، الكاشير على 3 أجهزة و17 تاب، الدخول، ليلي+عربي، كل مفاتيح الرجوع، صفحات الزبون، السكون) + `.github/workflows/predeploy.yml`، و`auto-merge` بقى يستنى كل الفحوصات خضرا. التطبيق ما اتغيّرش. كاش v434/v170.
 - b38.148 (11/12): حلول جذرية للستارة: `221-script.js` صور المكونات (60 صورة) بتتقطّع وقت الفراغ أو عند الطلب ومتخزنة في IndexedDB `bp_ingcut` بدل ~1.5 ث شغل عند التحميل (DCL ~2.6 ← ~0.75 ث)؛ `010-bpperfhead.js` أول دورة لمؤقتات الواجهة (≤1 ث) و`bpSlow` (≤2 ث) بتشتغل بعد DOMContentLoaded على طول؛ تاب Piano وChiamate وزرار 🚨 وأزرار Readme بيتركّبوا قبل أول رسم؛ ترتيب ثابت 🛡️ ثم 📖. الستارة 3.3 ← 1.4–1.9 ث، والحركة بعدها قريبة من main (D196).
+- b38.149 (11/12): `010-bpperfhead.js`: أي دورة `setInterval` (≥250ms) وقت تحميل الصفحة بتتأجل لمرة واحدة بعد DOMContentLoaded. على CPU أبطأ ×4: DCL 4.8 ← 2.6 ث وشغل المعالج قبل الجاهزية 6.2 ← 3.4 ث، والحركة بعد الكشف 58/347/426 ← 15/140/3. الشكل النهائي متطابق مع main. رجوع `bp_tick_load='0'` (D197). كاش v436/v172.
