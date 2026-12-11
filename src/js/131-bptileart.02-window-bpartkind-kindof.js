@@ -138,11 +138,14 @@ function decorate(force){
   if(!force&&t.__pa===sig&&t.querySelector('.bpm-bg'))return;
   /* b38.144: نفس الصورة بالظبط = ما نعيدش بناء الخلفية (كان decorate(true) عند load بيشيل ويرجّع كل البلاطات) */
   var h=bgHtml(p),o=t.querySelector('.bpm-bg');t.__pa=sig;
+  /* b38.155: الخلفية اتبنت مع البلاطة (bpTileBg) وفيها نفس الصورة = نتبناها من غير ما نغيّر DOM */
+  if(o&&o.parentNode===t&&t.__paH===undefined){var im=o.querySelector('img.f'),ph0=photoSrc(p);if((!ph0&&!im)||(im&&im.getAttribute('src')===ph0)){t.__paH=h;if(!t.classList.contains('pa'))t.classList.add('pa');return;}}
   if(o&&t.__paH===h&&o.parentNode===t){if(!t.classList.contains('pa'))t.classList.add('pa');return;}
   if(o)o.remove();t.__paH=h;
   var s=document.createElement('span');s.className='bpm-bg';s.innerHTML=h;t.insertBefore(s,t.firstChild);if(!t.classList.contains('pa'))t.classList.add('pa');
  });
 }
+window.bpTileBg=function(p){try{if(localStorage.getItem('bp_bg_inline')==='0')return '';return '<span class="bpm-bg">'+bgHtml(p)+'</span>';}catch(e){return '';}};
 var obs=null,obsEl=null;
 function watch(){var g=$('#bpmGrid');if(g&&g!==obsEl){if(obs)obs.disconnect();obsEl=g;obs=new MutationObserver(function(){try{decorate();}catch(e){console.warn(e);}});obs.observe(g,{childList:true});decorate();}}
 setInterval(watch,700);watch();[60,200,450,900,1600,3000].forEach(function(t){setTimeout(watch,t);});document.addEventListener('DOMContentLoaded',watch);window.addEventListener('load',function(){watch();try{decorate(true);}catch(e){}});
