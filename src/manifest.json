@@ -2621,6 +2621,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/339-bpcartpro.css"
+   ],
+   "open": "<style id=\"bpCartProCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/331-bpturnijs.js"
@@ -2674,6 +2682,14 @@
     "js/338-bpreviewcampaign.js"
    ],
    "open": "<script id=\"bpReviewCampaignJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/339-bpcartpro.js"
+   ],
+   "open": "<script id=\"bpCartProJs\">",
    "tail": "</script>\n"
   },
   {

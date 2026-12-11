@@ -34,6 +34,11 @@
  #userBar #pkExitBtn{--t1:#7a2a2a;--t2:#3d0f0f;--tc:#fff}
  #userBar button[onclick*="doLogout"]{--t1:#8896ab;--t2:#475467;--tc:#fff}
  #userBar #bpLangBtn,#userBar #bpThemeBtn{--t1:#7ea6d6;--t2:#3c6aa3;--tc:#fff}
+ html.pos64:not(.bp-shut) header #userBar button{margin:0!important}
+ /* b38.136: icona Automazioni (griglia scura su viola = invisibile) -> bianca con alone */
+ html:not(.x) body header #userBar #autoBtn::before{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'%3E%3Crect x='5' y='5' width='15' height='15' rx='4'/%3E%3Crect x='28' y='5' width='15' height='15' rx='4'/%3E%3Crect x='5' y='28' width='15' height='15' rx='4'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='5' height='5' rx='1.5'/%3E%3Crect x='33' y='10' width='5' height='5' rx='1.5'/%3E%3Crect x='10' y='33' width='5' height='5' rx='1.5'/%3E%3Crect x='28' y='28' width='6' height='6' rx='1.5'/%3E%3Crect x='37' y='28' width='6' height='6' rx='1.5'/%3E%3Crect x='28' y='37' width='6' height='6' rx='1.5'/%3E%3Crect x='37' y='37' width='6' height='6' rx='1.5'/%3E%3C/g%3E%3C/svg%3E")!important;display:block!important;width:38px!important;height:38px!important;filter:drop-shadow(0 3px 6px rgba(20,0,90,.5))!important}
+ html.pos64.bp-dark:not(.bp-shut) header #userBar #autoBtn::before,body.dark-mode header #userBar #autoBtn::before{filter:drop-shadow(0 3px 6px rgba(20,0,90,.5))!important}
+ html.pos64 #bp93Strip{white-space:nowrap!important}
  html.pos64:not(.bp-shut) header #userBar button[type=button]:active{transform:scale(.94)}
  /* stato di avviso (tessera accesa) */
  html.pos64:not(.bp-shut) header #userBar button[type=button]{transition:transform .12s,filter .2s}
