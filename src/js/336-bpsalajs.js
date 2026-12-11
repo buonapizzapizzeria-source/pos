@@ -59,7 +59,20 @@
   + '.bpsl-t{display:flex;justify-content:space-between;align-items:center}.bpsl-n{font-size:46px;font-weight:950;line-height:1}'
   + '.bpsl-p{font-weight:900;border-radius:8px;padding:4px 9px;color:#fff;background:#067647;font-size:13px}.bpsl-p.no{background:#b42318}'
   + '.bpsl-i{margin:8px 0;font-size:14px;line-height:1.45}.bpsl-b{display:flex;gap:6px}.bpsl-b button{flex:1;font-size:14px;padding:12px 4px}'
-  + '.bpsl-big{font-size:96px;font-weight:950;line-height:1}.bpsl-qr svg{width:220px;height:220px}';
+  + '.bpsl-big{font-size:96px;font-weight:950;line-height:1}.bpsl-qr svg{width:220px;height:220px}'
+  /* b38.132: scheda numero + QR rifatta */
+  + '.bpsl-box.bpq{padding:0 0 calc(14px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#f6f3ee;overflow:hidden}'
+  + '.bpq-top{position:relative;padding:20px 16px 56px;background:linear-gradient(135deg,#c8102e 0%,#e8590c 70%,#f5a524 130%);color:#fff;overflow:hidden}'
+  + '.bpq-top:after{content:"\\1F355";position:absolute;right:-8px;top:-14px;font-size:100px;opacity:.16;transform:rotate(18deg)}'
+  + '.bpq-top small{display:block;font-weight:900;letter-spacing:.12em;opacity:.92;font-size:13px}'
+  + '.bpq-num{font-size:88px;font-weight:950;line-height:1;margin-top:4px;text-shadow:0 4px 0 #0003}'
+  + '.bpq-card{position:relative;margin:-40px 18px 0;background:#fff;border-radius:24px;padding:16px 14px 12px;box-shadow:0 14px 34px #7a4a1c33}'
+  + '.bpq-qr{display:flex;justify-content:center;min-height:236px;align-items:center}.bpq-qr svg{width:236px;height:236px}.bpq-qr i{font-style:normal;color:#8a7f73;font-weight:800}'
+  + '.bpq-cap{font-weight:900;font-size:16px;margin-top:6px}.bpq-cap small{display:block;font-weight:700;color:#8a7f73;font-size:13px;margin-top:2px}'
+  + '.bpq-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 18px 4px}'
+  + '.bpq-st span{background:#fff;border-radius:16px;padding:10px 4px;font-weight:800;font-size:12px;line-height:1.25;box-shadow:0 4px 12px #7a4a1c14}.bpq-st span b{display:block;font-size:24px;margin-bottom:2px}'
+  + '.bpq-off{margin:14px 18px 0;background:#fffaeb;color:#b54708;border-radius:16px;padding:14px;font-weight:800}'
+  + '.bpq-bt{display:flex;gap:8px;margin:12px 18px 0}.bpq-bt button{margin-top:0!important;flex:1}';
  document.head.appendChild(css);
 
  function sheet(html){
@@ -140,11 +153,14 @@
    if(!o || !o.track_token){ try{ var r = await sb.from('orders').select('*').eq('id', id).maybeSingle(); o = r.data || o; }catch(e){} }
   }
   var n = (o && no(o)) || local, tb = o && o.table_no;
-  var w = sheet('<div style="font-weight:900">' + (tb ? L('TAVOLO', 'ترابيزة') : L('NUMERO', 'رقم النداء')) + '</div><div class="bpsl-big">' + esc(tb || n) + '</div>'
-   + (offline ? '<p style="font-weight:800;color:#b54708">📴 ' + L('Offline: scrivi il numero per il cliente', 'أوفلاين: قول الرقم للزبون') + '</p>' : '<div class="bpsl-qr"></div>')
-   + '<button class="g" data-k="x">OK</button>');
+  var w = sheet('<div class="bpq-top"><small>' + (tb ? L('TAVOLO', 'ترابيزة') : L('NUMERO', 'رقم النداء')) + '</small><div class="bpq-num">' + esc(tb || n) + '</div></div>'
+   + (offline ? '<div class="bpq-off">📴 ' + L('Offline: scrivi il numero per il cliente', 'أوفلاين: قول الرقم للزبون') + '</div>'
+     : '<div class="bpq-card"><div class="bpq-qr"><i>…</i></div><div class="bpq-cap">' + L('Inquadra per seguire l’ordine', 'امسح الكود لمتابعة الأوردر') + '<small>' + L('Il telefono suona quando è pronto', 'الموبايل يرنّ لما يجهز') + '</small></div></div>'
+     + '<div class="bpq-st"><span><b>📱</b>' + L('Inquadra il QR', 'امسح الكود') + '</span><span><b>👀</b>' + L('Tieni aperta la pagina', 'سيب الصفحة مفتوحة') + '</span><span><b>📺</b>' + L('Guarda il tuo numero', 'بص على رقمك') + '</span></div>')
+   + '<div class="bpq-bt"><button class="g" data-k="x">OK</button></div>');
+  w.firstChild.classList.add('bpq');
   w.onclick = function(e){ if(e.target === w || e.target.closest('button')) w.remove(); };
-  if(o && o.track_token){ try{ await loadQr(); var q = window.qrcode(0, 'M'); q.addData(trackingUrl(o)); q.make(); var h = w.querySelector('.bpsl-qr'); if(h) h.innerHTML = q.createSvgTag(5, 8); }catch(e){} }
+  if(o && o.track_token){ try{ await loadQr(); var q = window.qrcode(0, 'M'); q.addData(trackingUrl(o)); q.make(); var h = w.querySelector('.bpq-qr'); if(h) h.innerHTML = q.createSvgTag(5, 8); }catch(e){} }
  }
 
  /* ---------- ricevuta (ESC/POS): stato pagamento + QR di tracking ---------- */
