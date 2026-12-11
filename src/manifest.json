@@ -22,6 +22,22 @@
    ]
   },
   {
+   "type": "style",
+   "files": [
+    "css/002a-bpcurtain.css"
+   ],
+   "open": "<style id=\"bpCurtainCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/002b-bpcurtain.js"
+   ],
+   "open": "<script id=\"bpCurtainJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/003-script.js"

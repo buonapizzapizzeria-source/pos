@@ -73,11 +73,12 @@
   try { new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ R.marks[e.name] = Math.round(e.startTime - T0); }); }).observe({type: 'paint', buffered: true}); } catch(e){}
   document.addEventListener('DOMContentLoaded', function(){ R.marks.dcl = Math.round(now()); });
   window.addEventListener('load', function(){ R.marks.load = Math.round(now()); });
+  function curtainGone(){ var h = document.documentElement; if (!h.classList.contains('bp-curtain')) return true; try { var c = getComputedStyle(h, '::before'); return c.visibility === 'hidden' || +c.opacity === 0; } catch(e){ return false; } }
   // app visible watcher
   (function poll(){
     var a = document.getElementById('app');
     if (a && !a.classList.contains('hidden') && R.appVisibleAt === null) R.appVisibleAt = Math.round(now());
-    if (a && !a.classList.contains('hidden') && !document.documentElement.classList.contains('bp-curtain')){ R.revealAt = Math.round(now()); requestAnimationFrame(function(){ requestAnimationFrame(function(){ R.firstPaintAt = Math.round(now()); ON = true; startGeo(); }); }); return; }
+    if (a && !a.classList.contains('hidden') && curtainGone()){ R.revealAt = Math.round(now()); requestAnimationFrame(function(){ requestAnimationFrame(function(){ R.firstPaintAt = Math.round(now()); ON = true; startGeo(); }); }); return; }
     requestAnimationFrame(poll);
   })();
   // geometry tracking of visible interactive/structural elements
