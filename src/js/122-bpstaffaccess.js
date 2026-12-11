@@ -185,7 +185,7 @@
  window.bpApplyRole = function(role){ if(typeof _ar === 'function') _ar.apply(this, arguments); addBtn(); };
  // ✅ لو الـ role اتحدد قبل تحميل الـ script، بنضيف الزرار بعد تحميل الصفحة
  if(document.readyState === 'loading'){
-  document.addEventListener('DOMContentLoaded', function(){ setTimeout(addBtn, 500); });
+  document.addEventListener('DOMContentLoaded', function(){ try{ addBtn(); }catch(e){} setTimeout(addBtn, 500); }); /* b38.156: الزرار يتركّب عند الجاهزية */
  } else {
   setTimeout(addBtn, 500);
  }

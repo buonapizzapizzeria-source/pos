@@ -562,7 +562,7 @@ css.textContent =
  ".bpar .rp-bar,.bpar .bp35-bar{margin-left:0;margin-right:0}" +
  ".bpar .rp-panel h3,.bpar .bp35-card h3{text-align:right}";
 document.head.appendChild(css);
-ensureBtns(); bpSlow(ensureBtns, 800);
+ensureBtns(); bpSlow(ensureBtns, 800); document.addEventListener('DOMContentLoaded', function(){ try{ ensureBtns(); }catch(e){} }); /* b38.156 */
 try{ if(localStorage.getItem('bp_lang') === 'ar') setTimeout(function(){ set(true); }, 400); else setTimeout(itStart, 400); }catch(e){ setTimeout(itStart, 400); }
 
 })();

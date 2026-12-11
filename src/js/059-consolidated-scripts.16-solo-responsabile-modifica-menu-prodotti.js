@@ -134,7 +134,7 @@
  var b=document.createElement('button');b.type='button';b.id='bpThemeBtn';b.className='secondary bp-theme-btn';b.onclick=function(){window.toggleDarkMode();};w.appendChild(b);
  syncBtns(document.body.classList.contains('dark-mode'));
  }
- mount();
+ mount(); document.addEventListener('DOMContentLoaded', function(){ try{ mount(); }catch(e){} }); /* b38.156 */
  var on0=false;try{on0=localStorage.getItem('bp_dark_mode')==='1';}catch(e){}
  if(on0)apply(true,false);else syncBtns(false);
  window.addEventListener('load',function(){if(document.body.classList.contains('dark-mode'))buildSheets();});

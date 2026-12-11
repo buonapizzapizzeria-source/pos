@@ -80,4 +80,5 @@
   var ub=E('userBar');if(ub&&!E('bpStrRm')){var s=document.createElement('button');s.type='button';s.id='bpStrRm';s.className='secondary btn-sm';s.title='Readme · دليل قائمة Strumenti';s.onclick=function(e){e.stopPropagation();R.show(G.strumenti);};var acc=E('bpAccBtn');if(acc&&acc.parentNode===ub)ub.insertBefore(s,acc.nextSibling);else ub.insertBefore(s,ub.firstChild);}/* b38.148: ترتيب ثابت 🛡️ ثم 📖 مهما كان مين اتركّب الأول */
  }
  setInterval(mount,800);setTimeout(mount,500);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{mount();}catch(e){}});else try{mount();}catch(e){} /* b38.156 */
 })();

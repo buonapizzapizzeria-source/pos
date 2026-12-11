@@ -28,6 +28,7 @@
   if(ub.style.getPropertyValue('--bpc') !== String(cols)) ub.style.setProperty('--bpc', String(cols));
  }
  function safe(){ try{ mount(); }catch(e){ console.warn('[bp] header v2', e); } }
+ window.__bpHdrSafe = safe;
  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safe); else safe();
  setInterval(safe, 600);
  window.addEventListener('resize', safe);
