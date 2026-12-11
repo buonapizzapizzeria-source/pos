@@ -317,7 +317,13 @@
  var g = $('#bpmGrid'), st = g.scrollTop;
  var __gh = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
  /* b38.157: نفس الـHTML بالظبط = ما نبدّلش البلاطات (كان بيتبنى 4 مرات أول ما التطبيق يفتح) */
- if(!(g.__bpH === __gh && g.firstChild && localStorage.getItem('bp_grid_same') !== '0')){ g.innerHTML = __gh; g.__bpH = __gh; }
+ if(!(g.__bpH === __gh && g.firstChild && localStorage.getItem('bp_grid_same') !== '0')){
+ try{ if(g.__bpH){ /* b38.159: تشخيص: ليه الشبكة اتبنت تاني؟ (بيظهر في ?curtainlog) */
+ var __r=/data-id="([^"]*)"/g, __o=g.__bpH.match(__r)||[], __n=__gh.match(__r)||[], __sa=String(M.sig).split('|'), __sb=sigNow().split('|'), __w='', __i;
+ for(__i=0;__i<5;__i++){ if(__sa[__i]!==__sb[__i]) __w+='maocq'.charAt(__i); }
+ var __k = __o.length!==__n.length ? 'count '+__o.length+'>'+__n.length : (__o.join()===__n.join() ? 'content' : 'order');
+ window.__bpGridWhy='grid@'+Math.round(performance.now())+' '+__k+' sig:'+(__w||'-'); } }catch(e){}
+ g.innerHTML = __gh; g.__bpH = __gh; }
  g.scrollTop = st; M.pop = null;
  $('#bpmX').classList.toggle('hidden', !M.q);
  M.sig = sigNow();
