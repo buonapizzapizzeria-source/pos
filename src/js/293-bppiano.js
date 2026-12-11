@@ -510,6 +510,9 @@
   }catch(er){ try{ console.warn('[bpPiano]',er); }catch(_){} }
  }
  try{ if(typeof bpAddTabLayer==='function'){ if(!window.__bpPnSw){ window.__bpPnSw=1; bpAddTabLayer(130,function(t,next){ if(t==='plan'){ openPn(); return; } return next(t); }); } } else console.error('[bp] bpAddTabLayer mancante: piano (tab plan) non attivo'); }catch(e){ try{ console.warn('[bpPiano] switchTab',e); }catch(_){} }
+ /* b38.148: زرار/تاب الخطة من أول رسم لشريط التنقل (من غير ما يستنى أول tick بعد 1.5 ث) */
+ function early(){ try{ ['manager','cashier','kitchen'].forEach(function(r){ if(window.BP_TABS && BP_TABS[r] && BP_TABS[r].indexOf('plan')<0) BP_TABS[r].push('plan'); }); ensureUI(); var b3=$('bpPnBtn'); if(b3) b3.classList.toggle('hidden',!allowed()); }catch(e){} }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',early); else early();
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };

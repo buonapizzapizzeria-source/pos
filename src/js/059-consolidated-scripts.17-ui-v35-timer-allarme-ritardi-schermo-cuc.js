@@ -138,6 +138,7 @@
  }
  setInterval(function(){ safe(mountLateBtn); safe(checkLate); safe(decorate); }, 20000);
  setTimeout(function(){ safe(mountLateBtn); safe(checkLate); }, 1500);
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ safe(mountLateBtn); }); else safe(mountLateBtn); /* b38.148: الزرار من الأول، الفحص زي ما هو */
 
  /* ---------- 3) SCHERMO CUCINA (KDS a tutto schermo) ---------- */
  var kds = null, kdsSig = '', kdsSeen = null, kdsTick = 0, kdsStation = 'all', wake = null, kdsForce = 0;

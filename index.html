@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BUILD: voice-v2026-12-11-b38.148 (apertura piu' rapida: foto ingredienti tagliate in idle + cache IndexedDB; prima esecuzione dei timer UI subito dopo DOMContentLoaded; tab Piano/Chiamate e bottone allarme montati prima del primo disegno) -->
 <!-- BUILD: voice-v2026-12-11-b38.147 (controllo prima del merge: tools/predeploy (statico + browser) e auto-merge solo con tutti i controlli verdi; nessun cambio nell'app) -->
 <!-- BUILD: voice-v2026-12-11-b38.146 (impostazioni salvate (carrello PRO, piastrelle, impulso, ruolo manager) applicate in testa prima del primo disegno + ordine fisso delle icone in alto. Ritorno: localStorage.bp_early_ui='0') -->
 <!-- BUILD: voice-v2026-12-11-b38.145 (bpW: i timer riscrivono il DOM solo se il valore cambia davvero; a riposo 0 scritture inutili) -->
@@ -56,7 +57,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-11-b38.147";</script>
+<script>window.BP_BUILD="voice-v2026-12-11-b38.148";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -347,12 +348,27 @@ html body #bp93Strip svg{animation:none!important}
 function mark(){busy=1;clearTimeout(t);t=setTimeout(function(){busy=0;},180);}
 ['scroll','touchmove','wheel'].forEach(function(e){window.addEventListener(e,mark,{capture:true,passive:true});});
 window.__bpSB=function(){return busy;};
+/* b38.148: «أول دورة فوراً». مؤقتات الواجهة (≤1 ث) بتركّب أزرار/شرائط، وأول دورة كانت بتيجي بعد ثانية كاملة من إنشائها،
+   فالأزرار كانت بتظهر بعد ما الشاشة تبان. دلوقتي كل مؤقت منهم بيشتغل مرة زيادة: بعد DOMContentLoaded (لو اتعمل وقت التحميل)
+   أو فوراً بعد إنشائه، وبعدين يكمّل بنفس الإيقاع البطيء. رجوع: localStorage.bp_tick_first='0'. */
+var first=true;try{first=localStorage.getItem('bp_tick_first')!=='0';}catch(e){}
+var Q=[],dclDone=document.readyState!=='loading';
+function runQ(){var q=Q;Q=[];q.forEach(function(x){if(document.hidden||x.dead)return;try{x.fn.apply(window,x.a);}catch(e){try{console.error(e);}catch(_){}}});}
+if(!dclDone)document.addEventListener('DOMContentLoaded',function(){dclDone=true;setTimeout(runQ,0);});
+window.__bpTickQ=function(){return Q.length;};
+/* للمؤقتات الأبطأ (bpSlow): دورة أولى بدري بنفس الطريقة */
+window.__bpFirstTick=function(fn,id){if(!first||typeof fn!=='function')return;Q.push({fn:fn,a:[],id:id,dead:false});if(dclDone&&Q.length===1)setTimeout(runQ,0);};
 window.setInterval=function(fn,d){
  if(typeof fn!=='function'||!(d>=250))return si.apply(window,arguments);
- var a=[].slice.call(arguments,2),skipped=0;
+ var a=[].slice.call(arguments,2),skipped=0,ui=d<=1000;
  if(d<1000)d=1000; /* v30.5: i timer di montaggio UI da 300-800ms passano a 1s: meno CPU, scorrimento piu' fluido */
- return si.call(window,function(){if(document.hidden)return;if(busy&&skipped<6){skipped++;return;}skipped=0;return fn.apply(this,a);},d);
-};})();
+ var x={fn:fn,a:a,dead:false};
+ var id=si.call(window,function(){if(document.hidden)return;if(busy&&skipped<6){skipped++;return;}skipped=0;return fn.apply(this,a);},d);
+ if(first&&ui){x.id=id;Q.push(x);if(dclDone&&Q.length===1)setTimeout(runQ,0);}
+ return id;
+};
+var ci=window.clearInterval;window.clearInterval=function(id){for(var i=0;i<Q.length;i++)if(Q[i].id===id)Q[i].dead=true;return ci.apply(window,arguments);};
+})();
 </script>
 
 <script src="config/template.config.js"></script>
@@ -1505,7 +1521,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.147
+ POS Pro v94 · b38.148
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -11192,7 +11208,7 @@ window.BP_TIMER_ON = window.BP_TIMER_ON || {s13_badge: true, s16_wake: true, s19
    BP_TIMER_SLOW = معامل التبطيء. 3 = أبطأ 3 مرات، 1 = زي b6 بالظبط (للرجوع غيّر 3 لـ 1). */
 window.BP_TIMER_SLOW = window.BP_TIMER_SLOW || 3;
 window.bpSlowMs = function(ms, w){ var k = +window.BP_TIMER_SLOW; if(!(k >= 1)) k = 1; if(w) k = 1 + (k - 1) * w; return ms * k; };
-window.bpSlow = function(fn, ms, w){ return setInterval(fn, window.bpSlowMs(ms, w)); };
+window.bpSlow = function(fn, ms, w){ var d = window.bpSlowMs(ms, w), id = setInterval(fn, d); if(d > 1000 && ms <= 2000 && window.__bpFirstTick) window.__bpFirstTick(fn, id); return id; }; /* b38.148: أول دورة بدري (المؤقتات ≤1 ث بتاخدها من 010 أصلاً) */
 window.bpSlow2 = function(fn, ms){ return window.bpSlow(fn, ms, 0.5); }; /* الدفعة التانية: نص التبطيء (3 => x2) */
 window.bpTimerFor = function(k){ return (window.BP_TIMER_ON && window.BP_TIMER_ON[k] === false) ? function(){ return 0; } : setInterval; };
 
@@ -25724,6 +25740,7 @@ openCartIngModal = function(key){
  }
  setInterval(function(){ safe(mountLateBtn); safe(checkLate); safe(decorate); }, 20000);
  setTimeout(function(){ safe(mountLateBtn); safe(checkLate); }, 1500);
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ safe(mountLateBtn); }); else safe(mountLateBtn); /* b38.148: الزرار من الأول، الفحص زي ما هو */
 
  /* ---------- 3) SCHERMO CUCINA (KDS a tutto schermo) ---------- */
  var kds = null, kdsSig = '', kdsSeen = null, kdsTick = 0, kdsStation = 'all', wake = null, kdsForce = 0;
@@ -43441,6 +43458,7 @@ setInterval(mount,1500);
   });
  }
  setInterval(mount,1500);setTimeout(mount,800);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mount,0);});else mount(); /* b38.148: أزرار Readme من الأول */
  window.bpReadme={open:open,show:show,guides:G};
 })();
 </script>
@@ -43524,7 +43542,7 @@ setInterval(mount,1500);
   });
   var acc=E('bpAccBox');if(acc&&!acc.querySelector('.bp-rm')){var x=E('bpAccX');if(x&&x.parentNode)x.parentNode.insertBefore(mkBtn('accessi'),x);}
   var rh=document.querySelector('#resPanel .rp-h');if(rh&&!rh.querySelector('.bp-rm')){var nb=E('rpNew');rh.insertBefore(mkBtn('prenotazioni'),nb||null);}
-  var ub=E('userBar');if(ub&&!E('bpStrRm')){var s=document.createElement('button');s.type='button';s.id='bpStrRm';s.className='secondary btn-sm';s.title='Readme · دليل قائمة Strumenti';s.onclick=function(e){e.stopPropagation();R.show(G.strumenti);};ub.insertBefore(s,ub.firstChild);}
+  var ub=E('userBar');if(ub&&!E('bpStrRm')){var s=document.createElement('button');s.type='button';s.id='bpStrRm';s.className='secondary btn-sm';s.title='Readme · دليل قائمة Strumenti';s.onclick=function(e){e.stopPropagation();R.show(G.strumenti);};var acc=E('bpAccBtn');if(acc&&acc.parentNode===ub)ub.insertBefore(s,acc.nextSibling);else ub.insertBefore(s,ub.firstChild);}/* b38.148: ترتيب ثابت 🛡️ ثم 📖 مهما كان مين اتركّب الأول */
  }
  setInterval(mount,800);setTimeout(mount,500);
 })();
@@ -46480,39 +46498,74 @@ setInterval(function(){
  window.bpRealIngKey = realKey;
  function realImg(name){
   var k = realKey(name), u = k && ING_REAL_PHOTOS[k];
+  if(k && !u){ var p = k.split("-"); u = cut(p[0], +p[1], +p[2]); } /* b38.148: قص لحظة الطلب لو لسه ما اتعملش */
   return u ? '<img class="ing-real" alt="" decoding="async" src="' + u + '">' : null;
  }
- /* ritaglio una sola volta in memoria, subito al caricamento */
- function slice(key){
-  var im = new Image();
-  im.onload = function(){
-   var cw = im.naturalWidth / COLS, ch = im.naturalHeight / ROWS, pad = Math.round(cw * 0.02);
-   for(var r = 0; r < ROWS; r++) for(var c = 0; c < COLS; c++){
-    var cv = document.createElement("canvas"); cv.width = CELL; cv.height = CELL;
-    var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
-    cx.imageSmoothingQuality = "high";
-    var sx0 = c * cw + pad, sy0 = r * ch + pad, sw0 = cw - 2 * pad, sh0 = ch - 2 * pad;
-    cx.drawImage(im, sx0, sy0, sw0, sh0, 0, 0, CELL, CELL);
-    /* ritaglio automatico sul soggetto: toglie i margini bianchi cosi' la foto riempie la tessera (soggetti piccoli, es. «poco mozzarella», non sembrano sbiaditi) */
-    try{
-     var dd = cx.getImageData(0, 0, CELL, CELL).data, x0 = CELL, y0 = CELL, x1 = -1, y1 = -1, yy, xx, ii;
-     for(yy = 0; yy < CELL; yy += 2) for(xx = 0; xx < CELL; xx += 2){ ii = (yy * CELL + xx) * 4; if(dd[ii] < 236 || dd[ii + 1] < 236 || dd[ii + 2] < 236){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
-     if(x1 > x0 && y1 > y0){
-      var side = Math.max(x1 - x0, y1 - y0) * 1.1 + 16; side = Math.min(CELL, Math.max(side, CELL * 0.5));
-      if(side < CELL - 6){
-       var qx = Math.min(Math.max((x0 + x1) / 2 - side / 2, 0), CELL - side), qy = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), CELL - side), kk = sw0 / CELL;
-       cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
-       cx.drawImage(im, sx0 + qx * kk, sy0 + qy * kk, side * kk, side * (sh0 / CELL), 0, 0, CELL, CELL);
-      }
-     }
-    }catch(eCrop){}
-    var u; try{ u = cv.toDataURL("image/webp", 0.93); if(u.indexOf("image/webp") < 0) u = cv.toDataURL("image/png"); }catch(e){ continue; }
-    ING_REAL_PHOTOS[key + "-" + r + "-" + c] = u;
-   }
-  };
-  im.src = SHEETS[key];
+ /* b38.148: كان التقطيع (60 صورة 474px + تحويل WebP) بيحصل كله وقت الفتح ≈1.5 ث من المعالج قبل ما الصفحة تجهز،
+    والصور دي بتظهر بس في Personalizza/الإضافات. دلوقتي: (1) صورة بتتقطع لحظة ما حد يطلبها، (2) الباقي بيتقطع
+    واحدة واحدة في وقت الفراغ بعد ما الواجهة تظهر، (3) النتيجة بتتحفظ في IndexedDB فالفتحة الجاية مفيش تقطيع خالص.
+    نفس القص ونفس الجودة ونفس الصيغة (data URI). رجوع: localStorage.bp_ing_lazy='0' = تقطيع الكل عند الفتح زي الأول. */
+ var LAZY = true; try{ LAZY = localStorage.getItem("bp_ing_lazy") !== "0"; }catch(e){}
+ var IMG = {}, ORDER = [];
+ for(var r0 = 0; r0 < ROWS; r0++) for(var c0 = 0; c0 < COLS; c0++) ["T", "V", "M"].forEach(function(k){ ORDER.push([k, r0, c0]); });
+ function sheet(key){
+  var im = IMG[key]; if(im) return im;
+  im = IMG[key] = new Image(); im.decoding = "async"; im.src = SHEETS[key]; return im;
  }
- slice("M"); slice("V"); slice("T");
+ function cut(key, r, c){
+  var id = key + "-" + r + "-" + c; if(ING_REAL_PHOTOS[id]) return ING_REAL_PHOTOS[id];
+  var im = sheet(key); if(!im.complete || !im.naturalWidth) return null;
+  var cw = im.naturalWidth / COLS, ch = im.naturalHeight / ROWS, pad = Math.round(cw * 0.02);
+  var cv = document.createElement("canvas"); cv.width = CELL; cv.height = CELL;
+  var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
+  cx.imageSmoothingQuality = "high";
+  var sx0 = c * cw + pad, sy0 = r * ch + pad, sw0 = cw - 2 * pad, sh0 = ch - 2 * pad;
+  cx.drawImage(im, sx0, sy0, sw0, sh0, 0, 0, CELL, CELL);
+  /* ritaglio automatico sul soggetto: toglie i margini bianchi cosi' la foto riempie la tessera (soggetti piccoli, es. «poco mozzarella», non sembrano sbiaditi) */
+  try{
+   var dd = cx.getImageData(0, 0, CELL, CELL).data, x0 = CELL, y0 = CELL, x1 = -1, y1 = -1, yy, xx, ii;
+   for(yy = 0; yy < CELL; yy += 2) for(xx = 0; xx < CELL; xx += 2){ ii = (yy * CELL + xx) * 4; if(dd[ii] < 236 || dd[ii + 1] < 236 || dd[ii + 2] < 236){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
+   if(x1 > x0 && y1 > y0){
+    var side = Math.max(x1 - x0, y1 - y0) * 1.1 + 16; side = Math.min(CELL, Math.max(side, CELL * 0.5));
+    if(side < CELL - 6){
+     var qx = Math.min(Math.max((x0 + x1) / 2 - side / 2, 0), CELL - side), qy = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), CELL - side), kk = sw0 / CELL;
+     cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
+     cx.drawImage(im, sx0 + qx * kk, sy0 + qy * kk, side * kk, side * (sh0 / CELL), 0, 0, CELL, CELL);
+    }
+   }
+  }catch(eCrop){}
+  var u; try{ u = cv.toDataURL("image/webp", 0.93); if(u.indexOf("image/webp") < 0) u = cv.toDataURL("image/png"); }catch(e){ return null; }
+  return (ING_REAL_PHOTOS[key + "-" + r + "-" + c] = u);
+ }
+ /* IndexedDB: مفتاح = توقيع الصور الـ3 + CELL، لو الصور اتغيّرت بيتقطعوا من جديد */
+ var SIG = "v1:" + CELL + ":" + ["M", "V", "T"].map(function(k){ var u = String(SHEETS[k] || ""); return u.length + u.slice(-24); }).join("|");
+ function idb(fn){ try{ var q = indexedDB.open("bp_ingcut", 1); q.onupgradeneeded = function(){ q.result.createObjectStore("c"); }; q.onsuccess = function(){ try{ fn(q.result); }catch(e){} }; q.onerror = function(){}; }catch(e){} }
+ function loadSaved(done){
+  idb(function(db){ var g = db.transaction("c").objectStore("c").get(SIG); g.onsuccess = function(){ var v = g.result; if(v && typeof v === "object") for(var k in v) if(!ING_REAL_PHOTOS[k]) ING_REAL_PHOTOS[k] = v[k]; done(); }; g.onerror = done; });
+ }
+ function save(){ idb(function(db){ try{ var t = db.transaction("c", "readwrite"), o = t.objectStore("c"); o.clear(); o.put(ING_REAL_PHOTOS, SIG); }catch(e){} }); }
+ function background(){
+  var i = 0, made = 0, idle = window.requestIdleCallback || function(f){ return setTimeout(function(){ f({timeRemaining: function(){ return 8; }}); }, 30); };
+  function step(dl){
+   while(i < ORDER.length){
+    var x = ORDER[i], id = x.join("-");
+    if(ING_REAL_PHOTOS[id]){ i++; continue; }
+    var im = sheet(x[0]); if(!im.complete){ im.addEventListener("load", function(){ idle(step); }, {once: true}); return; }
+    cut(x[0], x[1], x[2]); i++; made++;
+    if(!dl || dl.timeRemaining() < 6) break; /* صورة واحدة في كل فراغ */
+   }
+   if(i < ORDER.length) idle(step, {timeout: 2000}); else if(made) save();
+  }
+  idle(step, {timeout: 2000});
+ }
+ if(!LAZY){
+  ["M", "V", "T"].forEach(function(k){ var im = sheet(k); im.onload = function(){ for(var r = 0; r < ROWS; r++) for(var c = 0; c < COLS; c++) cut(k, r, c); }; });
+ } else {
+  sheet("M"); sheet("V"); sheet("T"); /* فك الصور نفسه مش تقيل وبيحصل برّه الخيط الرئيسي؛ التقطيع هو اللي اتأجّل */
+  var started = false;
+  var go = function(){ if(started) return; started = true; loadSaved(function(){ setTimeout(background, 1200); }); };
+  if(document.readyState === "complete") setTimeout(go, 300); else window.addEventListener("load", function(){ setTimeout(go, 300); }, {once: true});
+ }
  /* stile: quadrato con angoli arrotondati, sfondo bianco */
  var st = document.createElement("style");
  st.textContent = ".ing-real{width:1.5em;height:1.5em;border-radius:12px;object-fit:contain;background:#fff;vertical-align:-.4em;pointer-events:none;display:inline-block}" +
@@ -50704,6 +50757,8 @@ try{(function(){
   }catch(e){}
  }
  setInterval(tick,800);window.addEventListener('resize',tick);
+ /* b38.148: تاب «Chiamate» يبان قبل أول رسم لشريط التنقل */
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 })()}catch(e){console.error('[rb-nav]',e)}
 </script>
 <!-- BP-RUBRICA-NAV:END -->
@@ -51847,6 +51902,9 @@ try{(function(){
   }catch(er){ try{ console.warn('[bpPiano]',er); }catch(_){} }
  }
  try{ if(typeof bpAddTabLayer==='function'){ if(!window.__bpPnSw){ window.__bpPnSw=1; bpAddTabLayer(130,function(t,next){ if(t==='plan'){ openPn(); return; } return next(t); }); } } else console.error('[bp] bpAddTabLayer mancante: piano (tab plan) non attivo'); }catch(e){ try{ console.warn('[bpPiano] switchTab',e); }catch(_){} }
+ /* b38.148: زرار/تاب الخطة من أول رسم لشريط التنقل (من غير ما يستنى أول tick بعد 1.5 ث) */
+ function early(){ try{ ['manager','cashier','kitchen'].forEach(function(r){ if(window.BP_TABS && BP_TABS[r] && BP_TABS[r].indexOf('plan')<0) BP_TABS[r].push('plan'); }); ensureUI(); var b3=$('bpPnBtn'); if(b3) b3.classList.toggle('hidden',!allowed()); }catch(e){} }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',early); else early();
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };

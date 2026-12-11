@@ -120,5 +120,6 @@
   });
  }
  setInterval(mount,1500);setTimeout(mount,800);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mount,0);});else mount(); /* b38.148: أزرار Readme من الأول */
  window.bpReadme={open:open,show:show,guides:G};
 })();

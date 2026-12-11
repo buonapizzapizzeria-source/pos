@@ -43,39 +43,74 @@
  window.bpRealIngKey = realKey;
  function realImg(name){
   var k = realKey(name), u = k && ING_REAL_PHOTOS[k];
+  if(k && !u){ var p = k.split("-"); u = cut(p[0], +p[1], +p[2]); } /* b38.148: قص لحظة الطلب لو لسه ما اتعملش */
   return u ? '<img class="ing-real" alt="" decoding="async" src="' + u + '">' : null;
  }
- /* ritaglio una sola volta in memoria, subito al caricamento */
- function slice(key){
-  var im = new Image();
-  im.onload = function(){
-   var cw = im.naturalWidth / COLS, ch = im.naturalHeight / ROWS, pad = Math.round(cw * 0.02);
-   for(var r = 0; r < ROWS; r++) for(var c = 0; c < COLS; c++){
-    var cv = document.createElement("canvas"); cv.width = CELL; cv.height = CELL;
-    var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
-    cx.imageSmoothingQuality = "high";
-    var sx0 = c * cw + pad, sy0 = r * ch + pad, sw0 = cw - 2 * pad, sh0 = ch - 2 * pad;
-    cx.drawImage(im, sx0, sy0, sw0, sh0, 0, 0, CELL, CELL);
-    /* ritaglio automatico sul soggetto: toglie i margini bianchi cosi' la foto riempie la tessera (soggetti piccoli, es. «poco mozzarella», non sembrano sbiaditi) */
-    try{
-     var dd = cx.getImageData(0, 0, CELL, CELL).data, x0 = CELL, y0 = CELL, x1 = -1, y1 = -1, yy, xx, ii;
-     for(yy = 0; yy < CELL; yy += 2) for(xx = 0; xx < CELL; xx += 2){ ii = (yy * CELL + xx) * 4; if(dd[ii] < 236 || dd[ii + 1] < 236 || dd[ii + 2] < 236){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
-     if(x1 > x0 && y1 > y0){
-      var side = Math.max(x1 - x0, y1 - y0) * 1.1 + 16; side = Math.min(CELL, Math.max(side, CELL * 0.5));
-      if(side < CELL - 6){
-       var qx = Math.min(Math.max((x0 + x1) / 2 - side / 2, 0), CELL - side), qy = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), CELL - side), kk = sw0 / CELL;
-       cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
-       cx.drawImage(im, sx0 + qx * kk, sy0 + qy * kk, side * kk, side * (sh0 / CELL), 0, 0, CELL, CELL);
-      }
-     }
-    }catch(eCrop){}
-    var u; try{ u = cv.toDataURL("image/webp", 0.93); if(u.indexOf("image/webp") < 0) u = cv.toDataURL("image/png"); }catch(e){ continue; }
-    ING_REAL_PHOTOS[key + "-" + r + "-" + c] = u;
-   }
-  };
-  im.src = SHEETS[key];
+ /* b38.148: كان التقطيع (60 صورة 474px + تحويل WebP) بيحصل كله وقت الفتح ≈1.5 ث من المعالج قبل ما الصفحة تجهز،
+    والصور دي بتظهر بس في Personalizza/الإضافات. دلوقتي: (1) صورة بتتقطع لحظة ما حد يطلبها، (2) الباقي بيتقطع
+    واحدة واحدة في وقت الفراغ بعد ما الواجهة تظهر، (3) النتيجة بتتحفظ في IndexedDB فالفتحة الجاية مفيش تقطيع خالص.
+    نفس القص ونفس الجودة ونفس الصيغة (data URI). رجوع: localStorage.bp_ing_lazy='0' = تقطيع الكل عند الفتح زي الأول. */
+ var LAZY = true; try{ LAZY = localStorage.getItem("bp_ing_lazy") !== "0"; }catch(e){}
+ var IMG = {}, ORDER = [];
+ for(var r0 = 0; r0 < ROWS; r0++) for(var c0 = 0; c0 < COLS; c0++) ["T", "V", "M"].forEach(function(k){ ORDER.push([k, r0, c0]); });
+ function sheet(key){
+  var im = IMG[key]; if(im) return im;
+  im = IMG[key] = new Image(); im.decoding = "async"; im.src = SHEETS[key]; return im;
  }
- slice("M"); slice("V"); slice("T");
+ function cut(key, r, c){
+  var id = key + "-" + r + "-" + c; if(ING_REAL_PHOTOS[id]) return ING_REAL_PHOTOS[id];
+  var im = sheet(key); if(!im.complete || !im.naturalWidth) return null;
+  var cw = im.naturalWidth / COLS, ch = im.naturalHeight / ROWS, pad = Math.round(cw * 0.02);
+  var cv = document.createElement("canvas"); cv.width = CELL; cv.height = CELL;
+  var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
+  cx.imageSmoothingQuality = "high";
+  var sx0 = c * cw + pad, sy0 = r * ch + pad, sw0 = cw - 2 * pad, sh0 = ch - 2 * pad;
+  cx.drawImage(im, sx0, sy0, sw0, sh0, 0, 0, CELL, CELL);
+  /* ritaglio automatico sul soggetto: toglie i margini bianchi cosi' la foto riempie la tessera (soggetti piccoli, es. «poco mozzarella», non sembrano sbiaditi) */
+  try{
+   var dd = cx.getImageData(0, 0, CELL, CELL).data, x0 = CELL, y0 = CELL, x1 = -1, y1 = -1, yy, xx, ii;
+   for(yy = 0; yy < CELL; yy += 2) for(xx = 0; xx < CELL; xx += 2){ ii = (yy * CELL + xx) * 4; if(dd[ii] < 236 || dd[ii + 1] < 236 || dd[ii + 2] < 236){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
+   if(x1 > x0 && y1 > y0){
+    var side = Math.max(x1 - x0, y1 - y0) * 1.1 + 16; side = Math.min(CELL, Math.max(side, CELL * 0.5));
+    if(side < CELL - 6){
+     var qx = Math.min(Math.max((x0 + x1) / 2 - side / 2, 0), CELL - side), qy = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), CELL - side), kk = sw0 / CELL;
+     cx.fillStyle = "#fff"; cx.fillRect(0, 0, CELL, CELL);
+     cx.drawImage(im, sx0 + qx * kk, sy0 + qy * kk, side * kk, side * (sh0 / CELL), 0, 0, CELL, CELL);
+    }
+   }
+  }catch(eCrop){}
+  var u; try{ u = cv.toDataURL("image/webp", 0.93); if(u.indexOf("image/webp") < 0) u = cv.toDataURL("image/png"); }catch(e){ return null; }
+  return (ING_REAL_PHOTOS[key + "-" + r + "-" + c] = u);
+ }
+ /* IndexedDB: مفتاح = توقيع الصور الـ3 + CELL، لو الصور اتغيّرت بيتقطعوا من جديد */
+ var SIG = "v1:" + CELL + ":" + ["M", "V", "T"].map(function(k){ var u = String(SHEETS[k] || ""); return u.length + u.slice(-24); }).join("|");
+ function idb(fn){ try{ var q = indexedDB.open("bp_ingcut", 1); q.onupgradeneeded = function(){ q.result.createObjectStore("c"); }; q.onsuccess = function(){ try{ fn(q.result); }catch(e){} }; q.onerror = function(){}; }catch(e){} }
+ function loadSaved(done){
+  idb(function(db){ var g = db.transaction("c").objectStore("c").get(SIG); g.onsuccess = function(){ var v = g.result; if(v && typeof v === "object") for(var k in v) if(!ING_REAL_PHOTOS[k]) ING_REAL_PHOTOS[k] = v[k]; done(); }; g.onerror = done; });
+ }
+ function save(){ idb(function(db){ try{ var t = db.transaction("c", "readwrite"), o = t.objectStore("c"); o.clear(); o.put(ING_REAL_PHOTOS, SIG); }catch(e){} }); }
+ function background(){
+  var i = 0, made = 0, idle = window.requestIdleCallback || function(f){ return setTimeout(function(){ f({timeRemaining: function(){ return 8; }}); }, 30); };
+  function step(dl){
+   while(i < ORDER.length){
+    var x = ORDER[i], id = x.join("-");
+    if(ING_REAL_PHOTOS[id]){ i++; continue; }
+    var im = sheet(x[0]); if(!im.complete){ im.addEventListener("load", function(){ idle(step); }, {once: true}); return; }
+    cut(x[0], x[1], x[2]); i++; made++;
+    if(!dl || dl.timeRemaining() < 6) break; /* صورة واحدة في كل فراغ */
+   }
+   if(i < ORDER.length) idle(step, {timeout: 2000}); else if(made) save();
+  }
+  idle(step, {timeout: 2000});
+ }
+ if(!LAZY){
+  ["M", "V", "T"].forEach(function(k){ var im = sheet(k); im.onload = function(){ for(var r = 0; r < ROWS; r++) for(var c = 0; c < COLS; c++) cut(k, r, c); }; });
+ } else {
+  sheet("M"); sheet("V"); sheet("T"); /* فك الصور نفسه مش تقيل وبيحصل برّه الخيط الرئيسي؛ التقطيع هو اللي اتأجّل */
+  var started = false;
+  var go = function(){ if(started) return; started = true; loadSaved(function(){ setTimeout(background, 1200); }); };
+  if(document.readyState === "complete") setTimeout(go, 300); else window.addEventListener("load", function(){ setTimeout(go, 300); }, {once: true});
+ }
  /* stile: quadrato con angoli arrotondati, sfondo bianco */
  var st = document.createElement("style");
  st.textContent = ".ing-real{width:1.5em;height:1.5em;border-radius:12px;object-fit:contain;background:#fff;vertical-align:-.4em;pointer-events:none;display:inline-block}" +
