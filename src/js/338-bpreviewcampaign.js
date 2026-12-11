@@ -6,6 +6,7 @@ try{(function(){
  if(window.bpReviewCampaign) return;
  var LS='bp_rvc_cfg', SENTK='bp_review_sent';
  var PRESETS=[
+  {k:'card',it:'✨ Scheda (consigliato)',ar:'✨ كارت (مُفضّل)',t:'Ciao {nome}! 🍕 Com’è andata con il tuo ordine da {locale}?\nTocca la scheda e dacci le tue stelle, ci vogliono 3 secondi 🧡\n{link}'},
   {k:'std',it:'⭐ Classico',ar:'⭐ عادي',t:'Ciao {nome}! 🍕 Com’è andata con il tuo ordine da {locale}? Ci dai un voto in 10 secondi: {link}'},
   {k:'foto',it:'📷 Con foto',ar:'📷 مع صورة',t:'Ciao {nome}! 🍕 Grazie per aver ordinato da {locale}. Com’è andata? Vota in 10 secondi e, se qualcosa non è andato bene, scrivicelo anche con una foto: {link}'},
   {k:'face',it:'😍🙂😕 3 volti (1 tocco)',ar:'😍🙂😕 ٣ وجوه (لمسة واحدة)',t:'Ciao {nome}! 🍕 Com’è andata con il tuo ordine da {locale}? Tocca il volto:\n😍 Ottima: {link5}\n🙂 Buona: {link4}\n😕 Poteva andare meglio: {link2}'},
@@ -15,7 +16,7 @@ try{(function(){
  var cfg=load(), S=null, root=null, timer=null, banner=null;
  function L(it,ar){return window.bpL?window.bpL(it,ar):it}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function load(){try{var c=JSON.parse(localStorage.getItem(LS)||'null')||{};var o={};Object.keys(DEF).forEach(function(k){o[k]=(k in c)?c[k]:DEF[k]});return o}catch(e){return JSON.parse(JSON.stringify(DEF))}}
+ function load(){try{var c=JSON.parse(localStorage.getItem(LS)||'null')||{};if(c.msg&&/\{link[245]\}/.test(c.msg))c.msg=PRESETS[0].t; /* b38.125: i 3 link lunghi lasciano il posto alla scheda */var o={};Object.keys(DEF).forEach(function(k){o[k]=(k in c)?c[k]:DEF[k]});return o}catch(e){return JSON.parse(JSON.stringify(DEF))}}
  function save(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
  function allowed(){return (window.BP_ROLE==='manager'||window.BP_ROLE==='cashier')&&typeof sb!=='undefined'&&!!sb}
  function key(p){var d=String(p||'').replace(/\D+/g,'');return d.replace(/^(00)?39(\d{9,10})$/,'$2')}
