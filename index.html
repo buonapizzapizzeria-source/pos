@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-11-b38.134 (recensioni: invio con immagine) -->
+<!-- BUILD: voice-v2026-12-11-b38.135 (Strumenti: tessere grandi con nome) -->
 <!-- BUILD: voice-v2026-12-07-b38.81 (admin menu: bottone «وحّد المكونات» Pom->Pomodoro, mozz->Mozzarella su tutto il menu, con anteprima, conferma e backup JSON) -->
 <!-- BUILD: voice-v2026-12-07-b38.79 (bpRecipeSwap: confronto ingredienti in forma canonica (Pom/mozz = Pomodoro/Mozzarella, prosciutto cotto = prosciutto, wurstel/würstel); ora Prosciutto + Wurstel / Wurstel + Prosciutto cotto = Miami Beach anche dalla voce) -->
 <!-- BUILD: voice-v2026-12-07-b38.78 (lettore vocale arParse livello 46: «prosciutto wurstel» = una pizza Miami Beach; «beach/bich» senza «bacio» non aggiunge Bacio) -->
@@ -50,7 +50,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-11-b38.134";</script>
+<script>window.BP_BUILD="voice-v2026-12-11-b38.135";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1319,7 +1319,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.134
+ POS Pro v94 · b38.135
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -54137,6 +54137,77 @@ body.dark-mode #tnOv .tn-c,body.dark-mode #tnOv input,body.dark-mode #tnOv selec
 body.dark-mode #tnOv .tn-pend{background:#3b2a0a;border-color:#f79009}
 body.dark-mode #tnOv .tn-o.eve{background:#1e3a5f}
 @media print{#tnOv{display:none!important}}
+</style>
+<style id="bpToolsCss">/* b38.135: Strumenti = griglia di tessere grandi, colorate, con il nome (l'etichetta arriva dal title del pulsante) */
+@media (max-width:899px){
+ html.pos64:not(.bp-shut) header #userBar{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;max-width:560px!important;padding:2px 0 4px}
+ html.pos64:not(.bp-shut) header #userBar>:not(button){display:none}
+ html.pos64:not(.bp-shut) header #userBar button[type=button],html.pos64:not(.bp-shut) header #userBar>button{
+  --t1:#fff7ea;--t2:#ffe6c2;--tc:#4a2a12;
+  aspect-ratio:auto!important;max-height:none!important;min-height:92px!important;height:auto!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:12px 6px 10px!important;border:0!important;border-radius:22px!important;
+  background:linear-gradient(160deg,var(--t1),var(--t2))!important;color:var(--tc)!important;
+  box-shadow:0 8px 18px -8px rgba(80,40,10,.45),inset 0 1px 0 #fff9!important;
+  text-align:center;overflow:hidden;
+ }
+ html.pos64:not(.bp-shut) header #userBar button[type=button]::before{font-size:34px!important;line-height:1!important;width:auto!important;height:auto!important;margin:0!important}
+ html.pos64:not(.bp-shut) header #userBar #bpLangBtn,html.pos64:not(.bp-shut) header #userBar #bpThemeBtn{font-size:34px!important;line-height:1!important}
+ html.pos64:not(.bp-shut) header #userBar #pkUiMinus,html.pos64:not(.bp-shut) header #userBar #pkUiPlus,html.pos64:not(.bp-shut) header #userBar button[onclick*="playOrderChime"]{display:none!important}
+ html.pos64:not(.bp-shut) header #userBar button[type=button]::after{
+  content:attr(title);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font:800 12px/1.2 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.1px;max-width:100%;word-break:break-word;opacity:.95;
+ }
+ html.pos64:not(.bp-shut) header #userBar button[type=button]:not([title])::after{content:none}
+ /* colori per funzione */
+ #userBar #promoBtn{--t1:#ffb84d;--t2:#f57c00;--tc:#fff}
+ #userBar #autoBtn{--t1:#9b7bff;--t2:#5b2fd6;--tc:#fff}
+ #userBar #bp35LateBtn{--t1:#ff7a6b;--t2:#d92d20;--tc:#fff}
+ #userBar #bpAccBtn{--t1:#ff6b7d;--t2:#b4162f;--tc:#fff}
+ #userBar #bpStrRm{--t1:#3b3128;--t2:#1d1209;--tc:#fff}
+ #userBar #pushBtn{--t1:#5aa9ff;--t2:#1f6fe0;--tc:#fff}
+ #userBar #soundToggleBtn{--t1:#4cd08b;--t2:#16794b;--tc:#fff}
+ #userBar #soundToggleBtn.off{--t1:#f1ebe3;--t2:#d9cfc2;--tc:#6b5f52}
+ #userBar #autoPrintToggleBtn,#userBar #thermalToggleBtn,#userBar #directPrintBtn{--t1:#35c6b5;--t2:#0e8f80;--tc:#fff}
+ #userBar #autoPrintToggleBtn.ap-off,#userBar #thermalToggleBtn.ap-off,#userBar #directPrintBtn.dp-off{--t1:#f1ebe3;--t2:#d9cfc2;--tc:#6b5f52}
+ #userBar #resOpenBtn{--t1:#ffa45c;--t2:#e8590c;--tc:#fff}
+ #userBar #pkExitBtn{--t1:#7a2a2a;--t2:#3d0f0f;--tc:#fff}
+ #userBar button[onclick*="doLogout"]{--t1:#8896ab;--t2:#475467;--tc:#fff}
+ #userBar #bpLangBtn,#userBar #bpThemeBtn{--t1:#7ea6d6;--t2:#3c6aa3;--tc:#fff}
+ html.pos64:not(.bp-shut) header #userBar button[type=button]:active{transform:scale(.94)}
+ /* stato di avviso (tessera accesa) */
+ html.pos64:not(.bp-shut) header #userBar button[type=button]{transition:transform .12s,filter .2s}
+
+ /* etichette corte (il title resta com'è per l'accessibilità) */
+ html.pos64:not(.bp-shut) header #userBar #promoBtn::after{content:"Promo"}
+ html.pos64:not(.bp-shut) header #userBar #autoBtn::after{content:"Automazioni"}
+ html.pos64:not(.bp-shut) header #userBar #bp35LateBtn::after{content:"Allarme ritardi"}
+ html.pos64:not(.bp-shut) header #userBar #bpAccBtn::after{content:"Accessi staff"}
+ html.pos64:not(.bp-shut) header #userBar #bpStrRm::after{content:"Guida"}
+ html.pos64:not(.bp-shut) header #userBar #pushBtn::after{content:"Notifiche"}
+ html.pos64:not(.bp-shut) header #userBar #resOpenBtn::after{content:"Tavoli"}
+ html.pos64:not(.bp-shut) header #userBar #pkExitBtn::after{content:"Esci"}
+ html.pos64:not(.bp-shut) header #userBar #bpLangBtn::after{content:"العربية"}
+ html.pos64:not(.bp-shut) header #userBar #bpThemeBtn::after{content:"Notte / Giorno"}
+ html.pos64:not(.bp-shut) header #userBar #soundToggleBtn::after{content:"Audio · ON"}
+ html.pos64:not(.bp-shut) header #userBar #soundToggleBtn.off::after{content:"Audio · OFF"}
+ html.pos64:not(.bp-shut) header #userBar button[onclick*="doLogout"]::after{content:"Cambia utente"}
+ html.pos64:not(.bp-shut) header #userBar #autoPrintToggleBtn::after{content:"Auto · ON"}
+ html.pos64:not(.bp-shut) header #userBar #autoPrintToggleBtn.ap-off::after{content:"Auto · OFF"}
+ html.pos64:not(.bp-shut) header #userBar #thermalToggleBtn::after{content:"Termica · ON"}
+ html.pos64:not(.bp-shut) header #userBar #thermalToggleBtn.ap-off::after{content:"Termica · OFF"}
+ html.pos64:not(.bp-shut) header #userBar #directPrintBtn::after{content:"ESC/POS · ON"}
+ html.pos64:not(.bp-shut) header #userBar #directPrintBtn.dp-off::after{content:"ESC/POS · OFF"}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn.ap-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn.ap-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn.dp-off{background:linear-gradient(160deg,#f1ebe3,#d9cfc2)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#autoPrintToggleBtn.ap-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#thermalToggleBtn.ap-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn{box-shadow:inset 0 0 0 300px #1c9a62,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#fff!important}
+ html:not(.x):not(.xx) body header #userBar button#directPrintBtn.dp-off{box-shadow:inset 0 0 0 300px #e7e0d5,0 8px 18px -8px rgba(80,40,10,.45)!important;color:#6b5f52!important}
+}
 </style>
 <script id="bpTurniJs">/* ===== b38.31 · Passaggio consegne (chiusura turno) — tabella shift_handovers (sql/turni_01.sql) ===== */
 (function(){
