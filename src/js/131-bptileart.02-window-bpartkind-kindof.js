@@ -146,6 +146,7 @@ function decorate(force){
  });
 }
 window.bpTileBg=function(p){try{if(localStorage.getItem('bp_bg_inline')==='0')return '';return '<span class="bpm-bg">'+bgHtml(p)+'</span>';}catch(e){return '';}};
+try{ if(localStorage.getItem('bp_grid_early')!=='0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} /* b38.161: أول بناء للشبكة كان قبل bpTileBg/bpCatColor؛ نعيده دلوقتي (قبل الجاهزية) بدل ما يستنى وصول الأوردرات */
 var obs=null,obsEl=null;
 function watch(){var g=$('#bpmGrid');if(g&&g!==obsEl){if(obs)obs.disconnect();obsEl=g;obs=new MutationObserver(function(){try{decorate();}catch(e){console.warn(e);}});obs.observe(g,{childList:true});decorate();}}
 setInterval(watch,700);watch();[60,200,450,900,1600,3000].forEach(function(t){setTimeout(watch,t);});document.addEventListener('DOMContentLoaded',watch);window.addEventListener('load',function(){watch();try{decorate(true);}catch(e){}});
