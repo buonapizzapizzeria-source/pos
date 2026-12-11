@@ -636,3 +636,7 @@
 ## D186 · 11/12 · b38.138: السلة PRO في الأفقي
 - الموبايل الأفقي عرضه ≥900px فمفيش media بـ`max-width:899`؛ بنستخدم `orientation:landscape` + `max-height:560px`.
 - اللوحة بتتشال لفوق بـmargin-top سالب (من JS) وارتفاعها = visualViewport - مكانها، فـSalva تفضل ظاهرة. الشارات `flex-wrap`.
+
+## D187 · 11/12 · b38.139: السلة PRO بكل المساحة
+- الشرط بقى `orientation:landscape` (مش max-height) فيشمل التابلت. الارتفاع محسوب من `visualViewport` ومقسوم على زوم الواجهة (الـUI zoom بيقلّل القياس البصري)، وبنطرح `env(safe-area-inset-bottom)` علشان iPhone.
+- تذييل السلة (`#p64Foot`) لازم يحافظ على `padding-bottom` فيه `env(safe-area-inset-bottom)` (في b38.138 اتكتب غلط من غيرها واتصلح هنا).

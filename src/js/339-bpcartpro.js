@@ -123,15 +123,19 @@
   try{
    var p=document.querySelector('#newTab>.grid>section.panel:nth-child(2)'); if(!p) return;
    var vh=(window.visualViewport&&visualViewport.height)||innerHeight;
-   var land=innerWidth>innerHeight&&innerHeight<600;
-   if(!land||!H.classList.contains('bpcp')){ p.style.removeProperty('--bpcp-h'); p.style.removeProperty('--bpcp-up'); return; }
+   var land=innerWidth>innerHeight&&innerWidth>=560;
+   if(!land||!H.classList.contains('bpcp')){ ['--bpcp-h','--bpcp-up','--bpcp-z'].forEach(function(k){ p.style.removeProperty(k); }); return; }
    if(!p.getClientRects().length) return;
-   var up=parseFloat(p.style.getPropertyValue('--bpcp-up'))||0;
-   var r=p.getBoundingClientRect(), natTop=r.top+up;           /* posizione naturale (senza spostamento) */
+   var up=parseFloat(p.style.getPropertyValue('--bpcp-up'))||0, z=parseFloat(p.style.getPropertyValue('--bpcp-z'))||1;
+   var r=p.getBoundingClientRect();
+   /* il programma ha uno zoom interfaccia (70%/90%): le misure CSS vanno divise per lo zoom */
+   var ch=p.offsetHeight; var nz=(ch>40&&r.height>40)?(r.height/ch):z; if(!(nz>0.3&&nz<3)) nz=1; nz=Math.round(nz*1000)/1000;
+   var natTop=r.top+up*nz;                                      /* posizione naturale (senza spostamento) */
    var hd=document.querySelector('header'), hb=hd?hd.getBoundingClientRect().bottom:0; if(hb<0) hb=0;
    var tgt=Math.round(hb+4);
-   var newUp=(r.left>innerWidth*0.45&&natTop>tgt)?Math.round(natTop-tgt):0;   /* sale fino sotto la barra rossa */
-   var top=natTop-newUp, h=Math.max(200,Math.floor(vh-top-6));
+   var newUp=(r.left>innerWidth*0.45&&natTop>tgt)?Math.round((natTop-tgt)/nz):0;   /* sale fino sotto la barra rossa */
+   var top=natTop-newUp*nz, h=Math.max(200,Math.floor((vh-top-6)/nz));
+   if(p.style.getPropertyValue('--bpcp-z')!==String(nz)) p.style.setProperty('--bpcp-z',String(nz));
    if(p.style.getPropertyValue('--bpcp-up')!==newUp+'px') p.style.setProperty('--bpcp-up',newUp+'px');
    if(p.style.getPropertyValue('--bpcp-h')!==h+'px') p.style.setProperty('--bpcp-h',h+'px');
   }catch(e){}
