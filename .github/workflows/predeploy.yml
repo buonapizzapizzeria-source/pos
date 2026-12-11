@@ -1,0 +1,31 @@
+# b38.147 · خطوة 6: فحص قبل الدمج. auto-merge بيستنى الـjobs دي (وcheck-build) تنجح قبل ما يدمج.
+# محلياً: python3 tools/predeploy/static_checks.py  ·  python3 tools/predeploy/smoke.py
+name: predeploy
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: cache, build, STATE, segreti, layer, safe-area, precache
+        env:
+          BP_ALLOW_REMOVAL: ${{ contains(github.event.pull_request.labels.*.name, 'allow-layer-removal') && '1' || '0' }}
+        run: python3 tools/predeploy/static_checks.py --base origin/${{ github.base_ref }}
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: playwright + chromium
+        run: |
+          pip install -q playwright==1.63.0
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: cassa (telefono/tablet, 17 tab), login, buio+arabo, interruttori di ritorno, pagine cliente
+        run: python3 tools/predeploy/smoke.py .

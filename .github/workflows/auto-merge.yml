@@ -22,7 +22,7 @@ concurrency:
 jobs:
   merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.draft == false &&
@@ -50,6 +50,20 @@ jobs:
           fi
 
           # GitHub calcola la mergeability in modo asincrono: aspetta fino a ~60 s.
+          # b38.147: prima di unire aspetta che TUTTI i controlli del commit (check-build, predeploy) siano verdi.
+          SHA=$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')
+          for i in $(seq 1 80); do
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "merge")]')
+            total=$(echo "$runs" | jq 'length'); pending=$(echo "$runs" | jq '[.[] | select(.status != "completed")] | length')
+            bad=$(echo "$runs" | jq -r '[.[] | select(.status == "completed" and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")) | .name] | join(", ")')
+            echo "Controlli: $total, in corso: $pending, falliti: ${bad:-nessuno}"
+            if [ -n "$bad" ]; then echo "::error::PR #$PR NON unita: controlli falliti ($bad). Correggi e fai push."; exit 1; fi
+            if [ "$total" -gt 0 ] && [ "$pending" = 0 ]; then break; fi
+            sleep 15
+          done
+          if [ "$pending" != 0 ] || [ "$total" = 0 ]; then echo "::error::PR #$PR NON unita: controlli non conclusi in tempo."; exit 1; fi
+          if [ "$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')" != "$SHA" ]; then echo "Nuovo push durante l'attesa: ci pensa la prossima esecuzione."; exit 0; fi
+
           state=unknown
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
             state=$(gh api "repos/$REPO/pulls/$PR" --jq '.mergeable_state')
@@ -62,7 +76,7 @@ jobs:
               echo "::warning::La PR #$PR ha conflitti con main: nessun merge automatico. Risolvi i conflitti e aggiorna il ramo."
               exit 0 ;;
             clean|unstable|has_hooks)
-              gh pr merge "$PR" --repo "$REPO" --merge --match-head-commit "$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
+              gh pr merge "$PR" --repo "$REPO" --merge --match-head-commit "$SHA"
               echo "PR #$PR unita in main." ;;
             blocked|behind)
               # Check obbligatori in corso o regole non ancora soddisfatte: prova l'auto-merge di GitHub
