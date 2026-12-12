@@ -385,7 +385,9 @@
  });
  if(!Array.isArray(d.pcats) || !d.pcats.length) d.pcats = PCATS0.slice();
  /* migrazione una tantum: pizza a gusti = media dei prezzi dei gusti + ops.splitSurcharge (config, default 1 €) (Normale e Maxi) */
- if(raw._m1 !== 1){
+ if(raw._m1 === 1) d._m1 = 1;
+ else if(raw._u > 0) d._m1 = 1; /* gia' salvata da questo codice: non rimigrare */
+ else {
  ['mm', 'g2', 'g3', 'g4'].forEach(function(m){ d.gusti.rule[m] = 'avg'; d.gusti.sup[m] = {Normale: bpSplitSur(), Maxi: bpSplitSur()}; });
  d._m1 = 1; d._u = Date.now();
  }
@@ -409,9 +411,14 @@
  function paintStatus(){
  $$('[data-b36st]').forEach(function(e){ e.innerHTML = statusHtml(); });
  }
+ var sent = {};
  async function push(key, data){
  if(!isMgr() || remote !== 'on' || !hasSb()) return;
- try{ var r = await sb.from('bp36_data').upsert({key: key, data: data, updated_at: new Date().toISOString()}); remote = r.error ? 'err' : 'on'; }catch(e){ remote = 'err'; }
+ /* freno anti-loop: stesso contenuto non viene riscritto entro 60s (menu_order: _u ignorato) */
+ var sig = JSON.stringify(key === 'menu_order' ? [data.cats, data.prods] : data), last = sent[key];
+ if(last && last.sig === sig && Date.now() - last.t < 60000) return;
+ sent[key] = {sig: sig, t: Date.now()};
+ try{ var r = await sb.from('bp36_data').upsert({key: key, data: data, updated_at: new Date().toISOString()}); remote = r.error ? 'err' : 'on'; if(r.error) delete sent[key]; }catch(e){ remote = 'err'; delete sent[key]; }
  paintStatus();
  }
  function saveCfg(){
