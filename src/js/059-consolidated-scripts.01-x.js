@@ -84,6 +84,11 @@ const COMMON_INGREDIENTS = [
 
 const DEFAULT_LODI_VECCHIO_STREETS = (TPL_CFG.get('ops.streets', []) || []).slice();
 
+/* b38.172: l'impasto integrale è un TIPO di pizza (scritto accanto al formato), il prezzo resta l'aggiunta «+ Integrale» */
+window.bpIsInt = function(s){ return /\+\s*(?:impasto\s+)?integrale\b/i.test(String(s || '')); };
+window.bpNoInt = function(mods){ return (mods || []).filter(function(m){ return !/^\+\s*(?:impasto\s+)?integrale$/i.test(String(m).trim()); }); };
+window.bpIntWord = function(size){ var s = String(size || '').toLowerCase(); return (s === 'maxi' ? 'MAXI ' : (s === 'baby' ? 'BABY ' : 'NORMALE ')) + 'INTEGRALE'; };
+window.bpIntTag = function(size){ return '<span class="rc-size-tag maxi bp-int-tag">' + window.bpIntWord(size) + '</span>'; };
 let sb=null, allMenu=[], cart=new Map(), category='Tutti', adminCategory='Tutti', orders=[], itemsByOrder=new Map(), statusFilter='Tutti';
 let openOrdersSortMode = 'time';
 let alertedUrgentOrderIds = new Set();

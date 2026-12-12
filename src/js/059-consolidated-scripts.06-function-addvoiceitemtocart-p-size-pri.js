@@ -512,7 +512,7 @@ function bpCartBase(){
 
  row.innerHTML=`
  <div>
- <strong>${esc(it.name)}</strong> <span class="pill" style="font-size:11px;padding:2px 7px">${esc(it.size)}</span>
+ <strong>${esc(it.name)}</strong> ${(it.addedIngs||[]).some(x=>/^(impasto\s+)?integrale$/i.test(String(x).trim())) ? bpIntTag(it.size) : `<span class="pill" style="font-size:11px;padding:2px 7px">${esc(it.size)}</span>`}
  <div class="muted">${euro(it.price)} cad. · <strong>${euro(it.price*it.qty)}</strong></div>
  ${baseIngsHtml?`<div class="p-ing-badges" style="margin-top:4px">${baseIngsHtml}</div>`:''}
  ${modsHtml?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">${modsHtml}</div>`:''}

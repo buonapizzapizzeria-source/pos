@@ -135,6 +135,7 @@ function buildKitchenReceiptHtml(o, items){
  let bigDrink = !isService && !isMaxi && (bpRcBigDrink(parsed.baseName) || (isDrink && volMl >= 1000));
  let sizeTag = isService ? '' : (isMaxi ? `<span class="rc-size-tag maxi">MAXI</span>` : (bigDrink ? `<span class="rc-size-tag maxi">XL</span>` : (isDrink ? '' : `<span class="rc-size-tag normale">${String(i.size||"").toLowerCase()==="baby" ? "Baby" : "Normale"}</span>`)));
  let volHtml = volTxt ? `<span class="rc-vol">${esc(volTxt)}</span>` : '';
+ if(!isService && bpIsInt(i.product_name)){ sizeTag = bpIntTag(i.size); parsed = {baseName: parsed.baseName, mods: bpNoInt(parsed.mods)}; }
  let modsLines = bpRcModsHtml(parsed, isService, isDrink);
  
  let itemClass = isSmall ? 'rc-item rc-item-small' : 'rc-item';
@@ -167,6 +168,7 @@ function buildKitchenReceiptHtml(o, items){
  let parsed = splitProductAndMods(i.product_name);
  let top = krTopFries(i), mu = 0; try{ mu = bpMenuUnits(i); }catch(e){}
  let maxi = String(i.size||'').toLowerCase()==='maxi' ? '<span class="rc-size-tag maxi">MAXI</span>' : (String(i.size||'').toLowerCase()==='baby' ? '<span class=\"rc-size-tag normale\">BABY</span>' : '');
+ if(bpIsInt(i.product_name)) maxi = bpIntTag(i.size);
  return `<div class="kr-pz"><span class="rc-qty-badge">${i.quantity}×</span><span class="rc-item-name${window.bpToneCls ? bpToneCls(parsed.baseName) : ''}">${bpNameHtml(parsed.baseName)}</span>${maxi}${top ? `<span class="kr-fries">🍟 SU PIZZA ×${top}</span>` : ''}${mu ? '<span class="kr-fries kr-menu">🍟🥤 MENU ' + bpMenuKindInfo(i).kind + '</span>' : ''}</div>`;
  };
  pizzaHtml = `<div class="kr-sec kr-small"><div class="kr-sec-h kr-inv"><span>🍕 PIZZE CON PATATINE</span><em>${qtyOf(pizzaItems)}</em></div><div class="kr-sec-b">${pizzaItems.map(line).join('')}</div></div>`;
@@ -347,6 +349,7 @@ function bpKitchenHtml(plan, mode, sections){
  var q = kds ? '<b class="bp-qty">' + esc(i.quantity) + '×</b> ' : '<span class="kt-q">' + i.quantity + '×</span> ';
  var maxi = String(i.size).toLowerCase() === 'maxi' ? (kds ? ' <em>MAXI</em>' : ' <span class="kt-maxi">MAXI</span>') : (String(i.size).toLowerCase() === 'baby' ? (kds ? ' <em>BABY</em>' : ' <span class="kt-maxi">BABY</span>') : '');
  var lt = ''; try{ if(window.bpLtReg) lt = ' data-lt="' + window.bpLtReg(i) + '" data-lt-s="' + (sec || '') + '"'; }catch(e){}
+ if(bpIsInt(i.product_name)) maxi = kds ? ' <em>' + bpIntWord(i.size) + '</em>' : ' <span class="kt-maxi">' + bpIntWord(i.size) + '</span>';
  return '<div class="' + ci + '"' + lt + '>' + q + bpNameHtml(disp) + maxi + extra + top + mods + '</div>';
  }
  var qty = function(a){ return a.reduce(function(n, i){ return n + Number(i.quantity || 1); }, 0); };
