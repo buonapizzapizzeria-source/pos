@@ -389,10 +389,10 @@ async function init(){
     applyState();
     if(TV){var t=$('tv');t.classList.remove('hide');t.innerHTML=(BRAND?'<small>'+esc(BRAND.toUpperCase())+'</small>':'')+'<h2>Benvenuti al <b>Tavolo '+TV+'</b>!</h2><p>Scegli le tue pizze, personalizzale con ⚙️, aggiungi il Menu 🍟🥤 e invia: ti serviamo noi al tavolo. Buon appetito! 🍕</p>'}
     buildCats();cat=CATS[0]||'';_mj=menuSig();
-    paintList();
+    paintList();restoreCart();
   }catch(e){
     var oc=null;try{oc=JSON.parse(localStorage.getItem('bp_menu_cache')||'null')}catch(_){}
-    if(oc&&oc.menu){M=oc;canOrder=false;note('📴 Sei offline: puoi sfogliare il menu, per ordinare serve internet.');buildCats();cat=CATS[0]||'';_mj=JSON.stringify(M.menu||[]);paintList();return}
+    if(oc&&oc.menu){M=oc;canOrder=false;note('📴 Sei offline: puoi sfogliare il menu, per ordinare serve internet.');buildCats();cat=CATS[0]||'';_mj=menuSig();paintList();restoreCart();return}
     $('list').innerHTML='<div class="card err">Impossibile caricare il menu.<br><small>'+esc((e&&e.message)||e)+'</small></div>'; }
 }
 var BC=['#8c1f16','#6b3a1e','#9a6a12','#9a6a12','#2f6b3a','#5b3fa0','#2f7a3f','#4a4a52','#a63d6f','#1f4e96'];
@@ -430,10 +430,20 @@ function stepSub(id){
   paintBar();updBadges();syncSheet();
 }
 function prod(id){return M.menu.filter(function(p){return String(p.id)===String(id)})[0]}
+function lineNote(l){return (l.nt||[]).filter(function(x){return String(x).indexOf(HHP)!==0&&x!==MENU_NT}).join(' · ')}
 function lines(){return Object.keys(cart).map(function(k){return cart[k]})}
 function sub(){return lines().reduce(function(s,l){return s+l.price*l.qty},0)}
 function count(){return lines().reduce(function(s,l){return s+l.qty},0)}
-function paintBar(){var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
+/* carrello salvato sul telefono: un refresh non lo perde (vale 6 ore) */
+var CART_KEY='bp_cart_v1',cartReady=false;
+function saveCart(){if(cartReady)try{localStorage.setItem(CART_KEY,JSON.stringify({t:Date.now(),tv:TV,cart:cart}))}catch(_){}}
+function restoreCart(){
+  try{var o=JSON.parse(localStorage.getItem(CART_KEY)||'null');
+    if(o&&o.cart&&o.tv===TV&&Date.now()-o.t<6*3600000&&!count())cart=o.cart}catch(_){}
+  cartReady=true;
+  if(count())try{applyMenu()}catch(_){cart={};paintBar()}
+}
+function paintBar(){saveCart();var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
 function put(p,size,qty,rem,add,nt,nm,po,hd){
   nt=nt||[];var sig=sigOf(rem,add,nt), k=p.id+'|'+size+'|'+sig;
   if(size==='Maxi')nt=nt.filter(function(x){return x!==MENU_NT});sig=sigOf(rem,add,nt);k=p.id+'|'+size+'|'+sig;
@@ -644,14 +654,14 @@ function openSheet(){
   var sv={};try{sv=JSON.parse(localStorage.getItem('bp_cust')||'{}')}catch(_){}
   $('box').innerHTML='<h2>🧾 Il tuo ordine</h2><div id="ls"></div><div id="tt"></div>'+
    '<label>Nome '+(TV?'(facoltativo)':'')+'</label><input id="fn" autocomplete="name" value="'+esc(sv.n||'')+'">'+
-   '<label>Telefono <span class="mut">(facoltativo)</span></label><input id="fp" type="tel" autocomplete="tel" value="'+esc(sv.p||'')+'">'+
-   '<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà. Se preferisci, puoi ordinare anche senza.</div>'+
+   '<label>Telefono</label><input id="fp" type="tel" autocomplete="tel" value="'+esc(sv.p||'')+'">'+
+   '<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà.</div>'+
    '<div id="loy"></div><div id="pgb"></div>'+
    '<label>Ritiro o consegna</label><select id="ft"><option value="Asporto">🛍️ Ritiro in pizzeria</option><option value="Consegna">🛵 Consegna a domicilio</option>'+(TPL.feature('tableReservation')?'<option value="Tavolo">🍽️ Mangio in pizzeria · scegli il tavolo</option>':'')+'</select>'+
    '<div id="ftb" class="hide"><label>Numero del tavolo</label><select id="fx"></select><div id="fxn" class="mut" style="font-size:13px;margin-top:6px"></div></div>'+
    '<div id="fa" class="hide"><label>Indirizzo di consegna</label><input id="fd" autocomplete="street-address" value="'+esc(sv.a||'')+'" placeholder="Via, numero civico, citofono"></div>'+
    '<label>Orario</label><select id="fh">'+slots()+'</select>'+
-   '<label>Note (facoltative)</label><textarea id="fo" rows="2"></textarea>'+
+   '<label>Note (facoltative)</label><textarea id="fo" rows="2" maxlength="200"></textarea>'+
    '<div id="enc"></div><div id="er"></div><button class="btn g" id="go" style="margin-top:12px">✅ Invia ordine</button>'+
    '<button class="btn sec" id="cl" style="margin-top:8px;padding:12px">Continua con il menu</button>';
   if(TV){
@@ -678,12 +688,23 @@ $('box').onclick=function(e){
   if(m){var k=m.getAttribute('data-m');if(cart[k]&&--cart[k].qty<=0)delete cart[k];upd()}
   if(p){var k2=p.getAttribute('data-p');if(cart[k2]&&cart[k2].qty<20)cart[k2].qty++;upd()}
 };
-var ERR={PRICE_CHANGED:'I prezzi sono cambiati: controlla il totale e premi di nuovo «Invia ordine».',NO_GIFT:'Il regalo fedeltà non è più disponibile: ricontrolla i punti.',GIFT_NOT_ALLOWED:'Il regalo vale solo con il ritiro in pizzeria e con il numero di telefono.',ONLINE_OFF:'Gli ordini online sono chiusi.',CLOSED:'Siamo fuori orario per gli ordini online.',BAD_NAME:'Inserisci il tuo nome.',BAD_PHONE:'Il locale non accetta ancora ordini senza telefono: inserisci il tuo numero.',BAD_ADDRESS:'Inserisci l’indirizzo di consegna.',BAD_ITEM:'Un prodotto non è più disponibile. Ricarica la pagina.',BAD_ITEMS:'Controlla le quantità.',MIN:'Non hai raggiunto l’ordine minimo.',RATE:'Troppi ordini ravvicinati. Chiamaci in pizzeria.'};
+var ERR={PRICE_CHANGED:'I prezzi sono cambiati: controlla il totale e premi di nuovo «Invia ordine».',NO_GIFT:'Il regalo fedeltà non è più disponibile: ricontrolla i punti.',GIFT_NOT_ALLOWED:'Il regalo vale solo con il ritiro in pizzeria e con il numero di telefono.',ONLINE_OFF:'Gli ordini online sono chiusi.',CLOSED:'Siamo fuori orario per gli ordini online.',BAD_NAME:'Inserisci il tuo nome.',BAD_PHONE:'Inserisci un numero di telefono valido.',TABLE_BUSY:'Quel tavolo è già prenotato a quell’orario: scegli un altro numero.',TOO_MANY:'Hai già prenotazioni attive con questo numero: chiamaci.',RES_FULL:'Le prenotazioni online sono al completo: chiamaci.',BAD_ADDRESS:'Inserisci l’indirizzo di consegna.',BAD_ITEM:'Un prodotto non è più disponibile: toglilo dall’ordine e riprova.',BAD_ITEMS:'Controlla le quantità.',MIN:'Non hai raggiunto l’ordine minimo.',RATE:'Troppi ordini ravvicinati. Chiamaci in pizzeria.'};
 /* totale mostrato al cliente (uguale a quello che calcola il server, «Menu» compreso) */
 function quote(){
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,net=Math.max(0,sub()-pvDisc()),
       fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   return{shown:hhR(net+fee),server:hhR(net+fee)};
+}
+function timePassed(){
+  var v=!TV&&$('fh')&&$('fh').value;if(!v)return false;
+  var d=(mins(v)-mins(M.now)+1440)%1440;return d<10||d>960;
+}
+/* stesso ordine ripetuto (rete caduta dopo l'invio) = stesso codice, il server non lo duplica */
+function reqId(sig){
+  try{var o=JSON.parse(localStorage.getItem('bp_req')||'null');if(o&&o.s===sig&&Date.now()-o.t<7200000)return o.id}catch(_){}
+  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  try{localStorage.setItem('bp_req',JSON.stringify({s:sig,id:id,t:Date.now()}))}catch(_){}
+  return id;
 }
 /* prima di inviare: menu e promo freschi; se il cliente vedrebbe un altro prezzo, si ferma */
 async function checkFresh(){
@@ -692,6 +713,7 @@ async function checkFresh(){
   if(!(await pullMenu(v)))return 'Non riesco a controllare i prezzi: controlla la connessione e riprova.';
   clearTimeout(PVTM);PVSIG=JSON.stringify([pvLines(),pvType()]);await pvRun();
   if(!canOrder)return !M.enabled?ERR.ONLINE_OFF:ERR.CLOSED;
+  if(timePassed()){var fh=$('fh');fh.innerHTML=slots();return 'L’orario scelto non è più disponibile: scegline un altro.'}
   if(lines().some(function(l){return l.gone}))return 'Un prodotto o un extra del tuo ordine non è più disponibile: toglilo e riprova.';
   var after=quote().shown;
   if(after>before+0.005||PGIFTS.length<gifts){upd();return 'Prezzi o promo aggiornati: il totale ora è '+euro(after)+' (prima '+euro(before)+'). Controlla e premi di nuovo «Invia ordine».'}
@@ -703,7 +725,7 @@ function modNotes(){
   }).join(' | ');
 }
 /* ---- tavolo con l'ordine (1..ORD_TABLES) ---- */
-var ORD_TABLES=Math.max(1,Math.min(99,tplNum('ops.tables',30)||30)), ORD_RES_MIN=tplNum('ops.reservationDurationMin',60)||60, tvReq=0, tvDone=null;
+var ORD_TABLES=Math.max(1,Math.min(99,tplNum('ops.tables',30)||30)), ORD_RES_MIN=tplNum('ops.reservationDurationMin',60)||60, tvReq=0;
 function tvAt(){
   var v=$('fh').value, d;
   if(!v) d=new Date(Date.now()+20*60000);
@@ -742,41 +764,30 @@ async function send(){
     if(!tn) return er.innerHTML='<div class="err">Scegli il numero del tavolo.</div>';
     ty='Asporto'; nt='TAVOLO '+tn+' (mangia in pizzeria)'+(nt?' · '+nt:'');
   }
-  if(ph&&ph.replace(/\D/g,'').length<8) return er.innerHTML='<div class="err">Numero di telefono non valido (oppure lascia il campo vuoto).</div>';
-  if(ty==='Consegna'&&!TV&&!ph) return er.innerHTML='<div class="err">Per la consegna serve un numero di telefono, così il fattorino può chiamarti.</div>';
+  if(ph.replace(/\D/g,'').length<8) return er.innerHTML='<div class="err">Inserisci il tuo numero di telefono: ci serve per confermare l’ordine.</div>';
   if(ty==='Consegna'&&ad.length<5) return er.innerHTML='<div class="err">'+ERR.BAD_ADDRESS+'</div>';
-  var nx=lines().map(function(l){return [l,(l.nt||[]).filter(function(x){return String(x).indexOf(HHP)!==0&&x!==MENU_NT})]}).filter(function(a){return a[1].length}).map(function(a){var l=a[0];return '• '+l.qty+'× '+l.name+(l.size==='Maxi'?' (Maxi)':'')+': '+a[1].join(', ')}).join(' | ');
-  if(nx) nt=(nt?nt+' · ':'')+'NOTE: '+nx;
   busy=true; $('go').disabled=true; $('go').textContent='Invio in corso…'; try{factsMount(er)}catch(_){}
   try{
     var stop=await checkFresh();
     if(stop){busy=false;$('go').disabled=false;$('go').textContent='✅ Invia ordine';er.innerHTML='<div class="err">'+esc(stop)+'</div>';return}
-    var tAt=null;
-    if(tn){
-      tAt=tvAt().toISOString();
-      if(!(tvDone&&tvDone.t===tn&&tvDone.at===tAt&&tvDone.ph===ph)){
-        var rv=await sb.rpc('create_online_reservation',{p_table:tn,p_at:tAt,p_name:n,p_phone:ph,p_party:2,p_notes:'Ordine online: arriva e trova tutto pronto'});
-        if(rv.error){
-          if(String(rv.error.message||'').indexOf('TABLE_BUSY')>=0){
-            busy=false;$('go').disabled=false;$('go').textContent='✅ Invia ordine';loadTables();
-            return er.innerHTML='<div class="err">Il tavolo '+tn+' è già prenotato a quell’orario. Scegli un altro numero.</div>';
-          }
-          throw rv.error;
-        }
-        tvDone={t:tn,at:tAt,ph:ph};
-      }
-    }
-    var r=await sb.rpc('create_online_order_checked',{p_total:quote().server,p_name:n,p_phone:ph,p_type:ty,p_address:ad,p_time:tm,p_notes:nt,
-      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))});
+    var tAt=tn?tvAt().toISOString():null;
+    var arg={p_name:n,p_phone:ph,p_type:ty,p_address:ad,p_time:tm,p_notes:nt,
+      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined,note:lineNote(l)||undefined}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))};
+    if(tn){arg.p_table=tn;arg.p_table_at=tAt}
+    arg.p_rid=reqId(JSON.stringify([n,ph,ty,ad,tm,nt,tn,arg.p_items]));
+    arg.p_total=quote().server;
+    var r=await sb.rpc('create_online_order_checked',arg);
     if(r.error) throw r.error;
     if(ph){try{localStorage.setItem('bp_cust',JSON.stringify({n:n0,p:ph,a:ad}))}catch(_){}}
-    cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?tvDone:null; tvDone=null;
+    busy=false;try{localStorage.removeItem('bp_req')}catch(_){}
+    cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?{t:tn,at:tAt}:null;
     var tHm=tOk?(function(d){return hm(d.getHours()*60+d.getMinutes())})(new Date(tOk.at)):'';
     $('box').innerHTML='<h2>✅ Ordine inviato!</h2><p>Il tuo ordine <b>#'+esc(r.data.id)+'</b>'+(TV?' per il <b>Tavolo '+TV+'</b>':'')+' è stato ricevuto. Il locale lo confermerà a breve.</p>'+(tOk?'<div class="fam">🍽️ Il <b>Tavolo '+tOk.t+'</b> è riservato per te alle <b>'+tHm+'</b>. Arriva, siediti e mangia: troverai l’ordine pronto!</div>':'')+'<p class="mut">'+(TV?'Pagamento al tavolo. Buon appetito! 🍕':'Pagamento in contanti alla consegna o al ritiro.')+'</p>'+(ph?'<div class="fam">💛 Benvenuto nella '+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'!</div>':'')+'<a class="btn" href="track.html?t='+encodeURIComponent(r.data.token)+'">📍 Segui il tuo ordine</a>';
   }catch(e){
     var msg=String((e&&e.message)||e),code=Object.keys(ERR).filter(function(c){return msg.indexOf(c)>=0})[0];
     er.innerHTML='<div class="err">'+esc(code?ERR[code]:'Errore: '+msg)+'</div>';
     if(code==='PRICE_CHANGED'||code==='BAD_ITEM'){MV=null;refreshExtras()}
+    if(code==='TABLE_BUSY')loadTables();
     if(code==='NO_GIFT'||code==='GIFT_NOT_ALLOWED'){GIFTS=[];PGIFTS=[];PVSIG='';pvSched();if($('fp'))loyFetch($('fp').value.trim())}
     busy=false; $('go').disabled=false; $('go').textContent='✅ Invia ordine';
   }
