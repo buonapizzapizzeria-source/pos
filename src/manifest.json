@@ -2739,6 +2739,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/340-bpupdatejs.js"
+   ],
+   "open": "<script id=\"bpUpdateJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
