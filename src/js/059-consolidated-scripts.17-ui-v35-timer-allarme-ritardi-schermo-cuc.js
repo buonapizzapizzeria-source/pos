@@ -562,7 +562,7 @@
  async function pull(){
  if(!hasSb()) return;
  try{
- var r = await sb.from('bp36_data').select('key,data').not('key','like','ph:%').not('key','like','pp:%');
+ var r = await sb.from('bp36_data').select('key,data').in('key', ['cfg','purchases']); /* solo le due righe usate qui (egress) */
  if(r.error){ remote = 'off'; paintStatus(); return; }
  remote = 'on';
  (r.data || []).forEach(function(row){
