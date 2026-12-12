@@ -91,4 +91,5 @@
   return '<div class="prefo-rc"><div class="prefo-rc-h">🍳 PRIMA FORNO · قبل الفرن</div>' + G.map(function(g){ return '<div class="prefo-rc-r">' + g.n.map(function(x){ return '<b>' + x.q + '×</b> ' + esc(x.n); }).join(', ') + '<span>＋ ' + esc(g.l.join(' · ')) + '</span></div>'; }).join('') + '</div>';
  }
  window.bpPreFo = {groups: groups, receipt: receipt, is: is, list: list, badge: badge, ticket: ticket, ofCart: ofCart, ofOrderItem: ofOrderItem, edit: edit};
+ try{ if(localStorage.getItem('bp_grid_early') !== '0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} /* b38.163: شارات PRIMA/DOPO FORNO جاهزة → نعيد بناء الشبكة قبل الجاهزية */
 })();

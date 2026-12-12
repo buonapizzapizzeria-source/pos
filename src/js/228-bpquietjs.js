@@ -80,7 +80,7 @@
     sync(); return true;
   }
   sync();
-  function __bpFin(){ try{ mount(); }catch(e){} try{ window.__bpHdrSafe && window.__bpHdrSafe(); }catch(e){} try{ window.__bpHc && window.__bpHc(); }catch(e){} } /* b38.156: آخر تركيب = نحسب أعمدة الشريط */
+  function __bpFin(){ try{ mount(); }catch(e){} try{ window.__bpHdrSafe && window.__bpHdrSafe(); }catch(e){} try{ window.__bpHc && window.__bpHc(); }catch(e){} try{ if(localStorage.getItem('bp_grid_early') !== '0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} } /* b38.163: آخر بناء للشبكة عند الجاهزية (لو الـHTML هو هو مش بيتبدّل) */ /* b38.156: آخر تركيب = نحسب أعمدة الشريط */
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bpFin); else __bpFin();
   var n = 0, iv = setInterval(function(){ if(mount() || ++n > 40) clearInterval(iv); }, 500);
   /* se l'intestazione viene ricostruita, rimetti il tasto */
