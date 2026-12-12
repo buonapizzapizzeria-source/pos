@@ -684,13 +684,18 @@ el('kitchenTab').addEventListener('click', function(e){
  return r2(tot);
  }
 
- function recalc(doSave){
- var D = CS.D, st = CS.st;
- if(!D || !st || !el('csFloat')) return;
+ /* b38.165: mentre si scrive si salva solo il valore; i totali si ridisegnano una volta, alla pausa */
+ function readInputs(){
+ var D = CS.D;
+ if(!D || D.closed) return;
  var v = function(id){ var s = el(id).value; return s === '' ? null : num(s); };
- if(!D.closed){
  D.float = v('csFloat'); D.counted = v('csCounted'); D.tomorrow = v('csTomorrow'); D.pos = v('csPos'); D.notes = el('csNotes').value;
  }
+ function recalc(doSave){
+ var D = CS.D, st = CS.st;
+ clearTimeout(CS.paintT);
+ if(!D || !st || !el('csFloat')) return;
+ readInputs();
  var c = calc(), d = diffInfo(c.diff), pd = diffInfo(c.posDiff);
  var put = function(id, html){ var n = el(id); if(n) n.innerHTML = html; };
  put('csCashSales', euro(c.cashIn)); put('csCashSub', (st.cashCount - c.cashOpen.n) + ' ordini incassati in contanti' + (c.cashOpen.n ? ' · ⏳ ' + euro(c.cashOpen.tot) + ' non incassati' : ''));
@@ -704,7 +709,13 @@ el('kitchenTab').addEventListener('click', function(e){
  var cards = el('cassaCards'); if(cards && cards.lastElementChild) cards.lastElementChild.querySelector('.c-val').textContent = euro(c.expected);
  if(doSave && !D.closed) schedule();
  }
- window.csRecalc = function(){ recalc(true); };
+ window.csRecalc = function(){
+ if(!CS.D || !CS.st || !el('csFloat')) return;
+ readInputs();
+ if(!CS.D.closed) schedule();
+ clearTimeout(CS.paintT);
+ CS.paintT = setTimeout(function(){ recalc(false); }, 350);
+ };
  /* ---- UX: tipo movimento + motivo a un tocco ---- */
  function uxSync(){
  var t = (el('csMvType') || {}).value, r = (el('csMvReasonSel') || {}).value, p = el('csMovesPanel');
