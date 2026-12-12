@@ -620,6 +620,8 @@ function buildReceiptHtml(o, items){
  let volHtml = volTxt ? `<span class="rc-vol">${esc(volTxt)}</span>` : '';
  let isMenuRow = false; try{ isMenuRow = !isService && ((window.bpIsMenu && bpIsMenu(parsed)) || (typeof bpMenuUnits === 'function' && bpMenuUnits(i) > 0)); }catch(e){}
 
+ if(!isService && bpIsInt(i.product_name)){ sizeTag = bpIntTag(i.size); parsed = {baseName: parsed.baseName, mods: bpNoInt(parsed.mods)}; }
+
  let modsLines = bpRcModsHtml(parsed, isService, isDrink);
 
  return `

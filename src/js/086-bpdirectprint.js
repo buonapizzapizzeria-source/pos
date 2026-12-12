@@ -476,6 +476,13 @@
  }
  }catch(e){}
  }
+ /* b38.172: integrale = tipo di impasto nella barra del formato, non più tra le aggiunte */
+ if(window.bpIsInt && bpIsInt(i.product_name)){
+ var isI = function(x){ return /^(impasto\s+)?integrale$/i.test(String(x).trim()); };
+ R.add = R.add.filter(function(x){ return !isI(x); }); R.notes = R.notes.filter(function(x){ return !isI(x); });
+ if(R.gusti) R.gusti.parts.forEach(function(p){ p.mods = bpNoInt(p.mods); });
+ R.tag = (R.tag ? R.tag + ' ' : '') + 'INTEGRALE';
+ }
  R.head = [R.title, R.tag, R.vol].filter(Boolean).join(' ');
  try{ R.menuRow = !g && (isMenuFlag || (typeof bpMenuUnits === 'function' && bpMenuUnits(i) > 0)); }catch(e){ R.menuRow = false; }
  return R;
@@ -832,7 +839,7 @@ function bigItem(d, qty, name, price){
   if(t0){ var tt = /^\d/.test(t0) ? 'ORE ' + t0 : t0.toUpperCase(); var tw = tt.length * 3 <= d.cols ? 3 : (tt.length * 2 <= d.cols ? 2 : 1); d.p(tt, {a: 'c', b: 1, w: tw, h: 3}); }
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   if(sq) d.p(sq, {a: 'c', b: 1, w: 4, h: 4});
-  if(bpPOpt('ordine')) d.p('#' + o.id, {a: 'c', b: 1});
+  if(bpPOpt('ordine')) d.p('#' + o.id, {a: 'c', b: 1, h: 2});
   try{ if(window.bpShop.isCopy(o)) d.p('*** COPIA ***', {a: 'c', b: 1, h: 2}); }catch(e){}
   if(regHM) d.p('reg. ' + regHM, {a: 'c', f: 'B'});
   try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) compactAllergy(d, ALG); }catch(e){}
@@ -1130,7 +1137,7 @@ try{
   var base = String(hd || '').trim(), menu = '', size = '', par = [];
   if(/^men[u\u00F9]\s+/i.test(base)){ menu = 'MENU'; base = base.replace(/^men[u\u00F9]\s+/i, ''); }
   base = base.replace(/\s*\(([^)]*)\)/g, function(_, x){ par.push('(' + String(x).toUpperCase() + ')'); return ''; });
-  var sm = base.match(/\s+(maxi|baby|xl|piccola|media|grande)\s*$/i); if(sm){ size = sm[1].toUpperCase(); base = base.slice(0, sm.index); }
+  var sm = base.match(/\s+((?:(?:maxi|baby|xl)\s+)?integrale|maxi|baby|xl|piccola|media|grande)\s*$/i); if(sm){ size = sm[1].toUpperCase(); base = base.slice(0, sm.index); }
   return {base: base.trim(), desc: [menu, size].concat(par).filter(Boolean).join(' ')};
  }
  function ibrEvent(o){ try{ var t = window.bpSala && window.bpSala.tag(o); return t ? ' (' + t + ')' : ''; }catch(e){ return ''; } }
@@ -1141,7 +1148,7 @@ try{
   if(o2.kit) hd = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
   else { hd = inf.head; if(inf.menuRow && !/^men[uù]\b/i.test(hd)) hd = 'Menu ' + hd; if(lab) hd += ' (' + lab + ')'; }
   var sp = IBR2 ? ibrSplitName(hd) : {base: hd, desc: ''};
-  var desc = sp.desc, szTag = IBR2 && (inf.tag === 'MAXI' || inf.tag === 'BABY') ? inf.tag : '';
+  var desc = sp.desc, szTag = IBR2 && (inf.tag === 'MAXI' || inf.tag === 'BABY' || /INTEGRALE$/.test(inf.tag)) ? inf.tag : '';
   if(szTag){ B.push({k: 'size', s: szTag}); desc = String(desc || '').replace(new RegExp('\\b' + szTag + '\\b'), '').trim(); } /* b38.109: formato in una barra grande sopra il nome */
   B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total)});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
@@ -1411,7 +1418,7 @@ try{
     case 'id':
      d.gap(4); var L = d.c(b.id), R = d.c(b.right || '');
      d.st({b: 1, w: 2, h: 2}); d.put(L, true);
-     d.st({b: 1}); d.put(R ? rep(' ', Math.max(1, cols - L.length * 2 - R.length)) + R.slice(0, Math.max(0, cols - L.length * 2 - 1)) : '');
+     d.st({b: 1, h: /^#/.test(R) ? 2 : 1}); d.put(R ? rep(' ', Math.max(1, cols - L.length * 2 - R.length)) + R.slice(0, Math.max(0, cols - L.length * 2 - 1)) : ''); /* b38.172: #ordine a doppia altezza */
      break;
     case 'box':
      if(!wasBox){ d.gap(4); d.rule('='); }
@@ -1419,7 +1426,7 @@ try{
      (b.lines || []).forEach(function(ln){ if(IBR1 && b.head === 'NOTE' && !PEN_LIGHT && !PEN_DISABLED_NOW() && d.penSign('NOTA', ln.s)) return; /* b38.106: anche la nota dell'ordine a penna */ d.p(ln.s, Object.assign({a: ln.c ? 'c' : 'l'}, SZ[ln.sz || 'm']), 0); });
      d.rule('='); d.gap(3);
      break;
-    case 'size': d.raw([0x1B, 0x32]); curLs = -1; d.gap(6); d.bar('>>> ' + b.s + ' <<<', '', {c: 1, b: 1, w: 3, h: 3}); break;
+    case 'size': d.raw([0x1B, 0x32]); curLs = -1; d.gap(6); var sTx = '>>> ' + b.s + ' <<<'; if(d.c(sTx).length * 3 > cols) sTx = b.s; d.bar(sTx, '', {c: 1, b: 1, w: d.c(sTx).length * 3 > cols - 2 ? 2 : 3, h: 3}); break;
     case 'item':
      (function(){
       var W2 = Math.floor(cols / 2), pr = String(b.price || '').trim(), bd = ' ' + b.qty + ' ', ind = bd.length + 1;

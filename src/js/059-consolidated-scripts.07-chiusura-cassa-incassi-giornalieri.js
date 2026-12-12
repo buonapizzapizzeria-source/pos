@@ -809,7 +809,7 @@ function renderOrderItemLineWithIcons(i){
  return `
  <div class="order-item-line">
  <div>
- <strong><span class="bp-qty">${i.quantity} ×</span>${bpNameHtml((window.bpIsMenu&&bpIsMenu(parsed)?'Menu ':'')+parsed.baseName)}</strong> <span class="muted">(${esc(i.size)})</span>${(function(){ try{ var lb = bpCompletoLabel(i); return lb ? ' <span class="kr-completo" style="font-weight:900;white-space:nowrap">(' + lb + ')</span>' : ''; }catch(e){ return ''; } })()}
+ <strong><span class="bp-qty">${i.quantity} ×</span>${bpNameHtml((window.bpIsMenu&&bpIsMenu(parsed)?'Menu ':'')+parsed.baseName)}</strong> ${bpIsInt(i.product_name) ? bpIntTag(i.size) : `<span class="muted">(${esc(i.size)})</span>`}${(function(){ try{ var lb = bpCompletoLabel(i); return lb ? ' <span class="kr-completo" style="font-weight:900;white-space:nowrap">(' + lb + ')</span>' : ''; }catch(e){ return ''; } })()}
  ${bpCardIngHtml(parsed)}
  ${modsHtml ? `<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${modsHtml}</div>` : ''}
  </div>

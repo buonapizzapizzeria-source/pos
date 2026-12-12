@@ -104,7 +104,7 @@ function modsHtml(i){
   return out.join(' ');
 }
 function baseName(i){ try{ var p = splitProductAndMods(i.product_name), n = String(p.baseName || ''); return n.replace(/^men[uù]\s+/i, '').trim() || n; }catch(e){ return String(i.product_name || ''); } }
-function sizeTag(i){ var s = String(i.size || '').toLowerCase(); return s === 'maxi' ? 'MAXI' : (s === 'baby' ? 'BABY' : ''); }
+function sizeTag(i){ var s = String(i.size || '').toLowerCase(); if(window.bpIsInt && bpIsInt(i.product_name)) return bpIntWord(s); return s === 'maxi' ? 'MAXI' : (s === 'baby' ? 'BABY' : ''); }
 
 /* ---------- modello ---------- */
 function model(){
