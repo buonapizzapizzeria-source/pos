@@ -118,7 +118,7 @@ const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
-  'index.html', 'sala.html', // './' e' la stessa pagina: non scaricarla due volte
+  'index.html', 'sala.html',
   'images.js?v=b167', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',
