@@ -428,6 +428,10 @@ document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='b52
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='phone')S(recog)});
 if(typeof bpAddTabLayer==='function')bpAddTabLayer(40,function(n,next){var r=next(n);if(n==='new'&&window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(function(){var i=$('#b52Line');if(i)i.focus()},160);return r});else console.error('[bp] bpAddTabLayer mancante: focus #b52Line non attivo');
 setInterval(function(){if(document.hidden)return;var a=el('app');if(a&&a.classList.contains('hidden'))return;S(mount);S(placeTools);S(recog);S(paintCust);S(paintTime);S(paint)},700);
+/* b38.164: ⚡/⛔ وشريط الكتابة السريعة بيتركّبوا عند الجاهزية وأول ما #app يظهر (كانوا بعد ~0.45 ث على دورة المؤقت) */
+try{ if(localStorage.getItem('bp_ql_early')!=='0'){ (function(){ var __mo=null; function __go(){ var a=el('app'); if(a&&a.classList.contains('hidden'))return; S(mount);S(placeTools); if($('#bp52Bar')&&$('#bpQlBtn')&&__mo){ __mo.disconnect(); __mo=null; } }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',__go); else __go();
+ var __a=el('app'); if(__a&&!$('#bpQlBtn')){ __mo=new MutationObserver(__go); __mo.observe(__a,{attributes:true,attributeFilter:['class']}); } })(); } }catch(e){}
 })()}catch(e){console.error('[bp] v52',e)}
 
 /* --- script --- */

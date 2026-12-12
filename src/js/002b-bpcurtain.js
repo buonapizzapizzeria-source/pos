@@ -85,6 +85,12 @@
           return vis(r.target.parentElement || r.target);
         }
         if (same(r.removedNodes, r.addedNodes)) return false;
+        /* b38.164: إضافة عناصر مخفية بس (شاشات مقفولة زي Piano) مش تغيير ظاهر */
+        if (!r.removedNodes.length && r.addedNodes.length && g('bp_curtain_strict') !== '1'){
+          var anyVis = false;
+          for (var k = 0; k < r.addedNodes.length; k++){ var an = r.addedNodes[k]; if (an.nodeType === 3 ? (an.data.trim() && vis(r.target)) : (an.nodeType === 1 && an.tagName !== 'STYLE' && an.tagName !== 'SCRIPT' && an.tagName !== 'LINK' && vis(an))) { anyVis = true; break; } }
+          if (!anyVis) return false;
+        }
         return vis(r.target);
       };
       mo = new MutationObserver(function(rs){
