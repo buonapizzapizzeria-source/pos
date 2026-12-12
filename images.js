@@ -123,8 +123,8 @@ window.__BPI=[
 "img/0f786ed8a3.jpg",
 "img/8501e45e2b.jpg",
 "img/28fe522f4f.jpg",
-"img/1222350040.jpg",
-"img/cb37257c42.jpg",
+"img/90b8e12e65.jpg",
+"img/6a276f8a81.jpg",
 "img/adaa8d2546.jpg",
 "img/d305428021.jpg",
 "img/21ad60f1f4.jpg",
@@ -163,5 +163,12 @@ window.__BPI=[
 "img/f7094d830c.webp",
 "img/96b4e92bc2.jpg",
 "img/4e34bfa1c6.webp",
-"img/7c47b036ef.webp"
+"img/7c47b036ef.webp",
+"img/21b6d9924d.jpg",
+"img/3800c4f69f.jpg",
+"img/d7a5ef845c.jpg",
+"img/026e5ecf48.jpg",
+"img/06228e8ade.jpg"
 ];
+/* b38.166: foto predefinite per nome prodotto (numero = posizione nella lista qui sopra) */
+window.__BPN={"acqua frizzante 0.5l":162,"birra (analcolica)":163,"chips":164,"ketchup":165,"maionese":166};
