@@ -20,6 +20,20 @@
   }catch(e){ return true; }
  }
  function apply(v){ try{ localStorage.setItem(KEY, v); }catch(e){} location.reload(); }
+ /* b38.171: l'app si apre dalla copia salvata, quindi prima si scarica la versione nuova (in sottofondo) */
+ function ready(){
+  if(!navigator.serviceWorker) return Promise.resolve(true);
+  return navigator.serviceWorker.getRegistration().then(function(reg){
+   if(!reg) return true;
+   return reg.update().then(function(){
+    var w = reg.installing || reg.waiting; if(!w) return true;
+    return new Promise(function(ok){
+     function st(){ if(w.state === 'activated') ok(true); else if(w.state === 'redundant') ok(false); }
+     w.addEventListener('statechange', st); st();
+    });
+   });
+  }).catch(function(){ return false; });
+ }
  function bar(v){
   if(document.getElementById('bpUpd')) return;
   var b = document.createElement('button'); b.type = 'button'; b.id = 'bpUpd'; b.className = 'no-print';
@@ -33,8 +47,11 @@
   last = Date.now();
   fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
    if(!j || num(j.b) <= num(window.BP_BUILD)) return;
-   var tried = ''; try{ tried = localStorage.getItem(KEY) || ''; }catch(e){}
-   if(back && tried !== j.b && !busy()) apply(j.b); else bar(j.b);
+   return ready().then(function(ok){
+    if(!ok) return;
+    var tried = ''; try{ tried = localStorage.getItem(KEY) || ''; }catch(e){}
+    if(back && tried !== j.b && !busy() && !document.hidden) apply(j.b); else bar(j.b);
+   });
   }).catch(function(){});
  }
  /* "tornato dallo sfondo" = nascosto da almeno 60 s (non il selettore file, la fotocamera veloce o la stampa) */

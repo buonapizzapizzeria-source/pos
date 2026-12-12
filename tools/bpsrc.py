@@ -94,6 +94,11 @@ def version_json():
     m = re.search(r'BP_BUILD="([^"]+)"', rd(os.path.join(SRC, 'js', '001-script.js')))
     return json.dumps({'b': m.group(1)}) + '\n'
 
+def sw_js():
+    """sw.js porta la build: la pagina si apre dalla copia salvata, quindi ogni build deve cambiare sw.js."""
+    b = json.loads(version_json())['b']
+    return re.sub(r"const BUILD = '[^']*';", lambda m: "const BUILD = '%s';" % b, rd(os.path.join(ROOT, 'sw.js')))
+
 def lines_of(t): return t.splitlines(True)
 
 def do_chunk(target=40000, minsize=60000):
@@ -157,9 +162,9 @@ if __name__ == '__main__':
         print('split ok, identico:', b == h, len(json.load(open(MAN, encoding='utf8'))['parts']), 'parti')
         sys.exit(0 if b == h else 1)
     elif cmd == 'build':
-        wr(IDX, do_build()); wr(os.path.join(ROOT, 'version.json'), version_json()); print('index.html costruito', os.path.getsize(IDX), 'byte')
+        wr(IDX, do_build()); wr(os.path.join(ROOT, 'version.json'), version_json()); wr(os.path.join(ROOT, 'sw.js'), sw_js()); print('index.html costruito', os.path.getsize(IDX), 'byte')
     elif cmd == 'chunk': print('file spezzati:', do_chunk()); wr(IDX, do_build()) if False else None
     elif cmd == 'resplit': sys.exit(0 if do_resplit() else 1)
     elif cmd == 'check':
-        ok = do_build() == rd(IDX) and rd(os.path.join(ROOT, 'version.json')) == version_json(); print('index.html == build(src):', ok); sys.exit(0 if ok else 1)
+        ok = do_build() == rd(IDX) and rd(os.path.join(ROOT, 'version.json')) == version_json() and rd(os.path.join(ROOT, 'sw.js')) == sw_js(); print('index.html == build(src):', ok); sys.exit(0 if ok else 1)
     else: print(__doc__); sys.exit(2)
