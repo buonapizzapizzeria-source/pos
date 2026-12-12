@@ -331,6 +331,20 @@
  var g = $('#bpmGrid'), st = g.scrollTop;
  var __gh = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
  /* b38.157: نفس الـHTML بالظبط = ما نبدّلش البلاطات (كان بيتبنى 4 مرات أول ما التطبيق يفتح) */
+ /* b38.164: لو الفرق في روابط الصور بس (صورة مرفوعة اتحمّلت من IndexedDB) نحدّث src في مكانه من غير ما نبدّل البلاطات */
+ if(g.__bpH && g.firstChild && g.__bpH !== __gh && localStorage.getItem('bp_grid_same') !== '0' && localStorage.getItem('bp_src_inplace') !== '0'){
+  try{
+   var __ns = function(h){ return h.replace(/ src="[^"]*"/g, ' src=""'); };
+   if(__ns(g.__bpH) === __ns(__gh)){
+    var __im = g.querySelectorAll('.bpm-bg img.f'), __rs = [], __m, __re = /<img class="f"[^>]* src="([^"]*)"/g;
+    while((__m = __re.exec(__gh))) __rs.push(__m[1]);
+    if(__im.length === __rs.length && __rs.join('').indexOf('&') < 0){
+     for(var __j = 0; __j < __im.length; __j++){ if(__im[__j].getAttribute('src') !== __rs[__j]) __im[__j].setAttribute('src', __rs[__j]); }
+     g.__bpH = __gh; window.__bpGridWhy = 'grid@' + Math.round(performance.now()) + ' src-inplace'; g.scrollTop = st; M.pop = null; $('#bpmX').classList.toggle('hidden', !M.q); M.sig = sigNow(); return;
+    }
+   }
+  }catch(e){}
+ }
  if(!(g.__bpH === __gh && g.firstChild && localStorage.getItem('bp_grid_same') !== '0')){
  try{ if(g.__bpH){ /* b38.159: تشخيص: ليه الشبكة اتبنت تاني؟ (بيظهر في ?curtainlog) */
  var __r=/data-id="([^"]*)"/g, __o=g.__bpH.match(__r)||[], __n=__gh.match(__r)||[], __sa=String(M.sig).split('|'), __sb=sigNow().split('|'), __w='', __i;

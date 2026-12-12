@@ -47,4 +47,11 @@ try{(function(){
   if(t.closest(ALL)) setTimeout(function(){ folded = true; apply(); render(); }, 350);
  }, true);
  setInterval(ensure, 600); ensure();
+ /* b38.164: الكلاس bp-filt-fold + رأس الفلاتر بيتركّبوا أول ما تاب Ordini يجهز (مش على دورة المؤقت) */
+ try{ if(localStorage.getItem('bp_fold_early') !== '0'){
+  var __ot = document.getElementById('ordersTab'), __mo = null, __q = false;
+  var __go = function(){ if(__q) return; __q = true; Promise.resolve().then(function(){ __q = false; try{ ensure(); if(document.getElementById('bpFiltHead') && __mo){ __mo.disconnect(); __mo = null; } }catch(e){} }); };
+  if(__ot && !document.getElementById('bpFiltHead')){ __mo = new MutationObserver(__go); __mo.observe(__ot, {childList: true, subtree: true}); }
+  document.addEventListener('DOMContentLoaded', function(){ try{ ensure(); }catch(e){} });
+ }}catch(e){}
 })();}catch(e){ console.error('[bp] filtri comprimibili', e); }
