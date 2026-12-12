@@ -110,14 +110,15 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v457';
+const CACHE = 'bp-pos-v458';
+const BUILD = 'voice-v2026-12-12-b38.171'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
-  './', 'index.html', 'sala.html',
+  'index.html', 'sala.html',
   'images.js?v=b167', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',
@@ -131,6 +132,8 @@ self.addEventListener('install', (e) => {
     const c = await caches.open(CACHE);
     // un file che manca non blocca l'installazione
     for (const a of ASSETS) { try { const r = await fetch(new Request(a, { cache: 'reload' })); if (r && r.ok) await c.put(a, r); } catch (err) {} }
+    // senza la pagina nuova non si sostituisce quella vecchia (si riprova alla prossima apertura)
+    if (!(await c.match('index.html'))) throw new Error('index.html non scaricata');
     try { const r = await fetch(new Request(CDN, { mode: 'no-cors' })); await c.put(CDN, r); } catch (err) {}
     self.skipWaiting();
     await syncImages();   // dopo skipWaiting: la versione nuova non aspetta le foto
@@ -192,6 +195,19 @@ self.addEventListener('fetch', (e) => {
       if (r.ok) c.put(req, r.clone()).catch(() => {});
       return r;
     })());
+    return;
+  }
+
+  // b38.171: pagina della cassa e file precaricati = subito dalla copia salvata (la versione nuova arriva con un sw.js nuovo, in sottofondo)
+  const home = same && /\/(index\.html)?$/.test(url.pathname);
+  const pre = url.href === CDN || (same && isAsset && ASSETS.some((a) => new URL(a, self.location).href === url.href));
+  if (home || pre) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const m = await c.match(home ? 'index.html' : req);
+      if (m) return m;
+      return keep(req, await fetch(req));
+    })().catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()));
     return;
   }
 
