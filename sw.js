@@ -110,7 +110,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v452';
+const CACHE = 'bp-pos-v453';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
@@ -118,7 +118,7 @@ const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
   './', 'index.html', 'sala.html',
-  'images.js?v=b38', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
+  'images.js?v=b166', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',
   'config/brand/voucher-art.json', 'config/brand/voucher-sconto.jpg', 'config/brand/voucher-sconto-base.jpg', 'config/brand/voucher-gift.jpg', 'config/brand/voucher-gift-base.jpg'
@@ -139,7 +139,7 @@ self.addEventListener('install', (e) => {
 
 async function syncImages() {
   try {
-    const r = await fetch('images.js?v=b38', { cache: 'no-cache' });
+    const r = await fetch('images.js?v=b166', { cache: 'no-cache' });
     if (!r.ok) return;
     const list = [...new Set((await r.text()).match(/img\/[0-9a-f]{10}\.(?:jpg|webp|png)/g) || [])];
     if (!list.length) return;
