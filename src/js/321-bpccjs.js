@@ -371,11 +371,11 @@ try{(function(){
  /* b38.121: in Ordini e Storico la fascia del reclamo e' un pulsante che apre il reclamo di quell'ordine */
  function tag(c,id){
   var h=hasIds[id], b=c.querySelector(':scope>.bpcc-tag');
-  if(!h||!allowed()){if(b)b.remove();c.classList.remove('bpcc-tagged');return}
+  if(!h||!allowed()){if(b)b.remove();if(c.classList.contains('bpcc-tagged'))c.classList.remove('bpcc-tagged');return}
   if(!b){b=document.createElement('button');b.type='button';b.className='bpcc-tag no-print';b.setAttribute('data-noar','1');c.insertBefore(b,c.firstChild)}
   b.setAttribute('data-oid-cc',id);
   var t=h.label+' \u203A';if(b.textContent!==t)b.textContent=t;
-  c.classList.add('bpcc-tagged');
+  if(!c.classList.contains('bpcc-tagged'))c.classList.add('bpcc-tagged');
  }
  window.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.bpcc-tag');if(!b)return;
@@ -565,7 +565,9 @@ try{(function(){
   if(window.BP_ROLE==='manager'&&g&&!$('bpCcSet')){var d=document.createElement('div');d.id='bpCcSet';d.className='bp-set-card';d.setAttribute('data-noar','1');d.innerHTML='<div class="bp-set-head"><span class="bp-set-ico">⚠️</span><h3>'+L('Reclami clienti','شكاوى العملاء')+'</h3></div><p class="bp-set-desc">'+L('Motivi, compensazioni predefinite, elenco e analisi.','أنواع الشكاوى والتعويض الافتراضي والقائمة والتحليل.')+'</p><button type="button" class="secondary" data-cc="admr">⚙️ '+L('Motivi','أنواع الشكاوى')+'</button> <button type="button" class="secondary" data-cc="adm">📋 '+L('Apri reclami','فتح الشكاوى')+'</button>';g.appendChild(d)}
  }
  bpOnShowApp(function(){setTimeout(poll,500)},2000);
- setInterval(function(){if(document.hidden||!staff())return;try{decorate();mountAdm();cardBtns($('allOrders'));if(Date.now()-lastPoll>45000)poll()}catch(e){console.warn('[cc]',e)}},1000);
+ /* b38.165: mentre la lista scorre il giro si salta (ripassava tutte le schede ogni secondo) */
+ var scAt=0;document.addEventListener('scroll',function(){scAt=Date.now()},{passive:true,capture:true});
+ setInterval(function(){if(document.hidden||!staff()||Date.now()-scAt<700)return;try{decorate();mountAdm();cardBtns($('allOrders'));if(Date.now()-lastPoll>45000)poll()}catch(e){console.warn('[cc]',e)}},1000);
 
  /* ---------- priorita' in stampa (anche per cucina/autista: la funzione risponde solo si/no) ---------- */
  var TXT='PRIORITÀ / ATTENZIONE';

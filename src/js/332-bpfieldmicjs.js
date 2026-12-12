@@ -40,15 +40,20 @@
  function mk(){
   if(btn) return btn;
   btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', 'Dettatura vocale · إملاء صوتي'); btn.textContent = '🎤';
-  btn.style.cssText = 'position:fixed;z-index:2147483640;display:none;width:36px;height:36px;border-radius:18px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:17px;line-height:1;padding:0;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.35);touch-action:manipulation';
+  btn.style.cssText = 'position:fixed;right:8px;z-index:2147483640;display:none;width:36px;height:36px;border-radius:18px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:17px;line-height:1;padding:0;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.35);touch-action:manipulation';
   btn.addEventListener('pointerdown', function(e){ e.preventDefault(); }); /* niente touchstart/mousedown: bloccherebbero il click */
   btn.addEventListener('click', toggle); document.body.appendChild(btn); return btn;
  }
+ /* b38.165: posto fisso in basso a destra: non insegue piu' il campo, il testo o lo scorrimento. Cambia solo se si apre/chiude la tastiera. */
+ var fullH = innerHeight;
  function place(){
   if(!cur || !btn) return; if(!document.body.contains(cur)){ btn.style.display = 'none'; return; }
-  var r = cur.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight){ btn.style.display = 'none'; return; }
-  var x = Math.max(4, Math.min(r.right - 38, innerWidth - 42)), y = r.top - 40; if(y < 60) y = Math.min(r.bottom + 4, innerHeight - 90);
-  btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.display = 'block';
+  var vv = window.visualViewport, h = vv ? vv.height : innerHeight;
+  fullH = Math.max(fullH, innerHeight);
+  var covered = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  var bottom = fullH - h > 150 ? (covered + 8) + 'px' : 'calc(84px + env(safe-area-inset-bottom, 0px))';
+  if(btn.style.bottom !== bottom) btn.style.bottom = bottom;
+  if(btn.style.display !== 'block') btn.style.display = 'block';
  }
  function setOn(on){ if(btn){ btn.style.background = on ? '#dc2626' : '#1d4ed8'; btn.textContent = on ? '⏹' : '🎤'; } }
  function toggle(){
@@ -75,7 +80,8 @@
   if(eligible(e.target)){ cur = e.target; mk(); setOn(!!rec); place(); } else if(btn && !rec) btn.style.display = 'none';
  }, true);
  document.addEventListener('focusout', function(e){ if(e.target !== cur) return; clearTimeout(hideT); hideT = setTimeout(function(){ if(btn && !rec && document.activeElement !== cur) btn.style.display = 'none'; }, 350); }, true);
- ['scroll', 'resize'].forEach(function(n){ window.addEventListener(n, place, true); });
- try{ if(window.visualViewport){ window.visualViewport.addEventListener('resize', place); window.visualViewport.addEventListener('scroll', place); } }catch(e){}
- document.addEventListener('input', function(e){ if(e.target === cur) place(); }, true);
+ function onSize(){ if(btn && btn.style.display !== 'none') place(); }
+ window.addEventListener('resize', onSize);
+ window.addEventListener('orientationchange', function(){ fullH = 0; });
+ try{ if(window.visualViewport) window.visualViewport.addEventListener('resize', onSize); }catch(e){}
 })();

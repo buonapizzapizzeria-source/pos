@@ -10,6 +10,10 @@ html body #allTab #allOrders{
   width:100%!important;
   max-width:none!important;
 }
+/* b38.165: sul telefono c'e' una colonna sola: niente impaginazione a colonne (pesava sullo scorrimento), stesso aspetto */
+@media (max-width:679px){
+  html body #allTab #allOrders{column-width:auto!important;column-count:auto!important}
+}
 html body #allTab #allOrders>*{
   break-inside:avoid;
   -webkit-column-break-inside:avoid;
