@@ -478,7 +478,7 @@ function drawCustom(){
   var canMaxi=p.pm>0, price=((hm?hhBase():((S.size==='Maxi'?p.pm:p.pn)+xsum(Object.keys(S.add),K)))+(S.nt[MENU_NT]?MENU_PRICE:0))*S.qty;
   h+='<div class="pkh"><span class="pi'+(pic(p)?' ph':'')+'">'+picH(p)+'</span><span style="flex:1">'+esc(S.hmode?'Pizza '+(S.hn===2?'metà e metà':S.hn+' gusti'):p.name)+'</span><button type="button" class="x" id="scl0" aria-label="Chiudi">✖</button></div>';
   if(canMaxi&&!S.hmode) h+='<div class="seg"><button data-sz="Normale" class="'+(S.size==='Normale'?'on':'')+'">Normale · '+euro(p.pn)+'</button><button data-sz="Maxi" class="'+(S.size==='Maxi'?'on':'')+'">Maxi · '+euro(p.pm)+'</button></div>';
-  if(canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
+  if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   if(hm){var hg=hhGroup();h+='<div class="hsl-l mut">Stai personalizzando:</div><div class="hsl">'+hg.map(function(x){var m=S.sm[String(x.id)],n=m?Object.keys(m.rem).length+Object.keys(m.add).length:0;return '<button type="button" data-hs="'+esc(x.id)+'" class="'+(String(x.id)===S.cur?'on':'')+'">'+(FR[hg.length]||'')+' '+esc(x.name)+bdgH(n)+'</button>'}).join('')+'</div>'}
   /* schede */
   var remN=Object.keys(S.rem).length, noteN=nl.filter(function(x){return S.add[x[0]]||S.nt[x[0]]}).length;
@@ -679,13 +679,11 @@ $('box').onclick=function(e){
   if(p){var k2=p.getAttribute('data-p');if(cart[k2]&&cart[k2].qty<20)cart[k2].qty++;upd()}
 };
 var ERR={PRICE_CHANGED:'I prezzi sono cambiati: controlla il totale e premi di nuovo «Invia ordine».',NO_GIFT:'Il regalo fedeltà non è più disponibile: ricontrolla i punti.',GIFT_NOT_ALLOWED:'Il regalo vale solo con il ritiro in pizzeria e con il numero di telefono.',ONLINE_OFF:'Gli ordini online sono chiusi.',CLOSED:'Siamo fuori orario per gli ordini online.',BAD_NAME:'Inserisci il tuo nome.',BAD_PHONE:'Il locale non accetta ancora ordini senza telefono: inserisci il tuo numero.',BAD_ADDRESS:'Inserisci l’indirizzo di consegna.',BAD_ITEM:'Un prodotto non è più disponibile. Ricarica la pagina.',BAD_ITEMS:'Controlla le quantità.',MIN:'Non hai raggiunto l’ordine minimo.',RATE:'Troppi ordini ravvicinati. Chiamaci in pizzeria.'};
-/* totale mostrato al cliente e totale come lo calcola il server (il server oggi non somma il «Menu») */
+/* totale mostrato al cliente (uguale a quello che calcola il server, «Menu» compreso) */
 function quote(){
-  var del=$('ft')&&$('ft').value==='Consegna'&&!TV,
-      menu=lines().reduce(function(a,l){return a+(hasMenu(l.nt)?MENU_PRICE*l.qty:0)},0),
-      net=Math.max(0,sub()-pvDisc()),srv=Math.max(0,net-menu),
-      fee=function(n){return del&&n<Number(M.free_from||0)?Number(M.fee||0):0};
-  return{shown:hhR(net+fee(net)),server:hhR(srv+fee(srv))};
+  var del=$('ft')&&$('ft').value==='Consegna'&&!TV,net=Math.max(0,sub()-pvDisc()),
+      fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
+  return{shown:hhR(net+fee),server:hhR(net+fee)};
 }
 /* prima di inviare: menu e promo freschi; se il cliente vedrebbe un altro prezzo, si ferma */
 async function checkFresh(){
@@ -747,7 +745,7 @@ async function send(){
   if(ph&&ph.replace(/\D/g,'').length<8) return er.innerHTML='<div class="err">Numero di telefono non valido (oppure lascia il campo vuoto).</div>';
   if(ty==='Consegna'&&!TV&&!ph) return er.innerHTML='<div class="err">Per la consegna serve un numero di telefono, così il fattorino può chiamarti.</div>';
   if(ty==='Consegna'&&ad.length<5) return er.innerHTML='<div class="err">'+ERR.BAD_ADDRESS+'</div>';
-  var nx=lines().map(function(l){return [l,(l.nt||[]).filter(function(x){return String(x).indexOf(HHP)!==0})]}).filter(function(a){return a[1].length}).map(function(a){var l=a[0];return '• '+l.qty+'× '+l.name+(l.size==='Maxi'?' (Maxi)':'')+': '+a[1].join(', ')}).join(' | ');
+  var nx=lines().map(function(l){return [l,(l.nt||[]).filter(function(x){return String(x).indexOf(HHP)!==0&&x!==MENU_NT})]}).filter(function(a){return a[1].length}).map(function(a){var l=a[0];return '• '+l.qty+'× '+l.name+(l.size==='Maxi'?' (Maxi)':'')+': '+a[1].join(', ')}).join(' | ');
   if(nx) nt=(nt?nt+' · ':'')+'NOTE: '+nx;
   busy=true; $('go').disabled=true; $('go').textContent='Invio in corso…'; try{factsMount(er)}catch(_){}
   try{
@@ -769,7 +767,7 @@ async function send(){
       }
     }
     var r=await sb.rpc('create_online_order_checked',{p_total:quote().server,p_name:n,p_phone:ph,p_type:ty,p_address:ad,p_time:tm,p_notes:nt,
-      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))});
+      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))});
     if(r.error) throw r.error;
     if(ph){try{localStorage.setItem('bp_cust',JSON.stringify({n:n0,p:ph,a:ad}))}catch(_){}}
     cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?tvDone:null; tvDone=null;
