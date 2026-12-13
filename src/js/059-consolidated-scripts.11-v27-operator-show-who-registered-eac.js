@@ -54,17 +54,21 @@ function bpApplyRole(role){
  if(!BP_TABS[role]) role = 'cashier';
  BP_ROLE = role; document.body.setAttribute('data-role', role);
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
- document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', BP_TABS[role].indexOf(b.getAttribute('data-tab')) < 0); });
+ /* b38.177: il kebabbaro usa il ruolo cucina ma vede solo Cucina e Piano */
+ var kb = role === 'kitchen' && /^kebab/.test(window.BP_EMAIL || ''), tabs = kb ? ['kitchen','plan'] : BP_TABS[role];
+ document.documentElement.classList.toggle('bp-kebab', kb);
+ document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
  try{
  var h1 = document.querySelector('#allTab .topline h1'); if(h1){ if(!h1.hasAttribute('data-orig')) h1.setAttribute('data-orig', h1.textContent); h1.textContent = role === 'viewer' ? '👁️ Ordini di oggi · sola lettura' : h1.getAttribute('data-orig'); }
  }catch(e){ bpWarn(e); }
  var act = document.querySelector('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- if(BP_TABS[role].indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
+ if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
 }
 function bpAfterLogin(user){
  var email = ((user && user.email) || '').toLowerCase(), u = el('userEmail');
  if(u) u.setAttribute('data-base', u.textContent);
+ window.BP_EMAIL = email;
  var ck = 'bp_role_' + email, cached = null; try{ cached = localStorage.getItem(ck); }catch(e){ bpWarn(e); }
  bpApplyRole(cached || 'cashier');
  if(!sb || !email) return;

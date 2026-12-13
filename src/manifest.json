@@ -2747,6 +2747,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/341-bpdevicesjs.js"
+   ],
+   "open": "<script id=\"bpDevicesJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
