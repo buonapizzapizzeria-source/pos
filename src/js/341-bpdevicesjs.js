@@ -1,5 +1,5 @@
 /* b38.177: ogni dispositivo del personale manda un battito al minuto; il responsabile vede chi e' collegato.
- * Il kebabbaro (ruolo cucina) vede solo Cucina e Piano. */
+ * Chi cucina vede solo la sua schermata: Cucina, oppure Pizzaiolo. */
 (function(){
  if(window.__bpDevices) return; window.__bpDevices = 1;
  var KEY = 'bp_device_id', last = 0, timer = null;
@@ -33,21 +33,30 @@
   sb.rpc('bp_device_ping', {p_id: id(), p_type: i.type, p_os: i.os, p_browser: i.browser, p_screen: screenName(), p_build: window.BP_BUILD || ''})
    .then(function(r){ if(r.error) console.warn('[dev]', r.error.message); }, function(){});
  }
- setInterval(function(){ if(Date.now() - last >= 60000) ping(); mount(); guardKebab(); }, 5000);
+ setInterval(function(){ if(Date.now() - last >= 60000) ping(); mount(); }, 5000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - last > 20000) ping(); });
 
- /* ---------- kebabbaro ---------- */
- function kebab(){ return document.documentElement.classList.contains('bp-kebab'); }
- var pzWrapped = false;
- function guardKebab(){
-  if(pzWrapped || typeof window.bpOpenPizzaioloScreen !== 'function') return;
-  pzWrapped = true; var o = window.bpOpenPizzaioloScreen;
-  window.bpOpenPizzaioloScreen = function(){ if(!kebab()) return o.apply(this, arguments); };
+ /* ---------- cucina e pizzaiolo: una sola schermata ---------- */
+ function solo(k){ return document.documentElement.classList.contains(k || 'bp-solo'); }
+ var pzWrapped = false, outWrapped = false;
+ function guardSolo(){
+  if(!pzWrapped && typeof window.bpOpenPizzaioloScreen === 'function'){
+   pzWrapped = true; var o = window.bpOpenPizzaioloScreen;
+   window.bpOpenPizzaioloScreen = function(){ if(!solo('bp-solo-k')) return o.apply(this, arguments); };
+  }
+  if(!outWrapped && typeof window.doLogout === 'function'){ /* uscendo tolgo il blocco, cosi' la schermata non si riapre sopra il login */
+   outWrapped = true; var l = window.doLogout;
+   window.doLogout = function(){ window.BP_EMAIL = ''; document.documentElement.classList.remove('bp-solo', 'bp-solo-k', 'bp-solo-pz'); return l.apply(this, arguments); };
+  }
+  if(solo('bp-solo-pz') && appOn() && !$('bpPZ') && typeof window.bpOpenPizzaioloScreen === 'function') window.bpOpenPizzaioloScreen();
  }
- if(typeof bpAddTabLayer === 'function') bpAddTabLayer(5, function(name, next){ return next(kebab() && name !== 'plan' ? 'kitchen' : name); });
- else console.error('[bp] bpAddTabLayer mancante: blocco schede kebabbaro non attivo');
+ setInterval(function(){ try{ guardSolo(); }catch(e){ console.warn('[dev]', e); } }, 1000);
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(5, function(name, next){ return next(solo() ? 'kitchen' : name); });
+ else console.error('[bp] bpAddTabLayer mancante: blocco schede cucina non attivo');
  var st = document.createElement('style');
- st.textContent = 'html.bp-kebab .pz-open,html.bp-kebab .pz-tg{display:none!important}' +
+ st.textContent = 'html.bp-solo #bpNav,html.bp-solo #bpMore,html.bp-solo .tabs [data-tab]:not([data-tab="kitchen"]),html.bp-solo #app .topline button.pz-open,html.bp-solo #app .topline button.ov-open2,html.bp-solo-pz #bpPZ .pz-head button.pz-x{display:none!important}' +
+  /* in alto restano solo Aggiorna e Cambia utente */
+  'html.bp-solo #userBar>button:not(#bpSyncBtn):not(#bpLangBtn):not([onclick*="doLogout"]){display:none!important}' +
   '#bpDevModal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
   '#bpDevModal .in{background:#fff;color:#101828;border-radius:16px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:14px}' +
   '#bpDevModal .d{border:1px solid #d0d5dd;border-radius:12px;padding:10px;margin-top:8px}' +

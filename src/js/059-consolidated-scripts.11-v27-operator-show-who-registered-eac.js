@@ -54,9 +54,9 @@ function bpApplyRole(role){
  if(!BP_TABS[role]) role = 'cashier';
  BP_ROLE = role; document.body.setAttribute('data-role', role);
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
- /* b38.177: il kebabbaro usa il ruolo cucina ma vede solo Cucina e Piano */
- var kb = role === 'kitchen' && /^kebab/.test(window.BP_EMAIL || ''), tabs = kb ? ['kitchen','plan'] : BP_TABS[role];
- document.documentElement.classList.toggle('bp-kebab', kb);
+ /* b38.178: chi cucina vede solo la sua schermata (account pizzaiolo* = Pizzaiolo, altri cucina = Cucina) */
+ var solo = (role === 'kitchen' || role === 'pizzaiolo') ? ((role === 'pizzaiolo' || /^pizzaiolo/.test(window.BP_EMAIL || '')) ? 'pz' : 'k') : '', tabs = solo ? ['kitchen'] : BP_TABS[role];
+ var cl = document.documentElement.classList; cl.toggle('bp-solo', !!solo); cl.toggle('bp-solo-k', solo === 'k'); cl.toggle('bp-solo-pz', solo === 'pz');
  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
  try{
