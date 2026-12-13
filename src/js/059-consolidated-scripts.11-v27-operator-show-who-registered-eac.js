@@ -754,14 +754,25 @@ el('kitchenTab').addEventListener('click', function(e){
  return 'ok';
  };
  window.csAddMove = async function(){
+ if(CS.adding) return; /* b38.180: doppio tocco = un solo movimento */
+ CS.adding = true;
+ try{
  var D = CS.D; if(D.closed) return;
  var type = el('csMvType').value, amt = num(el('csMvAmt').value), reason = el('csMvReason').value.trim();
  if(!(amt > 0)){ alert('Inserisci un importo valido.'); return; }
  if(!reason){ alert('Indica il motivo del movimento.'); return; }
+ var note = el('csMvNote').value.trim();
+ var L = function(it, ar){ try{ return bpL(it, ar); }catch(e){ return it; } };
+ var twin = (D.moves || []).some(function(m){ return m.type === type && Math.round(m.amount * 100) === Math.round(amt * 100) && m.reason === reason && String(m.note || '').trim().toLowerCase() === note.toLowerCase(); });
+ var twinOk = window.bpTwinOk; window.bpTwinOk = 0;
+ if(twin && !twinOk && !confirm(L('Già registrato oggi: ', 'ده متسجل قبل كده في اليوم ده: ') + reason + ' ' + note + ' ' + euro(amt) + L('\nRegistrarlo di nuovo?', '\nتسجله تاني؟'))) return;
+ var day = new Date(Date.now() - 6 * 3600000);
+ if(CS.date < toLocalDateStr(day) && !confirm(L('Attenzione: stai registrando nel giorno ', 'خد بالك: انت بتسجل في يوم قديم ') + fmtDay(CS.date) + '. OK?')) return;
  var by = await who();
- D.moves.push({ id: Date.now(), type: type, amount: r2(amt), reason: reason, note: el('csMvNote').value.trim(), ts: new Date().toISOString(), by: by });
+ D.moves.push({ id: Date.now(), type: type, amount: r2(amt), reason: reason, note: note, ts: new Date().toISOString(), by: by });
  el('csMvAmt').value = ''; el('csMvReason').value = ''; el('csMvNote').value = '';
  renderMoves(); recalc(false); clearTimeout(CS.timer); CS.timer = null; save(CS.date, D);
+ }finally{ CS.adding = false; }
  };
  window.csDelMove = function(id){
  var D = CS.D; if(D.closed) return;
@@ -850,6 +861,8 @@ el('kitchenTab').addEventListener('click', function(e){
  el('receiptContainer').innerHTML = html;
  el('detailsModal').classList.remove('hidden');
  };
+
+ window.bpCsState = function(){ return CS.D && CS.st ? { date: CS.date, D: CS.D, c: calc() } : null; };
 
  /* ---------- render principale (sostituisce quello base) ---------- */
  /* b38.107: niente ridisegno se i dati sono gli stessi, e mai mentre il dito sta scorrendo */

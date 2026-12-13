@@ -30,6 +30,7 @@
   var list = g('csMovesList'), t = list ? list.textContent : '';
   if(t.indexOf(name) >= 0 && t.indexOf(eur(amt).replace(/\s/g, '')) >= 0 || (t.indexOf(name) >= 0 && /stipendi/i.test(t) && t.replace(/\s/g, '').indexOf(eur(amt).replace(/\s/g, '')) >= 0)){
    if(!confirm('«' + name + '» ' + eur(amt) + ' sembra già registrato. Registrarlo di nuovo?')) return;
+   window.bpTwinOk = 1; /* b38.180: gia' confermato, niente seconda domanda */
   }
   g('csMvType').value = 'spesa'; g('csMvAmt').value = amt; g('csMvReason').value = 'Collaboratori / stipendi'; g('csMvNote').value = name;
   await window.csAddMove();

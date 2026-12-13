@@ -2763,6 +2763,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/343-bpcashhelp.js"
+   ],
+   "open": "<script id=\"bpCashHelp\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

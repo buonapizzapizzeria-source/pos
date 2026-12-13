@@ -96,6 +96,7 @@ function bpAskPayment(o){
 }
 bpAddStatusLayer(25, async function(id, st, next){
  if(st !== 'Completato') return next();
+ if(window.bpPayConfirmed && window.bpPayConfirmed[String(id)]) return next(); /* b38.180: gia' confermato in «Rientro dal giro» */
  var role = ''; try{ role = BP_ROLE; }catch(e){}
  if(role === 'viewer' || role === 'pizzaiolo') return next();
  var same = function(x){ return String(x.id) === String(id); };
