@@ -2755,6 +2755,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/342-bpreportjs.js"
+   ],
+   "open": "<script id=\"bpReportJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

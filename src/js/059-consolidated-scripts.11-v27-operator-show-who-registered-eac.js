@@ -525,6 +525,7 @@ el('kitchenTab').addEventListener('click', function(e){
  </section>
  </div>
 
+ <button type="button" class="bp-rep-only" data-noar="1" onclick="bpReportOpen()" style="width:100%;margin:12px 0;background:#1e7f4f;color:#fff;font-weight:900;min-height:52px">📊 Report Excel · صمّم تقريرك</button>
  <details class="ux-more">
  <summary>📊 Statistiche del giorno e storico chiusure</summary>
  <div id="cassaCards" class="cassa-grid" style="margin:10px 0"></div>
