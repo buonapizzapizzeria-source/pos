@@ -57636,11 +57636,12 @@ try{(function(){
   var near = list.filter(function(o){ return Math.abs(cents(o.total) - target) <= 50; }).sort(function(a, b){ return Math.abs(cents(a.total) - target) - Math.abs(cents(b.total) - target); });
   return { exact: false, sets: near.slice(0, 5).map(function(o){ return [o]; }) };
  }
+ var okDups = function(){ try{ return JSON.parse(localStorage.getItem('bp_dup_ok') || '[]') || []; }catch(e){ return []; } };
  function dupMoves(moves){
-  var seen = {}, out = [];
+  var seen = {}, out = [], ok = okDups();
   (moves || []).slice().sort(function(a, b){ return a.id - b.id; }).forEach(function(m){
    var k = [m.type, cents(m.amount), m.reason, String(m.note || '').trim().toLowerCase()].join('|'), p = seen[k];
-   if(p && Math.abs(new Date(m.ts) - new Date(p.ts)) < 10 * 60000) out.push(m);
+   if(p && Math.abs(new Date(m.ts) - new Date(p.ts)) < 10 * 60000 && ok.indexOf(m.id) < 0) out.push(m);
    seen[k] = m;
   });
   return out;
@@ -57677,7 +57678,7 @@ try{(function(){
     var h = '', issues = 0, add = function(cls, t, b){ if(cls !== 'ok') issues++; h += box(cls, t, b); };
     if(D.closed) h += box('warn', '🔒 ' + L('Giornata chiusa', 'اليوم مقفول'), '<p>' + L('Per correggere, prima riapri la giornata.', 'علشان تصلح حاجة افتح اليوم الأول (Riapri).') + '</p>');
     var dm = dupMoves(D.moves);
-    if(dm.length) add('bad', '👯 ' + L('Movimenti registrati due volte?', 'مصاريف متسجلة مرتين؟'), dm.map(function(m){ return '<div class="ln"><span>' + esc(m.reason) + ' · ' + esc(m.note || '') + ' · <b>' + euro(m.amount) + '</b></span>' + (D.closed ? '' : '<button type="button" data-del="' + m.id + '">🗑 ' + L('Elimina', 'امسح المكرر') + '</button>') + '</div>'; }).join(''));
+    if(dm.length) add('bad', '👯 ' + L('Movimenti registrati due volte?', 'مصاريف متسجلة مرتين؟'), dm.map(function(m){ return '<div class="ln"><span>' + esc(m.reason) + ' · ' + esc(m.note || '') + ' · <b>' + euro(m.amount) + '</b></span>' + '<span style="display:flex;gap:6px"><button type="button" data-keep="' + m.id + '">✔ ' + L('Voluto', 'مقصودة') + '</button>' + (D.closed ? '' : '<button type="button" data-del="' + m.id + '">🗑 ' + L('Elimina', 'امسح') + '</button>') + '</span>' + '</div>'; }).join(''));
     if(open.length) add('warn', '⏳ ' + open.length + ' ' + L('ordini non completati', 'أوردر لسه مفتوح'), open.slice(0, 15).map(function(o){ return line(o, '<span>' + payName(kind(o)) + ' · ' + esc(st(o)) + '</span>'); }).join('') + '<p>' + L('I contanti di questi non sono contati nel cassetto.', 'الكاش بتاعهم مش محسوب في الدرج لحد ما يتقفلوا.') + '</p>');
     if(due.length) add('warn', '🕓 ' + L('Da pagare', 'أوردرات لسه ما اتدفعتش'), due.map(function(o){ return line(o, D.closed ? '' : move(o, 'cash') + move(o, 'card')); }).join(''));
     if(D.counted == null) add('bad', '🪙 ' + L('Contanti non contati', 'ما كتبتش الكاش اللي عدّيته'), '<p>' + L('Scrivi i contanti contati nel cassetto.', 'عدّ الدرج واكتب الرقم في «Contanti contati».') + '</p>');
@@ -57721,6 +57722,7 @@ try{(function(){
     if(e.target.closest('[data-ok]')){ w.__close(true); return; }
     if(e.target.closest('[data-addslip]')){ addSlips(); return; }
     var rm = e.target.closest('[data-rm]'); if(rm){ var a = slips(S.date); a.splice(+rm.getAttribute('data-rm'), 1); saveSlips(S.date, a); draw(); return; }
+    var keep = e.target.closest('[data-keep]'); if(keep){ try{ localStorage.setItem('bp_dup_ok', JSON.stringify(okDups().concat(Number(keep.getAttribute('data-keep'))).slice(-200))); }catch(x){} draw(); return; }
     var del = e.target.closest('[data-del]'); if(del){ window.csDelMove(Number(del.getAttribute('data-del'))); draw(); return; }
     var b = e.target.closest('[data-to]'); if(!b || busy) return;
     var o = (cassaDayOrders || []).find(function(x){ return String(x.id) === b.getAttribute('data-o'); }); if(!o) return;
