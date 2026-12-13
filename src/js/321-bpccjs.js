@@ -60,15 +60,20 @@ try{(function(){
  }
  function repaint(){var b=$('bpCcBox');if(b&&b._s&&!b.hidden)paint(b._s,b._k)}
  /* su telefono i dati cliente stanno in una finestra chiusa: striscia sempre visibile che apre l'avviso */
+ var CHIP_MS=8000, chipFor='', chipAt=0;
  function chip(){
   var b=$('bpCcBox'), c=$('bpCcChip'), tab=$('newTab');
+  var ph=$('phone');if(chipFor&&(!ph||key(ph.value)!==chipFor))chipFor='';
   var need=!!(b&&!b.hidden&&b._s&&!b.offsetWidth&&tab&&tab.offsetWidth&&!$('bpCcModal'));
   if(!need){if(c)c.hidden=true;return}
-  if(!c){c=document.createElement('button');c.id='bpCcChip';c.type='button';c.setAttribute('data-noar','1');c.setAttribute('data-cc','chip');document.body.appendChild(c)}
-  var t='⚠️ '+ratio(b._s)+((b._s.pending_comps||[]).length?' · 🎁':'');if(c.textContent!==t)c.textContent=t;c.hidden=false;
+  /* l'avviso resta CHIP_MS e poi sparisce da solo; ✖ lo chiude subito. Torna solo quando cambia il cliente */
+  if(chipFor!==b._k){chipFor=b._k;chipAt=Date.now()}
+  if(Date.now()-chipAt>=CHIP_MS){if(c)c.hidden=true;return}
+  if(!c){c=document.createElement('div');c.id='bpCcChip';c.setAttribute('data-noar','1');c.innerHTML='<button type="button" data-cc="chip"></button><button type="button" data-cc="chipx" aria-label="Chiudi">✖</button>';document.body.appendChild(c)}
+  var t='⚠️ '+ratio(b._s)+((b._s.pending_comps||[]).length?' · 🎁':'');var m=c.firstChild;if(m.textContent!==t)m.textContent=t;c.hidden=false;
  }
  function openAlert(){
-  var b=$('bpCcBox');if(!b||!b._s)return;close();
+  var b=$('bpCcBox');if(!b||!b._s)return;close();chipAt=0;
   var m=document.createElement('div');m.id='bpCcModal';m.setAttribute('data-noar','1');
   m.innerHTML='<div class="in"><div class="bpcc-box">'+b.innerHTML+'</div><div class="bpcc-box"><div class="bpcc-row"><button type="button" data-cc="shut">✖ '+L('Chiudi','إغلاق')+'</button></div></div></div>';
   document.body.appendChild(m);var c=$('bpCcChip');if(c)c.hidden=true;
@@ -273,6 +278,7 @@ try{(function(){
   var a=t.getAttribute('data-cc'), id=Number(t.getAttribute('data-id'));
   e.preventDefault();e.stopPropagation();
   if(a==='chip')return openAlert();
+  if(a==='chipx'){chipAt=0;$('bpCcChip').hidden=true;return}
   if(a==='adm')return admOpen('all');
   if(a==='admr'){admOpen('reasons');return loadAllReasons()}
   if(a==='gostor')return goStor(t.getAttribute('data-oid-cc'));

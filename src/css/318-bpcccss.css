@@ -8,7 +8,9 @@
 .bpcc-box button.go{background:#e8590c;color:#fff}
 #bpCallBar .bpcc-call{margin-top:8px;background:#fff4e5;color:#3d1d00;border:3px solid #e8590c;border-radius:12px;padding:8px 10px;font-size:15px;font-weight:800}
 #bpCallBar .bpcc-call button{display:block;width:100%;margin-top:6px;background:#e8590c;color:#fff}
-#bpCcChip{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147482000;min-height:48px;border-radius:14px;border:3px solid #fff;background:#e8590c;color:#fff;font-weight:900;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#bpCcChip{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);display:flex;align-items:stretch;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147482000;border-radius:14px;border:2px solid #fff;background:#e8590c;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}
+#bpCcChip button{min-height:44px;border:0;background:transparent;color:#fff;font-weight:900;font-size:14px;padding:0 14px}
+#bpCcChip button+button{min-width:52px;font-size:20px;border-left:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.18)}
 #bpCcChip[hidden]{display:none}
 #bpCcModal{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #bpCcModal .in{background:#fff;color:#111;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;box-sizing:border-box}
