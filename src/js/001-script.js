@@ -1,1 +1,1 @@
-window.BP_BUILD="voice-v2026-12-14-b38.186";
+window.BP_BUILD="voice-v2026-12-14-b38.187";

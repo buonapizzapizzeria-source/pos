@@ -753,6 +753,7 @@ el('kitchenTab').addEventListener('click', function(e){
  save(date, D);
  return 'ok';
  };
+ window.csCurDrawer = function(){ return CS.D && !CS.D.closed ? {day: CS.date, moves: (CS.D.moves || []).slice()} : null; }; /* b38.187 */
  window.csAddMove = async function(){
  if(CS.adding) return; /* b38.180: doppio tocco = un solo movimento */
  CS.adding = true;

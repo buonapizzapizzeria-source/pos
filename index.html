@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-14-b38.186 (autista: solo consegne, niente schermate cucina) -->
+<!-- BUILD: voice-v2026-12-14-b38.187 (autista: solo consegne, niente schermate cucina) -->
 <!-- BUILD: voice-v2026-12-12-b38.174 (order.html: il «Menu» online è contato dal server) -->
 <!-- BUILD: voice-v2026-12-12-b38.173 (order.html: impronta del menu ogni 30 s invece del menu intero ogni 6 s; controllo prezzi prima di inviare) -->
 <!-- BUILD: voice-v2026-12-12-b38.172 (foto tessere aggiornate sul posto, filtri Ordini e barra ⚡/⛔ montati al DOMContentLoaded, il sipario ignora elementi nascosti; resto invariato) -->
@@ -65,7 +65,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-14-b38.186";</script>
+<script>window.BP_BUILD="voice-v2026-12-14-b38.187";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1555,7 +1555,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.186
+ POS Pro v94 · b38.187
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -21363,6 +21363,7 @@ el('kitchenTab').addEventListener('click', function(e){
  save(date, D);
  return 'ok';
  };
+ window.csCurDrawer = function(){ return CS.D && !CS.D.closed ? {day: CS.date, moves: (CS.D.moves || []).slice()} : null; }; /* b38.187 */
  window.csAddMove = async function(){
  if(CS.adding) return; /* b38.180: doppio tocco = un solo movimento */
  CS.adding = true;
@@ -38633,7 +38634,7 @@ window.bpTrSync = {sync: sync, sql: SQL, state: function(){ return state; }};
    window.bpTwinOk = 1; /* b38.180: gia' confermato, niente seconda domanda */
   }
   g('csMvType').value = 'spesa'; g('csMvAmt').value = amt; g('csMvReason').value = 'Collaboratori / stipendi'; g('csMvNote').value = name;
-  await window.csAddMove();
+  if((await window.csAddMove()) === false) return; /* b38.187: annullato nella scheda giornata */
   try{ rdToast('✅ Stipendio registrato', name + ' · ' + eur(amt)); }catch(e){}
  }
  function hourly(x){
@@ -57224,17 +57225,17 @@ try{(function(){
    if(R.pur.length) s3.autoFilter = 'A5:E' + purLast;
   }
 
-  var state = function(v){ return v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero; };
+  var state = function(v, n){ var d = daysTxt(Math.abs(v), rateOf(n), !rtl); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
   if(has('staff')){
-   var s4 = sheet(T_.staff, [22,15,14,14,15,15,18], C.red);
+   var s4 = sheet(T_.staff, [22,15,14,14,15,15,34], C.red);
    banner(s4, 7, T_.staff, period, C.red);
    table(s4, 5, [{t:T_.name, v:function(e){ return e.name; }, o:function(){ return {bold:true}; }}, {t:T_.opening, v:function(e){ return e.opening; }, fmt:EUR, total:true},
     {t:T_.earned, v:function(e){ return e.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(e){ return e.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(e){ return e.paid; }, fmt:EUR, total:true},
-    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed); }}], R.emps);
+    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed, e.name); }}], R.emps);
   }
   if(has('emp')) R.emps.forEach(function(e){
    var s = sheet(T_.emp + e.name, [20,13,13,15,15,30], C.purple);
-   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed), C.purple);
+   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed, e.name), C.purple);
    var bal = e.opening, rows = [{open:true, day:'', earned:0, withdrawn:0, paid:0, note:'', bal:bal}].concat(e.rows.map(function(r){ bal = r2(bal + r.earned - r.withdrawn + r.paid); return Object.assign({bal:bal}, r); }));
    table(s, 5, [{t:T_.day, v:function(r){ return r.open ? T_.opening : label(r.day); }, o:function(){ return {bold:true}; }}, {t:T_.earned, v:function(r){ return r.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(r){ return r.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(r){ return r.paid; }, fmt:EUR, total:true},
     {t:T_.balance, v:function(r){ return r.bal; }, f:function(r, n){ return r.open ? null : 'E' + (n - 1) + '+B' + n + '-C' + n + '+D' + n; }, fmt:EUR, o:function(){ return {bold:true}; }}, {t:T_.notes, v:function(r){ return r.note || ''; }, wrap:true}], rows, C.navy, C.lav);
@@ -57450,7 +57451,7 @@ try{(function(){
   h += META.workers.filter(function(w){ return w.active; }).map(function(w){
    var r = att.rows.filter(function(x){ return x.worker === w.name; })[0], on = !!(r && +r.earned), bal = att.bal[w.name] || 0;
    var inp = function(k, lab, v){ return '<label>' + lab + ' <input type="number" inputmode="decimal" step="any" data-k="' + k + '" value="' + (v ? +v : '') + '"></label>'; };
-   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €</span></div>' +
+   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (daysTxt(Math.abs(bal), +w.rate) ? ' (' + daysTxt(Math.abs(bal), +w.rate) + ')' : '') + '</span></div>' +
     '<div class="f">' + inp('earned', 'اليومية', on ? r.earned : w.rate) + inp('paid', 'دفع / أخدت', r && r.paid) + inp('withdrawn', 'سحب بره الدرج', r && r.withdrawn) + '</div>' +
     (att.moves[w.name] ? '<small>💵 سحب من الدرج النهارده: ' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
   }).join('');
@@ -57483,6 +57484,86 @@ try{(function(){
   loadAtt(att.day);
  }
 
+ /* ---------- b38.187 · اليومية من سحب الدرج: يومية النهارده + من القديم + الباقي ---------- */
+ function daysTxt(v, rate, it){
+  if(!(rate > 0) || !(v > 0)) return '';
+  var n = Math.floor(v / rate + 1e-9), r = r2(v - n * rate), p = [];
+  if(n) p.push(it ? n + (n === 1 ? ' giornata' : ' giornate') : (n === 1 ? 'يومية' : n === 2 ? 'يوميتين' : n + (n <= 10 ? ' يوميات' : ' يومية')));
+  if(r) p.push(r + ' €');
+  return p.join(' + ');
+ }
+ function rateOf(n){ var w = META.workers.filter(function(x){ return x.name === n; })[0]; return w ? +w.rate || 0 : 0; }
+ async function wageInfo(cur, note){
+  await meta();
+  var name = whoIs(note); if(name === UNK) return null;
+  var led = await paged(function(){ return sb.from('staff_ledger').select('*').eq('worker', name).order('day'); });
+  var from = META.cutoff || '0000-00-00';
+  var cash = await paged(function(){ return sb.from('cash_days').select('day,data').gte('day', from).order('day'); });
+  var mine = function(m){ return m.reason === WAGE && whoIs(m.note) === name; };
+  var taken = sum(cur.moves.filter(mine), function(m){ return m.amount; }), drawn = taken;
+  cash.forEach(function(row){ if(row.day === cur.day || !META.cutoff) return; drawn = r2(drawn + sum(((row.data || {}).moves || []).filter(mine), function(m){ return m.amount; })); });
+  var row = led.filter(function(r){ return r.day === cur.day; })[0];
+  return {name:name, day:cur.day, rate:rateOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
+   bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn)};
+ }
+ function askWage(I, amt, hourly){
+  return new Promise(function(done){
+   var rate = hourly ? amt : I.rate;
+   var o = document.createElement('div'); o.id = 'bpWage'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
+   o.innerHTML = '<div class="in"><h3>👷 ' + esc(I.name) + ' <small>' + esc(I.day.slice(8) + '/' + I.day.slice(5, 7)) + '</small></h3>' +
+    (I.has ? '<p class="ok">✅ يومية اليوم ده متسجلة: ' + I.earned + ' €' + (I.taken ? ' · أخد منها قبل كده ' + I.taken + ' €' : '') + '</p>'
+           : '<label class="row"><span><input type="checkbox" data-on checked> يومية النهارده</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
+    '<label class="row"><span>بياخد دلوقتي</span><input type="number" inputmode="decimal" step="any" data-a value="' + amt + '"> €</label>' +
+    '<div class="sum" data-s></div><div class="bt"><button type="button" data-no>إلغاء</button><button type="button" data-yes>✔ تأكيد السحب</button></div></div>';
+   document.body.appendChild(o);
+   var q = function(s){ return o.querySelector(s); };
+   var val = function(){
+    var a = +q('[data-a]').value || 0, en = !I.has && q('[data-on]').checked ? +q('[data-e]').value || 0 : 0;
+    return {amt:r2(a), earned:I.has ? null : (en > 0 ? en : null), en:en};
+   };
+   var upd = function(){
+    var v = val(), today = I.has ? I.earned : v.en, due = Math.max(0, r2(today - I.taken)), old = Math.max(0, r2(v.amt - due)), rest = Math.max(0, r2(due - v.amt)), after = r2(I.bal + v.en - v.amt);
+    var h = '<div><span>من يومية النهارده</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
+    if(old) h += '<div><span>من الأيام القديمة</span><b>' + old + ' €</b></div>';
+    if(rest) h += '<div><span>فاضل من النهارده</span><b>' + rest + ' €</b></div>';
+    var d = daysTxt(Math.abs(after), I.rate);
+    h += '<div class="tot"><span>' + (after < 0 ? '🔴 عليه' : '🟢 الباقي له') + '</span><b>' + Math.abs(after) + ' €' + (d ? '<small>' + d + '</small>' : '') + '</b></div>';
+    q('[data-s]').innerHTML = h;
+    q('[data-yes]').disabled = !(v.amt > 0);
+   };
+   o.addEventListener('input', upd); o.addEventListener('change', upd);
+   o.addEventListener('click', function(e){
+    if(e.target.closest('[data-no]') || e.target === o){ o.remove(); done(null); }
+    else if(e.target.closest('[data-yes]')){ var v = val(); o.remove(); done(v); }
+   });
+   upd();
+  });
+ }
+ var addOrig = window.csAddMove, asking = false;
+ if(typeof addOrig === 'function') window.csAddMove = async function(){
+  var t = $('csMvType'), a = $('csMvAmt'), re = $('csMvReason'), no = $('csMvNote'), cur = window.csCurDrawer ? window.csCurDrawer() : null;
+  var amt = a ? parseFloat(String(a.value).replace(',', '.')) : 0;
+  if(role() !== 'manager' || !cur || !t || t.value !== 'spesa' || !re || re.value.trim() !== WAGE || !(amt > 0) || !no || !no.value.trim()) return addOrig.apply(this, arguments);
+  if(asking) return false;
+  asking = true;
+  try{
+   var I = null;
+   try{ I = await Promise.race([wageInfo(cur, no.value.trim()), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 6000); })]); }
+   catch(e){ try{ bpFlash('⚠️ اليومية ما اتسجلتش (النت) · سجلها من «يوميات النهارده»', true); }catch(_){} }
+   if(!I) return await addOrig.apply(this, arguments);
+   var res = await askWage(I, amt, /h ×/.test(no.value));
+   if(!res){ window.bpTwinOk = 0; return false; }
+   a.value = res.amt;
+   var r = await addOrig.apply(this, arguments);
+   if(a.value !== '') return false; /* الحركة ما اتسجلتش */
+   if(res.earned != null){
+    var up = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'});
+    if(up.error) alert('⚠️ السحب اتسجل بس اليومية لأ: ' + up.error.message + '\nسجلها من «يوميات النهارده».');
+   }
+   return r;
+  } finally{ asking = false; }
+ };
+
  window.bpReportOpen = async function(which){
   if(role() !== 'manager') return;
   var m = $('bpRepModal'); if(m) m.remove();
@@ -57496,7 +57577,17 @@ try{(function(){
  };
 
  var st = document.createElement('style');
- st.textContent = 'body:not([data-role="manager"]) .bp-rep-only{display:none!important}' +
+ st.textContent = '#bpWage{position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}' +
+  '#bpWage .in{background:#fbf7ef;color:#1b2440;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}' +
+  '#bpWage h3{margin:0 0 10px;font-size:20px}#bpWage h3 small{color:#6b7280;font-size:14px}#bpWage .ok{margin:0 0 8px;font-weight:800;color:#1e7f4f}' +
+  '#bpWage .row{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:8px 0}#bpWage .row span{flex:1}' +
+  '#bpWage input[type=number]{width:100px;min-height:44px;margin:0;font-size:20px;font-weight:800;text-align:center;border:1.5px solid #e7dfcf;border-radius:12px;background:#fff;color:#1b2440}' +
+  '#bpWage input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin:0}' +
+  '#bpWage .sum{background:#fff;border:1.5px solid #e7dfcf;border-radius:14px;padding:6px 12px;margin:10px 0}#bpWage .sum div{display:flex;justify-content:space-between;align-items:center;padding:6px 0}' +
+  '#bpWage .sum .tot{border-top:1.5px solid #e7dfcf;font-size:18px;font-weight:900}#bpWage .sum b{text-align:left}#bpWage .sum b small{display:block;font-size:13px;color:#6b7280}' +
+  '#bpWage .bt{display:flex;gap:8px}#bpWage button{min-height:50px;border-radius:14px;border:1.5px solid #e7dfcf;background:#fff;color:#1b2440;font-weight:900;margin:0;box-shadow:none;width:auto;padding:0 16px}' +
+  '#bpWage button[data-yes]{flex:1;background:#1e7f4f;border-color:#1e7f4f;color:#fff;font-size:18px}' +
+  'body:not([data-role="manager"]) .bp-rep-only{display:none!important}' +
   '#bpRepModal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:stretch}' +
   '#bpRepModal .in{background:#fbf7ef;color:#1b2440;width:100%;max-width:640px;overflow:auto;padding:0 12px 24px;box-sizing:border-box}' +
   '#bpRepModal .top{position:sticky;top:0;background:#fbf7ef;display:flex;gap:6px;padding:10px 0;z-index:2}' +

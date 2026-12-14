@@ -307,17 +307,17 @@
    if(R.pur.length) s3.autoFilter = 'A5:E' + purLast;
   }
 
-  var state = function(v){ return v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero; };
+  var state = function(v, n){ var d = daysTxt(Math.abs(v), rateOf(n), !rtl); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
   if(has('staff')){
-   var s4 = sheet(T_.staff, [22,15,14,14,15,15,18], C.red);
+   var s4 = sheet(T_.staff, [22,15,14,14,15,15,34], C.red);
    banner(s4, 7, T_.staff, period, C.red);
    table(s4, 5, [{t:T_.name, v:function(e){ return e.name; }, o:function(){ return {bold:true}; }}, {t:T_.opening, v:function(e){ return e.opening; }, fmt:EUR, total:true},
     {t:T_.earned, v:function(e){ return e.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(e){ return e.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(e){ return e.paid; }, fmt:EUR, total:true},
-    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed); }}], R.emps);
+    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed, e.name); }}], R.emps);
   }
   if(has('emp')) R.emps.forEach(function(e){
    var s = sheet(T_.emp + e.name, [20,13,13,15,15,30], C.purple);
-   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed), C.purple);
+   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed, e.name), C.purple);
    var bal = e.opening, rows = [{open:true, day:'', earned:0, withdrawn:0, paid:0, note:'', bal:bal}].concat(e.rows.map(function(r){ bal = r2(bal + r.earned - r.withdrawn + r.paid); return Object.assign({bal:bal}, r); }));
    table(s, 5, [{t:T_.day, v:function(r){ return r.open ? T_.opening : label(r.day); }, o:function(){ return {bold:true}; }}, {t:T_.earned, v:function(r){ return r.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(r){ return r.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(r){ return r.paid; }, fmt:EUR, total:true},
     {t:T_.balance, v:function(r){ return r.bal; }, f:function(r, n){ return r.open ? null : 'E' + (n - 1) + '+B' + n + '-C' + n + '+D' + n; }, fmt:EUR, o:function(){ return {bold:true}; }}, {t:T_.notes, v:function(r){ return r.note || ''; }, wrap:true}], rows, C.navy, C.lav);
@@ -533,7 +533,7 @@
   h += META.workers.filter(function(w){ return w.active; }).map(function(w){
    var r = att.rows.filter(function(x){ return x.worker === w.name; })[0], on = !!(r && +r.earned), bal = att.bal[w.name] || 0;
    var inp = function(k, lab, v){ return '<label>' + lab + ' <input type="number" inputmode="decimal" step="any" data-k="' + k + '" value="' + (v ? +v : '') + '"></label>'; };
-   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €</span></div>' +
+   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (daysTxt(Math.abs(bal), +w.rate) ? ' (' + daysTxt(Math.abs(bal), +w.rate) + ')' : '') + '</span></div>' +
     '<div class="f">' + inp('earned', 'اليومية', on ? r.earned : w.rate) + inp('paid', 'دفع / أخدت', r && r.paid) + inp('withdrawn', 'سحب بره الدرج', r && r.withdrawn) + '</div>' +
     (att.moves[w.name] ? '<small>💵 سحب من الدرج النهارده: ' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
   }).join('');
@@ -566,6 +566,86 @@
   loadAtt(att.day);
  }
 
+ /* ---------- b38.187 · اليومية من سحب الدرج: يومية النهارده + من القديم + الباقي ---------- */
+ function daysTxt(v, rate, it){
+  if(!(rate > 0) || !(v > 0)) return '';
+  var n = Math.floor(v / rate + 1e-9), r = r2(v - n * rate), p = [];
+  if(n) p.push(it ? n + (n === 1 ? ' giornata' : ' giornate') : (n === 1 ? 'يومية' : n === 2 ? 'يوميتين' : n + (n <= 10 ? ' يوميات' : ' يومية')));
+  if(r) p.push(r + ' €');
+  return p.join(' + ');
+ }
+ function rateOf(n){ var w = META.workers.filter(function(x){ return x.name === n; })[0]; return w ? +w.rate || 0 : 0; }
+ async function wageInfo(cur, note){
+  await meta();
+  var name = whoIs(note); if(name === UNK) return null;
+  var led = await paged(function(){ return sb.from('staff_ledger').select('*').eq('worker', name).order('day'); });
+  var from = META.cutoff || '0000-00-00';
+  var cash = await paged(function(){ return sb.from('cash_days').select('day,data').gte('day', from).order('day'); });
+  var mine = function(m){ return m.reason === WAGE && whoIs(m.note) === name; };
+  var taken = sum(cur.moves.filter(mine), function(m){ return m.amount; }), drawn = taken;
+  cash.forEach(function(row){ if(row.day === cur.day || !META.cutoff) return; drawn = r2(drawn + sum(((row.data || {}).moves || []).filter(mine), function(m){ return m.amount; })); });
+  var row = led.filter(function(r){ return r.day === cur.day; })[0];
+  return {name:name, day:cur.day, rate:rateOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
+   bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn)};
+ }
+ function askWage(I, amt, hourly){
+  return new Promise(function(done){
+   var rate = hourly ? amt : I.rate;
+   var o = document.createElement('div'); o.id = 'bpWage'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
+   o.innerHTML = '<div class="in"><h3>👷 ' + esc(I.name) + ' <small>' + esc(I.day.slice(8) + '/' + I.day.slice(5, 7)) + '</small></h3>' +
+    (I.has ? '<p class="ok">✅ يومية اليوم ده متسجلة: ' + I.earned + ' €' + (I.taken ? ' · أخد منها قبل كده ' + I.taken + ' €' : '') + '</p>'
+           : '<label class="row"><span><input type="checkbox" data-on checked> يومية النهارده</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
+    '<label class="row"><span>بياخد دلوقتي</span><input type="number" inputmode="decimal" step="any" data-a value="' + amt + '"> €</label>' +
+    '<div class="sum" data-s></div><div class="bt"><button type="button" data-no>إلغاء</button><button type="button" data-yes>✔ تأكيد السحب</button></div></div>';
+   document.body.appendChild(o);
+   var q = function(s){ return o.querySelector(s); };
+   var val = function(){
+    var a = +q('[data-a]').value || 0, en = !I.has && q('[data-on]').checked ? +q('[data-e]').value || 0 : 0;
+    return {amt:r2(a), earned:I.has ? null : (en > 0 ? en : null), en:en};
+   };
+   var upd = function(){
+    var v = val(), today = I.has ? I.earned : v.en, due = Math.max(0, r2(today - I.taken)), old = Math.max(0, r2(v.amt - due)), rest = Math.max(0, r2(due - v.amt)), after = r2(I.bal + v.en - v.amt);
+    var h = '<div><span>من يومية النهارده</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
+    if(old) h += '<div><span>من الأيام القديمة</span><b>' + old + ' €</b></div>';
+    if(rest) h += '<div><span>فاضل من النهارده</span><b>' + rest + ' €</b></div>';
+    var d = daysTxt(Math.abs(after), I.rate);
+    h += '<div class="tot"><span>' + (after < 0 ? '🔴 عليه' : '🟢 الباقي له') + '</span><b>' + Math.abs(after) + ' €' + (d ? '<small>' + d + '</small>' : '') + '</b></div>';
+    q('[data-s]').innerHTML = h;
+    q('[data-yes]').disabled = !(v.amt > 0);
+   };
+   o.addEventListener('input', upd); o.addEventListener('change', upd);
+   o.addEventListener('click', function(e){
+    if(e.target.closest('[data-no]') || e.target === o){ o.remove(); done(null); }
+    else if(e.target.closest('[data-yes]')){ var v = val(); o.remove(); done(v); }
+   });
+   upd();
+  });
+ }
+ var addOrig = window.csAddMove, asking = false;
+ if(typeof addOrig === 'function') window.csAddMove = async function(){
+  var t = $('csMvType'), a = $('csMvAmt'), re = $('csMvReason'), no = $('csMvNote'), cur = window.csCurDrawer ? window.csCurDrawer() : null;
+  var amt = a ? parseFloat(String(a.value).replace(',', '.')) : 0;
+  if(role() !== 'manager' || !cur || !t || t.value !== 'spesa' || !re || re.value.trim() !== WAGE || !(amt > 0) || !no || !no.value.trim()) return addOrig.apply(this, arguments);
+  if(asking) return false;
+  asking = true;
+  try{
+   var I = null;
+   try{ I = await Promise.race([wageInfo(cur, no.value.trim()), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 6000); })]); }
+   catch(e){ try{ bpFlash('⚠️ اليومية ما اتسجلتش (النت) · سجلها من «يوميات النهارده»', true); }catch(_){} }
+   if(!I) return await addOrig.apply(this, arguments);
+   var res = await askWage(I, amt, /h ×/.test(no.value));
+   if(!res){ window.bpTwinOk = 0; return false; }
+   a.value = res.amt;
+   var r = await addOrig.apply(this, arguments);
+   if(a.value !== '') return false; /* الحركة ما اتسجلتش */
+   if(res.earned != null){
+    var up = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'});
+    if(up.error) alert('⚠️ السحب اتسجل بس اليومية لأ: ' + up.error.message + '\nسجلها من «يوميات النهارده».');
+   }
+   return r;
+  } finally{ asking = false; }
+ };
+
  window.bpReportOpen = async function(which){
   if(role() !== 'manager') return;
   var m = $('bpRepModal'); if(m) m.remove();
@@ -579,7 +659,17 @@
  };
 
  var st = document.createElement('style');
- st.textContent = 'body:not([data-role="manager"]) .bp-rep-only{display:none!important}' +
+ st.textContent = '#bpWage{position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}' +
+  '#bpWage .in{background:#fbf7ef;color:#1b2440;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}' +
+  '#bpWage h3{margin:0 0 10px;font-size:20px}#bpWage h3 small{color:#6b7280;font-size:14px}#bpWage .ok{margin:0 0 8px;font-weight:800;color:#1e7f4f}' +
+  '#bpWage .row{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:8px 0}#bpWage .row span{flex:1}' +
+  '#bpWage input[type=number]{width:100px;min-height:44px;margin:0;font-size:20px;font-weight:800;text-align:center;border:1.5px solid #e7dfcf;border-radius:12px;background:#fff;color:#1b2440}' +
+  '#bpWage input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin:0}' +
+  '#bpWage .sum{background:#fff;border:1.5px solid #e7dfcf;border-radius:14px;padding:6px 12px;margin:10px 0}#bpWage .sum div{display:flex;justify-content:space-between;align-items:center;padding:6px 0}' +
+  '#bpWage .sum .tot{border-top:1.5px solid #e7dfcf;font-size:18px;font-weight:900}#bpWage .sum b{text-align:left}#bpWage .sum b small{display:block;font-size:13px;color:#6b7280}' +
+  '#bpWage .bt{display:flex;gap:8px}#bpWage button{min-height:50px;border-radius:14px;border:1.5px solid #e7dfcf;background:#fff;color:#1b2440;font-weight:900;margin:0;box-shadow:none;width:auto;padding:0 16px}' +
+  '#bpWage button[data-yes]{flex:1;background:#1e7f4f;border-color:#1e7f4f;color:#fff;font-size:18px}' +
+  'body:not([data-role="manager"]) .bp-rep-only{display:none!important}' +
   '#bpRepModal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:stretch}' +
   '#bpRepModal .in{background:#fbf7ef;color:#1b2440;width:100%;max-width:640px;overflow:auto;padding:0 12px 24px;box-sizing:border-box}' +
   '#bpRepModal .top{position:sticky;top:0;background:#fbf7ef;display:flex;gap:6px;padding:10px 0;z-index:2}' +
