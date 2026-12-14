@@ -7,7 +7,9 @@
  function list(){ try{ var a = JSON.parse(localStorage.getItem(KEY) || 'null'); if(Array.isArray(a) && a.length) return a; }catch(e){} return DEF.slice(); }
  var memo = {k: '', rx: []};
  function rxs(){ var l = list(), k = l.join('|'); if(memo.k !== k){ memo = {k: k, rx: l.map(function(x){ var f = fold(x); if(f.length >= 7) f = f.slice(0, -1); return f ? new RegExp('(^| )' + f) : null; }).filter(Boolean)}; } return memo.rx; }
- function is(n){ var f = fold(n); return !!f && rxs().some(function(r){ return r.test(f); }); }
+ /* b38.185: «patate» sulla pizza (es. Patatosa) = patatine: va in DOPO FORNO come le altre */
+ function pt(x){ return fold(x) === 'patate' ? 'Patatine' : x; }
+ function is(n){ var f = fold(pt(n)); return !!f && rxs().some(function(r){ return r.test(f); }); }
  function uniq(a){ var s = {}; return a.filter(function(x){ var k = fold(x); if(!k || s[k]) return false; return s[k] = 1; }); }
 
 
@@ -23,8 +25,8 @@
   var R = (orem || []).map(fold), per = [];
   g.parts.forEach(function(nm, i){
    var pd = null; try{ pd = bpRcFindProd(nm); }catch(e){}
-   var base = pd ? parseIngredients(pd.description || '') : [], rem = R.slice(), add = (oadd || []).slice();
-   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(t.replace(/^senza\s+/i, ''))); else if(t.charAt(0) === '+') add.push(t.replace(/^\+\s*/, '')); });
+   var base = pd ? parseIngredients(pd.description || '').map(pt) : [], rem = R.map(pt).map(fold), add = (oadd || []).map(pt);
+   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(pt(t.replace(/^senza\s+/i, '')))); else if(t.charAt(0) === '+') add.push(pt(t.replace(/^\+\s*/, ''))); });
    per.push(uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is)));
   });
   var out = [], seen = {}, u = (g.unit === 'METÀ') ? 'metà ' : 'gusto ';
@@ -37,14 +39,14 @@
  /* Menu: le Patatine del menu sono fritte e vanno nel cestino, MAI "dopo forno" */
  function isMenuNm(name, cat){ return /^men[uù]\b/i.test(String(name || '').trim()) || /men[uù]/i.test(String(cat || '')); }
  function mb(l, name, cat){ return isMenuNm(name, cat) ? l.filter(function(x){ return !/^patatin/.test(fold(x)); }) : l; }
- function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(fold); return uniq(mb(parseIngredients(it.baseDesc || ''), it.name, it.category).filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(it.addedIngs || []).filter(is)); }
+ function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(pt).map(fold); return uniq(mb(parseIngredients(it.baseDesc || '').map(pt), it.name, it.category).filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat((it.addedIngs || []).map(pt)).filter(is)); }
  function ofOrderItem(i){
   var pr = splitPMR(i.product_name), base = [], rem = [], add = [], pd = null;
   try{ pd = bpRcFindProd(pr.baseName); }catch(e){}
   if(!isPz(i.product_name, pd)) return [];
-  if(pd) base = mb(parseIngredients(pd.description || ''), pr.baseName, pd.category);
+  if(pd) base = mb(parseIngredients(pd.description || '').map(pt), pr.baseName, pd.category);
   var isM = false; try{ isM = !!(window.bpIsMenu && bpIsMenu(pr)); }catch(e){} var skipP = isM ? 1 : 0; /* Menu: la Patatine del menu va nel cestino a parte, NON dopo forno; solo una 2a Patatine (aggiunta sulla pizza) conta */
-  pr.mods.forEach(function(m){ m = String(m).trim(); if(/^nota:/i.test(m)) return; if(skipP > 0 && fold(m.replace(/^\+\s*/, '')) === 'patatine'){ skipP--; return; } if(/^senza\s+/i.test(m)) rem.push(fold(m.replace(/^senza\s+/i, ''))); else add.push(m.replace(/^\+\s*/, '')); });
+  pr.mods.forEach(function(m){ m = String(m).trim(); if(/^nota:/i.test(m)) return; if(skipP > 0 && fold(m.replace(/^\+\s*/, '')) === 'patatine'){ skipP--; return; } if(/^senza\s+/i.test(m)) rem.push(fold(pt(m.replace(/^senza\s+/i, '')))); else add.push(pt(m.replace(/^\+\s*/, ''))); });
   var gI = null; try{ gI = bpGustiInfo(pr.baseName); }catch(e){} if(gI) return gl(gI, rem, add);
   return uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is));
  }
@@ -84,10 +86,11 @@
   var g = {}, order = [];
   (items || []).forEach(function(i){ try{
    if(bpIsSvc(i.product_name)) return; var l = ofOrderItem(i); if(!l.length) return;
-   var k = l.map(fold).sort().join('|'); if(!g[k]){ g[k] = {l: l.map(short), n: {}, o: []}; order.push(k); }
+   var k = l.map(fold).sort().join('|'); if(!g[k]){ g[k] = {l: l.map(short), n: {}, o: [], fr: 0}; order.push(k); }
+   if(/patatin/.test(k)){ var fq = 0; try{ fq = window.bpPizzaFries(i) || 0; }catch(_){} g[k].fr += fq || Number(i.quantity || 1); }
    var nm = dn(splitProductAndMods(i.product_name).baseName); if(!g[k].n[nm]){ g[k].n[nm] = 0; g[k].o.push(nm); } g[k].n[nm] += Number(i.quantity || 1);
   }catch(e){} });
-  return order.map(function(k){ var x = g[k]; return {l: x.l, n: x.o.map(function(nm){ return {q: x.n[nm], n: nm}; })}; });
+  return order.map(function(k){ var x = g[k]; return {l: x.l, fr: x.fr, n: x.o.map(function(nm){ return {q: x.n[nm], n: nm}; })}; });
  }
  function receipt(items){
   var G = groups(items); if(!G.length) return '';
