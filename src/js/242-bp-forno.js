@@ -160,6 +160,7 @@ function map_list(map, s){
   return e.list.map(function(x){ var d = H.dest(x.o), tg = H.targetMs(x.o); return '#' + E(x.o.id) + ' ×' + x.u + ' · ' + d.ico + ' ' + E(d.lab) + ' · ' + E(tg.lab); }).join('<br>');
 }
 function openPanel(){
+  if(window.BP_ROLE==='driver'){ try{ bpFlash(window.bpL?window.bpL('Non hai il permesso di aprire questa schermata.','مالكش صلاحية الدخول على الشاشة دي.'):'Non hai il permesso di aprire questa schermata.', true); }catch(e){} return; } /* b38.184 */
   if(ov || !hasDoc) return;
   ov = document.createElement('div'); ov.id = 'bpOven'; ov.className = 'no-print';
   ov.innerHTML = '<div class="ov-h"><h2>🔥 Forno · fasce da 15 min</h2><button type="button" class="ov-x" data-ovx="1">✕</button></div><div class="ov-b"></div>';

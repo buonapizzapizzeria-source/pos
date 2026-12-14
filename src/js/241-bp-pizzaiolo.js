@@ -338,6 +338,7 @@ function checkNew(){
 }
 function toastMsg(t){ if(!hasDoc) return; var d = $('#pzToast') || document.createElement('div'); d.id = 'pzToast'; d.textContent = t; document.body.appendChild(d); clearTimeout(d._t); d._t = setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3500); }
 function openPZ(){
+  if(window.BP_ROLE==='driver'){ try{ bpFlash(window.bpL?window.bpL('Non hai il permesso di aprire questa schermata.','مالكش صلاحية الدخول على الشاشة دي.'):'Non hai il permesso di aprire questa schermata.', true); }catch(e){} return; } /* b38.184 */
   if(pz || !hasDoc) return;
   pz = document.createElement('div'); pz.id = 'bpPZ'; pz.className = 'no-print';
   pz.style.setProperty('--pzf', ls(K_FS) || '1');

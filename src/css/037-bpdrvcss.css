@@ -5,3 +5,5 @@ body[data-role="driver"] header button:not(#pushBtn):not(#soundToggleBtn):not(#b
 body[data-role="driver"] #bpGqBadge{display:none!important}
 
 #bpAccDbg{display:none!important}
+/* b38.184: l'autista non vede pizzaiolo, forno, reclami, buoni */
+body[data-role="driver"] button.pz-open:not(#_x):not(#_y):not(#_z),body[data-role="driver"] button.ov-open:not(#_x):not(#_y):not(#_z),body[data-role="driver"] button.ov-open2:not(#_x):not(#_y):not(#_z),body[data-role="driver"] #bpVBtn:not(#_x):not(#_y):not(#_z),body[data-role="driver"] #bpCcAdmBtn:not(#_x):not(#_y):not(#_z){display:none!important}
