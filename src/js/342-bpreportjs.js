@@ -155,6 +155,7 @@
    return {name:n, opening:w.opening, rows:rows};
   }).filter(function(e){ return (!O.emps.length || O.emps.indexOf(e.name) >= 0) && (e.rows.length || e.opening); });
   emps.forEach(function(e){ e.earned = sum(e.rows, function(r){ return r.earned; }); e.withdrawn = sum(e.rows, function(r){ return r.withdrawn; }); e.paid = sum(e.rows, function(r){ return r.paid; }); e.owed = r2(e.opening + e.earned - e.withdrawn + e.paid);
+   e.adv = r2(e.paid + (O.wd.length === 7 ? sum(Object.keys(map[e.name].days).filter(function(k){ return k < a; }), function(k){ return map[e.name].days[k].paid; }) : 0));
    });
 
   var days = keys.map(function(k){
@@ -307,17 +308,17 @@
    if(R.pur.length) s3.autoFilter = 'A5:E' + purLast;
   }
 
-  var state = function(v, n){ var d = daysTxt(Math.abs(v), rateOf(n), !rtl); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
+  var state = function(v, e){ var d = split(v, e.adv, rateOf(e.name), !rtl); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
   if(has('staff')){
-   var s4 = sheet(T_.staff, [22,15,14,14,15,15,34], C.red);
+   var s4 = sheet(T_.staff, [22,15,14,14,15,15,52], C.red);
    banner(s4, 7, T_.staff, period, C.red);
    table(s4, 5, [{t:T_.name, v:function(e){ return e.name; }, o:function(){ return {bold:true}; }}, {t:T_.opening, v:function(e){ return e.opening; }, fmt:EUR, total:true},
     {t:T_.earned, v:function(e){ return e.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(e){ return e.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(e){ return e.paid; }, fmt:EUR, total:true},
-    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed, e.name); }}], R.emps);
+    {t:T_.owed, v:function(e){ return e.owed; }, f:function(e, r){ return 'B' + r + '+C' + r + '-D' + r + '+E' + r; }, fmt:EUR, total:true, o:function(){ return {bold:true}; }}, {t:T_.state, v:function(e){ return state(e.owed, e); }}], R.emps);
   }
   if(has('emp')) R.emps.forEach(function(e){
    var s = sheet(T_.emp + e.name, [20,13,13,15,15,30], C.purple);
-   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed, e.name), C.purple);
+   banner(s, 6, '👤 ' + T_.sheet + ' ' + e.name, period + ' · ' + T_.owed + ': ' + e.owed.toFixed(2) + ' € ' + state(e.owed, e), C.purple);
    var bal = e.opening, rows = [{open:true, day:'', earned:0, withdrawn:0, paid:0, note:'', bal:bal}].concat(e.rows.map(function(r){ bal = r2(bal + r.earned - r.withdrawn + r.paid); return Object.assign({bal:bal}, r); }));
    table(s, 5, [{t:T_.day, v:function(r){ return r.open ? T_.opening : label(r.day); }, o:function(){ return {bold:true}; }}, {t:T_.earned, v:function(r){ return r.earned; }, fmt:EUR, total:true}, {t:T_.withdrawn, v:function(r){ return r.withdrawn; }, fmt:EUR, total:true}, {t:T_.paid, v:function(r){ return r.paid; }, fmt:EUR, total:true},
     {t:T_.balance, v:function(r){ return r.bal; }, f:function(r, n){ return r.open ? null : 'E' + (n - 1) + '+B' + n + '-C' + n + '+D' + n; }, fmt:EUR, o:function(){ return {bold:true}; }}, {t:T_.notes, v:function(r){ return r.note || ''; }, wrap:true}], rows, C.navy, C.lav);
@@ -522,8 +523,8 @@
    var led = await paged(function(){ return sb.from('staff_ledger').select('*').order('day').order('worker'); });
    var from = META.cutoff || '0000-00-00';
    var cash = await paged(function(){ return sb.from('cash_days').select('day,data').gte('day', from).order('day'); });
-   att.rows = led.filter(function(r){ return r.day === day; }); att.moves = {}; att.bal = {};
-   led.forEach(function(r){ att.bal[r.worker] = r2((att.bal[r.worker] || 0) + +r.earned - r.withdrawn + +r.paid); });
+   att.rows = led.filter(function(r){ return r.day === day; }); att.moves = {}; att.bal = {}; att.adv = {};
+   led.forEach(function(r){ att.adv[r.worker] = r2((att.adv[r.worker] || 0) + +r.paid); att.bal[r.worker] = r2((att.bal[r.worker] || 0) + +r.earned - r.withdrawn + +r.paid); });
    cash.forEach(function(row){ if(!META.cutoff || row.day < META.cutoff) return; ((row.data || {}).moves || []).forEach(function(m){ if(m.reason !== WAGE) return; var w = whoIs(m.note); att.bal[w] = r2((att.bal[w] || 0) - m.amount); if(row.day === day) att.moves[w] = r2((att.moves[w] || 0) + +m.amount); }); });
    paint();
   }catch(e){ if(b) b.innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; }
@@ -533,7 +534,7 @@
   h += META.workers.filter(function(w){ return w.active; }).map(function(w){
    var r = att.rows.filter(function(x){ return x.worker === w.name; })[0], on = !!(r && +r.earned), bal = att.bal[w.name] || 0;
    var inp = function(k, lab, v){ return '<label>' + lab + ' <input type="number" inputmode="decimal" step="any" data-k="' + k + '" value="' + (v ? +v : '') + '"></label>'; };
-   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (daysTxt(Math.abs(bal), +w.rate) ? ' (' + daysTxt(Math.abs(bal), +w.rate) + ')' : '') + '</span></div>' +
+   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (split(bal, att.adv[w.name] || 0, +w.rate) ? '<small>' + split(bal, att.adv[w.name] || 0, +w.rate) + '</small>' : '') + '</span></div>' +
     '<div class="f">' + inp('earned', 'اليومية', on ? r.earned : w.rate) + inp('paid', 'دفع / أخدت', r && r.paid) + inp('withdrawn', 'سحب بره الدرج', r && r.withdrawn) + '</div>' +
     (att.moves[w.name] ? '<small>💵 سحب من الدرج النهارده: ' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
   }).join('');
@@ -574,6 +575,13 @@
   if(r) p.push(r + ' €');
   return p.join(' + ');
  }
+ /* b38.188: «دفع / أخدت» = سلفة/حساب تاني، مش أيام شغل: الأيام = الرصيد من غيرها */
+ function split(total, adv, rate, it){
+  var days = r2(total - adv), p = [], d = daysTxt(Math.abs(days), rate, it);
+  if(days) p.push((days < 0 ? (it ? 'anticipate ' : 'مأخوذ مقدم ') : '') + (d || Math.abs(days) + ' €') + (days > 0 && d ? ' = ' + days + ' €' : ''));
+  if(adv) p.push((it ? (adv > 0 ? 'anticipo dato ' : 'anticipo preso ') : (adv > 0 ? 'سلفة له ' : 'سلفة عليه ')) + Math.abs(adv) + ' €');
+  return p.join(' + ');
+ }
  function rateOf(n){ var w = META.workers.filter(function(x){ return x.name === n; })[0]; return w ? +w.rate || 0 : 0; }
  async function wageInfo(cur, note){
   await meta();
@@ -586,7 +594,7 @@
   cash.forEach(function(row){ if(row.day === cur.day || !META.cutoff) return; drawn = r2(drawn + sum(((row.data || {}).moves || []).filter(mine), function(m){ return m.amount; })); });
   var row = led.filter(function(r){ return r.day === cur.day; })[0];
   return {name:name, day:cur.day, rate:rateOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
-   bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn)};
+   bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn), adv:sum(led, function(r){ return r.paid; })};
  }
  function askWage(I, amt, hourly){
   return new Promise(function(done){
@@ -608,8 +616,9 @@
     var h = '<div><span>من يومية النهارده</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
     if(old) h += '<div><span>من الأيام القديمة</span><b>' + old + ' €</b></div>';
     if(rest) h += '<div><span>فاضل من النهارده</span><b>' + rest + ' €</b></div>';
-    var d = daysTxt(Math.abs(after), I.rate);
-    h += '<div class="tot"><span>' + (after < 0 ? '🔴 عليه' : '🟢 الباقي له') + '</span><b>' + Math.abs(after) + ' €' + (d ? '<small>' + d + '</small>' : '') + '</b></div>';
+    var days = r2(after - I.adv), d = daysTxt(Math.abs(days), I.rate);
+    h += '<div class="tot"><span>' + (days < 0 ? '🔴 أخد مقدم' : '🟢 أيام باقية له') + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
+    if(I.adv) h += '<div><span>' + (I.adv > 0 ? 'سلفة له (لوحدها)' : 'سلفة عليه (لوحدها)') + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>الإجمالي</span><b>' + (after < 0 ? 'عليه ' : 'له ') + Math.abs(after) + ' €</b></div>';
     q('[data-s]').innerHTML = h;
     q('[data-yes]').disabled = !(v.amt > 0);
    };
