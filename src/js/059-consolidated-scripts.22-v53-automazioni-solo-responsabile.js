@@ -59,13 +59,14 @@ async function push(){
    }
   }
   d.cfg=CFG;
-  var w=await sb.from('bp36_data').upsert({key:KEY,data:d,updated_at:new Date().toISOString()});
+  var w=/^(kitchen|driver)$/.test(String(window.BP_ROLE||''))?{error:1}:await sb.from('bp36_data').upsert({key:KEY,data:d,updated_at:new Date().toISOString()});
   shared=!(w&&w.error); if(shared){BASE=JSON.stringify(CFG);KV=d}
  }catch(e){shared=false}
  paintPanel();
 }
 async function kvSet(field,fn){
  try{
+  if(/^(kitchen|driver)$/.test(String(window.BP_ROLE||''))) return false;
   var R=await fetchRemote(); if(!R.ok) return false;
   var d=Object.assign({},R.raw); d[field]=fn(d[field]); if(!d.cfg) d.cfg=CFG;
   var w=await sb.from('bp36_data').upsert({key:KEY,data:d,updated_at:new Date().toISOString()});

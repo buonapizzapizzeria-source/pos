@@ -221,7 +221,7 @@ try{(function(){
    }else{
     res=await bookSave(v.p,v.n,v.a,v.t);
     if(res==='cancel')return;
-    if(!isNew&&res!=='cancel'&&confirm(L('Numero cambiato. Eliminare la vecchia scheda '+c.phone+'?','تغيّر الرقم. حذف السجل القديم '+c.phone+'؟'))){
+    if(!isNew&&res!=='cancel'&&window.BP_ROLE==='manager'&&confirm(L('Numero cambiato. Eliminare la vecchia scheda '+c.phone+'?','تغيّر الرقم. حذف السجل القديم '+c.phone+'؟'))){
      var del=await sb.from('customers').delete().eq('phone_key',key(c.phone));if(del.error)throw del.error;
      var i=customerDirectory.indexOf(c);if(i>=0)customerDirectory.splice(i,1);
     }

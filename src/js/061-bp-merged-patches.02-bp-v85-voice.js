@@ -418,7 +418,7 @@ function dstr(t){var d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('it-I
 function stat(c,m){var l=m[keyOf(c.phone,c.name,c.address)]||[],t=0,last=c.lastSeen||0;l.forEach(function(o){t+=Number(o.total||0);var x=+new Date(o.created_at||o.date||0);if(x>last)last=x});return {l:l,n:Math.max(l.length,c.ordersCount||0),t:t,last:last}}
 function wa(p){var k=pk(p);return k?'https://wa.me/'+(k.length<=10?'39'+k:k):'#'}
 /* ---- cloud (tabella opzionale customers) ---- */
-async function pushMany(cs){try{if(typeof sb==='undefined')return;var rows=cs.filter(function(c){return pk(c.phone).length>=6}).map(function(c){return {name:c.name||'',phone:c.phone,address:c.address||'',notes:c.note||'',last_seen:new Date(c.lastSeen||Date.now()).toISOString()}});
+async function pushMany(cs){try{if(typeof sb==='undefined'||/^(kitchen|driver)$/.test(String(window.BP_ROLE||'')))return;var rows=cs.filter(function(c){return pk(c.phone).length>=6}).map(function(c){return {name:c.name||'',phone:c.phone,address:c.address||'',notes:c.note||'',last_seen:new Date(c.lastSeen||Date.now()).toISOString()}});
  for(var i=0;i<rows.length;i+=200){var part=rows.slice(i,i+200),r=await sb.from('customers').upsert(part,{onConflict:'phone'});if(r.error){part.forEach(function(x){delete x.notes});r=await sb.from('customers').upsert(part,{onConflict:'phone'})}ST.cloud=r.error?'⚠️ solo su questo dispositivo':'☁️ sincronizzato'}
  if(!rows.length)ST.cloud=''}catch(e){ST.cloud='⚠️ solo su questo dispositivo'}draw()}
 function persist(){try{saveCustomerDirectoryToStorage()}catch(e){}}
