@@ -24,7 +24,7 @@
     if(r.error){DBST='off';return;}
     var remote=(r.data&&r.data[0]&&r.data[0].data&&r.data[0].data.map)||{},local=raw(),m=merge(local,remote);
     if(stable(m)!==stable(local)){save(m);if(onChange)onChange();}
-    if(stable(m)!==stable(remote)){if(!canWrite()){later(65000);return;}var w=await sb.from('bp36_data').upsert({key:key,data:{map:m},updated_at:new Date().toISOString()});lastW=Date.now();hist.push(lastW);if(w.error){DBST='off';return;}}
+    if(stable(m)!==stable(remote)&&!(key==='cust_prefs'&&/^(kitchen|driver)$/.test(String(window.BP_ROLE||'')))){if(!canWrite()){later(65000);return;}var w=await sb.from('bp36_data').upsert({key:key,data:{map:m},updated_at:new Date().toISOString()});lastW=Date.now();hist.push(lastW);if(w.error){DBST='off';return;}}
     DBST='on';
    }catch(e){DBST='off';}
    finally{busy=false;if(again){again=false;sync();}}

@@ -44,7 +44,7 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  return o;
  }
  function pushCfg(){
- var d = db(); if(!d) return;
+ var d = db(); if(!d || /^(kitchen|driver)$/.test(String(window.BP_ROLE||''))) return;
  var c = jget(CK, {}) || {};
  d.from('bp36_data').upsert({key: 'shop_cfg', data: c, updated_at: new Date().toISOString()}).then(function(r){ setSync(okRes(r) ? 'on' : 'off'); }, function(){ setSync('off'); });
  }

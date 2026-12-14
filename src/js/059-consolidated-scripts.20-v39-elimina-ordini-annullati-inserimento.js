@@ -2,8 +2,8 @@
 (function(){
  if(window.__bpV39) return; window.__bpV39 = 1;
  function warn(e){ try{ bpWarn(e); }catch(_){ console.warn('[v39]', e); } }
- function canDelete(){ return typeof BP_ROLE === 'undefined' || BP_ROLE === 'manager' || BP_ROLE === 'cashier'; }
- var RLS_HELP = '\n\nSe il messaggio parla di permessi (RLS), esegui in Supabase → SQL Editor:\n\ncreate policy "orders_delete" on orders for delete to authenticated using (true);\ncreate policy "order_items_delete" on order_items for delete to authenticated using (true);\ncreate policy "order_events_delete" on order_events for delete to authenticated using (true);';
+ function canDelete(){ return typeof BP_ROLE !== 'undefined' && BP_ROLE === 'manager'; } /* b38.183: eliminazione definitiva solo responsabile (la cassa annulla) */
+ var RLS_HELP = '\n\nL\'eliminazione definitiva è consentita solo al Responsabile.';
 
  async function chunked(ids, fn){
  for(var i = 0; i < ids.length; i += 100){

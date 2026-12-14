@@ -58,7 +58,7 @@
   function sched(ms){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
   function row(x){ return {capture_id: x.capture_id, order_id: x.order_id != null ? String(x.order_id) : null, device: x.device || "", user_email: x.user || "", lang: x.lang || "", entries: x.entries || [], heard_text: x.text || "", parsed: x.parsed || null, final: x.final || null, diff: x.diff || null, ok: x.ok == null ? null : !!x.ok, status: x.status || "open", created_at: x.ts, updated_at: iso()}; }
   async function flush(){
-    if(flushing || Date.now() < offUntil) return;
+    if(flushing || Date.now() < offUntil || /^(kitchen|driver)$/.test(String(window.BP_ROLE||''))) return;
     var client = null; try{ client = (typeof sb !== "undefined") ? sb : null; }catch(e){}
     if(!client || navigator.onLine === false) return;
     var q = qload(); if(!q.length) return;
