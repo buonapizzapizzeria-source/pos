@@ -33,7 +33,7 @@
    window.bpTwinOk = 1; /* b38.180: gia' confermato, niente seconda domanda */
   }
   g('csMvType').value = 'spesa'; g('csMvAmt').value = amt; g('csMvReason').value = 'Collaboratori / stipendi'; g('csMvNote').value = name;
-  await window.csAddMove();
+  if((await window.csAddMove()) === false) return; /* b38.187: annullato nella scheda giornata */
   try{ rdToast('✅ Stipendio registrato', name + ' · ' + eur(amt)); }catch(e){}
  }
  function hourly(x){
