@@ -322,7 +322,7 @@
  try{
  if(PEN_LIGHT && tag === 'EXTRA') return false; /* b38.106: ordine lungo = penna solo per SENZA e note, gli EXTRA restano in testo grande */
  if(!PEN.ready || PEN_CAP <= 0 || (this._penB || 0) > PEN_CAP){ this._penFail = true; return false; } /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
- var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
+ var W = Number(cfg.dots) || 576, fz = 40, lh = 46, ic = 32, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
  x.font = fz + 'px ' + PEN.fam;
  var lim = W - ind - 6, words = t.split(' '), lines = [], cur = '', mw = 0;
@@ -1432,6 +1432,7 @@ try{
       var W2 = Math.floor(cols / 2), pr = String(b.price || '').trim(), bd = ' ' + b.qty + ' ', ind = bd.length + 1;
       var LL = wrapText(d.c(String(b.name)).toUpperCase(), Math.max(6, W2 - ind), Math.max(6, W2 - ind), 0), k, done = false;
       var desc = b.desc ? d.c(String(b.desc)) : '';
+      var isMenu = /^MENU\b/.test(desc); if(isMenu) desc = desc.replace(/^MENU\s*/, ''); /* b38.182: MENU grande in negativo su riga propria (si vede subito: patatine + bibita) */
       d.gap(6);
       for(k = 0; k < LL.length; k++){
        d.st({b: 1, w: 2, h: 2});
@@ -1446,6 +1447,7 @@ try{
        }
       }
       if(!done && pr){ d.st({a: 'r', b: 1}); d.put(pr); }
+      if(isMenu){ d.gap(4); d.st({b: 1, w: 2, h: 2}); d.put(rep(' ', ind), true); rv(1); d.put(' MENU ', true); rv(0); d.put(''); }
      })();
      break;
     case 'mod':
