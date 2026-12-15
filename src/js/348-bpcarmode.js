@@ -67,6 +67,13 @@
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
    '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
  }
+ /* b38.200 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
+ function routeUrl(dl){
+  var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
+  var dest = a.pop();
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
+ }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
   var A = api(), ds = [], B = {}; if(A){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
@@ -77,7 +84,7 @@
    '<div class="cm-note">اللمس وانت واقف بس. وانت ماشي: سماع بس.</div><div class="cm-l">' +
    (calls ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' مكالمة من غير طلب</button>' : '') +
    (ds.length ? '<div class="cm-sec">🎙️ مسودات</div>' + ds.map(draftCard).join('') : '') +
-   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
+   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">🗺️ كل التوصيلات في مسار واحد (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
  }
@@ -133,7 +140,7 @@
   '#bpCarScr .cm-t{display:flex;justify-content:space-between;gap:8px;font-size:20px}#bpCarScr .cm-t span{font-size:14px;color:#98a2b3;white-space:nowrap}#bpCarScr .cm-s{font-size:15px;color:#d0d5dd;margin:4px 0;font-weight:700}' +
   '#bpCarScr ul{margin:6px 0;padding:0 20px 0 0;font-size:19px;line-height:1.6}#bpCarScr li i{font-style:normal;color:#fdb022;font-size:15px}#bpCarScr li.bad{color:#f97066}' +
   '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
-  '#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
+  '#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
  document.head.appendChild(st);
  function tick(){ try{ paintBtn(); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
