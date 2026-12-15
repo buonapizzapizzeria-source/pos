@@ -144,7 +144,7 @@
  function sheet(){
   var m = $('bpCdSheet'); if(!m) return;
   var list = open(); BUILT = {}; list.forEach(function(r){ BUILT[r.id] = build(r); });
-  var h = '<div class="cd-box"><div class="cd-hd"><b>🎙️ مسودات من المكالمات</b><button type="button" data-a="x">✕</button></div><div class="cd-l">' +
+  var h = '<div class="cd-box"><div class="cd-hd"><b>🎙️ مسودات من المكالمات</b><span><button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="cd-l">' +
    (list.map(function(r){ return cardHtml(BUILT[r.id]); }).join('') || '<div class="cd-ok">👍 مفيش مسودة مستنية</div>') + '</div></div>';
   if(h !== lastHtml){ lastHtml = h; var l = m.querySelector('.cd-l'), y = l ? l.scrollTop : 0, playing = m.querySelector('audio'); if(playing && !playing.paused) return; m.innerHTML = h; var l2 = m.querySelector('.cd-l'); if(l2) l2.scrollTop = y; }
  }
@@ -159,6 +159,7 @@
   if(e.target.id === 'bpCdSheet') return close();
   var btn = e.target.closest('button[data-a]'); if(!btn) return;
   var a = btn.getAttribute('data-a'); if(a === 'x') return close();
+  if(a === 'park'){ if(window.__bpPark) window.__bpPark.set('cd', true); close(); return paint(); }
   var card = btn.closest('.cd-c'); if(!card) return;
   var b = BUILT[card.getAttribute('data-id')]; if(!b) return;
   if(a === 'play') return listen(b, card);
@@ -183,17 +184,24 @@
  function paint(){
   var list = open(), p = $('bpCdPill');
   if(!mgr() || !list.length){ if(p) p.remove(); if($('bpCdSheet') && !list.length) close(); return; }
-  if(!p){ p = document.createElement('button'); p.id = 'bpCdPill'; p.type = 'button'; p.className = 'no-print'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', 'rtl'); p.onclick = openSheet; document.body.appendChild(p); }
+  if(!p){ p = document.createElement('button'); p.id = 'bpCdPill'; p.type = 'button'; p.className = 'no-print'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', 'rtl'); var PK = window.__bpPark; p.onclick = function(){ if(p.__sw && Date.now() - p.__sw < 500) return; if(PK && PK.is('cd')){ PK.set('cd', false); paint(); return; } openSheet(); }; if(PK) PK.bind(p, 'cd', paint); document.body.appendChild(p); }
+  var PK = window.__bpPark || {is:function(){ return false; }, set:function(){}};
+  var t0 = new Date(list[0].called_at || list[0].created_at).getTime();
+  if(PK.is('cd') && age(t0) >= 3) PK.set('cd', false); /* مسودة مستنية 3 دقايق: تتفتح لوحدها */
+  var park = PK.is('cd'); p.setAttribute('data-ic', '🎙️'); p.setAttribute('data-n', String(list.length));
+  var cn = 'no-print bpPk' + (park ? ' parked hot' : ''); if(p.className !== cn) p.className = cn;
   var h = '🎙️ ' + list.length + (list.length > 1 ? ' مسودات' : ' مسودة') + ' جاهزة';
   if(p.textContent !== h) p.textContent = h;
   if($('bpCdSheet')) sheet();
   alerts(list);
  }
+ window.__bpCdApi = {open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
  /* التنبيه بتاع «مكالمة من غير طلب» يسكت لو في مسودة مستنية لنفس الرقم (المسودة هي التنبيه) */
  window.__bpCdHas = function(k){ try{ return open().some(function(r){ return key(r.phone) === k; }); }catch(e){ return false; } };
 
  var st = document.createElement('style');
- st.textContent = '#bpCdPill{position:fixed;left:26px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:2147481100;width:auto;margin:0;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-weight:900;font-size:17px;color:#fff;background:#1e7f4f;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:cdP 1.2s infinite alternate}@keyframes cdP{to{transform:scale(1.06)}}' +
+ st.textContent = '#bpCdPill.parked.hot{background:#1e7f4f!important}' +
+  '#bpCdPill{position:fixed;left:26px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:2147481100;width:auto;margin:0;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-weight:900;font-size:17px;color:#fff;background:#1e7f4f;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:cdP 1.2s infinite alternate}@keyframes cdP{to{transform:scale(1.06)}}' +
   '#bpCdSheet{position:fixed;inset:0;z-index:2147482600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}' +
   '#bpCdSheet .cd-box{background:#f2f4f7;color:#101828;border-radius:18px 18px 0 0;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;padding:12px;box-sizing:border-box}' +
   '#bpCdSheet button{margin:0;width:auto;box-shadow:none;min-height:50px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;color:#101828;font-weight:900;font-size:15px;padding:0 12px}' +

@@ -1,0 +1,126 @@
+
+/* b38.193 · وضع العربية — مرحلة 3: شاشة «🚗 العربية» (للمدير بس)
+   أزرار كبيرة: المسودات (بقراءة صوتية بالإيطالي) + التوصيلات الجاية (خرايط · «أنا في الطريق» · «أنا تحت» · تم التسليم).
+   للاستخدام وانت واقف: اللمس وانت سايق ممنوع. القراءة الصوتية بس هي اللي ليها معنى وانت ماشي. */
+(function(){
+ 'use strict';
+ if(window.__bpCarMode) return; window.__bpCarMode = 1;
+ var SPK = 'bp_car_speak', spoken = {}, wake = null, lastSig = '';
+ function $(i){ return document.getElementById(i); }
+ function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
+ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+ function mgr(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ function api(){ return window.__bpCdApi || null; }
+ function brand(){ try{ return bpBrandName(); }catch(e){ return 'Pizzeria'; } }
+
+ /* ---------- كلام ---------- */
+ function say(t){ try{ if(!window.speechSynthesis || ls(SPK) === '0') return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'it-IT'; u.rate = 0.95; speechSynthesis.speak(u); }catch(e){} }
+ function draftText(b){
+  var p = b.parsed, L = b.lines.map(function(l){ return l.q + ' ' + l.name + (l.rem.length ? ', senza ' + l.rem.join(' e ') : '') + (l.add.length ? ', più ' + l.add.join(' e ') : ''); }).join('; ');
+  var col = b.lvl === 'g' ? 'Tutto chiaro.' : b.lvl === 'y' ? 'Da controllare.' : 'Attenzione, da correggere.';
+  return 'Nuova bozza' + (b.name ? ' di ' + b.name : '') + '. ' + L + '. ' + (p.orderType === 'Consegna' ? 'Consegna' + (p.address ? ' a ' + p.address : '') : p.orderType === 'Tavolo' ? 'Tavolo' : 'Asporto') + (p.deliveryTime ? ', alle ' + p.deliveryTime : '') + '. ' + col;
+ }
+
+ /* ---------- التوصيلات ---------- */
+ var OKST = {'Nuovo':1, 'In preparazione':1, 'Pronto':1, 'In consegna':1};
+ function stOf(o){ try{ return normStatus(o.status); }catch(e){ return o.status; } }
+ function isDeliv(o){ var t = String(o.order_type || '').toLowerCase(); return t.indexOf('consegna') >= 0 || t.indexOf('domicilio') >= 0; }
+ function minOf(o){
+  var t = ''; try{ t = splitTimeAndNotes(o.notes).time; }catch(e){}
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(t).trim()); if(m) return {m:+m[1] * 60 + +m[2], t:m[1].padStart(2, '0') + ':' + m[2]};
+  var d = o.created_at ? new Date(o.created_at) : new Date(); return {m:d.getHours() * 60 + d.getMinutes() + 25, t:'subito'};
+ }
+ function deliveries(){
+  var a = []; try{ a = (orders || []).filter(function(o){ return isDeliv(o) && o.address && OKST[stOf(o)]; }); }catch(e){}
+  return a.map(function(o){ var m = minOf(o); return {o:o, m:m.m, t:m.t}; }).sort(function(x, y){ return x.m - y.m; });
+ }
+ function mapsUrl(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }
+ function smsUrl(o, kind){
+  var tx = kind === 'here' ? 'Buonasera, sono il fattorino di ' + brand() + ': sono qui sotto con il suo ordine.' : 'Buonasera, sono il fattorino di ' + brand() + ': sono in arrivo con il suo ordine, tra pochi minuti.';
+  return 'sms:' + String(o.phone || '').replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent(tx);
+ }
+ function nextText(d){ var o = d.o; return 'Prossima consegna: ' + (o.customer_name || 'cliente') + ', ' + o.address + (d.t !== 'subito' ? ', alle ' + d.t : ', subito') + '.'; }
+
+ /* ---------- الشاشة ---------- */
+ function draftCard(b){
+  var p = b.parsed, lv = {g:'🟢', y:'🟡', r:'🔴'}[b.lvl];
+  var L = b.lines.map(function(l){ return '<li' + (l.bad ? ' class="bad"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + (l.rem.length ? ' <i>بدون ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + '</li>'; }).join('');
+  return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام') + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
+   '<div class="cm-b"><button type="button" data-a="dsay">🔊 اقرا</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">✓ ثبّت</button>' : '<button type="button" class="go y" data-a="dedit">✎ راجع</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
+ }
+ function delCard(d, i){
+  var o = d.o, s = stOf(o), pay = (o.payment_method ? String(o.payment_method) : '') + (o.total != null ? ' · €' + Number(o.total).toFixed(2) : '');
+  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || 'زبون') + '</b><span>' + esc(d.t === 'subito' ? 'دلوقتي' : d.t) + ' · ' + esc(s) + '</span></div>' +
+   '<div class="cm-s">📍 ' + esc(o.address) + '</div><div class="cm-s">' + esc(pay) + '</div>' +
+   '<div class="cm-b"><a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
+ }
+ function render(){
+  var m = $('bpCarScr'); if(!m) return;
+  var A = api(), ds = [], B = {}; if(A){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
+  var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
+  m.__B = B; m.__D = dl;
+  var on = ls(SPK) !== '0';
+  var h = '<div class="cm-box"><div class="cm-h"><b>🚗 وضع العربية</b><span><button type="button" data-a="spk">' + (on ? '🔊 الصوت شغال' : '🔇 الصوت مقفول') + '</button> <button type="button" data-a="x">✕</button></span></div>' +
+   '<div class="cm-note">اللمس وانت واقف بس. وانت ماشي: سماع بس.</div><div class="cm-l">' +
+   (calls ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' مكالمة من غير طلب</button>' : '') +
+   (ds.length ? '<div class="cm-sec">🎙️ مسودات</div>' + ds.map(draftCard).join('') : '') +
+   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
+  if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
+  ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
+ }
+ async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
+ function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
+ function close(){ var m = $('bpCarScr'); if(m) m.remove(); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
+ function openScr(){
+  if(!mgr()) return; if($('bpCarScr')) return;
+  var m = document.createElement('div'); m.id = 'bpCarScr'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
+  m.addEventListener('click', onClick); document.body.appendChild(m);
+  var A = api(); if(A){ A.load(); } /* المسودات الموجودة وقت الفتح متتقراش تلقائي (بس اللي بتوصل والشاشة مفتوحة) */
+  try{ (A ? A.open() : []).forEach(function(r){ spoken[r.id] = 1; }); }catch(e){}
+  render(); wakeOn(); paintBtn();
+ }
+ async function onClick(e){
+  var el = e.target.closest('[data-a]'); if(!el) return; var a = el.getAttribute('data-a'), m = $('bpCarScr'); if(!m) return;
+  if(a === 'x') return close();
+  if(a === 'spk'){ ls(SPK, ls(SPK) === '0' ? '1' : '0'); if(ls(SPK) === '0'){ try{ speechSynthesis.cancel(); }catch(_){} } lastSig = ''; return render(); }
+  if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
+  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0)); return; }
+  var c = el.closest('.cm-c'); if(!c) return;
+  var A = api(), B = (m.__B || {})[c.getAttribute('data-d')];
+  if(a === 'dsay' && B) return say(draftText(B));
+  if(a === 'dno' && B){ await A.dismiss(B); lastSig = ''; return render(); }
+  if(a === 'dok' && B){ close(); return A.confirm(B); }
+  if(a === 'dedit' && B){ close(); return A.confirm(Object.assign({}, B, {lvl:'y'})); }
+  var oid = c.getAttribute('data-o'); if(!oid) return;
+  if(a === 'out' || a === 'done'){
+   var st = a === 'out' ? 'In consegna' : 'Completato';
+   if(a === 'done' && !confirm('تأكيد: تم التسليم؟')) return;
+   el.disabled = true;
+   try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert('ما اتحفظش: اتأكد من النت'); }
+   lastSig = ''; render();
+  }
+ }
+
+ /* ---------- التبويبة على الحافة (من غير ما تطغى على حاجة) ---------- */
+ function paintBtn(){
+  var b = $('bpCarBtn');
+  if(!mgr() || $('bpCarScr')){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = 'وضع العربية'; b.onclick = openScr; document.body.appendChild(b); }
+ }
+ var st = document.createElement('style');
+ st.textContent = '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
+  '#bpCarScr{position:fixed;inset:0;z-index:2147482400;background:#0b1220;color:#f2f4f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}' +
+  '#bpCarScr .cm-box{display:flex;flex-direction:column;min-height:0;flex:1}#bpCarScr button,#bpCarScr a{margin:0;width:auto;box-shadow:none;min-height:62px;border-radius:14px;border:2px solid #344054;background:#1d2939;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}' +
+  '#bpCarScr .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:8px 2px}#bpCarScr .cm-h button{min-height:46px;font-size:14px;white-space:nowrap}#bpCarScr .cm-h span{display:flex;gap:6px}#bpCarScr .cm-note{font-size:12px;color:#98a2b3;margin:0 2px 6px}#bpCarScr .cm-l{overflow:auto;flex:1 1 auto;min-height:0}' +
+  '#bpCarScr .cm-sec{font-weight:900;color:#98a2b3;margin:12px 4px 6px;font-size:14px}#bpCarScr .cm-ok{text-align:center;padding:26px;font-weight:900;color:#98a2b3}' +
+  '#bpCarScr .cm-c{background:#161f33;border-radius:16px;padding:12px;margin-bottom:10px;border-right:8px solid #475467}#bpCarScr .cm-c.next{border-color:#12b76a}#bpCarScr .cm-c.dg{border-color:#12b76a}#bpCarScr .cm-c.dy{border-color:#f79009}#bpCarScr .cm-c.dr{border-color:#f04438}' +
+  '#bpCarScr .cm-t{display:flex;justify-content:space-between;gap:8px;font-size:20px}#bpCarScr .cm-t span{font-size:14px;color:#98a2b3;white-space:nowrap}#bpCarScr .cm-s{font-size:15px;color:#d0d5dd;margin:4px 0;font-weight:700}' +
+  '#bpCarScr ul{margin:6px 0;padding:0 20px 0 0;font-size:19px;line-height:1.6}#bpCarScr li i{font-style:normal;color:#fdb022;font-size:15px}#bpCarScr li.bad{color:#f97066}' +
+  '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
+  '#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
+ document.head.appendChild(st);
+ function tick(){ try{ paintBtn(); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
+ document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
+ setInterval(tick, 3000);
+})();
