@@ -69,7 +69,7 @@ try{(function(){
  /* b38.20: ogni chiamata è collegata a cliente, ordine e reclami; «senza ordine» da seguire */
  var ORD=[],CMP=[],OPEN={},lastHtml='',ctxAt=0,ctxDays=0;
  /* b38.21: impostazioni del registro (condivise tra i dispositivi, campo clset) */
- var DEF={minSec:20,wait:6,hl:true},SETKEY='bp_cl_set';
+ var DEF={minSec:20,wait:3,hl:true},SETKEY='bp_cl_set';
  function num(v,lo,hi,d){v=parseInt(v,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))}
  function cfg(){
   var a=null,b=null;try{a=JSON.parse(localStorage.getItem(SETKEY)||'null')}catch(e){}
@@ -101,7 +101,7 @@ try{(function(){
    if(e.target===m||e.target.id==='cs_x')return closeSet();
    if(e.target.id==='cs_def')return apply({minSec:DEF.minSec,wait:DEF.wait,hl:DEF.hl});
    var b=e.target.closest('button[data-s]');
-   if(b){var c=read(),f=b.getAttribute('data-s');c[f]+=+b.getAttribute('data-d')*(f==='minSec'?5:1);c.minSec=num(c.minSec,0,600,20);c.wait=num(c.wait,1,180,6);apply(c)}
+   if(b){var c=read(),f=b.getAttribute('data-s');c[f]+=+b.getAttribute('data-d')*(f==='minSec'?5:1);c.minSec=num(c.minSec,0,600,20);c.wait=num(c.wait,1,180,3);apply(c)}
   });
  }
  function ago(t){
@@ -290,6 +290,8 @@ try{(function(){
   finally{loading=false}
  }
  window.__bpClRender=function(){try{render()}catch(e){}};
+ /* b38.191: la lista «da chiudere» (346) usa la stessa logica del registro */
+ window.__bpClCore={merged:merged,stateOf:stateOf,key:key,kv:kv,byKey:byKey,cfg:cfg,newOrder:newOrder,nameOf:nameOf,inq:function(ph){var a=window.__bpAuto,k=key(ph);if(!a||!a.kvSet||k.length<6)return Promise.resolve(false);lateAt=0;return a.kvSet('inq',function(o){o=o||{};var cut=Date.now()-31*864e5;Object.keys(o).forEach(function(x){if(o[x]<cut)delete o[x]});o[k]=Date.now();return o})},refresh:function(){lateAt=0;try{badge();if(tabOpen())load()}catch(e){}}};
  function tabOpen(){var t=$(TAB);return !!t&&!t.classList.contains('hidden')}
  function markSeen(){try{localStorage.setItem(SEEN,new Date().toISOString())}catch(e){}setBadge(0)}
  function setBadge(n){var b=$('callsMissBadge');if(!b)return;b.textContent=n;b.style.display=n>0?'':'none'}
