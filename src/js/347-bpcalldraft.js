@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  if(window.__bpCallDraft) return; window.__bpCallDraft = 1;
- var SND = 'bp_ct_sound', MUTE = 'bp_ct_mute', HIDE = 'bp_cd_hide';
+ var ROWSOLD = {}, SND = 'bp_ct_sound', MUTE = 'bp_ct_mute', HIDE = 'bp_cd_hide';
  var ROWS = [], loading = false, lastLoad = 0, lastAlert = 0, seen = {}, audio = null, firstLoad = true;
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
@@ -198,6 +198,48 @@
   if($('bpCdSheet')) sheet();
   alerts(list);
  }
+
+ /* ---------- المسودات القديمة: رجّع أي مسودة (آخر 7 أيام) بزرار ---------- */
+ var ST = {new:'🟢 جاهزة', confirmed:'✅ اتثبتت', dismissed:'🚫 اتجاهلت', error:'⚠️ خطأ'};
+ function sumItems(d){ try{ return (d.items || []).map(function(i){ return (i.qty || 1) + '× ' + i.name; }).join(' · '); }catch(e){ return ''; } }
+ async function openOld(){
+  if(!mgr()) return; var o = $('bpCdOld'); if(o) o.remove();
+  o = document.createElement('div'); o.id = 'bpCdOld'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
+  o.innerHTML = '<div class="od-box"><div class="od-hd"><b>🗂️ مسودات المكالمات (7 أيام)</b><button type="button" data-o="x">✕</button></div><div class="od-l">… بحمّل</div></div>';
+  o.addEventListener('click', oldClick); document.body.appendChild(o);
+  var rows = [];
+  try{ var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('created_at', {ascending:false}).limit(40); rows = r.data || []; }catch(e){}
+  var l = o.querySelector('.od-l'); if(!l) return;
+  ROWSOLD = {}; rows.forEach(function(x){ ROWSOLD[x.id] = x; });
+  l.innerHTML = rows.length ? rows.map(function(x){
+   var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (d.customer || x.caller_label || x.phone || 'مجهول');
+   return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (ST[x.status] || esc(x.status)) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
+    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (x.status !== 'new' ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
+  }).join('') : '<div class="od-ok">مفيش مسودات</div>';
+ }
+ async function oldClick(e){
+  var b = e.target.closest('button[data-o]'), o = $('bpCdOld'); if(e.target === o) return o.remove(); if(!b) return;
+  var a = b.getAttribute('data-o'); if(a === 'x') return o.remove();
+  var c = b.closest('.od-c'); if(!c) return; var id = c.getAttribute('data-id');
+  if(a === 'back'){
+   b.disabled = true;
+   try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتحفظش'; return; }
+   o.remove(); lastLoad = 0; await load(); try{ toast('↩️ المسودة رجعت'); }catch(_){}
+  }
+  if(a === 'play'){
+   var box = c.querySelector('.cd-au'); if(box.firstChild){ box.innerHTML = ''; return; }
+   try{ var u = await sb.storage.from('call-recordings').createSignedUrl((ROWSOLD[id] || {}).file_path || '', 600); if(u && u.data && u.data.signedUrl){ var au = document.createElement('audio'); au.controls = true; au.autoplay = true; au.style.width = '100%'; au.src = u.data.signedUrl; box.appendChild(au); } }catch(_){}
+  }
+ }
+
+ function mountOld(){
+  try{
+   if(!mgr()) return; var bar = document.querySelector('#voiceOrderBox .voice-actions-bar'); if(!bar || $('bpCdOldBtn')) return;
+   var b = document.createElement('button'); b.type = 'button'; b.id = 'bpCdOldBtn'; b.className = 'voice-btn bp-keep'; b.textContent = '🗂️ مسودات'; b.title = 'مسودات المكالمات القديمة';
+   b.style.cssText = 'background:linear-gradient(135deg,#475467,#344054)!important;color:#fff'; b.onclick = openOld; bar.appendChild(b);
+  }catch(e){}
+ }
+ setInterval(mountOld, 1500);
  window.__bpCdApi = {open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
  /* التنبيه بتاع «مكالمة من غير طلب» يسكت لو في مسودة مستنية لنفس الرقم (المسودة هي التنبيه) */
  window.__bpCdHas = function(k){ try{ return open().some(function(r){ return key(r.phone) === k; }); }catch(e){ return false; } };
@@ -208,6 +250,7 @@
   '#bpCdSheet{position:fixed;inset:0;z-index:2147482600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}' +
   '#bpCdSheet .cd-box{background:#f2f4f7;color:#101828;border-radius:18px 18px 0 0;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;padding:12px;box-sizing:border-box}' +
   '#bpCdSheet button{margin:0;width:auto;box-shadow:none;min-height:50px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;color:#101828;font-weight:900;font-size:15px;padding:0 12px}' +
+  '#bpCdOld{position:fixed;inset:0;z-index:2147482700;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center}#bpCdOld .od-box{background:#f2f4f7;width:100%;max-width:560px;max-height:88vh;border-radius:22px 22px 0 0;padding:12px;display:flex;flex-direction:column;color:#101828}#bpCdOld .od-hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}#bpCdOld button{color:#101828;min-height:46px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;font-weight:800;font-size:14px;padding:0 12px;margin:0;width:auto}#bpCdOld .od-l{overflow:auto;flex:1}#bpCdOld .od-c{background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}#bpCdOld .od-t{display:flex;justify-content:space-between;gap:8px;font-size:16px}#bpCdOld .od-t span{color:#667085;font-size:13px}#bpCdOld .od-s{font-size:13px;color:#475467;margin:3px 0}#bpCdOld .od-i{font-size:14px;margin:4px 0}#bpCdOld .od-b{display:flex;gap:8px}#bpCdOld .od-b button{flex:1}#bpCdOld .go{background:#1e7f4f!important;color:#fff!important;border-color:#1e7f4f}#bpCdOld .od-ok{text-align:center;padding:24px;color:#667085}' +
   '#bpCdSheet .cd-hd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}#bpCdSheet .cd-l{overflow:auto;flex:1 1 auto;min-height:0}' +
   '#bpCdSheet .cd-c{background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;border-right:7px solid #1e7f4f}#bpCdSheet .cd-c.ly{border-color:#f79009}#bpCdSheet .cd-c.lr{border-color:#d92d20}' +
   '#bpCdSheet .cd-t{display:flex;justify-content:space-between;gap:8px;font-size:18px}#bpCdSheet .cd-t span{font-size:13px;color:#667085;white-space:nowrap}#bpCdSheet .cd-s{font-size:13px;color:#475467;margin:2px 0 6px;font-weight:700}' +
