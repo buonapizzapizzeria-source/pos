@@ -2765,7 +2765,8 @@
   {
    "type": "script",
    "files": [
-    "js/343-bpcashhelp.js"
+    "js/343-bpcashhelp.js",
+    "js/345-bpsolo.js"
    ],
    "open": "<script id=\"bpCashHelp\">",
    "tail": "</script>\n"
