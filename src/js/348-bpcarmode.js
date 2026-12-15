@@ -37,6 +37,8 @@
  function mapsUrl(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }
  function smsUrl(o, kind){
   var tx = kind === 'here' ? 'Buonasera, sono il fattorino di ' + brand() + ': sono qui sotto con il suo ordine.' : 'Buonasera, sono il fattorino di ' + brand() + ': sono in arrivo con il suo ordine, tra pochi minuti.';
+  var tu = ''; try{ if(kind !== 'here' && typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
+  if(tu) tx += ' Può seguirmi qui: ' + tu;
   return 'sms:' + String(o.phone || '').replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent(tx);
  }
  function nextText(d){ var o = d.o; return 'Prossima consegna: ' + (o.customer_name || 'cliente') + ', ' + o.address + (d.t !== 'subito' ? ', alle ' + d.t : ', subito') + '.'; }
@@ -67,7 +69,7 @@
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
    '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
  }
- /* b38.200 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.201 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';

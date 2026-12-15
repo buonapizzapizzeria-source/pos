@@ -124,7 +124,7 @@
   if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(2); }
  }
 
- /* b38.200 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
+ /* b38.201 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
  function pzUnits(items){ var n = 0; (items || []).forEach(function(i){ try{ var nm = i.product_name || i.name || ''; if(bpIsSvc(nm)) return; if(bpStation3(nm) === 'pizza') n += Number(i.quantity || i.qty || 1) || 1; }catch(e){} }); return n; }
  function etaInfo(b){
   var open = [], ahead = 0;
