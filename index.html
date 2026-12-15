@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-15-b38.203 (carrello: righe e prezzi piu chiari, lista sempre visibile) -->
+<!-- BUILD: voice-v2026-12-15-b38.204 (carrello: righe e prezzi piu chiari, lista sempre visibile) -->
 <!-- BUILD: voice-v2026-12-12-b38.174 (order.html: il «Menu» online è contato dal server) -->
 <!-- BUILD: voice-v2026-12-12-b38.173 (order.html: impronta del menu ogni 30 s invece del menu intero ogni 6 s; controllo prezzi prima di inviare) -->
 <!-- BUILD: voice-v2026-12-12-b38.172 (foto tessere aggiornate sul posto, filtri Ordini e barra ⚡/⛔ montati al DOMContentLoaded, il sipario ignora elementi nascosti; resto invariato) -->
@@ -65,7 +65,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Lodi Vecchio" -> "Via Roma 10, Lodi Vecchio"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-15-b38.203";</script>
+<script>window.BP_BUILD="voice-v2026-12-15-b38.204";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1555,7 +1555,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.203
+ POS Pro v94 · b38.204
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9716,7 +9716,7 @@ html.pos64 body #newTab #cart .cartrow .muted:not(#_){display:flex!important;jus
 html.pos64.bpcp body #newTab #cart .cartrow .muted strong:not(#_),html.pos64 body #newTab #cart .cartrow .muted strong:not(#_){font-size:22px!important;font-weight:900!important;line-height:1.1;padding:2px 12px!important;white-space:nowrap}
 html.pos64 body #newTab #cart .cartrow .qty strong:not(#_){font-size:21px!important}
 
-/* b38.203 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
+/* b38.204 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
 html.pos64.bpcp-row body #p64Bar:not(#_){display:flex!important;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch}
 html.pos64.bpcp-row body #p64Bar:not(#_)::-webkit-scrollbar{display:none}
 html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:1 1 0;min-width:0;height:40px;padding:0 3px!important;display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:row}
@@ -9732,7 +9732,7 @@ html.pos64.bpcp-row.bpcp-mo body #p64Bar:not(#_) #bpcpMore{background:var(--bp-b
 #bpcpSet .cr [data-pin]{min-height:36px;padding:0 10px;border:0;border-radius:10px;background:#f4ede1;font-weight:800;font-size:12px;color:#5a3a1a}
 #bpcpSet .cr [data-pin].on{background:#d1fadf;color:#067647}
 
-/* b38.203 · على الموبايل الأزرار ما بتتضغطش لحد ما تتقطع: كل زرار بعرضه الطبيعي والشريط بيتسحب بالصباع يمين وشمال */
+/* b38.204 · على الموبايل الأزرار ما بتتضغطش لحد ما تتقطع: كل زرار بعرضه الطبيعي والشريط بيتسحب بالصباع يمين وشمال */
 @media (max-width:700px){
 html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:0 0 auto;padding:0 12px!important;min-width:44px}
 html.pos64.bpcp-row body #p64Bar:not(#_) [data-w=cust]{flex:0 0 auto}
@@ -58432,7 +58432,7 @@ try{(function(){
   if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(2); }
  }
 
- /* b38.203 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
+ /* b38.204 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
  function pzUnits(items){ var n = 0; (items || []).forEach(function(i){ try{ var nm = i.product_name || i.name || ''; if(bpIsSvc(nm)) return; if(bpStation3(nm) === 'pizza') n += Number(i.quantity || i.qty || 1) || 1; }catch(e){} }); return n; }
  function etaInfo(b){
   var open = [], ahead = 0;
@@ -58607,7 +58607,26 @@ try{(function(){
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
- function mgr(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ function mgr(){ /* compat */ return canCar(); }
+ function mgrOld(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ function role(){ return document.body.getAttribute('data-role') || ''; }
+ function canCar(){ var r = role(), app = $('app'); return !!app && !app.classList.contains('hidden') && (r === 'manager' || r === 'driver'); }
+ /* b38.204 · لغة الشاشة: عربي/إيطالي (السواق الافتراضي إيطالي، المدير عربي). الصوت إيطالي دايمًا. */
+ var LNG = 'bp_car_lang';
+ function lang(){ var v = ls(LNG); return v === 'it' || v === 'ar' ? v : (role() === 'driver' ? 'it' : 'ar'); }
+ var TX = {
+  title:['🚗 وضع العربية', '🚗 Modalità auto'], on:['🔊 الصوت شغال', '🔊 Voce attiva'], off:['🔇 الصوت مقفول', '🔇 Voce spenta'],
+  note:['اللمس وانت واقف بس. وانت ماشي: سماع بس.', 'Tocca solo da fermo. Mentre guidi: solo ascolto.'],
+  calls:['مكالمة من غير طلب', 'chiamate senza ordine'], drafts:['🎙️ مسودات', '🎙️ Bozze'], dels:['🛵 التوصيلات الجاية', '🛵 Prossime consegne'],
+  nsay:['🔊 اقرا اللي جاي', '🔊 Leggi la prossima'], route:['🗺️ كل التوصيلات في مسار واحد', '🗺️ Tutte le consegne in un percorso'],
+  none:['مفيش توصيلات مفتوحة', 'Nessuna consegna aperta'], cust:['زبون', 'Cliente'], now:['دلوقتي', 'subito'],
+  late:['متأخر بـ {n} دقيقة', 'in ritardo di {n} min'], left:['باقي {n} دقيقة', 'tra {n} min'],
+  call:['📞 اتصل', '📞 Chiama'], map:['🧭 خرايط', '🧭 Mappa'], out:['🛵 خرجت', '🛵 Sono partito'], way:['📩 في الطريق', '📩 In arrivo'], here:['📩 أنا تحت', '📩 Sono qui'], done:['✅ تم التسليم', '✅ Consegnato'],
+  fail:['ما اتحفظش: اتأكد من النت', 'Non salvato: controlla la connessione'],
+  cash:['💶 كاش تحصّله', '💶 Contanti da incassare'], pos:['💳 POS', '💳 POS'], paid:['✅ مدفوع', '✅ Già pagato'], ord:['أوردر', 'ordini'],
+  read:['🔊 اقرا', '🔊 Leggi'], ok:['✓ ثبّت', '✓ Conferma'], rev:['✎ راجع', '✎ Rivedi'], without:['بدون', 'senza'], tav:['طاولة', 'Tavolo'], asp:['استلام', 'Asporto']
+ };
+ function T(k, n){ var x = (TX[k] || [k, k])[lang() === 'it' ? 1 : 0]; return n === undefined ? x : x.replace('{n}', n); }
  function api(){ return window.__bpCdApi || null; }
  function brand(){ try{ return bpBrandName(); }catch(e){ return 'Pizzeria'; } }
 
@@ -58644,9 +58663,9 @@ try{(function(){
  /* ---------- الشاشة ---------- */
  function draftCard(b){
   var p = b.parsed, lv = {g:'🟢', y:'🟡', r:'🔴'}[b.lvl];
-  var L = b.lines.map(function(l){ return '<li' + (l.bad ? ' class="bad"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + (l.rem.length ? ' <i>بدون ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + '</li>'; }).join('');
-  return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام') + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
-   '<div class="cm-b"><button type="button" data-a="dsay">🔊 اقرا</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">✓ ثبّت</button>' : '<button type="button" class="go y" data-a="dedit">✎ راجع</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
+  var L = b.lines.map(function(l){ return '<li' + (l.bad ? ' class="bad"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + (l.rem.length ? ' <i>' + T('without') + ' ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + '</li>'; }).join('');
+  return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? T('tav') : T('asp')) + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
+   '<div class="cm-b"><button type="button" data-a="dsay">' + T('read') + '</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">' + T('ok') + '</button>' : '<button type="button" class="go y" data-a="dedit">' + T('rev') + '</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
  }
  function itemsLine(o){
   try{ var its = (typeof itemsByOrder !== 'undefined' && itemsByOrder.get(o.id) || []).filter(function(x){ return !(typeof bpIsSvc === 'function' && bpIsSvc(x.product_name)); });
@@ -58654,27 +58673,27 @@ try{(function(){
  }
  function lateTxt(d){
   if(d.t === 'subito') return ''; var n = new Date(), now = n.getHours() * 60 + n.getMinutes(), df = now - d.m;
-  return df > 0 ? 'متأخر بـ ' + df + ' دقيقة' : (df > -60 ? 'باقي ' + (-df) + ' دقيقة' : '');
+  return df > 0 ? T('late', df) : (df > -60 ? T('left', -df) : '');
  }
  function delCard(d, i){
-  var o = d.o, s = stOf(o), late = lateTxt(d), isLate = late.indexOf('متأخر') === 0, tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
+  var o = d.o, s = stOf(o), late = lateTxt(d), isLate = (/^(متأخر|in ritardo)/).test(late), tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
   try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; }catch(e){}
   var tot = ''; try{ tot = euro(o.total); }catch(e){ tot = '€' + Number(o.total || 0).toFixed(2); }
   var it = itemsLine(o);
-  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || 'زبون') + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
-   '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? 'دلوقتي' : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
+  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || T('cust')) + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
+   '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? T('now') : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
    '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
-   '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
+   '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">' + T('out') + '</button>' : '') + '</div>' +
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
- /* b38.203 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.204 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
  }
- /* b38.203 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
+ /* b38.204 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
  function giroTally(list){
   var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
   list.forEach(function(o){
@@ -58687,40 +58706,43 @@ try{(function(){
   });
   return t;
  }
+ function ordW(n){ return lang() === 'it' ? (n === 1 ? 'ordine' : 'ordini') : T('ord'); }
  function tallyHtml(list){
   if(!list.length) return '';
   var t = giroTally(list), e = function(n){ try{ return euro(n); }catch(_){ return n.toFixed(2) + ' €'; } };
-  return '<div class="cm-tally"><div><b>💶 كاش تحصّله</b><span>' + e(t.cash) + ' · ' + t.nc + ' أوردر</span></div><div><b>💳 POS</b><span>' + e(t.pos) + ' · ' + t.np + ' أوردر</span></div><div><b>✅ مدفوع</b><span>' + e(t.paid) + ' · ' + t.np2 + ' أوردر</span></div></div>';
+  return '<div class="cm-tally"><div><b>' + T('cash') + '</b><span>' + e(t.cash) + ' · ' + t.nc + ' ' + ordW(t.nc) + '</span></div><div><b>' + T('pos') + '</b><span>' + e(t.pos) + ' · ' + t.np + ' ' + ordW(t.np) + '</span></div><div><b>' + T('paid') + '</b><span>' + e(t.paid) + ' · ' + t.np2 + ' ' + ordW(t.np2) + '</span></div></div>';
  }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
-  var A = api(), ds = [], B = {}; if(A){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
+  var isM = role() === 'manager', A = api(), ds = [], B = {}; if(A && isM){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
   var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
   m.__B = B; m.__D = dl;
   var on = ls(SPK) !== '0';
-  var h = '<div class="cm-box"><div class="cm-h"><b>🚗 وضع العربية</b><span><button type="button" data-a="spk">' + (on ? '🔊 الصوت شغال' : '🔇 الصوت مقفول') + '</button> <button type="button" data-a="x">✕</button></span></div>' +
-   '<div class="cm-note">اللمس وانت واقف بس. وانت ماشي: سماع بس.</div><div class="cm-l">' +
-   (calls ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' مكالمة من غير طلب</button>' : '') +
-   (ds.length ? '<div class="cm-sec">🎙️ مسودات</div>' + ds.map(draftCard).join('') : '') +
-   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">🗺️ كل التوصيلات في مسار واحد (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
+  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><span><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button> <button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button> <button type="button" data-a="x">✕</button></span></div>' +
+   '<div class="cm-note">' + T('note') + '</div><div class="cm-l">' +
+   (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
+   (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
+   '<div class="cm-sec">' + T('dels') + ' (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">' + T('nsay') + '</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">' + T('route') + ' (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">' + T('none') + '</div>') + '</div></div>';
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
+  m.setAttribute('dir', lang() === 'it' ? 'ltr' : 'rtl');
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
  }
  async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
  function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
  function close(){ var m = $('bpCarScr'); if(m) m.remove(); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
  function openScr(){
-  if(!mgr()) return; if($('bpCarScr')) return;
+  if(!canCar()) return; if($('bpCarScr')) return;
   var m = document.createElement('div'); m.id = 'bpCarScr'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
   m.addEventListener('click', onClick); document.body.appendChild(m);
-  var A = api(); if(A){ A.load(); } /* المسودات الموجودة وقت الفتح متتقراش تلقائي (بس اللي بتوصل والشاشة مفتوحة) */
-  try{ (A ? A.open() : []).forEach(function(r){ spoken[r.id] = 1; }); }catch(e){}
+  var A = api(); if(A && role() === 'manager'){ A.load(); } /* المسودات الموجودة وقت الفتح متتقراش تلقائي (بس اللي بتوصل والشاشة مفتوحة) */
+  try{ (A && role() === 'manager' ? A.open() : []).forEach(function(r){ spoken[r.id] = 1; }); }catch(e){}
   render(); wakeOn(); paintBtn();
  }
  async function onClick(e){
   var el = e.target.closest('[data-a]'); if(!el) return; var a = el.getAttribute('data-a'), m = $('bpCarScr'); if(!m) return;
   if(a === 'x') return close();
   if(a === 'spk'){ ls(SPK, ls(SPK) === '0' ? '1' : '0'); if(ls(SPK) === '0'){ try{ speechSynthesis.cancel(); }catch(_){} } lastSig = ''; return render(); }
+  if(a === 'lng'){ ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
   if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
   if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0)); return; }
   var c = el.closest('.cm-c'); if(!c) return;
@@ -58737,7 +58759,7 @@ try{(function(){
   if(a === 'out' || a === 'done'){
    var st = a === 'out' ? 'In consegna' : 'Completato';
    el.disabled = true;
-   try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert('ما اتحفظش: اتأكد من النت'); }
+   try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert(T('fail')); }
    lastSig = ''; render();
   }
  }
@@ -58745,11 +58767,12 @@ try{(function(){
  /* ---------- التبويبة على الحافة (من غير ما تطغى على حاجة) ---------- */
  function paintBtn(){
   var b = $('bpCarBtn');
-  if(!mgr() || $('bpCarScr')){ if(b) b.remove(); return; }
+  if(!canCar() || $('bpCarScr')){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = 'وضع العربية'; b.onclick = openScr; document.body.appendChild(b); }
  }
  var st = document.createElement('style');
- st.textContent = '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
+ st.textContent = '#bpCarScr[dir=ltr] .cm-c{border-right:0;border-left:8px solid #475467}#bpCarScr[dir=ltr] ul{padding:0 0 0 20px}' +
+  '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
   '#bpCarScr{position:fixed;inset:0;z-index:2147482400;background:#0b1220;color:#f2f4f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}' +
   '#bpCarScr .cm-box{display:flex;flex-direction:column;min-height:0;flex:1}#bpCarScr button,#bpCarScr a{margin:0;width:auto;box-shadow:none;min-height:62px;border-radius:14px;border:2px solid #344054;background:#1d2939;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}' +
   '#bpCarScr .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:8px 2px}#bpCarScr .cm-h button{min-height:46px;font-size:14px;white-space:nowrap}#bpCarScr .cm-h span{display:flex;gap:6px}#bpCarScr .cm-note{font-size:12px;color:#98a2b3;margin:0 2px 6px}#bpCarScr .cm-l{overflow:auto;flex:1 1 auto;min-height:0}' +
@@ -58764,7 +58787,7 @@ try{(function(){
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
  setInterval(tick, 3000);
 })();
-/* b38.203 · الإشعارات: كل جهاز يعرف صاحبه (person) ودوره (role) — الأساس لإشعار «اللي شغالين معاك»
+/* b38.204 · الإشعارات: كل جهاز يعرف صاحبه (person) ودوره (role) — الأساس لإشعار «اللي شغالين معاك»
    بيكتب بس في عمودين person/role على صف الجهاز في push_subscriptions. on_shift بيتغيّر في دفعة تانية (زرار «مين شغال النهاردة»).
    السياسة push_sub_staff موجودة (موظفين مسجّلين بس). لو الأعمدة مش موجودة (قاعدة قديمة) بيسكت ومفيش تأثير على الباقي. */
 (function(){
