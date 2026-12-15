@@ -48,12 +48,24 @@
   return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام') + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
    '<div class="cm-b"><button type="button" data-a="dsay">🔊 اقرا</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">✓ ثبّت</button>' : '<button type="button" class="go y" data-a="dedit">✎ راجع</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
  }
+ function itemsLine(o){
+  try{ var its = (typeof itemsByOrder !== 'undefined' && itemsByOrder.get(o.id) || []).filter(function(x){ return !(typeof bpIsSvc === 'function' && bpIsSvc(x.product_name)); });
+   return its.map(function(x){ return (x.quantity || 1) + ' ' + x.product_name; }).join(' + '); }catch(e){ return ''; }
+ }
+ function lateTxt(d){
+  if(d.t === 'subito') return ''; var n = new Date(), now = n.getHours() * 60 + n.getMinutes(), df = now - d.m;
+  return df > 0 ? 'متأخر بـ ' + df + ' دقيقة' : (df > -60 ? 'باقي ' + (-df) + ' دقيقة' : '');
+ }
  function delCard(d, i){
-  var o = d.o, s = stOf(o), pay = (o.payment_method ? String(o.payment_method) : '') + (o.total != null ? ' · €' + Number(o.total).toFixed(2) : '');
-  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || 'زبون') + '</b><span>' + esc(d.t === 'subito' ? 'دلوقتي' : d.t) + ' · ' + esc(s) + '</span></div>' +
-   '<div class="cm-s">📍 ' + esc(o.address) + '</div><div class="cm-s">' + esc(pay) + '</div>' +
-   '<div class="cm-b"><a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
+  var o = d.o, s = stOf(o), late = lateTxt(d), isLate = late.indexOf('متأخر') === 0, tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
+  try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; }catch(e){}
+  var tot = ''; try{ tot = euro(o.total); }catch(e){ tot = '€' + Number(o.total || 0).toFixed(2); }
+  var it = itemsLine(o);
+  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || 'زبون') + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
+   '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? 'دلوقتي' : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
+   '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
+   '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
  }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
@@ -93,9 +105,12 @@
   if(a === 'dok' && B){ close(); return A.confirm(B); }
   if(a === 'dedit' && B){ close(); return A.confirm(Object.assign({}, B, {lvl:'y'})); }
   var oid = c.getAttribute('data-o'); if(!oid) return;
+  if(a === 'way'){ /* الـ SMS يفتح عادي، وبنحط الأوردر «In consegna» في نفس اللحظة */
+   try{ var oo = (orders || []).find(function(x){ return String(x.id) === String(oid); }); if(oo && stOf(oo) !== 'In consegna' && stOf(oo) !== 'Completato'){ updateOrderStatus(/^\d+$/.test(oid) ? Number(oid) : oid, 'In consegna'); setTimeout(function(){ lastSig = ''; render(); }, 1200); } }catch(err){ console.warn('[carmode]', err); }
+   return;
+  }
   if(a === 'out' || a === 'done'){
    var st = a === 'out' ? 'In consegna' : 'Completato';
-   if(a === 'done' && !confirm('تأكيد: تم التسليم؟')) return;
    el.disabled = true;
    try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert('ما اتحفظش: اتأكد من النت'); }
    lastSig = ''; render();
@@ -118,7 +133,7 @@
   '#bpCarScr .cm-t{display:flex;justify-content:space-between;gap:8px;font-size:20px}#bpCarScr .cm-t span{font-size:14px;color:#98a2b3;white-space:nowrap}#bpCarScr .cm-s{font-size:15px;color:#d0d5dd;margin:4px 0;font-weight:700}' +
   '#bpCarScr ul{margin:6px 0;padding:0 20px 0 0;font-size:19px;line-height:1.6}#bpCarScr li i{font-style:normal;color:#fdb022;font-size:15px}#bpCarScr li.bad{color:#f97066}' +
   '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
-  '#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
+  '#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
  document.head.appendChild(st);
  function tick(){ try{ paintBtn(); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
