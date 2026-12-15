@@ -189,6 +189,9 @@
   };
   x.onclick = function(){ if(rec){ try{ rec.abort(); }catch(e){ console.warn(e); } rec = null; b.classList.remove('on'); } inp.value = ''; fire(inp, 'input'); fire(inp, 'change'); };
   f.appendChild(b); f.appendChild(x);
+  /* b38.212 · الميكروفون والـ✖ ملزوقين في آخر الحقل، فلما تظهر اقتراحات «Forse cercavi» تحت الخانة كانوا بيتحطوا فوقها. نثبّتهم على مستوى الخانة نفسها */
+  function pin(){ try{ if(!inp.offsetHeight) return; var t = inp.offsetTop + Math.max(0, Math.round((inp.offsetHeight - 44) / 2)); [b, x].forEach(function(el){ el.style.top = t + 'px'; el.style.bottom = 'auto'; }); }catch(e){} }
+  pin(); inp.addEventListener('focus', pin); window.addEventListener('resize', pin); try{ new ResizeObserver(pin).observe(f); }catch(e){} setTimeout(pin, 400);
  }
  setInterval(mount, 1200); mount();
  window.__bpVoiceAddrTest = {prepare: prepare, wordsToDigits: wordsToDigits, evaluate: evaluate, numWord: numWord};
