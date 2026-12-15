@@ -29,15 +29,38 @@
   }catch(e){ /* من غير نت: نسيب آخر قايمة */ }
   finally{ loading = false; paint(); }
  }
- /* المسودة بتختفي لوحدها لو اتعمل طلب لنفس الرقم بعد المكالمة */
- function done(r){
+ /* b38.209 · كل مكالمة = مسودة مستقلة. المسودة بتختفي لوحدها لو اتعمل طلب لنفس الرقم بعد المكالمة،
+   بس الطلب الواحد بيقفل مسودة واحدة (الأقدم اللي لسه مفتوحة) مش كل مسودات نفس الرقم. */
+ function callT(r){ return new Date(r.called_at || r.created_at).getTime(); }
+ function coveredIds(){
+  var res = {}, by = {};
   try{
-   var k = key(r.phone), t = new Date(r.called_at || r.created_at).getTime() - 120000;
-   if(k.length < 6) return false;
-   return (orders || []).some(function(o){ return key(o.phone) === k && o.created_at && new Date(o.created_at).getTime() >= t && !/annull/i.test(String(o.status || '')); });
-  }catch(e){ return false; }
+   ROWS.forEach(function(r){ var k = key(r.phone); if(k.length >= 6) (by[k] = by[k] || []).push(r); });
+   Object.keys(by).forEach(function(k){
+    var os = (orders || []).filter(function(o){ return key(o.phone) === k && o.created_at && !/annull/i.test(String(o.status || '')); })
+     .map(function(o){ return {t:new Date(o.created_at).getTime(), used:false}; }).sort(function(a, b){ return a.t - b.t; });
+    by[k].sort(function(a, b){ return callT(a) - callT(b); }).forEach(function(r){
+     var t = callT(r) - 120000, hit = null;
+     for(var i = 0; i < os.length; i++){ if(!os[i].used && os[i].t >= t){ hit = os[i]; break; } }
+     if(hit){ hit.used = true; res[r.id] = 1; }
+    });
+   });
+  }catch(e){}
+  return res;
  }
- function open(){ var h = hidden(); return ROWS.filter(function(r){ return !h[r.id] && !done(r); }); }
+ function open(){ var h = hidden(), c = coveredIds(); return ROWS.filter(function(r){ return !h[r.id] && !c[r.id]; }); }
+ /* المسودة جاية من مكالمة مستقلة: تحذير «ordine duplicato / Possibile doppione» ما يوقفش حفظها (بيتفعّل وقت التثبيت/المراجعة بس) */
+ var FLOW = {k:'', t:0};
+ window.bpCdFlowOk = function(phone){ try{ return !!FLOW.t && Date.now() - FLOW.t < 15 * 60000 && key(phone) === FLOW.k; }catch(e){ return false; } };
+ /* فورم نضيف قبل المسودة: ما يفضلش اسم/عنوان/ميعاد من مسودة أو طلب قبلها */
+ function freshForm(){
+  try{
+   ['customer', 'phone', 'address', 'notes', 'voiceSmartInput', 'cashGivenInput', 'extraAmountInput', 'discountAmountInput'].forEach(function(id){ var x = $(id); if(x) x.value = ''; });
+   var bn = $('customerLastOrderBanner'); if(bn) bn.classList.add('hidden');
+   var d = $('deliveryHour'); if(d){ d.value = 'Prima possibile'; try{ onTimeHourChange(); }catch(e){} }
+   try{ bpResetSchedule(); }catch(e){}
+  }catch(e){}
+ }
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
@@ -78,6 +101,8 @@
  async function confirmDraft(b){
   if(busyForm(b.r)){ alert('فيه طلب مفتوح على الشاشة. خلّصه أو امسحه الأول وبعدين ثبّت المسودة.'); return; }
   close();
+  FLOW = {k:key(b.r.phone), t:Date.now()};
+  freshForm();
   try{ switchTab('new'); }catch(e){}
   if(b.lvl === 'g' && b.rows.every(function(x){ return x.prod; })){
    try{
@@ -86,6 +111,7 @@
     var oid = id || window.__lastSavedOrderId || null;
     if(oid && typeof oid !== 'object') await sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', b.r.id);
    }catch(e){ console.warn('[calldraft]', e); }
+   FLOW = {k:'', t:0};
   }else{
    try{ applyExtractedOrderObject(b.parsed); }catch(e){ console.warn('[calldraft]', e); alert('ما قدرتش أفتح المراجعة. اعمل الطلب يدوي من الكارت.'); }
   }

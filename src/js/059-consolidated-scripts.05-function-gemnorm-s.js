@@ -364,6 +364,7 @@ function gemCleanAddress(a){
 /* v51: avviso doppione - stesso cliente, stessi articoli, negli ultimi 20 minuti */
 function gemDupCheck(phone, name, rows){
  try{
+ if(window.bpCdFlowOk && window.bpCdFlowOk(phone)) return null; /* b38.209: مسودة مكالمة = مكالمة مستقلة */
  const agg = arr => {
  const m = {};
  arr.forEach(x => { const k = x.b + '|' + x.s; m[k] = (m[k] || 0) + x.q; });
