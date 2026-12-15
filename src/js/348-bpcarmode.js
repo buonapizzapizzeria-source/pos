@@ -9,7 +9,26 @@
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
- function mgr(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ function mgr(){ /* compat */ return canCar(); }
+ function mgrOld(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ function role(){ return document.body.getAttribute('data-role') || ''; }
+ function canCar(){ var r = role(), app = $('app'); return !!app && !app.classList.contains('hidden') && (r === 'manager' || r === 'driver'); }
+ /* b38.204 · لغة الشاشة: عربي/إيطالي (السواق الافتراضي إيطالي، المدير عربي). الصوت إيطالي دايمًا. */
+ var LNG = 'bp_car_lang';
+ function lang(){ var v = ls(LNG); return v === 'it' || v === 'ar' ? v : (role() === 'driver' ? 'it' : 'ar'); }
+ var TX = {
+  title:['🚗 وضع العربية', '🚗 Modalità auto'], on:['🔊 الصوت شغال', '🔊 Voce attiva'], off:['🔇 الصوت مقفول', '🔇 Voce spenta'],
+  note:['اللمس وانت واقف بس. وانت ماشي: سماع بس.', 'Tocca solo da fermo. Mentre guidi: solo ascolto.'],
+  calls:['مكالمة من غير طلب', 'chiamate senza ordine'], drafts:['🎙️ مسودات', '🎙️ Bozze'], dels:['🛵 التوصيلات الجاية', '🛵 Prossime consegne'],
+  nsay:['🔊 اقرا اللي جاي', '🔊 Leggi la prossima'], route:['🗺️ كل التوصيلات في مسار واحد', '🗺️ Tutte le consegne in un percorso'],
+  none:['مفيش توصيلات مفتوحة', 'Nessuna consegna aperta'], cust:['زبون', 'Cliente'], now:['دلوقتي', 'subito'],
+  late:['متأخر بـ {n} دقيقة', 'in ritardo di {n} min'], left:['باقي {n} دقيقة', 'tra {n} min'],
+  call:['📞 اتصل', '📞 Chiama'], map:['🧭 خرايط', '🧭 Mappa'], out:['🛵 خرجت', '🛵 Sono partito'], way:['📩 في الطريق', '📩 In arrivo'], here:['📩 أنا تحت', '📩 Sono qui'], done:['✅ تم التسليم', '✅ Consegnato'],
+  fail:['ما اتحفظش: اتأكد من النت', 'Non salvato: controlla la connessione'],
+  cash:['💶 كاش تحصّله', '💶 Contanti da incassare'], pos:['💳 POS', '💳 POS'], paid:['✅ مدفوع', '✅ Già pagato'], ord:['أوردر', 'ordini'],
+  read:['🔊 اقرا', '🔊 Leggi'], ok:['✓ ثبّت', '✓ Conferma'], rev:['✎ راجع', '✎ Rivedi'], without:['بدون', 'senza'], tav:['طاولة', 'Tavolo'], asp:['استلام', 'Asporto']
+ };
+ function T(k, n){ var x = (TX[k] || [k, k])[lang() === 'it' ? 1 : 0]; return n === undefined ? x : x.replace('{n}', n); }
  function api(){ return window.__bpCdApi || null; }
  function brand(){ try{ return bpBrandName(); }catch(e){ return 'Pizzeria'; } }
 
@@ -46,9 +65,9 @@
  /* ---------- الشاشة ---------- */
  function draftCard(b){
   var p = b.parsed, lv = {g:'🟢', y:'🟡', r:'🔴'}[b.lvl];
-  var L = b.lines.map(function(l){ return '<li' + (l.bad ? ' class="bad"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + (l.rem.length ? ' <i>بدون ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + '</li>'; }).join('');
-  return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام') + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
-   '<div class="cm-b"><button type="button" data-a="dsay">🔊 اقرا</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">✓ ثبّت</button>' : '<button type="button" class="go y" data-a="dedit">✎ راجع</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
+  var L = b.lines.map(function(l){ return '<li' + (l.bad ? ' class="bad"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + (l.rem.length ? ' <i>' + T('without') + ' ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + '</li>'; }).join('');
+  return '<div class="cm-c d' + b.lvl + '" data-d="' + esc(b.r.id) + '"><div class="cm-t"><b dir="auto">' + lv + ' ' + esc(b.name || b.r.phone || '') + '</b><span>' + esc(p.deliveryTime || '') + '</span></div><ul>' + L + '</ul><div class="cm-s">' + esc(p.orderType === 'Consegna' ? '📍 ' + (p.address || '—') : p.orderType === 'Tavolo' ? T('tav') : T('asp')) + (b.why.length ? ' · ⚠️ ' + esc(b.why.join(' · ')) : '') + '</div>' +
+   '<div class="cm-b"><button type="button" data-a="dsay">' + T('read') + '</button>' + (b.lvl === 'g' ? '<button type="button" class="go" data-a="dok">' + T('ok') + '</button>' : '<button type="button" class="go y" data-a="dedit">' + T('rev') + '</button>') + '<button type="button" data-a="dno">✕</button></div></div>';
  }
  function itemsLine(o){
   try{ var its = (typeof itemsByOrder !== 'undefined' && itemsByOrder.get(o.id) || []).filter(function(x){ return !(typeof bpIsSvc === 'function' && bpIsSvc(x.product_name)); });
@@ -56,27 +75,27 @@
  }
  function lateTxt(d){
   if(d.t === 'subito') return ''; var n = new Date(), now = n.getHours() * 60 + n.getMinutes(), df = now - d.m;
-  return df > 0 ? 'متأخر بـ ' + df + ' دقيقة' : (df > -60 ? 'باقي ' + (-df) + ' دقيقة' : '');
+  return df > 0 ? T('late', df) : (df > -60 ? T('left', -df) : '');
  }
  function delCard(d, i){
-  var o = d.o, s = stOf(o), late = lateTxt(d), isLate = late.indexOf('متأخر') === 0, tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
+  var o = d.o, s = stOf(o), late = lateTxt(d), isLate = (/^(متأخر|in ritardo)/).test(late), tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
   try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; }catch(e){}
   var tot = ''; try{ tot = euro(o.total); }catch(e){ tot = '€' + Number(o.total || 0).toFixed(2); }
   var it = itemsLine(o);
-  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || 'زبون') + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
-   '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? 'دلوقتي' : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
+  return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || T('cust')) + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
+   '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? T('now') : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
    '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
-   '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
+   '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">' + T('out') + '</button>' : '') + '</div>' +
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
- /* b38.203 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.204 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
  }
- /* b38.203 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
+ /* b38.204 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
  function giroTally(list){
   var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
   list.forEach(function(o){
@@ -89,40 +108,43 @@
   });
   return t;
  }
+ function ordW(n){ return lang() === 'it' ? (n === 1 ? 'ordine' : 'ordini') : T('ord'); }
  function tallyHtml(list){
   if(!list.length) return '';
   var t = giroTally(list), e = function(n){ try{ return euro(n); }catch(_){ return n.toFixed(2) + ' €'; } };
-  return '<div class="cm-tally"><div><b>💶 كاش تحصّله</b><span>' + e(t.cash) + ' · ' + t.nc + ' أوردر</span></div><div><b>💳 POS</b><span>' + e(t.pos) + ' · ' + t.np + ' أوردر</span></div><div><b>✅ مدفوع</b><span>' + e(t.paid) + ' · ' + t.np2 + ' أوردر</span></div></div>';
+  return '<div class="cm-tally"><div><b>' + T('cash') + '</b><span>' + e(t.cash) + ' · ' + t.nc + ' ' + ordW(t.nc) + '</span></div><div><b>' + T('pos') + '</b><span>' + e(t.pos) + ' · ' + t.np + ' ' + ordW(t.np) + '</span></div><div><b>' + T('paid') + '</b><span>' + e(t.paid) + ' · ' + t.np2 + ' ' + ordW(t.np2) + '</span></div></div>';
  }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
-  var A = api(), ds = [], B = {}; if(A){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
+  var isM = role() === 'manager', A = api(), ds = [], B = {}; if(A && isM){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
   var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
   m.__B = B; m.__D = dl;
   var on = ls(SPK) !== '0';
-  var h = '<div class="cm-box"><div class="cm-h"><b>🚗 وضع العربية</b><span><button type="button" data-a="spk">' + (on ? '🔊 الصوت شغال' : '🔇 الصوت مقفول') + '</button> <button type="button" data-a="x">✕</button></span></div>' +
-   '<div class="cm-note">اللمس وانت واقف بس. وانت ماشي: سماع بس.</div><div class="cm-l">' +
-   (calls ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' مكالمة من غير طلب</button>' : '') +
-   (ds.length ? '<div class="cm-sec">🎙️ مسودات</div>' + ds.map(draftCard).join('') : '') +
-   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">🗺️ كل التوصيلات في مسار واحد (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
+  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><span><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button> <button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button> <button type="button" data-a="x">✕</button></span></div>' +
+   '<div class="cm-note">' + T('note') + '</div><div class="cm-l">' +
+   (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
+   (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
+   '<div class="cm-sec">' + T('dels') + ' (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">' + T('nsay') + '</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">' + T('route') + ' (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">' + T('none') + '</div>') + '</div></div>';
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
+  m.setAttribute('dir', lang() === 'it' ? 'ltr' : 'rtl');
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
  }
  async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
  function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
  function close(){ var m = $('bpCarScr'); if(m) m.remove(); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
  function openScr(){
-  if(!mgr()) return; if($('bpCarScr')) return;
+  if(!canCar()) return; if($('bpCarScr')) return;
   var m = document.createElement('div'); m.id = 'bpCarScr'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
   m.addEventListener('click', onClick); document.body.appendChild(m);
-  var A = api(); if(A){ A.load(); } /* المسودات الموجودة وقت الفتح متتقراش تلقائي (بس اللي بتوصل والشاشة مفتوحة) */
-  try{ (A ? A.open() : []).forEach(function(r){ spoken[r.id] = 1; }); }catch(e){}
+  var A = api(); if(A && role() === 'manager'){ A.load(); } /* المسودات الموجودة وقت الفتح متتقراش تلقائي (بس اللي بتوصل والشاشة مفتوحة) */
+  try{ (A && role() === 'manager' ? A.open() : []).forEach(function(r){ spoken[r.id] = 1; }); }catch(e){}
   render(); wakeOn(); paintBtn();
  }
  async function onClick(e){
   var el = e.target.closest('[data-a]'); if(!el) return; var a = el.getAttribute('data-a'), m = $('bpCarScr'); if(!m) return;
   if(a === 'x') return close();
   if(a === 'spk'){ ls(SPK, ls(SPK) === '0' ? '1' : '0'); if(ls(SPK) === '0'){ try{ speechSynthesis.cancel(); }catch(_){} } lastSig = ''; return render(); }
+  if(a === 'lng'){ ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
   if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
   if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0)); return; }
   var c = el.closest('.cm-c'); if(!c) return;
@@ -139,7 +161,7 @@
   if(a === 'out' || a === 'done'){
    var st = a === 'out' ? 'In consegna' : 'Completato';
    el.disabled = true;
-   try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert('ما اتحفظش: اتأكد من النت'); }
+   try{ var id = /^\d+$/.test(oid) ? Number(oid) : oid; await updateOrderStatus(id, st); }catch(err){ console.warn('[carmode]', err); alert(T('fail')); }
    lastSig = ''; render();
   }
  }
@@ -147,11 +169,12 @@
  /* ---------- التبويبة على الحافة (من غير ما تطغى على حاجة) ---------- */
  function paintBtn(){
   var b = $('bpCarBtn');
-  if(!mgr() || $('bpCarScr')){ if(b) b.remove(); return; }
+  if(!canCar() || $('bpCarScr')){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = 'وضع العربية'; b.onclick = openScr; document.body.appendChild(b); }
  }
  var st = document.createElement('style');
- st.textContent = '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
+ st.textContent = '#bpCarScr[dir=ltr] .cm-c{border-right:0;border-left:8px solid #475467}#bpCarScr[dir=ltr] ul{padding:0 0 0 20px}' +
+  '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
   '#bpCarScr{position:fixed;inset:0;z-index:2147482400;background:#0b1220;color:#f2f4f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}' +
   '#bpCarScr .cm-box{display:flex;flex-direction:column;min-height:0;flex:1}#bpCarScr button,#bpCarScr a{margin:0;width:auto;box-shadow:none;min-height:62px;border-radius:14px;border:2px solid #344054;background:#1d2939;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}' +
   '#bpCarScr .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:8px 2px}#bpCarScr .cm-h button{min-height:46px;font-size:14px;white-space:nowrap}#bpCarScr .cm-h span{display:flex;gap:6px}#bpCarScr .cm-note{font-size:12px;color:#98a2b3;margin:0 2px 6px}#bpCarScr .cm-l{overflow:auto;flex:1 1 auto;min-height:0}' +
