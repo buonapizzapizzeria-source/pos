@@ -49,7 +49,7 @@
  function due(){
   var C = core(); if(!C) return [];
   var wait = C.cfg().wait * 60000, z = snoozed(), now = Date.now();
-  return OPEN.filter(function(x){ var s = z[x.id]; return s ? now >= s : now - x.t >= wait; });
+  return OPEN.filter(function(x){ if(window.__bpCdHas && window.__bpCdHas(x.k)) return false; var s = z[x.id]; return s ? now >= s : now - x.t >= wait; });
  }
 
  /* ---------- الصوت ---------- */
