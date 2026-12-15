@@ -13,7 +13,7 @@
  function mgrOld(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
  function role(){ return document.body.getAttribute('data-role') || ''; }
  function canCar(){ var r = role(), app = $('app'); return !!app && !app.classList.contains('hidden') && (r === 'manager' || r === 'driver'); }
- /* b38.205 · لغة الشاشة: عربي/إيطالي (السواق الافتراضي إيطالي، المدير عربي). الصوت إيطالي دايمًا. */
+ /* b38.206 · لغة الشاشة: عربي/إيطالي (السواق الافتراضي إيطالي، المدير عربي). الصوت إيطالي دايمًا. */
  var LNG = 'bp_car_lang';
  function lang(){ var v = ls(LNG); return v === 'it' || v === 'ar' ? v : (role() === 'driver' ? 'it' : 'ar'); }
  var TX = {
@@ -24,7 +24,7 @@
   none:['مفيش توصيلات مفتوحة', 'Nessuna consegna aperta'], cust:['زبون', 'Cliente'], now:['دلوقتي', 'subito'],
   late:['متأخر بـ {n} دقيقة', 'in ritardo di {n} min'], left:['باقي {n} دقيقة', 'tra {n} min'],
   call:['📞 اتصل', '📞 Chiama'], map:['🧭 خرايط', '🧭 Mappa'], out:['🛵 خرجت', '🛵 Sono partito'], way:['📩 في الطريق', '📩 In arrivo'], here:['📩 أنا تحت', '📩 Sono qui'], done:['✅ تم التسليم', '✅ Consegnato'],
-  fail:['ما اتحفظش: اتأكد من النت', 'Non salvato: controlla la connessione'],
+  bag:['🛍️ راجع الشنطة (CONTROLLO BORSA)', '🛍️ CONTROLLO BORSA'], fail:['ما اتحفظش: اتأكد من النت', 'Non salvato: controlla la connessione'],
   cash:['💶 كاش تحصّله', '💶 Contanti da incassare'], pos:['💳 POS', '💳 POS'], paid:['✅ مدفوع', '✅ Già pagato'], ord:['أوردر', 'ordini'],
   read:['🔊 اقرا', '🔊 Leggi'], ok:['✓ ثبّت', '✓ Conferma'], rev:['✎ راجع', '✎ Rivedi'], without:['بدون', 'senza'], tav:['طاولة', 'Tavolo'], asp:['استلام', 'Asporto']
  };
@@ -77,25 +77,28 @@
   if(d.t === 'subito') return ''; var n = new Date(), now = n.getHours() * 60 + n.getMinutes(), df = now - d.m;
   return df > 0 ? T('late', df) : (df > -60 ? T('left', -df) : '');
  }
+ function bagLine(o){
+  try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []); return g && g.length ? g : null; }catch(e){ return null; }
+ }
  function delCard(d, i){
   var o = d.o, s = stOf(o), late = lateTxt(d), isLate = (/^(متأخر|in ritardo)/).test(late), tel = String(o.phone || '').replace(/[^\d+]/g, ''), pay = '';
   try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; }catch(e){}
   var tot = ''; try{ tot = euro(o.total); }catch(e){ tot = '€' + Number(o.total || 0).toFixed(2); }
-  var it = itemsLine(o);
+  var it = itemsLine(o), bag = bagLine(o);
   return '<div class="cm-c ' + (i === 0 ? 'next' : '') + '" data-o="' + esc(o.id) + '"><div class="cm-t"><b dir="auto">' + (i === 0 ? '⭐ ' : '') + esc(o.customer_name || o.phone || T('cust')) + ' <small>#' + esc(o.id) + '</small></b><span class="cm-tot">' + esc(tot) + '</span></div>' +
    '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? T('now') : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
-   '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
+   '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (bag ? '<div class="cm-bag"><div class="cm-bh">' + T('bag') + '</div><div class="cm-bt">' + bag.map(esc).join(' + ') + '</div></div>' : '') + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">' + T('out') + '</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
- /* b38.205 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.206 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
  }
- /* b38.205 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
+ /* b38.206 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
  function giroTally(list){
   var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
   list.forEach(function(o){
@@ -131,7 +134,7 @@
  }
  async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
  function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
- function close(){ var m = $('bpCarScr'); if(m) m.remove(); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
+ function close(){ var m = $('bpCarScr'); if(m) m.remove(); fabs(false); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
  function openScr(){
   if(!canCar()) return; if($('bpCarScr')) return;
   var m = document.createElement('div'); m.id = 'bpCarScr'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
@@ -173,7 +176,8 @@
   if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = 'وضع العربية'; b.onclick = openScr; document.body.appendChild(b); }
  }
  var st = document.createElement('style');
- st.textContent = '#bpCarScr[dir=ltr] .cm-c{border-right:0;border-left:8px solid #475467}#bpCarScr[dir=ltr] ul{padding:0 0 0 20px}' +
+ st.textContent = '#bpCarScr .cm-l{padding-bottom:40px}#bpCarScr .cm-bag{margin:8px 0;border:3px solid #fff;border-radius:12px;overflow:hidden}#bpCarScr .cm-bh{background:#fff;color:#0b1220;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0}#bpCarScr .cm-bt{font-size:19px;font-weight:950;line-height:1.35;text-align:center;padding:6px 8px}#bpCarScr .cm-it{font-size:13px;color:#98a2b3}' +
+  '#bpCarScr[dir=ltr] .cm-c{border-right:0;border-left:8px solid #475467}#bpCarScr[dir=ltr] ul{padding:0 0 0 20px}' +
   '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
   '#bpCarScr{position:fixed;inset:0;z-index:2147482400;background:#0b1220;color:#f2f4f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}' +
   '#bpCarScr .cm-box{display:flex;flex-direction:column;min-height:0;flex:1}#bpCarScr button,#bpCarScr a{margin:0;width:auto;box-shadow:none;min-height:62px;border-radius:14px;border:2px solid #344054;background:#1d2939;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}' +
@@ -185,7 +189,16 @@
   '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
   '#bpCarScr .cm-tally{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:#1d2939;border:1px solid #475467}#bpCarScr .cm-tally>div{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:#fff}#bpCarScr .cm-tally span{font-weight:900}#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
  document.head.appendChild(st);
- function tick(){ try{ paintBtn(); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
+ var hid = [];
+ function fabs(open){
+  if(!open){ hid.forEach(function(e){ e.style.removeProperty('display'); }); hid = []; return; }
+  document.querySelectorAll('body *').forEach(function(e){
+   if(e.closest('#bpCarScr') || e.id === 'bpCarBtn' || hid.indexOf(e) >= 0) return;
+   var c = getComputedStyle(e); if(c.position !== 'fixed' || c.display === 'none') return;
+   var r = e.getBoundingClientRect(); if(r.width > 0 && ((r.width <= 80 && r.height <= 80) || e.id === 'bpAnnFab') && r.bottom > innerHeight * 0.5){ e.style.setProperty('display', 'none', 'important'); hid.push(e); }
+  });
+ }
+ function tick(){ try{ paintBtn(); fabs(!!$('bpCarScr')); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
  setInterval(tick, 3000);
 })();
