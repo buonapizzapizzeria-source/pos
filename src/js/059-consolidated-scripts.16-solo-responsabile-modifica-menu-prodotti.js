@@ -567,19 +567,41 @@
  
  $('#bpmLang').onclick = function(){ safe(function(){ bpVoiceToggle(); bpFlash('🎤 ' + (bpVoiceLang() === 'ar-EG' ? 'العربية' : 'Italiano')); }); };
  $('#bpmMic').onclick = function(){
- var b = this; if(M.rec){ try{ M.rec.stop(); }catch(e){} return; }
+ var b = this; if(M.rec){ M.manual = true; try{ M.rec.stop(); }catch(e){} return; }
+ M.manual = false;
+ /* b38.215 · خيارين تجريبيين من «🎙️ Funzioni vocali» (ضغطة طويلة على 🎤): micQuick = سكوتة 1 ثانية بدل 1,7 قبل ما يقرا الأوردر؛
+    micCont = بعد القراءة الميكروفون يفضل يسمع لوحده لحد ما تلمس 🎤 تاني. الاتنين مقفولين افتراضيًا. التايمينج بيتسجّل في لوج الصوت (entries[].mic). */
+ var quick = false, cont = false; try{ quick = !!(window.bpFeat && window.bpFeat('micQuick')); cont = !!(window.bpFeat && window.bpFeat('micCont')); }catch(e){}
+ var pause = quick ? 1000 : 1700, mode = (cont ? 'cont' : 'std') + (quick ? '+q' : ''), t0 = Date.now(), nChunk = 0, lastEnd = 0, quickFails = 0, lastHeard = Date.now();
  /* b38.10: il testo appare subito mentre parli (senza ridisegnare il menu a ogni parola); l'ordine si legge una volta sola,
-    dopo ~1,7 s di silenzio o quando tocchi di nuovo 🎤, cosi' «una margherita … una diavola … due coche» resta una frase sola */
- var vDone = false, last = '';
+    dopo la pausa di silenzio o quando tocchi di nuovo 🎤, cosi' «una margherita … una diavola … due coche» resta una frase sola */
+ var one = function(){
+ var vDone = false, last = '', lastAt = 0, tS = Date.now(), gap = lastEnd ? (tS - lastEnd) : 0;
  var run = function(){
  if(vDone) return; vDone = true; var t = String(last || '').trim(); if(!t) return;
- var mode = bpVoiceSmartFinal(t);
- if(mode !== 'search'){ M.q = ''; $('#bpmQ').value = ''; renderMenu(); return; }
+ var now = Date.now(); nChunk++; lastHeard = now;
+ try{ window.__bpMicStat = {m: mode, pause: pause, lat: lastAt ? now - lastAt : null, gap: gap, n: nChunk, at: now - t0}; }catch(e){}
+ var md;
+ try{ md = bpVoiceSmartFinal(t); } finally{ window.__bpMicStat = null; }
+ try{ if(window.bpVoiceLogMic) window.bpVoiceLogMic({proc: Date.now() - now}); }catch(e){}
+ if(md !== 'search'){ M.q = ''; $('#bpmQ').value = ''; renderMenu(); return; }
  M.q = t; $('#bpmQ').value = t; renderMenu();
  };
  M.rec = pkListen(function(t, fin){
- last = String(t || '').trim(); var q = $('#bpmQ'); if(q) q.value = last;
- }, function(on){ b.classList.toggle('on', on); if(!on){ M.rec = null; run(); } }, {silence: 1700});
+ last = String(t || '').trim(); lastAt = Date.now(); var q = $('#bpmQ'); if(q) q.value = last;
+ }, function(on){
+ b.classList.toggle('on', on || (cont && !M.manual));
+ if(!on){
+  M.rec = null; var had = !!String(last || '').trim(); run(); lastEnd = Date.now();
+  if(cont && !M.manual){
+   if(!had && Date.now() - tS < 800){ quickFails++; } else quickFails = 0;
+   if(quickFails >= 2 || Date.now() - lastHeard > 60000){ b.classList.remove('on'); try{ bpFlash('🎤 OFF'); }catch(e){} return; } /* مفيش كلام لدقيقة أو الميكروفون بيفشل: نقفل */
+   setTimeout(function(){ if(!M.rec && !M.manual) one(); }, 120);
+  }
+ }
+ }, {silence: pause});
+ };
+ one();
  };
  $('#bpmCats').onclick = function(e){ if(e.target.closest('[data-gusti]')){ safe(function(){ bp36.openGusti(); }); return; } var c = e.target.closest('[data-cat]'); if(!c) return; M.cat = c.getAttribute('data-cat'); M.q = ''; $('#bpmQ').value = ''; renderMenu(); };
  $('#bpmGrid').onclick = function(e){

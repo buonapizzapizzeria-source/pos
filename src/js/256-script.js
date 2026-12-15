@@ -12,6 +12,8 @@
     ["learn", "📚 Impara dalle correzioni", "quando correggi un nome nella schermata di controllo, lo ricorda e lo condivide tra i dispositivi", 1],
     ["confColors", "🚦 Righe sicure compatte nel controllo", "nella schermata di controllo mostra solo le righe da controllare (verde ripiegato)", 1],
     ["errLog", "📊 Registro delle frasi che sbagliano", "salva le frasi corrette dopo averle capite, per migliorare il lettore", 1],
+    ["micQuick", "⏱️ Scrittura più veloce (prova) · كتابة أسرع", "dal microfono 🎤 di «Nuovo»: legge l'ordine dopo 1 secondo di silenzio invece di 1,7. Se taglia le frasi a metà, spegni", 0],
+    ["micCont", "⚡ Microfono continuo (prova) · ميكروفون مستمر", "dopo aver letto l'ordine, il microfono 🎤 resta in ascolto da solo finché non lo tocchi di nuovo (si ferma dopo 1 minuto senza parlare)", 0],
     ["voiceReply", "🔊 Risposta vocale breve «Ho capito: …»", "dopo il microfono rosso ripete a voce cosa ha aggiunto (es. «Ho capito: 2 Diavola, 1 Margherita senza basilico»). Se non capisce, resta zitto", 0]
   ];
   window.bpFeat = function(n){ try{ var v = localStorage.getItem("bp_feat_" + n); if(v === null){ for(var i = 0; i < F.length; i++) if(F[i][0] === n) return F[i][3] === 1; return true; } return v === "1"; }catch(e){ return true; } };
