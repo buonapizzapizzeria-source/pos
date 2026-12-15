@@ -16,7 +16,7 @@ html.pos64 body #newTab #cart .cartrow .muted:not(#_){display:flex!important;jus
 html.pos64.bpcp body #newTab #cart .cartrow .muted strong:not(#_),html.pos64 body #newTab #cart .cartrow .muted strong:not(#_){font-size:22px!important;font-weight:900!important;line-height:1.1;padding:2px 12px!important;white-space:nowrap}
 html.pos64 body #newTab #cart .cartrow .qty strong:not(#_){font-size:21px!important}
 
-/* b38.199 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
+/* b38.200 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
 html.pos64.bpcp-row body #p64Bar:not(#_){display:flex!important;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch}
 html.pos64.bpcp-row body #p64Bar:not(#_)::-webkit-scrollbar{display:none}
 html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:1 1 0;min-width:0;height:40px;padding:0 3px!important;display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:row}
@@ -32,7 +32,7 @@ html.pos64.bpcp-row.bpcp-mo body #p64Bar:not(#_) #bpcpMore{background:var(--bp-b
 #bpcpSet .cr [data-pin]{min-height:36px;padding:0 10px;border:0;border-radius:10px;background:#f4ede1;font-weight:800;font-size:12px;color:#5a3a1a}
 #bpcpSet .cr [data-pin].on{background:#d1fadf;color:#067647}
 
-/* b38.199 · على الموبايل الأزرار ما بتتضغطش لحد ما تتقطع: كل زرار بعرضه الطبيعي والشريط بيتسحب بالصباع يمين وشمال */
+/* b38.200 · على الموبايل الأزرار ما بتتضغطش لحد ما تتقطع: كل زرار بعرضه الطبيعي والشريط بيتسحب بالصباع يمين وشمال */
 @media (max-width:700px){
 html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:0 0 auto;padding:0 12px!important;min-width:44px}
 html.pos64.bpcp-row body #p64Bar:not(#_) [data-w=cust]{flex:0 0 auto}
