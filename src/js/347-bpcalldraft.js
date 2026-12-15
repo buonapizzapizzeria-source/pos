@@ -124,6 +124,21 @@
   if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(2); }
  }
 
+ /* b38.199 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
+ function pzUnits(items){ var n = 0; (items || []).forEach(function(i){ try{ var nm = i.product_name || i.name || ''; if(bpIsSvc(nm)) return; if(bpStation3(nm) === 'pizza') n += Number(i.quantity || i.qty || 1) || 1; }catch(e){} }); return n; }
+ function etaInfo(b){
+  var open = [], ahead = 0;
+  try{ (orders || []).forEach(function(o){ if(o && /^(Nuovo|In preparazione)$/i.test(String(o.status || ''))){ open.push(o); ahead += pzUnits(itemsByOrder.get(o.id)); } }); }catch(e){ return null; }
+  var mine = pzUnits(b.rows.map(function(x){ return {name:(x.prod && x.prod.name) || x.ai, quantity:x.qty}; }));
+  var base = 20; try{ base = Number(TemplateConfig.get('ops.prepMinutes', 20)) || 20; }catch(e){}
+  var min = Math.max(10, Math.round(Math.min(base, 12) + (ahead + mine) * 1.5));
+  var at = new Date(Date.now() + min * 60000);
+  var hh = ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
+  var warn = '', t = b.parsed.deliveryTime;
+  if(t){ var m = /^(\d{1,2}):(\d{2})$/.exec(t), d = new Date(); if(m){ d.setHours(+m[1], +m[2], 0, 0); if(d.getTime() < Date.now() - 6 * 3600000) d.setDate(d.getDate() + 1); if(d.getTime() >= Date.now() && d.getTime() < at.getTime() - 5 * 60000) warn = '⚠️ الوقت المطلوب (' + t + ') أسرع من المتوقع'; } }
+  return {orders:open.length, pizzas:ahead, min:min, hh:hh, warn:warn};
+ }
+
  /* ---------- الشاشة ---------- */
  var LV = {g:['🟢', 'واضح'], y:['🟡', 'راجع'], r:['🔴', 'محتاج تصحيح']};
  function cardHtml(b){
@@ -137,10 +152,12 @@
   if(p.deliveryTime) meta.push('⏰ ' + esc(p.deliveryTime));
   if(p.address) meta.push('📍 ' + esc(p.address));
   if(p.paymentMethod) meta.push('💳 ' + esc(p.paymentMethod));
+  var eta = null; try{ eta = etaInfo(b); }catch(e){}
   var main = b.lvl === 'g' ? '<div class="cd-sl" data-sl="1"><span class="cd-h">⇦</span><b>اسحب للتثبيت</b></div>' : '<button type="button" class="cd-go" data-a="open">افتح للمراجعة والتعديل</button>';
   return '<div class="cd-c l' + b.lvl + '" data-id="' + esc(r.id) + '"><div class="cd-t"><b dir="auto">' + lv[0] + ' ' + esc(b.name || r.phone || 'مجهول') + '</b><span>' + hm(t) + ' · من ' + age(t) + ' د</span></div>' +
    '<div class="cd-s">' + lv[1] + (b.why.length ? ' · ' + esc(b.why.join(' · ')) : '') + ' · <bdi>' + esc(r.phone || '') + '</bdi></div><ul>' + items + '</ul><div class="cd-m">' + meta.join(' &nbsp; ') + '</div>' +
-   (p.notes ? '<div class="cd-m">📝 ' + esc(p.notes) + '</div>' : '') + main +
+   (p.notes ? '<div class="cd-m">📝 ' + esc(p.notes) + '</div>' : '') +
+   (eta ? '<div class="cd-eta">⏱️ ' + (eta.orders ? 'قدامه ' + eta.orders + ' أوردر (' + eta.pizzas + ' بيتزا)' : 'المطبخ فاضي') + ' · جاهز حوالي <b>' + eta.hh + '</b> (~' + eta.min + ' د)' + (eta.warn ? '<br><span>' + esc(eta.warn) + '</span>' : '') + '</div>' : '') + main +
    '<div class="cd-b"><button type="button" data-a="play">▶ اسمع التسجيل</button>' + (b.lvl === 'g' ? '<button type="button" data-a="open">✎ عدّل</button>' : '') + '<button type="button" data-a="no">✕ تجاهل</button></div><div class="cd-au"></div></div>';
  }
  var lastHtml = '', BUILT = {};
@@ -259,7 +276,7 @@
   '#bpCdSheet .cd-go{width:100%;min-height:58px;margin-top:8px;font-size:17px;background:#f79009;border-color:#f79009;color:#fff}' +
   '#bpCdSheet .cd-sl{direction:ltr;position:relative;margin-top:8px;height:60px;border-radius:30px;background:linear-gradient(270deg,#1e7f4f calc(var(--p,0)*100%),#d1fadf 0);overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;color:#05603a;font-size:17px}' +
   '#bpCdSheet .cd-sl .cd-h{position:absolute;right:4px;top:4px;width:52px;height:52px;border-radius:50%;background:#1e7f4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}#bpCdSheet .cd-sl.ok b{color:#fff}' +
-  '#bpCdSheet .cd-b{display:flex;gap:6px;margin-top:8px}#bpCdSheet .cd-b>*{flex:1;font-size:14px}#bpCdSheet .cd-au{margin-top:6px}#bpCdSheet .cd-ok{text-align:center;font-weight:900;padding:24px}';
+  '#bpCdSheet .cd-b{display:flex;gap:6px;margin-top:8px}#bpCdSheet .cd-b>*{flex:1;font-size:14px}#bpCdSheet .cd-au{margin-top:6px}#bpCdSheet .cd-eta{margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4ff;color:#1d3a8a;font-size:13px;font-weight:700}#bpCdSheet .cd-eta span{color:#b42318}#bpCdSheet .cd-ok{text-align:center;font-weight:900;padding:24px}';
  document.head.appendChild(st);
 
  function tick(){
