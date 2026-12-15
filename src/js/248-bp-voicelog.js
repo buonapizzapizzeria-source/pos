@@ -100,15 +100,17 @@
     if(x){
       var le = x.entries[x.entries.length - 1];
       if(le && (le.text === text || now - le.t < 1200)){ /* stesso inserimento visto da due punti del programma */ }
-      else x.entries.push({ts: iso(), t: now, text: text, lang: lang, src: src || ""});
+      else{ var en = {ts: iso(), t: now, text: text, lang: lang, src: src || ""}; if(window.__bpMicStat) en.mic = window.__bpMicStat; x.entries.push(en); }
     } else {
       var eid = null; try{ eid = editingOrderId || null; }catch(e){}
-      x = {id: now, capture_id: newCid(), ts: iso(), lang: lang, device: dev(), user: who(), entries: [{ts: iso(), t: now, text: text, lang: lang, src: src || ""}], text: text, parsed: null, final: null, diff: null, ok: null, order_id: eid, status: "open"};
+      x = {id: now, capture_id: newCid(), ts: iso(), lang: lang, device: dev(), user: who(), entries: [(function(){ var en = {ts: iso(), t: now, text: text, lang: lang, src: src || ""}; if(window.__bpMicStat) en.mic = window.__bpMicStat; return en; })()], text: text, parsed: null, final: null, diff: null, ok: null, order_id: eid, status: "open"};
       a.push(x);
     }
     x.text = x.entries.map(function(e){ return e.text; }).join(" ⏎ ");
     x.updated = iso(); pending = x.id; save(a); dirty(x.capture_id); scheduleParsed(x.id);
   }
+  /* b38.214 · إضافة زمن معالجة البرنامج (proc) لآخر جملة اتسجّلت، من ميكروفون الإضافة بالصوت */
+  window.bpVoiceLogMic = function(p){ try{ var a = load(), x = cur(a); if(!x) return; var le = x.entries[x.entries.length - 1]; if(!le) return; le.mic = Object.assign(le.mic || {}, p); save(a); dirty(x.capture_id); }catch(e){} };
   function wrap(name, mk){ try{ var o = window[name]; if(typeof o !== "function") return; window[name] = mk(o); }catch(e){} }
   /* punti di ingresso: percorso AI, microfono menu, riquadro assistente */
   try{
