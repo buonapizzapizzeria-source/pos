@@ -69,12 +69,30 @@
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
    '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
  }
- /* b38.201 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.202 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
+ }
+ /* b38.202 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
+ function giroTally(list){
+  var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
+  list.forEach(function(o){
+   var tot = Number(o.total) || 0, k = ''; try{ k = bpPayKind(o.payment_method); }catch(e){}
+   var paid = false; try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
+   if(k === 'app' || paid){ t.paid += tot; t.np2++; }
+   else if(k === 'card'){ t.pos += tot; t.np++; }
+   else if(k === 'due'){ }
+   else { t.cash += tot; t.nc++; }
+  });
+  return t;
+ }
+ function tallyHtml(list){
+  if(!list.length) return '';
+  var t = giroTally(list), e = function(n){ try{ return euro(n); }catch(_){ return n.toFixed(2) + ' €'; } };
+  return '<div class="cm-tally"><div><b>💶 كاش تحصّله</b><span>' + e(t.cash) + ' · ' + t.nc + ' أوردر</span></div><div><b>💳 POS</b><span>' + e(t.pos) + ' · ' + t.np + ' أوردر</span></div><div><b>✅ مدفوع</b><span>' + e(t.paid) + ' · ' + t.np2 + ' أوردر</span></div></div>';
  }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
@@ -86,7 +104,7 @@
    '<div class="cm-note">اللمس وانت واقف بس. وانت ماشي: سماع بس.</div><div class="cm-l">' +
    (calls ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' مكالمة من غير طلب</button>' : '') +
    (ds.length ? '<div class="cm-sec">🎙️ مسودات</div>' + ds.map(draftCard).join('') : '') +
-   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">🗺️ كل التوصيلات في مسار واحد (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
+   '<div class="cm-sec">🛵 التوصيلات الجاية (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">🔊 اقرا اللي جاي</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">🗺️ كل التوصيلات في مسار واحد (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">مفيش توصيلات مفتوحة</div>') + '</div></div>';
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
  }
@@ -142,7 +160,7 @@
   '#bpCarScr .cm-t{display:flex;justify-content:space-between;gap:8px;font-size:20px}#bpCarScr .cm-t span{font-size:14px;color:#98a2b3;white-space:nowrap}#bpCarScr .cm-s{font-size:15px;color:#d0d5dd;margin:4px 0;font-weight:700}' +
   '#bpCarScr ul{margin:6px 0;padding:0 20px 0 0;font-size:19px;line-height:1.6}#bpCarScr li i{font-style:normal;color:#fdb022;font-size:15px}#bpCarScr li.bad{color:#f97066}' +
   '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
-  '#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
+  '#bpCarScr .cm-tally{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:#1d2939;border:1px solid #475467}#bpCarScr .cm-tally>div{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:#fff}#bpCarScr .cm-tally span{font-weight:900}#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
  document.head.appendChild(st);
  function tick(){ try{ paintBtn(); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
