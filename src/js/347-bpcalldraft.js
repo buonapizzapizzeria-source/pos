@@ -12,6 +12,8 @@
  function mgr(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
  function key(p){ return String(p || '').replace(/\D/g, '').slice(-9); }
  function hidden(){ try{ return JSON.parse(ls(HIDE) || '{}') || {}; }catch(e){ return {}; } }
+ function forced(){ try{ return JSON.parse(ls('bp_cd_force') || '{}') || {}; }catch(e){ return {}; } }
+ function forceId(id){ var f = forced(); f[id] = Date.now(); Object.keys(f).forEach(function(k){ if(f[k] < Date.now() - 864e5) delete f[k]; }); ls('bp_cd_force', JSON.stringify(f)); }
  function hideId(id){ var h = hidden(), now = Date.now(); Object.keys(h).forEach(function(k){ if(h[k] < now - 864e5) delete h[k]; }); h[id] = now; ls(HIDE, JSON.stringify(h)); }
  function age(t){ return Math.max(0, Math.floor((Date.now() - t) / 60000)); }
  function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -50,7 +52,7 @@
   }catch(e){}
   return res;
  }
- function open(){ var h = hidden(), c = coveredIds(); return ROWS.filter(function(r){ return !h[r.id] && !c[r.id]; }); }
+ function open(){ var h = hidden(), c = coveredIds(), f = forced(); return ROWS.filter(function(r){ return !h[r.id] && (!c[r.id] || f[r.id]); }); }
  /* المسودة جاية من مكالمة مستقلة: تحذير «ordine duplicato / Possibile doppione» ما يوقفش حفظها (بيتفعّل وقت التثبيت/المراجعة بس) */
  var FLOW = {k:'', t:0};
  window.bpCdFlowOk = function(phone){ try{ return !!FLOW.t && Date.now() - FLOW.t < 15 * 60000 && key(phone) === FLOW.k; }catch(e){ return false; } };
@@ -268,6 +270,7 @@
  }
 
  /* ---------- المسودات القديمة: رجّع أي مسودة (آخر 7 أيام) بزرار ---------- */
+ function isOpenNow(id){ try{ return open().some(function(r){ return String(r.id) === String(id); }); }catch(e){ return false; } }
  var ST = {new:'🟢 جاهزة', confirmed:'✅ اتثبتت', dismissed:'🚫 اتجاهلت', error:'⚠️ خطأ'};
  function sumItems(d){ try{ return (d.items || []).map(function(i){ return (i.qty || 1) + '× ' + i.name; }).join(' · '); }catch(e){ return ''; } }
  async function openOld(){
@@ -282,7 +285,7 @@
   l.innerHTML = rows.length ? rows.map(function(x){
    var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (d.customer || x.caller_label || x.phone || 'مجهول');
    return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (ST[x.status] || esc(x.status)) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
-    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (x.status !== 'new' ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
+    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + ((x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
   }).join('') : '<div class="od-ok">مفيش مسودات</div>';
  }
  async function oldClick(e){
@@ -291,7 +294,7 @@
   var c = b.closest('.od-c'); if(!c) return; var id = c.getAttribute('data-id');
   if(a === 'back'){
    b.disabled = true;
-   try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتحفظش'; return; }
+   try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتحفظش'; return; }
    o.remove(); lastLoad = 0; await load(); try{ toast('↩️ المسودة رجعت'); }catch(_){}
   }
   if(a === 'play'){
