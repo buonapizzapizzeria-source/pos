@@ -2779,7 +2779,8 @@
     "js/347-bpcalldraft.js",
     "js/348-bpcarmode.js",
     "js/349-bppushwho.js",
-    "js/350-bpshopvoice.js"
+    "js/350-bpshopvoice.js",
+    "js/351-bpbagcheck.js"
    ],
    "open": "<script id=\"bpCashHelp\">",
    "tail": "</script>\n"

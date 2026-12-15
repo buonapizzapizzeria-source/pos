@@ -528,7 +528,7 @@ function renderRouteBuilder(){
  <div class="rs-ad1">📍 ${esc(o.address||'—')}</div></div>
  ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}
  </div>
- ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []); return g.length ? '<div class="rs-go" data-rs-toggle>🛍️ <span>' + g.map(esc).join(' + ') + '</span></div>' : ''; }catch(e){ return ''; } })()}
+ ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []), k = window.bpBag && bpBag.ok(o.id), nt = window.bpBag ? bpBag.note(o) : ''; return (g.length ? '<div class="rs-go' + (k ? ' bag-ok' : '') + '" data-bag="' + esc(o.id) + '">🛍️ <span>' + g.map(esc).join(' + ') + '</span><b class="rs-gk">' + (k ? '✅' : '☐') + '</b></div>' : '') + (nt ? '<div class="rs-note" data-rs-toggle>📝 ' + esc(nt) + '</div>' : ''); }catch(e){ return ''; } })()}
  <div class="rs-more">
  <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}${o.phone ? `<a class="rs-tel" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 ${esc(o.phone)}</a>` : ''}</div>
  <div class="route-stop-controls">
@@ -541,6 +541,7 @@ function renderRouteBuilder(){
  `;
  row.classList.toggle('rs-open', bpRsOpen.has(o.id));
  row.querySelectorAll('[data-rs-toggle]').forEach(function(t){ t.onclick = function(){ var on = !bpRsOpen.has(o.id); if(on) bpRsOpen.add(o.id); else bpRsOpen.delete(o.id); row.classList.toggle('rs-open', on); }; });
+ row.querySelectorAll('[data-bag]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); var v = window.bpBag ? bpBag.toggle(o.id) : false; b.classList.toggle('bag-ok', v); var k = b.querySelector('.rs-gk'); if(k) k.textContent = v ? '✅' : '☐'; }; });
  row.querySelector('[data-up]').onclick = ()=>moveRouteStop(idx, -1);
  row.querySelector('[data-down]').onclick = ()=>moveRouteStop(idx, 1);
  row.querySelector('[data-rem]').onclick = ()=>toggleOrderInRoute(id);
