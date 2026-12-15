@@ -69,14 +69,14 @@
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 اتصل</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">🧭 خرايط</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">🛵 خرجت</button>' : '') + '</div>' +
    '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">📩 في الطريق</a><a href="' + esc(smsUrl(o, 'here')) + '">📩 أنا تحت</a><button type="button" class="ok" data-a="done">✅ تم التسليم</button></div></div>';
  }
- /* b38.202 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
+ /* b38.203 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest) + '&waypoints=' + a.map(encodeURIComponent).join('%7C');
  }
- /* b38.202 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
+ /* b38.203 · حساب الجيرو: كام لازم تحصّل كاش وكام POS وكام مدفوع (للتوصيلات المفتوحة) */
  function giroTally(list){
   var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
   list.forEach(function(o){
