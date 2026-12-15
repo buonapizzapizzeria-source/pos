@@ -580,13 +580,13 @@ function ssHistGet(){ try{ return JSON.parse(localStorage.getItem("bp_ss_hist") 
 function ssHistAdd(t){ t = String(t || "").trim(); if(!t) return; var h = ssHistGet().filter(function(x){ return x !== t; }); h.unshift(t); try{ localStorage.setItem("bp_ss_hist", JSON.stringify(h.slice(0, 6))); }catch(e){ bpWarn(e); } }
 function ssRows(list, hl){ return list.length ? list.map(function(p, k){ return ssRow(p).replace(/class="ss-row( bpc)?"/, function(m, b){ return 'class="ss-row' + (b || "") + (hl && !k ? " best" : "") + '"'; }); }).join("") : '<p class="muted">Nessun prodotto trovato · لا توجد نتائج</p>'; }
 function ssSearchBox(i, ph, withAdd){
- return '<div class="ss-search"><input id="ssQ' + i + '" placeholder="' + ph + '" value="' + esc(ss.q) + '" autocomplete="off"><button type="button" class="secondary" id="ssMic' + i + '" data-k="s" title="Cerca a voce · بحث بالصوت">🎤</button>' + (withAdd ? '<button type="button" class="secondary" id="ssAdd' + i + '" data-k="a" title="Aggiungi a voce · إضافة بالصوت">🎙️＋</button>' : "") + '<button type="button" class="ss-rst" id="ssR' + i + '" title="Azzera ricerca · تصفير البحث" style="display:none">🧹</button><button type="button" class="secondary bp-vl" onclick="bpVoiceToggle()"></button></div><div class="ss-st" id="ssSt' + i + '" style="display:none"></div>';
+ return '<div class="ss-search"><input id="ssQ' + i + '" placeholder="' + ph + '" value="' + esc(ss.q) + '" autocomplete="off"><button type="button" class="secondary" id="ssMic' + i + '" data-k="s" title="Cerca a voce · بحث بالصوت">🎤</button>' + (withAdd ? '<button type="button" class="secondary" id="ssAdd' + i + '" data-k="a" title="Aggiungi a voce · إضافة بالصوت">🎙️＋</button>' : "") + (withAdd ? '<button type="button" class="secondary" id="ssFast' + i + '" title="Microfono continuo (prova) · ميكروفون مستمر (تجريبي)" style="padding:0 8px;min-width:44px">⚡</button>' : "") + '<button type="button" class="ss-rst" id="ssR' + i + '" title="Azzera ricerca · تصفير البحث" style="display:none">🧹</button><button type="button" class="secondary bp-vl" onclick="bpVoiceToggle()"></button></div><div class="ss-st" id="ssSt' + i + '" style="display:none"></div>';
 }
 function ssMicPaint(){ document.querySelectorAll("#ssRoot [data-k]").forEach(function(b){ b.classList.toggle("on", !!ss.rec && ss.rec.k === b.getAttribute("data-k")); }); }
 function ssStatus(msg){
  var i = ss.stack.length - 1, e = el("ssSt" + i); if(!e) return; var ar = bpVoiceLang() === "ar-EG";
  if(msg === undefined){
- if(ss.rec) msg = "🎙️ " + (ar ? "جاري الاستماع…" : "In ascolto…") + (ss.live ? " «" + ss.live + "»" : "");
+ if(ss.rec) msg = (ss.rec.fast ? "⚡ " : "🎙️ ") + (ar ? "جاري الاستماع…" : "In ascolto…") + (ss.live ? " «" + ss.live + "»" : "");
  else if(ss.q) msg = "🔍 «" + ss.q + "»" + (ss.stack[i] === "cust" ? "" : " · " + ss.count + (ar ? " نتيجة" : " risultati"));
  else msg = "";
  }
@@ -594,16 +594,43 @@ function ssStatus(msg){
  var r = el("ssR" + i); if(r) r.style.display = (ss.q || ss.rec) ? "" : "none";
 }
 function ssStopRec(){ if(ss.rec){ ss.rec.stop = true; try{ ss.rec.r.abort(); }catch(e){ bpWarn(e); } ss.rec = null; } ss.live = ""; ssMicPaint(); ssStatus(); }
+/* b38.214 · ميكروفون مستمر تجريبي (⚡): جلسة واحدة طويلة بدل دورات متقطعة، فمفيش فجوة بتضيع فيها كلمات الزبون. مقفول افتراضيًا (bp_voice_cont).
+   وكمان بنسجّل في لوج الصوت: الفجوة بين الدورات (gap/gmax)، عدد الدورات (n)، انتظار Chrome بين آخر كلمة والنتيجة النهائية (lat)، زمن معالجة البرنامج (proc). */
+function ssFastOn(){ try{ return localStorage.getItem("bp_voice_cont") === "1"; }catch(e){ return false; } }
 function ssStartRec(k, cont, onI, onF){
  if(ss.rec && ss.rec.k === k){ ssStopRec(); return; }
  ssStopRec();
  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
  if(!SR){ alert("Il riconoscimento vocale non è supportato da questo browser · المتصفح لا يدعم التعرف على الصوت"); return; }
- var h = {k: k, stop: false, r: null};
+ var fast = !!cont && ssFastOn();
+ var h = {k: k, stop: false, r: null, fast: fast, done: 0, lastK: "", lastT: 0};
+ var st = {m: fast ? "cont" : "std", t0: Date.now(), gaps: [], gmax: 0, restarts: 0, lastEnd: 0, tI: 0};
+ function commit(alts){
+  var txt = alts[0]; if(!txt) return;
+  var nk = String(txt).toLowerCase().replace(/\s+/g, " ").trim(), now = Date.now();
+  if(fast && nk === h.lastK && now - h.lastT < 2500) return; /* Chrome أندرويد في الوضع المستمر ساعات بيكرر نفس النتيجة */
+  h.lastK = nk; h.lastT = now;
+  try{ window.__bpMicStat = {m: st.m, gap: st.gaps.length ? st.gaps[st.gaps.length - 1] : 0, gmax: st.gmax, n: st.restarts, lat: st.tI ? now - st.tI : null, at: now - st.t0}; }catch(e){}
+  st.tI = 0; ss.live = "";
+  try{ onF(txt, alts); } finally{ window.__bpMicStat = null; }
+  try{ if(window.bpVoiceLogMic) window.bpVoiceLogMic({proc: Date.now() - now}); }catch(e){}
+ }
  function go(){
- var r = new SR(); h.r = r; r.lang = bpVoiceLang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
- r.onresult = function(e){ var res = e.results[e.results.length - 1], alts = []; for(var j = 0; j < res.length; j++) alts.push(res[j].transcript.trim()); if(res.isFinal) onF(alts[0], alts); else { ss.live = alts[0]; onI(alts[0]); ssStatus(); } };
- r.onend = function(){ if(h.stop || ss.rec !== h) return; if(cont){ try{ go(); }catch(e){ ssStopRec(); } } else ssStopRec(); };
+ var r = new SR(); h.r = r; h.done = 0; st.restarts++; r.lang = bpVoiceLang(); r.interimResults = true; r.continuous = fast; r.maxAlternatives = 5;
+ r.onstart = function(){ if(st.lastEnd){ var g = Date.now() - st.lastEnd; st.gaps.push(g); if(g > st.gmax) st.gmax = g; st.lastEnd = 0; } };
+ r.onresult = function(e){
+  if(fast){
+   for(var i = e.resultIndex; i < e.results.length; i++){
+    var rs = e.results[i], al = []; for(var q = 0; q < rs.length; q++) al.push(rs[q].transcript.trim());
+    if(rs.isFinal){ if(i < h.done) continue; h.done = i + 1; commit(al); }
+    else if(i === e.results.length - 1){ ss.live = al[0]; st.tI = Date.now(); onI(al[0]); ssStatus(); }
+   }
+   return;
+  }
+  var res = e.results[e.results.length - 1], alts = []; for(var j = 0; j < res.length; j++) alts.push(res[j].transcript.trim());
+  if(res.isFinal) commit(alts); else { ss.live = alts[0]; st.tI = Date.now(); onI(alts[0]); ssStatus(); }
+ };
+ r.onend = function(){ st.lastEnd = Date.now(); if(h.stop || ss.rec !== h) return; if(cont){ try{ go(); }catch(e){ ssStopRec(); } } else ssStopRec(); };
  r.onerror = function(ev){ if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){ ssToast("🎤 permesso negato · الميكروفون مرفوض", true); ssStopRec(); } };
  r.start();
  }
@@ -646,6 +673,12 @@ function ssBindSearch(b, i, kind){
  ssStartRec("s", false, function(t){ ss.q = t; q.value = t; if(kind !== "cust") ssFillList(i); },
  function(t, alts){ ss.live = ""; if(ssCmd(t)) return; if(kind === "cust"){ ssCustVoice(t); return; } if(ssVoiceDirect([t].concat(alts || []))){ ss.q = ""; ss.alts = []; q.value = ""; ssFillList(i); ssBar(); return; } ss.q = t; ss.alts = alts.slice(1); ss.altQ = t; ssHistAdd(t); q.value = t; ssFillList(i); });
  };
+ var fb = el("ssFast" + i);
+ if(fb){
+  var paintF = function(){ var on = ssFastOn(); fb.style.background = on ? "#f79009" : ""; fb.style.color = on ? "#fff" : ""; fb.textContent = on ? "⚡ON" : "⚡"; };
+  paintF();
+  fb.onclick = function(){ try{ localStorage.setItem("bp_voice_cont", ssFastOn() ? "0" : "1"); }catch(e){ bpWarn(e); } paintF(); ssToast(ssFastOn() ? "⚡ ميكروفون مستمر (تجريبي): شغّال · Microfono continuo ON" : "⚡ مقفول · OFF"); if(ss.rec && ss.rec.k === "a") ssStopRec(); };
+ }
  var a = el("ssAdd" + i);
  if(a) a.onclick = function(){
  ssStartRec("a", true, function(t){ ssToast("🎙️ " + t); },
