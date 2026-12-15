@@ -966,6 +966,7 @@ function bpCheckCreditOrder(){
 }
 function bpConfirmDuplicateOrder(){
  if(!bpCheckCreditOrder()) return false;
+ try{ if(window.bpCdFlowOk && window.bpCdFlowOk(el('phone').value)) return true; }catch(e){} /* b38.209: مسودة مكالمة = مكالمة مستقلة */
  var phoneInput = el('phone');
  var custInput = el('customer');
  if(!phoneInput || !custInput) return true;
