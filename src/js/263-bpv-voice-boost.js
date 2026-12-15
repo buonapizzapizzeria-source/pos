@@ -461,9 +461,17 @@
     {id: "avola-diavola", re: /\bd?['’ ]?avola\b/gi, to: "Diavola", src: "الموبايل: Diavola اتسمعت d'Avola"},
     {id: "mangia-qui-variants", re: /\bmangia\s+(?:qui|kui|cui|kwi|qwi|cu[ií]|kuì|kwì)\b/gi, to: "tavolo", src: "الموبايل: mangia qui اتسمعت بحروف مختلفة"},
     {id: "mangia-qui-tavolo", re: /\bmangia\s+qui\b/gi, to: "tavolo", src: "لوج 15:37:00 (Pineta mangia qui)"},
+    /* b38.190 · log 15/12: frasi capite male (vanno PRIMA di patatini-solo) */
+    {id: "companion-panino", re: /\bcompanion\b/gi, to: "un panino", src: "لوج 15/12 (Companion kebab = un panino kebab)"},
+    {id: "no-senza", re: /\bno\s+(?=(?:salsa\s+)?(?:piccante|cipoll[ae]|insalat[ae]|pomodoro|mozzarella|maionese|ketchup|salsa\s+bianca)\b)/gi, to: "senza ", src: "لوج 15/12 (no piccante)"},
+    {id: "persone-porzioni", re: /\bperson[ei]\s+(?=(?:di\s+)?patatin)/gi, to: "porzioni di ", src: "لوج 15/12 (due persone patatine)"},
+    {id: "porzione-patatine", re: /\b(?:(?:e\s+)?dopo\s+)?(un[ao]?\s+|due\s+|tre\s+|quattro\s+|cinque\s+|\d+\s+)?porzion[ei]\s+(?:di\s+)?patatin[aei](?:\s+fritt[aeio])?(?![a-zà-ù])/gi, to: function(m, n){ return "e " + (n || "una ") + "Patatine Fritte"; }, src: "لوج 15/12 (porzione patatine = صنف لوحده، مش إضافة على البيتزا)"},
+    {id: "meta-patatine", re: /\b(met[aà]|mezz[ao])\s+(?:pizza\s+)?patatin[ei](?:\s+fritt[aeio])?(?![a-zà-ù])/gi, to: function(m, h){ var z = false; try{ z = getActiveMenu().some(function(p){ return /^\s*patatosa\s*$/i.test(String(p.name || '')); }); }catch(e){} return z ? h + " Patatosa" : m; }, src: "لوج 15/12 (metà parmigiana metà patatine)"},
+    {id: "tonno-zola", re: /\btonno\s+(?:gorgonzola|zola)\b/gi, to: "tonno più gorgonzola", src: "لوج 15/12 (una tonno Zola = بيتزا واحدة تونة + زولا)"},
+    {id: "abbraccio-bacio", re: /\b(un|uno)\s+abbraccio\b/gi, to: "una Bacio", src: "لوج 6/12 (un abbraccio con salame piccante = Bacio)"},
     {id: "patatine-da-3", re: /\bpatatin[iea](?:\s+fritt[aeio])?\s+da\s*(?:€\s*)?3(?:[.,]00)?(?:\s*(?:€|euro))?(?![\d])/gi, to: "Patatine Fritte", src: "لوج 19:11:05 (patatine da €3)"},
     {id: "patatine-da-9", re: /\bpatatin[iea]\s+da\s+9(?:\s*(?:€|euro))?\b/gi, to: "Tonno patatine", src: "سعر 9€ = Tonno patatine في المنيو"},
-    {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+(?:e\s+)?)\bpatatin[ie]\b(?!\s+da\s+[39]\b)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
+    {id: "patatini-solo", re: /(?<!\bwurstel\s+(?:e\s+)?|\btonno\s+(?:e\s+)?)\bpatatin[ie]\b(?!\s+da\s+[39]\b)(?!\s+fritt)/gi, to: "Patatine Fritte", src: "إملاء المستخدم: بطاطيني لوحدها = 3€ = Patatine Fritte"},
     {id: "patatine-plural", re: /\bpatatin[ia]\b/gi, to: "patatine", src: "لوج 00:14 و19:11"},
     {id: "sesta-sei-stagioni", re: /\bsest[ae]\s+stagion[ei]\b/gi, to: "Sei Stagioni", src: "لوج 27/11 20:27 (sesta stagione)"},
     {id: "napoletana-napoli", re: /\b(?:pizza\s+)?napoletana\b/gi, to: "Napoli", src: "لوج 25/11 18:43 (pizza napoletana → Bismark)"},
@@ -479,10 +487,18 @@
     {id: "cifra-quattro-formaggi", re: /\b4\s+formaggi\b/gi, to: "Quattro Formaggi", src: "b38.62 · لوج 3/12 00:33 («4 formaggi» اتقرت كمية 4)"},
     {id: "cifra-quattro-stagioni", re: /\b4\s+stagion[ei]\b/gi, to: "Quattro Stagioni", src: "b38.62 · نفس القاعدة لـ«4 stagioni»"}
   ];
+  /* b38.190: «metà senza pomodoro con X e metà con Y» (nessuna pizza nominata) = due metà su base Margherita */
+  function halfBase(x){
+    var all = x.match(/\bmet[aà](?![a-zà-ù])/gi) || [], bare = /\b(met[aà])\s+(?=(?:senza|con)\b)/gi;
+    if(all.length !== 2 || (x.match(bare) || []).length !== 2) return x;
+    if(!/(?:^|\b(?:una|un|due)\s+(?:pizza\s+)?|\bpizza\s+)(?:(?:maxi|max)\s+)?(?:in\s+)?met[aà]\s+(?:senza|con)\b/i.test(x)) return x; /* «diavola metà senza … metà con …»: la base è la pizza nominata */
+    return x.replace(/\bin\s+(?=met[aà])/i, '').replace(bare, '$1 Margherita ').replace(/\bsenza\s+(?:al|il)\s+/gi, 'senza ');
+  }
   window.bpAsrAliases = function(t){
     var x = String(t || '');
     try{ x = custApply(x); }catch(e){ warn(e); } /* b38.8 */
     (window.BP_ASR_RULES || []).forEach(function(r){ x = x.replace(r.re, r.to); });
+    try{ x = halfBase(x); }catch(e){ warn(e); }
     return x;
   };
   try{

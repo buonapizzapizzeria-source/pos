@@ -88,6 +88,7 @@
         var isMenu = /^men[uù]/i.test(String(it2.p.category || "")) || /^men[uù]\b/i.test(it2.p.name);
         var comps = /^(?:patatine|bibita|piadina|panino|pizza|burger|calzone)\b/i;
         var base = []; try{ base = ingUnique(parseIngredients(it2.p.description || "")); }catch(_e){}
+        if(/^pizz/i.test(String(it2.p.category || ""))) base = base.filter(function(b){ return !/^(?:pomodoro|mozzarella)$/i.test(String(b).trim()); }); /* b38.190: «solo carne» su una pizza = la base (pomodoro + mozzarella) resta */
         var hit = function(ing){ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
         it2.add = it2.add.filter(function(a){ return !hit(a); });
         base.forEach(function(b){ if(hit(b) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
@@ -110,6 +111,8 @@
           if(cn && !it3.add.some(function(a){ return words(a).join(" ") === tn; })) it3.add.push(cn);
         });
       }
+      /* b38.190: «più patatine» aggiungeva sia «Patatine» sia «Patatine fritte»: ne resta una */
+      items.forEach(function(it){ if(it && it.add && it.add.some(function(a){ return /^patatine$/i.test(a); })) it.add = it.add.filter(function(a){ return !/^patatine fritte$/i.test(a); }); });
     }catch(e){ try{ bpWarn(e); }catch(_){} }
     return items;
   });
