@@ -1,6 +1,7 @@
 /* Service worker del POS (index.html).
  * v496: b38.209 (bozze chiamata: ogni chiamata e' indipendente).
  * v497: b38.210 (bozze chiamata: pannello mobile, numero dal nome file).
+ * v498: b38.211 (bozze chiamata: ripristino anche delle bozze nascoste).
  * v427: b38.140 (Carrello PRO: Ripeti + categorie).
  * v426: b38.139 (Carrello PRO: tutta l'area).
  * v425: b38.138 (Carrello PRO: piede + orizzontale).
@@ -112,8 +113,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v497';
-const BUILD = 'voice-v2026-12-15-b38.210'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v498';
+const BUILD = 'voice-v2026-12-15-b38.211'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
