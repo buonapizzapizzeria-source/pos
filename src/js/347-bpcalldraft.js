@@ -23,6 +23,8 @@
   try{
    var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').eq('status', 'new').not('draft', 'is', null).gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
    if(!r.error){ ROWS = r.data || [];
+    /* b38.210 · الرقم الحقيقي = الرقم اللي في اسم ملف التسجيل (Registrazione_chiamata__39…_يومشهر_وقت) لو الدالة سجّلت رقم تاني (مكالمتين ورا بعض) */
+    ROWS.forEach(function(x){ var m = /(\d{9,13})_\d{6}_\d{6}/.exec(String(x.file_path || '')); if(m && key(m[1]) !== key(x.phone)){ x.phone_raw = x.phone; x.phone = '+' + m[1]; } });
     /* السيرفر هو المرجع: لو مسودة لسه «new» في الداتابيز وعدّى على «تجاهل» المحلي أكتر من دقيقة (يعني اتعاد تحليلها)، نرجّعها */
     try{ var hh = hidden(), ch = false, nw = Date.now(); ROWS.forEach(function(x){ if(hh[x.id] && nw - hh[x.id] > 60000){ delete hh[x.id]; ch = true; } }); if(ch) ls(HIDE, JSON.stringify(hh)); }catch(e){}
    }
@@ -99,7 +101,7 @@
   return c || (f && f.value.trim() && key(f.value) !== key(r.phone));
  }
  async function confirmDraft(b){
-  if(busyForm(b.r)){ alert('فيه طلب مفتوح على الشاشة. خلّصه أو امسحه الأول وبعدين ثبّت المسودة.'); return; }
+  if(busyForm(b.r)){ var bm = 'فيه طلب مفتوح على الشاشة. خلّصه أو امسحه الأول وبعدين ثبّت المسودة (المسودة محفوظة).'; try{ if(typeof ssToast === 'function') ssToast(bm, true); else alert(bm); }catch(_){ alert(bm); } return; }
   close();
   FLOW = {k:key(b.r.phone), t:Date.now()};
   freshForm();
@@ -187,24 +189,47 @@
    '<div class="cd-b"><button type="button" data-a="play">▶ اسمع التسجيل</button>' + (b.lvl === 'g' ? '<button type="button" data-a="open">✎ عدّل</button>' : '') + '<button type="button" data-a="no">✕ تجاهل</button></div><div class="cd-au"></div></div>';
  }
  var lastHtml = '', BUILT = {};
+ /* b38.210 · الشاشة عايمة: من غير ستارة بتقفل الشغل، تتسحب من العنوان وتتصغّر، ومكانها محفوظ */
+ var POSK = 'bp_cd_pos', MINK = 'bp_cd_min', MIN = ls(MINK) === '1', POS = null;
+ try{ POS = JSON.parse(ls(POSK) || 'null'); }catch(e){}
+ function place(){
+  var m = $('bpCdSheet'), bx = m && m.querySelector('.cd-box'); if(!bx) return;
+  var W = window.innerWidth, H = window.innerHeight, w = bx.offsetWidth || 340, hh = bx.offsetHeight || 120;
+  var x = POS ? POS.x : Math.max(8, W - w - 8), y = POS ? POS.y : Math.max(8, H - hh - 96);
+  x = Math.min(Math.max(4, x), Math.max(4, W - Math.min(w, 120))); y = Math.min(Math.max(4, y), Math.max(4, H - 56));
+  bx.style.left = x + 'px'; bx.style.top = y + 'px';
+ }
+ function dragStart(e){
+  var hd = e.target.closest('.cd-hd'); if(!hd || e.target.closest('button')) return;
+  var bx = hd.closest('.cd-box'); if(!bx) return;
+  var r0 = bx.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
+  try{ hd.setPointerCapture(e.pointerId); }catch(_){}
+  function mv(ev){ POS = {x:ev.clientX - dx, y:ev.clientY - dy}; place(); }
+  function up(){ hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); ls(POSK, JSON.stringify(POS)); }
+  hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  e.preventDefault();
+ }
+ window.addEventListener('resize', function(){ try{ place(); }catch(e){} });
  function sheet(){
   var m = $('bpCdSheet'); if(!m) return;
   var list = open(); BUILT = {}; list.forEach(function(r){ BUILT[r.id] = build(r); });
-  var h = '<div class="cd-box"><div class="cd-hd"><b>🎙️ مسودات من المكالمات</b><span><button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="cd-l">' +
+  var h = '<div class="cd-box' + (MIN ? ' mini' : '') + '"><div class="cd-hd"><b>🎙️ مسودات من المكالمات</b><span><button type="button" data-a="min">' + (MIN ? '▢' : '—') + '</button> <button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="cd-l">' +
    (list.map(function(r){ return cardHtml(BUILT[r.id]); }).join('') || '<div class="cd-ok">👍 مفيش مسودة مستنية</div>') + '</div></div>';
   if(h !== lastHtml){ lastHtml = h; var l = m.querySelector('.cd-l'), y = l ? l.scrollTop : 0, playing = m.querySelector('audio'); if(playing && !playing.paused) return; m.innerHTML = h; var l2 = m.querySelector('.cd-l'); if(l2) l2.scrollTop = y; }
+  place();
  }
  function close(){ var m = $('bpCdSheet'); if(m) m.remove(); lastHtml = ''; }
  function openSheet(){
   close(); ctxA();
   var m = document.createElement('div'); m.id = 'bpCdSheet'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
-  m.addEventListener('click', onClick); m.addEventListener('pointerdown', slideStart);
+  m.addEventListener('click', onClick); m.addEventListener('pointerdown', slideStart); m.addEventListener('pointerdown', dragStart);
   document.body.appendChild(m); sheet(); load();
  }
  function onClick(e){
   if(e.target.id === 'bpCdSheet') return close();
   var btn = e.target.closest('button[data-a]'); if(!btn) return;
   var a = btn.getAttribute('data-a'); if(a === 'x') return close();
+  if(a === 'min'){ MIN = !MIN; ls(MINK, MIN ? '1' : '0'); lastHtml = ''; sheet(); return; }
   if(a === 'park'){ if(window.__bpPark) window.__bpPark.set('cd', true); close(); return paint(); }
   var card = btn.closest('.cd-c'); if(!card) return;
   var b = BUILT[card.getAttribute('data-id')]; if(!b) return;
@@ -290,8 +315,8 @@
  var st = document.createElement('style');
  st.textContent = '#bpCdPill.parked.hot{background:#1e7f4f!important}' +
   '#bpCdPill{position:fixed;left:26px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:2147481100;width:auto;margin:0;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-weight:900;font-size:17px;color:#fff;background:#1e7f4f;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:cdP 1.2s infinite alternate}@keyframes cdP{to{transform:scale(1.06)}}' +
-  '#bpCdSheet{position:fixed;inset:0;z-index:2147482600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}' +
-  '#bpCdSheet .cd-box{background:#f2f4f7;color:#101828;border-radius:18px 18px 0 0;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;padding:12px;box-sizing:border-box}' +
+  '#bpCdSheet{position:fixed;left:0;top:0;width:0;height:0;z-index:2147482600;background:none;pointer-events:none}' +
+  '#bpCdSheet .cd-box{position:fixed;pointer-events:auto;background:#f2f4f7;color:#101828;border-radius:16px;border:2px solid #1e7f4f;box-shadow:0 10px 34px rgba(0,0,0,.45);width:min(400px,94vw);max-height:68vh;display:flex;flex-direction:column;padding:10px;box-sizing:border-box}#bpCdSheet .cd-box.mini .cd-l{display:none}#bpCdSheet .cd-hd{cursor:grab;touch-action:none;user-select:none}' +
   '#bpCdSheet button{margin:0;width:auto;box-shadow:none;min-height:50px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;color:#101828;font-weight:900;font-size:15px;padding:0 12px}' +
   '#bpCdOld{position:fixed;inset:0;z-index:2147482700;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center}#bpCdOld .od-box{background:#f2f4f7;width:100%;max-width:560px;max-height:88vh;border-radius:22px 22px 0 0;padding:12px;display:flex;flex-direction:column;color:#101828}#bpCdOld .od-hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}#bpCdOld button{color:#101828;min-height:46px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;font-weight:800;font-size:14px;padding:0 12px;margin:0;width:auto}#bpCdOld .od-l{overflow:auto;flex:1}#bpCdOld .od-c{background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}#bpCdOld .od-t{display:flex;justify-content:space-between;gap:8px;font-size:16px}#bpCdOld .od-t span{color:#667085;font-size:13px}#bpCdOld .od-s{font-size:13px;color:#475467;margin:3px 0}#bpCdOld .od-i{font-size:14px;margin:4px 0}#bpCdOld .od-b{display:flex;gap:8px}#bpCdOld .od-b button{flex:1}#bpCdOld .go{background:#1e7f4f!important;color:#fff!important;border-color:#1e7f4f}#bpCdOld .od-ok{text-align:center;padding:24px;color:#667085}' +
   '#bpCdSheet .cd-hd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}#bpCdSheet .cd-l{overflow:auto;flex:1 1 auto;min-height:0}' +
