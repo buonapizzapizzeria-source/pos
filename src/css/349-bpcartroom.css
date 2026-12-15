@@ -16,7 +16,7 @@ html.pos64 body #newTab #cart .cartrow .muted:not(#_){display:flex!important;jus
 html.pos64.bpcp body #newTab #cart .cartrow .muted strong:not(#_),html.pos64 body #newTab #cart .cartrow .muted strong:not(#_){font-size:22px!important;font-weight:900!important;line-height:1.1;padding:2px 12px!important;white-space:nowrap}
 html.pos64 body #newTab #cart .cartrow .qty strong:not(#_){font-size:21px!important}
 
-/* b38.195 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
+/* b38.196 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
 html.pos64.bpcp-row body #p64Bar:not(#_){display:flex!important;flex-wrap:nowrap;gap:5px;overflow:hidden;align-items:stretch}
 html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:1 1 0;min-width:0;height:40px;padding:0 3px!important;display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:row}
 html.pos64.bpcp-row body #p64Bar:not(#_) button span{font-size:17px}

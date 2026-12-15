@@ -22,7 +22,10 @@
   if(loading || !mgr()) return; loading = true; lastLoad = Date.now();
   try{
    var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').eq('status', 'new').gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
-   if(!r.error) ROWS = r.data || [];
+   if(!r.error){ ROWS = r.data || [];
+    /* السيرفر هو المرجع: لو مسودة لسه «new» في الداتابيز وعدّى على «تجاهل» المحلي أكتر من دقيقة (يعني اتعاد تحليلها)، نرجّعها */
+    try{ var hh = hidden(), ch = false, nw = Date.now(); ROWS.forEach(function(x){ if(hh[x.id] && nw - hh[x.id] > 60000){ delete hh[x.id]; ch = true; } }); if(ch) ls(HIDE, JSON.stringify(hh)); }catch(e){}
+   }
   }catch(e){ /* من غير نت: نسيب آخر قايمة */ }
   finally{ loading = false; paint(); }
  }
