@@ -137,7 +137,7 @@ window.bpLogUnk = function(spoken, unknown, confirmed){
  }catch(e){}
 };
 window.bpUnparsedWords = function(toks){
- var WORDS_OK = {baby:1,bebe:1,maxi:1,normale:1,porzione:1,porzioni:1,grazie:1,favore:1,prego:1,buongiorno:1,buonasera:1,ciao:1,scusi:1,subito:1,adesso:1,presto:1,dopo:1,minuti:1,ore:1,euro:1,sono:1,siamo:1,voglio:1,vorrei:1,avere:1,aggiungi:1,aggiunto:1,metti:1,togli:1,numero:1,telefono:1,cliente:1,indirizzo:1,questo:1,quella:1,quello:1,resto:1,gusti:1,gusto:1,quarto:1,quarti:1,"metà":1,meta:1,divisa:1,diviso:1,pizza:1,pizze:1,tavolo:1,asporto:1,consegna:1,ritiro:1,domicilio:1,senza:1,contanti:1,carta:1,sono:1,vorrei:1,voglio:1,anche:1,poi:1,stesso:1,altro:1,altra:1,mangia:1,qui:1,Pineta:0};
+ var WORDS_OK = {solo:1,soltanto:1,"menù":1,baby:1,bebe:1,maxi:1,normale:1,porzione:1,porzioni:1,grazie:1,favore:1,prego:1,buongiorno:1,buonasera:1,ciao:1,scusi:1,subito:1,adesso:1,presto:1,dopo:1,minuti:1,ore:1,euro:1,sono:1,siamo:1,voglio:1,vorrei:1,avere:1,aggiungi:1,aggiunto:1,metti:1,togli:1,numero:1,telefono:1,cliente:1,indirizzo:1,questo:1,quella:1,quello:1,resto:1,gusti:1,gusto:1,quarto:1,quarti:1,"metà":1,meta:1,divisa:1,diviso:1,pizza:1,pizze:1,tavolo:1,asporto:1,consegna:1,ritiro:1,domicilio:1,senza:1,contanti:1,carta:1,sono:1,vorrei:1,voglio:1,anche:1,poi:1,stesso:1,altro:1,altra:1,mangia:1,qui:1,Pineta:0};
  var V = {}, add = function(x){ String(x || "").toLowerCase().split(/[^a-zà-ùa-z0-9]+/).forEach(function(w){ if(w) V[w] = 1; }); };
  try{ getActiveMenu().forEach(function(p){ add(p.name); add(p.description); }); }catch(e){}
  try{ getAllKnownIngredients().forEach(add); }catch(e){}
