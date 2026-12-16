@@ -603,7 +603,7 @@ async function gemCallModel(model, apiKey, parts, timeoutMs){
  /* v53: thinking spento dove possibile. 2.5-flash/flash-lite: thinkingBudget 0. 2.5-pro non puo' scendere sotto 128. Gemini 3.x: thinkingLevel (minimal per flash, low per pro). */
  const __thinkCfg = /gemini-2\.5-pro/.test(model) ? { thinkingBudget: 128 }
    : /gemini-2\.5/.test(model) ? { thinkingBudget: 0 }
-   : /pro/.test(model) ? { thinkingLevel: 'low' } : { thinkingLevel: 'minimal' };
+   : /lite/.test(model) ? { thinkingLevel: 'minimal' } : { thinkingLevel: 'low' }; /* b38.228: i flash nuovi rifiutano «minimal» */
  for(let attempt = 1; attempt <= 3; attempt++){
  let resp, data;
  try{
@@ -631,6 +631,8 @@ async function gemCallModel(model, apiKey, parts, timeoutMs){
  return { ok: false, kind: 'fatal', msg: 'Chiave API Gemini non valida o scaduta. Controllala in ⚙️ AI.' };
  if(code === 403 && /api key|leaked|suspended|referer|referrer|ip address|disabled|billing/i.test(msg))
  return { ok: false, kind: 'fatal', msg: 'Chiave API Gemini non autorizzata: ' + msg };
+ /* b38.228: «Thinking level … is not supported» non significa modello spento: si riprova senza thinkingConfig */
+ if(code === 400 && thinkOn && /thinking/i.test(msg)){ thinkOn = false; attempt--; continue; }
  if(code === 404 || /no longer available|not found|not supported|deprecated|shut ?down/i.test(msg)){
  __gemDead.add(model);
  if(localStorage.getItem('bp_gemini_model_ok') === model) localStorage.removeItem('bp_gemini_model_ok');
