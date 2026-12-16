@@ -1060,3 +1060,7 @@
 
 ## D267 · b38.217 · 📦 Copia dispositivo (تصدير/استيراد إعدادات الجهاز)
 ملف جديد `src/js/353-bpdevicebackup.js` (مسجّل في manifest آخر سكريبت): `window.bpBackupOpen()` — يصدّر مفاتيح `localStorage` اللي بتبدأ بـ`bp` فقط لملف `pos-backup-YYYY-MM-DD.json` ({app:'buona-pos', kind:'device-settings', v:1, data}). مستثنى: أي مفتاح فيه key/secret/token/pass/pin/auth/push/email/vapid/supabase، وكاشات كبيرة أو بتتزامن (orders, customers, crm, voice_log, qs_learn, top_cache, giro_geo, ss_hist, backups, counted_cash, ticks, device_id, حالة/مواقع مسودات المكالمات). الاستيراد: يقرا الملف، يعرض الجديد/المختلف/المتخطى، وبعد «Importa ora» يكتب بنفس الفلتر ويعمل reload. الأزرار: «📦 Copia dispositivo» في قايمة الصوت (ضغطة طويلة على 🎤) و«📦 Copia» جنب «🎙️ Voce» في الإعدادات. ما بيغطيش RawBT. المتصفح بينزّل الملف في Downloads (مفيش حفظ تلقائي لفولدر على أندرويد). منطق الفلترة اتجرّب بـNode.
+
+
+## D269 · b38.218 · جرس الأونلاين ما رنّش (اهتز واللافتة ظهرت)
+أول تجربة حقيقية (16/12 07:30): لافتة + اهتزاز + push اشتغلوا لكن بدون صوت. الأسباب المحتملة: AudioContext في حالة suspended (اتعمل من حدث realtime بدون لمسة)، أو كتم قديم `bp_sound_off==='1'`، أو صوت الوسائط واطي. الإصلاح (059…06): `bpBellUnlock` على أول pointerdown/touchend/click/keydown وvisibilitychange (resume + buffer صامت)، `playOnlineBell` بتستنى `resume()` وبعد 500ms لو ما رجعش تشغّل نفس الجرس بعنصر `<audio>` من WAV مولَّد في الجافاسكربت (`bpBellWav`)، وبقت تتجاهل الكتم القديم تمامًا. الصوت بيشتغل على صوت الوسائط في الموبايل.

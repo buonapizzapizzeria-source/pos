@@ -8,6 +8,7 @@
  * v238: b38.215 (allineamento versione).
  * v239: b38.216 (allineamento versione).
  * v240: b38.217 (allineamento versione).
+ * v241: b38.218 (allineamento versione).
  * v198: b38.175 (order.html: telefono obbligatorio, carrello salvato, correzioni invio).
  * v197: b38.174 (order.html: «Menu» online contato nel totale).
  * v196: b38.173 (order.html: menu scaricato solo se cambia; controllo prezzi prima di inviare).
@@ -83,7 +84,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v240',
+var V='bp-order-v241',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','img/foto-menu.js?v=b38.83','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',
