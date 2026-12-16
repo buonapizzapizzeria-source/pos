@@ -333,7 +333,7 @@ function bpKitchenHtml(plan, mode, sections){
  var mods = (so ? '<div class="' + cm + ' solo">🥩 ' + esc(bpSoloText(sk)) + '</div>' : '') + p.mods.map(function(m){
  if(/^\+?\s*solo\b/i.test(m)) return '';
  var no = /^senza\s+/i.test(m); if(no && so) return '';
- return '<div class="' + cm + ' ' + (no ? 'no' : 'ex') + '">' + (no ? '🚫 SENZA ' : /^nota:/i.test(m) ? '📝 ' : '➕ EXTRA ') + esc(m.replace(/^senza\s+|^\+\s*|^nota:\s*/i, '').toUpperCase()) + '</div>';
+ return '<div class="' + cm + ' ' + (no ? 'no' : 'ex') + '">' + (no ? '🚫 SENZA ' : /^nota:/i.test(m) || bpIsPrepNote(m) ? '📝 ' : '➕ EXTRA ') + esc(m.replace(/^senza\s+|^\+\s*|^nota:\s*/i, '').toUpperCase()) + '</div>';
  }).join('');
  var extra = '', top = '';
  try{ var lb = bpCompletoLabel(i); if(lb) extra += ' <span class="kt-completo">(' + lb + ')</span>'; }catch(e){}

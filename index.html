@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-16-b38.226 (build history moved to docs/BUILD_HISTORY.md) -->
+<!-- BUILD: voice-v2026-12-16-b38.227 (note di preparazione senza «Senza»; N° del giorno sulla scheda ordine) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-16-b38.226";</script>
+<script>window.BP_BUILD="voice-v2026-12-16-b38.227";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.226
+ POS Pro v94 · b38.227
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -1693,6 +1693,8 @@ h1{font-size:24px;margin:4px 0 14px}h2{font-size:18px;margin:0 0 12px}.grid{disp
 .pill.resto-pill{background:#ecfdf3;color:#16794b;border:1px solid #abefc6;font-weight:850}
 .order h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.order p{margin:4px 0;color:#475467;font-size:13.5px}.order a{color:inherit;text-decoration:underline}
 .order h3 .bp-ora-big{display:inline-flex;align-items:center;gap:4px;padding:1px 12px;border-radius:12px;background:#101828;color:#fff;font-weight:950;font-size:1.55em;line-height:1.25;letter-spacing:.5px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+.order h3 .bp-dayno{display:inline-flex;align-items:center;gap:5px;padding:1px 12px;border-radius:12px;background:#ffb703;color:#101828;border:2px solid #101828;font-weight:950;font-size:1.55em;line-height:1.25;font-variant-numeric:tabular-nums;vertical-align:middle}
+.order h3 .bp-dayno small{font-size:.55em;font-weight:900}
 #openOrders .order.urg-overdue h3 .bp-ora-big,.order.overdue h3 .bp-ora-big{background:#b42318}
 .order-items-box{margin:10px 0;padding:10px 12px;background:#f8f9fb;border:1px solid #eaecf0;border-radius:10px;font-size:14px}
 .order-item-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e4e7ec}.order-item-line:last-child{border-bottom:0}
@@ -11246,12 +11248,17 @@ function catRank(c){
 }
 function bpSortCats(a){ return a.slice().sort(function(x, y){ return window.bpCatCmp ? window.bpCatCmp(x, y) : (catRank(x) - catRank(y) || String(x).localeCompare(String(y), 'it')); }); }
 function catIcon(c){ return ["🍕","🥟","🥙","🫓","🍱","🍟","🥗","🍽️","🍰","🥤"][catRank(c)]; }
+/* b38.227: «تالياتا / بن كوتا / بوكو …» ملاحظات تحضير، مش إضافة ولا حذف: تتكتب لوحدها من غير Senza ولا + */
+window.bpIsPrepNote = function(x){ return /^\s*(?:pizza\s+)?(?:(?:non\s+)?(?:(?:molto\s+)?ben\s+cott[aeio](?![a-zà-ù])|tagliat[aeio](?:\s*$|\s+(?:a|in)\s))|poc(?:o|a|hi|he)(?![a-zà-ù]))/i.test(String(x || '')); };
+window.bpModLabel = function(prefix, x){ return window.bpIsPrepNote(x) ? String(x) : prefix + x; };
+/* أوردرات قديمة محفوظة «(Senza Tagliata)»: تتنضف وقت العرض بس */
+window.bpCleanNotes = function(name){ return String(name || '').replace(/([(\[,]\s*)(?:senza\s+|\+\s*)([^,()\[\]]+)/gi, function(m, sep, x){ return window.bpIsPrepNote(x) ? sep + x : m; }); };
 function ingPrice(ing){
  var l = ingNorm(ing);
  if(/glutin|gluten/.test(l)) return 5; /* impasto senza glutine: +5 € (modificabile in Gestione Aggiunte) */
  if(/integrale/.test(l)) return 2; /* impasto integrale: +2 € (modificabile in Gestione Aggiunte) */
  if(/doppia mozzarella/.test(l)) return 2;
- if(/ben cotta|poco mozzarella|tagliata|origano/.test(l)) return 0;
+ if(window.bpIsPrepNote(ing) || /ben cotta|poco mozzarella|tagliata|origano/.test(l)) return 0;
  var known = getAllKnownIngredients().map(ingNorm);
  if(known.indexOf(l) < 0) return 0;
  return PK_PRICE[ingGroup(ing)] || 0;
@@ -11418,7 +11425,7 @@ function openIngPicker(cfg){
  function drawSel(){
  var bar = el("pkSel"), h = "";
  cfg.added.forEach(function(a){ h += '<span class="pk-sc ex" data-rm="e" data-v="' + esc(a) + '">➕ ' + esc(a) + ' ✕</span>'; });
- cfg.removed.forEach(function(a){ h += '<span class="pk-sc rm" data-rm="r" data-v="' + esc(a) + '">🚫 ' + esc(a) + ' ✕</span>'; });
+ cfg.removed.forEach(function(a){ h += '<span class="pk-sc rm" data-rm="r" data-v="' + esc(a) + '">' + (bpIsPrepNote(a) ? '📝 ' : '🚫 ') + esc(a) + ' ✕</span>'; });
  var n = cfg.added.size + cfg.removed.size;
  bar.innerHTML = h ? '<button type="button" class="pk-acch" data-acc="sel"><span>✅ Scelti (' + n + ')</span><i>' + (acc.sel ? "▴" : "▾") + '</i></button>' + (acc.sel ? '<div class="pk-selchips">' + h + '</div>' : "") : "";
  bar.classList.toggle("hidden", !h);
@@ -15169,7 +15176,7 @@ function bpProcessSpokenBase(transcript, isAuto=false){
  let mods = extractModsFromSegment(segLow, matchedProd);
 
  addVoiceItemToCart(matchedProd, size, price, qty, mods.removed, mods.added);
- let modStr = [...mods.removed.map(r=>`🚫 Senza ${r}`), ...mods.added.map(a=>`➕ ${a}`)].join(' ');
+ let modStr = [...mods.removed.map(r=>bpModLabel('🚫 Senza ', r)), ...mods.added.map(a=>bpModLabel('➕ ', a))].join(' ');
  addedSummary.push(`<strong>${qty}× ${esc(matchedProd.name)} (${size})</strong> ${modStr}`);
  }
  });
@@ -15795,7 +15802,7 @@ function bpCartBase(){
  }catch(e){ __soloKeep = null; }
  let modsHtml = [
  ...(__soloKeep !== null ? [`<span class="pill" style="font-size:13px;padding:3px 10px;background:#111;color:#fff;font-weight:900">${window.bpKebabIcon?bpKebabIcon():"🥩"} ${esc(bpSoloText(__soloKeep))}</span>`] : []),
- ...it.removedIngs.filter(x=>__soloKeep === null || __soloPlanN.indexOf(ingNorm(x)) < 0).map(x=>`<span class="pill st-annullato" style="font-size:11px;padding:2px 6px">🚫 Senza ${esc(x)}</span>`),
+ ...it.removedIngs.filter(x=>__soloKeep === null || __soloPlanN.indexOf(ingNorm(x)) < 0).map(x=>`<span class="pill st-annullato" style="font-size:11px;padding:2px 6px">${bpModLabel('🚫 Senza ', esc(x))}</span>`),
  ...it.addedIngs.filter(x=>__soloKeep === null || !/^\+?\s*solo\b/i.test(String(x))).map(x=>`<span class="pill st-pronto" style="font-size:11px;padding:2px 6px">${(window.bpDietIco&&bpDietIco(x))||'➕'} ${esc(x)}</span>`),
  it.itemNote ? `<span class="pill st-prep" style="font-size:11px;padding:2px 6px">📝 ${/^\s*baby\s*$/i.test(String(it.itemNote)) ? "(baby)" : esc(it.itemNote)}</span>` : ''
  ].filter(Boolean).join(' ');
@@ -16102,7 +16109,7 @@ async function _doSaveOrderCore(){
  if(window.__bpRpc !== false){
  try{
  const __rows = items.map(function(x){
- let __m = [...new Set(x.removedIngs||[])].map(function(r){ return 'Senza ' + r; }).concat([...new Set(x.addedIngs||[])].map(function(a){ return '+ ' + a; })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: __m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + __m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(delivFee > 0) __rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: delivFee, line_total: delivFee});
@@ -17199,6 +17206,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  <div>
  <h3>
  Ordine #${o.id} · ${esc(o.customer_name||'Cliente')}
+ ${window.bpDayNoHtml ? window.bpDayNoHtml(o) : ''}
  ${/^\d{1,2}:\d{2}$/.test(String(u.timeLabel||'')) ? '<span class="bp-ora-big" title="Ora consegna / ritiro">🕒 '+esc(u.timeLabel)+'</span>' : ''}
  <span class="pill ${stCls}">${esc(bpStLabel(o,st).lab)}</span>
  ${o.source==='online' ? '<span class="pill" style="background:#6941c6;color:#fff">🌐 Online</span>' : ''}
@@ -18467,7 +18475,7 @@ function bpKitchenHtml(plan, mode, sections){
  var mods = (so ? '<div class="' + cm + ' solo">🥩 ' + esc(bpSoloText(sk)) + '</div>' : '') + p.mods.map(function(m){
  if(/^\+?\s*solo\b/i.test(m)) return '';
  var no = /^senza\s+/i.test(m); if(no && so) return '';
- return '<div class="' + cm + ' ' + (no ? 'no' : 'ex') + '">' + (no ? '🚫 SENZA ' : /^nota:/i.test(m) ? '📝 ' : '➕ EXTRA ') + esc(m.replace(/^senza\s+|^\+\s*|^nota:\s*/i, '').toUpperCase()) + '</div>';
+ return '<div class="' + cm + ' ' + (no ? 'no' : 'ex') + '">' + (no ? '🚫 SENZA ' : /^nota:/i.test(m) || bpIsPrepNote(m) ? '📝 ' : '➕ EXTRA ') + esc(m.replace(/^senza\s+|^\+\s*|^nota:\s*/i, '').toUpperCase()) + '</div>';
  }).join('');
  var extra = '', top = '';
  try{ var lb = bpCompletoLabel(i); if(lb) extra += ' <span class="kt-completo">(' + lb + ')</span>'; }catch(e){}
@@ -19297,7 +19305,7 @@ try{
  2. تحسين دالة فصل اسم المنتج عن الإضافات (حماية الأسماء التي بها أقواس)
  ========================================================================= */
  window.splitProductAndMods = function(rawName){
- var str = String(rawName || '').trim();
+ var str = window.bpCleanNotes ? window.bpCleanNotes(rawName).trim() : String(rawName || '').trim();
  // يلتقط القوس الأخير فقط إذا كان يحتوي على Senza أو + أو فاصلة تعديلات
  var match = str.match(/^(.*)\s*\(((?:senza\s+|\+\s*).+)\)$/i);
  if(!match){
@@ -19749,7 +19757,7 @@ try{
  function qSet(a){ jset(QK, a); renderQueue(); }
  function rowsFor(q){
  var rows = q.items.map(function(x){
- var m = [...new Set(x.removedIngs || [])].map(function(r){ return 'Senza ' + r; }).concat([...new Set(x.addedIngs || [])].map(function(a){ return '+ ' + a; })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ var m = [...new Set(x.removedIngs || [])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs || [])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(q.delivFee > 0) rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: q.delivFee, line_total: q.delivFee});
@@ -24226,7 +24234,7 @@ function ssDrawCust(b, i){
  if(soloOn){ pills += '<span class="ss-pill solo" data-solo="1">' + (window.bpKebabIcon ? bpKebabIcon() : "🥩") + ' ' + esc(bpSoloText(bpSoloKeepNow(c.name, c.base, c.removed))) + ' ✕</span>'; np++; }
  var soloPlan = soloOn ? bpSoloPlan(c.name, c.base).map(ingNorm) : [];
  c.added.forEach(function(a){ var pr = ingPrice(a); pills += '<span class="ss-pill ex" data-pe="' + esc(a) + '">' + ((window.bpDietIco && bpDietIco(a)) || '➕') + ' ' + esc(a) + (pr > 0 ? ' <small>+' + euro(pr) + '</small>' : "") + ' ✕</span>'; np++; });
- c.removed.forEach(function(a){ if(soloOn && soloPlan.indexOf(ingNorm(a)) >= 0) return; pills += '<span class="ss-pill rm" data-pr="' + esc(a) + '">🚫 ' + esc(a) + ' ✕</span>'; np++; });
+ c.removed.forEach(function(a){ if(soloOn && soloPlan.indexOf(ingNorm(a)) >= 0) return; pills += '<span class="ss-pill rm" data-pr="' + esc(a) + '">' + (bpIsPrepNote(a) ? '📝 ' : '🚫 ') + esc(a) + ' ✕</span>'; np++; });
  if(pills) h += '<div class="ss-sel"><span class="ss-sel-t">✅ Scelti (' + np + ')</span>' + pills + '</div>';
  /* ---- SOLO CARNE (kebab) ---- */
  if(isKebab) h += bpSoloBtnHtml(soloOn, bpSoloKeepNow(c.name, c.base, c.removed));
@@ -26260,7 +26268,7 @@ openCartIngModal = function(key){
  function gModTxt(i){
  var m = G.mods[i]; if(!m || (!m.added.size && !m.removed.size && !(m.other || []).length)) return '';
  var cl = function(x){ return String(x).replace(/[\[\]()\/,]/g, ' ').replace(/\s+/g, ' ').trim(); };
- return ' [' + Array.from(m.removed).map(function(x){ return 'senza ' + cl(x); }).concat(Array.from(m.added).map(function(x){ return '+' + cl(x); })).concat((m.other || []).map(cl)).join(', ') + ']';
+ return ' [' + Array.from(m.removed).map(function(x){ return bpModLabel('senza ', cl(x)); }).concat(Array.from(m.added).map(function(x){ return bpModLabel('+', cl(x)); })).concat((m.other || []).map(cl)).join(', ') + ']';
  }
  function gOpenMod(i){
  var p = G.slots[i]; if(!p) return; var m = gModOf(i);
@@ -36498,6 +36506,14 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var boot = setInterval(function(){ if(db()){ clearInterval(boot); start(); } }, 1000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && started) tick(); });
 
+ /* b38.227: numero della giornata sulla scheda ordine (stesso dello scontrino) */
+ function dayNoPeek(o){ var R = RANK[dayKey(o.created_at)]; return salaNo(o) || (R && R.ids[String(o.id)] ? fmt(R.ids[String(o.id)]) : ''); }
+ window.bpDayNoHtml = function(o){
+ if(!o || o.id == null) return '';
+ var n = dayNoPeek(o), id = String(o.id).replace(/[^\w-]/g, '');
+ if(!n) ensureRank(o).then(function(){ var v = bigNo(o); [].forEach.call(document.querySelectorAll('[data-dayno="' + id + '"] b'), function(b){ b.textContent = v; }); }).catch(function(){});
+ return '<span class="bp-dayno" data-dayno="' + id + '" title="Numero del giorno"><small>N°</small><b>' + (n || '…') + '</b></span>';
+ };
  window.bpShop = {popt: popt, setPopt: setPopt, mountOpts: mountOpts, cfg: cfg, seq: function(o){ return bigNo(o); }, isPrinted: isPrinted, isCopy: isCopy, markPrinted: markPrinted, bannerHtml: bannerHtml, doc: doc, custHeadHtml: custHeadHtml, cutLineHtml: cutLineHtml, docCustHead: docCustHead, docKitHead: docKitHead, docCutLine: docCutLine, logoRaster: logoRaster, escStyle: escStyle, applyFonts: applyFonts, JOB: JOB, SQL: SQL, _refreshRank: refreshRank, _refreshPrinted: refreshPrinted, _start: start, _sync: function(){ return sync; }};
 })();
 </script>
@@ -42172,7 +42188,7 @@ try{if(typeof doSaveProduct==='function'&&!window.__bpTaHook){window.__bpTaHook=
    h+='<span class="cf-md s">'+(window.bpKebabIcon ? bpKebabIcon() : "🥩")+' '+esc(bpSoloText(keep))+'</span>';
    (v.addedIngs||[]).forEach(function(x){if(!isSolo(x))h+='<span class="cf-md a">+ '+esc(x)+'</span>';});
   }else{
-  (v.removedIngs||[]).forEach(function(x){h+='<span class="cf-md r">− SENZA '+esc(x)+'</span>';});
+  (v.removedIngs||[]).forEach(function(x){h+='<span class="cf-md r">'+bpModLabel('− SENZA ', esc(x))+'</span>';});
   (v.addedIngs||[]).forEach(function(x){h+='<span class="cf-md a">+ '+esc(x)+'</span>';});
   }
   if(v.itemNote)h+='<span class="cf-md n">📝 '+(/^\s*baby\s*$/i.test(String(v.itemNote))?'(baby)':esc(v.itemNote))+'</span>';return h;
@@ -46568,7 +46584,7 @@ function modsHtml(i){
   (p.mods || []).forEach(function(m){
     if(/^\+?\s*solo\b/i.test(m)) return;
     if(/^senza\s+/i.test(m)) out.push('<span class="m-no">🚫 ' + E(m.replace(/^senza\s+/i, '').toUpperCase()) + '</span>');
-    else if(/^nota:/i.test(m)) out.push('<span class="m-nt">📝 ' + E(m.replace(/^nota:\s*/i, '')) + '</span>');
+    else if(/^nota:/i.test(m) || bpIsPrepNote(m)) out.push('<span class="m-nt">📝 ' + E(m.replace(/^nota:\s*/i, '')) + '</span>');
     else out.push('<span class="m-ex">➕ ' + E(m.replace(/^\+\s*/, '').toUpperCase()) + '</span>');
   });
   return out.join(' ');

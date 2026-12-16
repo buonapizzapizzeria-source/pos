@@ -965,7 +965,7 @@
  function gModTxt(i){
  var m = G.mods[i]; if(!m || (!m.added.size && !m.removed.size && !(m.other || []).length)) return '';
  var cl = function(x){ return String(x).replace(/[\[\]()\/,]/g, ' ').replace(/\s+/g, ' ').trim(); };
- return ' [' + Array.from(m.removed).map(function(x){ return 'senza ' + cl(x); }).concat(Array.from(m.added).map(function(x){ return '+' + cl(x); })).concat((m.other || []).map(cl)).join(', ') + ']';
+ return ' [' + Array.from(m.removed).map(function(x){ return bpModLabel('senza ', cl(x)); }).concat(Array.from(m.added).map(function(x){ return bpModLabel('+', cl(x)); })).concat((m.other || []).map(cl)).join(', ') + ']';
  }
  function gOpenMod(i){
  var p = G.slots[i]; if(!p) return; var m = gModOf(i);

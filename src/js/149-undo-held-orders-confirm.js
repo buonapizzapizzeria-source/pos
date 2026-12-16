@@ -128,7 +128,7 @@
    h+='<span class="cf-md s">'+(window.bpKebabIcon ? bpKebabIcon() : "🥩")+' '+esc(bpSoloText(keep))+'</span>';
    (v.addedIngs||[]).forEach(function(x){if(!isSolo(x))h+='<span class="cf-md a">+ '+esc(x)+'</span>';});
   }else{
-  (v.removedIngs||[]).forEach(function(x){h+='<span class="cf-md r">− SENZA '+esc(x)+'</span>';});
+  (v.removedIngs||[]).forEach(function(x){h+='<span class="cf-md r">'+bpModLabel('− SENZA ', esc(x))+'</span>';});
   (v.addedIngs||[]).forEach(function(x){h+='<span class="cf-md a">+ '+esc(x)+'</span>';});
   }
   if(v.itemNote)h+='<span class="cf-md n">📝 '+(/^\s*baby\s*$/i.test(String(v.itemNote))?'(baby)':esc(v.itemNote))+'</span>';return h;

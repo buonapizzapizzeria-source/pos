@@ -903,6 +903,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  <div>
  <h3>
  Ordine #${o.id} · ${esc(o.customer_name||'Cliente')}
+ ${window.bpDayNoHtml ? window.bpDayNoHtml(o) : ''}
  ${/^\d{1,2}:\d{2}$/.test(String(u.timeLabel||'')) ? '<span class="bp-ora-big" title="Ora consegna / ritiro">🕒 '+esc(u.timeLabel)+'</span>' : ''}
  <span class="pill ${stCls}">${esc(bpStLabel(o,st).lab)}</span>
  ${o.source==='online' ? '<span class="pill" style="background:#6941c6;color:#fff">🌐 Online</span>' : ''}
