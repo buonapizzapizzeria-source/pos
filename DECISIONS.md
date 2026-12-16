@@ -1105,3 +1105,6 @@
 - tagliata / non tagliata / ben cotta / poco X = ملاحظة: `bpIsPrepNote`/`bpModLabel` (059.01)، من غير Senza ولا + ولا EXTRA، ومجانية. الأوردرات القديمة المحفوظة «Senza Tagliata» بتتنضف وقت العرض بس (`bpCleanNotes`)، القاعدة ما اتلمستش.
 - «cotto» لوحدها و«tagliata di manzo» مش ملاحظات.
 - رقم اليومية على كارت الأوردر (Ordini + Storico) = نفس رقم الإيصال (`bpDayNoHtml` في 091-bpshop، ترتيب أوردرات اليوم في القاعدة).
+
+## D281 · قراءة الصورة/النص بالـAI (b38.228، 16/12)
+gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، ورسالة الرفض فيها «not supported» فالكود كان بيعتبر الموديل ميت وما يفضلش غير lite (زحمة). دلوقتي: low للـflash، minimal للـlite، ورفض thinking = إعادة المحاولة من غيره.
