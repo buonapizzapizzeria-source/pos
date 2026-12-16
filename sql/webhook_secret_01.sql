@@ -1,0 +1,5 @@
+-- 2026-12-16 · نقل سر الـwebhook من نص الدوال إلى bp_hooks (key='webhook_secret'). نُفّذ على Buona.
+-- القيمة الحقيقية مش في الملف ده (تتحط يدويًا): insert into public.bp_hooks(key,value) values ('webhook_secret','<السر>') on conflict (key) do nothing;
+-- notify_new_order (trigger على orders بعد INSERT) و bp_cust_push_notify (بعد UPDATE لما status='Pronto') بيقروا السر من bp_hooks وبيبعتوه في الهيدر x-webhook-secret
+-- لدوال order-notify و cust-notify (نفس env WEBHOOK_SECRET). الاستثناء داخل الدالة بيمنع فشل الإشعار من إيقاف حفظ الأوردر.
+-- للتدوير لاحقًا: حدّث WEBHOOK_SECRET في Edge Functions secrets و bp_hooks في نفس اللحظة (والدالتين بيشتغلوا بعد أول cold start).
