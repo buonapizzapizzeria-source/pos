@@ -3,6 +3,7 @@
 // v4: x-file-name opzionale. v5: analisi in background (202), timeout per modello, rielaborazione con x-redo-id.
 // v6: prompt piu' rigoroso (conta ogni articolo, quantita' ripetute, controlli incrociati) + controlli lato server sulla confidenza. supabase-js fissato a 2.45.4.
 // v7: durante l'analisi status='new' con draft NULL (il vincolo call_drafts_status_check non ammette 'processing'); l'app nasconde le bozze senza draft.
+// v9: velocita' (thinking 'low', modelli in parallelo dopo 12s, pulizia in background), 409 sui doppioni, registro call_review, note call_hints.
 // v8: numero di telefono affidabile. Prima era "l'ultima chiamata degli ultimi 40 minuti": con due chiamate ravvicinate la prima bozza prendeva il numero della seconda.
 //     Ora: (1) numero nel nome file Samsung (Registrazione_chiamata__<num>_aammgg_hhmmss); (2) senza nome file: inizio chiamata = adesso - durata audio (atomo mvhd),
 //     poi la chiamata 'answered' piu' vicina in incoming_calls; (3) vecchia logica solo come ultima spiaggia.
@@ -11,8 +12,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 const MAX_BYTES = 15_000_000;
 const PER_HOUR = 40;
 const KEEP_DAYS = 7;
-const MODEL_TIMEOUT_MS = 55_000;
-const MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-lite-latest'];
+const MODEL_TIMEOUT_MS = 45_000;
+const HEDGE_MS = 12_000; // v9: se il modello non risponde entro 12s parte anche il successivo; vince il primo valido
+const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
 
 function romeOffsetMin(ms: number): number {
@@ -86,27 +88,78 @@ function sanitize(out: any): any {
   return out;
 }
 
+async function askModel(model: string, parts: unknown, schema: unknown, signal: AbortSignal): Promise<any> {
+  // thinkingLevel 'low' riduce l'attesa; se il modello non lo accetta si ripete senza
+  for (const think of [true, false]) {
+    const cfg: Record<string, unknown> = { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.1 };
+    if (think) cfg.thinkingConfig = { thinkingLevel: 'low' };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(MODEL_TIMEOUT_MS)]), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: cfg }) });
+    const t = await r.text();
+    if (think && r.status === 400 && /thinking/i.test(t)) continue;
+    if (!r.ok) throw new Error(`${r.status} ${t.replace(/\s+/g, ' ').slice(0, 160)}`);
+    const txt = JSON.parse(t)?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('') ?? '';
+    if (!txt) throw new Error(`empty ${t.replace(/\s+/g, ' ').slice(0, 160)}`);
+    return JSON.parse(txt);
+  }
+}
+
+// parte dal primo modello; aggiunge il successivo dopo HEDGE_MS di silenzio o subito se uno fallisce
+function firstAnswer(parts: unknown, schema: unknown): Promise<{ out: any; model: string; errs: string[] }> {
+  return new Promise((resolve) => {
+    const errs: string[] = [], stop = new AbortController();
+    let next = 0, running = 0, done = false, timer: number | undefined;
+    const finish = (out: any, model: string) => { if (done) return; done = true; clearTimeout(timer); stop.abort(); resolve({ out, model, errs }); };
+    const launch = () => {
+      clearTimeout(timer);
+      if (done || next >= MODELS.length) return;
+      const model = MODELS[next++]; running++;
+      timer = setTimeout(launch, HEDGE_MS);
+      askModel(model, parts, schema, stop.signal).then((o) => finish(o, model)).catch((e) => {
+        running--; if (done) return;
+        errs.push(`${model} ${String(e?.message ?? e).slice(0, 180)}`);
+        if (next < MODELS.length) launch(); else if (!running) finish(null, '');
+      });
+    };
+    launch();
+  });
+}
+
+// pulizia: file e bozze oltre 7 giorni (in background, non rallenta il caricamento)
+async function cleanup(sb: any) {
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString();
+  const { data: old } = await sb.from('call_drafts').select('id,file_path').lt('created_at', cutoff).limit(200);
+  if (old?.length) {
+    const paths = old.map((o: any) => o.file_path).filter(Boolean) as string[];
+    if (paths.length) await sb.storage.from('call-recordings').remove(paths);
+    await sb.from('call_drafts').delete().in('id', old.map((o: any) => o.id));
+  }
+}
+
+// registro di revisione (tabella call_review): se la tabella non esiste l'errore viene ignorato
+async function logReview(sb: any, row: Record<string, unknown>) {
+  try { await sb.from('call_review').upsert(row, { onConflict: 'draft_id' }); } catch { /* il registro non deve mai fermare la bozza */ }
+}
+
 async function analyze(sb: any, id: number, buf: Uint8Array, mt: string) {
+  const t0 = Date.now();
   try {
     const { data: menu } = await sb.from('menu').select('name,category').eq('active', true).limit(400);
     const menuTxt = (menu ?? []).map((m: any) => `${m.name} [${m.category ?? ''}]`).join('; ');
     const prompt = `Sei l'assistente di una pizzeria italiana (pizza, kebab, panini, piadine, fritti, bibite). Ascolta la registrazione INTERA di una telefonata (puo' durare piu' di un minuto, con ripetizioni e correzioni) e ricava una BOZZA d'ordine. Il cliente parla italiano (a volte con accento straniero). Usa SOLO nomi del menu quando possibile.\nMENU: ${menuTxt}\n\nREGOLE:\n1) Prima trascrivi tutto in "transcript" (completo, fino alla fine della chiamata).\n2) Poi elenca OGNI articolo ordinato, senza saltarne nessuno: pizze, panini, fritti, bibite, acqua. Se il cliente ripete lo stesso articolo (es. "due Quattro Stagioni" oppure lo dice due volte di seguito) metti UNA riga con la quantita' giusta (qty). Se l'operatore ripete l'ordine per conferma, NON contare due volte: conta quello che il cliente vuole alla fine.\n3) Aggiunte ("con", "piu'") in "added" (es. patate fritte, acciughe), cose tolte ("senza") in "removed". Se un articolo ha un extra che e' anche un prodotto (es. pizza con patate fritte), mettilo comunque nell'articolo come "added".\n4) Se il cliente dice un numero totale ("tre pizze") e gli articoli elencati non tornano, scrivilo in "uncertain". Se corregge qualcosa, vale l'ultima versione.\n5) "type" = Consegna, Asporto o Tavolo. "time" = orario HH:MM FINALE concordato; se nella chiamata ci sono due orari diversi (es. 15:15 poi 15:00) usa l'ultimo e scrivi il dubbio in "uncertain". "address" = indirizzo se consegna. "customer" = nome solo se detto.\n6) Non inventare. Qualsiasi dubbio (nome articolo poco chiaro, quantita' incerta, orario ambiguo) va in "uncertain" (frase breve in italiano). "size" = Normale o Maxi. Se non e' un ordine metti is_order=false.\n7) "confidence" da 0 a 1: 0.9 o piu' SOLO se ogni articolo, quantita', orario e indirizzo sono chiari e non c'e' nessun dubbio.`;
     const schema = { type: 'OBJECT', properties: { is_order: { type: 'BOOLEAN' }, transcript: { type: 'STRING' }, customer: { type: 'STRING' }, address: { type: 'STRING' }, type: { type: 'STRING' }, time: { type: 'STRING' }, payment: { type: 'STRING' }, notes: { type: 'STRING' }, items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, qty: { type: 'INTEGER' }, size: { type: 'STRING' }, removed: { type: 'ARRAY', items: { type: 'STRING' } }, added: { type: 'ARRAY', items: { type: 'STRING' } }, note: { type: 'STRING' } }, required: ['name', 'qty'] } }, uncertain: { type: 'ARRAY', items: { type: 'STRING' } }, confidence: { type: 'NUMBER' } }, required: ['is_order', 'transcript', 'items', 'confidence'] };
-    const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mt, data: b64(buf) } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.1 } });
-
-    let out: any = null; const errs: string[] = [];
-    for (const model of MODELS) {
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(MODEL_TIMEOUT_MS), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' }, body });
-        const t = await r.text();
-        if (!r.ok) { errs.push(`${model} ${r.status} ${t.replace(/\s+/g, ' ').slice(0, 160)}`); continue; }
-        const txt = JSON.parse(t)?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('') ?? '';
-        if (!txt) { errs.push(`${model} empty ${t.replace(/\s+/g, ' ').slice(0, 160)}`); continue; }
-        out = JSON.parse(txt); break;
-      } catch (e) { errs.push(`${model} ${String(e).slice(0, 100)}`); }
+    // frasi approvate dal titolare dopo la revisione (bp_hooks key='call_hints')
+    const { data: hints } = await sb.from('bp_hooks').select('value').eq('key', 'call_hints').maybeSingle();
+    const extra = hints?.value ? `\n8) Note della pizzeria (seguile):\n${String(hints.value).slice(0, 2000)}` : '';
+    const res = await firstAnswer([{ text: prompt + extra }, { inline_data: { mime_type: mt, data: b64(buf) } }], schema);
+    const metrics = { draft_id: id, model: res.model || null, analyze_ms: Date.now() - t0, bytes: buf.length, dur_sec: audioDurSec(buf), tries: res.errs.join(' | ').slice(0, 800) || null };
+    let out = res.out;
+    if (!out) {
+      await sb.from('call_drafts').update({ status: 'error', error: (res.errs.join(' | ') || 'gemini').slice(0, 1500) }).eq('id', id);
+      await logReview(sb, { ...metrics, outcome: 'error' });
+      return false;
     }
-    if (!out) { await sb.from('call_drafts').update({ status: 'error', error: (errs.join(' | ') || 'gemini').slice(0, 1500) }).eq('id', id); return false; }
     out = sanitize(out);
+    await logReview(sb, { ...metrics, confidence: out.confidence, draft_items: out.items });
     await sb.from('call_drafts').update({ transcript: String(out.transcript ?? '').slice(0, 6000), draft: out, confidence: out.confidence, error: null, status: out.is_order === false ? 'dismissed' : 'new' }).eq('id', id);
     return true;
   } catch (e) {
@@ -145,15 +198,6 @@ Deno.serve(async (req) => {
   if (buf.length < 2000) return json({ error: 'empty' }, 400);
   if (buf.length > MAX_BYTES) return json({ error: 'too large' }, 413);
 
-  // pulizia: file e bozze oltre 7 giorni
-  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString();
-  const { data: old } = await sb.from('call_drafts').select('id,file_path').lt('created_at', cutoff).limit(200);
-  if (old?.length) {
-    const paths = old.map((o: any) => o.file_path).filter(Boolean) as string[];
-    if (paths.length) await sb.storage.from('call-recordings').remove(paths);
-    await sb.from('call_drafts').delete().in('id', old.map((o: any) => o.id));
-  }
-
   // limite orario
   const { count } = await sb.from('call_drafts').select('id', { count: 'exact', head: true }).gte('created_at', new Date(Date.now() - 3600000).toISOString());
   if ((count ?? 0) >= PER_HOUR) return json({ error: 'rate limit' }, 429);
@@ -170,7 +214,8 @@ Deno.serve(async (req) => {
 
   {
     const { data: dup } = await sb.from('call_drafts').select('id').eq('file_name', fname).limit(1);
-    if (dup?.length) return json({ ok: true, dup: true, id: dup[0].id });
+    // v9: 409 invece di 200, cosi' la notifica di MacroDroid mostra che il file e' gia' stato caricato
+    if (dup?.length) return json({ ok: false, dup: true, id: dup[0].id }, 409);
   }
 
   // v8: telefono. 1) dal nome file; 2) con nome file+orario: chiamata piu' vicina (dello stesso numero se noto);
@@ -212,6 +257,7 @@ Deno.serve(async (req) => {
 
   const p = analyze(sb, row.id, buf, mt);
   bg(p);
+  bg(cleanup(sb));
   if (!(globalThis as any).EdgeRuntime) await p;
   return json({ ok: true, id: row.id, pending: true }, 202);
 });
