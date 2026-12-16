@@ -162,6 +162,13 @@
     var cash = all.filter(function(o){ return kind(o) === 'cash' && collected(o); }), card = all.filter(function(o){ return kind(o) === 'card' && collected(o); });
     var open = all.filter(function(o){ return st(o) !== 'Completato'; }), due = all.filter(function(o){ return kind(o) === 'due'; });
     var h = '', issues = 0, add = function(cls, t, b){ if(cls !== 'ok') issues++; h += box(cls, t, b); };
+    /* b38.220 · ملخص اليوم + الأونلاين اللي لسه ما اتأكدش (قبل التقفيل) */
+    var sum = function(l){ return l.reduce(function(t, o){ return t + cents(o.total); }, 0); };
+    var onl = all.filter(function(o){ return String(o.source || '').toLowerCase() === 'online'; }), onlP = all.filter(function(o){ return o.online_pending; });
+    h += box('', '📊 ' + L('Riepilogo del giorno', 'ملخص اليوم'), '<div class="ln"><span>' + L('Ordini', 'الأوردرات') + ': <b>' + all.length + '</b> · ' + L('Totale', 'الإجمالي') + ': <b>' + eu(sum(all)) + '</b></span></div>'
+      + '<div class="ln"><span>💶 ' + L('Contanti', 'كاش') + ': <b>' + eu(sum(cash)) + '</b> · 💳 ' + L('Carta', 'كارت') + ': <b>' + eu(sum(card)) + '</b></span></div>'
+      + (onl.length ? '<div class="ln"><span>🌐 Online: <b>' + onl.length + '</b> · ' + eu(sum(onl)) + '</span></div>' : ''));
+    if(onlP.length) add('warn', '🌐 ' + onlP.length + ' ' + L('ordini online da confermare', 'أوردر أونلاين لسه ما اتأكدش'), onlP.slice(0, 15).map(function(o){ return line(o, '<span>' + esc(st(o)) + '</span>'); }).join(''));
     if(D.closed) h += box('warn', '🔒 ' + L('Giornata chiusa', 'اليوم مقفول'), '<p>' + L('Per correggere, prima riapri la giornata.', 'علشان تصلح حاجة افتح اليوم الأول (Riapri).') + '</p>');
     var dm = dupMoves(D.moves);
     if(dm.length) add('bad', '👯 ' + L('Movimenti registrati due volte?', 'مصاريف متسجلة مرتين؟'), dm.map(function(m){ return '<div class="ln"><span>' + esc(m.reason) + ' · ' + esc(m.note || '') + ' · <b>' + euro(m.amount) + '</b></span>' + '<span style="display:flex;gap:6px"><button type="button" data-keep="' + m.id + '">✔ ' + L('Voluto', 'مقصودة') + '</button>' + (D.closed ? '' : '<button type="button" data-del="' + m.id + '">🗑 ' + L('Elimina', 'امسح') + '</button>') + '</span>' + '</div>'; }).join(''));
