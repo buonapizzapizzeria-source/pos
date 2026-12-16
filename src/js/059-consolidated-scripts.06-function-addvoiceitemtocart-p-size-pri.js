@@ -98,7 +98,8 @@ function bpBellWav(){
  const w = function(o, t){ for(let q = 0; q < t.length; q++) dv.setUint8(o + q, t.charCodeAt(q)); };
  w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
- for(let q = 0; q < len; q++) dv.setInt16(44 + q * 2, data[q], true);
+ let pk = 1; for(let q = 0; q < len; q++) pk = Math.max(pk, Math.abs(data[q])); const gn = 31000 / pk;
+ for(let q = 0; q < len; q++) dv.setInt16(44 + q * 2, Math.round(data[q] * gn), true);
  B.wav = new Audio(URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}))); B.wav.volume = 1; return B.wav;
 }
 function bpBellFallback(){ try{ const a = bpBellWav(); a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
@@ -106,8 +107,9 @@ function playOnlineBell(){
  let c = null; try{ c = bpBellCtx(); }catch(e){}
  const go = function(){
  try{
- const now = c.currentTime, out = c.createGain();
- out.gain.value = 0.9; out.connect(c.destination);
+ const now = c.currentTime, out = c.createGain(), cmp = c.createDynamicsCompressor();
+ cmp.threshold.value = -14; cmp.knee.value = 8; cmp.ratio.value = 12; cmp.attack.value = 0.003; cmp.release.value = 0.25;
+ out.gain.value = 2.2; out.connect(cmp); cmp.connect(c.destination); /* b38.219: أعلى مع ضاغط يمنع التشويه */
  const hits = [{f: 880, t: 0}, {f: 880, t: 0.42}, {f: 1318.5, t: 0.9}, {f: 1760, t: 1.18}];
  hits.forEach(function(h){
  [[1, 0.55], [2.01, 0.25], [3.02, 0.12]].forEach(function(p){
@@ -128,16 +130,26 @@ function playOnlineBell(){
  try{ c.resume().then(function(){ if(!done){ done = true; clearTimeout(t); go(); } }).catch(function(){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }); }
  catch(e){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }
 }
+function bpOnlineSpeak(){
+ try{
+ const ss = window.speechSynthesis; if(!ss) return;
+ ss.cancel();
+ const u = function(){ const x = new SpeechSynthesisUtterance('Ordine online!'); x.lang = 'it-IT'; x.rate = 0.9; x.pitch = 1; x.volume = 1; return x; };
+ ss.speak(u()); ss.speak(u());
+ }catch(e){}
+}
 function bpOnlineStop(){
  const S = window.__bpOnl; clearInterval(S.tm); S.tm = null; S.n = 0;
  try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
  const t = el('liveOrderToast'); if(t){ t.classList.add('hidden'); t.classList.remove('bp-onl'); }
 }
 function bpOnlineAlert(ord){
  const S = window.__bpOnl; clearInterval(S.tm); S.n = 1;
  playOnlineBell();
+ setTimeout(bpOnlineSpeak, 1500); /* بعد الجرس: «Ordine online! Ordine online!» */
  try{ if(navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 800]); }catch(e){}
- S.tm = setInterval(()=>{ if(++S.n > 6){ clearInterval(S.tm); S.tm = null; return; } playOnlineBell(); try{ if(navigator.vibrate) navigator.vibrate([400, 150, 400]); }catch(e){} }, 9000);
+ S.tm = setInterval(()=>{ if(++S.n > 6){ clearInterval(S.tm); S.tm = null; return; } playOnlineBell(); setTimeout(bpOnlineSpeak, 1500); try{ if(navigator.vibrate) navigator.vibrate([400, 150, 400]); }catch(e){} }, 9000);
  const t = el('liveOrderToast');
  el('toastTitle').textContent = `🌐 ORDINE ONLINE #${ord.order_number || ord.id}!`;
  el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total != null ? ord.total : ord.total_amount)} — tocca per fermare`;
