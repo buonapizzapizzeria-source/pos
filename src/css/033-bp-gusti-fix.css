@@ -1,17 +1,7 @@
 
 
 #bp36G .bp36-body > *{flex-shrink:0!important}
-#bp36G .bp36-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
-#bp36G .bp36-cell .bp36-slot{width:100%;min-width:0}
-#bp36G .bp36-cell .bp36-modrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;grid-column:auto}
-#bp36G .bp36-cell .bp36-modrow button{width:100%;white-space:normal;text-align:left;line-height:1.2;padding:8px 10px!important;font-size:clamp(11px,3.2vw,13px)!important;min-height:36px!important}
-#bp36G .bp36-cell .bp36-modsum{font-size:clamp(10.5px,3vw,12px)}
 
-#bp36G .bp36-price{flex-shrink:0!important;min-height:84px;overflow:visible!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;padding:14px 16px!important;flex-wrap:nowrap}
-#bp36G .bp36-price > div{min-width:0;flex:1 1 auto}
-#bp36G .bp36-price small{font-size:clamp(10px,2.8vw,12px)!important}
-#bp36G .bp36-price > div > div{font-size:clamp(11px,3.2vw,14px)!important}
-#bp36G .bp36-price > b,#bp36G .bp36-price b:last-of-type{font-size:clamp(22px,7vw,30px)!important;white-space:nowrap;flex:0 0 auto;line-height:1.1}
 #bp36G label.bp36-note{font-size:clamp(13px,3.6vw,16px)!important;color:rgba(167,139,250,.9)!important;flex-shrink:0!important}
 #bp36G [data-gprice]{flex:1 1 110px!important;min-width:0!important;max-width:100%!important;font-size:clamp(16px,5vw,20px)!important}
 #bp36G .bp36-ft{flex-shrink:0}

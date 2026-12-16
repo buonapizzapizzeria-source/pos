@@ -9,7 +9,7 @@ body.dark-mode .ss-bd,html.bp-dark .ss-bd{--t-bg:#1b2236;--t-bd:#2f3a58;--t-ink:
 .ss-bd .ss-dough .ss-ch{margin:0;justify-content:center;text-align:center;border-color:#16a34a55}
 .ss-bd .ss-dough .ss-ch.on{background:#dcfce7;border-color:#16a34a;color:#14532d}
 .ss-bd .ss-dough .dg{font-size:1.1em}
-.ss-bd .ss-spec{margin-top:10px}
+
 .ss-bd .ss-fmtrow .ss-ch{margin:0}.ss-bd .ss-fmtrow .ss-qty{margin-inline-start:auto}
 .ss-bd .ss-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
 .ss-bd .ss-sel-t{font-size:12.5px;font-weight:800;color:var(--t-mute);margin-inline-end:2px}

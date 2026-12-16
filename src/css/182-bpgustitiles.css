@@ -7,7 +7,6 @@
 html.pos64 body .bpm-gchip{min-height:38px;padding:4px 12px;font-size:13px}
 html.pos64 body .bpm-gchip .e{font-size:16px}
 
-#bp36G .bp36-pl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
 #bp36G .bp36-pi{position:relative!important;display:block!important;padding:0!important;min-height:0!important;aspect-ratio:1/1.08;border-radius:20px!important;overflow:hidden!important;border:2px solid #fff!important;background:#7c2d12!important;box-shadow:0 8px 20px rgba(120,40,0,.28)!important;text-align:left!important}
 #bp36G .bp36-pi:active{transform:scale(.97);border-color:#f97316!important;background:#7c2d12!important}
 #bp36G .bp36-pi .ph{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;flex:none!important;border-radius:0!important;box-shadow:none!important;background:radial-gradient(circle at 30% 25%,#fde68a,#fb923c)!important}

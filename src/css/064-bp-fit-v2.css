@@ -8,11 +8,6 @@
 .rc-ing-row.base.pz .rc-ing-ico{font-size:25px!important}
 .rc-ing-row.base:not(.pz){font-size:15px!important}
 
-.rc-menu-box{margin:6px 10px!important;padding-bottom:4px!important}
-.rc-menu-line{flex-wrap:nowrap!important;padding:3px 10px!important;gap:8px!important}
-.rc-menu-ico{font-size:26px!important}
-.rc-menu-name{font-size:20px!important;letter-spacing:1px!important;flex:1 1 auto!important}
-.rc-menu-n{font-size:28px!important;padding:0 12px!important;margin-left:auto}
 @media print{
  .rc-idline{padding:2px 8px!important}
  .receipt-card .rc-review img{width:42px!important;height:42px!important}
@@ -24,9 +19,5 @@
  body.bp23-kitchen-print .receipt-card .rc-ing-row.base.pz{font-size:22px!important}
  body.bp23-kitchen-print .receipt-card .rc-ing-row.base.pz .rc-ing-ico{font-size:26px!important}
  body.bp23-kitchen-print .receipt-card .rc-ing-row.base:not(.pz){font-size:16px!important}
- .receipt-card .rc-menu-box{margin:4px 8px!important}
- .receipt-card .rc-menu-line{padding:2px 8px!important}
- .receipt-card .rc-menu-ico{font-size:22px!important}
- .receipt-card .rc-menu-name{font-size:16px!important;flex:1 1 auto!important}
- .receipt-card .rc-menu-n{font-size:23px!important;padding:0 9px!important}
+
 }

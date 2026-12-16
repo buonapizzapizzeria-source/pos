@@ -15,7 +15,6 @@ html.pos64 body #newTab #bpOrder .bpo-seg button.on .uxi-due .ds{stroke:#ea580c}
 .bpf-chip.on .uxi{color:#fff}.bpf-chip[data-f="domicilio"].on .uxi .d{fill:#0891b2}.bpf-chip[data-f="ritiro"].on .uxi .ds{stroke:#db2777}.bpf-chip[data-f="tavolo"].on .uxi .d{fill:#d97706}
 .bp27-pay-switch .uxi{vertical-align:-.3em}
 
-
 html.pos64 body #newTab>.grid>section.panel:nth-child(2){padding:6px 8px!important}
 html.pos64 body #p64Head{gap:5px}
 html.pos64 body #p64Head>.topline h2{font-size:15px!important}
@@ -53,10 +52,9 @@ html.pos64 body #p64Bar button b{font-size:12px;font-weight:800;max-width:calc(1
 html.pos64 body #p64Bar button.on{background:var(--bp-brand,#d92d20)!important;color:#fff!important;box-shadow:0 3px 9px rgba(217,45,32,.3)}
 html.pos64 body #p64Bar button.dot::after{right:auto;inset-inline-end:5px;top:3px;width:7px;height:7px}
 
-
 html.pos64 body #bpmGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 html.pos64 body .bpm-tile,html.pos64 body .bpm-tile[style*="--cc"]{border-radius:16px!important}
-html.pos64 body .bpm-ico{font-size:26px}
+
 html.pos64 body #newTab .bpm-main{padding:7px 4px 4px;gap:3px}
 html.pos64 body .bpm-main b{font-size:12px;line-height:1.12;height:2.3em;min-height:2.3em}
 html.pos64 body .bpm-main i,html.pos64 body .bpm-tile[style*="--cc"] .bpm-main i{font-size:12px;padding:2px 10px}
@@ -68,7 +66,6 @@ html.pos64 body .bpm-chip{min-height:38px!important;padding:4px 12px!important;f
 html.pos64 body .bpm-chip .e{font-size:16px}
 html.pos64 body #bpMenu{gap:6px}
 
-
 html.pos64 body #p64Foot{gap:5px}
 html.pos64 body #p64Foot .total.rd-total{padding:5px 12px!important}
 html.pos64 body #p64Foot .total.rd-total span:last-child{font-size:24px!important}
@@ -78,7 +75,6 @@ html.pos64 body #newTab #p64Foot .actions>#saveOrder{flex:1.5 1 0}
 html.pos64 body #newTab #p64Foot .actions>#savePrintOrderBtn{flex:1.2 1 0}
 html.pos64 body #newTab #p64Foot .actions>button.secondary{flex:0 0 58px;font-size:11px!important;padding:2px!important}
 html.pos64 body #newTab #p64Foot .actions>#cancelEditBtn{flex:0 1 auto}
-
 
 @media (min-width:900px) and (orientation:landscape) and (max-height:600px){
  html.pos64.bph-new:not(#_),html.pos64.bph-new:not(#_) body{overflow:hidden!important}
@@ -103,7 +99,6 @@ html.pos64 body #newTab #p64Foot .actions>#cancelEditBtn{flex:0 1 auto}
  html.pos64 body #editingOrderBanner button{min-height:0!important;height:28px;padding:0 10px!important;border-radius:9px}
  html.pos64 body #newTab.bph-edit:not(#_) #cancelEditBtn{display:none!important}
 }
-
 
 html.pos64 body #newTab>.grid>section.panel:nth-child(2){container:tk/inline-size}
 html.pos64 body #bpOrder{grid-template-columns:minmax(0,1fr)!important}
@@ -134,7 +129,6 @@ html.pos64 body .bpm-tile{container-type:inline-size}
 html.pos64 body .bpm-main b{font-size:clamp(10px,11cqi,14px)}
 html.pos64 body .bpm-main i,html.pos64 body .bpm-tile[style*="--cc"] .bpm-main i{font-size:clamp(10px,10cqi,13px)}
 
-
 html #newTab #bpmGrid .bpm-tile.pa{background:#7a5f4a!important}
 html .bpm-tile.pa .bpm-bg img{filter:brightness(1.32) contrast(1.08) saturate(1.22)}
 
@@ -147,8 +141,7 @@ html #newTab .bpm-tile.pa .bpm-main i{background:#fff!important;color:#b42318!im
 
 html #newTab .bpm-tile.pa .bpm-act button{box-shadow:0 1px 4px rgba(0,0,0,.35)!important}
 
-
-#csShell.ux-cassa,#csShell{--ux-g:#16a34a;--ux-r:#dc2626;--ux-o:#ea580c;--ux-b:#2563eb}
+#csShell{--ux-g:#16a34a;--ux-r:#dc2626;--ux-o:#ea580c;--ux-b:#2563eb}
 #csShell .ux-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 #csShell .ux-k{border-radius:16px;padding:10px 12px;color:#fff;min-width:0;display:flex;flex-direction:column;gap:1px}
 #csShell .ux-k small{font-size:12px;font-weight:800;opacity:.92}
@@ -209,7 +202,6 @@ html #newTab .bpm-tile.pa .bpm-act button{box-shadow:0 1px 4px rgba(0,0,0,.35)!i
 #csShell .cs-actions button{min-height:52px;font-size:16px;font-weight:900;border-radius:14px}
 @media(max-width:640px){#csShell .ux-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#csShell .ux-k.due{grid-column:1/-1}}
 
-
 #purchasesTab [data-pnew]{min-height:50px;padding:0 18px!important;border-radius:14px;font-size:16px!important;font-weight:900;background:linear-gradient(135deg,#15803d,#22c55e)!important;color:#fff!important;box-shadow:0 4px 12px rgba(22,163,74,.35)}
 #purchasesTab .bp36-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #purchasesTab .bp36-k{border:0!important;color:#fff;border-radius:16px!important}
@@ -229,7 +221,6 @@ html #newTab .bpm-tile.pa .bpm-act button{box-shadow:0 1px 4px rgba(0,0,0,.35)!i
 #purchasesTab .ux-more{margin:6px 0 12px}
 #purchasesTab .ux-more .panel{margin-bottom:10px}
 @media(max-width:640px){#purchasesTab .bp36-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-
 
 html #newTab #bpmGrid .bpm-tile.pa{--pl:color-mix(in srgb,var(--cc,#7a4a2a) 62%,#1b0f07 38%);background:var(--pl)!important;min-height:0!important;border-radius:18px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
 html #newTab #bpmGrid .bpm-tile.pa.has{--pl:#15803d}
@@ -296,7 +287,6 @@ body.qs-lock{overflow:hidden}
 #qsRoot .qs-ok{font-size:17px!important;min-height:48px!important;padding:0 10px!important}
 #qsRoot .qs-g{gap:6px}
 
-
 #qsRoot .qs-cats,#qsXRoot .qs-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 14px 6px;-webkit-overflow-scrolling:touch}
 #qsRoot .qs-cat,#qsXRoot .qs-cat{flex:0 0 auto;position:relative;border:2px solid #f0b774;background:linear-gradient(180deg,#fff7ea,#ffe7c4);color:#5a2d00;border-radius:14px;padding:6px 12px!important;font-size:14px!important;font-weight:900;min-height:38px!important;height:auto!important;min-width:0!important}
 #qsRoot .qs-cat.on,#qsXRoot .qs-cat.on{background:#16a34a;border-color:#16a34a;color:#fff}
@@ -331,7 +321,6 @@ body.qs-lock{overflow:hidden}
 #qsRoot .qs-c.sg{background:#f3eeff;border-color:#8b5cf6;color:#4c1d95}
 #qsRoot .qs-c.sg.on{background:#16a34a;border-color:#16a34a;color:#fff}
 #qsUndo{position:fixed;left:10px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;align-items:center;gap:6px;height:44px;padding:0 16px!important;border-radius:99px!important;border:0;background:#1d1209;color:#fff;font-size:15px!important;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-
 
 #qsXRoot .qs-xc::before{content:"";display:block;width:100%;padding-top:100%}
 #qsXRoot .qs-xg{grid-auto-rows:auto!important;flex:1 1 0!important;min-height:0}

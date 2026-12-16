@@ -34,7 +34,6 @@
 #bpCf .cf-no{flex:0 0 34%;background:#e4e7ec;color:#1d1209}
 #bpCf .cf-ok{flex:1;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 6px 16px rgba(21,128,61,.4)}
 #bpCf .cf-ok.warn{background:linear-gradient(135deg,#f97316,#c2410c)}
-#bpCf .cf-sk{margin-top:6px;font-size:13px;font-weight:700;opacity:.75;display:flex;gap:6px;align-items:center}
 
 #bpHd{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:flex-end;justify-content:center}
 #bpHd.hide{display:none}
