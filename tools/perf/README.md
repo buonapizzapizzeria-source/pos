@@ -12,7 +12,7 @@ export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers      # لو المتصفحات 
 python3 tools/perf/measure.py . /tmp/now.json --runs 3            # 3 أجهزة: موبايل عمودي/أفقي + تابلت
 python3 tools/perf/measure.py . /tmp/now.json --cpu 4 --only=phone-portrait   # معالج أبطأ 4 مرات (زي موبايل متوسط)
 python3 tools/perf/measure.py . /tmp/now.json --shots /tmp/shots  # صور كل 0.15–5 ث
-python3 tools/perf/report.py /tmp/now.json [docs/perf/b38.140-baseline.json] > /tmp/report.md
+python3 tools/perf/report.py /tmp/now.json [docs/perf/archive/b38.140-baseline.json] > /tmp/report.md
 ```
 
 - `blame` تقدير: كل طبقة كتبت في الـDOM قبل فريم فيه تغيير ظاهر بـ40ms أو أقل بتاخد عدد التغييرات دي. مفيد للترتيب، مش رقم دقيق.
