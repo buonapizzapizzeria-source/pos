@@ -12,7 +12,6 @@
  function pic(p){var t=$('#bpmGrid .bpm-tile[data-id="'+p.id+'"] .bpm-bg img');if(t&&t.src)return t.src;
   var n=String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim();var u=window.BP_EMB&&window.BP_EMB[n];return u||p.image_url||'';}
  function icon(c){try{return catIcon(c);}catch(e){return '🍽️';}}
- function plainKey(p,sz){return p.id+'-'+sz+'-base';}
  function qty(p){try{return qtyInCart(p);}catch(e){return 0;}}
  function cartTot(){var n=0,t=0;try{cart.forEach(function(it){n+=it.qty;t+=it.price*it.qty;});}catch(e){}return {n:n,t:Math.round(t*100)/100};}
  function build(){
@@ -95,7 +94,6 @@
  /* v119 · pressione lunga sul NOME (testo sotto la foto) = scheda rapida di modifica; tocco normale su foto/piastrella = aggiunta diretta */
  (function(){var lp=null,fired=false,sx=0,sy=0;
   var NM='#bpmGrid .bpm-tile .bpm-main b';
-  function isName(el){return !!(el&&el.closest&&el.closest(NM));}
   document.addEventListener('pointerdown',function(e){
    fired=false;clearTimeout(lp);
    if(document.documentElement.classList.contains('bp-sorting'))return;

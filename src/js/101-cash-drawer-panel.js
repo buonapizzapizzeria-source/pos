@@ -10,7 +10,6 @@
  var HIDE_KEY = 'bp_cash_hide_cards';
  function g(id){ return document.getElementById(id); }
  function eur(n){ try{ return euro(n); }catch(e){ return Number(n).toFixed(2).replace('.', ',') + ' €'; } }
- function inVal(id){ var e = g(id); if(!e || e.value === '' || e.value == null) return '—'; var n = parseFloat(String(e.value).replace(',', '.')); return isNaN(n) ? '—' : eur(n); }
  function tx(id){ var e = g(id); return e ? e.textContent.trim() : '—'; }
  function css(){
   if(g('cashFocusCss')) return;

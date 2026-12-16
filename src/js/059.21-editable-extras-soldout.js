@@ -335,9 +335,6 @@ function runLine(raw){var msg=$('#b52Msg');
 function go(){var i=$('#b52Line'),t=i.value.trim();if(!t)return;var ok=runLine(t);if(ok)i.value='';i.focus()}
 
 /* ---- 3) piu venduti ---- */
-function paintSells(){var box=$('#b52Sells');if(!box)return;var f=freq(),m=getActiveMenu().slice().sort(function(a,b){return(f[N(b.name)]||0)-(f[N(a.name)]||0)}).slice(0,10);
- var sig=m.map(function(p){return p.id+':'+qtyInCart(p)}).join(',');if(box.getAttribute('data-s')===sig)return;box.setAttribute('data-s',sig);
- box.innerHTML=m.map(function(p){var n=qtyInCart(p),mx=Number(p.price_maxi)>0;return'<div class="b52-s'+(n?' has':'')+'" data-id="'+esc(p.id)+'"><button type="button" class="m" data-a="Normale"><span>'+prodIcon(p)+'</span><b>'+esc(p.name)+'</b><i>'+euro(p.price_normal)+'</i></button>'+(n?'<em>'+n+'</em>':'')+((n||mx)?'<div class="k">'+(n?'<button type="button" data-m>−</button>':'')+(mx?'<button type="button" data-a="Maxi">XL</button>':'')+'</div>':'')+'</div>'}).join('')}
 
 /* ---- 1+2) riconoscimento cliente + ordini abituali ---- */
 var CU={key:'',name:'',addr:'',list:[]};

@@ -373,7 +373,6 @@
  /* ---------- 3b) v76 · ترتيب البلاطات بالسحب والإفلات (محفوظ على الجهاز) ---------- */
  var ORD_KEY = 'bp_tile_order_v1';
  function ordLoad(){ try{ var o = JSON.parse(localStorage.getItem(ORD_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
- function ordSave(o){ try{ localStorage.setItem(ORD_KEY, JSON.stringify(o)); }catch(e){} }
  function bpIsMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
  function applyOrder(list, key){
  return list; /* v81: الترتيب بقى من إعدادات المدير المتزامنة (sortMenu / C.prodOrder) */

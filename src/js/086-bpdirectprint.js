@@ -570,18 +570,6 @@
  }
 
  /* v96: RIEPILOGO VISIVO ESC/POS: una riga grande per categoria, numero a destra, fritti in negativo */
-function vsDoc(d, VS, title){
- if(!VS || !VS.rows || !VS.rows.length) return;
- d.bar(title, 'TOT ' + VS.total + ' pz', {b: 1, h: 2, pad: 1});
- VS.rows.forEach(function(r){
- if(r.inv) d.bar(r.lab, String(r.n), {b: 1, h: 3, pad: 2});
- else d.lr(r.lab, String(r.n), {b: 1, h: 3}, 0);
- if(r.sub) d.p('   ' + r.sub, {f: 'B'});
- d.rule('-');
- });
- d.p(VS.rows.map(function(r){ return r.n + ' ' + r.lab; }).join(' + '), {a: 'c', b: 1});
- d.rule('=');
-}
 
 /* ================= RICEVUTA CLIENTE ================= */
  function receiptDoc(d, o, items){
@@ -1683,7 +1671,6 @@ try{
  cfg.wifiUrl = ip; cfg.wifiPort = port || 9100; cfg.transport = 'wifi'; save();
  }
  window._wifiTrySecure = location.protocol === 'https:';
- function bpB64(u8){ var s = '', CH = 0x8000; for(var i = 0; i < u8.length; i += CH){ s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); } return btoa(s); }
  async function doSend(u8){
  if(cfg.transport === 'rawbt'){ /* RawBT TESTO: prima WebSocket in background, poi intent come fallback */
  await window.bpRawbtDeliver(u8);

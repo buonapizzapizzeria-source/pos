@@ -437,7 +437,6 @@
 })();
 
  // التحديث السريع والآمن لترقية السيستم
-console.log("POS Pro aggiornato con successo!");
 
  // (rimosso v33) patch QR v32 duplicata, con QR disegnato a mano non leggibile
 
@@ -596,7 +595,6 @@ function arMatchProduct(p, q){
  return sk.every(function(s){ return keys.some(function(k){ return skOk(s, k) || (s.length >= 3 && k.indexOf(s) === 0); }); });
 }
 function arMatchIng(ing, q){ var sk = arTok(q).map(tokSkel).filter(Boolean); if(!sk.length) return true; var ks = arKeys(ing, 2); return sk.every(function(s){ return ks.some(function(k){ return skOk(s, k) || arAbbr(s, k) || (s.length >= 3 && k.indexOf(s) === 0); }); }); }
-function ssQMatch(p, q){ if(!q) return true; if(AR_RX.test(q)) return arMatchProduct(p, q); return (p.name + " " + (p.description || "")).toLowerCase().indexOf(q.toLowerCase()) >= 0; }
 function ssIngQMatch(ing, q){ if(!q) return true; return ingNorm(ing).indexOf(ingNorm(q)) >= 0 || arMatchIng(ing, q); }
 function ssUniqNorm(a){ var seen = {}, o = []; (a || []).forEach(function(x){ var k = ingNorm(x); if(k && !seen[k]){ seen[k] = 1; o.push(x); } }); return o; }
 var __famW = ["famiglia","famiglie","family","فاميلي","فاميليا","فاميلى","فاميليه","فاميلية"]; try{ __famW.forEach(function(w){ AR_MAXI[w] = 1; }); }catch(e){}

@@ -11,7 +11,6 @@
  }
  function active(){ var m = modes(), id = S().cfg().active; return m.filter(function(x){ return x.id === id; })[0] || m[0]; }
  function menu(){ return (allMenu || []).filter(function(p){ return p.active !== false; }); }
- function priceOf(md, p){ var v = md.pr[p.id]; return v != null && v !== '' ? Number(v) : Number(p.price_normal || 0); }
  var css = document.createElement('style');
  css.textContent = '.bpsq{position:fixed;inset:0;z-index:100000;background:#f6f4ef;color:#1f2328;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}'
   + '.bpsq button{border:0;border-radius:12px;font-weight:900;cursor:pointer;background:#eaecf0;color:#1f2328;font-size:15px;padding:10px 12px}'

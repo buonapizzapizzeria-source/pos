@@ -1082,3 +1082,7 @@
 
 ## D274 · b38.222 · أسماء ملفات `src/` (تنظيف دفعة 2)
 - 93 ملف اتغيّر اسمه بنفس أرقام الترتيب (الخريطة في `src/MAP.md`). `index.html` طلع مطابق بايت ببايت قبل رفع رقم البيلد. الأسماء القديمة المذكورة في القرارات الأقدم تتلاقى في الخريطة.
+
+## D275 · b38.223 · كود ميت (تنظيف دفعة 3)
+- اتشالت 23 دالة ما لهاش أي نداء في المشروع، و3 `console.log`. التالتة الباقيين من الـ26 (`initBpV23UltraPro`، `initBpV27Patch`، `watchBar`) بيشتغلوا فورًا عند التحميل فاتسابوا. `console.log` اللي في `116-bpvoiceaddr` احتياطي لرسالة خطأ.
+- الدوال المشالة: openProductPickerLegacy، paintSells، gModRow، stationOk، ordSave، ssQMatch، bpIsCompleto، bpRcMenuBox، gemMatchProduct، gemPickDiverse، gemSortModels، lum، bpB64، vsDoc، toggleCashDrawer، changeAppLanguage، inVal، pizzaJob، isName، plainKey، countRole، priceOf، mgrOld.

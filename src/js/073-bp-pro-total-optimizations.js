@@ -46,5 +46,4 @@
  } else console.error("[bp] bpAddSaveLayer mancante: validazione cliente non attiva");
  });
  
- console.log("[POS Pro] All Optimizations (Stages 1-3) Active.");
 })();

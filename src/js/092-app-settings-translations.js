@@ -47,7 +47,6 @@ function loadSettings(){try{var s=localStorage.getItem(BP_SETTINGS_KEY);return s
 function saveSettings(s){try{localStorage.setItem(BP_SETTINGS_KEY,JSON.stringify(s));applySettings(s);}catch(e){}}
 function setSetting(p,v){var s=loadSettings();var parts=p.split('.');if(parts.length===2){s[parts[0]][parts[1]]=v;}saveSettings(s);renderSettingsSection('settingsTabContent',s);}
 function toggleSetting(p){var s=loadSettings();var parts=p.split('.');if(parts.length===2){s[parts[0]][parts[1]]=!s[parts[0]][parts[1]];saveSettings(s);renderSettingsSection('settingsTabContent',s);}}
-function changeAppLanguage(lang){setSetting('ui.language',lang);if(window.BPAR&&typeof window.BPAR.set==='function'){window.BPAR.set(lang==='ar');}}
 function applySettings(s){
  document.documentElement.style.setProperty('--accent-color',s.ui.accentColor||'#b42318');
  var fs={'small':'14px','medium':'16px','large':'18px'};
@@ -113,21 +112,6 @@ function clearAllTranslations(){
 }
 
 /* ===== Cash Drawer ===== */
-function toggleCashDrawer(){
- var drawer=localStorage.getItem("bp_cashdrawer")||"off";
- if(drawer=="off"){
- localStorage.setItem("bp_cashdrawer","on");
- var btn=document.getElementById("setCashDrawerBtn");
- if(btn){btn.textContent="💰 OFF";btn.style.background="#b42318";btn.style.color="#fff";}
- if(window.doc&&window.doc.openCashDrawer)window.doc.openCashDrawer();
- alert("。。");
- }else{
- localStorage.setItem("bp_cashdrawer","off");
- var btn=document.getElementById("setCashDrawerBtn");
- if(btn){btn.textContent="💰 ON";btn.style.background="";btn.style.color="";}
- alert("。");
- }
-}
 
 /* ===== Init on DOM Ready ===== */
 document.addEventListener('DOMContentLoaded', function(){

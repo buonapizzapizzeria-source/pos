@@ -15,7 +15,6 @@
  document.head.appendChild(s);
  });
  }
- function lum(d, p){ return d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114; }
  function toRaster(src){
  var h = Math.max(1, Math.round(src.height * DOTS / src.width));
  var c = document.createElement('canvas'); c.width = DOTS; c.height = h;

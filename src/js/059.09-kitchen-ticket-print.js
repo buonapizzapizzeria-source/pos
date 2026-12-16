@@ -267,7 +267,6 @@ function bpCompletoLabel(i){ /* '' | 'Completo' (m.: panino, falafel) | 'Complet
  return fem ? 'Completa' : 'Completo';
  }catch(e){ return ''; }
 }
-function bpIsCompleto(i){ return !!bpCompletoLabel(i); }
 /* gruppo cucina: UNICA fonte per la comanda cucina e per la schermata Cucina */
 function krGroupOf(i){
  var base = splitPMR(i.product_name).baseName.toLowerCase();

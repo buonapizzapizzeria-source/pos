@@ -29,9 +29,6 @@ function okUrl(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>`]+$/.test(u);
 var ART={},CUS={},URLC={},PEND={};
 /* ---- 1) رسم المنتج (يتولّد على الجهاز نفسه: صفر إنترنت وصفر Supabase) ---- */
 var PZQ=[],PZB=false,PZT=null;
-function pizzaJob(k,p){PZQ.push([k,p]);if(PZB)return;PZB=true;(function next(){var j=PZQ.shift();if(!j){PZB=false;clearTimeout(PZT);PZT=setTimeout(function(){decorate(true);},120);return;}
- try{var cv=window.bpPizzaCanvas({name:j[1].name,description:j[1].description,category:j[1].category},440),o=document.createElement('canvas');o.width=o.height=480;var x=o.getContext('2d'),g=x.createRadialGradient(240,190,20,240,240,380);g.addColorStop(0,'#9a6538');g.addColorStop(1,'#2e1c0e');x.fillStyle=g;x.fillRect(0,0,480,480);x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=3;[115,240,365].forEach(function(y){x.beginPath();x.moveTo(0,y);x.lineTo(480,y);x.stroke();});x.drawImage(cv,36,4,408,408);
-  o.toBlob(function(b){if(b){ART[j[0]]=URL.createObjectURL(b);}setTimeout(next,(window.__bpSB&&window.__bpSB())?400:60);},'image/jpeg',.74);}catch(e){setTimeout(next,(window.__bpSB&&window.__bpSB())?400:60);}})();}
 function artUrl(p){return '';}
 /* ---- 2) كاش الصور على الجهاز (IndexedDB) ---- */
 var DBP=null;
