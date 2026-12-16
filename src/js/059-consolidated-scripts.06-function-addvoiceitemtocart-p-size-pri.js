@@ -67,10 +67,56 @@ function playOrderChime(forceTest=false){
  }catch(e){ bpWarn(e); }
 }
 
+/* b38.216 · تنبيه قوي للأوردر الأونلاين (source='online'): جرس مزدوج عالي + اهتزاز طويل + لافتة ثابتة لحد ما تلمسها؛ الجرس يتكرر كل 9 ثواني (حد أقصى 6 مرات).
+   بيسكت بس لو اخترت 🔕 Audio OFF صراحةً. الأوردرات العادية (كاشير/تليفون) فضلت بالجرس الخفيف القديم. */
+window.__bpOnl = window.__bpOnl || {tm: null, n: 0};
+function playOnlineBell(){
+ try{ if(localStorage.getItem('bp_sound_off') === '1') return; }catch(e){} /* يسكت بس لو كتمته صراحةً بزرار 🔔 Audio OFF (الافتراضي = شغّال حتى لو ما لمستش الزرار) */
+ try{
+ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+ if(audioCtx.state === 'suspended') audioCtx.resume();
+ const now = audioCtx.currentTime, out = audioCtx.createGain();
+ out.gain.value = 0.9; out.connect(audioCtx.destination);
+ /* جرس: نغمة أساسية + هارمونيكس، دقّتين (ding-ding) ثم نغمة صاعدة */
+ const hits = [{f: 880, t: 0}, {f: 880, t: 0.42}, {f: 1318.5, t: 0.9}, {f: 1760, t: 1.18}];
+ hits.forEach(h=>{
+ [[1, 0.55], [2.01, 0.25], [3.02, 0.12]].forEach(p=>{
+ const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+ o.type = 'sine'; o.frequency.setValueAtTime(h.f * p[0], now + h.t);
+ g.gain.setValueAtTime(0.001, now + h.t);
+ g.gain.exponentialRampToValueAtTime(p[1], now + h.t + 0.015);
+ g.gain.exponentialRampToValueAtTime(0.001, now + h.t + 0.9);
+ o.connect(g); g.connect(out); o.start(now + h.t); o.stop(now + h.t + 0.95);
+ });
+ });
+ }catch(e){ bpWarn(e); }
+}
+function bpOnlineStop(){
+ const S = window.__bpOnl; clearInterval(S.tm); S.tm = null; S.n = 0;
+ try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+ const t = el('liveOrderToast'); if(t){ t.classList.add('hidden'); t.classList.remove('bp-onl'); }
+}
+function bpOnlineAlert(ord){
+ const S = window.__bpOnl; clearInterval(S.tm); S.n = 1;
+ playOnlineBell();
+ try{ if(navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 800]); }catch(e){}
+ S.tm = setInterval(()=>{ if(++S.n > 6){ clearInterval(S.tm); S.tm = null; return; } playOnlineBell(); try{ if(navigator.vibrate) navigator.vibrate([400, 150, 400]); }catch(e){} }, 9000);
+ const t = el('liveOrderToast');
+ el('toastTitle').textContent = `🌐 ORDINE ONLINE #${ord.order_number || ord.id}!`;
+ el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total != null ? ord.total : ord.total_amount)} — tocca per fermare`;
+ t.classList.remove('hidden'); t.classList.add('bp-onl');
+ if(!t.__onl){ t.__onl = 1; t.addEventListener('click', bpOnlineStop); }
+ if(!document.getElementById('bpOnlCss')){ const st = document.createElement('style'); st.id = 'bpOnlCss';
+ st.textContent = '#liveOrderToast.bp-onl{background:#c2410c!important;color:#fff!important;border:3px solid #fde047!important;box-shadow:0 0 0 4px rgba(194,65,12,.35),0 10px 30px rgba(0,0,0,.45)!important;animation:bpOnlPulse 1s ease-in-out infinite;z-index:2147483000!important}#liveOrderToast.bp-onl *{color:#fff!important}@keyframes bpOnlPulse{50%{transform:scale(1.04)}}';
+ document.head.appendChild(st); }
+}
+window.bpOnlineStop = bpOnlineStop;
+
 function triggerNewOrderNotification(ord){
  try{ if(navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
  var __app = el('app');
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
+ if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
  playOrderChime(false);
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
  el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
