@@ -165,11 +165,12 @@
     back.innerHTML = '<div class="modal" style="max-width:560px;width:96vw;max-height:92vh;overflow:auto"><h3>🎙️ Funzioni vocali · إعدادات الصوت</h3>' +
       '<div class="muted" style="margin-bottom:8px">Accendi o spegni ogni funzione. Le scelte restano su questo dispositivo. · تُحفظ الإعدادات على هذا الجهاز</div>' +
       F.map(function(f){ return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e1e4e8"><input type="checkbox" data-f="' + f[0] + '" style="width:24px;height:24px;min-height:0;flex:none;margin-top:2px"' + (bpFeat(f[0]) ? " checked" : "") + '><span><b>' + f[1] + '</b><br><small class="muted">' + f[2] + (f[0] === "gemFallback" ? '<br>' + st : '') + '</small></span></label>'; }).join("") +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="blue" id="bpVsLog">📊 Frasi che sbagliano</button><button type="button" class="purple" id="bpVsNomi">🧠 Nomi popolari</button><button type="button" class="secondary" id="bpVsClose">Chiudi</button></div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="blue" id="bpVsLog">📊 Frasi che sbagliano</button><button type="button" class="purple" id="bpVsNomi">🧠 Nomi popolari</button><button type="button" class="secondary" id="bpVsBk">📦 Copia dispositivo</button><button type="button" class="secondary" id="bpVsClose">Chiudi</button></div></div>';
     document.body.appendChild(back);
     back.addEventListener("change", function(e){ var c = e.target.closest("input[data-f]"); if(c){ bpFeatSet(c.dataset.f, c.checked); try{ bpFlash((c.checked ? "✅ Attivo: " : "⏸️ Spento: ") + c.dataset.f); }catch(_){ try{ ssToast((c.checked ? "✅ Attivo: " : "⏸️ Spento: ") + c.dataset.f); }catch(__){} } } });
     $("#bpVsClose", back).onclick = function(){ back.remove(); };
     $("#bpVsNomi", back).onclick = function(){ back.remove(); bpNomiOpen(); };
+    $("#bpVsBk", back).onclick = function(){ back.remove(); if(window.bpBackupOpen) window.bpBackupOpen(); };
     $("#bpVsLog", back).onclick = function(){ back.remove(); bpVoiceLogOpen(); };
     back.addEventListener("click", function(e){ if(e.target === back) back.remove(); });
   };
@@ -213,6 +214,7 @@
     try{
       var ai = document.querySelector('button[title="Impostazioni AI Gemini"]');
       if(ai && !document.getElementById("bpVsBtn")){ var b = document.createElement("button"); b.id = "bpVsBtn"; b.type = "button"; b.className = "secondary btn-sm"; b.style.padding = "7px 10px"; b.title = "Funzioni vocali"; b.textContent = "🎙️ Voce"; b.onclick = bpVoiceSettingsOpen; ai.after(b); }
+      if(ai && !document.getElementById("bpBkBtn")){ var bk = document.createElement("button"); bk.id = "bpBkBtn"; bk.type = "button"; bk.className = "secondary btn-sm"; bk.style.padding = "7px 10px"; bk.title = "Copia dispositivo"; bk.textContent = "📦 Copia"; bk.onclick = function(){ if(window.bpBackupOpen) window.bpBackupOpen(); }; var vb0 = document.getElementById("bpVsBtn"); (vb0 || ai).after(bk); }
       var nb = document.querySelector('#menuTab button[onclick="bpNomiOpen()"]');
       if(nb && !document.getElementById("bpVsBtn2")){ var b2 = document.createElement("button"); b2.id = "bpVsBtn2"; b2.type = "button"; b2.className = "blue"; b2.textContent = "🎙️ Funzioni vocali"; b2.onclick = bpVoiceSettingsOpen; nb.after(b2); }
     }catch(e){}
