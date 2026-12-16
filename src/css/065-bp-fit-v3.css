@@ -1,8 +1,7 @@
 
 .gx-ico{font-size:1.5em;line-height:1;vertical-align:middle;margin-right:2px}
 .rc-menu-fit{flex:1 1 0!important;min-width:0;container-type:inline-size;overflow:hidden;--mx:20px}
-.rc-menu-fitname{display:inline-block;white-space:nowrap;font-weight:950;letter-spacing:.4px;font-size:clamp(9px,calc(100cqw / (var(--n) * .62)),var(--mx))}
-.rc-menu-fitname small{font-size:.85em;letter-spacing:0;font-weight:950;color:#000}
+
 .rc-dl-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden}
 .rc-dl-main .rc-qty-badge,.rc-dl-main .rc-size-tag{flex:0 0 auto;white-space:nowrap;margin-left:0}
 .rc-dl-main .rc-item-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
@@ -29,12 +28,7 @@
 .rc-solo{display:inline-block;background:#000;color:#fff;font-weight:950;letter-spacing:.14em;font-size:1.1em;padding:2px 14px;border-radius:7px;margin:0 0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .kt-mod.solo{display:inline-block;background:#111;color:#fff;font-size:1em;padding:1px 9px;border-radius:6px;letter-spacing:.08em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .k35-mod.solo{display:inline-block;background:#fff;color:#000;font-weight:950;padding:1px 9px;border-radius:6px;letter-spacing:.08em}
-.rc-menu-box{--mh:38px}
-@media print{.rc-menu-box{--mh:30px}}
-.rc-menu-line,.receipt-card .rc-menu-line{align-items:center!important;flex-wrap:nowrap!important}
-.rc-menu-ico,.receipt-card .rc-menu-ico{font-size:calc(var(--mh) * .78)!important;line-height:var(--mh)!important;height:var(--mh)!important;flex:0 0 auto}
+
 .rc-menu-fit{height:var(--mh)!important;display:flex!important;align-items:center;overflow:hidden!important}
-.rc-menu-fitname{white-space:normal!important;line-height:1.08!important;font-size:var(--fs,11px)!important;letter-spacing:0!important;display:block!important;min-width:0}
-.rc-menu-fitname small{font-size:.92em!important;font-weight:900!important;color:#000!important}
-.rc-menu-n,.receipt-card .rc-menu-n{font-size:calc(var(--mh) * .62)!important;line-height:var(--mh)!important;height:var(--mh)!important;padding:0 9px!important;border-radius:6px!important;flex:0 0 auto;white-space:nowrap}
+
 @media print{.receipt-card .rc-menu-fit{--mx:16px}}
