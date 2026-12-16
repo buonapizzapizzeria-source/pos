@@ -2,8 +2,9 @@
    Esclusi per sicurezza: chiavi/segreti/token/PIN/email/push e cache grandi o che si sincronizzano (ordini, clienti, log voce, qs_learn). RawBT e dati su Supabase NON sono inclusi. */
 (function(){
   if(window.bpBackupOpen) return;
-  var DENY = /key|secret|token|pass|pin|auth|push|email|vapid|^sb-|supabase|bp_sb_/i;
-  var BIG = /^(bp_orders_v1|bp_cust_v2|bp_crm_|bp_voice_log_v1|bp_vl_unsynced|bp_qs_learn_v1|bp_top_cache|bp_giro_geo_v1|bp_ss_hist|bp_menu_desc_backup_|bp_counted_cash_|bp_tick_|bp_review_sent|bp_device_id|bp_cd_force|bp_cd_min|bp_cd_pos|bp_ph_)/;
+  var DENY = /key|secret|token|pass|pin|auth|push|email|vapid|^sb-|supabase|bp_sb_|@/i;
+  /* b38.220: بس إعدادات. أي داتا تشغيلية أو كاش أو بيانات زباين/موظفين/فلوس مش بتتحفظ (وبالتالي ما بترجعش قديمة عند الاستيراد) */
+  var BIG = /^(bp_orders_v1|bp_cust|bp_crm_|bp_voice_log|bp_voice_unk_log|bp_vl_|bp_qs_learn_v1|bp_top_cache|bp_giro_geo_v1|bp_ss_hist|bp_menu_desc_backup_|bp_counted_cash_|bp_tick_|bp_review_sent|bp_device_id|bp_cd_|bp_ph_|bp_cassa_days|bp_menu_cache|bp_c_menu|bp_geo_cache|bp_rated_|bp_printed_v1|bp_rank_v2|bp_seq_v1|bp_bagok|bp_curtain_log|bp_ct_snooze|bp_solo_alerted|bp_calls_seen|bp_pp_meta|bp_pubx_hash|bp_held_v2|bp_q_|bp_v_q|bp38_|bp36_purchases|bp_quick_wages|bp_gemini_models|bp_upd_tried|bp_dup_ok|bp_plan_fri|bp_ar_meta|bp_menu_aliases|bp_streets_ok|bp_cc_seen|bp_ann_done|bp_giri_routes|bp_shift_view|bp_prebake|bp_postbake|bp_par_v1|bp_ib|bp_pz_local|bp_wa_chips)/;
   var MAXV = 60000;
   function ok(k){ return /^bp/.test(k) && !DENY.test(k) && !BIG.test(k); }
   function collect(){
