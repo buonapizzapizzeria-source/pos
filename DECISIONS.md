@@ -1086,3 +1086,8 @@
 ## D275 · b38.223 · كود ميت (تنظيف دفعة 3)
 - اتشالت 25 دالة ما لهاش أي نداء في المشروع، و3 `console.log`. التالتة الباقيين من الـ26 (`initBpV23UltraPro`، `initBpV27Patch`، `watchBar`) بيشتغلوا فورًا عند التحميل فاتسابوا. `console.log` اللي في `116-bpvoiceaddr` احتياطي لرسالة خطأ.
 - الدوال المشالة: openProductPickerLegacy، paintSells، gModRow، stationOk، ordSave، ssQMatch، bpIsCompleto، bpRcMenuBox، gemMatchProduct، gemPickDiverse، gemSortModels، lum، bpB64، vsDoc، toggleCashDrawer، changeAppLanguage، inVal، pizzaJob، isName، plainKey، countRole، priceOf، mgrOld، وبعدهم pkCartSummary وgemModelInfo (بقوا من غير نداء).
+
+## D276 · b38.224 · مسودات المكالمات: سرعة + سجل مراجعة
+مكالمة 16/12 ما طلعتش مسودة: ماكرو «BP - تجربة التسجيل» هو اللي بيكتب المتغير `rec_name` اللي ماكرو الرفع بيقرا منه، ولما اتعطّل (توصية D260) فضل الرفع يبعت آخر ملف قديم، والدالة v8 ترد 200 على المكرر. الماكرو لازم يفضل شغال (أكشن المتغير بس).
+- التطبيق: بعد أي مكالمة بيدوّر كل ~3 ثواني لمدة 3 دقايق + Realtime على `call_drafts`. المسودة اللي اتراجعت في الفورم واتحفظت بنفس الرقم بتتقفل `confirmed` بالأوردر (طبقة حفظ 96).
+- السيرفر (**محتاج موافقة قبل التنفيذ**): `sql/call_review_01.sql` (جدول `call_review` من غير بيانات زبون + trigger + Realtime) و`call-draft` v9 (thinking low، موديل تاني بعد 12 ثانية، 409 للمكرر، تنظيف في الخلفية، وقت التحليل، ملاحظات `bp_hooks.call_hints`).

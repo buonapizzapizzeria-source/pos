@@ -359,10 +359,38 @@
   if(Date.now() - b.__tk < 900){ b.__tk = 0; e.stopPropagation(); e.preventDefault(); }
  }, true);
 
+ /* b38.224 · بعد أي مكالمة: ندوّر على المسودة كل 4 ثواني لمدة 3 دقايق، وأول ما call_drafts تتغير نجيبها فوراً (Realtime) */
+ var HOT = 0, chan = null;
+ function subscribe(){
+  if(chan) return;
+  try{
+   chan = sb.channel('bp-calldraft')
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'incoming_calls'}, function(){ HOT = Date.now() + 180000; })
+    .subscribe();
+   sb.channel('bp-calldraft-rows').on('postgres_changes', {event:'*', schema:'public', table:'call_drafts'}, function(){ setTimeout(load, 300); }).subscribe();
+  }catch(e){ console.warn('[calldraft]', e); }
+ }
+ /* مسودة اتفتحت في المراجعة واتحفظ الطلب: نقفلها بالأوردر (علشان سجل المراجعة يقارن) */
+ if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(96, async function(next){
+  var id = LOADED, phone = '', wasEdit = editingOrderId;
+  try{ phone = key(($('phone') || {}).value); }catch(e){}
+  var res = await next();
+  try{
+   var r = ROWS.filter(function(x){ return String(x.id) === id; })[0];
+   var oid = window.__lastSavedOrderId;
+   if(r && !wasEdit && oid && cart.size === 0 && phone && phone === key(r.phone)){
+    LOADED = '';
+    sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', r.id).then(function(){}, function(){});
+   }
+  }catch(e){ console.warn('[calldraft]', e); }
+  return res;
+ });
+
  function tick(){
   try{
    if(!mgr()){ paint(); return; }
-   if(Date.now() - lastLoad > 15000) load(); else paint();
+   subscribe();
+   if(Date.now() - lastLoad > (Date.now() < HOT ? 2500 : 15000)) load(); else paint();
   }catch(e){ console.warn('[calldraft]', e); }
  }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ lastLoad = 0; tick(); } });
