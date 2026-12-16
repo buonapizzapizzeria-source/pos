@@ -28,7 +28,7 @@ function fileTime(name: string): number | null {
   const g = Date.UTC(2000 + +m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
   return g - romeOffsetMin(g) * 60000;
 }
-// v8: numero dal nome file Samsung: Registrazione_chiamata__393392983448_261215_182316.m4a
+// v8: numero dal nome file Samsung: Registrazione_chiamata__390000000000_261215_182316.m4a
 function phoneFromName(name: string): string | null {
   const m = name.match(/_(\d{9,15})_\d{6}_\d{6}/);
   return m ? '+' + m[1] : null;
