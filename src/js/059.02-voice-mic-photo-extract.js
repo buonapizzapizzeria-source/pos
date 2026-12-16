@@ -20,10 +20,6 @@ function selectProduct(id){
  el("productDropdownSelect").value = String(id);
  onProductDropdownChange();
 }
-function pkCartSummary(){
- var n = 0; cart.forEach(function(it){ n += it.qty; });
- el("pkSum").innerHTML = '🛒 <b>' + n + '</b> pz &nbsp; <span class="pk-totl">Totale</span> <span class="pk-price big blue">' + euro(getGrandTotal()) + '</span>';
-}
 function refreshProductButton(){
  try{ refreshComposer(); }catch(e){ bpWarn(e); }
  var b = el("pkProductBtn"); if(!b) return;
