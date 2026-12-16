@@ -477,12 +477,17 @@ function catRank(c){
 }
 function bpSortCats(a){ return a.slice().sort(function(x, y){ return window.bpCatCmp ? window.bpCatCmp(x, y) : (catRank(x) - catRank(y) || String(x).localeCompare(String(y), 'it')); }); }
 function catIcon(c){ return ["🍕","🥟","🥙","🫓","🍱","🍟","🥗","🍽️","🍰","🥤"][catRank(c)]; }
+/* b38.227: «تالياتا / بن كوتا / بوكو …» ملاحظات تحضير، مش إضافة ولا حذف: تتكتب لوحدها من غير Senza ولا + */
+window.bpIsPrepNote = function(x){ return /^\s*(?:pizza\s+)?(?:(?:non\s+)?(?:(?:molto\s+)?ben\s+cott[aeio](?![a-zà-ù])|tagliat[aeio](?:\s*$|\s+(?:a|in)\s))|poc(?:o|a|hi|he)(?![a-zà-ù]))/i.test(String(x || '')); };
+window.bpModLabel = function(prefix, x){ return window.bpIsPrepNote(x) ? String(x) : prefix + x; };
+/* أوردرات قديمة محفوظة «(Senza Tagliata)»: تتنضف وقت العرض بس */
+window.bpCleanNotes = function(name){ return String(name || '').replace(/([(\[,]\s*)(?:senza\s+|\+\s*)([^,()\[\]]+)/gi, function(m, sep, x){ return window.bpIsPrepNote(x) ? sep + x : m; }); };
 function ingPrice(ing){
  var l = ingNorm(ing);
  if(/glutin|gluten/.test(l)) return 5; /* impasto senza glutine: +5 € (modificabile in Gestione Aggiunte) */
  if(/integrale/.test(l)) return 2; /* impasto integrale: +2 € (modificabile in Gestione Aggiunte) */
  if(/doppia mozzarella/.test(l)) return 2;
- if(/ben cotta|poco mozzarella|tagliata|origano/.test(l)) return 0;
+ if(window.bpIsPrepNote(ing) || /ben cotta|poco mozzarella|tagliata|origano/.test(l)) return 0;
  var known = getAllKnownIngredients().map(ingNorm);
  if(known.indexOf(l) < 0) return 0;
  return PK_PRICE[ingGroup(ing)] || 0;
@@ -649,7 +654,7 @@ function openIngPicker(cfg){
  function drawSel(){
  var bar = el("pkSel"), h = "";
  cfg.added.forEach(function(a){ h += '<span class="pk-sc ex" data-rm="e" data-v="' + esc(a) + '">➕ ' + esc(a) + ' ✕</span>'; });
- cfg.removed.forEach(function(a){ h += '<span class="pk-sc rm" data-rm="r" data-v="' + esc(a) + '">🚫 ' + esc(a) + ' ✕</span>'; });
+ cfg.removed.forEach(function(a){ h += '<span class="pk-sc rm" data-rm="r" data-v="' + esc(a) + '">' + (bpIsPrepNote(a) ? '📝 ' : '🚫 ') + esc(a) + ' ✕</span>'; });
  var n = cfg.added.size + cfg.removed.size;
  bar.innerHTML = h ? '<button type="button" class="pk-acch" data-acc="sel"><span>✅ Scelti (' + n + ')</span><i>' + (acc.sel ? "▴" : "▾") + '</i></button>' + (acc.sel ? '<div class="pk-selchips">' + h + '</div>' : "") : "";
  bar.classList.toggle("hidden", !h);

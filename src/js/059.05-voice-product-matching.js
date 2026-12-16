@@ -1118,7 +1118,7 @@ function bpProcessSpokenBase(transcript, isAuto=false){
  let mods = extractModsFromSegment(segLow, matchedProd);
 
  addVoiceItemToCart(matchedProd, size, price, qty, mods.removed, mods.added);
- let modStr = [...mods.removed.map(r=>`🚫 Senza ${r}`), ...mods.added.map(a=>`➕ ${a}`)].join(' ');
+ let modStr = [...mods.removed.map(r=>bpModLabel('🚫 Senza ', r)), ...mods.added.map(a=>bpModLabel('➕ ', a))].join(' ');
  addedSummary.push(`<strong>${qty}× ${esc(matchedProd.name)} (${size})</strong> ${modStr}`);
  }
  });

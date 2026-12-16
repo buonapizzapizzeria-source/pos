@@ -112,7 +112,7 @@ function ssDrawCust(b, i){
  if(soloOn){ pills += '<span class="ss-pill solo" data-solo="1">' + (window.bpKebabIcon ? bpKebabIcon() : "🥩") + ' ' + esc(bpSoloText(bpSoloKeepNow(c.name, c.base, c.removed))) + ' ✕</span>'; np++; }
  var soloPlan = soloOn ? bpSoloPlan(c.name, c.base).map(ingNorm) : [];
  c.added.forEach(function(a){ var pr = ingPrice(a); pills += '<span class="ss-pill ex" data-pe="' + esc(a) + '">' + ((window.bpDietIco && bpDietIco(a)) || '➕') + ' ' + esc(a) + (pr > 0 ? ' <small>+' + euro(pr) + '</small>' : "") + ' ✕</span>'; np++; });
- c.removed.forEach(function(a){ if(soloOn && soloPlan.indexOf(ingNorm(a)) >= 0) return; pills += '<span class="ss-pill rm" data-pr="' + esc(a) + '">🚫 ' + esc(a) + ' ✕</span>'; np++; });
+ c.removed.forEach(function(a){ if(soloOn && soloPlan.indexOf(ingNorm(a)) >= 0) return; pills += '<span class="ss-pill rm" data-pr="' + esc(a) + '">' + (bpIsPrepNote(a) ? '📝 ' : '🚫 ') + esc(a) + ' ✕</span>'; np++; });
  if(pills) h += '<div class="ss-sel"><span class="ss-sel-t">✅ Scelti (' + np + ')</span>' + pills + '</div>';
  /* ---- SOLO CARNE (kebab) ---- */
  if(isKebab) h += bpSoloBtnHtml(soloOn, bpSoloKeepNow(c.name, c.base, c.removed));

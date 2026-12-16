@@ -599,7 +599,7 @@ function bpCartBase(){
  }catch(e){ __soloKeep = null; }
  let modsHtml = [
  ...(__soloKeep !== null ? [`<span class="pill" style="font-size:13px;padding:3px 10px;background:#111;color:#fff;font-weight:900">${window.bpKebabIcon?bpKebabIcon():"🥩"} ${esc(bpSoloText(__soloKeep))}</span>`] : []),
- ...it.removedIngs.filter(x=>__soloKeep === null || __soloPlanN.indexOf(ingNorm(x)) < 0).map(x=>`<span class="pill st-annullato" style="font-size:11px;padding:2px 6px">🚫 Senza ${esc(x)}</span>`),
+ ...it.removedIngs.filter(x=>__soloKeep === null || __soloPlanN.indexOf(ingNorm(x)) < 0).map(x=>`<span class="pill st-annullato" style="font-size:11px;padding:2px 6px">${bpModLabel('🚫 Senza ', esc(x))}</span>`),
  ...it.addedIngs.filter(x=>__soloKeep === null || !/^\+?\s*solo\b/i.test(String(x))).map(x=>`<span class="pill st-pronto" style="font-size:11px;padding:2px 6px">${(window.bpDietIco&&bpDietIco(x))||'➕'} ${esc(x)}</span>`),
  it.itemNote ? `<span class="pill st-prep" style="font-size:11px;padding:2px 6px">📝 ${/^\s*baby\s*$/i.test(String(it.itemNote)) ? "(baby)" : esc(it.itemNote)}</span>` : ''
  ].filter(Boolean).join(' ');
@@ -906,7 +906,7 @@ async function _doSaveOrderCore(){
  if(window.__bpRpc !== false){
  try{
  const __rows = items.map(function(x){
- let __m = [...new Set(x.removedIngs||[])].map(function(r){ return 'Senza ' + r; }).concat([...new Set(x.addedIngs||[])].map(function(a){ return '+ ' + a; })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: __m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + __m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(delivFee > 0) __rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: delivFee, line_total: delivFee});

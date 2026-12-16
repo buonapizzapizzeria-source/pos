@@ -481,5 +481,13 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var boot = setInterval(function(){ if(db()){ clearInterval(boot); start(); } }, 1000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && started) tick(); });
 
+ /* b38.227: numero della giornata sulla scheda ordine (stesso dello scontrino) */
+ function dayNoPeek(o){ var R = RANK[dayKey(o.created_at)]; return salaNo(o) || (R && R.ids[String(o.id)] ? fmt(R.ids[String(o.id)]) : ''); }
+ window.bpDayNoHtml = function(o){
+ if(!o || o.id == null) return '';
+ var n = dayNoPeek(o), id = String(o.id).replace(/[^\w-]/g, '');
+ if(!n) ensureRank(o).then(function(){ var v = bigNo(o); [].forEach.call(document.querySelectorAll('[data-dayno="' + id + '"] b'), function(b){ b.textContent = v; }); }).catch(function(){});
+ return '<span class="bp-dayno" data-dayno="' + id + '" title="Numero del giorno"><small>N°</small><b>' + (n || '…') + '</b></span>';
+ };
  window.bpShop = {popt: popt, setPopt: setPopt, mountOpts: mountOpts, cfg: cfg, seq: function(o){ return bigNo(o); }, isPrinted: isPrinted, isCopy: isCopy, markPrinted: markPrinted, bannerHtml: bannerHtml, doc: doc, custHeadHtml: custHeadHtml, cutLineHtml: cutLineHtml, docCustHead: docCustHead, docKitHead: docKitHead, docCutLine: docCutLine, logoRaster: logoRaster, escStyle: escStyle, applyFonts: applyFonts, JOB: JOB, SQL: SQL, _refreshRank: refreshRank, _refreshPrinted: refreshPrinted, _start: start, _sync: function(){ return sync; }};
 })();

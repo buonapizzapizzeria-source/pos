@@ -98,7 +98,7 @@ function modsHtml(i){
   (p.mods || []).forEach(function(m){
     if(/^\+?\s*solo\b/i.test(m)) return;
     if(/^senza\s+/i.test(m)) out.push('<span class="m-no">🚫 ' + E(m.replace(/^senza\s+/i, '').toUpperCase()) + '</span>');
-    else if(/^nota:/i.test(m)) out.push('<span class="m-nt">📝 ' + E(m.replace(/^nota:\s*/i, '')) + '</span>');
+    else if(/^nota:/i.test(m) || bpIsPrepNote(m)) out.push('<span class="m-nt">📝 ' + E(m.replace(/^nota:\s*/i, '')) + '</span>');
     else out.push('<span class="m-ex">➕ ' + E(m.replace(/^\+\s*/, '').toUpperCase()) + '</span>');
   });
   return out.join(' ');
