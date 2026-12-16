@@ -70,18 +70,48 @@ function playOrderChime(forceTest=false){
 /* b38.216 · تنبيه قوي للأوردر الأونلاين (source='online'): جرس مزدوج عالي + اهتزاز طويل + لافتة ثابتة لحد ما تلمسها؛ الجرس يتكرر كل 9 ثواني (حد أقصى 6 مرات).
    بيسكت بس لو اخترت 🔕 Audio OFF صراحةً. الأوردرات العادية (كاشير/تليفون) فضلت بالجرس الخفيف القديم. */
 window.__bpOnl = window.__bpOnl || {tm: null, n: 0};
-function playOnlineBell(){
- try{ if(localStorage.getItem('bp_sound_off') === '1') return; }catch(e){} /* يسكت بس لو كتمته صراحةً بزرار 🔔 Audio OFF (الافتراضي = شغّال حتى لو ما لمستش الزرار) */
+/* b38.218 · الجرس لازم يرن حتى لو الأوردر وصل والمتصفح مقفّل الصوت: (1) فتح الصوت من أول لمسة على الشاشة، (2) انتظار resume قبل الجدولة،
+   (3) لو WebAudio ما اشتغلش نفس الجرس بيتشغّل بعنصر <audio> من ملف WAV مولَّد، (4) تجاهل كتم 🔔 القديم (الأوردر الأونلاين مهم). */
+window.__bpBell = window.__bpBell || {ctx: null, wav: null};
+function bpBellCtx(){
+ const B = window.__bpBell, AC = window.AudioContext || window.webkitAudioContext;
+ if(!AC) return null;
+ if(!B.ctx || B.ctx.state === 'closed'){ B.ctx = audioCtx = new AC(); }
+ return B.ctx;
+}
+function bpBellUnlock(){
  try{
- if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
- if(audioCtx.state === 'suspended') audioCtx.resume();
- const now = audioCtx.currentTime, out = audioCtx.createGain();
- out.gain.value = 0.9; out.connect(audioCtx.destination);
- /* جرس: نغمة أساسية + هارمونيكس، دقّتين (ding-ding) ثم نغمة صاعدة */
+ const c = bpBellCtx(); if(!c) return;
+ if(c.state !== 'running'){ const p = c.resume(); if(p && p.catch) p.catch(function(){}); }
+ const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0);
+ }catch(e){}
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, bpBellUnlock, {capture: true, passive: true}); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) bpBellUnlock(); });
+function bpBellWav(){
+ const B = window.__bpBell; if(B.wav) return B.wav;
+ const sr = 22050, hits = [[880, 0], [880, 0.42], [1318.5, 0.9], [1760, 1.18]], len = Math.floor(sr * 2.2), data = new Int16Array(len);
+ hits.forEach(function(h){ for(let n = 0; n < sr * 0.9; n++){ const t = n / sr, k = Math.floor((h[1] + t) * sr); if(k >= len) break;
+  const env = Math.min(1, t / 0.015) * Math.exp(-t * 4.2), v = env * (0.55 * Math.sin(2 * Math.PI * h[0] * t) + 0.25 * Math.sin(2 * Math.PI * h[0] * 2.01 * t) + 0.12 * Math.sin(2 * Math.PI * h[0] * 3.02 * t));
+  data[k] = Math.max(-32767, Math.min(32767, data[k] + v * 14000)); } });
+ const buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf);
+ const w = function(o, t){ for(let q = 0; q < t.length; q++) dv.setUint8(o + q, t.charCodeAt(q)); };
+ w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+ dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+ for(let q = 0; q < len; q++) dv.setInt16(44 + q * 2, data[q], true);
+ B.wav = new Audio(URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}))); B.wav.volume = 1; return B.wav;
+}
+function bpBellFallback(){ try{ const a = bpBellWav(); a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+function playOnlineBell(){
+ let c = null; try{ c = bpBellCtx(); }catch(e){}
+ const go = function(){
+ try{
+ const now = c.currentTime, out = c.createGain();
+ out.gain.value = 0.9; out.connect(c.destination);
  const hits = [{f: 880, t: 0}, {f: 880, t: 0.42}, {f: 1318.5, t: 0.9}, {f: 1760, t: 1.18}];
- hits.forEach(h=>{
- [[1, 0.55], [2.01, 0.25], [3.02, 0.12]].forEach(p=>{
- const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+ hits.forEach(function(h){
+ [[1, 0.55], [2.01, 0.25], [3.02, 0.12]].forEach(function(p){
+ const o = c.createOscillator(), g = c.createGain();
  o.type = 'sine'; o.frequency.setValueAtTime(h.f * p[0], now + h.t);
  g.gain.setValueAtTime(0.001, now + h.t);
  g.gain.exponentialRampToValueAtTime(p[1], now + h.t + 0.015);
@@ -89,7 +119,14 @@ function playOnlineBell(){
  o.connect(g); g.connect(out); o.start(now + h.t); o.stop(now + h.t + 0.95);
  });
  });
- }catch(e){ bpWarn(e); }
+ }catch(e){ bpWarn(e); bpBellFallback(); }
+ };
+ if(!c){ bpBellFallback(); return; }
+ if(c.state === 'running'){ go(); return; }
+ let done = false;
+ const t = setTimeout(function(){ if(!done){ done = true; bpBellFallback(); } }, 500); /* resume ما رجعش: شغّل الجرس بالـ<audio> */
+ try{ c.resume().then(function(){ if(!done){ done = true; clearTimeout(t); go(); } }).catch(function(){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }); }
+ catch(e){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }
 }
 function bpOnlineStop(){
  const S = window.__bpOnl; clearInterval(S.tm); S.tm = null; S.n = 0;
