@@ -1,3 +1,4 @@
+-- اتنفذ على Buona 16/12/2026 (migration call_review_01).
 -- سجل مراجعة مسودات المكالمات (بيفضل بعد مسح المسودات بعد 7 أيام). من غير رقم تليفون ولا اسم ولا عنوان ولا نص المكالمة.
 -- الرجوع: sql/call_review_01_rollback.sql
 create table if not exists public.call_review (
