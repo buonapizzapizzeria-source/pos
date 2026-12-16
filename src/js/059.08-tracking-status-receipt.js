@@ -303,21 +303,6 @@ function bpFriedHtml(items, noPrice, skipMenu){
  grp("🍕", "PATATINE SU PIZZA", "1 per pizza · MAXI intera 2 · mezza MAXI 1", P.pizza, false) +
  grp("🍤", "ALTRI FRITTI", "", P.other, true) + '</div>';
 }
-function bpRcMenuBox(items){
- var t = bpFryDrink(items);
- if(!(t.fri > 0 || t.bib > 0)) return "";
- function det(map){ return Object.keys(map).map(function(k){ return (map[k] > 1 ? map[k] + '× ' : '') + k; }).join(' · '); }
- function line(ico, name, n, parts){
- if(!(n > 0)) return "";
- var detail = parts.filter(Boolean).join(' · ');
- var len = Math.max(8, Math.round(name.length + detail.length * .85 + 3));
- return '<div class="rc-menu-line"><span class="rc-menu-ico">' + ico + '</span><span class="rc-menu-fit" style="--n:' + len + '"><span class="rc-menu-fitname">' + name + (detail ? ' <small>' + esc(detail) + '</small>' : '') + '</span></span><span class="rc-menu-n">× ' + n + '</span></div>';
- }
- var mTxt = t.menu > 0 ? 'menu ' + t.menu : '';
- return '<div class="rc-menu-box"><div class="rc-menu-title">⚠ NON DIMENTICARE</div>' +
- line("🍟", "FRITTI", t.fri, [mTxt, det(t.friN)]) +
- line("🥤", "BIBITE", t.bib, [mTxt, det(t.bibN)]) + '</div>';
-}
 
 /* ===== FASE 3: helper ricevuta cliente ===== */
 function bpSvcSplit(items){

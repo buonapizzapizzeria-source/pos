@@ -144,10 +144,6 @@
  var kds = null, kdsSig = '', kdsSeen = null, kdsTick = 0, kdsStation = 'all', wake = null, kdsForce = 0;
  var COLS = [['Nuovo', '🔵 DA INIZIARE'], ['In preparazione', '<img class="bp-chef" alt="" src="'+BP_IMG.chef+'"> IN PREPARAZIONE'], ['Pronto', '✅ PRONTI']];
  function isDeliv(o){ return /consegna|domicilio/i.test(o.order_type || ''); }
- function stationOk(name){
- if(kdsStation === 'all') return true;
- try{ return bpStationOf(name) === kdsStation; }catch(e){ return true; }
- }
  function ticket(o, st){
  var items = getItems(o.id).filter(function(i){ return !bpIsSvc(i.product_name); });
  var plan = bpCucinaPlan(items); /* 3 blocchi: kebab / fritti / promemoria */
@@ -963,11 +959,6 @@
  G.mode = m; var n = GM[m].n; while(G.slots.length < n) G.slots.push(null); G.slots.length = n; G.mods.length = Math.min(G.mods.length, n);
  }
  function gModOf(i){ return G.mods[i] || (G.mods[i] = {added: new Set(), removed: new Set(), other: []}); }
- function gModRow(i, p){
- var m = G.mods[i], a = m ? Array.from(m.added) : [], r = m ? Array.from(m.removed) : [];
- return '<div class="bp36-modrow"><button type="button" class="secondary btn-sm" data-gmod="' + i + '">⚙️ Senza / Extra · ' + E(p.name) + '</button>' +
- ((a.length || r.length) ? '<span class="bp36-modsum">' + r.map(function(x){ return '🚫 ' + E(x); }).concat(a.map(function(x){ return '➕ ' + E(x); })).join(' · ') + '</span>' : '') + '</div>';
- }
  function gModPrice(){
  var s = 0; G.slots.forEach(function(p, i){ var m = G.mods[i]; if(p && m) m.added.forEach(function(x){ s += ingPrice(x); }); }); return s;
  }

@@ -325,24 +325,7 @@ let __gemBusy = false;
 
 const waitMs = ms => new Promise(res => setTimeout(res, ms));
 
-function gemModelInfo(name){
- const m = /gemini-(\d+)(?:\.(\d+))?/.exec(name);
- const ver = m ? (Number(m[1]) * 100 + Number(m[2] || 0)) : 0;
- const tier = /flash-lite/.test(name) ? 2 : /flash/.test(name) ? 0 : /pro/.test(name) ? 1 : 3;
- return { tier, ver, preview: /preview/.test(name) ? 1 : 0 };
-}
-function gemSortModels(list){
- return list.slice().sort((a, b) => {
- const x = gemModelInfo(a), y = gemModelInfo(b);
- return (x.tier - y.tier) || (x.preview - y.preview) || (y.ver - x.ver);
- });
-}
 // sceglie una rosa diversificata: 2 flash migliori + 1 pro + 1 flash-lite (cosi' se uno e' sovraccarico c'e' un'alternativa vera)
-function gemPickDiverse(sorted){
- const by = t => sorted.filter(n => gemModelInfo(n).tier === t);
- const picks = [...by(0).slice(0, 2), ...by(1).slice(0, 1), ...by(2).slice(0, 1)];
- return [...new Set([...picks, ...sorted])].slice(0, 4);
-}
 
 // fetch con timeout reale (funziona anche attraverso il proxy Supabase, che ignora AbortSignal)
 function gemFetch(url, opts, timeoutMs){

@@ -61,7 +61,6 @@
  /* persona/forno attivo al minuto m (vuoto = tutto il giorno; fine < inizio = oltre la mezzanotte) */
  function inWin(p,m){ var a=t2m(p&&p.from), b=t2m(p&&p.to); if(a==null&&b==null) return true; if(a==null) a=0; if(b==null) b=1439; if(b<a) b+=1440; m=((Math.round(m)%1440)+1440)%1440; return (m>=a&&m<=b)||(m+1440>=a&&m+1440<=b); }
  function tfield(attrs,lab,val){ return '<span class="pn-tf"><span>'+lab+'</span><input type="time" '+attrs+' value="'+esc(val||'')+'"></span>'; }
- function countRole(list,role){ var n=0; list.forEach(function(p){ if((p.r||[]).indexOf(role)>=0) n++; }); return n; }
 
  /* ---------- lettura ordini ---------- */
  function ordList(){ try{ return (typeof orders!=='undefined' && orders) ? orders : []; }catch(e){ return []; } }

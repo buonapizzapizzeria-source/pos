@@ -66,7 +66,6 @@ function gemMatchInfo(name, menu){
  }
  return bestScore >= 0.6 ? { prod: best, sure: bestSure } : { prod: null, sure: false };
 }
-function gemMatchProduct(name, menu){ return gemMatchInfo(name, menu).prod; }
 /* v52: alternative ordinate per somiglianza (per i bottoni di correzione rapida nella revisione) */
 function gemRankMatches(name, menu, limit, skipId){
  const n = gemNorm(name), tk = gemTokens(name);

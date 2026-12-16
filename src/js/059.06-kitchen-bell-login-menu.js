@@ -503,7 +503,6 @@ function bpRefreshSettingsPanel(){
  if(vl){ vl.textContent = bpVoiceLang() === 'ar-EG' ? '🎤 عربي' : '🎤 Italiano'; }
  }catch(e){}
  // للاسف البرنامج لا يفتح الكود به مشكلة
- console.log('[settings-panel] bpRefreshSettingsPanel rendered');
 }
 
 function toggleAddress(){
