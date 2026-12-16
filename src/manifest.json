@@ -40,7 +40,7 @@
   {
    "type": "script",
    "files": [
-    "js/002c-bpwrite.js"
+    "js/002c-write-guard.js"
    ],
    "open": "<script id=\"bpWriteJs\">",
    "tail": "</script>\n"
@@ -56,7 +56,7 @@
   {
    "type": "script",
    "files": [
-    "js/003-script.js"
+    "js/003-images-js-tag.js"
    ],
    "open": "<script src=\"images.js?v=b167\">",
    "tail": "</script>\n"
@@ -64,7 +64,7 @@
   {
    "type": "script",
    "files": [
-    "js/004-script.js"
+    "js/004-images-fallback.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -120,7 +120,7 @@
   {
    "type": "script",
    "files": [
-    "js/011-script.js"
+    "js/011-template-config-tag.js"
    ],
    "open": "<script src=\"config/template.config.js\">",
    "tail": "</script>\n"
@@ -128,7 +128,7 @@
   {
    "type": "script",
    "files": [
-    "js/012-script.js"
+    "js/012-tenant-config-tag.js"
    ],
    "open": "<script src=\"config/tenant.js\">",
    "tail": "</script>\n"
@@ -144,7 +144,7 @@
   {
    "type": "script",
    "files": [
-    "js/014-script.js"
+    "js/014-ui-engine-layout.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -152,7 +152,7 @@
   {
    "type": "script",
    "files": [
-    "js/015-script.js"
+    "js/015-ops-sort-tables.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -160,7 +160,7 @@
   {
    "type": "script",
    "files": [
-    "js/016-script.js"
+    "js/016-day-cash.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -168,7 +168,7 @@
   {
    "type": "script",
    "files": [
-    "js/017-script.js"
+    "js/017-settings-hub.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -176,7 +176,7 @@
   {
    "type": "script",
    "files": [
-    "js/018-script.js"
+    "js/018-device-role.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -184,7 +184,7 @@
   {
    "type": "script",
    "files": [
-    "js/019-script.js"
+    "js/019-template-config-init.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -264,7 +264,7 @@
   {
    "type": "style",
    "files": [
-    "css/030-consolidated-styles.css"
+    "css/030-base-styles.css"
    ],
    "open": "<style id=\"consolidated-styles\">",
    "tail": "</style>\n "
@@ -328,7 +328,7 @@
   {
    "type": "script",
    "files": [
-    "js/038-script.js"
+    "js/038-app-delivery-icons.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -336,7 +336,7 @@
   {
    "type": "script",
    "files": [
-    "js/039-script.js"
+    "js/039-category-bar-drag.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -344,7 +344,7 @@
   {
    "type": "script",
    "files": [
-    "js/040-script.js"
+    "js/040-category-arrows-split.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -424,7 +424,7 @@
   {
    "type": "script",
    "files": [
-    "js/050-script.js"
+    "js/050-cart-paid-pos-flags.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -454,7 +454,7 @@
   {
    "type": "style",
    "files": [
-    "css/060-bp-merged-patches-css.css"
+    "css/060-iphone-android-fixes.css"
    ],
    "open": "<style id=\"bp-merged-patches-css\">",
    "tail": "</style>\n"
@@ -710,7 +710,7 @@
   {
    "type": "style",
    "files": [
-    "css/139-uxfinal.css"
+    "css/139-icons-ux.css"
    ],
    "open": "<style id=\"uxFinal\">",
    "tail": "</style>\n"
@@ -782,7 +782,7 @@
   {
    "type": "style",
    "files": [
-    "css/173-style.css"
+    "css/173-credit-tab.css"
    ],
    "open": "<style>",
    "tail": "</style>\n"
@@ -790,7 +790,7 @@
   {
    "type": "style",
    "files": [
-    "css/176-style.css"
+    "css/176-driver-share-location.css"
    ],
    "open": "<style>",
    "tail": "</style>\n"
@@ -1410,7 +1410,7 @@
   {
    "type": "script",
    "files": [
-    "js/056-script.js"
+    "js/056-brand-origin-label.js"
    ],
    "open": "<script>",
    "tail": "</script>\n "
@@ -1424,7 +1424,7 @@
   {
    "type": "script",
    "files": [
-    "js/058-script.js"
+    "js/058-supabase-js-tag.js"
    ],
    "open": "<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2\">",
    "tail": "</script>\n "
@@ -1432,33 +1432,33 @@
   {
    "type": "script",
    "files": [
-    "js/059-consolidated-scripts.01-x.js",
-    "js/059-consolidated-scripts.02-function-addquick-p-size.js",
-    "js/059-consolidated-scripts.03-calcolo-urgenza-ordinamento-automatico-p.js",
-    "js/059-consolidated-scripts.04-calcolo-automatico-consegna-e-resto-clie.js",
-    "js/059-consolidated-scripts.05-function-gemnorm-s.js",
-    "js/059-consolidated-scripts.06-function-addvoiceitemtocart-p-size-pri.js",
-    "js/059-consolidated-scripts.07-chiusura-cassa-incassi-giornalieri.js",
-    "js/059-consolidated-scripts.08-v53-link-tracking-ordine-per-il-cliente-.js",
-    "js/059-consolidated-scripts.09-x.js",
-    "js/059-consolidated-scripts.10-v19-end.js",
-    "js/059-consolidated-scripts.11-v27-operator-show-who-registered-eac.js",
-    "js/059-consolidated-scripts.12-function.js",
-    "js/059-consolidated-scripts.13-function.js",
-    "js/059-consolidated-scripts.14-v120-finestra-a-pulsanti-stessa-gra.js",
-    "js/059-consolidated-scripts.15-solo-carne-kebab-non-e-un-extra-e-solo-t.js",
-    "js/059-consolidated-scripts.16-solo-responsabile-modifica-menu-prodotti.js",
-    "js/059-consolidated-scripts.17-ui-v35-timer-allarme-ritardi-schermo-cuc.js",
-    "js/059-consolidated-scripts.18-function-ledger-list.js",
-    "js/059-consolidated-scripts.19-v38-ricette-scarico-automatico-costi-ord.js",
-    "js/059-consolidated-scripts.20-v39-elimina-ordini-annullati-inserimento.js",
-    "js/059-consolidated-scripts.21-v43-lista-extra-modificabile-durante-l-o.js",
-    "js/059-consolidated-scripts.22-v53-automazioni-solo-responsabile.js",
-    "js/059-consolidated-scripts.23-b38-12-menu-categorie-ingredienti.js",
-    "js/059-consolidated-scripts.24-b38-15-guida-messaggi-di-sistema-a.js",
-    "js/059-consolidated-scripts.25-v56-promo-fedelt-multiple-giorni-date-pr.js",
-    "js/059-consolidated-scripts.26-function-menuterms.js",
-    "js/059-consolidated-scripts.27-pos64-behaviour.js"
+    "js/059.01-core-helpers-ingredients.js",
+    "js/059.02-voice-mic-photo-extract.js",
+    "js/059.03-urgency-customers-timepicker.js",
+    "js/059.04-delivery-change-gemini-ai.js",
+    "js/059.05-voice-product-matching.js",
+    "js/059.06-kitchen-bell-login-menu.js",
+    "js/059.07-cash-closing-orders-list.js",
+    "js/059.08-tracking-status-receipt.js",
+    "js/059.09-kitchen-ticket-print.js",
+    "js/059.10-credit-history-offline.js",
+    "js/059.11-kitchen-staff-cash-moves.js",
+    "js/059.12-stock-sales-reports.js",
+    "js/059.13-voice-parser.js",
+    "js/059.14-choice-dialogs-voice-order.js",
+    "js/059.15-solo-carne-customize.js",
+    "js/059.16-manager-menu-darktheme-nav.js",
+    "js/059.17-timers-kitchen-screen-gusti.js",
+    "js/059.18-purchases-ledger.js",
+    "js/059.19-recipes-stock-costs.js",
+    "js/059.20-delete-cancelled-quick-bar.js",
+    "js/059.21-editable-extras-soldout.js",
+    "js/059.22-automations-whatsapp.js",
+    "js/059.23-menu-terms-ar-translation.js",
+    "js/059.24-ui-language-layer.js",
+    "js/059.25-loyalty-promos-soldout.js",
+    "js/059.26-suppliers-menu-combo.js",
+    "js/059.27-pos64-behaviour.js"
    ],
    "open": "<script id=\"consolidated-scripts\">",
    "tail": "</script>\n"
@@ -1466,9 +1466,9 @@
   {
    "type": "script",
    "files": [
-    "js/061-bp-merged-patches.01-x.js",
-    "js/061-bp-merged-patches.02-bp-v85-voice.js",
-    "js/061-bp-merged-patches.03-bpv91.js"
+    "js/061.01-iphone-android-fixes.js",
+    "js/061.02-voice-recognition.js",
+    "js/061.03-cart-beep-toolbar.js"
    ],
    "open": "<script id=\"bp-merged-patches\">",
    "tail": "</script>\n"
@@ -1476,7 +1476,7 @@
   {
    "type": "script",
    "files": [
-    "js/066-script.js"
+    "js/066-gusti-ingredients-layer.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1484,7 +1484,7 @@
   {
    "type": "script",
    "files": [
-    "js/068-script.js"
+    "js/068-gusti-fries-highlight.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1492,7 +1492,7 @@
   {
    "type": "script",
    "files": [
-    "js/070-script.js"
+    "js/070-gusti-grouping.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1500,7 +1500,7 @@
   {
    "type": "script",
    "files": [
-    "js/071-script.js"
+    "js/071-reminder-text-fit.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -1522,7 +1522,7 @@
   {
    "type": "script",
    "files": [
-    "js/074-script.js"
+    "js/074-logo-copy.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1586,7 +1586,7 @@
   {
    "type": "script",
    "files": [
-    "js/087-script.js"
+    "js/087-blank-script.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1608,7 +1608,7 @@
   {
    "type": "script",
    "files": [
-    "js/092-script.js"
+    "js/092-app-settings-translations.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1638,7 +1638,7 @@
   {
    "type": "script",
    "files": [
-    "js/097-script.js"
+    "js/097-voice-addons-pen-pad.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -1646,7 +1646,7 @@
   {
    "type": "script",
    "files": [
-    "js/098-script.js"
+    "js/098-table-reservations.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1654,7 +1654,7 @@
   {
    "type": "script",
    "files": [
-    "js/099-script.js"
+    "js/099-reservations-panel.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1662,7 +1662,7 @@
   {
    "type": "script",
    "files": [
-    "js/101-script.js"
+    "js/101-cash-drawer-panel.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1670,7 +1670,7 @@
   {
    "type": "script",
    "files": [
-    "js/102-script.js"
+    "js/102-cash-reason-select.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1770,7 +1770,7 @@
   {
    "type": "script",
    "files": [
-    "js/123-script.js"
+    "js/123-screen-freeze.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1833,7 +1833,7 @@
   {
    "type": "script",
    "files": [
-    "js/140-script.js"
+    "js/140-ingredient-icons.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1841,7 +1841,7 @@
   {
    "type": "script",
    "files": [
-    "js/141-script.js"
+    "js/141-quick-product-card.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1849,7 +1849,7 @@
   {
    "type": "script",
    "files": [
-    "js/142-script.js"
+    "js/142-cart-undo.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -1881,7 +1881,7 @@
   {
    "type": "script",
    "files": [
-    "js/147-v114js.js"
+    "js/147-families-window.js"
    ],
    "open": "<script id=\"v114js\">",
    "tail": "</script>\n\n"
@@ -1889,7 +1889,7 @@
   {
    "type": "script",
    "files": [
-    "js/149-v117js.js"
+    "js/149-undo-held-orders-confirm.js"
    ],
    "open": "<script id=\"v117js\">",
    "tail": "</script>\n"
@@ -1945,7 +1945,7 @@
   {
    "type": "script",
    "files": [
-    "js/158-v118js.js"
+    "js/158-customer-prefs-learning.js"
    ],
    "open": "<script id=\"v118js\">",
    "tail": "</script>\n"
@@ -1953,7 +1953,7 @@
   {
    "type": "script",
    "files": [
-    "js/160-v119js.js"
+    "js/160-smart-time-delivery.js"
    ],
    "open": "<script id=\"v119js\">",
    "tail": "</script>\n"
@@ -1969,7 +1969,7 @@
   {
    "type": "script",
    "files": [
-    "js/163-v120js.js"
+    "js/163-settings-readme.js"
    ],
    "open": "<script id=\"v120js\">",
    "tail": "</script>\n\n"
@@ -1977,7 +1977,7 @@
   {
    "type": "script",
    "files": [
-    "js/165-v121js.js"
+    "js/165-tools-readme.js"
    ],
    "open": "<script id=\"v121js\">",
    "tail": "</script>\n\n"
@@ -1985,7 +1985,7 @@
   {
    "type": "script",
    "files": [
-    "js/166-v122js.js"
+    "js/166-readme-bilingual.js"
    ],
    "open": "<script id=\"v122js\">",
    "tail": "</script>\n\n"
@@ -1993,7 +1993,7 @@
   {
    "type": "script",
    "files": [
-    "js/167-v123js.js"
+    "js/167-turbo-sync.js"
    ],
    "open": "<script id=\"v123js\">",
    "tail": "</script>\n\n"
@@ -2029,7 +2029,7 @@
   {
    "type": "script",
    "files": [
-    "js/174-script.js"
+    "js/174-due-orders-badge.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2043,7 +2043,7 @@
   {
    "type": "script",
    "files": [
-    "js/177-script.js"
+    "js/177-driver-live-location.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2065,7 +2065,7 @@
   {
    "type": "script",
    "files": [
-    "js/183-script.js"
+    "js/183-orders-list-stable.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2073,7 +2073,7 @@
   {
    "type": "script",
    "files": [
-    "js/184-script.js"
+    "js/184-no-redraw-while-touching.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -2129,7 +2129,7 @@
   {
    "type": "script",
    "files": [
-    "js/199-script.js"
+    "js/199-giro-engine.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2145,7 +2145,7 @@
   {
    "type": "script",
    "files": [
-    "js/205-script.js"
+    "js/205-orders-filters-collapse.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2193,7 +2193,7 @@
   {
    "type": "script",
    "files": [
-    "js/220-script.js"
+    "js/220-smart-suggestions.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2201,7 +2201,7 @@
   {
    "type": "script",
    "files": [
-    "js/221-script.js"
+    "js/221-ingredient-photos.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -2241,7 +2241,7 @@
   {
    "type": "script",
    "files": [
-    "js/236-script.js"
+    "js/236-quick-mic-pad-buttons.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2305,7 +2305,7 @@
   {
    "type": "script",
    "files": [
-    "js/251-script.js"
+    "js/251-voice-corrections.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2313,7 +2313,7 @@
   {
    "type": "script",
    "files": [
-    "js/252-script.js"
+    "js/252-voice-learned-names.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2321,7 +2321,7 @@
   {
    "type": "script",
    "files": [
-    "js/253-script.js"
+    "js/253-voice-order-details.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2329,7 +2329,7 @@
   {
    "type": "script",
    "files": [
-    "js/254-script.js"
+    "js/254-voice-lattosio-glutine.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2337,7 +2337,7 @@
   {
    "type": "script",
    "files": [
-    "js/255-script.js"
+    "js/255-popular-names.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2345,7 +2345,7 @@
   {
    "type": "script",
    "files": [
-    "js/256-script.js"
+    "js/256-voice-toggles-log.js"
    ],
    "open": "<script>",
    "tail": "</script>\n\n"
@@ -2669,7 +2669,7 @@
   {
    "type": "script",
    "files": [
-    "js/327-script.js"
+    "js/327-orders-cards-fold.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
@@ -2677,7 +2677,7 @@
   {
    "type": "script",
    "files": [
-    "js/329-script.js"
+    "js/329-delivery-fee-exempt.js"
    ],
    "open": "<script>",
    "tail": "</script>\n"
