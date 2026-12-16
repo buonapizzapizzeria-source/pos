@@ -2782,7 +2782,8 @@
     "js/350-bpshopvoice.js",
     "js/351-bpbagcheck.js",
     "js/352-bpshift.js",
-    "js/353-bpdevicebackup.js"
+    "js/353-bpdevicebackup.js",
+    "js/354-bpverchip.js"
    ],
    "open": "<script id=\"bpCashHelp\">",
    "tail": "</script>\n"
