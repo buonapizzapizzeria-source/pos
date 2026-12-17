@@ -115,7 +115,7 @@ h1{font-size:22px;margin:0 0 4px}
 .qzr{margin:12px 0 0;font-size:14.5px;line-height:1.45}.qzr:empty{display:none}
   .cc-ph{flex:1;display:block;text-align:center;border:2px dashed #b9bfca;border-radius:12px;padding:12px 6px;font-weight:800;cursor:pointer}
 .cc-cta{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-bottom:14px;background:#e8590c;color:#fff;font:800 16px/1.35 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.35)}
-.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-h{text-align:center}.ar-p{font-size:14px;padding:12px 6px}.ar-p span{font-size:34px}.ar-t.on{border-color:#e8590c;background:rgba(232,89,12,.12)}
+.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-a{padding:0;overflow:hidden;gap:0}.ar-a img{width:100%;height:112px;object-fit:cover;display:block}.ar-a .ar-e{font-size:56px;line-height:112px;height:112px;font-weight:400}.ar-a em{font-style:normal;padding:10px 6px 12px;font-size:16px}.ar-h{display:flex;align-items:center;gap:10px;margin:8px 0 2px}.ar-b{font-size:22px!important;padding:6px 12px!important;border:2px solid var(--line)!important;border-radius:999px}.ar-c{display:flex;align-items:center;gap:10px;font:800 18px inherit;font-family:inherit}.ar-c img{width:48px;height:48px;border-radius:50%;object-fit:cover}.ar-c .ar-e{font-size:34px}.ar-c em{font-style:normal}:is(.card,#c):has(.s1) #ccNote,:is(.card,#c):has(.s1) .cc-cta,:is(.card,#c):has(.s1) #t,:is(.card,#c):has(.s1) #s,:is(.card,#c):has(.s1) #phBox,:is(.card,#c):has(.s1) .cc-ph,:is(.card,#c):has(.s1) #ccMsg{display:none!important}.ar-p{font-size:14px;padding:12px 6px}.ar-p span{font-size:34px}.ar-t.on{border-color:#e8590c;background:rgba(232,89,12,.12)}
 .cc-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .cc-r button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .cc-r button.on{border-color:#e8590c;background:#e8590c;color:#fff}
@@ -471,7 +471,8 @@ window.addEventListener('focus', load);
 (function(){
   var box=document.getElementById('ccBox'); if(!box||!token) return;
   var info=null, open=false, sel='', area='', sent=false, busy=false, sig='';
-  var AREAS=[['pizza','🍕','Pizza'],['kebab','🌯','Kebab'],['panino','🥙','Panino / Piadina'],['box','🥡','Box'],['fritti','🍟','Fritti'],['altro','🛵','Consegna / altro']];
+  var AREAS=[['pizza','🍕','Pizza','img/cc-pizza.jpg'],['kebab','🌯','Kebab','img/cc-kebab.jpg'],['panino','🥙','Panino / Piadina','img/cc-panino.jpg'],['box','🥡','Box','img/cc-box.jpg'],['fritti','🍟','Fritti','img/cc-fritti.jpg'],['altro','🛵','Consegna / altro','']];
+  function aimg(a){return a[3]?'<img src="'+a[3]+'" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+a[1]+'\'))">':'<b class="ar-e">'+a[1]+'</b>'}
   function areaOf(r){ var m=String(r.code||'').match(/^(pizza|kebab|panino|piadina|box|fritti)_/); if(m) return m[1]==='piadina'?'panino':m[1]; var k={cold:'pizza',burnt_raw:'pizza',damaged_box:'box'}[r.code]; return k||(/pizza/i.test(r.label||'')?'pizza':'altro'); }
   function chipsOf(rs){ return rs.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join(''); }
   /* b38.251: prima «dove» (un tocco: pizza, kebab, panino, box, fritti), poi «cosa»; con poche voci resta l'elenco unico */
@@ -480,9 +481,9 @@ window.addEventListener('focus', load);
     var ar=AREAS.filter(function(a){return g[a[0]]});
     if(ar.length<2||rs.length<5) return '<div class="'+cls+'">'+chipsOf(rs)+'</div>';
     if(!g[area]) area='';
-    if(!area) return '<div class="ar-g">'+ar.map(function(a){return '<button type="button" class="ar-t" data-ar="'+a[0]+'"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join('')+'</div>';
+    if(!area) return '<div class="ar-g s1">'+ar.map(function(a){return '<button type="button" class="ar-t ar-a" data-ar="'+a[0]+'">'+aimg(a)+'<em>'+a[2]+'</em></button>'}).join('')+'</div>';
     var cur=AREAS.filter(function(a){return a[0]===area})[0];
-    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">← '+cur[1]+' '+cur[2]+'</button></div><div class="ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-t ar-p'+(r.code===sel?' on':'')+'" data-ccr="'+esc(r.code)+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(r.label)+'</button>'}).join('')+'</div>';
+    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">←</button><span class="ar-c">'+aimg(cur)+'<em>'+cur[2]+'</em></span></div><div class="ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-t ar-p'+(r.code===sel?' on':'')+'" data-ccr="'+esc(r.code)+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(r.label)+'</button>'}).join('')+'</div>';
   }
 
   /* b38.121: foto del cliente (funzione cc-photo). Il riquadro compare solo se la funzione risponde. */

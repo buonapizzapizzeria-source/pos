@@ -37,6 +37,7 @@
  * v405: b38.118 (scheda chiusa in Ordini, comandi della festa, barra richiudibile).
  * v404: b38.117 (festa: Chiama/Richiama sempre presente in Ordini).
  * v403: b38.116 (Richiama in fondo alla scheda; segni della festa sempre presenti).
+ * v540: b38.253 (track.html / rate.html: foto menu per reparto).
  * v539: b38.252 (track.html / rate.html: problemi a tessere).
  * v538: b38.251 (track.html / rate.html: reclamo per area).
  * v402: b38.115 (insieme a track.html: Richiama risuona).
@@ -125,8 +126,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v539';
-const BUILD = 'voice-v2026-12-17-b38.252'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v540';
+const BUILD = 'voice-v2026-12-17-b38.253'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
