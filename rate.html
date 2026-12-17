@@ -36,7 +36,7 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px
 .btn[disabled]{opacity:.55}
 .btn.warn{background:var(--bad)}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
-.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-h{text-align:center}
+.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-h{text-align:center}.ar-p{font-size:14px;padding:12px 6px}.ar-p span{font-size:34px}.ar-t.on{border-color:#e8590c;background:rgba(232,89,12,.12)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 2px}
 .chips button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .chips button.on{border-color:var(--bad);background:var(--bad);color:#fff}
@@ -131,7 +131,7 @@ var AREAS=[['pizza','🍕','Pizza'],['kebab','🌯','Kebab'],['panino','🥙','P
     if(!g[area]) area='';
     if(!area) return '<div class="ar-g">'+ar.map(function(a){return '<button type="button" class="ar-t" data-ar="'+a[0]+'"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join('')+'</div>';
     var cur=AREAS.filter(function(a){return a[0]===area})[0];
-    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">← '+cur[1]+' '+cur[2]+' · cambia</button></div><div class="'+cls+'">'+chipsOf(g[area])+'</div>';
+    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">← '+cur[1]+' '+cur[2]+'</button></div><div class="ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-t ar-p'+(r.code===sel?' on':'')+'" data-ccr="'+esc(r.code)+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(r.label)+'</button>'}).join('')+'</div>';
   }
 
 var FACE=['😋','😞','😕','😐','😊','😍'],LBL=['','Pessimo','Così così','Ok','Buono','Fantastico!'];
