@@ -30,9 +30,7 @@ html body #ocfKinds button{flex:1 1 140px;min-height:52px;margin:0;border-radius
 html body #ocfKinds button.on{background:#111827;border-color:#111827;color:#fff}
 #ocfKinds .ocf-none{flex:1 0 100%;text-align:center;font-weight:800;opacity:.7}#ocfKinds .ocf-none:empty{display:none}
 html body #openOrders .order.ocf-hide{display:none!important}
-/* col filtro attivo restano solo i pulsanti e le schede */
-html body #ordersTab.ocf-kind>*:not(#ocfKinds):not(#ocfTools):not(#openOrders){display:none!important}
-#ocfKinds{position:sticky;top:0;z-index:30;padding:4px 0;background:inherit;scroll-margin-top:6px}
+
 .ocf-no{flex:0 0 auto}.ocf-no .bp-dayno{margin:0}
 .ocf-la .ocf-addr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 html body #openOrders a.ocf-q{flex:0 0 auto;display:grid;place-items:center;width:44px;height:36px;border-radius:10px;background:rgba(127,127,127,.14);text-decoration:none;font-size:18px}
@@ -42,3 +40,10 @@ html body #openOrders button.ocf-chip{width:auto;min-height:36px;margin:0;paddin
 html body #openOrders button.ocf-chip.ok{background:#d1fadf;border-color:#067647;color:#054f31}
 .ocf-paybox{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px;white-space:normal}.ocf-resto{flex:1 0 100%}
 #bpOcfCfg{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px solid rgba(127,127,127,.35)}#bpOcfCfg b{font-size:17px}#bpOcfCfg button{min-height:44px;text-align:start}
+html body #ocfKinds button.ocf-sort{flex:1 0 100%;min-height:40px;font-size:14px}
+html body #openOrders button.ocf-swap{min-width:52px}
+html body #openOrders button.ocf-done{margin-inline-start:auto;background:#067647;border-color:#067647;color:#fff}
+html body #openOrders .ocf-l3{column-gap:5px}
+html body #openOrders .ocf-l3 button.ocf-chip{padding:3px 6px;font-size:13px}
+html body #openOrders .ocf-l3 button.ocf-swap{min-width:40px}
+html body #openOrders .ocf-l3 a.ocf-q{width:36px}
