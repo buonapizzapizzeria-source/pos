@@ -1,55 +1,47 @@
--- b38.177: أجهزة الموظفين المتوصلة (كل جهاز بيبعت نبضة كل دقيقة، والمدير بس بيشوف القايمة)
-create table if not exists public.staff_devices(
-  device_id  text primary key,
+-- b38.235: dispositivi per account. NON ancora eseguito sul database del locale (serve l'ok del titolare).
+alter table public.staff_profiles add column if not exists single_device boolean not null default false;
+
+create table if not exists public.staff_devices (
   email      text not null,
-  name       text,
-  dev_type   text, os text, browser text, screen text, build text,
-  since      timestamptz not null default now(),
-  last_seen  timestamptz not null default now()
+  device_id  text not null,
+  session_id text,
+  label      text,
+  login_at   timestamptz not null default now(),
+  last_seen  timestamptz not null default now(),
+  signed_out boolean not null default false,
+  primary key (email, device_id)
 );
 alter table public.staff_devices enable row level security;
-revoke all on public.staff_devices from anon, authenticated;
+revoke all on public.staff_devices from anon;
+drop policy if exists sd_manager on public.staff_devices;
+create policy sd_manager on public.staff_devices for all to authenticated using (public.bp_is_manager()) with check (public.bp_is_manager());
 
-create or replace function public.bp_device_ping(p_id text, p_type text, p_os text, p_browser text, p_screen text, p_build text)
-returns void language plpgsql security definer set search_path = public as $$
-declare v_email text := lower(coalesce(auth.jwt()->>'email',''));
+-- chiamata da ogni dispositivo: ritorna 'ok' oppure 'out' (deve uscire)
+create or replace function public.bp_device_ping(p_device text, p_label text)
+returns text language plpgsql security definer set search_path to 'public' as $$
+declare
+  v_email text := lower(coalesce(auth.jwt()->>'email',''));
+  v_sess  text := auth.jwt()->>'session_id';
+  v_login timestamptz;
+  v_single boolean;
+  r public.staff_devices%rowtype;
 begin
-  if not exists(select 1 from staff_profiles where lower(email) = v_email) then raise exception 'FORBIDDEN'; end if;
-  if length(coalesce(p_id,'')) not between 8 and 64 then raise exception 'BAD_ID'; end if;
-  insert into staff_devices as d(device_id,email,dev_type,os,browser,screen,build)
-  values(p_id, v_email, left(p_type,20), left(p_os,30), left(p_browser,30), left(p_screen,40), left(p_build,60))
-  on conflict (device_id) do update set
-    since = case when d.last_seen < now() - interval '3 minutes' or d.email <> excluded.email then now() else d.since end,
-    email = excluded.email, dev_type = excluded.dev_type, os = excluded.os, browser = excluded.browser,
-    screen = excluded.screen, build = excluded.build, last_seen = now();
+  select single_device into v_single from public.staff_profiles where lower(email) = v_email;
+  if not found or coalesce(p_device,'') = '' then return 'ok'; end if;
+  select created_at into v_login from auth.sessions where id::text = v_sess;
+  v_login := coalesce(v_login, now());
+  select * into r from public.staff_devices where email = v_email and device_id = left(p_device,64);
+  if found and r.signed_out and r.session_id is not distinct from v_sess then return 'out'; end if;
+  insert into public.staff_devices(email, device_id, session_id, label, login_at, last_seen, signed_out)
+    values (v_email, left(p_device,64), v_sess, left(p_label,60), v_login, now(), false)
+  on conflict (email, device_id) do update
+    set session_id = excluded.session_id, label = excluded.label, login_at = excluded.login_at, last_seen = now(), signed_out = false;
+  -- un solo dispositivo: vince l'accesso piu' recente
+  if v_single and exists (select 1 from public.staff_devices d where d.email = v_email and d.device_id <> left(p_device,64) and not d.signed_out and d.login_at > v_login) then
+    update public.staff_devices set signed_out = true where email = v_email and device_id = left(p_device,64);
+    return 'out';
+  end if;
+  return 'ok';
 end $$;
-
-create or replace function public.bp_is_manager()
-returns boolean language sql stable security definer set search_path = public as $$
-  select exists(select 1 from staff_profiles where lower(email) = lower(coalesce(auth.jwt()->>'email','')) and role = 'manager')
-$$;
-
-create or replace function public.bp_devices_list()
-returns table(device_id text, email text, role text, name text, dev_type text, os text, browser text, screen text, build text,
-              since timestamptz, last_seen timestamptz, online boolean)
-language plpgsql security definer set search_path = public as $$
-#variable_conflict use_column
-begin
-  if not bp_is_manager() then raise exception 'FORBIDDEN'; end if;
-  return query
-    select d.device_id, d.email, p.role, d.name, d.dev_type, d.os, d.browser, d.screen, d.build, d.since, d.last_seen,
-           d.last_seen > now() - interval '150 seconds'
-    from staff_devices d left join staff_profiles p on lower(p.email) = d.email
-    where d.last_seen > now() - interval '30 days'
-    order by (d.last_seen > now() - interval '150 seconds') desc, d.last_seen desc;
-end $$;
-
-create or replace function public.bp_device_rename(p_id text, p_name text)
-returns void language plpgsql security definer set search_path = public as $$
-begin
-  if not bp_is_manager() then raise exception 'FORBIDDEN'; end if;
-  update staff_devices set name = nullif(left(trim(p_name),40),'') where device_id = p_id;
-end $$;
-
-revoke all on function public.bp_device_ping(text,text,text,text,text,text), public.bp_is_manager(), public.bp_devices_list(), public.bp_device_rename(text,text) from public, anon;
-grant execute on function public.bp_device_ping(text,text,text,text,text,text), public.bp_devices_list(), public.bp_device_rename(text,text) to authenticated;
+revoke all on function public.bp_device_ping(text, text) from public, anon;
+grant execute on function public.bp_device_ping(text, text) to authenticated;

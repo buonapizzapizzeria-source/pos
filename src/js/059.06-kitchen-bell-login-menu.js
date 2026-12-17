@@ -398,7 +398,7 @@ function showApp(user){
 }
 
 function doLogout(){
- if(sb)sb.auth.signOut();
+ if(sb)sb.auth.signOut({scope:'local'});
  if(urgencyInterval) clearInterval(urgencyInterval);
  el('app').classList.add('hidden');
  el('userBar').classList.add('hidden');

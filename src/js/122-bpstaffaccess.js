@@ -253,7 +253,27 @@
 (function(){
  if(window.__bpRolesCard) return; window.__bpRolesCard = true;
  var ROLES = [['manager','👑 Manager · مدير'], ['cashier','💶 Cassa · كاشير'], ['kitchen','🍕 Cucina · مطبخ'], ['driver','🛵 Fattorino · سواق']];
- var rows = [], msg = '', shown = false;
+ var rows = [], devs = null, msg = '', shown = false; /* devs === null: SQL dei dispositivi non ancora eseguito */
+ function ago(t){ var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime())/60000)); return m < 3 ? 'شغّال دلوقتي' : m < 60 ? 'من ' + m + ' دقيقة' : m < 1440 ? 'من ' + Math.round(m/60) + ' ساعة' : 'من ' + Math.round(m/1440) + ' يوم'; }
+ function deviceBox(r, mine){
+  var box = el2('div', 'margin-top:8px;border-top:1px dashed #e5e7eb;padding-top:8px;min-width:0');
+  var lab = el2('label', 'display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px');
+  var ck = el2('input', 'width:20px;height:20px;flex:0 0 auto'); ck.type = 'checkbox'; ck.checked = !!r.single_device;
+  ck.onchange = function(){
+   var v = ck.checked; if(!confirm(v ? r.email + ': جهاز واحد بس. آخر جهاز دخل هو اللي يفضل، والباقي يخرج. متأكد؟' : r.email + ': مسموح على أكتر من جهاز؟')){ ck.checked = !v; return; }
+   write(sb.from('staff_profiles').update({single_device: v}).eq('email', r.email), v ? '✅ جهاز واحد بس' : '✅ أكتر من جهاز');
+  };
+  lab.appendChild(ck); lab.appendChild(el2('span', '', '📱 جهاز واحد بس')); box.appendChild(lab);
+  var list = devs.filter(function(d){ return d.email === String(r.email).toLowerCase() && !d.signed_out; });
+  list.forEach(function(d){ box.appendChild(el2('div', 'font-size:12px;color:#4b5563;margin-top:4px;overflow-wrap:anywhere', '• ' + (d.label || 'جهاز') + ' — ' + ago(d.last_seen))); });
+  if(!list.length) box.appendChild(el2('div', 'font-size:12px;color:#9ca3af;margin-top:4px', 'مفيش جهاز متسجل لسه'));
+  else if(!mine){
+   var out = el2('button', 'margin-top:6px;width:100%;padding:8px;font-weight:800', '🚪 خروج من كل الأجهزة'); out.type = 'button'; out.className = 'secondary';
+   out.onclick = function(){ if(!confirm('تخرّج ' + r.email + ' من كل الأجهزة؟')) return; write(sb.from('staff_devices').update({signed_out: true}).eq('email', String(r.email).toLowerCase()), '✅ هيخرج خلال نص دقيقة'); };
+   box.appendChild(out);
+  }
+  return box;
+ }
  function me(){ return String(window.BP_EMAIL || '').toLowerCase(); }
  function el2(tag, css, text){ var x = document.createElement(tag); if(css) x.style.cssText = css; if(text != null) x.textContent = text; return x; }
  function pick(val){
@@ -301,7 +321,7 @@
     d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
-   w.appendChild(line); box.appendChild(w);
+   w.appendChild(line); if(devs) w.appendChild(deviceBox(r, mine)); box.appendChild(w);
   });
   var add = el2('div', 'border:1.5px dashed #c4b5fd;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0');
   add.appendChild(el2('div', 'font-weight:900;font-size:13px;color:#5b21b6', '➕ حساب جديد'));
@@ -320,7 +340,8 @@
  }
  function load(){
   if(typeof sb === 'undefined' || !sb) return;
-  Promise.resolve(sb.from('staff_profiles').select('email,role').order('email')).then(function(r){
+  Promise.all([sb.from('staff_profiles').select('*').order('email'), sb.from('staff_devices').select('*').order('last_seen', {ascending: false}).limit(200)]).then(function(a){
+   var r = a[0]; devs = (a[1] && !a[1].error && a[1].data) ? a[1].data : null;
    if(r && !r.error && r.data) rows = r.data; else msg = '❌ الحسابات ما اتقرتش';
    if(window.BP_ROLE === 'manager') draw();
   }, function(){ msg = '❌ مفيش اتصال'; draw(); });
@@ -332,4 +353,40 @@
   if(vis && !shown){ msg = ''; load(); }
   shown = vis;
  }, 700);
+})();
+/* b38.235: il dispositivo si presenta al server; se deve uscire, esce solo lui */
+(function(){
+ if(window.__bpDevPing) return; window.__bpDevPing = true;
+ var busy = false, off = false;
+ function devId(){
+  var k = 'bp_device_id', v = null; try{ v = localStorage.getItem(k); }catch(e){}
+  if(!v){ v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try{ localStorage.setItem(k, v); }catch(e){ return ''; } }
+  return v;
+ }
+ function label(){
+  var u = navigator.userAgent || '';
+  var os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android' : 'Tablet Android') : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /TV/i.test(u) ? 'TV' : 'Altro';
+  var br = /SamsungBrowser/.test(u) ? 'Samsung' : /Edg\//.test(u) ? 'Edge' : /Firefox/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '';
+  return (os + ' ' + br).trim();
+ }
+ function ping(){
+  var app = document.getElementById('app');
+  if(busy || off || typeof sb === 'undefined' || !sb || !sb.rpc || !app || app.classList.contains('hidden') || navigator.onLine === false) return;
+  var id = devId(); if(!id) return;
+  busy = true;
+  Promise.resolve(sb.rpc('bp_device_ping', {p_device: id, p_label: label()})).then(function(r){
+   busy = false;
+   if(r && r.error){ if(/bp_device_ping|PGRST202|42883/.test(String(r.error.code) + ' ' + r.error.message)) off = true; return; } /* SQL non eseguito */
+   if(r && r.data === 'out'){
+    off = true;
+    try{ sessionStorage.setItem('bp_kicked', '1'); }catch(e){}
+    var go = function(){ location.reload(); };
+    Promise.resolve(sb.auth.signOut({scope: 'local'})).then(go, go);
+   }
+  }, function(){ busy = false; });
+ }
+ setInterval(ping, 30000); setTimeout(ping, 3000);
+ var last = false; setInterval(function(){ var app = document.getElementById('app'), v = !!(app && !app.classList.contains('hidden')); if(v && !last){ off = false; setTimeout(ping, 1500); } last = v; }, 1000);
+ document.addEventListener('visibilitychange', function(){ if(!document.hidden) ping(); });
+ setTimeout(function(){ try{ if(sessionStorage.getItem('bp_kicked')){ sessionStorage.removeItem('bp_kicked'); alert('🔒 الحساب ده اتقفل على الجهاز ده (اتفتح على جهاز تاني أو المدير خرّجه).\nAccount disconnesso da questo dispositivo.'); } }catch(e){} }, 1200);
 })();
