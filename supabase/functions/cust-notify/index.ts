@@ -39,13 +39,11 @@ async function ring(id: number) {
   }
 }
 
-// Il segreto sta in bp_hooks (webhook_secret). WEBHOOK_SECRET (env) vale solo durante il passaggio.
+// Il segreto sta in bp_hooks (webhook_secret), generato nel database.
 async function okSecret(h: string | null) {
   if (!h) return false;
   const { data } = await sb.from("bp_hooks").select("value").eq("key", "webhook_secret").maybeSingle();
-  if (data?.value && h === data.value) return true;
-  const old = env("WEBHOOK_SECRET");
-  return !!old && h === old;
+  return !!data?.value && h === data.value;
 }
 
 Deno.serve(async (req) => {
