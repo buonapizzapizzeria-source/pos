@@ -89,7 +89,7 @@ begin
     if not (r->>'ok')::boolean then return r; end if;
   end if;
   update bp_private.vault set pass_hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10)), fails = 0, locked_until = null where id = 1;
-  delete from bp_private.unlocks;
+  delete from bp_private.unlocks where session_id is not null; -- safeupdate عبر الـAPI بيرفض delete من غير where
   return jsonb_build_object('ok', true);
 end $$;
 
