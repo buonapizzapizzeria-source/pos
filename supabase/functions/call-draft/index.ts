@@ -188,9 +188,14 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-  const { data: hook } = await sb.from('bp_hooks').select('value').eq('key', 'call_secret').maybeSingle();
+  // durante il cambio del segreto valgono sia quello vecchio sia call_secret_next
+  const { data: hooks } = await sb.from('bp_hooks').select('key,value').in('key', ['call_secret', 'call_secret_next']);
   const sent = req.headers.get('x-call-secret') ?? '';
-  const phoneOk = !!hook?.value && hook.value.length >= 20 && sent === hook.value;
+  const match = (hooks ?? []).find((h) => h.value.length >= 20 && sent === h.value);
+  const phoneOk = !!match;
+  if (match && (hooks ?? []).length > 1) {
+    await sb.from('bp_hooks').upsert({ key: 'seen_' + (match.key === 'call_secret' ? 'old' : 'new') + ':upload', value: new Date().toISOString() });
+  }
   if (!phoneOk && !(Number(req.headers.get('x-redo-id') ?? 0) > 0 && await isManager(req))) return json({ error: 'unauthorized' }, 401);
 
   // rielaborazione di una bozza gia' salvata (file gia' nello storage)
