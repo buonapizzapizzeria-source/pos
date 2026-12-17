@@ -94,6 +94,7 @@
    q.then(function(r){
     busy = false; ok.textContent = label;
     if(r.error){ err.textContent = 'حصل خطأ: ' + (r.error.message || 'مفيش اتصال بالقاعدة'); return; }
+    if(!r.data.ok && r.data.reason === 'mfa' && window.bpSecMfa){ window.bpSecMfa(box, function(){ rpc('bp_vault_open', {p_pass: v}).then(function(r2){ if(!r2.error && r2.data.ok) home(); else lockView({has_pass: true}, r2.data ? why(r2.data) : 'مفيش اتصال'); }, function(){ lockView({has_pass: true}, 'مفيش اتصال'); }); }); return; }
     if(!r.data.ok){ err.textContent = why(r.data); p1.value = ''; return; }
     home();
    }, function(){ busy = false; ok.textContent = label; err.textContent = 'مفيش اتصال'; });
@@ -113,12 +114,13 @@
  function shell(){
   var body = frame('🔐 خزنة المالك', [btn('', '🔒 قفل', close)]);
   var tabs = h('div', 'vt');
-  add(tabs, btn(tab === 'log' ? 'on' : '', '📜 السجل', function(){ tab = 'log'; home(); }), btn(tab === 'acc' ? 'on' : '', '👥 الحسابات', function(){ tab = 'acc'; home(); }), btn(tab === 'dev' ? 'on' : '', '📶 الأجهزة', function(){ tab = 'dev'; home(); }));
+  add(tabs, btn(tab === 'log' ? 'on' : '', '📜 السجل', function(){ tab = 'log'; home(); }), btn(tab === 'acc' ? 'on' : '', '👥 الحسابات', function(){ tab = 'acc'; home(); }), btn(tab === 'dev' ? 'on' : '', '📶 الأجهزة', function(){ tab = 'dev'; home(); }), btn(tab === 'sec' ? 'on' : '', '🛡️ الأمان', function(){ tab = 'sec'; home(); }));
   root.insertBefore(tabs, body);
   var w = h('div', 'vw'); body.appendChild(w); return w;
  }
  function home(){
   var my = ++seq;
+  if(tab === 'sec'){ var sw = shell(), sbx = h('div', 'vw'); sw.appendChild(sbx); if(window.bpSecMount) window.bpSecMount(sbx); return; }
   if(tab === 'dev') return devices(my);
   if(tab === 'acc') return roles(my);
   loadLog(my, false);

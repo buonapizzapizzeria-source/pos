@@ -2800,7 +2800,8 @@
   {
    "type": "script",
    "files": [
-    "js/357-bppastjs.js"
+    "js/357-bppastjs.js",
+    "js/358-bpsecurity.js"
    ],
    "open": "<script id=\"bpPastJs\">",
    "tail": "</script>\n"

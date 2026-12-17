@@ -1198,3 +1198,7 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D301 · مراجعة أوردر الصورة/الصوت محفوظة (b38.245، 17/12)
 - `bp_review_keep` على الجهاز لمدة 3 ساعات: بعد إعادة التشغيل بتتفتح لوحدها، وإلا زرار «📝 كمّله». «Annulla» أو «Conferma» بيمسحوها. من غير تحليل AI تاني.
+
+## D302 · إشعارات الأمان وتحقق بخطوتين (b38.246، 17/12)
+- بموافقة «نفّذ»: `sql/security_01.sql` + دالة `security-notify`. الأجهزة المستقبلة بيختارها المالك من الخزنة، وكل نوع له مفتاح.
+- TOTP مطلوب عند فتح الخزنة بس (`check_pass`)، مش عند دخول البرنامج. الرجوع: `sql/security_01_rollback.sql`؛ لو الموبايل ضاع: `delete from auth.mfa_factors where user_id = (select user_id from bp_private.owner);`
