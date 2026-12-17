@@ -291,6 +291,25 @@
  function isOpenNow(id){ try{ return open().some(function(r){ return String(r.id) === String(id); }); }catch(e){ return false; } }
  var ST = {new:'🟢 جاهزة', confirmed:'✅ اتثبتت', dismissed:'🚫 اتجاهلت', error:'⚠️ خطأ'};
  function sumItems(d){ try{ return (d.items || []).map(function(i){ return (i.qty || 1) + '× ' + i.name; }).join(' · '); }catch(e){ return ''; } }
+ /* b38.231: مسودة من غير تحليل: فشلت، أو لسه بتتحلل (أول دقيقتين) */
+ function busyRow(x){ return !x.draft && x.status === 'new' && Date.now() - new Date(x.created_at).getTime() < 120000; }
+ function failedRow(x){ return !x.draft && !busyRow(x); }
+ async function redo(id, b){
+  b.disabled = true; b.textContent = '⏳ بيتحلل…';
+  try{
+   var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id);
+   var r = await sb.functions.invoke('call-draft', {body:{}, headers:{'x-redo-id':String(id)}}); if(r && r.error) throw r.error;
+   /* المسودة بتتفتح لوحدها لما التحليل يخلص */
+   for(var i = 0; i < 40; i++){
+    await new Promise(function(ok){ setTimeout(ok, 3000); });
+    var q = await sb.from('call_drafts').select('id,status,draft').eq('id', id), x = q.data && q.data[0];
+    if(x && x.draft){ await load(); if($('bpCdOld')) openOld(); return; }
+    if(x && x.status === 'error'){ b.disabled = false; b.textContent = '⚠️ جوجل زحمة · جرّب تاني'; return; }
+   }
+   b.disabled = false; b.textContent = '🔁 حلّل تاني';
+  }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتبعتش · جرّب تاني'; }
+ }
+
  async function openOld(){
   if(!mgr()) return; var o = $('bpCdOld'); if(o) o.remove();
   o = document.createElement('div'); o.id = 'bpCdOld'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
@@ -303,14 +322,15 @@
   ROWSOLD = {}; rows.forEach(function(x){ ROWSOLD[x.id] = x; });
   l.innerHTML = rows.length ? rows.map(function(x){
    var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (nameFor(x.phone) || d.customer || x.caller_label || x.phone || 'مجهول');
-   return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (ST[x.status] || esc(x.status)) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
-    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + ((x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
+   return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (failedRow(x) ? '⚠️ التحليل فشل' : busyRow(x) ? '⏳ بيتحلل…' : (ST[x.status] || esc(x.status))) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
+    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (!x.draft ? (x.file_path && !busyRow(x) ? '<button type="button" class="go" data-o="redo">🔁 حلّل تاني</button>' : '') : (x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
   }).join('') : '<div class="od-ok">مفيش مسودات</div>';
  }
  async function oldClick(e){
   var b = e.target.closest('button[data-o]'), o = $('bpCdOld'); if(e.target === o) return o.remove(); if(!b) return;
   var a = b.getAttribute('data-o'); if(a === 'x') return o.remove();
   var c = b.closest('.od-c'); if(!c) return; var id = c.getAttribute('data-id');
+  if(a === 'redo') return void redo(id, b);
   if(a === 'back'){
    b.disabled = true;
    try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتحفظش'; return; }
