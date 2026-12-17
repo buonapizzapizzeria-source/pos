@@ -15,9 +15,10 @@
   var b = document.getElementById('bpVerBtn'); if(!b) return;
   var cur = String(window.BP_BUILD || ''), newer = latest && num(latest) > num(cur);
   var t = short(cur) + (newer ? ' ↑' : '');
-  var key = t + '|' + cacheV + '|' + (newer ? 1 : 0); if(b.__k === key) return; b.__k = key; /* بدون تغيير = بدون لمس الـDOM */
+  var land = window.matchMedia && matchMedia('(orientation:landscape)').matches; /* b38.243: الأفقي أيقونة بدل الرقم */
+  var key = land + '|' + t + '|' + cacheV + '|' + (newer ? 1 : 0); if(b.__k === key) return; b.__k = key; /* بدون تغيير = بدون لمس الـDOM */
   if(b.textContent !== t) b.textContent = t;
-  b.style.setProperty('font-size', '17px', 'important'); b.style.setProperty('font-weight', '800', 'important');
+  b.style.setProperty('font-size', land ? '0px' : '17px', 'important'); b.style.setProperty('font-weight', '800', 'important');
   b.style.setProperty('background', newer ? '#f79009' : '#12b76a', 'important'); b.style.setProperty('color', '#fff', 'important');
   b.title = newer ? 'Nuova versione!' : (cacheV ? cacheV + ' ✓' : 'Versione ✓'); b.setAttribute('aria-label', newer ? 'Versione più nuova disponibile ' + short(latest) + ' · tocca per aggiornare · فيه نسخة أحدث' : 'Sei sull\'ultima versione · آخر نسخة');
  }

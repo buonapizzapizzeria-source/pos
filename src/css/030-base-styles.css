@@ -1036,6 +1036,13 @@ html:not(.x) body #userBar button#autoPrintToggleBtn.ap-off,#autoPrintToggleBtn.
 #darkToggleBtn,#testBeepBtn{display:none!important}
 .bp23-conn-pill{padding:4px 9px}
 html:not(.x) body .bp-theme-btn{width:42px!important;height:42px;min-height:42px!important;font-size:20px!important;background:var(--bp-soft)!important;color:var(--bp-ink)!important;border:0!important}
+/* b38.243 · تابلت أفقي: كل زرار في الشريط له أيقونة (كانت اللغة والليلي والسلة والنسخة دواير فاضية). الرأسي زي ما هو. */
+@media (orientation:landscape){
+ html:not(.x) body #userBar button#bpLangBtn,html:not(.x) body #userBar button#bpThemeBtn{font-size:20px!important}
+ html:not(.x) header #userBar #bpCpTog::before{content:'🛒'}
+ html:not(.x) header #userBar #bpVerBtn::before{content:'🆕';font-size:20px}
+ html:not(.x) header #userBar #bpVerBtn[title^="Nuova"]::before{content:'⬆️'}
+}
 
 #app>.tabs{display:none!important}
 #bpNav{position:fixed;z-index:12;background:var(--bp-card);display:flex}
