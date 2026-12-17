@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-16-b38.229 (bozze chiamate: nome cliente aggiornato dalla rubrica) -->
+<!-- BUILD: voice-v2026-12-16-b38.230 (stipendio: registra la giornata senza prelievo) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-16-b38.229";</script>
+<script>window.BP_BUILD="voice-v2026-12-16-b38.230";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.229
+ POS Pro v94 · b38.230
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -57097,7 +57097,10 @@ try{(function(){
     h += '<div class="tot"><span>' + (days < 0 ? '🔴 أخد مقدم' : '🟢 أيام باقية له') + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
     if(I.adv) h += '<div><span>' + (I.adv > 0 ? 'سلفة له (لوحدها)' : 'سلفة عليه (لوحدها)') + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>الإجمالي</span><b>' + (after < 0 ? 'عليه ' : 'له ') + Math.abs(after) + ' €</b></div>';
     q('[data-s]').innerHTML = h;
-    q('[data-yes]').disabled = !(v.amt > 0);
+    /* b38.230: صفر + يومية متعلّمة = تتسجل «له» من غير أي حركة درج */
+    var only = v.amt === 0 && v.en > 0;
+    q('[data-yes]').disabled = !(v.amt > 0 || only);
+    q('[data-yes]').textContent = only ? '✔ سجّل اليومية بس' : '✔ تأكيد السحب';
    };
    o.addEventListener('input', upd); o.addEventListener('change', upd);
    o.addEventListener('click', function(e){
@@ -57121,6 +57124,15 @@ try{(function(){
    if(!I) return await addOrig.apply(this, arguments);
    var res = await askWage(I, amt, /h ×/.test(no.value));
    if(!res){ window.bpTwinOk = 0; return false; }
+   if(res.amt === 0 && res.earned != null){
+    var one = null;
+    try{ one = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'}); }catch(e){ one = {error:e}; }
+    window.bpTwinOk = 0;
+    if(one.error){ alert('⚠️ اليومية ما اتسجلتش: ' + (one.error.message || one.error)); return false; }
+    a.value = ''; re.value = ''; no.value = '';
+    try{ bpFlash('✅ يومية ' + I.name + ' اتسجلت ' + res.earned + ' € · من غير سحب'); }catch(_){}
+    return false;
+   }
    a.value = res.amt;
    var r = await addOrig.apply(this, arguments);
    if(a.value !== '') return false; /* الحركة ما اتسجلتش */
