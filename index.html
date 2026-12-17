@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-16-b38.235 (cassaforte del titolare: registro attività e dispositivi) -->
+<!-- BUILD: voice-v2026-12-16-b38.236 (خزنة المالك: إصلاح حفظ كلمة السر) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-16-b38.235";</script>
+<script>window.BP_BUILD="voice-v2026-12-16-b38.236";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.235
+ POS Pro v94 · b38.236
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -58990,7 +58990,7 @@ try{(function(){
    var q = first ? rpc('bp_vault_set_password', {p_new: v}).then(function(r){ return r.error || !r.data.ok ? r : rpc('bp_vault_open', {p_pass: v}); }) : rpc('bp_vault_open', {p_pass: v});
    q.then(function(r){
     busy = false; ok.textContent = label;
-    if(r.error){ err.textContent = 'مفيش اتصال بالقاعدة'; return; }
+    if(r.error){ err.textContent = 'حصل خطأ: ' + (r.error.message || 'مفيش اتصال بالقاعدة'); return; }
     if(!r.data.ok){ err.textContent = why(r.data); p1.value = ''; return; }
     home();
    }, function(){ busy = false; ok.textContent = label; err.textContent = 'مفيش اتصال'; });
@@ -59040,7 +59040,7 @@ try{(function(){
   var s = typeof v === 'object' ? JSON.stringify(v) : String(v); return s.length > 90 ? s.slice(0, 90) + '…' : s;
  }
  function diff(r){
-  var src = r.op === 'DELETE' ? r.before : r.after, keys = Object.keys(src || {}).filter(function(k){ return !HIDE[k]; });
+  var src = r.op === 'DELETE' ? r.before : r.after, keys = Object.keys(src || {}).filter(function(k){ return !HIDE[k] && !/(^|\.)_u$/.test(k); }); /* _u = ختم مزامنة */
   if(!keys.length) return null;
   var box = h('div', 'vd'), max = r.op === 'UPDATE' ? 8 : 5;
   keys.slice(0, max).forEach(function(k){
@@ -59053,19 +59053,21 @@ try{(function(){
   if(keys.length > max) box.appendChild(h('div', 'vm', '+ ' + (keys.length - max) + ' كمان'));
   return box;
  }
+ var KEYS = {menu_order: 'ترتيب المنيو', cfg: 'العامة', auto_settings: 'التلقائي', shop_cfg: 'المحل', quick_extras: 'الإضافات السريعة', giri_cfg: 'الجولات'};
  function drawLog(keep){
   var sc = keep && root.querySelector('.vb') ? root.querySelector('.vb').scrollTop : 0, w = shell(), f = h('div', 'vf');
   add(f, select([['', '👤 كل الحسابات']].concat(accounts.map(function(a){ return [a.email, short(a.email)]; })), flt.who, function(v){ flt.who = v; home(); }),
    select([['', '🗂️ كل الأنواع']].concat(Object.keys(TBL).map(function(k){ return [k, TBL[k][0] + ' ' + TBL[k][1]]; })), flt.tbl, function(v){ flt.tbl = v; home(); }),
    select([['0','📅 النهارده'], ['1','من امبارح'], ['7','آخر 7 أيام'], ['all','كل السجل']], flt.days, function(v){ flt.days = v; home(); }));
   w.appendChild(f);
-  if(!logRows.length) w.appendChild(h('div', 'empty', 'مفيش نشاط في الفترة دي'));
+  var rows = logRows.filter(function(r){ return r.op !== 'UPDATE' || diff(r); });
+  if(!rows.length) w.appendChild(h('div', 'empty', 'مفيش نشاط في الفترة دي'));
   var lastDay = '';
-  logRows.forEach(function(r){
+  rows.forEach(function(r){
    var d = new Date(r.at), dn = dayName(d); if(dn !== lastDay){ lastDay = dn; w.appendChild(h('div', 'day', dn)); }
    var t = TBL[r.tbl] || ['•', r.tbl], op = OP[r.op] || [r.op, '#475467', '#f2f4f7'];
    var c = h('div', 'vc'), top = h('div', 'vr'), title = h('div', 'vtt'), pill = h('span', 'vp', op[0]);
-   add(title, document.createTextNode(t[1] + ' '), h('bdi', '', r.label || ''));
+   add(title, document.createTextNode(t[1] + ' '), h('bdi', '', KEYS[r.label] || r.label || ''));
    pill.style.color = op[1]; pill.style.background = op[2];
    add(top, h('span', 'vi', t[0]), title, pill);
    var meta = h('div', 'vm'); add(meta, h('bdi', '', hm(d)), document.createTextNode(' · 👤 '), h('bdi', '', r.email ? short(r.email) : 'أونلاين / النظام'));
