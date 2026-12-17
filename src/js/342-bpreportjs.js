@@ -620,7 +620,10 @@
     h += '<div class="tot"><span>' + (days < 0 ? '🔴 أخد مقدم' : '🟢 أيام باقية له') + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
     if(I.adv) h += '<div><span>' + (I.adv > 0 ? 'سلفة له (لوحدها)' : 'سلفة عليه (لوحدها)') + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>الإجمالي</span><b>' + (after < 0 ? 'عليه ' : 'له ') + Math.abs(after) + ' €</b></div>';
     q('[data-s]').innerHTML = h;
-    q('[data-yes]').disabled = !(v.amt > 0);
+    /* b38.230: صفر + يومية متعلّمة = تتسجل «له» من غير أي حركة درج */
+    var only = v.amt === 0 && v.en > 0;
+    q('[data-yes]').disabled = !(v.amt > 0 || only);
+    q('[data-yes]').textContent = only ? '✔ سجّل اليومية بس' : '✔ تأكيد السحب';
    };
    o.addEventListener('input', upd); o.addEventListener('change', upd);
    o.addEventListener('click', function(e){
@@ -644,6 +647,15 @@
    if(!I) return await addOrig.apply(this, arguments);
    var res = await askWage(I, amt, /h ×/.test(no.value));
    if(!res){ window.bpTwinOk = 0; return false; }
+   if(res.amt === 0 && res.earned != null){
+    var one = null;
+    try{ one = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'}); }catch(e){ one = {error:e}; }
+    window.bpTwinOk = 0;
+    if(one.error){ alert('⚠️ اليومية ما اتسجلتش: ' + (one.error.message || one.error)); return false; }
+    a.value = ''; re.value = ''; no.value = '';
+    try{ bpFlash('✅ يومية ' + I.name + ' اتسجلت ' + res.earned + ' € · من غير سحب'); }catch(_){}
+    return false;
+   }
    a.value = res.amt;
    var r = await addOrig.apply(this, arguments);
    if(a.value !== '') return false; /* الحركة ما اتسجلتش */
