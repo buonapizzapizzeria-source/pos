@@ -1,4 +1,5 @@
-/* ===== b38.29 · Ordini: schede compresse / aperte (solo #openOrders, mai Storico) =====
+/* ===== b38.29 · Ordini: schede compresse / aperte =====
+   b38.250: stessa scheda compressa anche nello Storico (#allOrders), con scelte proprie in bp_ocf_st_cfg.
    b38.247: chiuse di default, numero del giorno, indirizzo/telefono, borsa e pagamento sulla scheda chiusa,
    pulsanti Consegne / Sala + Asporto. Scelte per dispositivo in bp_ocf_cfg. */
 (function(){
@@ -11,10 +12,15 @@
  var byVia=false;try{byVia=localStorage.getItem('bp_ocf_via')==='1'}catch(e){}
  /* strada senza «via/piazza…», poi il civico */
  function viaKey(o){return String(o.address||'').toLowerCase().replace(/^\s*(via|viale|piazza|p\.?zza|piazzale|vicolo|corso|largo|strada)\s+/,'').trim()}
- function cfg(){var c={closed:true,no:true,contacts:true,bag:true,pay:true,note:true,kinds:true,done:true},s={};try{s=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}for(var k in c)if(typeof s[k]==='boolean')c[k]=s[k];return c}
+ var SK='bp_ocf_st_cfg';
+ function cfg(S){var c={closed:true,no:true,contacts:true,bag:true,pay:true,note:true,kinds:true,done:true},s={};try{s=JSON.parse(localStorage.getItem(S?SK:CK)||'{}')||{}}catch(e){}for(var k in c)if(typeof s[k]==='boolean')c[k]=s[k];return c}
  /* solo cassa e gestore: cucina e autisti vedono le schede intere come prima */
  function on(){return window.BP_ROLE==='manager'||window.BP_ROLE==='cashier'}
- function find(id){for(var i=0;i<orders.length;i++)if(String(orders[i].id)===String(id))return orders[i];return null}
+ function inList(l,id){for(var i=0;l&&i<l.length;i++)if(String(l[i].id)===String(id))return l[i];return null}
+ function find(id,S){return (S?inList(window.__storList,id):null)||inList(orders,id)}
+ function isStor(card){return !!(card.parentNode&&card.parentNode.id==='allOrders')}
+ /* dopo un cambio dallo Storico: si ricarica la lista restando sulla stessa scheda */
+ function storRefresh(id){window.__storKeep=Number(id);if(window.__storReload)window.__storReload()}
  function info(o){
   var u=getOrderUrgencyMeta(o),st=normStatus(o.status);
   var near=u.type==='asap'||!!o.online_pending||u.diffMinutes<=NEAR;
@@ -22,9 +28,10 @@
   return {u:u,st:st,near:near,key:key,ck:[st,u.timeLabel,o.scheduled_at||''].join('|'),online:!!o.online_pending};
  }
  /* la scelta a mano vale finche' non cambiano stato, orario o si entra negli ultimi 30 minuti */
- function keyOf(i){return cfg().closed?i.ck:i.key}
+ function keyOf(i,S){return cfg(S).closed?i.ck:i.key}
  /* un ordine online da confermare resta sempre aperto finche' non lo si chiude a mano */
- function isOpen(id,i){var m=man[id];if(m&&m.k===keyOf(i))return m.open;if(m){delete man[id];store()}return cfg().closed?i.online:i.near}
+ /* nello Storico, con «chiuse» spento, le schede restano intere come prima */
+ function isOpen(id,i,S){var mk=(S?'s':'')+id,m=man[mk];if(m&&m.k===keyOf(i,S))return m.open;if(m){delete man[mk];store()}return cfg(S).closed?i.online:(S?true:i.near)}
  function dur(n){n=Math.abs(Math.round(n));if(n<60)return n+'′';return Math.floor(n/60)+'h'+String(n%60).padStart(2,'0')}
  function due(i){
   var u=i.u;
@@ -58,14 +65,14 @@
  function ctl(x,fn){x.setAttribute('data-noar','1');x.addEventListener('click',function(e){e.stopPropagation();if(fn){e.preventDefault();fn(e)}});return x}
  function goMaps(o){var a=String(o.address||'');try{a=normalizeDeliveryAddress(o.address)}catch(e){}return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a)+'&travelmode=driving&dir_action=navigate'}
  function paint(card){
-  var id=bpOrderKey(card),o=id&&find(id);
+  var S=isStor(card),id=bpOrderKey(card),o=id&&find(id,S);
   var sum=card.querySelector(':scope>.ocf-sum'),bar=card.querySelector(':scope>.ocf-bar');
   if(!o||!on()){card.classList.remove('ocf-min');if(sum)sum.remove();if(bar)bar.remove();return}
-  var i=info(o),p=splitTimeAndNotes(o.notes),open=isOpen(id,i),d=due(i),fx=!!(window.bpFeeEx&&bpFeeEx.match(o.customer_name,o.phone));
+  var i=info(o),p=splitTimeAndNotes(o.notes),open=isOpen(id,i,S),ended=i.st==='Completato'||i.st==='Annullato',d=S&&ended?{t:'',late:false}:due(i),fx=!!(window.bpFeeEx&&bpFeeEx.match(o.customer_name,o.phone));
   if(!sum){sum=document.createElement('div');sum.className='ocf-sum';sum.setAttribute('role','button');sum.tabIndex=0;sum.setAttribute('aria-expanded','false');card.appendChild(sum)}
   if(!bar){bar=document.createElement('button');bar.type='button';bar.className='ocf-bar';bar.setAttribute('data-noar','1');card.appendChild(bar)}
   var lab='▲ '+L('Comprimi','طي الكارت')+' · #'+id;if(bar.textContent!==lab)bar.textContent=lab;
-  var c=cfg(),note='',bag=!!(window.bpBag&&bpBag.ok(o.id));try{note=window.bpBag?bpBag.note(o):''}catch(e){}
+  var c=cfg(S),note='',bag=!!(window.bpBag&&bpBag.ok(o.id));try{note=window.bpBag?bpBag.note(o):''}catch(e){}
   var sig=[o.customer_name,i.st,i.u.timeLabel,d.t,pay(o,p),pieces(o),o.total,o.order_type,o.source,bpTableNo(o),o.scheduled_at,fx,o.address,o.phone,o.notes,o.payment_method,note,bag,!!payOpen[id],JSON.stringify(c),!!doneArm[id]].join('|');
   if(sum.getAttribute('data-sig')!==sig){
    sum.setAttribute('data-sig',sig);sum.textContent='';
@@ -73,7 +80,8 @@
    var nm=span('ocf-name','#'+id+' · '+who);nm.setAttribute('data-noar','1');
    var src=pm?span('ocf-src','('+pm[1]+')'):(o.source==='online'?span('ocf-src','🌐 Online'):null);if(src)src.setAttribute('data-noar','1');
    var when=/^\d{1,2}:\d{2}$/.test(String(i.u.timeLabel))?i.u.timeLabel:'Subito';
-   if(o.is_scheduled&&o.scheduled_at){var s=new Date(o.scheduled_at);if(s.toDateString()!==new Date().toDateString())when=s.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+when}
+   var s=o.is_scheduled&&o.scheduled_at?new Date(o.scheduled_at):(S&&o.created_at?new Date(o.created_at):null);
+   if(s){if(S&&!o.is_scheduled&&when==='Subito')when=s.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});if(s.toDateString()!==new Date().toDateString())when=s.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+when}
    var ot=String(o.order_type||'').toLowerCase(),type=(/consegna|domicilio/.test(ot)?'🛵':/tavolo/.test(ot)?'🍽️':'🛍️')+' '+(bpTableNo(o)?'Tavolo '+bpTableNo(o):(o.order_type||''));
    var stl=i.st;try{stl=bpStLabel(o,i.st).lab}catch(e){}
    var fxt=null;if(fx){fxt=span('bpfx-tag','🛵 Esente');fxt.setAttribute('data-noar','1')}
@@ -97,28 +105,28 @@
    if(canPay){var pb=ctl(el_('button','ocf-chip ocf-paybtn'+(p.paid?' ok':''),pay(o,p)+' ✎'),function(){if(payOpen[id])delete payOpen[id];else payOpen[id]=1;paint(card)});pb.type='button';l3.appendChild(pb)}
    else l3.appendChild(span('ocf-pay',pay(o,p)));
    var pk=bpPayKind(o.payment_method);
-   if(canPay&&!p.paid&&(pk==='cash'||pk==='card')){var sw=ctl(el_('button','ocf-chip ocf-swap',pk==='card'?'⇄ 💶':'⇄ 💳'),function(){sw.disabled=true;Promise.resolve(bpTogglePaid(o,sw,'card')).then(function(){paint(card)})});sw.type='button';sw.setAttribute('aria-label',pk==='card'?'Passa a contanti':'Passa a carta');l3.appendChild(sw)}
+   if(canPay&&!p.paid&&(pk==='cash'||pk==='card')){var sw=ctl(el_('button','ocf-chip ocf-swap',pk==='card'?'⇄ 💶':'⇄ 💳'),function(){sw.disabled=true;Promise.resolve(bpTogglePaid(o,sw,'card')).then(function(){paint(card);if(S)storRefresh(o.id)})});sw.type='button';sw.setAttribute('aria-label',pk==='card'?'Passa a contanti':'Passa a carta');l3.appendChild(sw)}
    /* «تم»: per contanti/carta la domanda «Come ha pagato?» fa da conferma, negli altri casi serve un secondo tocco */
    if(c.done&&!i.online&&i.st!=='Completato'&&i.st!=='Annullato'){
     var dn=ctl(el_('button','ocf-chip ocf-done',doneArm[id]?'❓ تأكيد':'✅ تم'),function(){
      var asks=(pk==='cash'||pk==='card')&&!(window.bpIsApp&&bpIsApp(o));
-     if(!asks&&!doneArm[id]){doneArm[id]=1;paint(card);setTimeout(function(){if(doneArm[id]){delete doneArm[id];all()}},4000);return}
-     delete doneArm[id];dn.disabled=true;Promise.resolve(updateOrderStatus(o.id,'Completato')).then(function(){all()},function(){all()});
+     if(!asks&&!doneArm[id]){doneArm[id]=1;paint(card);setTimeout(function(){if(doneArm[id]){delete doneArm[id];all();stor()}},4000);return}
+     delete doneArm[id];dn.disabled=true;var again=function(){all();stor()};Promise.resolve(updateOrderStatus(o.id,'Completato')).then(again,again);
     });dn.type='button';l3.appendChild(dn)}
    sum.appendChild(l3);
    if(canPay&&payOpen[id]){
     var box=ctl(el_('div','ocf-paybox'));box.addEventListener('keydown',function(e){e.stopPropagation()});
-    var done=function(){paint(card)};
+    var done=function(){paint(card);if(S)storRefresh(o.id)};
     var pd=ctl(el_('button','ocf-chip'+(p.paid?' ok':''),p.paid?'↩️ Non pagato':'✅ Pagato'),function(){Promise.resolve(bpTogglePaid(o,pd)).then(done)});pd.type='button';box.appendChild(pd);
     if(!p.paid){var ps=ctl(el_('button','ocf-chip',bpPayKind(o.payment_method)==='card'?'💶 Contanti':'💳 Porta il POS'),function(){Promise.resolve(bpTogglePaid(o,ps,'card')).then(done)});ps.type='button';box.appendChild(ps)}
     var rs='';try{rs=bpCardResto(o,p)}catch(e){}
-    if(rs){var rw=el_('div','ocf-resto');rw.innerHTML=rs;[].forEach.call(rw.querySelectorAll('[data-cashpick]'),function(b){ctl(b,function(){bpSaveCardCash(o,Number(b.getAttribute('data-cashpick')),b.parentNode)})});box.appendChild(rw)}
+    if(rs){var rw=el_('div','ocf-resto');rw.innerHTML=rs;[].forEach.call(rw.querySelectorAll('[data-cashpick]'),function(b){ctl(b,function(){Promise.resolve(bpSaveCardCash(o,Number(b.getAttribute('data-cashpick')),b.parentNode)).then(function(){if(S)storRefresh(o.id)})})});box.appendChild(rw)}
     sum.appendChild(box);
    }
   }
   card.classList.toggle('ocf-min',!open);
  }
- function cards(){var b=document.getElementById('openOrders');return b?Array.prototype.filter.call(b.children,function(c){return c.classList.contains('order')}):[]}
+ function cards(box){var b=document.getElementById(box||'openOrders');return b?Array.prototype.filter.call(b.children,function(c){return c.classList.contains('order')}):[]}
  function tools(){
   var box=document.getElementById('openOrders');if(!box)return;
   var t=document.getElementById('ocfTools');
@@ -129,6 +137,16 @@
   t.style.display=on()&&cards().length?'':'none';
   kinds();
  }
+ function storTools(){
+  var box=document.getElementById('allOrders');if(!box)return;
+  var t=document.getElementById('ocfStTools');
+  if(!t){t=document.createElement('div');t.id='ocfStTools';t.className='no-print';t.setAttribute('data-noar','1');
+   t.innerHTML='<button type="button" class="secondary" data-ocf="open"></button><button type="button" class="secondary" data-ocf="close"></button>';box.parentNode.insertBefore(t,box)}
+  var a=t.firstChild,b=t.lastChild,la='▼ '+L('Apri tutti','فتح الكل'),lb='▲ '+L('Chiudi tutti','طي الكل');
+  if(a.textContent!==la)a.textContent=la;if(b.textContent!==lb)b.textContent=lb;
+  t.style.display=on()&&cards('allOrders').length?'':'none';
+ }
+ function stor(){try{cards('allOrders').forEach(paint);storTools()}catch(e){console.warn('[bp] ocf storico',e)}}
  /* b38.247 · un tocco: solo consegne, oppure sala + asporto */
  function openList(){return (orders||[]).filter(function(o){var s=normStatus(o.status);return s!=='Completato'&&s!=='Annullato'&&getOrderUrgencyMeta(o).type!=='future'})}
  function kinds(){
@@ -160,35 +178,43 @@
   else cards().forEach(function(c){if(c.style.order)c.style.order=''});
   var em=k.lastChild;em.textContent=kind&&!shown?L('Nessun ordine aperto qui','مفيش أوردرات مفتوحة هنا'):'';
  }
- /* b38.247 · impostazioni di questo dispositivo */
- function settings(){
-  var host=document.getElementById('settingsTab');if(!host||document.getElementById('bpOcfCfg'))return;
-  var w=el_('div','');w.id='bpOcfCfg';w.setAttribute('data-noar','1');w.dir='rtl';
-  w.appendChild(el_('b','','📋 صفحة Ordini (الجهاز ده)'));
-  [['closed','الأوردرات مطوية من الأول'],['kinds','زرارين Consegne / Sala + Asporto'],['no','رقم اليوم (N°)'],['contacts','العنوان والاتصال والخريطة'],['bag','مراجعة الشنطة 👜'],['pay','تغيير الدفع من الكارت'],['note','ملاحظة الأوردر'],['done','زرار «تم» على الكارت المطوي']].forEach(function(k){
+ /* b38.247 · impostazioni di questo dispositivo (b38.250: un riquadro anche per lo Storico) */
+ function cfgBox(host,boxId,title,key,S,list){
+  var w=el_('div','');w.id=boxId;w.setAttribute('data-noar','1');w.dir='rtl';
+  w.appendChild(el_('b','',title));
+  list.forEach(function(k){
    var b=el_('button','secondary');b.type='button';
-   var put=function(){b.textContent=(cfg()[k[0]]?'🟢 ':'⚪ ')+k[1]};put();
-   b.onclick=function(){var c=cfg();c[k[0]]=!c[k[0]];try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}put();man={};store();payOpen={};try{renderOrders()}catch(e){}all()};
+   var put=function(){b.textContent=(cfg(S)[k[0]]?'🟢 ':'⚪ ')+k[1]};put();
+   b.onclick=function(){var c=cfg(S);c[k[0]]=!c[k[0]];try{localStorage.setItem(key,JSON.stringify(c))}catch(e){}put();man={};store();payOpen={};try{renderOrders()}catch(e){}all();stor()};
    w.appendChild(b);
   });
-  host.insertBefore(w,host.firstChild);
+  return w;
+ }
+ function settings(){
+  var host=document.getElementById('settingsTab');if(!host||document.getElementById('bpOcfCfg'))return;
+  var more=[['no','رقم اليوم (N°)'],['contacts','العنوان والاتصال والخريطة'],['bag','مراجعة الشنطة 👜'],['pay','تغيير الدفع من الكارت'],['note','ملاحظة الأوردر'],['done','زرار «تم» على الكارت المطوي']];
+  var st=cfgBox(host,'bpOcfStCfg','🗂️ صفحة Storico (الجهاز ده)',SK,true,[['closed','الأوردرات مطوية من الأول']].concat(more));
+  host.insertBefore(st,host.firstChild);
+  host.insertBefore(cfgBox(host,'bpOcfCfg','📋 صفحة Ordini (الجهاز ده)',CK,false,[['closed','الأوردرات مطوية من الأول'],['kinds','زرارين Consegne / Sala + Asporto']].concat(more)),st);
  }
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab="settings"]'))setTimeout(settings,120)},true);
  function all(){try{cards().forEach(paint);tools()}catch(e){console.warn('[bp] ocf',e)}}
  window.bpOrdFoldAll=all;
- function set(card,open){var id=bpOrderKey(card),o=id&&find(id);if(!o)return;man[id]={k:keyOf(info(o)),open:open};store();card.style.minHeight='';paint(card)}
+ function set(card,open){var S=isStor(card),id=bpOrderKey(card),o=id&&find(id,S);if(!o)return;man[(S?'s':'')+id]={k:keyOf(info(o),S),open:open};store();card.style.minHeight='';paint(card)}
  document.addEventListener('click',function(e){
   var t=e.target;if(!t.closest)return;
   var kb=t.closest('[data-kind]');if(kb){var v=kb.getAttribute('data-kind');kind=kind===v?'':v;if(kind){try{statusFilter='Tutti';renderOrders()}catch(x){}}all();if(kind)try{var kk=document.getElementById('ocfKinds'),lb=document.getElementById('bp35LateBar'),lr=lb&&lb.style.display!=='none'?lb.getBoundingClientRect():null;kk.style.scrollMarginTop=(lr&&lr.height&&lr.top<120?Math.ceil(lr.bottom)+6:4)+'px';kk.scrollIntoView({block:'start'})}catch(x){}return}
   if(t.closest('[data-kindsort]')){byVia=!byVia;try{localStorage.setItem('bp_ocf_via',byVia?'1':'0')}catch(x){}all();return}
-  var tb=t.closest('[data-ocf]');if(tb){var op=tb.getAttribute('data-ocf')==='open';cards().forEach(function(c){set(c,op)});return}
-  var card=t.closest('#openOrders>.order');if(!card||!on())return;
+  var tb=t.closest('[data-ocf]');if(tb){var op=tb.getAttribute('data-ocf')==='open';cards(tb.parentNode.id==='ocfStTools'?'allOrders':'openOrders').forEach(function(c){set(c,op)});return}
+  var card=t.closest('#openOrders>.order,#allOrders>.order');if(!card||!on())return;
   if(card.classList.contains('ocf-min')){e.preventDefault();set(card,true)}
   else if(t.closest('.ocf-bar'))set(card,false);
  });
  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ocf-sum')){e.preventDefault();set(e.target.parentNode,true)}});
  window.bpOrderListAfter=window.bpOrderListAfter||[];
- window.bpOrderListAfter.push(function(id){if(id==='openOrders')all()});
+ window.bpOrderListAfter.push(function(id){if(id==='openOrders')all();if(id==='allOrders')stor()});
+ /* lo Storico per giorno e la ricerca disegnano senza passare dagli hook */
+ (function(){var b=document.getElementById('allOrders');if(b)new MutationObserver(stor).observe(b,{childList:true})})();
  /* apre da sola quando mancano 30 minuti, anche se la lista non viene ridisegnata */
  setInterval(function(){var t=document.getElementById('ordersTab');if(!document.hidden&&t&&!t.classList.contains('hidden'))all()},15000);
 })();

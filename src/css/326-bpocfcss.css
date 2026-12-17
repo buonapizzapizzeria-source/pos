@@ -1,11 +1,11 @@
 
-#openOrders .order>.ocf-sum,#openOrders .order>.ocf-bar{order:-1;grid-column:1/-1;flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;cursor:pointer;font-family:inherit;color:inherit;text-align:start}
-html body #openOrders .order.ocf-min{padding:8px 12px!important;min-height:0!important;height:auto!important;align-self:start;gap:2px!important;cursor:pointer;contain-intrinsic-size:auto 92px!important;content-visibility:visible!important}
-html body #openOrders .order.ocf-min>:not(.ocf-sum){display:none!important}
-#openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
-#openOrders .order.ocf-min>.ocf-bar{display:none!important}
-html body #openOrders .order>.ocf-sum{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-height:0;font-size:14px;line-height:1.35}
-html body #openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
+:is(#openOrders,#allOrders) .order>.ocf-sum,:is(#openOrders,#allOrders) .order>.ocf-bar{order:-1;grid-column:1/-1;flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;cursor:pointer;font-family:inherit;color:inherit;text-align:start}
+html body :is(#openOrders,#allOrders) .order.ocf-min{padding:8px 12px!important;min-height:0!important;height:auto!important;align-self:start;gap:2px!important;cursor:pointer;contain-intrinsic-size:auto 92px!important;content-visibility:visible!important}
+html body :is(#openOrders,#allOrders) .order.ocf-min>:not(.ocf-sum){display:none!important}
+:is(#openOrders,#allOrders) .order:not(.ocf-min)>.ocf-sum{display:none}
+:is(#openOrders,#allOrders) .order.ocf-min>.ocf-bar{display:none!important}
+html body :is(#openOrders,#allOrders) .order>.ocf-sum{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-height:0;font-size:14px;line-height:1.35}
+html body :is(#openOrders,#allOrders) .order:not(.ocf-min)>.ocf-sum{display:none}
 .ocf-l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .ocf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:15.5px}
 .ocf-arrow{flex:0 0 auto;width:30px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.18);font-weight:900}
@@ -19,10 +19,12 @@ html body #openOrders .order:not(.ocf-min)>.ocf-sum{display:none}
 .ocf-src{flex:0 0 auto;font-weight:900;font-size:12px;color:#6941c6}
 .ocf-it{flex:1 0 auto;opacity:.85}
 .ocf-tot{flex:0 0 auto;font-weight:900;font-size:15.5px}
-html body #openOrders .order>.ocf-bar{min-height:36px;padding:4px;margin:0;border:1px dashed rgba(127,127,127,.55);border-radius:10px;background:rgba(127,127,127,.08);box-shadow:none;font-weight:850;font-size:13px;text-align:center}
+html body :is(#openOrders,#allOrders) .order>.ocf-bar{min-height:36px;padding:4px;margin:0;border:1px dashed rgba(127,127,127,.55);border-radius:10px;background:rgba(127,127,127,.08);box-shadow:none;font-weight:850;font-size:13px;text-align:center}
+#ocfStTools{display:flex;gap:8px;margin:0 0 8px}
+#ocfStTools button{flex:1;min-height:42px;font-weight:850;font-size:14px}
 #ocfTools{display:flex;gap:8px;margin:0 0 8px}
 #ocfTools button{flex:1;min-height:42px;font-weight:850;font-size:14px}
-@media print{#ocfTools,.ocf-bar{display:none!important}}
+@media print{#ocfTools,#ocfStTools,.ocf-bar{display:none!important}}
 
 /* b38.247 */
 #ocfKinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
@@ -33,17 +35,17 @@ html body #openOrders .order.ocf-hide{display:none!important}
 
 .ocf-no{flex:0 0 auto}.ocf-no .bp-dayno{margin:0}
 .ocf-la .ocf-addr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-html body #openOrders a.ocf-q{flex:0 0 auto;display:grid;place-items:center;width:44px;height:36px;border-radius:10px;background:rgba(127,127,127,.14);text-decoration:none;font-size:18px}
+html body :is(#openOrders,#allOrders) a.ocf-q{flex:0 0 auto;display:grid;place-items:center;width:44px;height:36px;border-radius:10px;background:rgba(127,127,127,.14);text-decoration:none;font-size:18px}
 .ocf-note{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:800;color:#b54708}
 .ocf-l3{column-gap:8px;row-gap:6px!important}
-html body #openOrders button.ocf-chip{width:auto;min-height:36px;margin:0;padding:4px 10px;border-radius:10px;border:1.5px solid rgba(127,127,127,.5);background:rgba(127,127,127,.08);box-shadow:none;color:inherit;font-weight:850;font-size:13.5px}
-html body #openOrders button.ocf-chip.ok{background:#d1fadf;border-color:#067647;color:#054f31}
+html body :is(#openOrders,#allOrders) button.ocf-chip{width:auto;min-height:36px;margin:0;padding:4px 10px;border-radius:10px;border:1.5px solid rgba(127,127,127,.5);background:rgba(127,127,127,.08);box-shadow:none;color:inherit;font-weight:850;font-size:13.5px}
+html body :is(#openOrders,#allOrders) button.ocf-chip.ok{background:#d1fadf;border-color:#067647;color:#054f31}
 .ocf-paybox{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px;white-space:normal}.ocf-resto{flex:1 0 100%}
-#bpOcfCfg{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px solid rgba(127,127,127,.35)}#bpOcfCfg b{font-size:17px}#bpOcfCfg button{min-height:44px;text-align:start}
+#bpOcfCfg,#bpOcfStCfg{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px solid rgba(127,127,127,.35)}#bpOcfCfg b,#bpOcfStCfg b{font-size:17px}#bpOcfCfg button,#bpOcfStCfg button{min-height:44px;text-align:start}
 html body #ocfKinds button.ocf-sort{flex:1 0 100%;min-height:40px;font-size:14px}
-html body #openOrders button.ocf-swap{min-width:52px}
-html body #openOrders button.ocf-done{margin-inline-start:auto;background:#067647;border-color:#067647;color:#fff}
-html body #openOrders .ocf-l3{column-gap:5px}
-html body #openOrders .ocf-l3 button.ocf-chip{padding:3px 6px;font-size:13px}
-html body #openOrders .ocf-l3 button.ocf-swap{min-width:40px}
-html body #openOrders .ocf-l3 a.ocf-q{width:36px}
+html body :is(#openOrders,#allOrders) button.ocf-swap{min-width:52px}
+html body :is(#openOrders,#allOrders) button.ocf-done{margin-inline-start:auto;background:#067647;border-color:#067647;color:#fff}
+html body :is(#openOrders,#allOrders) .ocf-l3{column-gap:5px}
+html body :is(#openOrders,#allOrders) .ocf-l3 button.ocf-chip{padding:3px 6px;font-size:13px}
+html body :is(#openOrders,#allOrders) .ocf-l3 button.ocf-swap{min-width:40px}
+html body :is(#openOrders,#allOrders) .ocf-l3 a.ocf-q{width:36px}
