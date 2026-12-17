@@ -1147,6 +1147,10 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - حسابات Auth من غير وظيفة بتظهر في التبويب (bp_accounts_unassigned، sql/roles_unassigned_01.sql، اتنفذ على المحل بموافقة المالك).
 - لسه: القاعدة بتسمح للمدير يكتب في staff_profiles عن طريق الـAPI. قفلها على المالك محتاج موافقة.
 
+## D291 · قفل الوظايف والأجهزة على المالك في القاعدة (17/12)
+- بموافقة المالك: `sp_write` بقت `bp_is_owner()`، و`bp_devices_list` و`bp_device_rename` و`bp_accounts_unassigned` للمالك بس. القراءة من staff_profiles زي ما هي.
+- اتجرّب على المحل جوه begin…rollback: المدير يغيّر 0 صف وFORBIDDEN للأجهزة، والمالك شغال. `sql/vault_02.sql` + rollback.
+
 ## D292 · تغيير كلمة السر من الخزنة (b38.238، 17/12)
 - دالة `vault-admin` (v1، verify_jwt) على المحل: للمالك بس والخزنة مفتوحة (بتتأكد بـbp_vault_accounts بتوكنه)، 8 حروف على الأقل، وحساب المالك نفسه مستثنى.
 - تغيير كلمة السر ما بيخرّجش الأجهزة اللي داخلة، ولسه مش بيظهر في سجل الخزنة.
