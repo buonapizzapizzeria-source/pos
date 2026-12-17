@@ -59211,7 +59211,7 @@ try{(function(){
  if(window.__bpPerms) return; window.__bpPerms = 1;
  var H = document.documentElement, email = '', timer = null, last = '';
  var st = document.createElement('style');
- st.textContent = 'html.bp-nototals #uxKpis,html.bp-nototals #cassaCards,html.bp-nototals #cassaTopProducts,html.bp-nototals #cassaBreakdown,html.bp-nototals .ux-more,html.bp-nototals #rpBody,html.bp-nototals .bp-rep-only,html.bp-nototals [data-tabr="build"],html.bp-nototals #bpRepCard [data-r="build"]{display:none!important}';
+ st.textContent = 'html.bp-nototals #uxKpis,html.bp-nototals #cassaCards,html.bp-nototals #cassaTopProducts,html.bp-nototals #cassaBreakdown,html.bp-nototals .ux-more,html.bp-nototals #rpBody,html.bp-nototals .bp-rep-only,html.bp-nototals [data-tabr="build"],html.bp-nototals #analyticsTab,html.bp-nototals [data-tab="analytics"],html.bp-nototals #bpRepCard [data-r="build"]{display:none!important}';
  document.head.appendChild(st);
  function key(){ return 'bp_perms_' + email; }
  window.bpCan = function(item, act, dflt){
@@ -59227,6 +59227,7 @@ try{(function(){
    if(v === false && i >= 0) t.splice(i, 1);
    if(v === true && i < 0) t.push(name);
   }
+  if(!P.totals){ var an = t.indexOf('analytics'); if(an >= 0) t.splice(an, 1); }
   set('cassa', 'cash', 'view'); set('menu', 'menu', 'edit'); set('purchases', 'purchases', 'view'); set('settings', 'settings', 'edit');
   if(window.bpCan('orders', 'view', true) === false) t = t.filter(function(x){ return ['new','orders','kitchen','pizzaiolo','all','credit','drivers','calls'].indexOf(x) < 0; });
   return t.length ? t : ['turni'];
@@ -59289,7 +59290,7 @@ try{(function(){
    if(role === 'kitchen' || role === 'driver') f.appendChild(el('div', 'font-size:12.5px;font-weight:800;color:#b54708', 'المطبخ والسواق محكومين بدورهم كمان: عشان تديهم أكتر غيّر الدور.'));
    var tp = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px');
    TPL.forEach(function(t){ tp.appendChild(button(t[0], 'padding:9px 6px;font-size:13px', function(){
-     var v = all(t[1]); sel.forEach(function(s){ var x = v[s._i] && v[s._i][s._a]; s.value = x === undefined ? '' : String(x); paint(s); }); })); });
+     var v = all(t[1]); sel.forEach(function(s){ var x = v[s._i] && v[s._i][s._a]; s.value = x === undefined || (s._i === 'totals' && !x) ? '' : String(x); paint(s); }); })); });
    f.appendChild(tp);
    function paint(s){ s.style.background = s.value === 'true' ? '#ecfdf3' : s.value === 'false' ? '#fef3f2' : '#fff'; }
    ROWS.forEach(function(r){
