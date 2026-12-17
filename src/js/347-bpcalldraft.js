@@ -99,7 +99,7 @@
   var type = /^(Consegna|Asporto|Tavolo)$/.test(String(d.type || '')) ? d.type : '';
   var pay = /cont/i.test(d.payment || '') ? 'Contanti' : /cart|pos|bancomat/i.test(d.payment || '') ? 'Carta' : '';
   var conf = Number(r.confidence) || 0, unc = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : [];
-  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:String(d.address || '').trim(), orderType:type || (d.address ? 'Consegna' : 'Asporto'), deliveryTime:/^\d{1,2}:\d{2}$/.test(String(d.time || '')) ? d.time : '', paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
+  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:String(d.address || '').trim(), orderType:type || (d.address ? 'Consegna' : 'Asporto'), deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
    items:rows.map(function(x){ return {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
   var lvl = 'g', why = [];
   if(!rows.length){ lvl = 'r'; why.push('مفيش أصناف'); }
@@ -115,13 +115,21 @@
   return {r:r, parsed:parsed, rows:rows, lines:lines, lvl:lvl, why:why, name:parsed.customerName};
  }
 
+ /* b38.243 · «alle 5» معناها 17:00: المحل مش بيستلم طلبات من 1 لـ8 الصبح */
+ function dayTime(v){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '')); if(!m) return '';
+  var h = +m[1]; return (h >= 1 && h <= 8) ? (h + 12) + ':' + m[2] : v;
+ }
+
  /* ---------- التنفيذ ---------- */
  function busyForm(r){
   var f = $('phone'), c = false; try{ c = !!(cart && cart.size); }catch(e){}
   return c || (f && f.value.trim() && key(f.value) !== key(r.phone));
  }
  async function confirmDraft(b){
-  if(busyForm(b.r)){ var bm = 'فيه طلب مفتوح على الشاشة. خلّصه أو امسحه الأول وبعدين ثبّت المسودة (المسودة محفوظة).'; try{ if(typeof ssToast === 'function') ssToast(bm, true); else alert(bm); }catch(_){ alert(bm); } return; }
+  /* b38.243 · طلب تاني مفتوح: بنفتح تاب فاضي ونسيب المفتوح زي ما هو */
+  if(busyForm(b.r)){ try{ switchTab('new'); if(window.bpPar && window.bpPar.free) window.bpPar.free(); }catch(e){ console.warn('[calldraft]', e); } }
+  if(busyForm(b.r)){ lastHtml = ''; sheet(); alert('فيه طلب مفتوح ومفيش تاب فاضي. خلّص واحد وبعدين ثبّت المسودة (المسودة محفوظة).'); return; }
   close();
   FLOW = {k:key(b.r.phone), t:Date.now()};
   freshForm(); LOADED = String(b.r.id);

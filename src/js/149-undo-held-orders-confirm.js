@@ -156,7 +156,7 @@
    if(dup){dupH='<div class="cf-dup">⚠️ '+(dup.kind==='same'?'ORDINE IDENTICO già inserito':'Questo cliente ha già un ordine aperto')+' (#'+esc(String(dup.o.id))+', '+Math.max(1,Math.round(dup.mins))+' min fa) · '+(dup.kind==='same'?'هذا الطلب مسجّل من قبل':'لدى العميل طلب مفتوح')+'</div>';}
    root.innerHTML='<div class="cf-top '+esc(ty)+'"><span class="cf-ty">'+icon+' '+esc(String(ty).toUpperCase())+(ty==='Tavolo'&&tbl?' '+esc(tbl):'')+(ed?' · MODIFICA':'')+'</span><span class="cf-tm">⏰ '+esc(tm||'Subito')+'</span></div>'
     +'<div class="cf-bd">'+dupH+((nm||ph||ad)?'<div class="cf-cu">'+(nm?'👤 '+esc(nm):'')+(ph?'<small>📞 '+esc(ph)+'</small>':'')+(ad&&ty==='Consegna'?'<small>📍 '+esc(ad)+'</small>':'')+'</div>':'')+(window.bpLoyStrip?bpLoyStrip(true):'')+items+'</div>'
-    +'<div class="cf-ft"><div class="cf-tt"><span>'+esc(pay)+(fee?' · 🛵 '+euro(fee):'')+'</span><b>'+euro(tot)+'</b></div><div class="cf-bt"><button type="button" class="cf-no" data-no>✎ Modifica</button><button type="button" class="cf-ok'+(dup?' warn':'')+'" data-ok>'+(dup?'⚠️ SALVA COMUNQUE':'✔ CONFERMA')+'</button></div></div>';
+    +'<div class="cf-ft"><div class="cf-tt"><span>'+esc(pay)+(BP_PAID_RE.test((E('notes')&&E('notes').value)||'')?' · <b style="font-size:inherit;background:#067647;color:#fff;border-radius:8px;padding:0 8px">✅ PAGATO</b>':(pay==='Carta'?' · 💳 PORTA IL POS':''))+(fee?' · 🛵 '+euro(fee):'')+'</span><b>'+euro(tot)+'</b></div><div class="cf-bt"><button type="button" class="cf-no" data-no>✎ Modifica</button><button type="button" class="cf-ok'+(dup?' warn':'')+'" data-ok>'+(dup?'⚠️ SALVA COMUNQUE':'✔ CONFERMA')+'</button></div></div>';
    root.className='';document.body.classList.add('qs-lock');
   });
  }

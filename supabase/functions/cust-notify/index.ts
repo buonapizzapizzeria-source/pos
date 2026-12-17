@@ -4,7 +4,6 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const env = (k: string) => (Deno.env.get(k) || "").trim();
 webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
-const WEBHOOK_SECRET = env("WEBHOOK_SECRET");
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -40,8 +39,17 @@ async function ring(id: number) {
   }
 }
 
+// Il segreto sta in bp_hooks (webhook_secret). WEBHOOK_SECRET (env) vale solo durante il passaggio.
+async function okSecret(h: string | null) {
+  if (!h) return false;
+  const { data } = await sb.from("bp_hooks").select("value").eq("key", "webhook_secret").maybeSingle();
+  if (data?.value && h === data.value) return true;
+  const old = env("WEBHOOK_SECRET");
+  return !!old && h === old;
+}
+
 Deno.serve(async (req) => {
-  if (!WEBHOOK_SECRET || req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
+  if (!(await okSecret(req.headers.get("x-webhook-secret")))) {
     return new Response("unauthorized", { status: 401 });
   }
   const { id } = await req.json();
