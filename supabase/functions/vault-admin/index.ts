@@ -17,10 +17,14 @@ Deno.serve(async (req: Request) => {
   const me = await user.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
   if (me.error || !me.data.user) return out(403, { error: 'FORBIDDEN' });
 
-  let email = '', password = '';
-  try { const b = await req.json(); email = String(b.email || '').trim().toLowerCase(); password = String(b.password || ''); } catch { return out(400, { error: 'BAD_BODY' }); }
+  let email = '', password = '', vault = '';
+  try { const b = await req.json(); email = String(b.email || '').trim().toLowerCase(); password = String(b.password || ''); vault = String(b.vault || ''); } catch { return out(400, { error: 'BAD_BODY' }); }
   if (!email) return out(400, { error: 'BAD_BODY' });
   if (password.length < 8 || password.length > 72) return out(400, { error: 'LENGTH' });
+
+  // كلمة سر الخزنة لازمة: بيها بتتشفّر النسخة اللي المالك يقدر يعرضها
+  const chk = await user.rpc('bp_vault_check', { p_pass: vault });
+  if (chk.error || !chk.data?.ok) return out(400, { error: chk.data?.reason === 'locked' ? 'VAULT_LOCKOUT' : 'VAULT' });
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   let target = '';
@@ -37,5 +41,6 @@ Deno.serve(async (req: Request) => {
   const up = await admin.auth.admin.updateUserById(target, { password });
   if (up.error) return out(400, { error: 'UPDATE_FAILED', detail: up.error.message });
   console.log('vault-admin: password changed for user', target);
-  return out(200, { ok: true });
+  const note = await user.rpc('bp_vault_pw_note', { p_email: email, p_password: password, p_vault: vault });
+  return out(200, { ok: true, saved: !note.error && !!note.data?.ok });
 });

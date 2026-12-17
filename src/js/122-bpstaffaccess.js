@@ -279,7 +279,7 @@
   }, function(){ done('❌ مفيش اتصال'); });
  }
  /* b38.238: il titolare cambia la password di un account (funzione vault-admin: cassaforte aperta) */
- var PASS_ERR = {LOCKED:'الخزنة اتقفلت، اقفلها وافتحها تاني', FORBIDDEN:'مش مسموح', LENGTH:'كلمة السر من 8 لـ72 حرف', NOT_FOUND:'الحساب مش موجود', SELF:'حسابك إنت ما يتغيّرش من هنا'};
+ var PASS_ERR = {LOCKED:'الخزنة اتقفلت، اقفلها وافتحها تاني', FORBIDDEN:'مش مسموح', LENGTH:'كلمة السر من 8 لـ72 حرف', NOT_FOUND:'الحساب مش موجود', SELF:'حسابك إنت ما يتغيّرش من هنا', VAULT:'كلمة سر الخزنة غلط', VAULT_LOCKOUT:'محاولات كتير، استنى ربع ساعة'};
  function passBox(w, email){
   var open = el2('button', 'margin-top:8px;width:100%;padding:8px 12px', '🔑 كلمة سر جديدة'); open.type = 'button'; open.className = 'secondary';
   open.onclick = function(){
@@ -288,22 +288,57 @@
    i.type = 'password'; i.autocomplete = 'new-password'; i.placeholder = '8+'; eye.type = 'button';
    eye.onclick = function(){ i.type = i.type === 'password' ? 'text' : 'password'; };
    var save = el2('button', 'padding:10px;font-weight:900', 'حفظ كلمة السر'); save.type = 'button'; save.className = 'green';
-   var out = el2('div', 'font-weight:800;font-size:13px;text-align:center');
+   var out = el2('div', 'font-weight:800;font-size:13px;text-align:center'), v = secret('كلمة سر الخزنة');
    save.onclick = function(){
     if(i.value.length < 8){ out.textContent = PASS_ERR.LENGTH; return; }
+    if(!v.value){ out.textContent = 'اكتب كلمة سر الخزنة'; return; }
     if(!confirm('تغيّر كلمة سر ' + email + '؟')) return;
     save.disabled = true; out.textContent = '…';
     var end = function(t){ save.disabled = false; out.textContent = t; };
-    sb.functions.invoke('vault-admin', {body: {email: email, password: i.value}}).then(function(r){
-     if(!r.error){ i.value = ''; return end('✅ اتغيّرت'); }
+    sb.functions.invoke('vault-admin', {body: {email: email, password: i.value, vault: v.value}}).then(function(r){
+     if(!r.error){ i.value = ''; v.value = ''; return end(r.data && r.data.saved === false ? '✅ اتغيّرت (النسخة ما اتحفظتش)' : '✅ اتغيّرت'); }
      var j = r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({});
      j.then(function(b){ end('❌ ' + (PASS_ERR[b.error] || b.detail || r.error.message)); }, function(){ end('❌ ' + r.error.message); });
     }, function(){ end('❌ مفيش اتصال'); });
    };
-   row.appendChild(i); row.appendChild(eye); f.appendChild(row); f.appendChild(save); f.appendChild(out);
+   row.appendChild(i); row.appendChild(eye); f.appendChild(row); f.appendChild(v); f.appendChild(save); f.appendChild(out);
    w.replaceChild(f, open); i.focus();
   };
   w.appendChild(open);
+ }
+ function secret(label){ var x = el2('input', 'width:100%;min-width:0;box-sizing:border-box;direction:ltr'); x.type = 'password'; x.autocomplete = 'off'; x.placeholder = label; return x; }
+ /* b38.239: mostra la copia (serve di nuovo la password della cassaforte) e uscita da tutti i dispositivi */
+ function showBox(w, email){
+  var open = el2('button', 'margin-top:8px;width:100%;padding:8px 12px', '👁️ عرض كلمة السر'); open.type = 'button'; open.className = 'secondary';
+  open.onclick = function(){
+   var f = el2('div', 'margin-top:8px;display:flex;flex-direction:column;gap:8px'), v = secret('كلمة سر الخزنة');
+   var go = el2('button', 'padding:10px;font-weight:900', 'اعرض'); go.type = 'button';
+   var out = el2('div', 'font-weight:900;font-size:15px;text-align:center;overflow-wrap:anywhere');
+   go.onclick = function(){
+    if(!v.value) return; out.textContent = '…';
+    Promise.resolve(sb.rpc('bp_vault_pw_show', {p_email: email, p_vault: v.value})).then(function(r){
+     v.value = ''; var d = r.data;
+     if(r.error){ out.textContent = '❌ ' + (/LOCKED/.test(r.error.message) ? PASS_ERR.LOCKED : r.error.message); return; }
+     if(!d.ok){ out.textContent = d.reason === 'none' ? 'مفيش نسخة: غيّرها مرة من هنا' : d.reason === 'locked' ? PASS_ERR.VAULT_LOCKOUT : PASS_ERR.VAULT; return; }
+     out.dir = 'ltr'; out.textContent = d.password;
+     setTimeout(function(){ out.textContent = ''; }, 30000);
+    }, function(){ out.textContent = '❌ مفيش اتصال'; });
+   };
+   f.appendChild(v); f.appendChild(go); f.appendChild(out); w.replaceChild(f, open); v.focus();
+  };
+  w.appendChild(open);
+ }
+ function outBox(w, email, mine){
+  var b = el2('button', 'margin-top:8px;width:100%;padding:8px 12px', mine ? '🚪 خروج من أجهزتي التانية' : '🚪 خروج من كل الأجهزة'); b.type = 'button'; b.className = 'secondary';
+  b.onclick = function(){
+   if(!confirm(mine ? 'تخرّج حسابك من كل الأجهزة غير ده؟' : 'تخرّج ' + email + ' من كل الأجهزة؟')) return;
+   b.disabled = true;
+   Promise.resolve(sb.rpc('bp_vault_signout', {p_email: email})).then(function(r){
+    b.disabled = false;
+    b.textContent = r.error ? '❌ ' + (/LOCKED/.test(r.error.message) ? PASS_ERR.LOCKED : r.error.message) : '✅ خرج (خلال دقيقة)';
+   }, function(){ b.disabled = false; b.textContent = '❌ مفيش اتصال'; });
+  };
+  w.appendChild(b);
  }
  function draw(){
   var c = card(); if(!c) return; c.textContent = '';
@@ -325,7 +360,7 @@
     d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
-   w.appendChild(line); if(!mine) passBox(w, r.email); box.appendChild(w);
+   w.appendChild(line); if(!mine){ passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
   });
   fresh.forEach(function(u){
    var w = el2('div', 'border:1.5px solid #fbbf24;border-radius:12px;padding:10px;background:#fffbeb;min-width:0;display:flex;flex-direction:column;gap:8px');

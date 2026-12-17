@@ -32,6 +32,12 @@
   var i = info();
   sb.rpc('bp_device_ping', {p_id: id(), p_type: i.type, p_os: i.os, p_browser: i.browser, p_screen: screenName(), p_build: window.BP_BUILD || ''})
    .then(function(r){ if(r.error) console.warn('[dev]', r.error.message); }, function(){});
+  /* b38.239: il titolare ha chiuso le sessioni di questo account: esco anch'io */
+  Promise.resolve(sb.rpc('bp_session_alive')).then(function(r){
+   if(r.error || r.data !== false) return;
+   var go = function(){ location.reload(); };
+   Promise.resolve(sb.auth.signOut({scope: 'local'})).then(go, go);
+  }, function(){});
  }
  setInterval(function(){ if(Date.now() - last >= 60000) ping(); }, 5000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - last > 20000) ping(); });
