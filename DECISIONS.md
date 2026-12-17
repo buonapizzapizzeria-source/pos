@@ -1146,3 +1146,7 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - بطلب المالك: كارت «الحسابات» وكارت «Dispositivi collegati» اتشالوا من الإعدادات، وبقوا تبويبين في الخزنة (شاشة المتصلين وتغيير الأسماء بتتفتح من تبويب الأجهزة).
 - حسابات Auth من غير وظيفة بتظهر في التبويب (bp_accounts_unassigned، sql/roles_unassigned_01.sql، اتنفذ على المحل بموافقة المالك).
 - لسه: القاعدة بتسمح للمدير يكتب في staff_profiles عن طريق الـAPI. قفلها على المالك محتاج موافقة.
+
+## D291 · قفل الوظايف والأجهزة على المالك في القاعدة (17/12)
+- بموافقة المالك: `sp_write` بقت `bp_is_owner()`، و`bp_devices_list` و`bp_device_rename` و`bp_accounts_unassigned` للمالك بس. القراءة من staff_profiles زي ما هي.
+- اتجرّب على المحل جوه begin…rollback: المدير يغيّر 0 صف وFORBIDDEN للأجهزة، والمالك شغال. `sql/vault_02.sql` + rollback.
