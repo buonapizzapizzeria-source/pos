@@ -119,7 +119,13 @@
  });
  setInterval(function(){try{if(build()){draw();persist();}}catch(e){console.warn(e);}},900);
  /* b38.24: lettura dei tab per il promemoria (bpPendJs) */
- window.bpPar={go:switchTo,list:function(){var o=[];if(!inited)return o;for(var i=0;i<S.n;i++){var live=i===S.a;o.push({i:i,active:live,data:live?(liveHas()?capture():null):S.s[i]});}return o;}};
+ window.bpPar={free:function(){ /* b38.243: passa a un ordine vuoto (o ne apre uno) senza toccare quello aperto */
+   if(!build()||editing())return false;
+   if(!liveHas())return true;
+   for(var i=0;i<S.n;i++){if(i!==S.a&&!S.s[i]){switchTo(i);return true;}}
+   if(S.n>=MAXL)return false;
+   addLine();return true;
+  },go:switchTo,list:function(){var o=[];if(!inited)return o;for(var i=0;i<S.n;i++){var live=i===S.a;o.push({i:i,active:live,data:live?(liveHas()?capture():null):S.s[i]});}return o;}};
 
  /* =================== 2) TRASCINA NEL CARRELLO =================== */
  var P=null,D=null,dz=null,swallow=0;
