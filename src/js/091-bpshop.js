@@ -77,8 +77,10 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var d = db(); if(!d) return Promise.resolve(false);
  if(rankBusy[day]) return rankBusy[day];
  var a = day.split('-'), s = new Date(+a[0], +a[1] - 1, +a[2], 0, 0, 0, 0), e = new Date(+a[0], +a[1] - 1, +a[2] + 1, 0, 0, 0, 0);
- rankBusy[day] = Promise.resolve(d.from('orders').select('id,created_at').gte('created_at', s.toISOString()).lt('created_at', e.toISOString())
- .order('created_at', {ascending: true}).order('id', {ascending: true}).limit(2000)).then(function(r){
+ var plain = function(){ return d.from('orders').select('id,created_at').gte('created_at', s.toISOString()).lt('created_at', e.toISOString())
+ .order('created_at', {ascending: true}).order('id', {ascending: true}).limit(2000); };
+ /* b38.241: الترقيم من دالة (أرقام وأوقات بس) علشان ما يتغيرش لما الكاشير ما يشوفش اللي قبل التقفيل */
+ rankBusy[day] = Promise.resolve(d.rpc ? d.rpc('bp_day_rank', {p_from: s.toISOString(), p_to: e.toISOString()}) : plain()).then(function(r){ return okRes(r) ? r : plain(); }).then(function(r){
  if(!okRes(r) || !Array.isArray(r.data)) return false;
  var ids = {}; r.data.forEach(function(x, i){ ids[String(x.id)] = i + 1; });
  RANK[day] = {ids: ids, n: r.data.length}; saveRankCache(); paintInfo(); return true;

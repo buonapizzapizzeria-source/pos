@@ -795,7 +795,7 @@ el('kitchenTab').addEventListener('click', function(e){
  recalc(false);
  var c = calc(), openN = cassaDayOrders.filter(function(o){ return ['Completato', 'Annullato'].indexOf(normStatus(o.status)) < 0; }).length, msgs = [];
  if(D.counted == null) msgs.push('⚠️ Non hai inserito i contanti contati.');
- else if(c.diff != null && Math.abs(c.diff) >= 0.005) msgs.push('⚠️ Differenza di cassa: ' + euro(c.diff));
+ else if(c.diff != null && Math.abs(c.diff) >= 0.005 && !(window.bpBlind && bpBlind())) msgs.push('⚠️ Differenza di cassa: ' + euro(c.diff));
  if(openN) msgs.push('⚠️ Ci sono ' + openN + ' ordini non ancora completati.');
  if(!confirm('Chiudere la giornata del ' + fmtDay(CS.date) + '?\n\n' + (msgs.length ? msgs.join('\n') : '✅ Tutto in ordine.') + '\n\nDopo la chiusura i dati saranno bloccati (puoi riaprirla se serve).')) return;
  var by = await who();

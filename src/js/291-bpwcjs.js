@@ -287,7 +287,8 @@ try{(function(){
   var mine=psheet;
   psheet.addEventListener('click',function(e){ if(e.target===mine) closeP() });
   if(!last&&c&&c.lastOrderId&&cl){ try{ var r=await cl.from('orders').select('*').eq('id',c.lastOrderId).maybeSingle(); if(r&&r.data) last=r.data }catch(e){} }
-  var items=last?await itemsOf(last):[];
+  var hist=null; if(!last&&window.bpPastHidden&&bpPastHidden()){ hist=await bpHistLast(phone); if(hist) last=hist.order }
+  var items=hist?hist.items:last?await itemsOf(last):[];
   if(psheet!==mine) return;
   var addr=(c&&c.address)||(last&&last.address)||'',note='';
   try{ if(last) note=splitTimeAndNotes(last.notes).cleanNotes||'' }catch(e){}

@@ -2798,6 +2798,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/357-bppastjs.js"
+   ],
+   "open": "<script id=\"bpPastJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
