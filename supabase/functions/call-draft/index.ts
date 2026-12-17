@@ -3,6 +3,7 @@
 // v4: x-file-name opzionale. v5: analisi in background (202), timeout per modello, rielaborazione con x-redo-id.
 // v6: prompt piu' rigoroso (conta ogni articolo, quantita' ripetute, controlli incrociati) + controlli lato server sulla confidenza. supabase-js fissato a 2.45.4.
 // v7: durante l'analisi status='new' con draft NULL (il vincolo call_drafts_status_check non ammette 'processing'); l'app nasconde le bozze senza draft.
+// v11: «حلّل تاني» dal POS (JWT del titolare/manager, CORS) oltre al segreto del telefono; 5o modello di riserva.
 // v10: due modelli subito in parallelo; regola piu' severa per i "senza".
 // v9: velocita' (thinking 'low', modelli in parallelo dopo 12s, pulizia in background), 409 sui doppioni, registro call_review, note call_hints.
 // v8: numero di telefono affidabile. Prima era "l'ultima chiamata degli ultimi 40 minuti": con due chiamate ravvicinate la prima bozza prendeva il numero della seconda.
@@ -15,8 +16,18 @@ const PER_HOUR = 40;
 const KEEP_DAYS = 7;
 const MODEL_TIMEOUT_MS = 45_000;
 const HEDGE_MS = 12_000; // v9: se il modello non risponde entro 12s parte anche il successivo; vince il primo valido
-const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
-const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
+const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'];
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-redo-id, x-client-info' };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
+
+// v11: dal POS si puo' solo rianalizzare, e solo con la sessione di un manager
+async function isManager(req: Request): Promise<boolean> {
+  const auth = req.headers.get('authorization') ?? '';
+  if (!/^Bearer .{20,}/.test(auth)) return false;
+  const u = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const { data, error } = await u.rpc('bp_is_manager');
+  return !error && data === true;
+}
 
 function romeOffsetMin(ms: number): number {
   const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', timeZoneName: 'shortOffset' }).formatToParts(new Date(ms)).find((x) => x.type === 'timeZoneName')?.value ?? 'GMT+1';
@@ -171,12 +182,14 @@ async function analyze(sb: any, id: number, buf: Uint8Array, mt: string) {
 function bg(p: Promise<unknown>) { try { (globalThis as any).EdgeRuntime.waitUntil(p); } catch { /* senza waitUntil: gira comunque */ } }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   const { data: hook } = await sb.from('bp_hooks').select('value').eq('key', 'call_secret').maybeSingle();
   const sent = req.headers.get('x-call-secret') ?? '';
-  if (!hook?.value || hook.value.length < 20 || sent !== hook.value) return json({ error: 'unauthorized' }, 401);
+  const phoneOk = !!hook?.value && hook.value.length >= 20 && sent === hook.value;
+  if (!phoneOk && !(Number(req.headers.get('x-redo-id') ?? 0) > 0 && await isManager(req))) return json({ error: 'unauthorized' }, 401);
 
   // rielaborazione di una bozza gia' salvata (file gia' nello storage)
   const redo = Number(req.headers.get('x-redo-id') ?? 0);
