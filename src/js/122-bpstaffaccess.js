@@ -249,3 +249,87 @@
   }, 300);
  })();
 })();
+/* b38.234: scheda «Account e ruoli» in Impostazioni (solo responsabile; in database scrive solo il manager, policy sp_write) */
+(function(){
+ if(window.__bpRolesCard) return; window.__bpRolesCard = true;
+ var ROLES = [['manager','👑 Manager · مدير'], ['cashier','💶 Cassa · كاشير'], ['kitchen','🍕 Cucina · مطبخ'], ['driver','🛵 Fattorino · سواق']];
+ var rows = [], msg = '', shown = false;
+ function me(){ return String(window.BP_EMAIL || '').toLowerCase(); }
+ function el2(tag, css, text){ var x = document.createElement(tag); if(css) x.style.cssText = css; if(text != null) x.textContent = text; return x; }
+ function pick(val){
+  var s = el2('select', 'width:100%;min-width:0;box-sizing:border-box;font-size:14px;font-weight:800');
+  var list = ROLES.slice(); if(val && !list.some(function(r){ return r[0] === val; })) list.push([val, val]);
+  list.forEach(function(r){ var o = el2('option', '', r[1]); o.value = r[0]; s.appendChild(o); });
+  s.value = val; return s;
+ }
+ function roleName(v){ var r = ROLES.filter(function(x){ return x[0] === v; })[0]; return r ? r[1] : v; }
+ function card(){
+  var c = document.getElementById('bpRolesSet'); if(c) return c;
+  var grid = document.querySelector('#settingsTab .bp-set-grid'); if(!grid) return null;
+  c = el2('div', 'border-top-color:#7c3aed'); c.className = 'bp-set-card'; c.id = 'bpRolesSet'; c.setAttribute('data-noar', '1'); c.setAttribute('translate', 'no');
+  grid.insertBefore(c, grid.firstChild); return c;
+ }
+ function done(text){ msg = text; load(); }
+ /* le scritture richiedono la riga di ritorno: se la policy blocca, non arriva nessun errore ma zero righe */
+ function write(q, okText){
+  Promise.resolve(q.select()).then(function(r){
+   if(r && r.error) done('❌ ' + r.error.message);
+   else if(!r || !r.data || !r.data.length) done('❌ ما اتحفظش: لازم تكون داخل بحساب مدير');
+   else done(okText);
+  }, function(){ done('❌ مفيش اتصال'); });
+ }
+ function draw(){
+  var c = card(); if(!c) return; c.textContent = '';
+  var head = el2('div'); head.className = 'bp-set-head';
+  var ico = el2('span', 'background:#f5f3ff;color:#7c3aed', '👥'); ico.className = 'bp-set-ico';
+  head.appendChild(ico); head.appendChild(el2('h3', '', 'Account e ruoli · الحسابات')); c.appendChild(head);
+  var p = el2('p', '', 'الدور بيتغيّر عند صاحب الحساب أول ما يعمل Refresh أو يدخل من جديد.'); p.className = 'bp-set-desc'; p.dir = 'rtl'; c.appendChild(p);
+  var box = el2('div', 'display:flex;flex-direction:column;gap:10px');
+  rows.forEach(function(r){
+   var mine = String(r.email).toLowerCase() === me();
+   var w = el2('div', 'border:1.5px solid #e5e7eb;border-radius:12px;padding:10px;background:#fff;min-width:0');
+   w.appendChild(el2('div', 'font-weight:800;font-size:13px;margin-bottom:6px;overflow-wrap:anywhere;direction:ltr;color:#111827', r.email + (mine ? ' (أنت)' : '')));
+   var line = el2('div', 'display:flex;gap:8px;align-items:center');
+   var s = pick(r.role); s.disabled = mine;
+   s.onchange = function(){
+    var v = s.value; if(!confirm('تخلي ' + r.email + ' = ' + roleName(v) + '؟')){ s.value = r.role; return; }
+    write(sb.from('staff_profiles').update({role: v}).eq('email', r.email), '✅ اتغيّر الدور');
+   };
+   line.appendChild(s);
+   if(!mine){
+    var d = el2('button', 'flex:0 0 auto;padding:8px 12px', '🗑️'); d.type = 'button'; d.className = 'secondary'; d.title = 'شيل الصلاحية';
+    d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
+    line.appendChild(d);
+   }
+   w.appendChild(line); box.appendChild(w);
+  });
+  var add = el2('div', 'border:1.5px dashed #c4b5fd;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0');
+  add.appendChild(el2('div', 'font-weight:900;font-size:13px;color:#5b21b6', '➕ حساب جديد'));
+  var em = el2('input', 'width:100%;min-width:0;box-sizing:border-box;direction:ltr;font-size:14px'); em.type = 'email'; em.placeholder = 'email@…'; em.autocapitalize = 'off';
+  var ns = pick('cashier'), b = el2('button', 'padding:10px;font-weight:900', 'إضافة · Aggiungi'); b.type = 'button'; b.className = 'green';
+  b.onclick = function(){
+   var v = em.value.trim().toLowerCase();
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ alert('اكتب الإيميل كامل'); return; }
+   if(rows.some(function(r){ return String(r.email).toLowerCase() === v; })){ alert('الحساب ده موجود فوق، غيّر دوره من القايمة'); return; }
+   if(!confirm('تضيف ' + v + ' = ' + roleName(ns.value) + '؟')) return;
+   write(sb.from('staff_profiles').insert({email: v, role: ns.value}), '✅ اتضاف');
+  };
+  add.appendChild(em); add.appendChild(ns); add.appendChild(b); box.appendChild(add);
+  if(msg) box.appendChild(el2('div', 'font-weight:800;font-size:13px;text-align:center', msg));
+  c.appendChild(box);
+ }
+ function load(){
+  if(typeof sb === 'undefined' || !sb) return;
+  Promise.resolve(sb.from('staff_profiles').select('email,role').order('email')).then(function(r){
+   if(r && !r.error && r.data) rows = r.data; else msg = '❌ الحسابات ما اتقرتش';
+   if(window.BP_ROLE === 'manager') draw();
+  }, function(){ msg = '❌ مفيش اتصال'; draw(); });
+ }
+ setInterval(function(){
+  var tab = document.getElementById('settingsTab'); if(!tab) return;
+  if(window.BP_ROLE !== 'manager'){ var c = document.getElementById('bpRolesSet'); if(c) c.remove(); shown = false; return; }
+  var vis = !tab.classList.contains('hidden');
+  if(vis && !shown){ msg = ''; load(); }
+  shown = vis;
+ }, 700);
+})();
