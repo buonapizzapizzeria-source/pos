@@ -4,7 +4,7 @@
  var H = document.documentElement;
  var st = document.createElement('style');
  st.textContent = 'html.bp-blind #csClosePanel .ux-hero,html.bp-blind #csDiff,html.bp-blind #csPosDiff,html.bp-blind #csPendBox,html.bp-blind #csDrawer .ux-row:nth-of-type(2),html.bp-blind #csPosExp,html.bp-blind .ux-more,html.bp-blind #uxKpis{display:none!important}' +
-  '#bpHistBtn{display:block;width:100%;margin:6px 0;min-height:44px;font-weight:900}#bpHistOv{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#bpHistOv .bx{background:#fff;color:#111827;width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px}#bpHistOv .it{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px;border:1.5px solid #ddd6cb;border-radius:12px;background:#fff;color:#111827;font-weight:700}#bpCallCfg{margin:12px 0}#bpCallCfg button,#bpCallCfg select{width:100%;min-height:48px;margin:6px 0 0;font-weight:900}';
+  '#bpHistBtn{display:block;width:100%;margin:6px 0;min-height:44px;font-weight:900}#bpHistOv{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#bpHistOv .bx{background:#fff;color:#111827;width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px}#bpHistOv .it{display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px;border:1.5px solid #ddd6cb;border-radius:12px;background:#fff;color:#111827;font-weight:700}#bpCallCfg{margin:12px 0;padding:14px;border:1.5px solid #e7d9bd;border-radius:16px;background:#fffdf8;color:#111827}#bpCallCfg button,#bpCallCfg select{width:100%;min-height:48px;margin:6px 0 0;font-weight:900}';
  document.head.appendChild(st);
 
  function P(){ var p = window.BP_PERMS; return p && !p.owner ? p : null; }
@@ -74,8 +74,8 @@
  function set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
  function card(){
   var host = document.getElementById('settingsTab'); if(!host || document.getElementById('bpCallCfg')) return;
-  var c = document.createElement('section'); c.id = 'bpCallCfg'; c.className = 'panel'; c.setAttribute('data-noar', '1'); c.dir = 'rtl';
-  c.innerHTML = '<h2>📞 المكالمات · Chiamate</h2><button type="button" class="secondary" data-k="bp_ct_sound"></button><button type="button" class="secondary" data-k="bp_ct_vib"></button>';
+  var c = document.createElement('div'); c.id = 'bpCallCfg'; c.setAttribute('data-noar', '1'); c.dir = 'rtl';
+  c.innerHTML = '<b style="display:block;font-size:17px">📞 المكالمات · Chiamate</b><button type="button" class="secondary" data-k="bp_ct_sound"></button><button type="button" class="secondary" data-k="bp_ct_vib"></button>';
   function paint(){
    c.querySelector('[data-k="bp_ct_sound"]').textContent = get('bp_ct_sound') === '0' ? '🔕 الصوت مقفول (الجهاز ده)' : '🔔 الصوت شغال (الجهاز ده)';
    c.querySelector('[data-k="bp_ct_vib"]').textContent = get('bp_ct_vib') === '0' ? '📴 الاهتزاز مقفول (الجهاز ده)' : '📳 الاهتزاز شغال (الجهاز ده)';
