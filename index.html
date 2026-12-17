@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-16-b38.237 (الحسابات والأجهزة بقوا جوه خزنة المالك بس، والحسابات الجديدة بتظهر لوحدها) -->
+<!-- BUILD: voice-v2026-12-16-b38.238 (تغيير كلمة سر أي حساب من خزنة المالك) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-16-b38.237";</script>
+<script>window.BP_BUILD="voice-v2026-12-16-b38.238";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.237
+ POS Pro v94 · b38.238
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -40089,6 +40089,33 @@ function matchIn(q, names, aliases){
    else done(okText);
   }, function(){ done('❌ مفيش اتصال'); });
  }
+ /* b38.238: il titolare cambia la password di un account (funzione vault-admin: cassaforte aperta) */
+ var PASS_ERR = {LOCKED:'الخزنة اتقفلت، اقفلها وافتحها تاني', FORBIDDEN:'مش مسموح', LENGTH:'كلمة السر من 8 لـ72 حرف', NOT_FOUND:'الحساب مش موجود', SELF:'حسابك إنت ما يتغيّرش من هنا'};
+ function passBox(w, email){
+  var open = el2('button', 'margin-top:8px;width:100%;padding:8px 12px', '🔑 كلمة سر جديدة'); open.type = 'button'; open.className = 'secondary';
+  open.onclick = function(){
+   var f = el2('div', 'margin-top:8px;display:flex;flex-direction:column;gap:8px');
+   var row = el2('div', 'display:flex;gap:8px'), i = el2('input', 'flex:1;min-width:0;direction:ltr'), eye = el2('button', 'flex:0 0 auto;padding:8px 12px', '👁️');
+   i.type = 'password'; i.autocomplete = 'new-password'; i.placeholder = '8+'; eye.type = 'button';
+   eye.onclick = function(){ i.type = i.type === 'password' ? 'text' : 'password'; };
+   var save = el2('button', 'padding:10px;font-weight:900', 'حفظ كلمة السر'); save.type = 'button'; save.className = 'green';
+   var out = el2('div', 'font-weight:800;font-size:13px;text-align:center');
+   save.onclick = function(){
+    if(i.value.length < 8){ out.textContent = PASS_ERR.LENGTH; return; }
+    if(!confirm('تغيّر كلمة سر ' + email + '؟')) return;
+    save.disabled = true; out.textContent = '…';
+    var end = function(t){ save.disabled = false; out.textContent = t; };
+    sb.functions.invoke('vault-admin', {body: {email: email, password: i.value}}).then(function(r){
+     if(!r.error){ i.value = ''; return end('✅ اتغيّرت'); }
+     var j = r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve({});
+     j.then(function(b){ end('❌ ' + (PASS_ERR[b.error] || b.detail || r.error.message)); }, function(){ end('❌ ' + r.error.message); });
+    }, function(){ end('❌ مفيش اتصال'); });
+   };
+   row.appendChild(i); row.appendChild(eye); f.appendChild(row); f.appendChild(save); f.appendChild(out);
+   w.replaceChild(f, open); i.focus();
+  };
+  w.appendChild(open);
+ }
  function draw(){
   var c = card(); if(!c) return; c.textContent = '';
   var p = el2('p', 'margin:0 0 10px;font-size:13px;font-weight:700;color:#667085', 'الدور بيتغيّر عند صاحب الحساب أول ما يعمل Refresh أو يدخل من جديد.'); p.dir = 'rtl'; c.appendChild(p);
@@ -40109,7 +40136,7 @@ function matchIn(q, names, aliases){
     d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
-   w.appendChild(line); box.appendChild(w);
+   w.appendChild(line); if(!mine) passBox(w, r.email); box.appendChild(w);
   });
   fresh.forEach(function(u){
    var w = el2('div', 'border:1.5px solid #fbbf24;border-radius:12px;padding:10px;background:#fffbeb;min-width:0;display:flex;flex-direction:column;gap:8px');
