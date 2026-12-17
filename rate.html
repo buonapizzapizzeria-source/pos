@@ -37,6 +37,13 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px
 .btn.warn{background:var(--bad)}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
 .ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-a{padding:0;overflow:hidden;gap:0}.ar-a img{width:100%;height:112px;object-fit:cover;display:block}.ar-a .ar-e{font-size:56px;line-height:112px;height:112px;font-weight:400}.ar-a em{font-style:normal;padding:10px 6px 12px;font-size:16px}.ar-h{display:flex;align-items:center;gap:10px;margin:8px 0 2px}.ar-b{font-size:22px!important;padding:6px 12px!important;border:2px solid var(--line)!important;border-radius:999px}.ar-c{display:flex;align-items:center;gap:10px;font:800 18px inherit;font-family:inherit}.ar-c img{width:48px;height:48px;border-radius:50%;object-fit:cover}.ar-c .ar-e{font-size:34px}.ar-c em{font-style:normal}:is(.card,#c):has(.s1) #ccNote,:is(.card,#c):has(.s1) .cc-cta,:is(.card,#c):has(.s1) #t,:is(.card,#c):has(.s1) #s,:is(.card,#c):has(.s1) #phBox,:is(.card,#c):has(.s1) .cc-ph,:is(.card,#c):has(.s1) #ccMsg{display:none!important}.ar-p{font-size:14px;padding:12px 6px}.ar-p span{font-size:34px}.ar-t.on{border-color:#e8590c;background:rgba(232,89,12,.12)}
+.sv-h{height:96px;margin:-6px -6px 6px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--line)}.sv-h img{width:100%;height:100%;object-fit:cover;display:block}
+.sv-d{display:flex;gap:8px;justify-content:center;margin:8px 0 12px}.sv-d i{width:34px;height:6px;border-radius:6px;background:var(--line)}.sv-d i.on{background:#e8590c}.sv-d i.ok{background:#16794b}
+.sv-w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}.sv-w button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:16px;padding:10px 4px;font:800 13px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.sv-w button span{font-size:30px}.sv-w button.on{border-color:#e8590c;background:rgba(232,89,12,.12)}
+.sv-r{margin:12px 0;text-align:center}.sv-q{font:800 16px inherit;font-family:inherit;margin-bottom:4px}.sv-s{display:flex;justify-content:center;gap:4px}.sv-s button{border:0;background:transparent;font-size:36px;line-height:1.1;padding:4px;cursor:pointer;filter:grayscale(1);opacity:.28;transition:transform .12s,opacity .12s}.sv-s button.on{filter:none;opacity:1;transform:scale(1.08)}
+.sv-l{display:flex;justify-content:space-between;font-size:12px;opacity:.65;padding:0 6px}
+.sv-n{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 2px}.sv-n button{width:calc((100% - 30px)/6)}.sv-n button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:10px 0;font:800 16px inherit;font-family:inherit;cursor:pointer}.sv-n button.on{background:linear-gradient(135deg,#e8590c,#c8102e);border-color:transparent;color:#fff}
+#svt{width:100%;margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:10px;font:inherit;font-family:inherit;resize:none;box-sizing:border-box}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 2px}
 .chips button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .chips button.on{border-color:var(--bad);background:var(--bad);color:#fff}
@@ -186,6 +193,42 @@ function paintStars(n){mood(n);var fs=document.getElementById('fcs');if(fs)fs.cl
 var TAGS=[['🍕','Pizza'],['😊','Servizio'],['⚡','Velocità'],['📦','Confezione'],['💰','Prezzo'],['🔥','Ben calda']],picked={},tmr=0;
 function shareUrl(){return location.href.replace(/rate\.html.*$/,'order.html')}
 function tagSave(){clearTimeout(tmr);tmr=setTimeout(async function(){var k=Object.keys(picked).filter(function(x){return picked[x]});var m=document.getElementById('sv');try{await save(rating,k.length?'Piaciuto: '+k.join(', '):'');if(m)m.textContent=k.length?'✓ Grazie, segnato!':''}catch(_){}},500)}
+/* b38.254: mini-sondaggio in 3 passi (stesse domande del questionario esterno), salvato in comment con submit_feedback (nessun SQL) */
+var sv={w:'',pz:0,mn:0,ar:0,pu:0,pr:0,np:-1,nt:''},svStep=0;
+var SVROWS={pz:['🍕','La pizza e il cibo','Migliorabile','Perfetto'],mn:['📱','Il menu sull’app era chiaro?','Migliorabile','Perfetto'],ar:['📦','All’arrivo si presentava bene?','Migliorabile','Perfetto'],pu:['🛵','La consegna è arrivata puntuale?','In ritardo','Puntuale'],pr:['💶','Il prezzo era in linea?','Molto caro','Giusto']};
+function svDots(){return '<div class="sv-d">'+[0,1,2].map(function(i){return '<i'+(i===svStep?' class="on"':i<svStep?' class="ok"':'')+'></i>'}).join('')+'</div>'}
+function svRow(k){var r=SVROWS[k];return '<div class="sv-r"><div class="sv-q">'+r[1]+'</div><div class="sv-s" data-k="'+k+'">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-sv="'+k+':'+i+'" class="'+(i<=sv[k]?'on':'')+'" aria-label="'+i+'">'+r[0]+'</button>'}).join('')+'</div><div class="sv-l"><span>'+r[2]+'</span><span>'+r[3]+'</span></div></div>'}
+function svHero(img,emo){return '<div class="sv-h"><img src="'+img+'" alt="" onerror="this.replaceWith(document.createTextNode(\''+emo+'\'))"></div>'}
+function survey(step){
+  svStep=step; var dom=sv.w==='domicilio', h='';
+  if(step===0){
+    h=svHero('img/cc-pizza.jpg','🍕')+'<h1>Com’è andata?</h1><p class="mut">Tre passi veloci: bastano pochi tocchi.</p>'+svDots()+
+      '<div class="sv-w">'+[['sala','🍽️','In pizzeria'],['asporto','🥡','Asporto'],['domicilio','🛵','A casa']].map(function(t){return '<button type="button" data-sv="w:'+t[0]+'" class="'+(sv.w===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'+svRow('pz')+svRow('mn')+(sv.w==='asporto'||sv.w==='domicilio'?svRow('ar'):'');
+  } else if(step===1){
+    h=svHero('img/cc-box.jpg','📦')+'<h1>Quasi fatto!</h1>'+svDots()+(dom?svRow('pu'):'')+svRow('pr');
+  } else {
+    h='<div class="hero"><div class="face pop">🥰</div></div><h1>Ci consiglieresti?</h1><p class="mut">Da 0 a 10, a un amico o un familiare</p>'+svDots()+
+      '<div class="sv-n">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(i){return '<button type="button" data-sv="np:'+i+'" class="'+(sv.np===i?'on':'')+'">'+i+'</button>'}).join('')+'</div><div class="sv-l"><span>Mai</span><span>Sempre</span></div>'+
+      '<textarea id="svt" rows="2" maxlength="120" placeholder="Vuoi dirci altro? (facoltativo)">'+esc(sv.nt)+'</textarea>';
+  }
+  h+='<button class="btn" type="button" data-sn="'+(step===2?'send':'next')+'">'+(step===2?'✓ Invia':'Avanti →')+'</button>'+(step>0?'<button class="btn ghost" type="button" data-sn="back">Indietro</button>':'<button class="btn ghost" type="button" data-sn="skip">Non ora</button>');
+  c.innerHTML=h;
+}
+function svText(){
+  var W={sala:'In pizzeria',asporto:'Asporto',domicilio:'A casa'},p=['Sondaggio'];
+  if(sv.w) p.push(W[sv.w]);
+  [['pz','Pizza'],['mn','Menu'],['ar','Arrivo'],['pu','Puntualità'],['pr','Prezzo']].forEach(function(x){ if(sv[x[0]]) p.push(x[1]+' '+sv[x[0]]+'/5') });
+  if(sv.np>=0) p.push('Consiglia '+sv.np+'/10');
+  if(sv.nt) p.push('«'+sv.nt+'»');
+  return p.join(' · ').slice(0,290);
+}
+function svBtn(){return '<button class="btn" type="button" data-sn="start" style="background:linear-gradient(135deg,#e8590c,#c8102e)">✨ Dicci com’è andata (30 secondi)</button>'}
+async function svSend(b){
+  var t=document.getElementById('svt'); if(t) sv.nt=(t.value||'').trim();
+  b.disabled=true;
+  try{ await save(rating||0,svText()); }catch(_){}
+  buzz([30,60,30]); c.innerHTML='<div class="hero"><div class="face pop">🎉</div></div><h1>Grazie, sei un grande!</h1><p class="mut">Ci aiuti a fare sempre meglio.</p>'+gLink();
+}
 function thanks(){
   var hi=rating>=4;
   if(hi){ confetti(); buzz([30,60,30,60,90]); }
@@ -193,7 +236,7 @@ function thanks(){
    (GOOGLE?'<a class="btn g" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a><div class="mut" style="margin-top:6px;font-size:12px">Ci vuole un minuto, ma per noi cambia tutto.</div>':'')+
    (hi?'<div class="sec"><h2>Cosa ti è piaciuto di più?</h2><div class="tags" id="tg">'+TAGS.map(function(t){return '<button type="button" data-tg="'+t[1]+'">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div><div class="saved" id="sv"></div></div>':'')+
    (hi&&navigator.share?'<button class="btn ghost" type="button" data-a="share">🎁 Fai conoscere il locale a un amico</button>':'')+
-   reportBtn('Qualcosa non va con l’ordine? Segnalalo');
+   svBtn()+reportBtn('Qualcosa non va con l’ordine? Segnalalo');
 }
 function form(low){
   lastLow=low; sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
@@ -204,7 +247,7 @@ function form(low){
   if(canReport()){probe();photoBox()}
 }
 function done(photoFail,sentComplaint){
-  c.innerHTML='<div class="tick">✓</div><h1>Grazie per avercelo detto 🙏</h1><p class="mut">Abbiamo ricevuto tutto e ti contatteremo presto, promesso.'+(photoFail?'<br>La foto non è partita: puoi mostrarcela al banco.':'')+'</p>'+gLink();
+  c.innerHTML='<div class="tick">✓</div><h1>Grazie per avercelo detto 🙏</h1><p class="mut">Abbiamo ricevuto tutto e ti contatteremo presto, promesso.'+(photoFail?'<br>La foto non è partita: puoi mostrarcela al banco.':'')+'</p>'+svBtn()+gLink();
 }
 async function save(r,comment){
   var x=await sb.rpc('submit_feedback',{p_token:token,p_rating:r,p_comment:comment||''});
@@ -246,6 +289,8 @@ async function vote(v,quick){
 c.onclick=async function(e){
   var b=e.target.closest('button,a'); if(!b) return;
   if(b.hasAttribute('data-r')&&!rating){ vote(+b.getAttribute('data-r')); return; }
+  if(b.hasAttribute('data-sv')){ var q=b.getAttribute('data-sv').split(':'),k=q[0],v=+q[1]; if(k==='w'){sv.w=q[1];survey(0);return} if(k==='np'){sv.np=v;c.querySelectorAll('.sv-n button').forEach(function(x){x.classList.toggle('on',x===b)});return} sv[k]=v; b.parentNode.querySelectorAll('button').forEach(function(x,i){x.classList.toggle('on',i<v)}); buzz(10); return; }
+  if(b.hasAttribute('data-sn')){ var a=b.getAttribute('data-sn'),tx=document.getElementById('svt'); if(tx) sv.nt=(tx.value||'').trim(); if(a==='start') survey(0); else if(a==='next') survey(svStep+1); else if(a==='back') survey(svStep-1); else if(a==='skip'){ rating>=4?thanks():(rating?form(true):home()); } else if(a==='send') svSend(b); return; }
   if(b.hasAttribute('data-ar')){ area=b.getAttribute('data-ar'); if(!area) sel=''; form(lastLow); return; }
   if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); c.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
   if(b.hasAttribute('data-tg')){var k=b.getAttribute('data-tg');picked[k]=!picked[k];b.classList.toggle('on',!!picked[k]);buzz(12);tagSave();return}
