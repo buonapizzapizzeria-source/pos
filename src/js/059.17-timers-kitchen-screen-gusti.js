@@ -339,7 +339,7 @@
  function jset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
  function r2(x){ return Math.round(x * 100) / 100; }
  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
- function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
  function E(s){ return esc(s); }
  function eur(n){ return euro(n); }
  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

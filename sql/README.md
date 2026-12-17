@@ -27,3 +27,4 @@
 | `vouchers_01.sql` | أكواد الخصم والهدايا (b38.23). منفصلة تمامًا عن الفيديلتا (wallet_*). على مشروع المحل. |
 | `vouchers_02_delete.sql` | b38.57: permesso di ELIMINARE i buoni (solo manager). NON eseguito automaticamente. |
 | `webhook_secret_01.sql` | 2026-12-16 · نقل سر الـwebhook من نص الدوال إلى bp_hooks (key='webhook_secret'). نُفّذ على Buona. |
+| `perms_01.sql` | b38.240 · صلاحيات كل حساب من خزنة المالك. اتنفّذ 17/12 بموافقة صاحب المحل. الرجوع `perms_01_rollback.sql`. |

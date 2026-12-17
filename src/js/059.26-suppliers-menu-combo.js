@@ -71,7 +71,7 @@ function E(s){ return esc(s); }
 function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
 function fq(n){ return String(Math.round(n * 1000) / 1000).replace('.', ','); }
 function B(){ return window.bp36 || null; }
-function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
 function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
 function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
 function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }

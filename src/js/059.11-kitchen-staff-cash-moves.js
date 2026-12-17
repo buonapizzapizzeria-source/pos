@@ -56,6 +56,7 @@ function bpApplyRole(role){
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
  /* b38.178: chi cucina vede solo la sua schermata (account pizzaiolo* = Pizzaiolo, altri cucina = Cucina) */
  var solo = (role === 'kitchen' || role === 'pizzaiolo') ? ((role === 'pizzaiolo' || /^pizzaiolo/.test(window.BP_EMAIL || '')) ? 'pz' : 'k') : '', tabs = solo ? ['kitchen'] : BP_TABS[role];
+ if(!solo && window.bpPermTabs) tabs = window.bpPermTabs(role, tabs); /* b38.240 */
  var cl = document.documentElement.classList; cl.toggle('bp-solo', !!solo); cl.toggle('bp-solo-k', solo === 'k'); cl.toggle('bp-solo-pz', solo === 'pz');
  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
@@ -63,12 +64,13 @@ function bpApplyRole(role){
  var h1 = document.querySelector('#allTab .topline h1'); if(h1){ if(!h1.hasAttribute('data-orig')) h1.setAttribute('data-orig', h1.textContent); h1.textContent = role === 'viewer' ? '👁️ Ordini di oggi · sola lettura' : h1.getAttribute('data-orig'); }
  }catch(e){ bpWarn(e); }
  var act = document.querySelector('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
+ if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(tabs.indexOf(BP_HOME[role]) < 0 && tabs.length ? tabs[0] : BP_HOME[role]); }
 }
 function bpAfterLogin(user){
  var email = ((user && user.email) || '').toLowerCase(), u = el('userEmail');
  if(u) u.setAttribute('data-base', u.textContent);
  window.BP_EMAIL = email;
+ if(window.bpPermsLoad) window.bpPermsLoad(email); /* b38.240 */
  var ck = 'bp_role_' + email, cached = null; try{ cached = localStorage.getItem(ck); }catch(e){ bpWarn(e); }
  bpApplyRole(cached || 'cashier');
  if(!sb || !email) return;

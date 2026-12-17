@@ -668,7 +668,9 @@
  };
 
  window.bpReportOpen = async function(which){
-  if(role() !== 'manager') return;
+  var can = window.bpCan || function(a, b, d){ return d; }, tot = !document.documentElement.classList.contains('bp-nototals'), att = can('staff','view', role() === 'manager');
+  if(!tot){ if(!att) return; which = 'att'; }
+  else if(role() !== 'manager' && !att) return;
   var m = $('bpRepModal'); if(m) m.remove();
   m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
   m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">🎛️ صمّم تقريرك</button><button type="button" data-tabr="att">👷 اليوميات</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';

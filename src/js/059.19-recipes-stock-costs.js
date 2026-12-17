@@ -13,7 +13,7 @@
  function B(){ return window.bp36 || null; }
  function cfg(){ var b = B(), c = b && b.cfg ? b.cfg() : null; return c || {}; }
  function recipes(){ var r = cfg().recipes; return (r && typeof r === 'object') ? r : {}; }
- function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
  function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
  function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
  function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
