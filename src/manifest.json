@@ -2790,6 +2790,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/356-bppermsjs.js"
+   ],
+   "open": "<script id=\"bpPermsJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

@@ -360,7 +360,7 @@
     d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
-   w.appendChild(line); if(!mine){ passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
+   w.appendChild(line); if(!mine){ if(window.bpPermsBox) window.bpPermsBox(w, r.email, r.role); passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
   });
   fresh.forEach(function(u){
    var w = el2('div', 'border:1.5px solid #fbbf24;border-radius:12px;padding:10px;background:#fffbeb;min-width:0;display:flex;flex-direction:column;gap:8px');

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-16-b38.239 (خزنة المالك: خروج من كل الأجهزة، وعرض كلمة السر، وسجل التغييرات · «خروج» بقى للجهاز ده بس) -->
+<!-- BUILD: voice-v2026-12-17-b38.240 (خزنة المالك: خروج من كل الأجهزة، وعرض كلمة السر، وسجل التغييرات · «خروج» بقى للجهاز ده بس) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-16-b38.239";</script>
+<script>window.BP_BUILD="voice-v2026-12-17-b38.240";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.239
+ POS Pro v94 · b38.240
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -20181,6 +20181,7 @@ function bpApplyRole(role){
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
  /* b38.178: chi cucina vede solo la sua schermata (account pizzaiolo* = Pizzaiolo, altri cucina = Cucina) */
  var solo = (role === 'kitchen' || role === 'pizzaiolo') ? ((role === 'pizzaiolo' || /^pizzaiolo/.test(window.BP_EMAIL || '')) ? 'pz' : 'k') : '', tabs = solo ? ['kitchen'] : BP_TABS[role];
+ if(!solo && window.bpPermTabs) tabs = window.bpPermTabs(role, tabs); /* b38.240 */
  var cl = document.documentElement.classList; cl.toggle('bp-solo', !!solo); cl.toggle('bp-solo-k', solo === 'k'); cl.toggle('bp-solo-pz', solo === 'pz');
  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
@@ -20188,12 +20189,13 @@ function bpApplyRole(role){
  var h1 = document.querySelector('#allTab .topline h1'); if(h1){ if(!h1.hasAttribute('data-orig')) h1.setAttribute('data-orig', h1.textContent); h1.textContent = role === 'viewer' ? '👁️ Ordini di oggi · sola lettura' : h1.getAttribute('data-orig'); }
  }catch(e){ bpWarn(e); }
  var act = document.querySelector('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
+ if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(tabs.indexOf(BP_HOME[role]) < 0 && tabs.length ? tabs[0] : BP_HOME[role]); }
 }
 function bpAfterLogin(user){
  var email = ((user && user.email) || '').toLowerCase(), u = el('userEmail');
  if(u) u.setAttribute('data-base', u.textContent);
  window.BP_EMAIL = email;
+ if(window.bpPermsLoad) window.bpPermsLoad(email); /* b38.240 */
  var ck = 'bp_role_' + email, cached = null; try{ cached = localStorage.getItem(ck); }catch(e){ bpWarn(e); }
  bpApplyRole(cached || 'cashier');
  if(!sb || !email) return;
@@ -25644,7 +25646,7 @@ openCartIngModal = function(key){
  function jset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
  function r2(x){ return Math.round(x * 100) / 100; }
  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
- function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
  function E(s){ return esc(s); }
  function eur(n){ return euro(n); }
  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -27189,7 +27191,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  function B(){ return window.bp36 || null; }
  function cfg(){ var b = B(), c = b && b.cfg ? b.cfg() : null; return c || {}; }
  function recipes(){ var r = cfg().recipes; return (r && typeof r === 'object') ? r : {}; }
- function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
  function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
  function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
  function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
@@ -30910,7 +30912,7 @@ function E(s){ return esc(s); }
 function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
 function fq(n){ return String(Math.round(n * 1000) / 1000).replace('.', ','); }
 function B(){ return window.bp36 || null; }
-function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
 function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
 function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
 function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
@@ -40171,7 +40173,7 @@ function matchIn(q, names, aliases){
     d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
-   w.appendChild(line); if(!mine){ passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
+   w.appendChild(line); if(!mine){ if(window.bpPermsBox) window.bpPermsBox(w, r.email, r.role); passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
   });
   fresh.forEach(function(u){
    var w = el2('div', 'border:1.5px solid #fbbf24;border-radius:12px;padding:10px;background:#fffbeb;min-width:0;display:flex;flex-direction:column;gap:8px');
@@ -57341,7 +57343,9 @@ try{(function(){
  };
 
  window.bpReportOpen = async function(which){
-  if(role() !== 'manager') return;
+  var can = window.bpCan || function(a, b, d){ return d; }, tot = !document.documentElement.classList.contains('bp-nototals'), att = can('staff','view', role() === 'manager');
+  if(!tot){ if(!att) return; which = 'att'; }
+  else if(role() !== 'manager' && !att) return;
   var m = $('bpRepModal'); if(m) m.remove();
   m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
   m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">🎛️ صمّم تقريرك</button><button type="button" data-tabr="att">👷 اليوميات</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';
@@ -57559,8 +57563,9 @@ try{(function(){
     var h = '', issues = 0, add = function(cls, t, b){ if(cls !== 'ok') issues++; h += box(cls, t, b); };
     /* b38.220 · ملخص اليوم + الأونلاين اللي لسه ما اتأكدش (قبل التقفيل) */
     var sum = function(l){ return l.reduce(function(t, o){ return t + cents(o.total); }, 0); };
+    var noTot = document.documentElement.classList.contains('bp-nototals'); /* b38.240 */
     var onl = all.filter(function(o){ return String(o.source || '').toLowerCase() === 'online'; }), onlP = all.filter(function(o){ return o.online_pending; });
-    h += box('', '📊 ' + L('Riepilogo del giorno', 'ملخص اليوم'), '<div class="ln"><span>' + L('Ordini', 'الأوردرات') + ': <b>' + all.length + '</b> · ' + L('Totale', 'الإجمالي') + ': <b>' + eu(sum(all)) + '</b></span></div>'
+    if(!noTot) h += box('', '📊 ' + L('Riepilogo del giorno', 'ملخص اليوم'), '<div class="ln"><span>' + L('Ordini', 'الأوردرات') + ': <b>' + all.length + '</b> · ' + L('Totale', 'الإجمالي') + ': <b>' + eu(sum(all)) + '</b></span></div>'
       + '<div class="ln"><span>💶 ' + L('Contanti', 'كاش') + ': <b>' + eu(sum(cash)) + '</b> · 💳 ' + L('Carta', 'كارت') + ': <b>' + eu(sum(card)) + '</b></span></div>'
       + (onl.length ? '<div class="ln"><span>🌐 Online: <b>' + onl.length + '</b> · ' + eu(sum(onl)) + '</span></div>' : ''));
     if(onlP.length) add('warn', '🌐 ' + onlP.length + ' ' + L('ordini online da confermare', 'أوردر أونلاين لسه ما اتأكدش'), onlP.slice(0, 15).map(function(o){ return line(o, '<span>' + esc(st(o)) + '</span>'); }).join(''));
@@ -58967,7 +58972,7 @@ try{(function(){
  var TBL = {orders:['🧾','أوردر'], menu:['🍕','المنيو'], cash_days:['💶','اليومية'], staff_ledger:['👷','حساب العمال'], staff_workers:['👷','العمال'],
   staff_profiles:['👥','الأدوار'], staff_access:['🕐','إجازات ومواعيد'], customers:['📇','الزبائن'], shop_settings:['🏪','بيانات المحل'],
   purchases:['🛒','المشتريات'], vouchers:['🎟️','القسائم'], voucher_settings:['🎟️','إعدادات القسائم'], bp36_data:['⚙️','الإعدادات'], extras_config:['➕','الإضافات'], accounts:['🔑','الحساب']};
- var OP = {INSERT:['أضاف','#067647','#ecfdf3'], UPDATE:['عدّل','#175cd3','#eff8ff'], DELETE:['مسح','#b42318','#fef3f2'], PASS:['غيّر كلمة السر','#b54708','#fffaeb'], VIEW:['عرض كلمة السر','#6941c6','#f4f3ff'], SIGNOUT:['خرّج من كل الأجهزة','#b42318','#fef3f2']};
+ var OP = {INSERT:['أضاف','#067647','#ecfdf3'], UPDATE:['عدّل','#175cd3','#eff8ff'], DELETE:['مسح','#b42318','#fef3f2'], PASS:['غيّر كلمة السر','#b54708','#fffaeb'], VIEW:['عرض كلمة السر','#6941c6','#f4f3ff'], PERMS:['غيّر الصلاحيات','#6941c6','#f4f3ff'], SIGNOUT:['خرّج من كل الأجهزة','#b42318','#fef3f2']};
  var F = {status:'الحالة', total_amount:'الإجمالي', total:'الإجمالي', price_normal:'السعر', price_maxi:'سعر Maxi', name:'الاسم', active:'ظاهر', role:'الدور', email:'الحساب',
   customer_name:'الزبون', customer_phone:'التليفون', phone:'التليفون', address:'العنوان', delivery_address:'العنوان', delivery_fee:'التوصيل', payment_method:'الدفع', paid_at:'وقت الدفع',
   order_type:'نوع الأوردر', order_number:'رقم الأوردر', requested_time:'الوقت المطلوب', general_notes:'ملاحظات', notes:'ملاحظات', note:'ملاحظة', scheduled_at:'الموعد',
@@ -59199,6 +59204,125 @@ try{(function(){
  window.addEventListener('keydown', function(e){ if(root && e.key === 'Escape') close(); });
  /* uscita dall'account: la cassaforte si chiude da sola */
  setInterval(function(){ var app = document.getElementById('app'); if(root && app && app.classList.contains('hidden')) close(); }, 1000);
+})();
+</script>
+<script id="bpPermsJs">/* b38.240 · صلاحيات كل حساب (sql/perms_01.sql). القفل الحقيقي في القاعدة؛ هنا إخفاء/إظهار الشاشات ومحرر المالك. */
+(function(){
+ if(window.__bpPerms) return; window.__bpPerms = 1;
+ var H = document.documentElement, email = '', timer = null, last = '';
+ var st = document.createElement('style');
+ st.textContent = 'html.bp-nototals #uxKpis,html.bp-nototals #cassaCards,html.bp-nototals #cassaTopProducts,html.bp-nototals #cassaBreakdown,html.bp-nototals .ux-more,html.bp-nototals #rpBody,html.bp-nototals .bp-rep-only,html.bp-nototals [data-tabr="build"],html.bp-nototals #analyticsTab,html.bp-nototals [data-tab="analytics"],html.bp-nototals #bpRepCard [data-r="build"]{display:none!important}';
+ document.head.appendChild(st);
+ function key(){ return 'bp_perms_' + email; }
+ window.bpCan = function(item, act, dflt){
+  var P = window.BP_PERMS; if(!P || P.owner) return dflt;
+  var v = P.perms && P.perms[item] && P.perms[item][act];
+  return v === undefined || v === null ? dflt : !!v;
+ };
+ window.bpPermTabs = function(role, tabs){
+  var t = tabs.slice(), P = window.BP_PERMS;
+  if(!P || P.owner || role === 'viewer') return t;
+  function set(name, item, act){
+   var v = window.bpCan(item, act, null), i = t.indexOf(name);
+   if(v === false && i >= 0) t.splice(i, 1);
+   if(v === true && i < 0) t.push(name);
+  }
+  if(!P.totals){ var an = t.indexOf('analytics'); if(an >= 0) t.splice(an, 1); }
+  set('cassa', 'cash', 'view'); set('menu', 'menu', 'edit'); set('purchases', 'purchases', 'view'); set('settings', 'settings', 'edit');
+  if(window.bpCan('orders', 'view', true) === false) t = t.filter(function(x){ return ['new','orders','kitchen','pizzaiolo','all','credit','drivers','calls'].indexOf(x) < 0; });
+  return t.length ? t : ['turni'];
+ };
+ function use(P){
+  window.BP_PERMS = P;
+  H.classList.toggle('bp-nototals', !!P && !P.totals);
+  var sig = JSON.stringify(P); if(sig === last) return; last = sig;
+  try{ if(typeof bpApplyRole === 'function' && window.BP_ROLE) bpApplyRole(window.BP_ROLE); }catch(e){ console.warn('[perms]', e); }
+ }
+ function fetchPerms(){
+  if(!email || typeof sb === 'undefined' || !sb) return;
+  var who = email;
+  Promise.resolve(sb.rpc('bp_my_perms')).then(function(r){
+   if(who !== email || !r) return;
+   if(r.error){ if(r.error.code === 'PGRST202') use(null); return; } /* قاعدة من غير الملف: السلوك القديم */
+   if(!r.data || typeof r.data.totals !== 'boolean') return;
+   try{ localStorage.setItem(key(), JSON.stringify(r.data)); }catch(e){}
+   use(r.data);
+  }, function(){});
+ }
+ window.bpPermsLoad = function(em){
+  email = em || ''; last = '';
+  var c = null; try{ c = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){}
+  window.BP_PERMS = c; H.classList.toggle('bp-nototals', !c || !c.totals); /* لحد ما القاعدة ترد: الإجماليات مخفية */
+  setTimeout(fetchPerms, 0); clearInterval(timer); timer = setInterval(fetchPerms, 60000);
+ };
+ if(window.BP_EMAIL) window.bpPermsLoad(window.BP_EMAIL);
+
+ /* ---- محرر المالك (جوه الخزنة) ---- */
+ var ACT = {view:'يشوف', edit:'يعدّل', add:'يضيف', cancel:'يلغي', 'delete':'يمسح'};
+ var ROWS = [['orders','🧾 الأوردرات',['view','add','edit','cancel','delete']], ['totals','💰 الإجماليات',['view']], ['cash','💶 الكاسة واليومية',['view','edit']],
+  ['staff','👷 العمال',['view','edit']], ['menu','🍕 المنيو والأسعار',['edit']], ['purchases','🛒 المشتريات',['view','edit']], ['vouchers','🎟️ القسائم',['view','edit']],
+  ['complaints','⚠️ الشكاوى',['view','edit']], ['access','🕐 الإجازات',['view','edit']], ['customers','📇 الزبائن',['view','edit']], ['settings','⚙️ الإعدادات',['edit']]];
+ function all(fn){ var o = {}; ROWS.forEach(function(r){ r[2].forEach(function(a){ var v = fn(r[0], a); if(v === null) return; (o[r[0]] = o[r[0]] || {})[a] = v; }); }); return o; }
+ var TPL = [
+  ['↩️ الافتراضي', function(){ return null; }],
+  ['⭐ مدير كامل', function(){ return true; }],
+  ['🌙 مدير وردية', function(i, a){
+    if(i === 'totals' || i === 'staff' || i === 'menu' || i === 'settings') return false;
+    if((i === 'orders' && a === 'delete') || (a === 'edit' && (i === 'purchases' || i === 'access'))) return false;
+    return true; }],
+  ['📊 محاسب (قراءة بس)', function(i, a){ return a === 'view'; }]
+ ];
+ function el(tag, css, text){ var x = document.createElement(tag); if(css) x.style.cssText = css; if(text != null) x.textContent = text; return x; }
+ function button(text, css, fn){ var b = el('button', 'margin:0;border-radius:10px;border:1.5px solid #ddd6cb;font-weight:900;' + css, text); b.type = 'button'; b.className = 'secondary'; b.onclick = fn; return b; }
+ function why(e){ return /LOCKED/.test(e && e.message || '') ? 'الخزنة اتقفلت، افتحها تاني' : (e && e.message) || 'مفيش اتصال'; }
+ window.bpPermsBox = function(w, account, role){
+  var open = button('🧩 الصلاحيات', 'margin-top:8px;width:100%;padding:8px 12px', function(){
+   open.disabled = true;
+   Promise.resolve(sb.rpc('bp_vault_perms_get', {p_email: account})).then(function(r){
+    open.disabled = false;
+    if(r.error){ alert(why(r.error)); return; }
+    editor(r.data || {});
+   }, function(){ open.disabled = false; alert('مفيش اتصال'); });
+  });
+  function editor(P){
+   var f = el('div', 'margin-top:8px;border-top:1px dashed #ddd6cb;padding-top:8px;display:flex;flex-direction:column;gap:8px'), sel = [];
+   f.dir = 'rtl';
+   if(role === 'kitchen' || role === 'driver') f.appendChild(el('div', 'font-size:12.5px;font-weight:800;color:#b54708', 'المطبخ والسواق محكومين بدورهم كمان: عشان تديهم أكتر غيّر الدور.'));
+   var tp = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px');
+   TPL.forEach(function(t){ tp.appendChild(button(t[0], 'padding:9px 6px;font-size:13px', function(){
+     var v = all(t[1]); sel.forEach(function(s){ var x = v[s._i] && v[s._i][s._a]; s.value = x === undefined || (s._i === 'totals' && !x) ? '' : String(x); paint(s); }); })); });
+   f.appendChild(tp);
+   function paint(s){ s.style.background = s.value === 'true' ? '#ecfdf3' : s.value === 'false' ? '#fef3f2' : '#fff'; }
+   ROWS.forEach(function(r){
+    var c = el('div', 'border:1px solid #eee7dd;border-radius:12px;padding:8px');
+    c.appendChild(el('div', 'font-weight:900;font-size:14px;margin-bottom:6px;color:#111827', r[1]));
+    var g = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px');
+    r[2].forEach(function(a){
+     var lab = el('label', 'display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:800;color:#667085;min-width:0;margin:0', ACT[a]);
+     var s = el('select', 'width:100%;height:40px;margin:0;border-radius:10px;border:1.5px solid #ddd6cb;font-weight:800;font-size:13px;color:#111827;padding:0 6px');
+     var opts = r[0] === 'totals' ? [['','لأ (افتراضي)'],['true','أيوه']] : [['','حسب دوره'],['true','أيوه'],['false','لأ']];
+     opts.forEach(function(o){ var x = el('option', '', o[1]); x.value = o[0]; s.appendChild(x); });
+     var cur = P[r[0]] && P[r[0]][a]; s.value = cur === undefined || cur === null || (r[0] === 'totals' && !cur) ? '' : String(cur);
+     s._i = r[0]; s._a = a; s.onchange = function(){ paint(s); }; paint(s); sel.push(s); lab.appendChild(s); g.appendChild(lab);
+    });
+    c.appendChild(g); f.appendChild(c);
+   });
+   var out = el('div', 'font-weight:900;font-size:13px;text-align:center;min-height:18px');
+   var save = button('حفظ الصلاحيات', 'padding:12px;font-size:15px', function(){
+    var v = {}; sel.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s.value === 'true'; });
+    if(!confirm('تحفظ صلاحيات ' + account + '؟')) return;
+    save.disabled = true; out.textContent = '…';
+    Promise.resolve(sb.rpc('bp_vault_perms_set', {p_email: account, p_perms: v})).then(function(r){
+     save.disabled = false;
+     if(r.error){ out.textContent = '❌ ' + why(r.error); return; }
+     out.textContent = r.data && r.data.ok ? '✅ اتحفظت (بتوصل جهازه خلال دقيقة)' : '❌ ما اتحفظتش';
+    }, function(){ save.disabled = false; out.textContent = '❌ مفيش اتصال'; });
+   });
+   save.className = 'green'; f.appendChild(save); f.appendChild(out);
+   w.replaceChild(f, open);
+  }
+  w.appendChild(open);
+ };
 })();
 </script>
 </body>
