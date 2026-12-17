@@ -1174,3 +1174,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - سجل الزبون `bp_customer_history` (3 افتراضي، بيتسجل `HIST`). الترقيم من `bp_day_rank`.
 - العد الأعمى إخفاء شاشة بس. صوت واهتزاز المكالمات لكل جهاز. وضع Gemini في `bp36_data.call_cfg`، ومحتاج تحديث دالة `call-draft`.
 - الرجوع: `sql/past_01_rollback.sql`.
+
+## D296 · عدد أجهزة الحساب (b38.242، 17/12)
+- بموافقة «نفّذ»: `sql/devlimit_01.sql` (migration devlimit_01). من غير اختيار = من غير حد. آخر دخول يفضل، والأقدم يخرج (trigger على `auth.sessions`، وأي غلطة فيه ما توقفش الدخول). المالك مستثنى.
+- التطبيق بيخرج خلال دقيقة (`bp_session_alive`)؛ توكن الجلسة القديمة بيفضل صالح في القاعدة لحد ما ينتهي (ساعة تقريباً).
+- الرجوع: `sql/devlimit_01_rollback.sql`.

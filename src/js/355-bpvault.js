@@ -6,7 +6,7 @@
  var TBL = {orders:['🧾','أوردر'], menu:['🍕','المنيو'], cash_days:['💶','اليومية'], staff_ledger:['👷','حساب العمال'], staff_workers:['👷','العمال'],
   staff_profiles:['👥','الأدوار'], staff_access:['🕐','إجازات ومواعيد'], customers:['📇','الزبائن'], shop_settings:['🏪','بيانات المحل'],
   purchases:['🛒','المشتريات'], vouchers:['🎟️','القسائم'], voucher_settings:['🎟️','إعدادات القسائم'], bp36_data:['⚙️','الإعدادات'], extras_config:['➕','الإضافات'], accounts:['🔑','الحساب']};
- var OP = {INSERT:['أضاف','#067647','#ecfdf3'], UPDATE:['عدّل','#175cd3','#eff8ff'], DELETE:['مسح','#b42318','#fef3f2'], PASS:['غيّر كلمة السر','#b54708','#fffaeb'], VIEW:['عرض كلمة السر','#6941c6','#f4f3ff'], PERMS:['غيّر الصلاحيات','#6941c6','#f4f3ff'], SIGNOUT:['خرّج من كل الأجهزة','#b42318','#fef3f2']};
+ var OP = {INSERT:['أضاف','#067647','#ecfdf3'], UPDATE:['عدّل','#175cd3','#eff8ff'], DELETE:['مسح','#b42318','#fef3f2'], PASS:['غيّر كلمة السر','#b54708','#fffaeb'], VIEW:['عرض كلمة السر','#6941c6','#f4f3ff'], HIST:['فتح سجل زبون','#344054','#f2f4f7'], DEVLIM:['غيّر عدد الأجهزة','#6941c6','#f4f3ff'], DEVOUT:['خرج جهاز (حد الأجهزة)','#b54708','#fffaeb'], PERMS:['غيّر الصلاحيات','#6941c6','#f4f3ff'], SIGNOUT:['خرّج من كل الأجهزة','#b42318','#fef3f2']};
  var F = {status:'الحالة', total_amount:'الإجمالي', total:'الإجمالي', price_normal:'السعر', price_maxi:'سعر Maxi', name:'الاسم', active:'ظاهر', role:'الدور', email:'الحساب',
   customer_name:'الزبون', customer_phone:'التليفون', phone:'التليفون', address:'العنوان', delivery_address:'العنوان', delivery_fee:'التوصيل', payment_method:'الدفع', paid_at:'وقت الدفع',
   order_type:'نوع الأوردر', order_number:'رقم الأوردر', requested_time:'الوقت المطلوب', general_notes:'ملاحظات', notes:'ملاحظات', note:'ملاحظة', scheduled_at:'الموعد',
