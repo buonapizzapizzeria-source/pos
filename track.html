@@ -115,6 +115,7 @@ h1{font-size:22px;margin:0 0 4px}
 .qzr{margin:12px 0 0;font-size:14.5px;line-height:1.45}.qzr:empty{display:none}
   .cc-ph{flex:1;display:block;text-align:center;border:2px dashed #b9bfca;border-radius:12px;padding:12px 6px;font-weight:800;cursor:pointer}
 .cc-cta{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-bottom:14px;background:#e8590c;color:#fff;font:800 16px/1.35 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.35)}
+.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-h{text-align:center}
 .cc-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .cc-r button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .cc-r button.on{border-color:#e8590c;background:#e8590c;color:#fff}
@@ -469,7 +470,21 @@ window.addEventListener('focus', load);
    Il link Google resta visibile per tutti: questo si aggiunge, non lo sostituisce. */
 (function(){
   var box=document.getElementById('ccBox'); if(!box||!token) return;
-  var info=null, open=false, sel='', sent=false, busy=false, sig='';
+  var info=null, open=false, sel='', area='', sent=false, busy=false, sig='';
+  var AREAS=[['pizza','🍕','Pizza'],['kebab','🌯','Kebab'],['panino','🥙','Panino / Piadina'],['box','🥡','Box'],['fritti','🍟','Fritti'],['altro','🛵','Consegna / altro']];
+  function areaOf(r){ var m=String(r.code||'').match(/^(pizza|kebab|panino|piadina|box|fritti)_/); if(m) return m[1]==='piadina'?'panino':m[1]; var k={cold:'pizza',burnt_raw:'pizza',damaged_box:'box'}[r.code]; return k||(/pizza/i.test(r.label||'')?'pizza':'altro'); }
+  function chipsOf(rs){ return rs.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join(''); }
+  /* b38.251: prima «dove» (un tocco: pizza, kebab, panino, box, fritti), poi «cosa»; con poche voci resta l'elenco unico */
+  function pick(rs,cls){
+    var g={}; rs.forEach(function(r){ var a=areaOf(r); (g[a]=g[a]||[]).push(r); });
+    var ar=AREAS.filter(function(a){return g[a[0]]});
+    if(ar.length<2||rs.length<5) return '<div class="'+cls+'">'+chipsOf(rs)+'</div>';
+    if(!g[area]) area='';
+    if(!area) return '<div class="ar-g">'+ar.map(function(a){return '<button type="button" class="ar-t" data-ar="'+a[0]+'"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join('')+'</div>';
+    var cur=AREAS.filter(function(a){return a[0]===area})[0];
+    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">← '+cur[1]+' '+cur[2]+' · cambia</button></div><div class="'+cls+'">'+chipsOf(g[area])+'</div>';
+  }
+
   /* b38.121: foto del cliente (funzione cc-photo). Il riquadro compare solo se la funzione risponde. */
   var canPhoto=false, pic=null, photoFail=false, probed=false;
   function probe(){ if(probed) return; probed=true;
@@ -502,7 +517,7 @@ window.addEventListener('focus', load);
     if(!info||!info.show){ box.innerHTML=''; return; }
     if(!info.can_send){ box.innerHTML='<div class="card" style="text-align:center">✅ Segnalazione ricevuta, ce ne stiamo occupando.</div>'; return; }
     if(!open){ box.innerHTML='<button type="button" class="cc-cta" data-cca="open">🆘 Qualcosa non va con il tuo ordine?<br>Dillo prima a noi: rimediamo subito</button>'; return; }
-    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong><div class="cc-r">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>'+
+    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong>'+pick(info.reasons,'cc-r')+
       '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">Invia segnalazione</button></div>';
     if(canPhoto) addPhoto();
   }
@@ -513,7 +528,8 @@ window.addEventListener('focus', load);
   }
   box.addEventListener('click',async function(e){
     var b=e.target.closest('button'); if(!b) return;
-    if(b.getAttribute('data-cca')==='open'){ open=true; sel=info.reasons.length===1?info.reasons[0].code:''; paint(); return; }
+    if(b.getAttribute('data-cca')==='open'){ open=true; area=''; sel=info.reasons.length===1?info.reasons[0].code:''; paint(); return; }
+    if(b.hasAttribute('data-ar')){ area=b.getAttribute('data-ar'); if(!area) sel=''; paint(); return; }
     if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); box.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
     if(b.getAttribute('data-cca')!=='send'||busy) return;
     var msg=document.getElementById('ccMsg');

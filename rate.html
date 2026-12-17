@@ -36,6 +36,7 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px
 .btn[disabled]{opacity:.55}
 .btn.warn{background:var(--bad)}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.ar-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ar-t{border:2px solid var(--line);background:transparent;color:inherit;border-radius:18px;padding:14px 8px;font:800 16px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.ar-t span{font-size:38px;line-height:1.1}.ar-b{border:0;background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;opacity:.75;cursor:pointer;padding:6px 0}.ar-h{text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 2px}
 .chips button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
 .chips button.on{border-color:var(--bad);background:var(--bad);color:#fff}
@@ -118,7 +119,21 @@ var GOOGLE=String(TPL.get('restaurant.reviewUrl','')||'');
 var sb=TPL.supabase();
 TPL.applyBranding({title:'Come è andata?'});
 var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c');
-var rating=0,name='',info=null,canPhoto=false,probed=false,pic=null,sel='',busy=false;
+var rating=0,name='',info=null,canPhoto=false,probed=false,pic=null,sel='',area='',lastLow=false,busy=false;
+var AREAS=[['pizza','🍕','Pizza'],['kebab','🌯','Kebab'],['panino','🥙','Panino / Piadina'],['box','🥡','Box'],['fritti','🍟','Fritti'],['altro','🛵','Consegna / altro']];
+  function areaOf(r){ var m=String(r.code||'').match(/^(pizza|kebab|panino|piadina|box|fritti)_/); if(m) return m[1]==='piadina'?'panino':m[1]; var k={cold:'pizza',burnt_raw:'pizza',damaged_box:'box'}[r.code]; return k||(/pizza/i.test(r.label||'')?'pizza':'altro'); }
+  function chipsOf(rs){ return rs.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join(''); }
+  /* b38.251: prima «dove» (un tocco: pizza, kebab, panino, box, fritti), poi «cosa»; con poche voci resta l'elenco unico */
+  function pick(rs,cls){
+    var g={}; rs.forEach(function(r){ var a=areaOf(r); (g[a]=g[a]||[]).push(r); });
+    var ar=AREAS.filter(function(a){return g[a[0]]});
+    if(ar.length<2||rs.length<5) return '<div class="'+cls+'">'+chipsOf(rs)+'</div>';
+    if(!g[area]) area='';
+    if(!area) return '<div class="ar-g">'+ar.map(function(a){return '<button type="button" class="ar-t" data-ar="'+a[0]+'"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join('')+'</div>';
+    var cur=AREAS.filter(function(a){return a[0]===area})[0];
+    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">← '+cur[1]+' '+cur[2]+' · cambia</button></div><div class="'+cls+'">'+chipsOf(g[area])+'</div>';
+  }
+
 var FACE=['😋','😞','😕','😐','😊','😍'],LBL=['','Pessimo','Così così','Ok','Buono','Fantastico!'];
 
 function mood(n){document.body.className=n?'m'+n:''}
@@ -180,8 +195,8 @@ function thanks(){
    reportBtn('Qualcosa non va con l’ordine? Segnalalo');
 }
 function form(low){
-  sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
-  var chips=canReport()?'<div class="chips">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>':'';
+  lastLow=low; sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
+  var chips=canReport()?pick(info.reasons,'chips'):'';
   c.innerHTML=(low?'<div class="face">😔</div><h1>Ci dispiace davvero 💛</h1><p class="mut">Raccontaci cosa non è andato: lo leggiamo noi, di persona, e rimediamo.</p>':'<div class="face">🆘</div><h1>Cosa è successo?</h1><p class="mut">Dillo prima a noi: rimediamo subito.</p>')+
     chips+'<textarea id="t" rows="4" maxlength="'+(canReport()?300:500)+'" placeholder="'+(low?'Cosa possiamo migliorare?':'Dettagli (facoltativo)')+'"></textarea><div id="phBox"></div><div class="err" id="em"></div><button class="btn'+(low?'':' warn')+'" id="s" type="button">Invia</button>'+
     (low?'':'<button class="btn ghost" type="button" data-a="back">Indietro</button>');
@@ -230,10 +245,11 @@ async function vote(v,quick){
 c.onclick=async function(e){
   var b=e.target.closest('button,a'); if(!b) return;
   if(b.hasAttribute('data-r')&&!rating){ vote(+b.getAttribute('data-r')); return; }
+  if(b.hasAttribute('data-ar')){ area=b.getAttribute('data-ar'); if(!area) sel=''; form(lastLow); return; }
   if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); c.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
   if(b.hasAttribute('data-tg')){var k=b.getAttribute('data-tg');picked[k]=!picked[k];b.classList.toggle('on',!!picked[k]);buzz(12);tagSave();return}
   if(b.getAttribute('data-a')==='share'){try{navigator.share({title:document.title,text:'Prova questa pizzeria 🍕',url:shareUrl()})}catch(_){}return}
-  if(b.getAttribute('data-a')==='report'){ form(false); return; }
+  if(b.getAttribute('data-a')==='report'){ area=''; form(false); return; }
   if(b.getAttribute('data-a')==='back'){ rating?thanks():home(); return; }
   if(b.id==='s'){ send(rating>0&&rating<4); }
 };
