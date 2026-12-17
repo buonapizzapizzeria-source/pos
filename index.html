@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-17-b38.243 (مسودة المكالمة بتتثبت حتى لو فيه طلب مفتوح) -->
+<!-- BUILD: voice-v2026-12-17-b38.244 (أزرار الجنب في التابلت الأفقي باينة فوق) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-17-b38.243";</script>
+<script>window.BP_BUILD="voice-v2026-12-17-b38.244";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.243
+ POS Pro v94 · b38.244
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -58433,10 +58433,18 @@ try{(function(){
   '#bpShiftBtn.bpEdgeOut,#bpShopVoiceBtn.bpEdgeOut,#bpCarBtn.bpEdgeOut{transform:none;opacity:1}' +
   '@keyframes cdEdge{to{opacity:.55}}';
  document.head.appendChild(est);
+  /* b38.244 · تابلت أفقي: مش على الحافة. باينين بالكامل في الصف العلوي الفاضي، ولمسة واحدة */
+ var LAND = '(orientation:landscape) and (min-width:1100px)';
+ var lst = document.createElement('style');
+ lst.textContent = '@media ' + LAND + '{#bpCdPill,#bpCdPill.parked,#bpCtPill,#bpCtPill.parked,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{left:auto!important;bottom:auto!important;top:calc(2px + env(safe-area-inset-top))!important;height:42px!important;min-height:42px!important;margin:0!important;border-radius:12px!important;transform:none!important;opacity:1!important}' +
+  '#bpCdPill#bpCdPill,#bpCtPill#bpCtPill{padding:0 6px!important;font-size:13px!important;line-height:1.15!important;overflow:hidden;animation:none!important}' +
+  '#bpCdPill#bpCdPill{width:150px!important;right:8px!important}#bpCtPill#bpCtPill{width:200px!important;right:164px!important}' +
+  '#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{width:56px!important;font-size:22px!important}#bpCarBtn{right:372px!important}#bpShopVoiceBtn{right:434px!important}#bpShiftBtn{right:496px!important}}';
+ document.head.appendChild(lst);
  function edgeBtn(e){ try{ return e.target && e.target.closest ? e.target.closest(EDGE_SEL) : null; }catch(_){ return null; } }
  function edgeArm(b){ clearTimeout(b.__et); b.__et = setTimeout(function(){ b.classList.remove('bpEdgeOut'); }, 4000); }
  document.addEventListener('pointerdown', function(e){
-  var b = edgeBtn(e); if(!b) return;
+  var b = edgeBtn(e); if(!b || (window.matchMedia && matchMedia(LAND).matches)) return;
   if(!b.classList.contains('bpEdgeOut')){ b.__tk = Date.now(); b.classList.add('bpEdgeOut'); }
   edgeArm(b);
  }, true);
