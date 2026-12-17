@@ -74,16 +74,16 @@
  function beep(n){
   var a = ctxAudio();
   try{ for(var i = 0; a && i < n; i++){ var o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = i % 2 ? 880 : 1180; g.gain.value = 0.35; o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * 0.28); o.stop(a.currentTime + i * 0.28 + 0.18); } }catch(e){}
-  try{ navigator.vibrate && navigator.vibrate([400, 150, 400]); }catch(e){}
+  try{ ls('bp_ct_vib') !== '0' && navigator.vibrate && navigator.vibrate([400, 150, 400]); }catch(e){}
  }
  function say(txt){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'it-IT'; setTimeout(function(){ speechSynthesis.speak(u); }, 1500); }catch(e){} }
  function alerts(){
-  var d = due(); if(!d.length || ls(SND) === '0' || Date.now() < +(ls(MUTE) || 0)) return;
+  var d = due(); if(!d.length || Date.now() < +(ls(MUTE) || 0) || (ls(SND) === '0' && ls('bp_ct_vib') === '0')) return;
   var old = age(d[0].t), every = old >= 10 ? 60000 : 120000;
   if(Date.now() - lastAlert < every) return; lastAlert = Date.now();
-  beep(old >= 10 ? 6 : 3);
+  beep(ls(SND) === '0' ? 0 : old >= 10 ? 6 : 3);
   var f = d[0];
-  say('Attenzione. ' + (d.length > 1 ? d.length + ' chiamate senza ordine. La prima' : 'Chiamata senza ordine') + (f.name ? ', ' + f.name : '') + ', ' + old + ' minuti fa.');
+  if(ls(SND) !== '0') say('Attenzione. ' + (d.length > 1 ? d.length + ' chiamate senza ordine. La prima' : 'Chiamata senza ordine') + (f.name ? ', ' + f.name : '') + ', ' + old + ' minuti fa.');
  }
 
  /* ---------- الشاشة ---------- */
@@ -112,7 +112,7 @@
   var on = ls(SND) !== '0', muted = Date.now() < +(ls(MUTE) || 0);
   var h = '<div class="ct-box"><div class="ct-h"><b>📞 مكالمات مستنية قرارك</b><span><button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="ct-l">' +
    (OPEN.map(cardHtml).join('') || '<div class="ct-ok">👍 مفيش مكالمة من غير طلب</div>') + (SOFT.length ? '<div class="ct-sep">اتصلوا تاني بعد الطلب</div>' + SOFT.map(cardHtml).join('') : '') +
-   '</div><div class="ct-f"><button type="button" data-a="snd">' + (on ? '🔔 الصوت شغال على الجهاز ده' : '🔕 الصوت مقفول على الجهاز ده') + '</button>' + (on ? '<button type="button" data-a="mute">' + (muted ? 'ساكت · رجّع الصوت' : 'اسكت 10 دقايق') + '</button>' : '') + '</div></div>';
+   '</div><div class="ct-f"><button type="button" data-a="vib">' + (ls('bp_ct_vib') === '0' ? '📴 الاهتزاز مقفول' : '📳 الاهتزاز شغال') + '</button><button type="button" data-a="snd">' + (on ? '🔔 الصوت شغال على الجهاز ده' : '🔕 الصوت مقفول على الجهاز ده') + '</button>' + (on ? '<button type="button" data-a="mute">' + (muted ? 'ساكت · رجّع الصوت' : 'اسكت 10 دقايق') + '</button>' : '') + '</div></div>';
   if(h !== lastHtml){ lastHtml = h; var l = m.querySelector('.ct-l'), y = l ? l.scrollTop : 0; m.innerHTML = h; m.querySelector('.ct-l').scrollTop = y; }
  }
  function close(){ var m = $('bpCtSheet'); if(m) m.remove(); lastHtml = ''; }
@@ -127,6 +127,7 @@
   var a = b.getAttribute('data-a'), card = b.closest('.ct-c');
   if(a === 'x') return close();
   if(a === 'park'){ PK.set('ct', true); close(); return paint(); }
+  if(a === 'vib'){ ls('bp_ct_vib', ls('bp_ct_vib') === '0' ? '1' : '0'); return sheet(); }
   if(a === 'snd'){ ls(SND, ls(SND) === '0' ? '1' : '0'); return sheet(); }
   if(a === 'mute'){ ls(MUTE, Date.now() < +(ls(MUTE) || 0) ? null : String(Date.now() + 600000)); try{ speechSynthesis.cancel(); }catch(_){} return sheet(); }
   if(!card) return;

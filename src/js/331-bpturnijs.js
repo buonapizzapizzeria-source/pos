@@ -165,6 +165,7 @@
     '<div class="tn-2"><button type="button" class="tn-sec" data-tn="print" data-id="'+h.id+'">🖨️ '+L('Stampa','طباعة')+'</button>'+(h.id===lastId?'<button type="button" class="tn-sec" data-tn="void" data-id="'+h.id+'">↩️ '+L('Annulla (rifare)','إلغاء وإعادة')+'</button>':'')+'</div></div>';
   }).join(''):'<div class="tn-h">'+L('Ancora nessuna consegna.','لا توجد تسليمات بعد.')+'</div>')+'</details></div>';
  }
+ function blind(){return !!(window.bpBlind&&window.bpBlind())}
  function paint(){
   if(!S||!$('tnOv'))return;
   var o=$('tnOv'),top=o.scrollTop,lock=S.step===2,dis=lock?' disabled':'';
@@ -180,7 +181,11 @@
    (lock?(S.moves.length?'':'<small>—</small>'):'<div class="tn-2"><select id="tnMvT"><option value="spesa">🧾 '+L('Spesa','مصروف')+'</option><option value="prel">🏦 '+L('Prelievo','سحب')+'</option></select><input id="tnMvA" inputmode="decimal" placeholder="€"></div><input id="tnMvR" placeholder="'+L('Motivo','السبب')+'" maxlength="60" style="margin-top:6px"><button type="button" class="tn-sec" data-tn="mvadd">➕ '+L('Aggiungi uscita','إضافة مصروف')+'</button>')+
    '<div class="tn-big">'+inp('tnCounted',L('Contanti contati nel cassetto (€)','الكاش المعدود في الدرج (€)'),S.counted,'inputmode="decimal" placeholder="0,00"'+dis)+'</div>'+
    '<div style="margin-top:10px">'+(lock?'<button type="button" class="tn-sec" data-tn="back">✏️ '+L('Correggi / riconta','تعديل / إعادة العد')+'</button>':'<button type="button" class="tn-go" data-tn="reveal">👁️ '+L('Mostra il risultato','أظهر النتيجة')+'</button>')+'</div></div>';
-  if(lock&&S.res){
+  if(lock&&S.res&&blind()){
+   h+='<div class="tn-c">🙈 '+L('Conteggio registrato. Il risultato non è visibile.','العد اتسجل. النتيجة مش ظاهرة.')+'</div>'+pendHtml(S.res.pend,S.res.pendTotal)+
+    '<div class="tn-c"><label for="tnNotes">📝 '+L('Note di consegna','ملاحظات التسليم')+'</label><textarea id="tnNotes" rows="3" maxlength="800">'+E(S.notes)+'</textarea></div>'+
+    '<button type="button" class="tn-go" data-tn="save">✅ '+L('Conferma la consegna','تأكيد التسليم')+'</button><div style="height:9px"></div>';
+  }else if(lock&&S.res){
    var c=S.res,f=S.form;
    h+='<div class="tn-diff'+dcls(c.diff)+'">'+dtxt(c.diff)+'</div>';
    if(c.full)h+='<div class="tn-warn">⚠️ '+L('Troppi ordini: il conto può essere incompleto.','عدد الطلبات كبير: قد يكون الحساب ناقصاً.')+'</div>';
@@ -193,7 +198,7 @@
     '<div class="tn-c"><label for="tnNotes">📝 '+L('Note di consegna','ملاحظات التسليم')+'</label><textarea id="tnNotes" rows="3" maxlength="800">'+E(S.notes)+'</textarea></div>'+
     '<button type="button" class="tn-go" data-tn="save">✅ '+L('Conferma la consegna','تأكيد التسليم')+'</button><div style="height:9px"></div>';
   }
-  h+=histHtml();
+  h+=blind()?'':histHtml();
   var was=$('tnHist')&&$('tnHist').open;
   shell(h);
   if(was)$('tnHist').open=true;
@@ -250,7 +255,7 @@
    st.hist=[ins.data].concat(r.hist);
    st.step=1;st.res=null;st.first=null;st.moves=[];st.counted='';st.notes='';st.float=String(f.counted).replace('.',',');st.from=f.to;st.to='';st.shift=f.shift==='mattina'?'sera':'mattina';
    var saved=ins.data;
-   shell('<div class="tn-diff">✅ '+L('Consegna salvata','تم حفظ التسليم')+'</div><div class="tn-c">'+E(saved.from_name)+' → '+E(saved.to_name)+'<br>'+line(L('Contanti consegnati','الكاش المُسلَّم'),eur(saved.counted_cash))+line(L('Differenza','الفرق'),dtxt(Number(saved.difference)))+line(L('Non pagati riportati','غير مدفوع مُرحَّل'),(saved.pending||[]).length+' · '+eur(saved.pending_total))+'</div><button type="button" class="tn-go" data-tn="print" data-id="'+saved.id+'">🖨️ '+L('Stampa la ricevuta','طباعة الإيصال')+'</button><button type="button" class="tn-sec" data-tn="reload">🗂️ '+L('Registro','السجل')+'</button>');
+   shell('<div class="tn-diff">✅ '+L('Consegna salvata','تم حفظ التسليم')+'</div><div class="tn-c">'+E(saved.from_name)+' → '+E(saved.to_name)+'<br>'+line(L('Contanti consegnati','الكاش المُسلَّم'),eur(saved.counted_cash))+(blind()?'':line(L('Differenza','الفرق'),dtxt(Number(saved.difference))))+line(L('Non pagati riportati','غير مدفوع مُرحَّل'),(saved.pending||[]).length+' · '+eur(saved.pending_total))+'</div>'+(blind()?'':'<button type="button" class="tn-go" data-tn="print" data-id="'+saved.id+'">🖨️ '+L('Stampa la ricevuta','طباعة الإيصال')+'</button>')+'<button type="button" class="tn-sec" data-tn="reload">🗂️ '+L('Registro','السجل')+'</button>');
   }catch(e){alert(L('NON salvato. Controlla la connessione e riprova.','لم يُحفظ. تأكد من الإنترنت وحاول ثانية.')+'\n'+String(e&&e.message||e).slice(0,140))}
   finally{busy=false}
  }

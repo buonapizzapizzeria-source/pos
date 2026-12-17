@@ -161,15 +161,15 @@
  function chime(n){
   var a = ctxA();
   try{ for(var i = 0; a && i < n; i++){ var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = [880, 1175, 1568][i % 3]; g.gain.value = 0.3; o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * 0.2); o.stop(a.currentTime + i * 0.2 + 0.15); } }catch(e){}
-  try{ navigator.vibrate && navigator.vibrate([200, 100, 200]); }catch(e){}
+  try{ ls('bp_ct_vib') !== '0' && navigator.vibrate && navigator.vibrate([200, 100, 200]); }catch(e){}
  }
  function alerts(list){
-  if(!list.length || ls(SND) === '0' || Date.now() < +(ls(MUTE) || 0)) return;
+  if(!list.length || (ls(SND) === '0' && ls('bp_ct_vib') === '0') || Date.now() < +(ls(MUTE) || 0)) return;
   var fresh = list.filter(function(r){ return !seen[r.id]; });
   list.forEach(function(r){ seen[r.id] = 1; });
   if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
-  if(fresh.length){ lastAlert = Date.now(); chime(3); return; }
-  if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(2); }
+  if(fresh.length){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 3); return; }
+  if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 2); }
  }
 
  /* b38.208 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */

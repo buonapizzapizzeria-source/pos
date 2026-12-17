@@ -27,7 +27,8 @@
  function use(P){
   window.BP_PERMS = P;
   H.classList.toggle('bp-nototals', !!P && !P.totals);
-  var sig = JSON.stringify(P); if(sig === last) return; last = sig;
+  var sig = JSON.stringify(P); try{ if(window.bpPermsApplied) window.bpPermsApplied(); }catch(e){ console.warn('[perms]', e); }
+  if(sig === last) return; last = sig;
   try{ if(typeof bpApplyRole === 'function' && window.BP_ROLE) bpApplyRole(window.BP_ROLE); }catch(e){ console.warn('[perms]', e); }
  }
  function fetchPerms(){
@@ -45,13 +46,14 @@
   email = em || ''; last = '';
   var c = null; try{ c = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){}
   window.BP_PERMS = c; H.classList.toggle('bp-nototals', !c || !c.totals); /* لحد ما القاعدة ترد: الإجماليات مخفية */
+  try{ if(window.bpPermsApplied) window.bpPermsApplied(); }catch(e){}
   setTimeout(fetchPerms, 0); clearInterval(timer); timer = setInterval(fetchPerms, 60000);
  };
  if(window.BP_EMAIL) window.bpPermsLoad(window.BP_EMAIL);
 
  /* ---- محرر المالك (جوه الخزنة) ---- */
  var ACT = {view:'يشوف', edit:'يعدّل', add:'يضيف', cancel:'يلغي', 'delete':'يمسح'};
- var ROWS = [['orders','🧾 الأوردرات',['view','add','edit','cancel','delete']], ['totals','💰 الإجماليات',['view']], ['cash','💶 الكاسة واليومية',['view','edit']],
+ var ROWS = [['orders','🧾 الأوردرات',['view','add','edit','cancel','delete']], ['past','📅 أوردرات الأيام اللي فاتت',['view']], ['totals','💰 الإجماليات',['view']], ['cash','💶 الكاسة واليومية',['view','edit']],
   ['staff','👷 العمال',['view','edit']], ['menu','🍕 المنيو والأسعار',['edit']], ['purchases','🛒 المشتريات',['view','edit']], ['vouchers','🎟️ القسائم',['view','edit']],
   ['complaints','⚠️ الشكاوى',['view','edit']], ['access','🕐 الإجازات',['view','edit']], ['customers','📇 الزبائن',['view','edit']], ['settings','⚙️ الإعدادات',['edit']]];
  function all(fn){ var o = {}; ROWS.forEach(function(r){ r[2].forEach(function(a){ var v = fn(r[0], a); if(v === null) return; (o[r[0]] = o[r[0]] || {})[a] = v; }); }); return o; }
@@ -99,9 +101,20 @@
     });
     c.appendChild(g); f.appendChild(c);
    });
+   function extra(title, key, field, opts){
+    var lab = el('label', 'display:flex;flex-direction:column;gap:4px;font-weight:900;font-size:14px;margin:0;color:#111827', title);
+    var s = el('select', 'width:100%;height:44px;margin:0;border-radius:10px;border:1.5px solid #ddd6cb;font-weight:800;color:#111827');
+    opts.forEach(function(o){ var x = el('option', '', o[1]); x.value = o[0]; s.appendChild(x); });
+    var cur = P[key] && P[key][field]; s.value = cur === undefined || cur === null ? '' : String(cur);
+    s._i = key; s._a = field; extras.push(s); lab.appendChild(s); f.appendChild(lab);
+   }
+   var extras = [];
+   extra('🕘 سجل الزبون (لما الأيام اللي فاتت مقفولة)', 'hist', 'n', [['','آخر 3 أوردرات'],['1','آخر أوردر'],['5','آخر 5'],['10','آخر 10'],['0','من غير سجل']]);
+   extra('💶 عد الدرج', 'blind', 'on', [['','ظاهر: يشوف المتوقع'],['true','أعمى: يكتب اللي معدود بس']]);
    var out = el('div', 'font-weight:900;font-size:13px;text-align:center;min-height:18px');
    var save = button('حفظ الصلاحيات', 'padding:12px;font-size:15px', function(){
     var v = {}; sel.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s.value === 'true'; });
+    extras.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s._a === 'n' ? Number(s.value) : true; });
     if(!confirm('تحفظ صلاحيات ' + account + '؟')) return;
     save.disabled = true; out.textContent = '…';
     Promise.resolve(sb.rpc('bp_vault_perms_set', {p_email: account, p_perms: v})).then(function(r){
