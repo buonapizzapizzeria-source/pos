@@ -3,6 +3,7 @@
 // v4: x-file-name opzionale. v5: analisi in background (202), timeout per modello, rielaborazione con x-redo-id.
 // v6: prompt piu' rigoroso (conta ogni articolo, quantita' ripetute, controlli incrociati) + controlli lato server sulla confidenza. supabase-js fissato a 2.45.4.
 // v7: durante l'analisi status='new' con draft NULL (il vincolo call_drafts_status_check non ammette 'processing'); l'app nasconde le bozze senza draft.
+// v12: call_cfg (bp36_data) من إعدادات المدير: 'backup' = موديل واحد والتاني احتياطي؛ غير كده موديلين مع بعض.
 // v11: «حلّل تاني» dal POS (JWT del titolare/manager, CORS) oltre al segreto del telefono; 5o modello di riserva.
 // v10: due modelli subito in parallelo; regola piu' severa per i "senza".
 // v9: velocita' (thinking 'low', modelli in parallelo dopo 12s, pulizia in background), 409 sui doppioni, registro call_review, note call_hints.
@@ -116,7 +117,7 @@ async function askModel(model: string, parts: unknown, schema: unknown, signal: 
 }
 
 // parte dal primo modello; aggiunge il successivo dopo HEDGE_MS di silenzio o subito se uno fallisce
-function firstAnswer(parts: unknown, schema: unknown): Promise<{ out: any; model: string; errs: string[] }> {
+function firstAnswer(parts: unknown, schema: unknown, backup = false): Promise<{ out: any; model: string; errs: string[] }> {
   return new Promise((resolve) => {
     const errs: string[] = [], stop = new AbortController();
     let next = 0, running = 0, done = false, timer: number | undefined;
@@ -132,7 +133,7 @@ function firstAnswer(parts: unknown, schema: unknown): Promise<{ out: any; model
         if (next < MODELS.length) launch(); else if (!running) finish(null, '');
       });
     };
-    launch(); launch(); // v10: i primi due modelli partono insieme
+    launch(); if (!backup) launch(); // v10: i primi due modelli partono insieme (v12: in 'backup' il secondo solo dopo HEDGE_MS o errore)
   });
 }
 
@@ -162,7 +163,8 @@ async function analyze(sb: any, id: number, buf: Uint8Array, mt: string) {
     // frasi approvate dal titolare dopo la revisione (bp_hooks key='call_hints')
     const { data: hints } = await sb.from('bp_hooks').select('value').eq('key', 'call_hints').maybeSingle();
     const extra = hints?.value ? `\n8) Note della pizzeria (seguile):\n${String(hints.value).slice(0, 2000)}` : '';
-    const res = await firstAnswer([{ text: prompt + extra }, { inline_data: { mime_type: mt, data: b64(buf) } }], schema);
+    const { data: ccfg } = await sb.from('bp36_data').select('data').eq('key', 'call_cfg').maybeSingle();
+    const res = await firstAnswer([{ text: prompt + extra }, { inline_data: { mime_type: mt, data: b64(buf) } }], schema, ccfg?.data?.mode === 'backup');
     const metrics = { draft_id: id, model: res.model || null, analyze_ms: Date.now() - t0, bytes: buf.length, dur_sec: audioDurSec(buf), tries: res.errs.join(' | ').slice(0, 800) || null };
     let out = res.out;
     if (!out) {
