@@ -127,5 +127,29 @@
    w.replaceChild(f, open);
   }
   w.appendChild(open);
+  devBox(w, account);
  };
+ /* b38.242 · عدد أجهزة الحساب (sql/devlimit_01.sql): آخر دخول هو اللي يفضل */
+ function devBox(w, account){
+  var lab = el('label', 'display:flex;align-items:center;gap:8px;margin:8px 0 0;font-weight:900;font-size:13.5px;color:#111827', '📱 الأجهزة');
+  var s = el('select', 'flex:1;height:42px;margin:0;border-radius:10px;border:1.5px solid #ddd6cb;font-weight:800;color:#111827');
+  [[0,'من غير حد'],[1,'جهاز واحد'],[2,'جهازين'],[3,'3 أجهزة'],[4,'4 أجهزة'],[5,'5 أجهزة']].forEach(function(o){ var x = el('option', '', o[1]); x.value = o[0]; s.appendChild(x); });
+  s.disabled = true; lab.appendChild(s); w.appendChild(lab);
+  var cur = '0';
+  Promise.resolve(sb.rpc('bp_vault_devlimit_get', {p_email: account})).then(function(r){
+   if(r.error){ if(r.error.code === 'PGRST202') lab.remove(); return; }
+   cur = String(r.data || 0); s.value = cur; s.disabled = false;
+  }, function(){});
+  s.onchange = function(){
+   var n = Number(s.value);
+   if(n && !confirm(account + ': الحد ' + n + '. أي جهاز زيادة (الأقدم) هيخرج دلوقتي. تمام؟')){ s.value = cur; return; }
+   s.disabled = true;
+   Promise.resolve(sb.rpc('bp_vault_devlimit_set', {p_email: account, p_n: n})).then(function(r){
+    s.disabled = false;
+    if(r.error || !r.data || !r.data.ok){ s.value = cur; alert(r.error ? why(r.error) : 'ما اتحفظش'); return; }
+    cur = s.value;
+    if(r.data.out) alert('خرج ' + r.data.out + ' (خلال دقيقة)');
+   }, function(){ s.disabled = false; s.value = cur; alert('مفيش اتصال'); });
+  };
+ }
 })();
