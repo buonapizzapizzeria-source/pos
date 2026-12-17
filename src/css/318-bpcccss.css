@@ -80,3 +80,17 @@ body:has(#bpCcAdm) #bpCcOnline{display:none}
 #bpCcAdm .cc-oid{border:0;background:#eef4ff;color:#3538cd;font:inherit;font-weight:800;padding:3px 9px;border-radius:9px;min-height:30px}
 #allOrders .order.cc-flash{animation:ccFlash 3s ease-out}
 @keyframes ccFlash{0%,30%{box-shadow:0 0 0 4px #e8590c,0 0 24px #e8590c99}100%{box-shadow:0 0 0 0 #e8590c00}}
+/* b38.255: reparti con foto + problemi a tessere (come la pagina cliente) */
+#bpCcModal .ar-a{padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;min-height:0;gap:0}
+#bpCcModal .ar-a img{width:100%;height:92px;object-fit:cover;display:block}
+#bpCcModal .ar-a .ar-e{font-size:48px;line-height:92px;height:92px;text-align:center;font-weight:400}
+#bpCcModal .ar-a em{font-style:normal;padding:8px 4px 10px;font-size:15px;text-align:center}
+#bpCcModal .ar-p{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;padding:10px 6px;min-height:92px}
+#bpCcModal .ar-p span{font-size:32px;line-height:1.1}
+#bpCcModal .ar-p.on{background:#e8590c;color:#fff}
+#bpCcModal .ar-h{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+#bpCcModal .ar-b{font-size:22px;min-height:44px;padding:4px 14px}
+#bpCcModal .ar-c{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+#bpCcModal .ar-c img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+#bpCcModal .ar-c em{font-style:normal}
+#bpCcModal .ar-c .ar-e{font-size:32px}

@@ -156,6 +156,19 @@ try{(function(){
 
  /* ---------- registrazione reclamo (un tocco) ---------- */
  function close(){var m=$('bpCcModal');if(m)m.remove()}
+ /* b38.255: stessa scelta della pagina cliente: prima il reparto (foto del menu), poi il problema; nota, foto e compensazione dopo */
+ var AREAS=[['pizza','🍕','Pizza','img/cc-pizza.jpg'],['kebab','🌯','Kebab','img/cc-kebab.jpg'],['panino','🥙','Panino / Piadina','img/cc-panino.jpg'],['box','🥡','Box','img/cc-box.jpg'],['fritti','🍟','Fritti','img/cc-fritti.jpg'],['altro','🛵',L('Consegna / altro','توصيل / أخرى'),'']];
+ function areaOf(r){var m=String(r.code||'').match(/^(pizza|kebab|panino|piadina|box|fritti)_/);if(m)return m[1]==='piadina'?'panino':m[1];var k={cold:'pizza',burnt_raw:'pizza',damaged_box:'box'}[r.code];return k||(/pizza/i.test(r.label_it||'')?'pizza':'altro')}
+ function aimg(a){return a[3]?'<img src="'+a[3]+'" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+a[1]+'\'))">':'<b class="ar-e">'+a[1]+'</b>'}
+ function pickHtml(area,selId){
+  var g={};reasons.forEach(function(r){(g[areaOf(r)]=g[areaOf(r)]||[]).push(r)});
+  var ar=AREAS.filter(function(a){return g[a[0]]});
+  if(ar.length<2||reasons.length<5)return '<div class="g">'+reasons.map(function(r){return '<button type="button" data-r="'+r.id+'"'+(r.id===selId?' class="on"':'')+'>'+esc(reasonLabel(r))+'</button>'}).join('')+'</div>';
+  if(!g[area])area='';
+  if(!area)return '<div class="g ar-g s1">'+ar.map(function(a){return '<button type="button" class="ar-a" data-ar="'+a[0]+'">'+aimg(a)+'<em>'+esc(a[2])+'</em></button>'}).join('')+'</div>';
+  var cur=AREAS.filter(function(a){return a[0]===area})[0];
+  return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">←</button><span class="ar-c">'+aimg(cur)+'<em>'+esc(cur[2])+'</em></span></div><div class="g ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-p'+(r.id===selId?' on':'')+'" data-r="'+r.id+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(L(r.label_it,r.label_ar))+'</button>'}).join('')+'</div>';
+ }
  /* o = {order, phone, source, complaint} */
  async function openSheet(o){
   if(!allowed())return toast(L('Solo cassa o responsabile.','للكاشير أو المدير فقط.'));
@@ -169,13 +182,14 @@ try{(function(){
   }
   close();
   var m=document.createElement('div');m.id='bpCcModal';m.setAttribute('data-noar','1');
-  var sel={reason:edit?edit.id:null,comp:'',val:''};
+  var sel={reason:edit?edit.id:null,comp:'',val:''}, area='';
   var h='<div class="in"><h3>⚠️ '+(edit?L('Compensazione','تعويض الشكوى'):L('Registra reclamo','تسجيل شكوى'))+(order?' #'+esc(order.id):'')+(phone?' · '+esc(phone):'')+'</h3>';
   if(!edit){
-   h+='<div class="g">'+reasons.map(function(r){return '<button type="button" data-r="'+r.id+'">'+esc(reasonLabel(r))+'</button>'}).join('')+'</div>';
+   h+='<div id="bpCcPick">'+pickHtml('',null)+'</div><div id="bpCcRest"'+(reasons.length<5?'':' hidden')+'>';
    if(last.length)h+='<select id="bpCcOrd">'+last.map(function(x){return '<option value="'+x.id+'">#'+x.id+' · '+date(x.created_at)+' · '+money(x.total)+'</option>'}).join('')+'<option value="">'+L('Senza ordine','بدون طلب')+'</option></select>';
    h+='<input id="bpCcNote" maxlength="500" placeholder="'+L('Nota breve','ملاحظة مختصرة')+'">';
    if(photoOn)h+='<div id="bpCcPhotoSlot"></div>';
+   h+='</div>';
   }
   h+='<div class="g"><button type="button" data-c="" class="on">🕓 '+L('Lascia aperto','اتركها مفتوحة')+'</button>'+Object.keys(CTYPES).map(function(t){return '<button type="button" data-c="'+t+'">'+L(CTYPES[t][0],CTYPES[t][1])+'</button>'}).join('')+'</div>'
    +'<input id="bpCcVal" inputmode="decimal" placeholder="'+L('Valore (€ o %)','القيمة (€ أو %)')+'" hidden><div class="msg" id="bpCcMsg"></div>'
@@ -190,7 +204,8 @@ try{(function(){
   m.addEventListener('click',async function(e){
    e.stopPropagation();
    var b=e.target.closest('button');if(!b)return;
-   if(b.hasAttribute('data-r')){sel.reason=Number(b.getAttribute('data-r'));m.querySelectorAll('[data-r]').forEach(function(x){x.classList.toggle('on',x===b)});var r=reasons.filter(function(x){return x.id===sel.reason})[0];$('bpCcMsg').textContent=r&&r.default_comp_type?L('Suggerito: ','المقترح: ')+compLabel({comp_type:r.default_comp_type,comp_value:r.default_comp_value}):'';return}
+   if(b.hasAttribute('data-ar')){area=b.getAttribute('data-ar');if(!area){sel.reason=null;var rs0=$('bpCcRest');if(rs0&&reasons.length>=5)rs0.hidden=true}$('bpCcPick').innerHTML=pickHtml(area,sel.reason);return}
+   if(b.hasAttribute('data-r')){sel.reason=Number(b.getAttribute('data-r'));var rs1=$('bpCcRest');if(rs1)rs1.hidden=false;m.querySelectorAll('[data-r]').forEach(function(x){x.classList.toggle('on',x===b)});var r=reasons.filter(function(x){return x.id===sel.reason})[0];$('bpCcMsg').textContent=r&&r.default_comp_type?L('Suggerito: ','المقترح: ')+compLabel({comp_type:r.default_comp_type,comp_value:r.default_comp_value}):'';return}
    if(b.hasAttribute('data-c')){var t=b.getAttribute('data-c'),rs=reasons.filter(function(x){return x.id===sel.reason})[0];return setComp(t,rs&&rs.default_comp_type===t?rs.default_comp_value:null)}
    if(b.getAttribute('data-x')==='close')return close();
    if(saving)return;
