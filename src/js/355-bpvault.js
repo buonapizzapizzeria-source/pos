@@ -40,6 +40,7 @@
  + '#bpVault .btn.sec{background:#fff!important;color:#111827!important;border:1.5px solid #ddd6cb}'
  + '#bpVault .lock{max-width:380px;margin:auto;display:flex;flex-direction:column;gap:12px;text-align:center;padding:8px 0}'
  + '#bpVault .lock .big{font-size:56px;line-height:1.1}#bpVault .lock h3{margin:0;font-size:20px;font-weight:900}#bpVault .lock input{text-align:center;direction:ltr}'
+ + '#bpRolesSet button{min-height:44px;border-radius:12px;border:0;background:#f2f4f7!important;color:#101828!important;font-weight:900;margin:0}#bpRolesSet button.green{background:#067647!important;color:#fff!important}'
  + '#bpVault .err{color:#b42318;font-weight:800;font-size:14px;min-height:20px}'
  + '#bpVault .empty{text-align:center;color:#98a2b3;font-weight:800;padding:40px 10px}'
  + '#bpVault .dot{width:10px;height:10px;border-radius:50%;background:#d0d5dd;flex:0 0 auto}#bpVault .dot.on{background:#12b76a;box-shadow:0 0 0 4px rgba(18,183,106,.18)}'
@@ -58,6 +59,7 @@
  function dayName(d){ var t = new Date(); if(d.toDateString() === t.toDateString()) return 'النهارده'; t.setDate(t.getDate() - 1); if(d.toDateString() === t.toDateString()) return 'امبارح'; return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
  function close(){
   if(!root) return; seq++; clearInterval(timer); root.remove(); root = null; logRows = [];
+  if(window.bpDevicesClose) window.bpDevicesClose();
   try{ rpc('bp_vault_close').catch(function(){}); }catch(e){}
  }
  function frame(title, tools){
@@ -111,14 +113,23 @@
  function shell(){
   var body = frame('🔐 خزنة المالك', [btn('', '🔒 قفل', close)]);
   var tabs = h('div', 'vt');
-  add(tabs, btn(tab === 'log' ? 'on' : '', '📜 السجل', function(){ tab = 'log'; home(); }), btn(tab === 'dev' ? 'on' : '', '📶 الأجهزة', function(){ tab = 'dev'; home(); }));
+  add(tabs, btn(tab === 'log' ? 'on' : '', '📜 السجل', function(){ tab = 'log'; home(); }), btn(tab === 'acc' ? 'on' : '', '👥 الحسابات', function(){ tab = 'acc'; home(); }), btn(tab === 'dev' ? 'on' : '', '📶 الأجهزة', function(){ tab = 'dev'; home(); }));
   root.insertBefore(tabs, body);
   var w = h('div', 'vw'); body.appendChild(w); return w;
  }
  function home(){
   var my = ++seq;
   if(tab === 'dev') return devices(my);
+  if(tab === 'acc') return roles(my);
   loadLog(my, false);
+ }
+ function roles(my){
+  shell().appendChild(h('div', 'empty', '…'));
+  rpc('bp_vault_accounts').then(function(r){
+   if(my !== seq || !root) return;
+   if(fail(r) || !window.bpRolesMount){ if(root.querySelector('.vt')) shell().appendChild(h('div', 'empty', '⚠️ الحسابات ما اتقرتش')); return; }
+   accounts = []; var w = shell(), box = h('div'); w.appendChild(box); window.bpRolesMount(box);
+  }, function(){ if(my === seq && root) shell().appendChild(h('div', 'empty', '⚠️ مفيش اتصال')); });
  }
  function select(opts, val, fn){
   var s = h('select'); opts.forEach(function(o){ var x = h('option', '', o[1]); x.value = o[0]; s.appendChild(x); }); s.value = val; s.onchange = function(){ fn(s.value); }; return s;
@@ -185,6 +196,7 @@
    var w;
    if(fail(r)){ if(root.querySelector('.vt')) shell().appendChild(h('div', 'empty', '⚠️ الأجهزة ما اتقرتش')); return; }
    w = shell(); var rows = r.data || [], by = {}, order = [];
+   w.appendChild(btn('btn', '🟢 المتصلين دلوقتي · تغيير الأسماء', function(){ if(window.bpDevicesOpen) window.bpDevicesOpen(); }));
    rows.forEach(function(x){ if(!by[x.email]){ by[x.email] = []; order.push(x.email); } by[x.email].push(x); });
    if(!order.length) w.appendChild(h('div', 'empty', 'مفيش أجهزة لسه'));
    order.forEach(function(em){

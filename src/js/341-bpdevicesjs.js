@@ -33,7 +33,7 @@
   sb.rpc('bp_device_ping', {p_id: id(), p_type: i.type, p_os: i.os, p_browser: i.browser, p_screen: screenName(), p_build: window.BP_BUILD || ''})
    .then(function(r){ if(r.error) console.warn('[dev]', r.error.message); }, function(){});
  }
- setInterval(function(){ if(Date.now() - last >= 60000) ping(); mount(); }, 5000);
+ setInterval(function(){ if(Date.now() - last >= 60000) ping(); }, 5000);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - last > 20000) ping(); });
 
  /* ---------- cucina e pizzaiolo: una sola schermata ---------- */
@@ -102,14 +102,6 @@
   document.body.appendChild(m);
   setTimeout(load, 600); poll = setInterval(load, 20000);
  }
- function mount(){
-  var g = document.querySelector('#settingsTab .bp-set-grid');
-  var c = $('bpDevCard');
-  if(!g || c){ if(c) c.style.display = role() === 'manager' ? '' : 'none'; return; }
-  if(role() !== 'manager') return;
-  c = document.createElement('div'); c.id = 'bpDevCard'; c.className = 'bp-set-card'; c.setAttribute('data-noar', '1'); c.style.borderTopColor = '#1570ef';
-  c.innerHTML = '<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">📶</span><h3>Dispositivi collegati</h3></div><p class="bp-set-desc">الأجهزة المتوصلة: الاسم والنوع والحساب.</p><button type="button" class="blue">Apri · افتح</button>';
-  c.querySelector('button').onclick = open;
-  g.insertBefore(c, g.firstChild);
- }
+ /* b38.237: la schermata si apre solo dalla cassaforte del titolare */
+ window.bpDevicesOpen = open; window.bpDevicesClose = close;
 })();
