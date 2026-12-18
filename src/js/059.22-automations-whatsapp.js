@@ -306,17 +306,21 @@ async function openWinback(days){
  days=days||30; var b=modal('💤 Clienti inattivi','<p class="au-note">Caricamento…</p>'), rows=[];
  try{ for(var i=0;i<6;i++){ var r=await sb.from('orders').select('phone,customer_name,created_at,status').not('phone','is',null).order('created_at',{ascending:false}).range(i*1000,i*1000+999); if(r.error) throw r.error; rows=rows.concat(r.data||[]); if((r.data||[]).length<1000) break; } }
  catch(e){ b.innerHTML='<div class="au-warn">Errore: '+esc(e.message||e)+'</div>'; return; }
- var g={}, now=Date.now(), st=wbState();
+ /* b38.261: يتبعت بس للي وافق على التسويق (wallet_cards.marketing عن طريق bp_marketing_optin، للمدير بس). لو الدالة فشلت: مفيش قائمة */
+ var opt={}; try{ var ro=await sb.rpc('bp_marketing_optin'); if(ro.error) throw ro.error; (ro.data||[]).forEach(function(x){ var k=pkey(x.phone_key); if(k) opt[k]=1; }); }
+ catch(e){ b.innerHTML='<div class="au-warn">Impossibile verificare il consenso marketing: nessun invio. '+esc(e.message||e)+'</div>'; return; }
+ var g={}, now=Date.now(), st=wbState(), inactive=0;
  rows.forEach(function(o){ if(normStatus(o.status)==='Annullato') return; var k=pkey(o.phone); if(!k) return;
  var x=g[k]; if(!x) g[k]=x={k:k,phone:o.phone,name:o.customer_name,last:new Date(o.created_at).getTime(),n:0}; x.n++; });
  var list=Object.keys(g).map(function(k){return g[k]}).filter(function(x){
  var age=(now-x.last)/864e5, s=st[x.k]; if(age<days||age>365) return false;
- return !(s&&(s.s==='skip'||now-s.t<30*864e5));
+ if(s&&(s.s==='skip'||now-s.t<30*864e5)) return false;
+ inactive++; return !!opt[x.k];
  }).sort(function(a,b2){return b2.n-a.n}).slice(0,60);
  var l=orderLink(), canLink=CFG.online.on&&!isPrivateUrl(l);
  function paint(){
  b.innerHTML='<div class="au-row"><label for="wbD">Senza ordini da almeno</label><select id="wbD">'+[21,30,45,60,90].map(function(v){return '<option value="'+v+'"'+(v===days?' selected':'')+'>'+v+' giorni</option>'}).join('')+'</select></div>'+
- '<p class="au-note">'+list.length+' clienti (prima i più fedeli). Ogni messaggio parte solo quando tocchi “Invia”.'+(canLink?'':' Gli ordini online sono spenti: il messaggio non avrà il link.')+'</p>'+
+ '<p class="au-note">'+list.length+' con consenso marketing su '+inactive+' inattivi (gli altri non hanno dato il consenso e restano esclusi). Ogni messaggio parte solo quando tocchi “Invia”.'+(canLink?'':' Gli ordini online sono spenti: il messaggio non avrà il link.')+'</p>'+
  list.map(function(x){ return '<div class="au-sec" style="margin:8px 0"><div class="au-row"><b>'+esc(x.name||x.phone)+'</b><span class="au-note">'+x.n+' ordini · '+Math.floor((now-x.last)/864e5)+' gg fa</span></div><div class="au-note">'+esc(x.phone)+'</div><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="green btn-sm" data-ws="'+x.k+'">📲 Invia</button><button type="button" class="secondary btn-sm" data-wk="'+x.k+'">🚫 Non contattare</button></div></div>'; }).join('');
  $q('#wbD',b).onchange=function(){ openWinback(Number(this.value)); };
  }
