@@ -60,8 +60,11 @@
    S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left == null ? Math.max(0, Math.round(Number(d.stock) || 0)) : sv.left, est: false}
     : {start: pl ? pl.left : Math.max(0, Math.round((Number(d.stock) || 0) + sold)), knead: 0, left: Math.max(0, Math.round(Number(d.stock) || 0)), est: !pl};
   });
+  try{ var dr = JSON.parse(localStorage.getItem('bp_eod_draft_' + S.day) || 'null'); if(dr && dr.v) Object.keys(dr.v).forEach(function(k){ if(S.vals[k] && dr.v[k]){ ['start', 'knead', 'left'].forEach(function(f){ if(dr.v[k][f] !== undefined && dr.v[k][f] !== null) S.vals[k][f] = dr.v[k][f]; }); if(dr.v[k].est === false) S.vals[k].est = false; } }); }catch(e){} /* b38.276: bozza automatica: i numeri scritti non si perdono se esci o ricarichi */
   S.loaded = true;
  }
+ function saveDraft(){ try{ localStorage.setItem('bp_eod_draft_' + S.day, JSON.stringify({t: Date.now(), v: S.vals})); }catch(e){} }
+ function clearDraft(){ try{ localStorage.removeItem('bp_eod_draft_' + S.day); }catch(e){} }
  function tomorrow(k){
   var C = closings(), ks = Object.keys(C).sort().slice(-7), tot = 0, n = 0;
   ks.forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(x && typeof x.sold === 'number'){ tot += x.sold; n++; } });
@@ -103,6 +106,7 @@
   h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl" class="bp-arh">خدّ نفس، كام رقم وخلصت.</small></p>';
   if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
   else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
+  try{ if(localStorage.getItem('bp_eod_draft_' + S.day)) h += '<div class="eo-note">📝 Bozza salvata in automatico: i tuoi numeri restano anche se esci. Premi «Salva chiusura» per aggiornare il magazzino.</div>'; }catch(e){}
   var yd = shift(S.day, -1); if(S.day === workDay() && !closings()[yd] && Object.keys(closings()).length) h += '<div class="eo-note">🌙 Ieri non hai salvato la chiusura. <button type="button" class="eo-lnk" data-nav="p">Vai a ieri</button></div>';
   h += '<div class="eo-h">1 · Impasto</div>';
   h += dough.length ? dough.map(doughCard).join('') : '<div class="eo-c"><div class="eo-sub">Non ci sono ancora gli articoli «Impasto». Apri Ricette e premi <b>✨ Compila tutto</b>: li crea lui.</div></div>';
@@ -130,7 +134,7 @@
    if(!c.closings || typeof c.closings !== 'object') c.closings = {};
    c.closings[S.day] = rec;
    Object.keys(c.closings).sort().slice(0, -45).forEach(function(k){ delete c.closings[k]; });
-   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)');
+   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)'); clearDraft();
    try{ api.reload(); }catch(e){}
    var bd = document.querySelector('#' + ID + ' .eo-bd');
    bd.innerHTML = '<div class="eo-done"><div class="eo-moon">🌙</div><h2>Chiusura salvata</h2><p>Buona serata! Domani si riparte dai numeri di oggi.<br><small dir="rtl">تمام، سهرة سعيدة 🌙</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
@@ -152,7 +156,7 @@
    rec.t = Date.now();
    if(!c.closings || typeof c.closings !== 'object') c.closings = {};
    c.closings[S.day] = rec;
-   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)');
+   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)'); clearDraft();
    try{ api.reload(); }catch(e){}
    var bd = document.querySelector('#' + ID + ' .eo-bd');
    bd.innerHTML = '<div class="eo-done"><div class="eo-moon">☀️</div><h2>Conta del mattino salvata</h2><p>Il magazzino è allineato ai tuoi numeri. Stasera conta i rimasti.<br><small dir="rtl">تمام، الليلة تعدّ المتبقي.</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
@@ -166,7 +170,7 @@
   var mo = e.target.closest('[data-morn]'); if(mo){ saveMorning(mo); return; }
   var d = e.target.closest('button[data-d]'); if(d){
    var k = d.getAttribute('data-k'), f = d.getAttribute('data-f'), v = S.vals[k]; v[f] = Math.max(0, num(v[f]) + Number(d.getAttribute('data-d'))); if(f === 'start') v.est = false;
-   var inp = o.querySelector('input[data-k="' + k + '"][data-f="' + f + '"]'); if(inp) inp.value = v[f]; paintRes(); }
+   var inp = o.querySelector('input[data-k="' + k + '"][data-f="' + f + '"]'); if(inp) inp.value = v[f]; saveDraft(); paintRes(); }
  }
  function close(){ var o = document.getElementById(ID); if(o) o.remove(); document.body.style.overflow = ''; }
  async function go(){
@@ -182,7 +186,7 @@
   o.innerHTML = '<div class="eo-box"><div class="eo-hd"><button type="button" class="eo-x" data-x="1" aria-label="Chiudi">✕</button><div class="eo-ttl"><b>🌙 Chiusura serale</b><div class="eo-dn"><button type="button" data-nav="p" aria-label="giorno prima">‹</button><span class="eo-day"></span><button type="button" data-nav="n" aria-label="giorno dopo">›</button></div></div></div><div class="eo-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', onClick);
-  o.addEventListener('input', function(e){ var t = e.target; if(t.tagName !== 'INPUT' || !t.hasAttribute('data-k')) return; var v = S.vals[t.getAttribute('data-k')]; v[t.getAttribute('data-f')] = t.value === '' ? '' : Math.max(0, num(t.value)); if(t.getAttribute('data-f') === 'start') v.est = false; paintRes(); });
+  o.addEventListener('input', function(e){ var t = e.target; if(t.tagName !== 'INPUT' || !t.hasAttribute('data-k')) return; var v = S.vals[t.getAttribute('data-k')]; v[t.getAttribute('data-f')] = t.value === '' ? '' : Math.max(0, num(t.value)); if(t.getAttribute('data-f') === 'start') v.est = false; saveDraft(); paintRes(); });
   S.day = workDay(); go();
  }
  /* pulsante d'ingresso (Acquisti, Magazzino) */

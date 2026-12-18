@@ -66,6 +66,7 @@
      '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ Ricevuto</button></div></div>';
    }).join('') + '<div class="ds-tot">Da riconsegnare <b>' + X(eur(sum.cash)) + '</b> · ricevuti <b>' + X(eur(sum.got)) + '</b> · restano <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
    '<div class="ds-note">Ogni «Ricevuto» è una consegna di contanti (puoi farne più d’una al giorno). Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
+   try{ var ss = document.getElementById('bpDsSum'); if(ss) ss.textContent = '· ' + eur(Math.max(sum.cash - sum.got, 0)) + ' da riconsegnare'; }catch(e){}
   }catch(err){
    box.innerHTML = '<div class="dr-empty">⚠️ Impossibile leggere gli ordini.<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
   }finally{ busy = false; }
@@ -75,7 +76,7 @@
   var t = document.getElementById('driversTab'); if(!t || t.classList.contains('hidden') || t.offsetParent === null || document.getElementById(ID)) return;
   day = day || workDay();
   var c = document.createElement('div'); c.id = ID; c;
-  c.innerHTML = '<div class="dr-st-h"><h3>🧾 Resa conti autisti</h3><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div>';
+  c.innerHTML = '<details class="dr-det" id="bpDsDet"><summary>🧾 Resa conti autisti <span id="bpDsSum"></span></summary><div class="dr-st-h"><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div></details>';
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');
   c.querySelector('#bpDsDay').onchange = function(){ if(this.value){ day = this.value; load(box); } };

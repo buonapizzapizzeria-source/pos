@@ -251,7 +251,51 @@ function factsMount(host){
   var box=host.firstChild,p=box.querySelector('p');
   function show(first){swap(p,itemHtml(factNext()),f.anim||'fade',f.spd||350,first)}
   show(true);
-  function tick(){if(!document.body.contains(box)){clearInterval(FTM);return}show()}
+  
+/* b38.276: mappa in tempo reale del fattorino (solo quando l'ordine è «In consegna» e il fattorino condivide la posizione) */
+var LM = {div: null, map: null, mk: null, street: '', geoAt: 0, geoPt: null, lf: null};
+function lmLoad(){
+  if(window.L && L.map) return Promise.resolve();
+  if(LM.lf) return LM.lf;
+  LM.lf = new Promise(function(res, rej){
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; sc.onload = res; sc.onerror = function(){ LM.lf = null; rej(new Error('leaflet')); }; document.head.appendChild(sc);
+  });
+  return LM.lf;
+}
+function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * r * Math.cos(a[0] * r), dy = (b[0] - a[0]) * r; return R * Math.sqrt(dx * dx + dy * dy); }
+async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
+async function liveMap0(o){
+  var d = o && o.status === 'In consegna' && o.driver && o.driver.lat != null ? o.driver : null;
+  if(!d){ if(LM.div) LM.div.style.display = 'none'; return; }
+  if(!LM.div){
+    var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 12px;max-width:560px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px #0001}#bpLive .lv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}#bpLive small{color:#667085}#lvMap{height:240px;border-radius:14px;overflow:hidden}.bp-pin{font-size:28px;line-height:34px;text-align:center}';
+    document.head.appendChild(st);
+    LM.div = document.createElement('div'); LM.div.id = 'bpLive';
+    LM.div.innerHTML = '<div class="lv-h"><b>🛵 Il tuo ordine sta arrivando</b><small id="lvSt"></small></div><div id="lvMap"></div>';
+    root.parentNode.insertBefore(LM.div, root);
+  }
+  LM.div.style.display = 'block';
+  var pt = [Number(d.lat), Number(d.lng)];
+  await lmLoad();
+  if(!LM.map){ LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true}).setView(pt, 16); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(LM.map); LM.mk = L.marker(pt, {icon: L.divIcon({html: '<div class="bp-pin">🛵</div>', className: '', iconSize: [34, 34], iconAnchor: [17, 17]})}).addTo(LM.map); }
+  else { LM.mk.setLatLng(pt); LM.map.panTo(pt, {animate: true}); }
+  LM.map.invalidateSize();
+  var age = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 1000));
+  var stEl = document.getElementById('lvSt');
+  function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street + ' · ' : '') + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
+  paint();
+  /* nome della via (OpenStreetMap), al massimo ogni 30 s e solo se si è mosso */
+  if(Date.now() - LM.geoAt > 30000 && (!LM.geoPt || lmDist(LM.geoPt, pt) > 40)){
+    LM.geoAt = Date.now(); LM.geoPt = pt;
+    try{
+      var rr = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=' + pt[0] + '&lon=' + pt[1] + '&accept-language=it');
+      var jj = await rr.json(), ad = jj && jj.address || {};
+      LM.street = ad.road || ad.pedestrian || ad.suburb || ''; paint();
+    }catch(e){}
+  }
+}
+function tick(){if(!document.body.contains(box)){clearInterval(FTM);return}show()}
   box.onclick=function(){clearInterval(FTM);show();FTM=setInterval(tick,sec)};
   FTM=setInterval(tick,sec);
 }
@@ -442,6 +486,7 @@ async function load(){
     if(!r.data){ root.innerHTML='<div class="card err">Ordine non trovato. Controlla il link.</div>'; done = true; return; }
     fails = 0;
     var o = r.data, sig = JSON.stringify([o.status, o.pending, o.total, o.items]);
+    try{ liveMap(o); }catch(e){}
     if(sig !== lastSig){
       var changed = lastStatus !== null && o.status !== lastStatus;
       lastSig = sig; lastStatus = o.status;

@@ -29,3 +29,19 @@
 #bpDrvSettle .ds-act button{min-height:48px;flex:1;font-size:16px}
 #bpDrvSettle .ds-snack{position:sticky;bottom:80px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:#101828;color:#fff;font-weight:600}
 #bpDrvSettle .ds-snack button{min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#6ce9a6;color:#05603a;font-weight:800}
+
+/* b38.276 · scheda Autisti compatta: tutto chiuso, si apre al tocco */
+#driversTab .dr-det{margin:8px 0;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;padding:0 12px}
+#driversTab .dr-det>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;font-size:16px}
+#driversTab .dr-det>summary::-webkit-details-marker{display:none}
+#driversTab .dr-det>summary::after{content:'▾';margin-inline-start:auto;color:#667085}
+#driversTab .dr-det[open]>summary::after{content:'▴'}
+#driversTab .dr-det[open]{padding-bottom:10px}
+#driversTab .dr-det>summary span{font-weight:600;color:#067647;font-size:13px;margin-inline-start:8px}
+#driversTab #drMap{height:34vh!important;min-height:200px!important}
+#driversTab .dr-empty{padding:10px!important;font-size:14px}
+#driversTab .dr-h h2{font-size:18px!important}
+#driversTab #drMe{margin:6px 0}
+#driversTab #drShareMe{width:100%;min-height:46px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800;font-size:15px}
+#driversTab #drMe.live #drShareMe{background:#ecfdf3;border-color:#12b76a;color:#067647}
+#driversTab #drMe small{display:block;margin-top:4px;color:#667085}

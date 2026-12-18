@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.275 (كاميرا الفاتورة من الخزنة) -->
+<!-- BUILD: voice-v2026-12-18-b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.275";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.276";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.275
+ POS Pro v94 · b38.276
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9343,6 +9343,22 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 #bpDrvSettle .ds-act button{min-height:48px;flex:1;font-size:16px}
 #bpDrvSettle .ds-snack{position:sticky;bottom:80px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:#101828;color:#fff;font-weight:600}
 #bpDrvSettle .ds-snack button{min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#6ce9a6;color:#05603a;font-weight:800}
+
+/* b38.276 · scheda Autisti compatta: tutto chiuso, si apre al tocco */
+#driversTab .dr-det{margin:8px 0;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;padding:0 12px}
+#driversTab .dr-det>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;font-size:16px}
+#driversTab .dr-det>summary::-webkit-details-marker{display:none}
+#driversTab .dr-det>summary::after{content:'▾';margin-inline-start:auto;color:#667085}
+#driversTab .dr-det[open]>summary::after{content:'▴'}
+#driversTab .dr-det[open]{padding-bottom:10px}
+#driversTab .dr-det>summary span{font-weight:600;color:#067647;font-size:13px;margin-inline-start:8px}
+#driversTab #drMap{height:34vh!important;min-height:200px!important}
+#driversTab .dr-empty{padding:10px!important;font-size:14px}
+#driversTab .dr-h h2{font-size:18px!important}
+#driversTab #drMe{margin:6px 0}
+#driversTab #drShareMe{width:100%;min-height:46px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800;font-size:15px}
+#driversTab #drMe.live #drShareMe{background:#ecfdf3;border-color:#12b76a;color:#067647}
+#driversTab #drMe small{display:block;margin-top:4px;color:#667085}
 </style>
 <style id="bpRecAutoCss">/* b38.266 · «✨ Compila ricette»: pulsante in Ricette + finestra guidata */
 #bpRaBtn.ra-main{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(135deg,#7a5af8,#6172f3);color:#fff;box-shadow:0 6px 18px #6172f355}
@@ -29792,6 +29808,7 @@ var B3890 = {"rubrica non disponibile": "دليل العملاء غير متاح
 Object.keys(B3890).forEach(function(k){ D[k] = B3890[k]; });
 /* b38.275: ترجمة شاشات b38.262–275 (حساب السواقين، قفلة المساء، حاسبة العبوات، مسح الفاتورة، مركز الترتيب، الوصفات التلقائية). مفتاح موجود قبل كده ما بيتغيّرش */
 var B38275 = {"resa conti autisti": "حساب السواقين", "da riconsegnare": "المطلوب تسليمه", "ricevuti": "المستلَم", "restano": "المتبقي", "ancora in corso": "لسه في التوصيل", "contanti previsti": "كاش متوقع", "mancano": "ناقص", "tutto riconsegnato": "كله اتسلّم", "ancora niente": "لسه مفيش حاجة", "in più (a credito)": "زيادة (رصيد للسواق)", "senza autista": "من غير سواق", "＋ ricevuto": "＋ استلمت", "↩️ annulla": "↩️ تراجع", "consegna di": "تسليم", "annullata": "اتلغى", "ripristina": "استرجاع", "nessuna consegna in questa giornata.": "مفيش توصيلات في اليوم ده.", "caricamento…": "جارٍ التحميل…", "ogni «ricevuto» è una consegna di contanti (puoi farne più d'una al giorno). carta e app non sono dovuti; i contanti «[✅ pagato]» sì (li segna l'autista quando incassa).": "كل «استلمت» = تسليم كاش (ممكن أكتر من مرة في اليوم). الكارت والأبلكيشن مش مطلوبين من السواق؛ الكاش «[✅ PAGATO]» مطلوب (السواق بيعلّمه لما يحصّله).", "impossibile leggere gli ordini.": "مش قادر أقرأ الطلبات.", "chiusura serale": "قفلة المساء", "respira": "خدّ نفس", "pochi numeri e hai finito.": "كام رقم وخلصت.", "1 · impasto": "١ · العجين", "2 · la giornata": "٢ · اليوم", "3 · da comprare / sta finendo": "٣ · اللي محتاج تشتريه / بيخلص", "venduti oggi (dalle ricette)": "اتباع النهارده (من الوصفات)", "panetti": "كور عجين", "basi": "قواعد", "inizio giornata": "أول اليوم", "(stima)": "(تقدير)", "impastati oggi": "اتعجن النهارده", "arrivati oggi": "وصل النهارده", "rimasti (contati)": "فاضل (معدود)", "consumati davvero": "اتستهلك فعلاً", "previsti dalle vendite": "المتوقع من المبيعات", "tutto torna": "كله مظبوط", "(scarto, bruciati o non registrati)": "(هدر أو اتحرق أو ماتسجّلش)", "ne hai": "عندك", "in più del previsto (vendite non registrate?)": "زيادة عن المتوقع (مبيعات ماتسجلتش؟)", "domani impasta circa": "بكرة اعجن حوالي", "servono": "محتاج", "= media": "= متوسط", "+10% − rimasti": "+١٠٪ − الفاضل", "incasso": "الإيراد", "costo merce": "تكلفة البضاعة", "utile sulla merce": "الربح على البضاعة", "prima di personale e spese": "قبل المرتبات والمصاريف", "dell'incasso": "من الإيراد", "ordini": "طلبات", "articoli manca il prezzo d'acquisto (es.": "أصناف ناقصها سعر الشراء (مثلاً", "): il costo è più basso del reale. collegali in": "): التكلفة أقل من الحقيقية. اربطهم في", "contabilità articoli": "حسابات الأصناف", "nessun consumo calcolato: le ricette non coprono questi ordini.": "مفيش استهلاك محسوب: الوصفات مش مغطية الطلبات دي.", "niente sotto la scorta minima.": "مفيش حاجة تحت الحد الأدنى.", "…e altri": "…وغيرهم", "salva solo la conta del mattino": "احفظ عدّ الصبح بس", "metti «inizio giornata» (e «impastati/arrivati» se ce ne sono) — i «rimasti» li conti stasera.": "اكتب «أول اليوم» (و«اتعجن/وصل» لو فيه) — «الفاضل» بتعدّه الليلة.", "salva chiusura": "احفظ القفلة", "chiudi": "إغلاق", "vai a ieri": "روح لإمبارح", "ieri non hai salvato la chiusura.": "إمبارح ماحفظتش القفلة.", "conta del mattino salvata (": "عدّ الصبح اتحفظ (", "). stasera conta i rimasti e salva la chiusura.": "). الليلة عدّ الفاضل واحفظ القفلة.", "chiusura già salvata (": "القفلة محفوظة (", "). puoi correggere e salvare di nuovo.": "). تقدر تصحّح وتحفظ تاني.", "preparo la serata…": "بجهّز السهرة…", "salvo…": "بحفظ…", "chiusura salvata": "القفلة اتحفظت", "buona serata! domani si riparte dai numeri di oggi.": "سهرة سعيدة! بكرة بنبدأ من أرقام النهارده.", "conta del mattino salvata": "عدّ الصبح اتحفظ", "il magazzino è allineato ai tuoi numeri. stasera conta i rimasti.": "المخزن اتظبط على أرقامك. الليلة عدّ الفاضل.", "non ci sono ancora gli articoli «impasto». apri ricette e premi": "لسه مفيش أصناف «Impasto». افتح الوصفات واضغط", "compila tutto": "املا كله تلقائي", "finito": "خلص", "calcolatrice confezioni": "حاسبة العبوات", "confezioni · calcola kg e prezzo": "العبوات · احسب الكيلو والسعر", "quante confezioni": "كام عبوة", "peso/volume di una confezione": "وزن/حجم العبوة الواحدة", "prezzo di una confezione (€)": "سعر العبوة الواحدة (€)", "totale pagato (€)": "إجمالي المدفوع (€)", "a confezione": "للعبوة", "totale": "الإجمالي", "quantità totale": "الكمية الإجمالية", "costo al": "التكلفة لكل", "prezzo al": "السعر لكل", "spesa": "المصروف", "inserisci confezioni, peso e prezzo": "اكتب عدد العبوات والوزن والسعر", "usa questi valori": "استخدم القيم دي", "salta": "تخطّي", "scansiona scontrino": "صوّر الفاتورة", "scontrino": "الفاتورة", "leggo lo scontrino…": "بقرا الفاتورة…", "qualche secondo": "ثواني", "totale letto": "الإجمالي المقروء", "somma righe": "مجموع السطور", "diverso dallo scontrino (": "مختلف عن الفاتورة (", "): controlla righe e sconti": "): راجع السطور والخصومات", "qtà": "الكمية", "totale riga €": "إجمالي السطر €", "g/ml per confezione": "جرام/مل للعبوة", "g / ml per confezione": "جرام/مل للعبوة", "n° confezioni": "عدد العبوات", "— non collegare —": "— بلا ربط —", "＋ crea nuovo articolo": "＋ أنشئ صنف جديد", "si vende: aggiungi anche al menu": "بيتباع: ضيفه للمنيو كمان", "si vende: aggiungi al menu": "بيتباع: ضيفه للمنيو", "prezzo di vendita €": "سعر البيع €", "categoria": "القسم", "scrivi quanti grammi pesa una confezione": "اكتب العبوة بتوزن كام جرام", "scrivi quanti grammi/ml pesa una confezione": "اكتب العبوة بتوزن كام جرام/مل", "porta nel modulo acquisto": "انقل لنموذج الشراء", "dopo, controlla e premi «salva acquisto»: solo allora il magazzino cambia.": "بعدها راجع واضغط «حفظ الشراء»: ساعتها بس المخزن بيتغيّر.", "come l'hai pagato?": "دفعتها إزاي؟", "dalla cassa": "من الخزنة", "dalla tasca": "من جيبي", "da pagare": "لسه ما اتدفعتش", "salva acquisto e registra": "احفظ الشراء وسجّله", "aggiorna il magazzino e, se paghi dalla cassa, registra l'uscita in cassa. gli acquisti si vedono anche nella scheda acquisti.": "بيحدّث المخزن، ولو دفعت من الخزنة بيسجّل المصروف فيها. والمشتريات بتظهر كمان في تبويب المشتريات.", "completa · calcolatrice": "كمّل · الحاسبة", "a pezzi": "بالقطعة", "a peso / litri": "بالوزن / اللتر", "nome": "الاسم", "collega a": "اربط بـ", "prezzo totale €": "السعر الإجمالي €", "fatto · avanti": "تمام · التالي", "salta (lascia com'è)": "تخطّي (سيبه زي ما هو)", "preparo…": "بجهّز…", "righe importate": "السطور اتنقلت", "prodotti nuovi nel menu": "منتجات جديدة في المنيو", "controlla e salva": "راجع واحفظ", "immagine non leggibile": "الصورة مش مقروءة", "non ho trovato righe leggibili: riprova con una foto più dritta e luminosa.": "ماقدرتش أقرا سطور: جرّب صورة أوضح ومستقيمة.", "lettura non riuscita": "القراءة فشلت", "risposta non leggibile": "الرد مش مقروء", "errore di rete": "خطأ في الشبكة", "manca la chiave gemini: inseriscila in ⚙️ ai (o attiva il proxy) e riprova.": "مفتاح Gemini ناقص: حطّه في ⚙️ AI (أو فعّل البروكسي) وجرّب تاني.", "l'app si sta ancora caricando: riprova tra un attimo": "التطبيق لسه بيحمّل: جرّب كمان لحظة", "modulo acquisto non disponibile": "نموذج الشراء مش متاح", "solo il responsabile": "للمسؤول بس", "centro ordine": "مركز الترتيب", "tutto da sistemare": "كل اللي محتاج ترتيب", "tutto quello che resta da sistemare, in un posto solo. un tocco per ogni cosa.": "كل اللي لسه محتاج ترتيب في مكان واحد. ضغطة لكل حاجة.", "ricette da compilare": "وصفات محتاجة تتعبّى", "prodotti senza ricetta (compresi i menu combo)": "منتجات من غير وصفة (بما فيها الكومبو)", "acquisti da collegare": "مشتريات محتاجة ربط", "nomi degli acquisti non collegati a un articolo": "أسماء مشتريات مش مربوطة بصنف", "ingredienti senza articolo": "مكوّنات من غير صنف", "ingredienti del menu senza articolo (puoi ignorare quelli che non usi)": "مكوّنات المنيو اللي من غير صنف (تقدر تتجاهل اللي مابتستخدمهاش)", "articoli senza prezzo": "أصناف من غير سعر", "senza costo d'acquisto: il costo del piatto è sottostimato": "من غير سعر شراء: تكلفة الطبق أقل من الحقيقية", "sta finendo": "بيخلص", "tutto a posto": "كله تمام", "compila": "املا", "collega": "اربط", "sistema": "رتّب", "lista spesa": "قايمة المشتريات", "aggiorna tutto": "حدّث الكل", "aggiorno…": "بحدّث…", "copiata": "اتنسخت", "da comprare": "محتاج تشتريه", "l'app si sta ancora caricando": "التطبيق لسه بيحمّل", "nuovo articolo": "صنف جديد", "nuovo articolo di magazzino": "صنف جديد في المخزن", "modifica articolo": "تعديل صنف", "si misura in": "بيتقاس بـ", "litri": "لتر", "pezzi": "قطع", "quanto ne hai ora": "كام عندك دلوقتي", "avvisa quando scende sotto": "نبّهني لما ينزل تحت", "salva": "حفظ", "soglia": "الحد", "non lo uso": "مش بستخدمه", "ignorati": "المتجاهَلة", "cambia": "غيّر", "▸ cambia": "◂ غيّر", "bibita": "المشروب", "menu": "منيو", "compila ricette": "تعبئة الوصفات", "non chiudere la pagina": "ماتقفلش الصفحة", "parto…": "بدأت…", "controllo il menu…": "براجع المنيو…", "scrivo le ricette…": "بكتب الوصفات…", "creo gli articoli mancanti…": "بعمل الأصناف الناقصة…", "riempio le scorte a zero…": "بملا المخزون الصفر…", "annullo…": "بتراجع…", "riporto le scorte…": "برجّع المخزون…", "tolgo le ricette…": "بشيل الوصفات…", "tolgo gli articoli creati…": "بشيل الأصناف اللي اتعملت…", "leggo gli ingredienti di ogni prodotto e preparo le": "بقرا مكوّنات كل منتج وبجهّز", "ricette": "الوصفات", "impasti": "العجين", "scatole": "العلب", "scorte": "المخزون", "con numeri realistici. poi tu li correggi dove serve.": "بأرقام معقولة. وانت بعد كده تصحّحها لو احتاج.", "ricette da creare": "وصفات هتتعمل", "già presenti restano com'è": "الموجودة بتفضل زي ما هي", "pizze, calzoni, panini, fritti, bevande…": "بيتزا، كالتسوني، ساندويتشات، مقليات، مشروبات…", "menu combo": "منيو كومبو", "prodotto + patatine fritte + lattina coca (+ sprite/fanta/coca zero se scelta)": "المنتج + بطاطس مقلية + علبة كوكا (+ سبرايت/فانتا/كوكا زيرو لو اتختارت)", "articoli nuovi in magazzino": "أصناف جديدة في المخزن", "impasti, scatole, ingredienti che mancavano": "عجين وعلب ومكوّنات كانت ناقصة", "scorte a zero da riempire": "مخزون صفر هيتملا", "quelle con un numero non si toccano": "اللي عليها رقم ماتتلمسش", "vedi i dettagli": "شوف التفاصيل", "articoli nuovi": "أصناف جديدة", "scorte riempite": "مخزون اتملا", "ingredienti non riconosciuti (ignorati)": "مكوّنات غير معروفة (متجاهَلة)", "regole": "القواعد", "maxi = 3 panetti": "الماكسي = ٣ كور عجين", "scatole/vaschette solo asporto e consegna": "العلب/الأوعية للأسبورتو والتوصيل بس", "combo: prodotto + patatine + coca lattina": "الكومبو: المنتج + بطاطس + علبة كوكا", "applica tutto": "طبّق الكل", "non ora": "مش دلوقتي", "annulla l'ultimo riempimento": "تراجع عن آخر تعبئة", "annulla tutto": "تراجع عن الكل", "ho capito": "فهمت", "fatto!": "تمّ!", "ricette create": "وصفات اتعملت", "articoli nuovi,": "أصناف جديدة،", "ora tocca a te": "دورك دلوقتي", "1 · apri «ricette» e controlla i grammi delle pizze che vendi di più": "١ · افتح «الوصفات» وراجع جرامات البيتزا اللي بتبيعها أكتر", "2 · apri «magazzino» e metti le quantità vere": "٢ · افتح «المخزن» واكتب الكميات الحقيقية", "3 · da domani il magazzino scende da solo a ogni ordine": "٣ · من بكرة المخزن بينزل لوحده مع كل طلب", "tutte le ricette ci sono già, non c'è niente da compilare.": "كل الوصفات موجودة بالفعل، مفيش حاجة تتعبّى.", "qualcosa non è andato": "حصلت مشكلة", "tutto com'era prima.": "كله رجع زي الأول.", "annullamento non riuscito": "التراجع فشل", "salvataggio non riuscito (serve il responsabile)": "الحفظ فشل (محتاج المسؤول)", "magazzino non pronto: riprova tra un attimo": "المخزن مش جاهز: جرّب كمان لحظة", "controlla le ricette": "راجع الوصفات"};
+B38275["bozza salvata in automatico: i tuoi numeri restano anche se esci. premi «salva chiusura» per aggiornare il magazzino."] = "📝 المسودة اتحفظت تلقائي: أرقامك مش هتضيع لو خرجت. اضغط «احفظ القفلة» عشان المخزن يتحدّث.";
 Object.keys(B38275).forEach(function(k){ if(!(k in D)) D[k] = B38275[k]; });
 function ORD(n){ n = +n; return n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : (n >= 3 && n <= 10) ? n + ' طلبات' : n + ' طلبًا'; }
 function CT(x){ return x === 'Seriale' ? 'تسلسلي' : x; }
@@ -44461,7 +44478,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
  function paint(){
   if(!box) return;
   box.classList.toggle('live',sharing);
-  btnEl.textContent = sharing ? '🟢 Posizione attiva · tocca per fermare' : '📡 Condividi posizione';
+  btnEl.textContent = sharing ? '🟢 Sto condividendo la mia posizione · ferma' : '📡 Condividi la mia posizione';
  }
  async function push(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
@@ -44531,10 +44548,23 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
  window.addEventListener('pageshow',function(){ resumeShare(); });
  window.addEventListener('focus',function(){ resumeShare(); });
  var resumed=false;
+ /* b38.276: anche il responsabile può condividere la sua posizione (bottone piccolo dentro la scheda Autisti) */
+ function ensureMgrShare(){
+  var me=$('drMe'); if(!me) return false;
+  if(box!==me){
+   if(box && box!==me && box.id==='bpShareLoc') box.classList.remove('on');
+   me.innerHTML='<button type="button" id="drShareMe"></button><small id="drShareMsg" style="display:none"></small>';
+   box=me; btnEl=$('drShareMe'); msgEl=$('drShareMsg');
+   btnEl.onclick=function(){ if(sharing){ stop(); } else { start(); } };
+   paint();
+  }
+  return true;
+ }
  function shareTick(){
   try{
-   var isDrv = role()==='driver' && appOn();
+   var r=role(), isDrv = r==='driver' && appOn(), isMgr = r==='manager' && appOn();
    if(isDrv){ ensureShare(); box.classList.add('on'); }
+   else if(isMgr){ if(!ensureMgrShare() && !sharing) return; }
    else { if(box) box.classList.remove('on'); if(sharing) stop(true); return; }
    if(!resumed){ resumed=true;
     var was=''; try{ was=localStorage.getItem(LKEY)||''; }catch(e){}
@@ -44584,7 +44614,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
   t=document.createElement('div'); t.id=TAB; t.className='hidden';
-  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti in consegna</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMap"></div><div id="drList"></div><div class="dr-st-h"><h3>📊 Statistiche consegne</h3><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div>';
+  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
   app.appendChild(t);
   $('drRefresh').onclick=function(){ load(true); loadStats(); };
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
@@ -44611,7 +44641,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   var list=DATA.filter(function(d){ return d.active && d.lat!=null && d.lng!=null && now-new Date(d.updated_at).getTime()<GONE; });
   var lb=$('drList');
   if(!list.length){
-   lb.innerHTML='<div class="dr-empty">Nessun autista sta condividendo la posizione.<br><small>L’autista deve aprire l’app dal suo telefono e toccare «Condividi posizione».</small></div>';
+   lb.innerHTML='<div class="dr-empty">Nessuno sta condividendo la posizione. <small>L’autista (o tu, qui sopra) tocca «Condividi posizione».</small></div>';
   }else{
    lb.innerHTML=list.map(function(d){
     var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=String(d.email||'').split('@')[0];
@@ -60527,6 +60557,7 @@ try{(function(){
      '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ Ricevuto</button></div></div>';
    }).join('') + '<div class="ds-tot">Da riconsegnare <b>' + X(eur(sum.cash)) + '</b> · ricevuti <b>' + X(eur(sum.got)) + '</b> · restano <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
    '<div class="ds-note">Ogni «Ricevuto» è una consegna di contanti (puoi farne più d’una al giorno). Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
+   try{ var ss = document.getElementById('bpDsSum'); if(ss) ss.textContent = '· ' + eur(Math.max(sum.cash - sum.got, 0)) + ' da riconsegnare'; }catch(e){}
   }catch(err){
    box.innerHTML = '<div class="dr-empty">⚠️ Impossibile leggere gli ordini.<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
   }finally{ busy = false; }
@@ -60536,7 +60567,7 @@ try{(function(){
   var t = document.getElementById('driversTab'); if(!t || t.classList.contains('hidden') || t.offsetParent === null || document.getElementById(ID)) return;
   day = day || workDay();
   var c = document.createElement('div'); c.id = ID; c;
-  c.innerHTML = '<div class="dr-st-h"><h3>🧾 Resa conti autisti</h3><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div>';
+  c.innerHTML = '<details class="dr-det" id="bpDsDet"><summary>🧾 Resa conti autisti <span id="bpDsSum"></span></summary><div class="dr-st-h"><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div></details>';
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');
   c.querySelector('#bpDsDay').onchange = function(){ if(this.value){ day = this.value; load(box); } };
@@ -60949,8 +60980,11 @@ try{(function(){
    S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left == null ? Math.max(0, Math.round(Number(d.stock) || 0)) : sv.left, est: false}
     : {start: pl ? pl.left : Math.max(0, Math.round((Number(d.stock) || 0) + sold)), knead: 0, left: Math.max(0, Math.round(Number(d.stock) || 0)), est: !pl};
   });
+  try{ var dr = JSON.parse(localStorage.getItem('bp_eod_draft_' + S.day) || 'null'); if(dr && dr.v) Object.keys(dr.v).forEach(function(k){ if(S.vals[k] && dr.v[k]){ ['start', 'knead', 'left'].forEach(function(f){ if(dr.v[k][f] !== undefined && dr.v[k][f] !== null) S.vals[k][f] = dr.v[k][f]; }); if(dr.v[k].est === false) S.vals[k].est = false; } }); }catch(e){} /* b38.276: bozza automatica: i numeri scritti non si perdono se esci o ricarichi */
   S.loaded = true;
  }
+ function saveDraft(){ try{ localStorage.setItem('bp_eod_draft_' + S.day, JSON.stringify({t: Date.now(), v: S.vals})); }catch(e){} }
+ function clearDraft(){ try{ localStorage.removeItem('bp_eod_draft_' + S.day); }catch(e){} }
  function tomorrow(k){
   var C = closings(), ks = Object.keys(C).sort().slice(-7), tot = 0, n = 0;
   ks.forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(x && typeof x.sold === 'number'){ tot += x.sold; n++; } });
@@ -60992,6 +61026,7 @@ try{(function(){
   h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl" class="bp-arh">خدّ نفس، كام رقم وخلصت.</small></p>';
   if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
   else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
+  try{ if(localStorage.getItem('bp_eod_draft_' + S.day)) h += '<div class="eo-note">📝 Bozza salvata in automatico: i tuoi numeri restano anche se esci. Premi «Salva chiusura» per aggiornare il magazzino.</div>'; }catch(e){}
   var yd = shift(S.day, -1); if(S.day === workDay() && !closings()[yd] && Object.keys(closings()).length) h += '<div class="eo-note">🌙 Ieri non hai salvato la chiusura. <button type="button" class="eo-lnk" data-nav="p">Vai a ieri</button></div>';
   h += '<div class="eo-h">1 · Impasto</div>';
   h += dough.length ? dough.map(doughCard).join('') : '<div class="eo-c"><div class="eo-sub">Non ci sono ancora gli articoli «Impasto». Apri Ricette e premi <b>✨ Compila tutto</b>: li crea lui.</div></div>';
@@ -61019,7 +61054,7 @@ try{(function(){
    if(!c.closings || typeof c.closings !== 'object') c.closings = {};
    c.closings[S.day] = rec;
    Object.keys(c.closings).sort().slice(0, -45).forEach(function(k){ delete c.closings[k]; });
-   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)');
+   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)'); clearDraft();
    try{ api.reload(); }catch(e){}
    var bd = document.querySelector('#' + ID + ' .eo-bd');
    bd.innerHTML = '<div class="eo-done"><div class="eo-moon">🌙</div><h2>Chiusura salvata</h2><p>Buona serata! Domani si riparte dai numeri di oggi.<br><small dir="rtl">تمام، سهرة سعيدة 🌙</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
@@ -61041,7 +61076,7 @@ try{(function(){
    rec.t = Date.now();
    if(!c.closings || typeof c.closings !== 'object') c.closings = {};
    c.closings[S.day] = rec;
-   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)');
+   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)'); clearDraft();
    try{ api.reload(); }catch(e){}
    var bd = document.querySelector('#' + ID + ' .eo-bd');
    bd.innerHTML = '<div class="eo-done"><div class="eo-moon">☀️</div><h2>Conta del mattino salvata</h2><p>Il magazzino è allineato ai tuoi numeri. Stasera conta i rimasti.<br><small dir="rtl">تمام، الليلة تعدّ المتبقي.</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
@@ -61055,7 +61090,7 @@ try{(function(){
   var mo = e.target.closest('[data-morn]'); if(mo){ saveMorning(mo); return; }
   var d = e.target.closest('button[data-d]'); if(d){
    var k = d.getAttribute('data-k'), f = d.getAttribute('data-f'), v = S.vals[k]; v[f] = Math.max(0, num(v[f]) + Number(d.getAttribute('data-d'))); if(f === 'start') v.est = false;
-   var inp = o.querySelector('input[data-k="' + k + '"][data-f="' + f + '"]'); if(inp) inp.value = v[f]; paintRes(); }
+   var inp = o.querySelector('input[data-k="' + k + '"][data-f="' + f + '"]'); if(inp) inp.value = v[f]; saveDraft(); paintRes(); }
  }
  function close(){ var o = document.getElementById(ID); if(o) o.remove(); document.body.style.overflow = ''; }
  async function go(){
@@ -61071,7 +61106,7 @@ try{(function(){
   o.innerHTML = '<div class="eo-box"><div class="eo-hd"><button type="button" class="eo-x" data-x="1" aria-label="Chiudi">✕</button><div class="eo-ttl"><b>🌙 Chiusura serale</b><div class="eo-dn"><button type="button" data-nav="p" aria-label="giorno prima">‹</button><span class="eo-day"></span><button type="button" data-nav="n" aria-label="giorno dopo">›</button></div></div></div><div class="eo-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', onClick);
-  o.addEventListener('input', function(e){ var t = e.target; if(t.tagName !== 'INPUT' || !t.hasAttribute('data-k')) return; var v = S.vals[t.getAttribute('data-k')]; v[t.getAttribute('data-f')] = t.value === '' ? '' : Math.max(0, num(t.value)); if(t.getAttribute('data-f') === 'start') v.est = false; paintRes(); });
+  o.addEventListener('input', function(e){ var t = e.target; if(t.tagName !== 'INPUT' || !t.hasAttribute('data-k')) return; var v = S.vals[t.getAttribute('data-k')]; v[t.getAttribute('data-f')] = t.value === '' ? '' : Math.max(0, num(t.value)); if(t.getAttribute('data-f') === 'start') v.est = false; saveDraft(); paintRes(); });
   S.day = workDay(); go();
  }
  /* pulsante d'ingresso (Acquisti, Magazzino) */
