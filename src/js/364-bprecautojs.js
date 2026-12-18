@@ -251,7 +251,7 @@
  /* ---------- interfaccia ---------- */
  function ov(){
   var o = document.getElementById('bpRaOv'); if(o) return o;
-  o = document.createElement('div'); o.id = 'bpRaOv'; o.setAttribute('data-noar', '1');
+  o = document.createElement('div'); o.id = 'bpRaOv'; o;
   o.innerHTML = '<div class="ra-box"><div class="ra-hd"><b>✨ Compila ricette</b><button type="button" class="ra-x" data-x="1" aria-label="Chiudi">✕</button></div><div class="ra-bd"></div></div>';
   document.body.appendChild(o); o.addEventListener('click', onClick); return o;
  }
@@ -268,9 +268,9 @@
    var cr = Object.keys(PL.create).map(function(k){ return PL.create[k]; }), unk = Object.keys(PL.unknown);
    var hasU = ls(UNDO);
    if(!PL.recipes.length && !cr.length && !PL.combos.length){
-    bd.innerHTML = '<div class="ra-big">✅</div><p class="ra-p">Tutte le ricette ci sono già, non c’è niente da compilare.<br><small dir="rtl">كل الوصفات موجودة بالفعل.</small></p>' + (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '') + '<button type="button" class="ra-pri" data-x="1">Chiudi</button>'; return;
+    bd.innerHTML = '<div class="ra-big">✅</div><p class="ra-p">Tutte le ricette ci sono già, non c’è niente da compilare.<br><small dir="rtl" class="bp-arh">كل الوصفات موجودة بالفعل.</small></p>' + (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '') + '<button type="button" class="ra-pri" data-x="1">Chiudi</button>'; return;
    }
-   bd.innerHTML = '<p class="ra-p">Leggo gli ingredienti di ogni prodotto e preparo le <b>ricette</b>, gli <b>impasti</b>, le <b>scatole</b> e le <b>scorte</b> con numeri realistici. Poi tu li correggi dove serve.<br><small dir="rtl">هعمل الوصفات والعجين والعلب والمخزون بأرقام معقولة، وانت تعدّل بعدين.</small></p>' +
+   bd.innerHTML = '<p class="ra-p">Leggo gli ingredienti di ogni prodotto e preparo le <b>ricette</b>, gli <b>impasti</b>, le <b>scatole</b> e le <b>scorte</b> con numeri realistici. Poi tu li correggi dove serve.<br><small dir="rtl" class="bp-arh">هعمل الوصفات والعجين والعلب والمخزون بأرقام معقولة، وانت تعدّل بعدين.</small></p>' +
     num(PL.recipes.length, '🍕', 'ricette da creare', PL.haveRec ? PL.haveRec + ' già presenti restano com’è' : 'pizze, calzoni, panini, fritti, bevande…') +
     (PL.combos.length ? num(PL.combos.length, '🍱', 'menu combo', 'prodotto + patatine fritte + lattina Coca (+ Sprite/Fanta/Coca Zero se scelta)') : '') +
     num(cr.length, '📦', 'articoli nuovi in magazzino', 'impasti, scatole, ingredienti che mancavano') +
@@ -310,8 +310,8 @@
   if(ls('bp_recauto') === '0' || !isMgr()) return;
   var r = document.getElementById('bp38R'); if(!r || r.classList.contains('hidden')) return;
   var bd = r.querySelector('.b38-body'); if(!bd || !bd.querySelector('.b38-pi') || bd.querySelector('#bpRaBtn')) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpRaBtn'; b.className = 'ra-main'; b.setAttribute('data-noar', '1');
-  b.innerHTML = '<span class="i">✨</span><span><b>Compila tutto in automatico</b><small>ricette, impasti, scatole e scorte · ملا تلقائي</small></span>';
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpRaBtn'; b.className = 'ra-main'; b;
+  b.innerHTML = '<span class="i">✨</span><span><b>Compila tutto in automatico</b><small>ricette, impasti, scatole e scorte<span class="bp-arh"> · ملا تلقائي</span></small></span>';
   b.onclick = open; bd.insertBefore(b, bd.firstChild);
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] recauto', e); } }, 800);

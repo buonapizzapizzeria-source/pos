@@ -202,6 +202,21 @@ t.innerHTML = h;
  flash('✅ Acquisto salvato · ' + eur(p.total) + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
  if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
  }
+ /* b38.275: dalla Cassa (📷 scontrino): salva subito l'acquisto, aggiorna il magazzino e, se pagato in contanti, registra l'uscita in cassa (stessa logica di «Salva acquisto») */
+ async function saveScan(d){
+ if(!isMgr()) return null;
+ var lines = (d.lines || []).map(function(l){ return {n: String(l.n || '').trim() || 'Articolo', q: num(l.q) || '', u: l.u || 'pz', p: num(l.p) || '', inv: (l.inv != null && l.inv !== '') ? l.inv : '', invq: l.invq || ''}; });
+ var total = num(d.total) > 0 ? num(d.total) : sumLines({lines: lines});
+ if(!(total > 0)) throw new Error('Importo totale non valido');
+ var pay = ['cassa', 'carta', 'tasca', 'credito'].indexOf(d.pay) >= 0 ? d.pay : 'cassa';
+ var p = {id: uid(), date: d.date || today(), cat: d.cat || 'super', supplier: String(d.supplier || '').trim(), lines: lines, total: r2(total), pay: pay, paid: pay !== 'credito', note: String(d.note || '').trim(), _del: false};
+ if(pay === 'credito') p.paidOn = null;
+ var inv = await applyInv({}, lines); p.invApplied = inv.applied;
+ upsert(p); try{ renderPurchases(); }catch(e){}
+ flash('✅ Acquisto salvato · ' + eur(p.total) + (pay === 'cassa' ? ' · 💵 uscita in cassa' : pay === 'credito' ? ' · 🕓 da pagare' : '') + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
+ if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
+ return p;
+ }
  function csv(){
  var rows = [['Data', 'Categoria', 'Fornitore', 'Articolo', 'Qtà', 'Unità', 'Prezzo unit.', 'Totale riga', 'Totale acquisto', 'Pagamento', 'Stato', 'Note']];
  filtered().slice().reverse().forEach(function(p){
@@ -467,7 +482,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  /* ---------- API pubblica ---------- */
  window.bp36 = {
  sortMenu: sortMenu, openOrder: openOrd, openGusti: openG, startGusti: startG, editGusti: openGEdit, renderPurchases: function(){ var t = ensureTab(); if(t){ t.setAttribute('data-force', '1'); renderPurchases(); t.removeAttribute('data-force'); } },
- openForm: openForm, fillScan: fillScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
+ openForm: openForm, fillScan: fillScan, saveScan: saveScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,
  purAll: purAll, purLive: purLive, purSave: purSave, invMatch: invMatch, invDelta: invDelta, lineTot: lineTot,
  aliases: function(){ return C.invAlias || {}; }, conv: function(){ return C.invConv || {}; },

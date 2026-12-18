@@ -21,14 +21,14 @@
   var s = st(i), c = calc(s), u = s.unit === 'ml' ? 'lt' : 'kg';
   var chips = [250, 330, 350, 400, 500, 650, 750, 1000].map(function(g){ return '<button type="button" data-pk="chip" data-v="' + g + '" class="' + (num(s.w) === g ? 'on' : '') + '">' + g + '</button>'; }).join('');
   var lab = s.mode === 'pack' ? 'Prezzo di UNA confezione (€)' : s.mode === 'kg' ? 'Prezzo al ' + u + ' (€)' : 'Totale pagato (€)';
-  return '<div class="pk-box" data-pkbox="' + i + '"><div class="pk-t">⚖️ Calcolatrice confezioni <small>حاسبة العبوات</small></div>' +
+  return '<div class="pk-box" data-pkbox="' + i + '"><div class="pk-t">⚖️ Calcolatrice confezioni <small class="bp-arh">حاسبة العبوات</small></div>' +
    '<label>Quante confezioni<div class="pk-st"><button type="button" data-pk="dn">−</button><input data-pkf="n" type="number" inputmode="decimal" min="0" step="1" value="' + X(s.n) + '"><button type="button" data-pk="up">＋</button></div></label>' +
    '<label>Peso/volume di una confezione<div class="pk-w"><input data-pkf="w" type="number" inputmode="decimal" min="0" placeholder="es. 750" value="' + X(s.w) + '"><span class="pk-u"><button type="button" data-pk="unit" data-v="g" class="' + (s.unit === 'g' ? 'on' : '') + '">g</button><button type="button" data-pk="unit" data-v="ml" class="' + (s.unit === 'ml' ? 'on' : '') + '">ml</button></span></div></label>' +
    '<div class="pk-chips">' + chips + '</div>' +
    '<div class="pk-seg"><button type="button" data-pk="mode" data-v="pack" class="' + (s.mode === 'pack' ? 'on' : '') + '">A confezione</button><button type="button" data-pk="mode" data-v="kg" class="' + (s.mode === 'kg' ? 'on' : '') + '">Al ' + u + '</button><button type="button" data-pk="mode" data-v="tot" class="' + (s.mode === 'tot' ? 'on' : '') + '">Totale</button></div>' +
    '<label>' + lab + '<input data-pkf="price" type="number" inputmode="decimal" min="0" step="0.01" value="' + X(s.price) + '"></label>' +
    '<div class="pk-res" data-pkres>' + res(s) + '</div>' +
-   '<button type="button" class="pk-use" data-pk="use"' + (c ? '' : ' disabled') + '>✅ Usa questi valori</button><button type="button" class="pk-skip" data-pk="skip">Salta · لا أحتاجها</button></div>';
+   '<button type="button" class="pk-use" data-pk="use"' + (c ? '' : ' disabled') + '>✅ Usa questi valori</button><button type="button" class="pk-skip" data-pk="skip">Salta<span class="bp-arh"> · لا أحتاجها</span></button></div>';
  }
  function res(s){
   var c = calc(s), u = s.unit === 'ml' ? 'lt' : 'kg'; if(!c) return '<span class="pk-hint">Inserisci confezioni, peso e prezzo</span>';

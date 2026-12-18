@@ -84,10 +84,11 @@
  function cats(){ var set = {Bevande: 1}; try{ allMenu.forEach(function(m){ if(m.category && !/^(menu combo|bustine)$/i.test(m.category)) set[m.category] = 1; }); }catch(e){} return Object.keys(set); }
  function menuBlock(x){
   if(x.inv !== 'new' || num(x.g) > 0) return '';
-  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small>(المخزون بينقص مع كل بيع)</small></label>';
+  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
   if(x.menu) h += '<div class="sc-g2"><label>Prezzo di vendita €<input data-f="mprice" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-f="mcat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
   return h;
  }
+ var MODE = '', PAY = 'cassa';
  function sum(){ return R.rows.filter(function(x){ return x.keep; }).reduce(function(s, x){ return s + x.tot; }, 0); }
  function paint(){
   var o = document.getElementById(ID); if(!o) return; var bd = o.querySelector('.sc-bd'), top = bd.scrollTop, h = '';
@@ -98,15 +99,73 @@
    h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
     '<div class="sc-g3"><label>Qtà<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>Totale riga €<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
     (k !== 'pz' || x.inv === 'new' ? '<label>g/ml per confezione<input data-f="g" type="number" inputmode="decimal" step="any" placeholder="es. 160" value="' + X(x.g) + '"></label>' : '<span></span>') + '</div>' +
-    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) +
+    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) + '<button type="button" class="sc-cmp" data-cmp="' + i + '">🧮 Completa · calcolatrice' + (needsInfo(x) ? ' ⚠️' : '') + '</button>' +
     '<div class="sc-s ' + (c.need ? 'bad' : '') + '">' + (c.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(c.q).replace('.', ',') + ' ' + c.u + (pp ? ' · ' + eur(pp) + '/' + c.u : '')) + '</div></div>';
   });
   var tot = sum(), diff = num(R.total) > 0 ? Math.abs(tot - num(R.total)) : 0;
   h += '<div class="sc-sum ' + (diff > 0.05 ? 'warn' : 'ok') + '">Somma righe: <b>' + eur(tot) + '</b>' + (diff > 0.05 ? ' · diverso dallo scontrino (' + eur(num(R.total)) + '): controlla righe e sconti' : ' ✅') + '</div>';
-  h += '<button type="button" class="sc-go" data-go="1">✅ Porta nel modulo acquisto</button><p class="sc-hint">Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.</p>';
+  if(MODE === 'cash'){
+   h += '<div class="sc-pay"><b>Come l’hai pagato?</b><div>' + [['cassa', '💵 Dalla cassa'], ['carta', '💳 Carta'], ['tasca', '👤 Dalla tasca'], ['credito', '🕓 Da pagare']].map(function(p){ return '<button type="button" data-pay="' + p[0] + '" class="' + (PAY === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+   h += '<button type="button" class="sc-go" data-go="1">✅ Salva acquisto e registra</button><p class="sc-hint">Aggiorna il magazzino e, se paghi dalla cassa, registra l’uscita in cassa. Gli acquisti si vedono anche nella scheda Acquisti.</p>';
+  } else h += '<button type="button" class="sc-go" data-go="1">✅ Porta nel modulo acquisto</button><p class="sc-hint">Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.</p>';
   bd.innerHTML = h; bd.scrollTop = top;
  }
+
+ /* ---------- b38.275: scheda «Completa articolo» (calcolatrice confezioni + collegamento + menu) ---------- */
+ function needsInfo(x){
+  if(!x.keep || !(x.tot || x.q)) return false;
+  if(!x.inv || x.inv === 'new') return true;
+  if(rowCalc(x).need) return true;
+  if(x.menu && !(num(x.price) > 0)) return true;
+  return false;
+ }
+ function sheet(x, idx, total){
+  return new Promise(function(res){
+   var old = document.getElementById('bpScanSheet'); if(old) old.remove();
+   var el = document.createElement('div'); el.id = 'bpScanSheet'; el.className = 'no-print'; el;
+   document.body.appendChild(el);
+   function calcTxt(){
+    var c = rowCalc(x), pp = c.q > 0 ? x.tot / c.q : 0;
+    return c.need ? '⚖️ Scrivi quanti grammi/ml pesa una confezione' : '= <b>' + String(c.q).replace('.', ',') + ' ' + c.u + '</b>' + (pp ? ' · ' + eur(pp) + ' / ' + c.u : '');
+   }
+   function draw(){
+    var it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' ? (num(x.g) > 0 || x.asW ? 'kg' : 'pz') : 'pz');
+    var weight = k !== 'pz' || x.inv === 'new' && x.asW;
+    var h = '<div class="ss-box"><div class="ss-hd"><b>🧮 ' + X(x.n || 'Articolo') + '</b><small>' + (idx + 1) + ' / ' + total + '</small></div>' +
+     '<label>Nome<input data-s="n" value="' + X(x.n) + '"></label>' +
+     '<label>Collega a<select data-s="inv">' + opts(x) + '</select></label>';
+    if(x.inv === 'new') h += '<div class="ss-u"><button type="button" data-w="0" class="' + (weight ? '' : 'on') + '">🔢 A pezzi</button><button type="button" data-w="1" class="' + (weight ? 'on' : '') + '">⚖️ A peso / litri</button></div>';
+    h += '<div class="ss-g">' + '<label>' + (weight ? 'N° confezioni' : 'Quantità') + '<input data-s="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label>' +
+     (weight ? '<label>g / ml per confezione<input data-s="g" type="number" inputmode="decimal" step="any" placeholder="es. 750" value="' + X(x.g) + '"></label>' : '') +
+     '<label>Prezzo totale €<input data-s="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div>' +
+     '<div class="ss-r" id="ssR">' + (weight || it ? calcTxt() : (x.q > 0 ? '= ' + String(x.q).replace('.', ',') + ' pz · ' + eur(x.tot / x.q) + ' / pz' : '')) + '</div>';
+    if(x.inv === 'new' && !weight){
+     h += '<label class="ss-mk"><input type="checkbox" data-s="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
+     if(x.menu) h += '<div class="ss-g"><label>Prezzo di vendita €<input data-s="price" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-s="cat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
+    }
+    h += '<button type="button" class="ss-ok" data-ok="1">✅ Fatto · avanti</button><button type="button" class="ss-no" data-skip="1">Salta (lascia com’è)</button></div>';
+    el.innerHTML = h;
+   }
+   draw();
+   function live(){ var r0 = el.querySelector('#ssR'); if(r0 && x.inv && (x.inv !== 'new' || num(x.g) > 0 || x.asW)) r0.innerHTML = calcTxt(); }
+   el.addEventListener('input', function(e){ var t = e.target, f = t.getAttribute && t.getAttribute('data-s'); if(!f) return; if(f === 'n') x.n = t.value; else if(f === 'q') x.q = num(t.value); else if(f === 'tot') x.tot = num(t.value); else if(f === 'g') x.g = t.value; else if(f === 'price') x.price = t.value; live(); });
+   el.addEventListener('change', function(e){ var t = e.target, f = t.getAttribute && t.getAttribute('data-s'); if(f === 'inv'){ x.inv = t.value; if(t.value !== 'new') x.asW = false; draw(); } else if(f === 'mon'){ x.menu = t.checked; draw(); } else if(f === 'cat'){ x.cat = t.value; } });
+   el.addEventListener('click', function(e){
+    var w = e.target.closest('[data-w]'); if(w){ x.asW = w.getAttribute('data-w') === '1'; if(!x.asW) x.g = ''; draw(); return; }
+    if(e.target.closest('[data-ok]')){
+     if(x.menu && !(num(x.price) > 0)){ var pi = el.querySelector('[data-s=price]'); if(pi) pi.focus(); return; }
+     el.remove(); res(true);
+    } else if(e.target.closest('[data-skip]')){ el.remove(); res(true); }
+   });
+  });
+ }
+ async function completeAll(only){
+  var list = only != null ? [only] : R.rows.map(function(x, i){ return i; }).filter(function(i){ return needsInfo(R.rows[i]); });
+  for(var n = 0; n < list.length; n++){ await sheet(R.rows[list[n]], n, list.length); }
+  paint();
+ }
  async function apply(btn){
+  try{ await completeAll(); }catch(e){ console.warn('[bp] sheet', e); }
   btn.disabled = true; btn.textContent = 'Preparo…';
   try{
    var api = window.bpInvApi, lines = [], madeMenu = 0;
@@ -126,6 +185,11 @@
    }
    if(madeMenu){ try{ bp36.saveCfg(); }catch(e){} try{ await loadMenu(); }catch(e){} }
    try{ await api.reload(); }catch(e){}
+   if(MODE === 'cash'){
+    if(!bp36.saveScan) throw new Error('Acquisti non disponibili');
+    var sv = await bp36.saveScan({date: R.date, supplier: R.store, lines: lines, total: num(R.total) > 0 && Math.abs(sum() - num(R.total)) < 0.5 ? num(R.total) : 0, pay: PAY, note: 'da scontrino'});
+    close(); if(!sv) alert('Solo il responsabile'); return;
+   }
    if(!bp36.fillScan({date: R.date, supplier: R.store, lines: lines})) throw new Error('Modulo acquisto non disponibile');
    close(); try{ bp36.flash('📷 Righe importate' + (madeMenu ? ' · ' + madeMenu + ' prodotti nuovi nel menu' : '') + ': controlla e salva'); }catch(e){}
   }catch(e){ btn.disabled = false; btn.textContent = '✅ Porta nel modulo acquisto'; alert('Errore: ' + (e && e.message || e)); }
@@ -133,12 +197,14 @@
  /* ---------- interfaccia ---------- */
  function close(){ var o = document.getElementById(ID); if(o) o.remove(); document.body.style.overflow = ''; busy = false; }
  function shell(title){
-  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="sc-box"><div class="sc-hd"><b>' + title + '</b><button type="button" class="sc-x2" data-close="1" aria-label="Chiudi">✕</button></div><div class="sc-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', function(e){
    if(e.target === o || e.target.closest('[data-close]')){ close(); return; }
+   var cb = e.target.closest('[data-cmp]'); if(cb && R){ completeAll(Number(cb.getAttribute('data-cmp'))); return; }
    var d = e.target.closest('[data-del]'); if(d && R){ R.rows[Number(d.getAttribute('data-del'))].keep = false; paint(); return; }
+   var pb = e.target.closest('[data-pay]'); if(pb){ PAY = pb.getAttribute('data-pay'); paint(); return; }
    var g = e.target.closest('[data-go]'); if(g && R){ apply(g); }
   });
   o.addEventListener('input', function(e){
@@ -161,7 +227,7 @@
    busy = false; paint();
   }catch(e){ busy = false; bd.innerHTML = '<div class="sc-wait">⚠️ ' + X(e && e.message || e) + '</div><button type="button" class="sc-go" data-close="1">Chiudi</button>'; }
  }
- function pick(){
+ function pick(mode){ MODE = mode === 'cash' ? 'cash' : '';
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bp36 || !bp36.fillScan){ alert('L’app si sta ancora caricando: riprova tra un attimo'); return; }
   var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
@@ -171,7 +237,8 @@
  function mount(){
   if(ls('bp_receipt') === '0' || !isMgr()) return;
   var t = document.getElementById('purchasesTab'); if(t && !t.classList.contains('hidden') && !t.querySelector('#bpScanBtn')){ var b = document.createElement('button'); b.type = 'button'; b.id = 'bpScanBtn'; b.className = 'secondary'; b.innerHTML = '📷 Scansiona scontrino'; b.onclick = pick; t.insertBefore(b, t.firstChild); }
-  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 Scansiona scontrino · مسح فاتورة'; c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
+  var cm = document.getElementById('csMovesPanel'); if(cm && cm.offsetParent !== null && !cm.querySelector('#bpScanBtn3')){ var d3 = document.createElement('button'); d3.type = 'button'; d3.id = 'bpScanBtn3'; d3.className = 'bp-scan-cash'; d3.innerHTML = '📷 Scansiona scontrino <small class="bp-arh">· يربط الأصناف ويسجّل الشراء والمصروف</small>'; d3.onclick = function(){ pick('cash'); }; var sg = cm.querySelector('.ux-seg'); if(sg) sg.after(d3); else cm.insertBefore(d3, cm.firstChild); }
+  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 Scansiona scontrino<span class="bp-arh"> · مسح فاتورة</span>'; c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] receipt', e); } }, 1200);
  window.bpReceipt = {pick: pick, match: match, run: run};

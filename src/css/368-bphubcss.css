@@ -37,3 +37,14 @@
 .inv-m{grid-area:m;font-size:12px;color:#98a2b3}
 .inv-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 12px;border-top:1px dashed #eaecf0}
 .inv-b .price-inputs,.inv-b .admin-actions{margin:0}
+/* b38.275 · pannello dettatura (#bpVc): in alto e compatto, così non copre più Totale / Salva / Incassa del carrello */
+#bpVc{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;transform:translate(-50%,-24px)!important;flex-wrap:nowrap!important;row-gap:0!important;gap:10px!important;padding:8px 12px!important;border-radius:20px!important;width:min(94vw,560px)!important}
+#bpVc.on{transform:translate(-50%,0)!important}
+#bpVc .tx{order:0!important;flex:1 1 auto!important;min-width:0!important}
+#bpVc .lv{min-height:2.4em!important;max-height:6.2em!important;font-size:14px!important}
+#bpVc .orb{margin:0!important;width:34px!important;height:34px!important;flex:0 0 auto}
+#bpVc button.stop{width:38px!important;height:38px!important;flex:0 0 auto}
+#bpVc button.lg{flex:0 0 auto;font-size:12px!important;padding:4px 8px!important;white-space:nowrap}
+
+/* b38.275 · التلميحات العربية المضافة جنب الإيطالي تختفي لما الواجهة تبقى عربي (الترجمة بتغطيها) */
+.bpar .bp-arh{display:none!important}

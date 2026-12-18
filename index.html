@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.274 (مشروب المنيو في الوصل والسواق والتعديل) -->
+<!-- BUILD: voice-v2026-12-18-b38.275 (كاميرا الفاتورة من الخزنة) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.274";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.275";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.274
+ POS Pro v94 · b38.275
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9488,6 +9488,30 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 @keyframes scSpin{to{transform:rotate(360deg)}}
 #bpScanOv .sc-mk{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:700;color:#344054}#bpScanOv .sc-mk input{width:22px;min-height:22px}
 #bpScanOv .sc-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* b38.275 · Cassa: bottone scontrino + scelta pagamento */
+#bpScanBtn3{width:100%;min-height:56px;margin:8px 0;border:0;border-radius:16px;background:linear-gradient(135deg,#7a5af8,#5925dc);color:#fff;font-weight:800;font-size:17px}
+#bpScanBtn3 small{display:block;font-weight:500;opacity:.85;font-size:12px}
+#bpScanOv .sc-pay{display:grid;gap:6px;margin:8px 0}
+#bpScanOv .sc-pay div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bpScanOv .sc-pay button{min-height:50px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:800;font-size:15px}
+#bpScanOv .sc-pay button.on{background:#5925dc;border-color:#5925dc;color:#fff}
+
+/* b38.275 · scheda Completa articolo */
+#bpScanSheet{position:fixed;inset:0;z-index:2147483640;background:rgba(16,24,40,.65);display:flex;align-items:flex-end;justify-content:center}
+#bpScanSheet .ss-box{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#101828;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#bpScanSheet .ss-hd{display:flex;justify-content:space-between;align-items:center;font-size:18px}#bpScanSheet .ss-hd small{color:#667085}
+#bpScanSheet label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#475467}
+#bpScanSheet input:not([type=checkbox]),#bpScanSheet select{min-height:50px;font-size:18px;border-radius:12px;border:1.5px solid #d0d5dd;padding:0 10px;box-sizing:border-box;width:100%;background:#fff;color:#101828}
+#bpScanSheet .ss-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#bpScanSheet .ss-u{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bpScanSheet .ss-u button{min-height:48px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;font-weight:800;font-size:15px;color:#344054}
+#bpScanSheet .ss-u button.on{background:#5925dc;border-color:#5925dc;color:#fff}
+#bpScanSheet .ss-r{padding:10px 12px;border-radius:12px;background:#ecfdf3;color:#067647;font-size:16px;min-height:22px}
+#bpScanSheet .ss-mk{display:flex;align-items:center;gap:8px;font-size:15px}
+#bpScanSheet .ss-ok{min-height:54px;border-radius:14px;border:0;background:#12b76a;color:#fff;font-size:18px;font-weight:800}
+#bpScanSheet .ss-no{min-height:44px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:700}
+#bpScanOv .sc-cmp{min-height:44px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800}
 </style>
 <style id="bpHubCss">/* b38.272 · scheda articolo + Centro ordine */
 #bpHubBtn{width:100%;min-height:56px;margin:0 0 10px;font-size:18px;font-weight:800;border:0;border-radius:16px;background:linear-gradient(135deg,#7a5af8,#5925dc);color:#fff;box-shadow:0 6px 16px #5925dc44}
@@ -9528,6 +9552,17 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 .inv-m{grid-area:m;font-size:12px;color:#98a2b3}
 .inv-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 12px;border-top:1px dashed #eaecf0}
 .inv-b .price-inputs,.inv-b .admin-actions{margin:0}
+/* b38.275 · pannello dettatura (#bpVc): in alto e compatto, così non copre più Totale / Salva / Incassa del carrello */
+#bpVc{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;transform:translate(-50%,-24px)!important;flex-wrap:nowrap!important;row-gap:0!important;gap:10px!important;padding:8px 12px!important;border-radius:20px!important;width:min(94vw,560px)!important}
+#bpVc.on{transform:translate(-50%,0)!important}
+#bpVc .tx{order:0!important;flex:1 1 auto!important;min-width:0!important}
+#bpVc .lv{min-height:2.4em!important;max-height:6.2em!important;font-size:14px!important}
+#bpVc .orb{margin:0!important;width:34px!important;height:34px!important;flex:0 0 auto}
+#bpVc button.stop{width:38px!important;height:38px!important;flex:0 0 auto}
+#bpVc button.lg{flex:0 0 auto;font-size:12px!important;padding:4px 8px!important;white-space:nowrap}
+
+/* b38.275 · التلميحات العربية المضافة جنب الإيطالي تختفي لما الواجهة تبقى عربي (الترجمة بتغطيها) */
+.bpar .bp-arh{display:none!important}
 </style>
 <script id="bpCssEarlyJs">/* b38.143 · CSS in testa al <body> (passo 3 «ثبات الواجهة»).
    Tutti i blocchi <style> che prima stavano DOPO #app ora sono qui, nello stesso ordine:
@@ -27236,6 +27271,21 @@ t.innerHTML = h;
  flash('✅ Acquisto salvato · ' + eur(p.total) + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
  if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
  }
+ /* b38.275: dalla Cassa (📷 scontrino): salva subito l'acquisto, aggiorna il magazzino e, se pagato in contanti, registra l'uscita in cassa (stessa logica di «Salva acquisto») */
+ async function saveScan(d){
+ if(!isMgr()) return null;
+ var lines = (d.lines || []).map(function(l){ return {n: String(l.n || '').trim() || 'Articolo', q: num(l.q) || '', u: l.u || 'pz', p: num(l.p) || '', inv: (l.inv != null && l.inv !== '') ? l.inv : '', invq: l.invq || ''}; });
+ var total = num(d.total) > 0 ? num(d.total) : sumLines({lines: lines});
+ if(!(total > 0)) throw new Error('Importo totale non valido');
+ var pay = ['cassa', 'carta', 'tasca', 'credito'].indexOf(d.pay) >= 0 ? d.pay : 'cassa';
+ var p = {id: uid(), date: d.date || today(), cat: d.cat || 'super', supplier: String(d.supplier || '').trim(), lines: lines, total: r2(total), pay: pay, paid: pay !== 'credito', note: String(d.note || '').trim(), _del: false};
+ if(pay === 'credito') p.paidOn = null;
+ var inv = await applyInv({}, lines); p.invApplied = inv.applied;
+ upsert(p); try{ renderPurchases(); }catch(e){}
+ flash('✅ Acquisto salvato · ' + eur(p.total) + (pay === 'cassa' ? ' · 💵 uscita in cassa' : pay === 'credito' ? ' · 🕓 da pagare' : '') + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
+ if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
+ return p;
+ }
  function csv(){
  var rows = [['Data', 'Categoria', 'Fornitore', 'Articolo', 'Qtà', 'Unità', 'Prezzo unit.', 'Totale riga', 'Totale acquisto', 'Pagamento', 'Stato', 'Note']];
  filtered().slice().reverse().forEach(function(p){
@@ -27501,7 +27551,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  /* ---------- API pubblica ---------- */
  window.bp36 = {
  sortMenu: sortMenu, openOrder: openOrd, openGusti: openG, startGusti: startG, editGusti: openGEdit, renderPurchases: function(){ var t = ensureTab(); if(t){ t.setAttribute('data-force', '1'); renderPurchases(); t.removeAttribute('data-force'); } },
- openForm: openForm, fillScan: fillScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
+ openForm: openForm, fillScan: fillScan, saveScan: saveScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,
  purAll: purAll, purLive: purLive, purSave: purSave, invMatch: invMatch, invDelta: invDelta, lineTot: lineTot,
  aliases: function(){ return C.invAlias || {}; }, conv: function(){ return C.invConv || {}; },
@@ -29740,6 +29790,9 @@ Object.keys(B3815).forEach(function(k){ D[k] = B3815[k]; });
 /* b38.90: ميزات b38.16–b38.88 اللي كانت من غير ترجمة (فصحى مبسطة، نفس المصطلحات المستخدمة قبل كده) */
 var B3890 = {"rubrica non disponibile": "دليل العملاء غير متاح", "nessun ingrediente trovato.": "لا توجد مكوّنات مطابقة.", "il riconoscimento vocale non è supportato da questo browser. usa il microfono 🎤 della tastiera.": "التعرّف على الصوت غير مدعوم في هذا المتصفح. استخدم ميكروفون 🎤 لوحة المفاتيح.", "carta non ancora incassata": "بطاقة لم تُحصَّل بعد", "non completato e senza «pagato»: non è nel totale qui sopra": "غير مكتمل وبدون «PAGATO»: غير محسوب في الإجمالي أعلاه", "nessun extra da pagare": "دون أي رسوم إضافية", ", il prezzo resta quello della pizza.": "، وسعر البيتزا كما هو.", "➕ nuovo reclamo": "➕ شكوى جديدة", "⬆️ importa": "⬆️ استيراد", "⬇️ esporta": "⬇️ تصدير", "paga col pos (tocca per tornare ai contanti)": "الدفع بالـPOS (اضغط للرجوع إلى النقدي)", "segna: paga col pos (porta il pos)": "تعليم: الدفع بالـPOS (أحضِر جهاز الـPOS)", "💳 porta il pos": "💳 أحضِر جهاز الـPOS", "💳 paga con pos": "💳 الدفع بالـPOS", "💳 pos": "💳 POS"};
 Object.keys(B3890).forEach(function(k){ D[k] = B3890[k]; });
+/* b38.275: ترجمة شاشات b38.262–275 (حساب السواقين، قفلة المساء، حاسبة العبوات، مسح الفاتورة، مركز الترتيب، الوصفات التلقائية). مفتاح موجود قبل كده ما بيتغيّرش */
+var B38275 = {"resa conti autisti": "حساب السواقين", "da riconsegnare": "المطلوب تسليمه", "ricevuti": "المستلَم", "restano": "المتبقي", "ancora in corso": "لسه في التوصيل", "contanti previsti": "كاش متوقع", "mancano": "ناقص", "tutto riconsegnato": "كله اتسلّم", "ancora niente": "لسه مفيش حاجة", "in più (a credito)": "زيادة (رصيد للسواق)", "senza autista": "من غير سواق", "＋ ricevuto": "＋ استلمت", "↩️ annulla": "↩️ تراجع", "consegna di": "تسليم", "annullata": "اتلغى", "ripristina": "استرجاع", "nessuna consegna in questa giornata.": "مفيش توصيلات في اليوم ده.", "caricamento…": "جارٍ التحميل…", "ogni «ricevuto» è una consegna di contanti (puoi farne più d'una al giorno). carta e app non sono dovuti; i contanti «[✅ pagato]» sì (li segna l'autista quando incassa).": "كل «استلمت» = تسليم كاش (ممكن أكتر من مرة في اليوم). الكارت والأبلكيشن مش مطلوبين من السواق؛ الكاش «[✅ PAGATO]» مطلوب (السواق بيعلّمه لما يحصّله).", "impossibile leggere gli ordini.": "مش قادر أقرأ الطلبات.", "chiusura serale": "قفلة المساء", "respira": "خدّ نفس", "pochi numeri e hai finito.": "كام رقم وخلصت.", "1 · impasto": "١ · العجين", "2 · la giornata": "٢ · اليوم", "3 · da comprare / sta finendo": "٣ · اللي محتاج تشتريه / بيخلص", "venduti oggi (dalle ricette)": "اتباع النهارده (من الوصفات)", "panetti": "كور عجين", "basi": "قواعد", "inizio giornata": "أول اليوم", "(stima)": "(تقدير)", "impastati oggi": "اتعجن النهارده", "arrivati oggi": "وصل النهارده", "rimasti (contati)": "فاضل (معدود)", "consumati davvero": "اتستهلك فعلاً", "previsti dalle vendite": "المتوقع من المبيعات", "tutto torna": "كله مظبوط", "(scarto, bruciati o non registrati)": "(هدر أو اتحرق أو ماتسجّلش)", "ne hai": "عندك", "in più del previsto (vendite non registrate?)": "زيادة عن المتوقع (مبيعات ماتسجلتش؟)", "domani impasta circa": "بكرة اعجن حوالي", "servono": "محتاج", "= media": "= متوسط", "+10% − rimasti": "+١٠٪ − الفاضل", "incasso": "الإيراد", "costo merce": "تكلفة البضاعة", "utile sulla merce": "الربح على البضاعة", "prima di personale e spese": "قبل المرتبات والمصاريف", "dell'incasso": "من الإيراد", "ordini": "طلبات", "articoli manca il prezzo d'acquisto (es.": "أصناف ناقصها سعر الشراء (مثلاً", "): il costo è più basso del reale. collegali in": "): التكلفة أقل من الحقيقية. اربطهم في", "contabilità articoli": "حسابات الأصناف", "nessun consumo calcolato: le ricette non coprono questi ordini.": "مفيش استهلاك محسوب: الوصفات مش مغطية الطلبات دي.", "niente sotto la scorta minima.": "مفيش حاجة تحت الحد الأدنى.", "…e altri": "…وغيرهم", "salva solo la conta del mattino": "احفظ عدّ الصبح بس", "metti «inizio giornata» (e «impastati/arrivati» se ce ne sono) — i «rimasti» li conti stasera.": "اكتب «أول اليوم» (و«اتعجن/وصل» لو فيه) — «الفاضل» بتعدّه الليلة.", "salva chiusura": "احفظ القفلة", "chiudi": "إغلاق", "vai a ieri": "روح لإمبارح", "ieri non hai salvato la chiusura.": "إمبارح ماحفظتش القفلة.", "conta del mattino salvata (": "عدّ الصبح اتحفظ (", "). stasera conta i rimasti e salva la chiusura.": "). الليلة عدّ الفاضل واحفظ القفلة.", "chiusura già salvata (": "القفلة محفوظة (", "). puoi correggere e salvare di nuovo.": "). تقدر تصحّح وتحفظ تاني.", "preparo la serata…": "بجهّز السهرة…", "salvo…": "بحفظ…", "chiusura salvata": "القفلة اتحفظت", "buona serata! domani si riparte dai numeri di oggi.": "سهرة سعيدة! بكرة بنبدأ من أرقام النهارده.", "conta del mattino salvata": "عدّ الصبح اتحفظ", "il magazzino è allineato ai tuoi numeri. stasera conta i rimasti.": "المخزن اتظبط على أرقامك. الليلة عدّ الفاضل.", "non ci sono ancora gli articoli «impasto». apri ricette e premi": "لسه مفيش أصناف «Impasto». افتح الوصفات واضغط", "compila tutto": "املا كله تلقائي", "finito": "خلص", "calcolatrice confezioni": "حاسبة العبوات", "confezioni · calcola kg e prezzo": "العبوات · احسب الكيلو والسعر", "quante confezioni": "كام عبوة", "peso/volume di una confezione": "وزن/حجم العبوة الواحدة", "prezzo di una confezione (€)": "سعر العبوة الواحدة (€)", "totale pagato (€)": "إجمالي المدفوع (€)", "a confezione": "للعبوة", "totale": "الإجمالي", "quantità totale": "الكمية الإجمالية", "costo al": "التكلفة لكل", "prezzo al": "السعر لكل", "spesa": "المصروف", "inserisci confezioni, peso e prezzo": "اكتب عدد العبوات والوزن والسعر", "usa questi valori": "استخدم القيم دي", "salta": "تخطّي", "scansiona scontrino": "صوّر الفاتورة", "scontrino": "الفاتورة", "leggo lo scontrino…": "بقرا الفاتورة…", "qualche secondo": "ثواني", "totale letto": "الإجمالي المقروء", "somma righe": "مجموع السطور", "diverso dallo scontrino (": "مختلف عن الفاتورة (", "): controlla righe e sconti": "): راجع السطور والخصومات", "qtà": "الكمية", "totale riga €": "إجمالي السطر €", "g/ml per confezione": "جرام/مل للعبوة", "g / ml per confezione": "جرام/مل للعبوة", "n° confezioni": "عدد العبوات", "— non collegare —": "— بلا ربط —", "＋ crea nuovo articolo": "＋ أنشئ صنف جديد", "si vende: aggiungi anche al menu": "بيتباع: ضيفه للمنيو كمان", "si vende: aggiungi al menu": "بيتباع: ضيفه للمنيو", "prezzo di vendita €": "سعر البيع €", "categoria": "القسم", "scrivi quanti grammi pesa una confezione": "اكتب العبوة بتوزن كام جرام", "scrivi quanti grammi/ml pesa una confezione": "اكتب العبوة بتوزن كام جرام/مل", "porta nel modulo acquisto": "انقل لنموذج الشراء", "dopo, controlla e premi «salva acquisto»: solo allora il magazzino cambia.": "بعدها راجع واضغط «حفظ الشراء»: ساعتها بس المخزن بيتغيّر.", "come l'hai pagato?": "دفعتها إزاي؟", "dalla cassa": "من الخزنة", "dalla tasca": "من جيبي", "da pagare": "لسه ما اتدفعتش", "salva acquisto e registra": "احفظ الشراء وسجّله", "aggiorna il magazzino e, se paghi dalla cassa, registra l'uscita in cassa. gli acquisti si vedono anche nella scheda acquisti.": "بيحدّث المخزن، ولو دفعت من الخزنة بيسجّل المصروف فيها. والمشتريات بتظهر كمان في تبويب المشتريات.", "completa · calcolatrice": "كمّل · الحاسبة", "a pezzi": "بالقطعة", "a peso / litri": "بالوزن / اللتر", "nome": "الاسم", "collega a": "اربط بـ", "prezzo totale €": "السعر الإجمالي €", "fatto · avanti": "تمام · التالي", "salta (lascia com'è)": "تخطّي (سيبه زي ما هو)", "preparo…": "بجهّز…", "righe importate": "السطور اتنقلت", "prodotti nuovi nel menu": "منتجات جديدة في المنيو", "controlla e salva": "راجع واحفظ", "immagine non leggibile": "الصورة مش مقروءة", "non ho trovato righe leggibili: riprova con una foto più dritta e luminosa.": "ماقدرتش أقرا سطور: جرّب صورة أوضح ومستقيمة.", "lettura non riuscita": "القراءة فشلت", "risposta non leggibile": "الرد مش مقروء", "errore di rete": "خطأ في الشبكة", "manca la chiave gemini: inseriscila in ⚙️ ai (o attiva il proxy) e riprova.": "مفتاح Gemini ناقص: حطّه في ⚙️ AI (أو فعّل البروكسي) وجرّب تاني.", "l'app si sta ancora caricando: riprova tra un attimo": "التطبيق لسه بيحمّل: جرّب كمان لحظة", "modulo acquisto non disponibile": "نموذج الشراء مش متاح", "solo il responsabile": "للمسؤول بس", "centro ordine": "مركز الترتيب", "tutto da sistemare": "كل اللي محتاج ترتيب", "tutto quello che resta da sistemare, in un posto solo. un tocco per ogni cosa.": "كل اللي لسه محتاج ترتيب في مكان واحد. ضغطة لكل حاجة.", "ricette da compilare": "وصفات محتاجة تتعبّى", "prodotti senza ricetta (compresi i menu combo)": "منتجات من غير وصفة (بما فيها الكومبو)", "acquisti da collegare": "مشتريات محتاجة ربط", "nomi degli acquisti non collegati a un articolo": "أسماء مشتريات مش مربوطة بصنف", "ingredienti senza articolo": "مكوّنات من غير صنف", "ingredienti del menu senza articolo (puoi ignorare quelli che non usi)": "مكوّنات المنيو اللي من غير صنف (تقدر تتجاهل اللي مابتستخدمهاش)", "articoli senza prezzo": "أصناف من غير سعر", "senza costo d'acquisto: il costo del piatto è sottostimato": "من غير سعر شراء: تكلفة الطبق أقل من الحقيقية", "sta finendo": "بيخلص", "tutto a posto": "كله تمام", "compila": "املا", "collega": "اربط", "sistema": "رتّب", "lista spesa": "قايمة المشتريات", "aggiorna tutto": "حدّث الكل", "aggiorno…": "بحدّث…", "copiata": "اتنسخت", "da comprare": "محتاج تشتريه", "l'app si sta ancora caricando": "التطبيق لسه بيحمّل", "nuovo articolo": "صنف جديد", "nuovo articolo di magazzino": "صنف جديد في المخزن", "modifica articolo": "تعديل صنف", "si misura in": "بيتقاس بـ", "litri": "لتر", "pezzi": "قطع", "quanto ne hai ora": "كام عندك دلوقتي", "avvisa quando scende sotto": "نبّهني لما ينزل تحت", "salva": "حفظ", "soglia": "الحد", "non lo uso": "مش بستخدمه", "ignorati": "المتجاهَلة", "cambia": "غيّر", "▸ cambia": "◂ غيّر", "bibita": "المشروب", "menu": "منيو", "compila ricette": "تعبئة الوصفات", "non chiudere la pagina": "ماتقفلش الصفحة", "parto…": "بدأت…", "controllo il menu…": "براجع المنيو…", "scrivo le ricette…": "بكتب الوصفات…", "creo gli articoli mancanti…": "بعمل الأصناف الناقصة…", "riempio le scorte a zero…": "بملا المخزون الصفر…", "annullo…": "بتراجع…", "riporto le scorte…": "برجّع المخزون…", "tolgo le ricette…": "بشيل الوصفات…", "tolgo gli articoli creati…": "بشيل الأصناف اللي اتعملت…", "leggo gli ingredienti di ogni prodotto e preparo le": "بقرا مكوّنات كل منتج وبجهّز", "ricette": "الوصفات", "impasti": "العجين", "scatole": "العلب", "scorte": "المخزون", "con numeri realistici. poi tu li correggi dove serve.": "بأرقام معقولة. وانت بعد كده تصحّحها لو احتاج.", "ricette da creare": "وصفات هتتعمل", "già presenti restano com'è": "الموجودة بتفضل زي ما هي", "pizze, calzoni, panini, fritti, bevande…": "بيتزا، كالتسوني، ساندويتشات، مقليات، مشروبات…", "menu combo": "منيو كومبو", "prodotto + patatine fritte + lattina coca (+ sprite/fanta/coca zero se scelta)": "المنتج + بطاطس مقلية + علبة كوكا (+ سبرايت/فانتا/كوكا زيرو لو اتختارت)", "articoli nuovi in magazzino": "أصناف جديدة في المخزن", "impasti, scatole, ingredienti che mancavano": "عجين وعلب ومكوّنات كانت ناقصة", "scorte a zero da riempire": "مخزون صفر هيتملا", "quelle con un numero non si toccano": "اللي عليها رقم ماتتلمسش", "vedi i dettagli": "شوف التفاصيل", "articoli nuovi": "أصناف جديدة", "scorte riempite": "مخزون اتملا", "ingredienti non riconosciuti (ignorati)": "مكوّنات غير معروفة (متجاهَلة)", "regole": "القواعد", "maxi = 3 panetti": "الماكسي = ٣ كور عجين", "scatole/vaschette solo asporto e consegna": "العلب/الأوعية للأسبورتو والتوصيل بس", "combo: prodotto + patatine + coca lattina": "الكومبو: المنتج + بطاطس + علبة كوكا", "applica tutto": "طبّق الكل", "non ora": "مش دلوقتي", "annulla l'ultimo riempimento": "تراجع عن آخر تعبئة", "annulla tutto": "تراجع عن الكل", "ho capito": "فهمت", "fatto!": "تمّ!", "ricette create": "وصفات اتعملت", "articoli nuovi,": "أصناف جديدة،", "ora tocca a te": "دورك دلوقتي", "1 · apri «ricette» e controlla i grammi delle pizze che vendi di più": "١ · افتح «الوصفات» وراجع جرامات البيتزا اللي بتبيعها أكتر", "2 · apri «magazzino» e metti le quantità vere": "٢ · افتح «المخزن» واكتب الكميات الحقيقية", "3 · da domani il magazzino scende da solo a ogni ordine": "٣ · من بكرة المخزن بينزل لوحده مع كل طلب", "tutte le ricette ci sono già, non c'è niente da compilare.": "كل الوصفات موجودة بالفعل، مفيش حاجة تتعبّى.", "qualcosa non è andato": "حصلت مشكلة", "tutto com'era prima.": "كله رجع زي الأول.", "annullamento non riuscito": "التراجع فشل", "salvataggio non riuscito (serve il responsabile)": "الحفظ فشل (محتاج المسؤول)", "magazzino non pronto: riprova tra un attimo": "المخزن مش جاهز: جرّب كمان لحظة", "controlla le ricette": "راجع الوصفات"};
+Object.keys(B38275).forEach(function(k){ if(!(k in D)) D[k] = B38275[k]; });
 function ORD(n){ n = +n; return n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : (n >= 3 && n <= 10) ? n + ' طلبات' : n + ' طلبًا'; }
 function CT(x){ return x === 'Seriale' ? 'تسلسلي' : x; }
 window.bpL = function(it, ar){ try{ return (window.BPAR && BPAR.isOn && BPAR.isOn()) ? ar : it; }catch(e){ return it; } }; /* b38.15: testo in una sola lingua (IT/AR) */
@@ -60482,7 +60535,7 @@ try{(function(){
   if(ls('bp_drvsettle') === '0' || !isMgr()) return;
   var t = document.getElementById('driversTab'); if(!t || t.classList.contains('hidden') || t.offsetParent === null || document.getElementById(ID)) return;
   day = day || workDay();
-  var c = document.createElement('div'); c.id = ID; c.setAttribute('data-noar', '1');
+  var c = document.createElement('div'); c.id = ID; c;
   c.innerHTML = '<div class="dr-st-h"><h3>🧾 Resa conti autisti</h3><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div>';
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');
@@ -60767,7 +60820,7 @@ try{(function(){
  /* ---------- interfaccia ---------- */
  function ov(){
   var o = document.getElementById('bpRaOv'); if(o) return o;
-  o = document.createElement('div'); o.id = 'bpRaOv'; o.setAttribute('data-noar', '1');
+  o = document.createElement('div'); o.id = 'bpRaOv'; o;
   o.innerHTML = '<div class="ra-box"><div class="ra-hd"><b>✨ Compila ricette</b><button type="button" class="ra-x" data-x="1" aria-label="Chiudi">✕</button></div><div class="ra-bd"></div></div>';
   document.body.appendChild(o); o.addEventListener('click', onClick); return o;
  }
@@ -60784,9 +60837,9 @@ try{(function(){
    var cr = Object.keys(PL.create).map(function(k){ return PL.create[k]; }), unk = Object.keys(PL.unknown);
    var hasU = ls(UNDO);
    if(!PL.recipes.length && !cr.length && !PL.combos.length){
-    bd.innerHTML = '<div class="ra-big">✅</div><p class="ra-p">Tutte le ricette ci sono già, non c’è niente da compilare.<br><small dir="rtl">كل الوصفات موجودة بالفعل.</small></p>' + (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '') + '<button type="button" class="ra-pri" data-x="1">Chiudi</button>'; return;
+    bd.innerHTML = '<div class="ra-big">✅</div><p class="ra-p">Tutte le ricette ci sono già, non c’è niente da compilare.<br><small dir="rtl" class="bp-arh">كل الوصفات موجودة بالفعل.</small></p>' + (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '') + '<button type="button" class="ra-pri" data-x="1">Chiudi</button>'; return;
    }
-   bd.innerHTML = '<p class="ra-p">Leggo gli ingredienti di ogni prodotto e preparo le <b>ricette</b>, gli <b>impasti</b>, le <b>scatole</b> e le <b>scorte</b> con numeri realistici. Poi tu li correggi dove serve.<br><small dir="rtl">هعمل الوصفات والعجين والعلب والمخزون بأرقام معقولة، وانت تعدّل بعدين.</small></p>' +
+   bd.innerHTML = '<p class="ra-p">Leggo gli ingredienti di ogni prodotto e preparo le <b>ricette</b>, gli <b>impasti</b>, le <b>scatole</b> e le <b>scorte</b> con numeri realistici. Poi tu li correggi dove serve.<br><small dir="rtl" class="bp-arh">هعمل الوصفات والعجين والعلب والمخزون بأرقام معقولة، وانت تعدّل بعدين.</small></p>' +
     num(PL.recipes.length, '🍕', 'ricette da creare', PL.haveRec ? PL.haveRec + ' già presenti restano com’è' : 'pizze, calzoni, panini, fritti, bevande…') +
     (PL.combos.length ? num(PL.combos.length, '🍱', 'menu combo', 'prodotto + patatine fritte + lattina Coca (+ Sprite/Fanta/Coca Zero se scelta)') : '') +
     num(cr.length, '📦', 'articoli nuovi in magazzino', 'impasti, scatole, ingredienti che mancavano') +
@@ -60826,8 +60879,8 @@ try{(function(){
   if(ls('bp_recauto') === '0' || !isMgr()) return;
   var r = document.getElementById('bp38R'); if(!r || r.classList.contains('hidden')) return;
   var bd = r.querySelector('.b38-body'); if(!bd || !bd.querySelector('.b38-pi') || bd.querySelector('#bpRaBtn')) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpRaBtn'; b.className = 'ra-main'; b.setAttribute('data-noar', '1');
-  b.innerHTML = '<span class="i">✨</span><span><b>Compila tutto in automatico</b><small>ricette, impasti, scatole e scorte · ملا تلقائي</small></span>';
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpRaBtn'; b.className = 'ra-main'; b;
+  b.innerHTML = '<span class="i">✨</span><span><b>Compila tutto in automatico</b><small>ricette, impasti, scatole e scorte<span class="bp-arh"> · ملا تلقائي</span></small></span>';
   b.onclick = open; bd.insertBefore(b, bd.firstChild);
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] recauto', e); } }, 800);
@@ -60936,7 +60989,7 @@ try{(function(){
   o.querySelector('.eo-day').textContent = nice(S.day);
   if(!S.loaded){ bd.innerHTML = '<div class="eo-wait"><div class="eo-spin"></div>Preparo la serata…</div>'; return; }
   var dough = doughItems(), saved = closings()[S.day];
-  h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl">خدّ نفس، كام رقم وخلصت.</small></p>';
+  h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl" class="bp-arh">خدّ نفس، كام رقم وخلصت.</small></p>';
   if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
   else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
   var yd = shift(S.day, -1); if(S.day === workDay() && !closings()[yd] && Object.keys(closings()).length) h += '<div class="eo-note">🌙 Ieri non hai salvato la chiusura. <button type="button" class="eo-lnk" data-nav="p">Vai a ieri</button></div>';
@@ -61014,7 +61067,7 @@ try{(function(){
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bpV38 || !window.bp36){ alert('L’app si sta ancora caricando: riprova tra un attimo'); return; }
   try{ window.bpInvApi.reload(); }catch(e){}
-  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="eo-box"><div class="eo-hd"><button type="button" class="eo-x" data-x="1" aria-label="Chiudi">✕</button><div class="eo-ttl"><b>🌙 Chiusura serale</b><div class="eo-dn"><button type="button" data-nav="p" aria-label="giorno prima">‹</button><span class="eo-day"></span><button type="button" data-nav="n" aria-label="giorno dopo">›</button></div></div></div><div class="eo-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', onClick);
@@ -61041,7 +61094,7 @@ try{(function(){
    var roleOk = false; try{ roleOk = !!BP_ROLE; }catch(e){}
    if(!out.length || !roleOk){ if(el) el.remove(); return; }
    var t = '🚫 Finito: ' + out.join(', ');
-   if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'bpOutPill'; el.className = 'no-print'; el.setAttribute('data-noar', '1'); el.onclick = function(){ hideUntil = Date.now() + 30 * 60000; pill(); }; document.body.appendChild(el); }
+   if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'bpOutPill'; el.className = 'no-print'; el; el.onclick = function(){ hideUntil = Date.now() + 30 * 60000; pill(); }; document.body.appendChild(el); }
    if(el.textContent !== t) el.textContent = t;
   }catch(e){}
  }
@@ -61072,14 +61125,14 @@ try{(function(){
   var s = st(i), c = calc(s), u = s.unit === 'ml' ? 'lt' : 'kg';
   var chips = [250, 330, 350, 400, 500, 650, 750, 1000].map(function(g){ return '<button type="button" data-pk="chip" data-v="' + g + '" class="' + (num(s.w) === g ? 'on' : '') + '">' + g + '</button>'; }).join('');
   var lab = s.mode === 'pack' ? 'Prezzo di UNA confezione (€)' : s.mode === 'kg' ? 'Prezzo al ' + u + ' (€)' : 'Totale pagato (€)';
-  return '<div class="pk-box" data-pkbox="' + i + '"><div class="pk-t">⚖️ Calcolatrice confezioni <small>حاسبة العبوات</small></div>' +
+  return '<div class="pk-box" data-pkbox="' + i + '"><div class="pk-t">⚖️ Calcolatrice confezioni <small class="bp-arh">حاسبة العبوات</small></div>' +
    '<label>Quante confezioni<div class="pk-st"><button type="button" data-pk="dn">−</button><input data-pkf="n" type="number" inputmode="decimal" min="0" step="1" value="' + X(s.n) + '"><button type="button" data-pk="up">＋</button></div></label>' +
    '<label>Peso/volume di una confezione<div class="pk-w"><input data-pkf="w" type="number" inputmode="decimal" min="0" placeholder="es. 750" value="' + X(s.w) + '"><span class="pk-u"><button type="button" data-pk="unit" data-v="g" class="' + (s.unit === 'g' ? 'on' : '') + '">g</button><button type="button" data-pk="unit" data-v="ml" class="' + (s.unit === 'ml' ? 'on' : '') + '">ml</button></span></div></label>' +
    '<div class="pk-chips">' + chips + '</div>' +
    '<div class="pk-seg"><button type="button" data-pk="mode" data-v="pack" class="' + (s.mode === 'pack' ? 'on' : '') + '">A confezione</button><button type="button" data-pk="mode" data-v="kg" class="' + (s.mode === 'kg' ? 'on' : '') + '">Al ' + u + '</button><button type="button" data-pk="mode" data-v="tot" class="' + (s.mode === 'tot' ? 'on' : '') + '">Totale</button></div>' +
    '<label>' + lab + '<input data-pkf="price" type="number" inputmode="decimal" min="0" step="0.01" value="' + X(s.price) + '"></label>' +
    '<div class="pk-res" data-pkres>' + res(s) + '</div>' +
-   '<button type="button" class="pk-use" data-pk="use"' + (c ? '' : ' disabled') + '>✅ Usa questi valori</button><button type="button" class="pk-skip" data-pk="skip">Salta · لا أحتاجها</button></div>';
+   '<button type="button" class="pk-use" data-pk="use"' + (c ? '' : ' disabled') + '>✅ Usa questi valori</button><button type="button" class="pk-skip" data-pk="skip">Salta<span class="bp-arh"> · لا أحتاجها</span></button></div>';
  }
  function res(s){
   var c = calc(s), u = s.unit === 'ml' ? 'lt' : 'kg'; if(!c) return '<span class="pk-hint">Inserisci confezioni, peso e prezzo</span>';
@@ -61227,10 +61280,11 @@ try{(function(){
  function cats(){ var set = {Bevande: 1}; try{ allMenu.forEach(function(m){ if(m.category && !/^(menu combo|bustine)$/i.test(m.category)) set[m.category] = 1; }); }catch(e){} return Object.keys(set); }
  function menuBlock(x){
   if(x.inv !== 'new' || num(x.g) > 0) return '';
-  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small>(المخزون بينقص مع كل بيع)</small></label>';
+  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
   if(x.menu) h += '<div class="sc-g2"><label>Prezzo di vendita €<input data-f="mprice" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-f="mcat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
   return h;
  }
+ var MODE = '', PAY = 'cassa';
  function sum(){ return R.rows.filter(function(x){ return x.keep; }).reduce(function(s, x){ return s + x.tot; }, 0); }
  function paint(){
   var o = document.getElementById(ID); if(!o) return; var bd = o.querySelector('.sc-bd'), top = bd.scrollTop, h = '';
@@ -61241,15 +61295,73 @@ try{(function(){
    h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
     '<div class="sc-g3"><label>Qtà<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>Totale riga €<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
     (k !== 'pz' || x.inv === 'new' ? '<label>g/ml per confezione<input data-f="g" type="number" inputmode="decimal" step="any" placeholder="es. 160" value="' + X(x.g) + '"></label>' : '<span></span>') + '</div>' +
-    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) +
+    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) + '<button type="button" class="sc-cmp" data-cmp="' + i + '">🧮 Completa · calcolatrice' + (needsInfo(x) ? ' ⚠️' : '') + '</button>' +
     '<div class="sc-s ' + (c.need ? 'bad' : '') + '">' + (c.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(c.q).replace('.', ',') + ' ' + c.u + (pp ? ' · ' + eur(pp) + '/' + c.u : '')) + '</div></div>';
   });
   var tot = sum(), diff = num(R.total) > 0 ? Math.abs(tot - num(R.total)) : 0;
   h += '<div class="sc-sum ' + (diff > 0.05 ? 'warn' : 'ok') + '">Somma righe: <b>' + eur(tot) + '</b>' + (diff > 0.05 ? ' · diverso dallo scontrino (' + eur(num(R.total)) + '): controlla righe e sconti' : ' ✅') + '</div>';
-  h += '<button type="button" class="sc-go" data-go="1">✅ Porta nel modulo acquisto</button><p class="sc-hint">Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.</p>';
+  if(MODE === 'cash'){
+   h += '<div class="sc-pay"><b>Come l’hai pagato?</b><div>' + [['cassa', '💵 Dalla cassa'], ['carta', '💳 Carta'], ['tasca', '👤 Dalla tasca'], ['credito', '🕓 Da pagare']].map(function(p){ return '<button type="button" data-pay="' + p[0] + '" class="' + (PAY === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+   h += '<button type="button" class="sc-go" data-go="1">✅ Salva acquisto e registra</button><p class="sc-hint">Aggiorna il magazzino e, se paghi dalla cassa, registra l’uscita in cassa. Gli acquisti si vedono anche nella scheda Acquisti.</p>';
+  } else h += '<button type="button" class="sc-go" data-go="1">✅ Porta nel modulo acquisto</button><p class="sc-hint">Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.</p>';
   bd.innerHTML = h; bd.scrollTop = top;
  }
+
+ /* ---------- b38.275: scheda «Completa articolo» (calcolatrice confezioni + collegamento + menu) ---------- */
+ function needsInfo(x){
+  if(!x.keep || !(x.tot || x.q)) return false;
+  if(!x.inv || x.inv === 'new') return true;
+  if(rowCalc(x).need) return true;
+  if(x.menu && !(num(x.price) > 0)) return true;
+  return false;
+ }
+ function sheet(x, idx, total){
+  return new Promise(function(res){
+   var old = document.getElementById('bpScanSheet'); if(old) old.remove();
+   var el = document.createElement('div'); el.id = 'bpScanSheet'; el.className = 'no-print'; el;
+   document.body.appendChild(el);
+   function calcTxt(){
+    var c = rowCalc(x), pp = c.q > 0 ? x.tot / c.q : 0;
+    return c.need ? '⚖️ Scrivi quanti grammi/ml pesa una confezione' : '= <b>' + String(c.q).replace('.', ',') + ' ' + c.u + '</b>' + (pp ? ' · ' + eur(pp) + ' / ' + c.u : '');
+   }
+   function draw(){
+    var it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' ? (num(x.g) > 0 || x.asW ? 'kg' : 'pz') : 'pz');
+    var weight = k !== 'pz' || x.inv === 'new' && x.asW;
+    var h = '<div class="ss-box"><div class="ss-hd"><b>🧮 ' + X(x.n || 'Articolo') + '</b><small>' + (idx + 1) + ' / ' + total + '</small></div>' +
+     '<label>Nome<input data-s="n" value="' + X(x.n) + '"></label>' +
+     '<label>Collega a<select data-s="inv">' + opts(x) + '</select></label>';
+    if(x.inv === 'new') h += '<div class="ss-u"><button type="button" data-w="0" class="' + (weight ? '' : 'on') + '">🔢 A pezzi</button><button type="button" data-w="1" class="' + (weight ? 'on' : '') + '">⚖️ A peso / litri</button></div>';
+    h += '<div class="ss-g">' + '<label>' + (weight ? 'N° confezioni' : 'Quantità') + '<input data-s="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label>' +
+     (weight ? '<label>g / ml per confezione<input data-s="g" type="number" inputmode="decimal" step="any" placeholder="es. 750" value="' + X(x.g) + '"></label>' : '') +
+     '<label>Prezzo totale €<input data-s="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div>' +
+     '<div class="ss-r" id="ssR">' + (weight || it ? calcTxt() : (x.q > 0 ? '= ' + String(x.q).replace('.', ',') + ' pz · ' + eur(x.tot / x.q) + ' / pz' : '')) + '</div>';
+    if(x.inv === 'new' && !weight){
+     h += '<label class="ss-mk"><input type="checkbox" data-s="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
+     if(x.menu) h += '<div class="ss-g"><label>Prezzo di vendita €<input data-s="price" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-s="cat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
+    }
+    h += '<button type="button" class="ss-ok" data-ok="1">✅ Fatto · avanti</button><button type="button" class="ss-no" data-skip="1">Salta (lascia com’è)</button></div>';
+    el.innerHTML = h;
+   }
+   draw();
+   function live(){ var r0 = el.querySelector('#ssR'); if(r0 && x.inv && (x.inv !== 'new' || num(x.g) > 0 || x.asW)) r0.innerHTML = calcTxt(); }
+   el.addEventListener('input', function(e){ var t = e.target, f = t.getAttribute && t.getAttribute('data-s'); if(!f) return; if(f === 'n') x.n = t.value; else if(f === 'q') x.q = num(t.value); else if(f === 'tot') x.tot = num(t.value); else if(f === 'g') x.g = t.value; else if(f === 'price') x.price = t.value; live(); });
+   el.addEventListener('change', function(e){ var t = e.target, f = t.getAttribute && t.getAttribute('data-s'); if(f === 'inv'){ x.inv = t.value; if(t.value !== 'new') x.asW = false; draw(); } else if(f === 'mon'){ x.menu = t.checked; draw(); } else if(f === 'cat'){ x.cat = t.value; } });
+   el.addEventListener('click', function(e){
+    var w = e.target.closest('[data-w]'); if(w){ x.asW = w.getAttribute('data-w') === '1'; if(!x.asW) x.g = ''; draw(); return; }
+    if(e.target.closest('[data-ok]')){
+     if(x.menu && !(num(x.price) > 0)){ var pi = el.querySelector('[data-s=price]'); if(pi) pi.focus(); return; }
+     el.remove(); res(true);
+    } else if(e.target.closest('[data-skip]')){ el.remove(); res(true); }
+   });
+  });
+ }
+ async function completeAll(only){
+  var list = only != null ? [only] : R.rows.map(function(x, i){ return i; }).filter(function(i){ return needsInfo(R.rows[i]); });
+  for(var n = 0; n < list.length; n++){ await sheet(R.rows[list[n]], n, list.length); }
+  paint();
+ }
  async function apply(btn){
+  try{ await completeAll(); }catch(e){ console.warn('[bp] sheet', e); }
   btn.disabled = true; btn.textContent = 'Preparo…';
   try{
    var api = window.bpInvApi, lines = [], madeMenu = 0;
@@ -61269,6 +61381,11 @@ try{(function(){
    }
    if(madeMenu){ try{ bp36.saveCfg(); }catch(e){} try{ await loadMenu(); }catch(e){} }
    try{ await api.reload(); }catch(e){}
+   if(MODE === 'cash'){
+    if(!bp36.saveScan) throw new Error('Acquisti non disponibili');
+    var sv = await bp36.saveScan({date: R.date, supplier: R.store, lines: lines, total: num(R.total) > 0 && Math.abs(sum() - num(R.total)) < 0.5 ? num(R.total) : 0, pay: PAY, note: 'da scontrino'});
+    close(); if(!sv) alert('Solo il responsabile'); return;
+   }
    if(!bp36.fillScan({date: R.date, supplier: R.store, lines: lines})) throw new Error('Modulo acquisto non disponibile');
    close(); try{ bp36.flash('📷 Righe importate' + (madeMenu ? ' · ' + madeMenu + ' prodotti nuovi nel menu' : '') + ': controlla e salva'); }catch(e){}
   }catch(e){ btn.disabled = false; btn.textContent = '✅ Porta nel modulo acquisto'; alert('Errore: ' + (e && e.message || e)); }
@@ -61276,12 +61393,14 @@ try{(function(){
  /* ---------- interfaccia ---------- */
  function close(){ var o = document.getElementById(ID); if(o) o.remove(); document.body.style.overflow = ''; busy = false; }
  function shell(title){
-  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="sc-box"><div class="sc-hd"><b>' + title + '</b><button type="button" class="sc-x2" data-close="1" aria-label="Chiudi">✕</button></div><div class="sc-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', function(e){
    if(e.target === o || e.target.closest('[data-close]')){ close(); return; }
+   var cb = e.target.closest('[data-cmp]'); if(cb && R){ completeAll(Number(cb.getAttribute('data-cmp'))); return; }
    var d = e.target.closest('[data-del]'); if(d && R){ R.rows[Number(d.getAttribute('data-del'))].keep = false; paint(); return; }
+   var pb = e.target.closest('[data-pay]'); if(pb){ PAY = pb.getAttribute('data-pay'); paint(); return; }
    var g = e.target.closest('[data-go]'); if(g && R){ apply(g); }
   });
   o.addEventListener('input', function(e){
@@ -61304,7 +61423,7 @@ try{(function(){
    busy = false; paint();
   }catch(e){ busy = false; bd.innerHTML = '<div class="sc-wait">⚠️ ' + X(e && e.message || e) + '</div><button type="button" class="sc-go" data-close="1">Chiudi</button>'; }
  }
- function pick(){
+ function pick(mode){ MODE = mode === 'cash' ? 'cash' : '';
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bp36 || !bp36.fillScan){ alert('L’app si sta ancora caricando: riprova tra un attimo'); return; }
   var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
@@ -61314,7 +61433,8 @@ try{(function(){
  function mount(){
   if(ls('bp_receipt') === '0' || !isMgr()) return;
   var t = document.getElementById('purchasesTab'); if(t && !t.classList.contains('hidden') && !t.querySelector('#bpScanBtn')){ var b = document.createElement('button'); b.type = 'button'; b.id = 'bpScanBtn'; b.className = 'secondary'; b.innerHTML = '📷 Scansiona scontrino'; b.onclick = pick; t.insertBefore(b, t.firstChild); }
-  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 Scansiona scontrino · مسح فاتورة'; c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
+  var cm = document.getElementById('csMovesPanel'); if(cm && cm.offsetParent !== null && !cm.querySelector('#bpScanBtn3')){ var d3 = document.createElement('button'); d3.type = 'button'; d3.id = 'bpScanBtn3'; d3.className = 'bp-scan-cash'; d3.innerHTML = '📷 Scansiona scontrino <small class="bp-arh">· يربط الأصناف ويسجّل الشراء والمصروف</small>'; d3.onclick = function(){ pick('cash'); }; var sg = cm.querySelector('.ux-seg'); if(sg) sg.after(d3); else cm.insertBefore(d3, cm.firstChild); }
+  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 Scansiona scontrino<span class="bp-arh"> · مسح فاتورة</span>'; c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] receipt', e); } }, 1200);
  window.bpReceipt = {pick: pick, match: match, run: run};
@@ -61337,7 +61457,7 @@ try{(function(){
    var old = document.getElementById('bpItemSheet'); if(old) old.remove();
    var u0 = String(o.unit || 'Kg'), units = ['Kg', 'Litri', 'Pz'];
    if(units.map(function(x){ return x.toLowerCase(); }).indexOf(u0.toLowerCase()) < 0) units.push(u0);
-   var el = document.createElement('div'); el.id = 'bpItemSheet'; el.className = 'no-print'; el.setAttribute('data-noar', '1');
+   var el = document.createElement('div'); el.id = 'bpItemSheet'; el.className = 'no-print'; el;
    el.innerHTML = '<div class="is-box"><div class="is-hd"><b>' + X(o.title || 'Articolo') + '</b><button type="button" class="is-x" data-c="1" aria-label="Chiudi">✕</button></div>' +
     '<label>Nome<input data-f="name" value="' + X(o.name || '') + '" placeholder="es. Pomodori, Scatole, Coca…"></label>' +
     '<label>Si misura in<div class="is-u">' + units.map(function(x){ return '<button type="button" data-u="' + X(x) + '" class="' + (x.toLowerCase() === u0.toLowerCase() ? 'on' : '') + '">' + (x === 'Kg' ? '⚖️ Kg' : x === 'Litri' ? '💧 Litri' : x === 'Pz' ? '🔢 Pezzi' : X(x)) + '</button>'; }).join('') + '</div></label>' +
@@ -61374,7 +61494,7 @@ try{(function(){
  }
  function paint(){
   var o = document.getElementById(HID); if(!o) return; var s = stats(), bd = o.querySelector('.hb-bd'), h = '';
-  h += '<p class="hb-p">Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.<br><small dir="rtl">كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.</small></p>';
+  h += '<p class="hb-p">Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.<br><small dir="rtl" class="bp-arh">كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.</small></p>';
   h += card('🍕', s.rec, 'Ricette da compilare', 'prodotti senza ricetta (compresi i menu combo)', '✨ Compila', 'rec');
   h += card('🧾', s.pur, 'Acquisti da collegare', 'nomi degli acquisti non collegati a un articolo', '🔗 Collega', 'pur');
   h += card('🥬', s.ing, 'Ingredienti senza articolo', 'ingredienti del menu senza articolo (puoi ignorare quelli che non usi)', '🔗 Sistema', 'ing');
@@ -61404,7 +61524,7 @@ try{(function(){
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bp36){ alert('L’app si sta ancora caricando'); return; }
   try{ window.bpInvApi.reload(); }catch(e){}
-  close(); var o = document.createElement('div'); o.id = HID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = HID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="hb-box"><div class="hb-hd"><b>🧰 Centro ordine</b><button type="button" data-x="1" aria-label="Chiudi">✕</button></div><div class="hb-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', function(e){ if(e.target === o || e.target.closest('[data-x]')){ close(); return; } var b = e.target.closest('[data-a]'); if(b) act(b.getAttribute('data-a'), b); });

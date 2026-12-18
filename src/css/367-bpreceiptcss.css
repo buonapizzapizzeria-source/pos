@@ -24,3 +24,27 @@
 @keyframes scSpin{to{transform:rotate(360deg)}}
 #bpScanOv .sc-mk{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:700;color:#344054}#bpScanOv .sc-mk input{width:22px;min-height:22px}
 #bpScanOv .sc-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* b38.275 · Cassa: bottone scontrino + scelta pagamento */
+#bpScanBtn3{width:100%;min-height:56px;margin:8px 0;border:0;border-radius:16px;background:linear-gradient(135deg,#7a5af8,#5925dc);color:#fff;font-weight:800;font-size:17px}
+#bpScanBtn3 small{display:block;font-weight:500;opacity:.85;font-size:12px}
+#bpScanOv .sc-pay{display:grid;gap:6px;margin:8px 0}
+#bpScanOv .sc-pay div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bpScanOv .sc-pay button{min-height:50px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:800;font-size:15px}
+#bpScanOv .sc-pay button.on{background:#5925dc;border-color:#5925dc;color:#fff}
+
+/* b38.275 · scheda Completa articolo */
+#bpScanSheet{position:fixed;inset:0;z-index:2147483640;background:rgba(16,24,40,.65);display:flex;align-items:flex-end;justify-content:center}
+#bpScanSheet .ss-box{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#101828;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#bpScanSheet .ss-hd{display:flex;justify-content:space-between;align-items:center;font-size:18px}#bpScanSheet .ss-hd small{color:#667085}
+#bpScanSheet label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#475467}
+#bpScanSheet input:not([type=checkbox]),#bpScanSheet select{min-height:50px;font-size:18px;border-radius:12px;border:1.5px solid #d0d5dd;padding:0 10px;box-sizing:border-box;width:100%;background:#fff;color:#101828}
+#bpScanSheet .ss-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#bpScanSheet .ss-u{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bpScanSheet .ss-u button{min-height:48px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;font-weight:800;font-size:15px;color:#344054}
+#bpScanSheet .ss-u button.on{background:#5925dc;border-color:#5925dc;color:#fff}
+#bpScanSheet .ss-r{padding:10px 12px;border-radius:12px;background:#ecfdf3;color:#067647;font-size:16px;min-height:22px}
+#bpScanSheet .ss-mk{display:flex;align-items:center;gap:8px;font-size:15px}
+#bpScanSheet .ss-ok{min-height:54px;border-radius:14px;border:0;background:#12b76a;color:#fff;font-size:18px;font-weight:800}
+#bpScanSheet .ss-no{min-height:44px;border-radius:12px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:700}
+#bpScanOv .sc-cmp{min-height:44px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800}
