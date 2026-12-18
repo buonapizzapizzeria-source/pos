@@ -1442,3 +1442,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D361 · b38.304 · صور 3 بيتزات
 الصور اتولّدت على Canva وراجعها المستخدم. ملفات: `img/17b94ac7b0.jpg` (Speck Rucola Grana) · `img/98584e42f4.jpg` (Salsiccia e Scamorza) · `img/25d8d7cb7a.jpg` (Salsiccia) 900px للكاشير عبر `374-bpembalias.js` (BP_EMB بمسار ملف)، ومصغّرات 480px في `img/foto-extra.js` لـorder.html (`BP_PHOTOS_X`). لسه بدون صورة: Zola. كاش: sw v591 · sw-order v327.
+
+## D362 · b38.305 · صورة Zola
+ملفات `img/0847a161fb.jpg` (900px للكاشير عبر 374) و`img/41f2397098.jpg` (480px في foto-extra.js للأونلاين). المنيو كله بقى عنده صور. كاش: sw v592 · sw-order v328.
