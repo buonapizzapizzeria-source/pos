@@ -24,9 +24,11 @@
  function st(o){ try{ return normStatus(o.status); }catch(e){ return String(o.status || ''); } }
  function num(v){ var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
  function r1(n){ return Math.round(n * 10) / 10; }
- function doughItems(){ return inv().filter(function(i){ return /^impasto\b/i.test(String(i.name || '')); }); }
+ function isGlu(i){ return /^senza glutine$/i.test(String(i.name || '').trim()); }
+ function doughItems(){ return inv().filter(function(i){ return /^impasto\b/i.test(String(i.name || '')) || isGlu(i); }); }
  function closings(){ var c = cfg(); return c.closings && typeof c.closings === 'object' ? c.closings : {}; }
  function prevClosing(day){ var C = closings(), ks = Object.keys(C).filter(function(k){ return k < day; }).sort(); return ks.length ? C[ks[ks.length - 1]] : null; }
+ function isPartial(rec){ return !!(rec && rec.partial); }
 
  async function load(){
   var w = win(S.day);
@@ -54,15 +56,15 @@
   /* valori: se la chiusura di oggi esiste già, riparti da lì */
   var C = closings()[S.day], pv = prevClosing(S.day); S.vals = {};
   doughItems().forEach(function(d){
-   var k = String(d.id), sold = S.usage[k] || 0, sv = C && C.dough && C.dough[k], pl = pv && pv.dough && pv.dough[k];
-   S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left, est: false}
+   var k = String(d.id), sold = S.usage[k] || 0, sv = C && C.dough && C.dough[k], pl = pv && pv.dough && pv.dough[k]; if(pl && pl.left == null) pl = null;
+   S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left == null ? Math.max(0, Math.round(Number(d.stock) || 0)) : sv.left, est: false}
     : {start: pl ? pl.left : Math.max(0, Math.round((Number(d.stock) || 0) + sold)), knead: 0, left: Math.max(0, Math.round(Number(d.stock) || 0)), est: !pl};
   });
   S.loaded = true;
  }
  function tomorrow(k){
   var C = closings(), ks = Object.keys(C).sort().slice(-7), tot = 0, n = 0;
-  ks.forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(x && isFinite(x.sold)){ tot += x.sold; n++; } });
+  ks.forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(x && typeof x.sold === 'number'){ tot += x.sold; n++; } });
   var sold = S.usage[k] || 0; if(sold > 0 && !(C[S.day])){ tot += sold; n++; }
   if(!n) return null; return tot / n;
  }
@@ -73,9 +75,9 @@
  function doughCard(d){
   var k = String(d.id), v = S.vals[k], sold = r1(S.usage[k] || 0);
   return '<div class="eo-c" data-dough="' + k + '"><div class="eo-t">🥖 ' + X(d.name) + '</div>' +
-   '<div class="eo-sub">Venduti oggi (dalle ricette): <b>' + sold + '</b> panetti</div>' +
+   '<div class="eo-sub">Venduti oggi (dalle ricette): <b>' + sold + '</b> ' + (isGlu(d) ? 'basi' : 'panetti') + '</div>' +
    '<div class="eo-g"><div><label>☀️ Inizio giornata' + (v.est ? ' <i>(stima)</i>' : '') + '</label>' + stepper(k, 'start', v.start) + '</div>' +
-   '<div><label>👐 Impastati oggi</label>' + stepper(k, 'knead', v.knead) + '</div>' +
+   '<div><label>' + (isGlu(d) ? '📦 Arrivati oggi' : '👐 Impastati oggi') + '</label>' + stepper(k, 'knead', v.knead) + '</div>' +
    '<div><label>🌙 Rimasti (contati)</label>' + stepper(k, 'left', v.left) + '</div></div>' +
    '<div class="eo-res" data-res="' + k + '"></div></div>';
  }
@@ -99,7 +101,9 @@
   if(!S.loaded){ bd.innerHTML = '<div class="eo-wait"><div class="eo-spin"></div>Preparo la serata…</div>'; return; }
   var dough = doughItems(), saved = closings()[S.day];
   h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl">خدّ نفس، كام رقم وخلصت.</small></p>';
-  if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
+  if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
+  else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
+  var yd = shift(S.day, -1); if(S.day === workDay() && !closings()[yd] && Object.keys(closings()).length) h += '<div class="eo-note">🌙 Ieri non hai salvato la chiusura. <button type="button" class="eo-lnk" data-nav="p">Vai a ieri</button></div>';
   h += '<div class="eo-h">1 · Impasto</div>';
   h += dough.length ? dough.map(doughCard).join('') : '<div class="eo-c"><div class="eo-sub">Non ci sono ancora gli articoli «Impasto». Apri Ricette e premi <b>✨ Compila tutto</b>: li crea lui.</div></div>';
   var prof = S.rev - S.cost, pct = S.rev > 0 ? Math.round(S.cost / S.rev * 100) : 0, nc = Object.keys(S.noCost);
@@ -109,6 +113,7 @@
   h += '</div>';
   var bl = buyList();
   h += '<div class="eo-h">3 · Da comprare / sta finendo</div><div class="eo-c">' + (bl.length ? '<div class="eo-chips">' + bl.slice(0, 24).map(function(i){ var s = S.vals[String(i.id)] ? num(S.vals[String(i.id)].left) : Number(i.stock) || 0; return '<span>' + X(i.name) + ' · ' + r1(s) + ' ' + X(i.unit) + '</span>'; }).join('') + '</div>' + (bl.length > 24 ? '<div class="eo-sub">…e altri ' + (bl.length - 24) + '</div>' : '') : '<div class="eo-sub">✅ Niente sotto la scorta minima.</div>') + '</div>';
+  if(dough.length) h += '<button type="button" class="eo-morn" data-morn="1">☀️ Salva solo la conta del mattino</button><p class="eo-sub" style="margin:0;text-align:center">Metti «Inizio giornata» (e «Impastati/Arrivati» se ce ne sono) — i «Rimasti» li conti stasera.</p>';
   h += '<button type="button" class="eo-save" data-save="1">✅ Salva chiusura</button><button type="button" class="eo-sec" data-x="1">Chiudi</button>';
   bd.innerHTML = h; bd.scrollTop = top; paintRes();
  }
@@ -116,7 +121,7 @@
   var b = bp36, c = cfg(), api = window.bpInvApi; if(!b || !b.saveCfg || !api){ alert('Non pronto'); return; }
   btn.disabled = true; btn.textContent = 'Salvo…';
   try{
-   var rec = {t: Date.now(), rev: Math.round(S.rev * 100) / 100, cost: Math.round(S.cost * 100) / 100, orders: S.ord, dough: {}}, list = doughItems();
+   var rec = {partial: false, t: Date.now(), rev: Math.round(S.rev * 100) / 100, cost: Math.round(S.cost * 100) / 100, orders: S.ord, dough: {}}, list = doughItems();
    for(var i = 0; i < list.length; i++){
     var d = list[i], k = String(d.id), v = S.vals[k], left = num(v.left), cur = Number(invById(k).stock) || 0;
     if(Math.abs(left - cur) > 0.0001) await api.adjust(d.id, left - cur);
@@ -131,11 +136,34 @@
    bd.innerHTML = '<div class="eo-done"><div class="eo-moon">🌙</div><h2>Chiusura salvata</h2><p>Buona serata! Domani si riparte dai numeri di oggi.<br><small dir="rtl">تمام، سهرة سعيدة 🌙</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
   }catch(e){ btn.disabled = false; btn.textContent = '✅ Salva chiusura'; alert('Errore: ' + (e && e.message || e)); }
  }
+ async function saveMorning(btn){
+  var b = bp36, c = cfg(), api = window.bpInvApi; if(!b || !b.saveCfg || !api){ alert('Non pronto'); return; }
+  btn.disabled = true; btn.textContent = 'Salvo…';
+  try{
+   var prev = closings()[S.day], rec = prev && !prev.partial ? prev : {t: Date.now(), partial: true, dough: {}}, list = doughItems();
+   rec.dough = rec.dough || {};
+   for(var i = 0; i < list.length; i++){
+    var d = list[i], k = String(d.id), v = S.vals[k], target = num(v.start) + num(v.knead) - (S.usage[k] || 0), cur = Number(invById(k).stock) || 0;
+    target = Math.max(0, Math.round(target * 100) / 100);
+    if(Math.abs(target - cur) > 0.0001) await api.adjust(d.id, target - cur);
+    var old = rec.dough[k] || {}; rec.dough[k] = {start: num(v.start), knead: num(v.knead), left: old.left == null ? null : old.left, sold: old.sold};
+    if(rec.dough[k].left == null) delete rec.dough[k].sold;
+   }
+   rec.t = Date.now();
+   if(!c.closings || typeof c.closings !== 'object') c.closings = {};
+   c.closings[S.day] = rec;
+   if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)');
+   try{ api.reload(); }catch(e){}
+   var bd = document.querySelector('#' + ID + ' .eo-bd');
+   bd.innerHTML = '<div class="eo-done"><div class="eo-moon">☀️</div><h2>Conta del mattino salvata</h2><p>Il magazzino è allineato ai tuoi numeri. Stasera conta i rimasti.<br><small dir="rtl">تمام، الليلة تعدّ المتبقي.</small></p><button type="button" class="eo-save" data-x="1">Chiudi</button></div>';
+  }catch(e){ btn.disabled = false; btn.textContent = '☀️ Salva solo la conta del mattino'; alert('Errore: ' + (e && e.message || e)); }
+ }
  function onClick(e){
   var o = document.getElementById(ID); if(!o) return;
   if(e.target === o || e.target.closest('[data-x]')){ close(); return; }
   var nav = e.target.closest('[data-nav]'); if(nav){ S.day = shift(S.day, nav.getAttribute('data-nav') === 'p' ? -1 : 1); go(); return; }
   var s = e.target.closest('[data-save]'); if(s){ save(s); return; }
+  var mo = e.target.closest('[data-morn]'); if(mo){ saveMorning(mo); return; }
   var d = e.target.closest('button[data-d]'); if(d){
    var k = d.getAttribute('data-k'), f = d.getAttribute('data-f'), v = S.vals[k]; v[f] = Math.max(0, num(v[f]) + Number(d.getAttribute('data-d'))); if(f === 'start') v.est = false;
    var inp = o.querySelector('input[data-k="' + k + '"][data-f="' + f + '"]'); if(inp) inp.value = v[f]; paintRes(); }
@@ -167,5 +195,20 @@
   });
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] eod', e); } }, 1500);
+ /* b38.270: «🚫 Finito: …» — avviso fisso quando l'impasto o le basi senza glutine sono a zero (si nasconde con un tocco per 30 minuti) */
+ var hideUntil = 0;
+ function pill(){
+  var el = document.getElementById('bpOutPill');
+  try{
+   if(ls('bp_outpill') === '0' || Date.now() < hideUntil || !window.bpInvApi){ if(el) el.remove(); return; }
+   var out = doughItems().filter(function(i){ return (Number(i.stock) || 0) <= 0; }).map(function(i){ return i.name; });
+   var roleOk = false; try{ roleOk = !!BP_ROLE; }catch(e){}
+   if(!out.length || !roleOk){ if(el) el.remove(); return; }
+   var t = '🚫 Finito: ' + out.join(', ');
+   if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'bpOutPill'; el.className = 'no-print'; el.setAttribute('data-noar', '1'); el.onclick = function(){ hideUntil = Date.now() + 30 * 60000; pill(); }; document.body.appendChild(el); }
+   if(el.textContent !== t) el.textContent = t;
+  }catch(e){}
+ }
+ setInterval(pill, 20000); setTimeout(pill, 4000);
  window.bpEod = {open: open};
 })();

@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.269` (حاسبة العبوات بتفتح لوحدها أول ما تكتب اسم صنف بالكيلو/اللتر وتسيب الكمية فاضية، مع «Salta»؛ في محاسبة الأصناف: مرادفات (salsa bianca→Salsa yogurt، insalata/lattuga→Insalate، carne→Kebab، uovo، pomodoro fresco، melanzana، Pepsi→Coca Grande، redbull) + شرط أدق للاقتراح (Prosciutto crudo ما بقاش يتربط بـcotto) + زرار «Collega tutti» للمكوّنات) |
-| الكاش | `sw.js` = `bp-pos-v556` · `sw-order.js` = `bp-order-v292` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.270` (شاشة آخر اليوم: زرار «☀️ Salva solo la conta del mattino» (بيضبط المخزون = بداية + اتعجن − مباع)، تنبيه «ليلة امبارح مش مقفولة»، و«Senza Glutine» ضمن العدّ (بالقطعة)؛ محرك الوصفات: «+ Integrale» بيخصم من «Impasto Integrale»، «+ Senza glutine» من «Senza Glutine» (قطعة)، «+ Mozzarella senza lattosio» من صنفها بدل العادي؛ شريط أحمر «🚫 Finito: …» لما العجين/السنسا جلوتين يوصل صفر) |
+| الكاش | `sw.js` = `bp-pos-v557` · `sw-order.js` = `bp-order-v293` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |

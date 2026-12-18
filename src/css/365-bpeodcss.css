@@ -50,3 +50,7 @@
 #bpEodOv .eo-moon{font-size:72px}
 #bpEodOv .eo-done h2{margin:0;font-size:24px}
 #bpEodOv .eo-done p{margin:0;color:#c9d1ff;font-size:16px;line-height:1.5}
+#bpEodOv .eo-morn{min-height:56px;border-radius:16px;border:0;background:linear-gradient(135deg,#f79009,#dc6803);color:#fff;font-size:17px;font-weight:800}
+#bpEodOv .eo-note.ok{background:#12b76a22;color:#6ce9a6}
+#bpEodOv .eo-lnk{margin-inline-start:8px;min-height:36px;padding:0 12px;border-radius:10px;border:0;background:#ffffff22;color:#fff;font-weight:700}
+#bpOutPill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:2147483000;max-width:92vw;padding:8px 14px;border-radius:99px;border:0;background:#d92d20;color:#fff;font-size:14px;font-weight:800;box-shadow:0 6px 18px #d92d2066}
