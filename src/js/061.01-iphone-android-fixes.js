@@ -709,6 +709,8 @@ try{
  '<input type="number" step="any" inputmode="decimal" data-f placeholder="1 ' + E(r.u) + ' = ? ' + E(r.inv.unit) + ' (' + L('es.', 'مثلًا') + ' 10)"><div class="row"><button type="button" class="ok" data-act="conv" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('💾 Salva fattore', '💾 حفظ المعامل') + '</button></div></div>';
  });
  }
+ var sugAll = up.filter(function(r){ var bb = best(r.n); return bb && compat(r.u, bb.unit); });
+ if(sugAll.length) h += '<button type="button" class="ok" data-act="link-all" style="width:100%;min-height:52px;font-size:16px">' + L('✨ Collega tutti i suggeriti (', '✨ اربط كل المقترحات (') + sugAll.length + ')</button><p class="sm">' + L('Ti mostro l’elenco prima di confermare.', 'هتشوف القائمة قبل التأكيد.') + '</p>';
  h += '<h4>' + L('🧾 Acquisti non collegati', '🧾 أسماء مشتريات غير مربوطة') + '</h4>';
  if(!up.length) h += '<p class="good">' + L('✅ Tutte le righe d\'acquisto sono collegate', '✅ كل أسطر المشتريات مربوطة') + '</p>';
  up.slice(0, S.lim).forEach(function(r){
@@ -817,6 +819,14 @@ try{
  var b = e.target.closest('[data-act]'); if(!b) return;
  var act = b.getAttribute('data-act'), k = b.getAttribute('data-k'), n = b.getAttribute('data-n'), row = b.closest('[data-row]'), a = api();
  if(act === 'more'){ S.lim += 40; paint(); return; }
+ if(act === 'link-all'){
+ var sg = unlinkedPurchases().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b && compat(x.r.u, x.b.unit); });
+ if(!sg.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
+ if(!confirm(L('Collego ', 'هربط ') + sg.length + L(' nomi:', ' اسم:') + '\n\n' + sg.slice(0, 14).map(function(x){ return x.r.n + '  →  ' + x.b.name; }).join('\n') + (sg.length > 14 ? '\n…' : ''))) return;
+ var okn = 0, chn = 0; sg.forEach(function(x){ if(a.setAlias(x.r.n, x.b.id)){ okn++; chn += relink(x.r.k, x.b.id); } });
+ if(!okn){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; }
+ toast(L('🔗 Collegati ', '🔗 تم ربط ') + okn + ' · ' + chn + L(' righe', ' سطر')); paint(); return;
+ }
  if(act === 'unalias'){ if(a.delAlias(k)) paint(); return; }
  if(act === 'link-pur' || act === 'link-ing'){
  var sel = row && row.querySelector('[data-inv]'), id = sel && sel.value; if(!id){ toast(L('Scegli prima un articolo', 'اختر الصنف أولًا'), true); return; }
