@@ -1344,3 +1344,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - `367`: `pick('cash')` + زرار «📷 Scansiona scontrino» في `#csMovesPanel`؛ المعاينة بنفس الربط + اختيار الدفع (cassa/carta/tasca/credito) ← `bp36.saveScan` (جديد في 059.18) يحفظ الشراء ويحدّث المخزون ويسجّل مصروف الخزنة عبر `cassaSync` لو cassa. تدفق الاستمارة القديم في تبويب المشتريات ما اتلمسش (`pick` من غير 'cash' = fillScan زي قبل).
 - b38.275: scheda «🧮 Completa articolo» (367): calcolatrice confezioni + collegamento + «a pezzi/a peso» + vendita in menu; si apre in sequenza prima di «Porta/Salva» per le righe incomplete e col bottone su ogni riga.
 - b38.275 (تكملة): ترجمة مصري للشاشات 363–368 (قاموس B38275 في 059.24: يضيف المفاتيح الجديدة بس)، شيل data-noar من الشاشات دي، تلميحات .bp-arh بتختفي في العربي؛ لوحة الميكروفون #bpVc اتنقلت لفوق ومضغوطة (ما بتغطيش التوتال/حفظ).
+
+## D333 · b38.276 — موقع المدير + خريطة الزبون + تبويب السواقين مضغوط
+- `365`: مسودة تلقائية (localStorage bp_eod_draft_<يوم>) للأرقام في قفلة المساء، تتمسح بعد الحفظ.
+- `177`: المدير يشارك موقعه من زرار صغير في تبويب Autisti (نفس جدول driver_locations، RLS بتسمح لأي مستخدم مسجّل بصفه فقط — مفيش تغيير DB). الإحصائيات و«Resa conti» (363) بقت `<details>` مقفولة.
+- `track.html`: كارت خريطة حية (Leaflet) لما الطلب «In consegna» و`get_order_tracking.driver` موجود (RPC كانت جاهزة): علامة 🛵 + اسم الشارع (Nominatim كل 30ث). الـ RPC بتربط السواق بمن حطّ الطلب «In consegna» أو بالوحيد النشط.

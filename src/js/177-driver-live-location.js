@@ -34,7 +34,7 @@
  function paint(){
   if(!box) return;
   box.classList.toggle('live',sharing);
-  btnEl.textContent = sharing ? '🟢 Posizione attiva · tocca per fermare' : '📡 Condividi posizione';
+  btnEl.textContent = sharing ? '🟢 Sto condividendo la mia posizione · ferma' : '📡 Condividi la mia posizione';
  }
  async function push(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
@@ -104,10 +104,23 @@
  window.addEventListener('pageshow',function(){ resumeShare(); });
  window.addEventListener('focus',function(){ resumeShare(); });
  var resumed=false;
+ /* b38.276: anche il responsabile può condividere la sua posizione (bottone piccolo dentro la scheda Autisti) */
+ function ensureMgrShare(){
+  var me=$('drMe'); if(!me) return false;
+  if(box!==me){
+   if(box && box!==me && box.id==='bpShareLoc') box.classList.remove('on');
+   me.innerHTML='<button type="button" id="drShareMe"></button><small id="drShareMsg" style="display:none"></small>';
+   box=me; btnEl=$('drShareMe'); msgEl=$('drShareMsg');
+   btnEl.onclick=function(){ if(sharing){ stop(); } else { start(); } };
+   paint();
+  }
+  return true;
+ }
  function shareTick(){
   try{
-   var isDrv = role()==='driver' && appOn();
+   var r=role(), isDrv = r==='driver' && appOn(), isMgr = r==='manager' && appOn();
    if(isDrv){ ensureShare(); box.classList.add('on'); }
+   else if(isMgr){ if(!ensureMgrShare() && !sharing) return; }
    else { if(box) box.classList.remove('on'); if(sharing) stop(true); return; }
    if(!resumed){ resumed=true;
     var was=''; try{ was=localStorage.getItem(LKEY)||''; }catch(e){}
@@ -157,7 +170,7 @@
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
   t=document.createElement('div'); t.id=TAB; t.className='hidden';
-  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti in consegna</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMap"></div><div id="drList"></div><div class="dr-st-h"><h3>📊 Statistiche consegne</h3><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div>';
+  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
   app.appendChild(t);
   $('drRefresh').onclick=function(){ load(true); loadStats(); };
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
@@ -184,7 +197,7 @@
   var list=DATA.filter(function(d){ return d.active && d.lat!=null && d.lng!=null && now-new Date(d.updated_at).getTime()<GONE; });
   var lb=$('drList');
   if(!list.length){
-   lb.innerHTML='<div class="dr-empty">Nessun autista sta condividendo la posizione.<br><small>L’autista deve aprire l’app dal suo telefono e toccare «Condividi posizione».</small></div>';
+   lb.innerHTML='<div class="dr-empty">Nessuno sta condividendo la posizione. <small>L’autista (o tu, qui sopra) tocca «Condividi posizione».</small></div>';
   }else{
    lb.innerHTML=list.map(function(d){
     var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=String(d.email||'').split('@')[0];
