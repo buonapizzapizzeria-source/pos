@@ -53,3 +53,8 @@ html.bp-zen-on{overflow:hidden}
 #bpZen .zn-xx{background:#c0392b;color:#fff;border-color:#c0392b}
 @media(min-width:860px){#bpZen .zn-main{grid-template-areas:'side q' 'dg q';grid-template-rows:auto 1fr}#bpZen .zn-side{grid-area:side;position:static}#bpZen .zn-q{grid-area:q}#bpZen .zn-dg{grid-area:dg}}
 #bpZen .zn-lgb{font-weight:800}
+#bpZen .zn-sub{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-style:normal;font-size:.72em;font-weight:800;line-height:1.25}
+#bpZen .zn-sub u{text-decoration:none;opacity:.85}
+#bpZen .zn-sub u.i,#bpZen .zn-ci{color:#8a5a12}
+#bpZen .zn-sub u.g,#bpZen .zn-cg{color:#b03a2e}
+#bpZen .zn-ci{background:#f6e3b8}#bpZen .zn-cg{background:#f8d7d2}
