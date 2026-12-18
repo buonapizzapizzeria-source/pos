@@ -8,7 +8,7 @@
    'fanta lattina 33cl':'fanta', 'sprite lattina 33cl':'sprite', 'pantera rosa':'pantera rosa (gamberetti)'
   };
   /* b38.304: foto vere (file in img/, non incorporate) per 3 pizze che non avevano foto */
-  var F = {"speck rucola grana": "img/17b94ac7b0.jpg", "salsiccia e scamorza": "img/98584e42f4.jpg", "salsiccia": "img/25d8d7cb7a.jpg"};
+  var F = {"speck rucola grana": "img/17b94ac7b0.jpg", "salsiccia e scamorza": "img/98584e42f4.jpg", "salsiccia": "img/25d8d7cb7a.jpg", "zola": "img/0847a161fb.jpg"};
   Object.keys(F).forEach(function(k){ if(!E[k]) E[k] = F[k]; });
   Object.keys(A).forEach(function(k){ if(!E[k] && E[A[k]]) E[k] = E[A[k]]; });
  }catch(e){}

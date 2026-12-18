@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.304` (صور حقيقية لـ3 بيتزات: Salsiccia وSalsiccia e Scamorza وSpeck Rucola Grana كملفات في img/ مش جوه الـHTML، للكاشير ولصفحة الأونلاين) |
-| الكاش | `sw.js` = `bp-pos-v591` · `sw-order.js` = `bp-order-v327` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.305` (صورة حقيقية لبيتزا Zola كملف في img/ — كل المنيو دلوقتي عنده صور) |
+| الكاش | `sw.js` = `bp-pos-v592` · `sw-order.js` = `bp-order-v328` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
