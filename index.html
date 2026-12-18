@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.262 (تسوية حساب السواقين: شاشة قراءة فقط) -->
+<!-- BUILD: voice-v2026-12-18-b38.263 (تسوية السواقين: «PAGATO» كاش بيتحسب على السواق) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.262";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.263";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.262
+ POS Pro v94 · b38.263
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -60127,7 +60127,7 @@ try{(function(){
 </script>
 <script id="bpDrvSettleJs">/* b38.262 · Resa conti autisti (solo lettura, solo responsabile) dentro la scheda «Autisti».
    Per ogni autista e per la giornata di lavoro: consegne completate e contanti da riconsegnare.
-   Contanti da riconsegnare = ordini «Consegna» Completati pagati in contanti e NON segnati «[✅ PAGATO]».
+   Contanti da riconsegnare = ordini «Consegna» Completati pagati in contanti (anche se l'autista li ha segnati «[✅ PAGATO]»: li segna lui quando incassa).
    Carta / App non sono dovuti; «Da pagare» e consegne ancora in corso sono mostrati a parte.
    L'autista di un ordine = orders.route_driver, altrimenti chi ha messo «In consegna» (order_events).
    Non scrive nulla sul DB (la cifra «Ricevuto» resta su questo dispositivo finché non c'è la tabella condivisa).
@@ -60169,11 +60169,12 @@ try{(function(){
    orders.forEach(function(o){
     var d = String(o.route_driver || ev[o.id] || '').toLowerCase() || '—', p = per[d] || (per[d] = {n: 0, open: 0, cash: 0, cashOpen: 0, card: 0, app: 0, due: 0, dueN: 0, tot: 0});
     var t = Number(o.total) || 0, k = kind(o), done = st(o) === 'Completato';
-    if(!done){ p.open++; if(k === 'cash' && !paidTag(o)) p.cashOpen += t; return; }
+    if(!done){ p.open++; if(k === 'cash') p.cashOpen += t; return; }
     p.n++; p.tot += t;
     if(k === 'due'){ p.due += t; p.dueN++; }
-    else if(paidTag(o) || k === 'card' || k === 'app'){ if(k === 'app') p.app += t; else p.card += t; }
-    else p.cash += t;
+    else if(k === 'card') p.card += t;
+    else if(k === 'app') p.app += t;
+    else p.cash += t; /* contanti: anche «[✅ PAGATO]» (lo segna l'autista quando incassa, poi deve riconsegnare) */
    });
    var keys = Object.keys(per).sort(function(a, b){ return per[b].n - per[a].n; });
    if(!keys.length){ box.innerHTML = '<div class="dr-empty">Nessuna consegna in questa giornata.</div>'; return; }
@@ -60182,12 +60183,12 @@ try{(function(){
     var p = per[k], got = ls(hk(k)), diff = got == null ? null : Math.round((Number(got) - p.cash) * 100) / 100; sum.n += p.n; sum.cash += p.cash;
     return '<div class="ds-row"><div class="ds-h"><b>' + X(k === '—' ? 'Senza autista' : k.split('@')[0]) + '</b><span>' + p.n + ' consegne</span></div>' +
      '<div class="ds-big">💵 Da riconsegnare <b>' + X(eur(p.cash)) + '</b></div>' +
-     '<div class="ds-sub">Carta / già pagato ' + X(eur(p.card)) + ' · App ' + X(eur(p.app)) + (p.dueN ? ' · <i>Da pagare ' + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
+     '<div class="ds-sub">Carta ' + X(eur(p.card)) + ' · App ' + X(eur(p.app)) + (p.dueN ? ' · <i>Da pagare ' + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
      (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + ' ancora in corso' + (p.cashOpen ? ' · contanti previsti ' + X(eur(p.cashOpen)) : '') + '</div>' : '') +
      '<div class="ds-act">' + (got == null ? '' : '<span class="ds-ok' + (diff === 0 ? '' : ' ds-bad') + '">Ricevuto ' + X(eur(Number(got))) + (diff === 0 ? ' ✅' : ' · differenza ' + X((diff > 0 ? '+' : '') + eur(diff))) + '</span>') +
      '<button type="button" data-ds="' + X(k) + '" data-v="' + X(p.cash) + '">' + (got == null ? '✅ Ricevuto' : '✏️ Cambia') + '</button>' + (got == null ? '' : '<button type="button" class="ds-clr" data-dc="' + X(k) + '">✕</button>') + '</div></div>';
    }).join('') + '<div class="ds-tot">Totale contanti da riconsegnare: <b>' + X(eur(sum.cash)) + '</b> · ' + sum.n + ' consegne</div>' +
-   '<div class="ds-note">Solo lettura: «Ricevuto» si salva su questo telefono. Carta/App e ordini «[✅ PAGATO]» non sono dovuti.</div>';
+   '<div class="ds-note">Solo lettura: «Ricevuto» si salva su questo telefono. Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
   }catch(err){
    box.innerHTML = '<div class="dr-empty">⚠️ Impossibile leggere gli ordini.<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
   }finally{ busy = false; }
