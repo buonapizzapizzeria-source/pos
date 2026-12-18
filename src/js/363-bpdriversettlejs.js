@@ -61,7 +61,7 @@
      '<div class="ds-big">💵 Da riconsegnare <b>' + X(eur(p.cash)) + '</b></div>' +
      '<div class="ds-sub">Carta ' + X(eur(p.card)) + ' · App ' + X(eur(p.app)) + (p.dueN ? ' · <i>Da pagare ' + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
      (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + ' ancora in corso' + (p.cashOpen ? ' · contanti previsti ' + X(eur(p.cashOpen)) : '') + '</div>' : '') +
-     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="Elimina">✕</button></div>'; }).join('') +
+     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2" data-amt="' + X(h.amount) + '" data-drv="' + X(h.driver || '') + '"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="Annulla">↩️ Annulla</button></div>'; }).join('') +
      '<div class="ds-left ' + (left > 0 ? 'ds-bad' : 'ds-okc') + '">' + (left > 0 ? 'Mancano ' + X(eur(left)) : left < 0 ? 'In più (a credito) ' + X(eur(-left)) : (rec > 0 ? 'Tutto riconsegnato ✅' : 'Ancora niente')) + ' · ricevuti ' + X(eur(rec)) + '</div>' +
      '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ Ricevuto</button></div></div>';
    }).join('') + '<div class="ds-tot">Da riconsegnare <b>' + X(eur(sum.cash)) + '</b> · ricevuti <b>' + X(eur(sum.got)) + '</b> · restano <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
@@ -88,8 +88,17 @@
     Promise.resolve(sb.from('driver_handovers').insert({day: day, driver: k === '—' ? '' : k, amount: n})).then(function(r){ if(r && r.error) alert('Errore: ' + (r.error.message || r.error)); load(box); });
    }
    else if(b.hasAttribute('data-dc')){
-    if(!confirm('Eliminare questa consegna di contanti?')) return; b.disabled = true;
-    Promise.resolve(sb.from('driver_handovers').delete().eq('id', b.getAttribute('data-dc'))).then(function(r){ if(r && r.error) alert('Errore: ' + (r.error.message || r.error)); load(box); });
+    var row = b.closest('.ds-h2'), saved = {day: day, driver: row ? row.getAttribute('data-drv') : '', amount: Number(row ? row.getAttribute('data-amt') : 0)}; b.disabled = true;
+    Promise.resolve(sb.from('driver_handovers').delete().eq('id', b.getAttribute('data-dc'))).then(function(r){
+     if(r && r.error){ alert('Errore: ' + (r.error.message || r.error)); load(box); return; }
+     load(box);
+     setTimeout(function(){
+      var old = c.querySelector('.ds-snack'); if(old) old.remove();
+      var sn = document.createElement('div'); sn.className = 'ds-snack'; sn.innerHTML = '<span>↩️ Consegna di ' + X(eur(saved.amount)) + ' annullata</span><button type="button" data-rs="1">Ripristina</button>'; c.appendChild(sn);
+      var tm = setTimeout(function(){ sn.remove(); }, 12000);
+      sn.querySelector('button').onclick = function(){ clearTimeout(tm); sn.remove(); Promise.resolve(sb.from('driver_handovers').insert(saved)).then(function(r2){ if(r2 && r2.error) alert('Errore: ' + (r2.error.message || r2.error)); load(box); }); };
+     }, 400);
+    });
    }
   };
   load(box);

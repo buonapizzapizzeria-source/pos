@@ -67,7 +67,7 @@
  /* ---------- anteprima ---------- */
  function mkRow(l){
   var m = match(l.name), g = num(l.pack_g);
-  return {n: String(l.name || '').trim(), q: num(l.qty) || 1, tot: num(l.line_total), g: g > 0 ? String(g) : '', inv: m ? String(m.id) : '', un: String(l.unit || 'pz').toLowerCase(), keep: true};
+  return {n: String(l.name || '').trim(), q: num(l.qty) || 1, tot: num(l.line_total), g: g > 0 ? String(g) : '', inv: m ? String(m.id) : '', un: String(l.unit || 'pz').toLowerCase(), keep: true, menu: false, price: '', cat: 'Bevande'};
  }
  function rowCalc(x){
   var it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' ? (num(x.g) > 0 ? 'kg' : 'pz') : 'pz'), g = num(x.g);
@@ -81,6 +81,13 @@
   inv().slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'it'); }).forEach(function(i){ h += '<option value="' + X(String(i.id)) + '"' + (String(x.inv) === String(i.id) ? ' selected' : '') + '>' + (String(x.inv) === String(i.id) ? '⭐ ' : '') + X(i.name) + ' (' + X(i.unit) + ')</option>'; });
   return h + '<option value="new"' + (x.inv === 'new' ? ' selected' : '') + '>＋ Crea nuovo articolo «' + X(x.n) + '»</option>';
  }
+ function cats(){ var set = {Bevande: 1}; try{ allMenu.forEach(function(m){ if(m.category && !/^(menu combo|bustine)$/i.test(m.category)) set[m.category] = 1; }); }catch(e){} return Object.keys(set); }
+ function menuBlock(x){
+  if(x.inv !== 'new' || num(x.g) > 0) return '';
+  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small>(المخزون بينقص مع كل بيع)</small></label>';
+  if(x.menu) h += '<div class="sc-g2"><label>Prezzo di vendita €<input data-f="mprice" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-f="mcat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
+  return h;
+ }
  function sum(){ return R.rows.filter(function(x){ return x.keep; }).reduce(function(s, x){ return s + x.tot; }, 0); }
  function paint(){
   var o = document.getElementById(ID); if(!o) return; var bd = o.querySelector('.sc-bd'), top = bd.scrollTop, h = '';
@@ -91,7 +98,7 @@
    h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
     '<div class="sc-g3"><label>Qtà<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>Totale riga €<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
     (k !== 'pz' || x.inv === 'new' ? '<label>g/ml per confezione<input data-f="g" type="number" inputmode="decimal" step="any" placeholder="es. 160" value="' + X(x.g) + '"></label>' : '<span></span>') + '</div>' +
-    '<select data-f="inv">' + opts(x) + '</select>' +
+    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) +
     '<div class="sc-s ' + (c.need ? 'bad' : '') + '">' + (c.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(c.q).replace('.', ',') + ' ' + c.u + (pp ? ' · ' + eur(pp) + '/' + c.u : '')) + '</div></div>';
   });
   var tot = sum(), diff = num(R.total) > 0 ? Math.abs(tot - num(R.total)) : 0;
@@ -102,18 +109,25 @@
  async function apply(btn){
   btn.disabled = true; btn.textContent = 'Preparo…';
   try{
-   var api = window.bpInvApi, lines = [];
+   var api = window.bpInvApi, lines = [], madeMenu = 0;
    for(var i = 0; i < R.rows.length; i++){
     var x = R.rows[i]; if(!x.keep || !(x.tot || x.q)) continue;
     var id = x.inv && x.inv !== 'new' ? x.inv : null;
     if(x.inv === 'new'){ var un = num(x.g) > 0 ? 'kg' : 'Pz'; id = await api.create(x.n, un, 0, 0); if(!id) throw new Error('Impossibile creare «' + x.n + '»'); x.inv = String(id); }
+    if(x.menu && x.wasNew !== false && x.inv && num(x.g) <= 0){
+     if(!(num(x.price) > 0)) throw new Error('Scrivi il prezzo di vendita di «' + x.n + '»');
+     var rows = bpWithIds([{name: x.n, category: x.cat || 'Bevande', description: '', price_normal: num(x.price), active: true}]), ins = await sb.from('menu').insert(rows);
+     if(ins.error) throw new Error('Menu: ' + ins.error.message);
+     var cfgx = bp36.cfg(); cfgx.recipes = cfgx.recipes || {}; cfgx.recipes[rows[0].id + '|Normale'] = {lines: [{inv: isNaN(Number(id)) ? id : Number(id), a: 1, u: 'pz'}]}; madeMenu++;
+    }
     if(id){ try{ if(nrm(x.n) !== nrm((invById(id) || {}).name)) bp36.setAlias(x.n, id); }catch(e){} }
     var c = rowCalc(x), q = c.q, p = q > 0 ? r(x.tot / q, 4) : 0;
     lines.push({n: id ? ((invById(id) || {}).name || x.n) : x.n, q: String(q), u: c.u, p: String(p), inv: id ? (isNaN(Number(id)) ? id : Number(id)) : null});
    }
+   if(madeMenu){ try{ bp36.saveCfg(); }catch(e){} try{ await loadMenu(); }catch(e){} }
    try{ await api.reload(); }catch(e){}
    if(!bp36.fillScan({date: R.date, supplier: R.store, lines: lines})) throw new Error('Modulo acquisto non disponibile');
-   close(); try{ bp36.flash('📷 Righe importate: controlla e salva'); }catch(e){}
+   close(); try{ bp36.flash('📷 Righe importate' + (madeMenu ? ' · ' + madeMenu + ' prodotti nuovi nel menu' : '') + ': controlla e salva'); }catch(e){}
   }catch(e){ btn.disabled = false; btn.textContent = '✅ Porta nel modulo acquisto'; alert('Errore: ' + (e && e.message || e)); }
  }
  /* ---------- interfaccia ---------- */
@@ -129,10 +143,10 @@
   });
   o.addEventListener('input', function(e){
    var t = e.target, c = t.closest && t.closest('[data-i]'); if(!c || !R) return; var x = R.rows[Number(c.getAttribute('data-i'))], f = t.getAttribute('data-f');
-   if(f === 'n') x.n = t.value; else if(f === 'q') x.q = num(t.value); else if(f === 'tot') x.tot = num(t.value); else if(f === 'g') x.g = t.value;
-   if(f !== 'n'){ var cc = rowCalc(x), s = c.querySelector('.sc-s'), pp = cc.q > 0 ? x.tot / cc.q : 0; if(s){ s.className = 'sc-s ' + (cc.need ? 'bad' : ''); s.textContent = cc.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(cc.q).replace('.', ',') + ' ' + cc.u + (pp ? ' · ' + eur(pp) + '/' + cc.u : ''); } var sm = o.querySelector('.sc-sum b'); if(sm) sm.textContent = eur(sum()); }
+   if(f === 'n') x.n = t.value; else if(f === 'q') x.q = num(t.value); else if(f === 'tot') x.tot = num(t.value); else if(f === 'g') x.g = t.value; else if(f === 'mprice') x.price = t.value;
+   if(f !== 'n' && f !== 'mprice'){ var cc = rowCalc(x), s = c.querySelector('.sc-s'), pp = cc.q > 0 ? x.tot / cc.q : 0; if(s){ s.className = 'sc-s ' + (cc.need ? 'bad' : ''); s.textContent = cc.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(cc.q).replace('.', ',') + ' ' + cc.u + (pp ? ' · ' + eur(pp) + '/' + cc.u : ''); } var sm = o.querySelector('.sc-sum b'); if(sm) sm.textContent = eur(sum()); }
   });
-  o.addEventListener('change', function(e){ var t = e.target, c = t.closest && t.closest('[data-i]'); if(c && R && t.getAttribute('data-f') === 'inv'){ R.rows[Number(c.getAttribute('data-i'))].inv = t.value; paint(); } });
+  o.addEventListener('change', function(e){ var t = e.target, c = t.closest && t.closest('[data-i]'); if(!c || !R) return; var x = R.rows[Number(c.getAttribute('data-i'))], f = t.getAttribute('data-f'); if(f === 'inv'){ x.inv = t.value; paint(); } else if(f === 'mon'){ x.menu = t.checked; paint(); } else if(f === 'mcat'){ x.cat = t.value; } });
   return o;
  }
  async function run(file){

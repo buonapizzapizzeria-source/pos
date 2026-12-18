@@ -65,6 +65,10 @@
  rc.lines.forEach(function(l){
  if(l.pk && sala) return; // b38.266: scatole/vaschette solo Asporto/Consegna
  var inv = invById(l.inv); if(!inv) return;
+ /* b38.272: combo: «Senza Patatine/Bibita» tolgono le righe; «+ Sprite/Fanta/Coca Zero» cambiano la lattina */
+ var cn = String(it.product_name || '');
+ if(l.g === 'fries' && /senza\s+patatine/i.test(cn)) return;
+ if(l.g === 'drink'){ if(/senza\s+bibita/i.test(cn)) return; var dm = /\+\s*(coca zero|sprite|fanta)/i.exec(cn); if(dm){ var dre = new RegExp('^' + dm[1], 'i'), dv = invList().filter(function(x){ return dre.test(String(x.name || '').trim()); })[0]; if(dv){ map[dv.id] = (map[dv.id] || 0) + num(l.a) * q * f; return; } } }
  /* b38.270: varianti scritte nel nome (+ Integrale / + Senza glutine / + Mozzarella senza lattosio) scalano il loro articolo al posto di quello normale */
  var nm = String(inv.name || ''), isD = l.sw === 'dough' || /^impasto pizza$/i.test(nm), isM = l.sw === 'moz' || /^mozzarella$/i.test(nm), rep = null, raw = 0;
  if(isD && /\+\s*senza glutine/i.test(it.product_name)){ rep = invByName(/^senza glutine$/i); raw = 1; }
@@ -78,7 +82,7 @@
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
  function contentSig(rows, ord){
- var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : ''); }).sort().join(';');
+ var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)|\+\s*(?:coca zero|sprite|fanta)/gi) || []).join('').toLowerCase().replace(/\s+/g, '')); }).sort().join(';');
  var h = 5381; for(var i = 0; i < a.length; i++){ h = ((h << 5) + h + a.charCodeAt(i)) | 0; }
  return 'c' + (h >>> 0).toString(36) + a.length;
  }
@@ -316,7 +320,7 @@
  var b = B(), c = cfg(), m = menuById(R.pid); if(!b || !m) return;
  if(!c.recipes || typeof c.recipes !== 'object') c.recipes = {};
  SIZES.forEach(function(s){
- var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ var o = {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; if(l.pk) o.pk = 1; if(l.sw) o.sw = l.sw; return o; });
+ var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ var o = {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; if(l.pk) o.pk = 1; if(l.sw) o.sw = l.sw; if(l.g) o.g = l.g; return o; });
  if(clean.length) c.recipes[rkey(m.id, s)] = {lines: clean}; else delete c.recipes[rkey(m.id, s)];
  });
  if(b.saveCfg()){ flash('✅ Ricetta salvata · ' + m.name); R.view = 'list'; paint(); }
