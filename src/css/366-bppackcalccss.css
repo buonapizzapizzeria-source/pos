@@ -15,3 +15,4 @@
 .pk-res small{display:block;opacity:.75;font-size:12px}.pk-res b{font-size:17px}
 .pk-hint{grid-column:1/-1;opacity:.75;font-size:14px}
 .pk-use{min-height:54px;border-radius:14px;border:0;background:#12b76a;color:#fff;font-size:17px;font-weight:800}.pk-use[disabled]{opacity:.45}
+.pk-skip{min-height:40px;border-radius:12px;border:1.5px solid #6172f355;background:transparent;color:inherit;font-weight:600}

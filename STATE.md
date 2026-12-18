@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.268` (زرار «⚖️ Confezioni» في كل سطر في «مشتريات جديدة»: عدد العبوات × وزن العبوة (جرام/مل) + السعر (للعبوة / للكيلو / إجمالي مدفوع) ← يحسب الكمية بالكيلو وسعر الكيلو ويكتبهم في السطر؛ مفيش تغيير في بنية البيانات) |
-| الكاش | `sw.js` = `bp-pos-v555` · `sw-order.js` = `bp-order-v291` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.269` (حاسبة العبوات بتفتح لوحدها أول ما تكتب اسم صنف بالكيلو/اللتر وتسيب الكمية فاضية، مع «Salta»؛ في محاسبة الأصناف: مرادفات (salsa bianca→Salsa yogurt، insalata/lattuga→Insalate، carne→Kebab، uovo، pomodoro fresco، melanzana، Pepsi→Coca Grande، redbull) + شرط أدق للاقتراح (Prosciutto crudo ما بقاش يتربط بـcotto) + زرار «Collega tutti» للمكوّنات) |
+| الكاش | `sw.js` = `bp-pos-v556` · `sw-order.js` = `bp-order-v292` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
