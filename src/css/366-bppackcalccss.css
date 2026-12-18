@@ -1,0 +1,17 @@
+/* b38.268 · calcolatrice confezioni nelle righe acquisto */
+.pk-open{width:100%;min-height:44px;margin-top:6px;border-radius:12px;border:1.5px dashed #7a5af8;background:#7a5af816;color:#7a5af8;font-weight:700;font-size:15px;grid-column:1/-1}
+.pk-box{grid-column:1/-1;margin-top:8px;padding:12px;border-radius:16px;background:#6172f31a;border:1.5px solid #6172f355;display:grid;gap:10px}
+.pk-t{font-weight:800;font-size:16px}.pk-t small{font-weight:500;opacity:.7}
+.pk-box label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.pk-box input{min-height:48px;font-size:20px;font-weight:800;text-align:center;border-radius:12px;box-sizing:border-box;width:100%}
+.pk-st{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}
+.pk-st button{min-height:48px;border-radius:12px;border:0;background:#6172f3;color:#fff;font-size:24px;font-weight:700}
+.pk-w{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pk-u{display:flex;gap:4px}.pk-u button{min-width:48px;min-height:48px;border-radius:12px;border:1.5px solid #6172f3;background:transparent;color:inherit;font-weight:800}
+.pk-u button.on,.pk-seg button.on,.pk-chips button.on{background:#6172f3;color:#fff}
+.pk-chips{display:flex;flex-wrap:wrap;gap:6px}.pk-chips button{min-height:40px;min-width:54px;border-radius:99px;border:1.5px solid #6172f355;background:transparent;color:inherit;font-weight:700}
+.pk-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pk-seg button{min-height:46px;border-radius:12px;border:1.5px solid #6172f3;background:transparent;color:inherit;font-weight:700;font-size:14px}
+.pk-res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;background:#12b76a1f;border-radius:12px;padding:8px}
+.pk-res small{display:block;opacity:.75;font-size:12px}.pk-res b{font-size:17px}
+.pk-hint{grid-column:1/-1;opacity:.75;font-size:14px}
+.pk-use{min-height:54px;border-radius:14px;border:0;background:#12b76a;color:#fff;font-size:17px;font-weight:800}.pk-use[disabled]{opacity:.45}
