@@ -10,6 +10,21 @@
  function clean(x){ return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); }
  function norm(x){ return clean(x).toLowerCase(); }
  function doughOf(x){ var t = clean(x).replace(/^[+\-–]\s*/, ''); if(RX_SG.test(t)) return 'Senza glutine'; if(RX_INT.test(t)) return 'Integrale'; return ''; }
+
+ /* 6) مطابقة مع وصفة المنتج الأساسية: «Con X» لمكوّن موجود أصلاً = مفيش تغيير، و«Senza X» لمكوّن مش في الوصفة = مفيش تغيير (بيلغي التكرار والتناقض لما المنصة بتسرد كل المكوّنات) */
+ var SYN = {yogurt: 'bianca', yoghurt: 'bianca', bianca: 'bianca', insalate: 'insalata', lattuga: 'insalata', pomodori: 'pomodoro', cipolle: 'cipolla', piccanti: 'piccante', peperoncino: 'piccante'};
+ function canon(x){
+  var t = norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(il|lo|la|le|gli|l|di|del|della|salsa|salse|fresco|fresca|fresche|freschi|extra)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.split(' ').map(function(w){ return SYN[w] || w; }).join(' ');
+ }
+ function baseOf(it){
+  try{
+   var menu = typeof getActiveMenu === 'function' ? getActiveMenu() : null, mi = (menu && typeof gemMatchInfo === 'function') ? gemMatchInfo(it.name, menu) : null, pr = mi && mi.prod;
+   if(!pr || !pr.description || typeof parseIngredients !== 'function') return null;
+   var b = parseIngredients(pr.description).map(function(o){ return {c: canon(o), o: clean(o)}; }).filter(function(x){ return x.c; }); return b.length ? b : null;
+  }catch(e){ return null; }
+ }
+ function inBase(base, x){ var c = canon(x), f = null; base.some(function(b){ if(b.c === c || (c.length > 3 && b.c.indexOf(c) >= 0) || (b.c.length > 3 && c.indexOf(b.c) >= 0)){ f = b; return true; } return false; }); return f; }
  function fixItem(it, log){
   if(!it || typeof it !== 'object') return;
   var add = (Array.isArray(it.added) ? it.added : []).map(clean).filter(Boolean), rem = (Array.isArray(it.removed) ? it.removed : []).map(clean).filter(Boolean), dough = '';
@@ -32,6 +47,8 @@
    var mc = t.match(/^con\s+(.+)$/i); if(mc){ put(A, mc[1]); log.push('con→add'); return; }
    put(R, t);
   });
+  var base = baseOf(it);
+  if(base){ A = A.filter(function(a){ if(doughOf(a)) return true; if(inBase(base, a)){ log.push('base-add'); return false; } return true; }); var R2 = []; R.forEach(function(r){ var f = inBase(base, r); if(f){ if(!R2.some(function(y){ return norm(y) === norm(f.o); })) R2.push(f.o); } else log.push('base-rem'); }); R = R2; }
   /* 4) تضارب */
   var conflict = R.filter(function(r){ return A.some(function(a){ return norm(a) === norm(r); }); });
   if(conflict.length){ R = R.filter(function(r){ return conflict.indexOf(r) < 0; }); it.confidence = 'low'; it.__pwarn = '⚠️ تضارب في «' + conflict.join(', ') + '» (مكتوب Con و Senza معاً) · راجع الصف'; log.push('conflict'); }

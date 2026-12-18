@@ -1421,3 +1421,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 ## D354 · b38.297 — مرحلة ضبط رد Gemini (البرنامج هو اللي يسيطر)
 - `372-bpgempost.js`: wrapper حول `applyExtractedOrderObject` بيعيد تصنيف `parsed.items` قبل المراجعة/التأكيد التلقائي: (1) عجينة من الاسم (Pizza X integrale)، (2) «Con X»→إضافة و«Senza X»→حذف و«Integrale/Senza glutine»→عجينة، (3) صف لوحده «Integrale» بيندمج في البيتزا اللي قبله، (4) تضارب Con/Senza لنفس المكوّن → شيل الحذف + الصف «للمراجعة» بتحذير، (5) تنضيف وتكرار. حتمي، بيتسجّل في `parsed.__post` وconsole. مفيش تعديل في 059.05 (فقط D353 قبلها).
 - لإضافة قاعدة جديدة بعدين: عدّل `fixItem`/`fixParsed` هناك.
+
+## D355 · b38.298 — ضبط رد Gemini على وصفة المنتج
+- `372`: بعد التصنيف، لو المنتج اتطابق وليه وصفة (`parseIngredients(prod.description)`): «Con X» لمكوّن في الوصفة = لا شيء، و«Senza X» لمكوّن مش في الوصفة = لا شيء، والمكوّنات المتطابقة بتترجّع بإملاء الوصفة (Pomodoro مش «il pomodoro»)، مع مرادفات (yogurt=bianca، insalate=insalata، peperoncino=piccante). ده بيمنع «Senza piccante» الغلط وتكرار «Insalata/insalate» لما المنصة بتسرد كل المكوّنات. منطق «SOLO CARNE…» الموجود (059.15) ما اتغيرش.
