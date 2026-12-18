@@ -1,0 +1,62 @@
+/* b38.297 · «مرحلة الضبط» بعد رد Gemini: البرنامج نفسه بيعيد تصنيف الرد قبل المراجعة (مش الاعتماد على الـ prompt بس).
+   القواعد (كلها حتمية، بتشتغل على parsed.items قبل applyExtractedOrderObject):
+   1) «Pizza X integrale / senza glutine» في الاسم → الاسم الأساسي + عجينة.
+   2) أي عنصر في القوائم بصيغة «Con X» → إضافة، «Senza X» → حذف، و«Integrale / Senza glutine» → عجينة.
+   3) صف لوحده اسمه «Integrale / Senza glutine» → بيتدمج في البيتزا اللي قبله.
+   4) نفس المكوّن في الإضافة والحذف = تضارب → بنشيل الحذف ونعلّم الصف «للمراجعة».
+   5) تنضيف: +/-، مسافات، تكرار. عجينة واحدة بس للبيتزا (سنسا جلوتينا أقوى). */
+(function(){
+ var RX_INT = /^(?:impasto\s+)?integrale$/i, RX_SG = /^(?:senza\s+glutin\w*|gluten[\s-]*free|celiac\w*)$/i;
+ function clean(x){ return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); }
+ function norm(x){ return clean(x).toLowerCase(); }
+ function doughOf(x){ var t = clean(x).replace(/^[+\-–]\s*/, ''); if(RX_SG.test(t)) return 'Senza glutine'; if(RX_INT.test(t)) return 'Integrale'; return ''; }
+ function fixItem(it, log){
+  if(!it || typeof it !== 'object') return;
+  var add = (Array.isArray(it.added) ? it.added : []).map(clean).filter(Boolean), rem = (Array.isArray(it.removed) ? it.removed : []).map(clean).filter(Boolean), dough = '';
+  /* 1) اسم فيه عجينة */
+  var nm = clean(it.name);
+  var m = nm.match(/\b(senza\s+glutin\w*|gluten[\s-]*free|integrale)\b/i);
+  if(m){ dough = RX_SG.test(m[1]) ? 'Senza glutine' : 'Integrale'; it.name = clean(nm.replace(m[0], '').replace(/[()\-–,]+\s*$/, '')); log.push('dough←name'); }
+  /* 2) توزيع القوائم */
+  var A = [], R = [];
+  function put(arr, v){ v = clean(v); if(v && !arr.some(function(y){ return norm(y) === norm(v); })) arr.push(v); }
+  add.forEach(function(x){
+   var d = doughOf(x); if(d){ dough = (dough === 'Senza glutine' || d === 'Senza glutine') ? 'Senza glutine' : d; return; }
+   var t = x.replace(/^\+\s*/, '');
+   var mw = t.match(/^senza\s+(.+)$/i); if(mw){ put(R, mw[1]); log.push('senza→rem'); return; }
+   t = t.replace(/^(?:con|aggiungi|aggiunta|extra)\s+/i, ''); put(A, t);
+  });
+  rem.forEach(function(x){
+   var d = doughOf(x); if(d){ dough = (dough === 'Senza glutine' || d === 'Senza glutine') ? 'Senza glutine' : d; return; }
+   var t = x.replace(/^[\-–]\s*/, '').replace(/^(?:senza|no|togli)\s+/i, '');
+   var mc = t.match(/^con\s+(.+)$/i); if(mc){ put(A, mc[1]); log.push('con→add'); return; }
+   put(R, t);
+  });
+  /* 4) تضارب */
+  var conflict = R.filter(function(r){ return A.some(function(a){ return norm(a) === norm(r); }); });
+  if(conflict.length){ R = R.filter(function(r){ return conflict.indexOf(r) < 0; }); it.confidence = 'low'; it.__pwarn = '⚠️ تضارب في «' + conflict.join(', ') + '» (مكتوب Con و Senza معاً) · راجع الصف'; log.push('conflict'); }
+  if(dough){ A = A.filter(function(a){ return !doughOf(a); }); A.unshift(dough); }
+  it.added = A; it.removed = R; if(dough) it.dough = dough;
+ }
+ function fixParsed(parsed){
+  try{
+   if(!parsed || !Array.isArray(parsed.items)) return parsed;
+   var log = [], out = [];
+   parsed.items.forEach(function(it){
+    var nm = clean(it && it.name), d = doughOf(nm);
+    if(d && out.length && !it.gustiN){ var prev = out[out.length - 1]; prev.added = (prev.added || []).concat([d]); log.push('merge-row'); return; } /* 3) */
+    out.push(it);
+   });
+   out.forEach(function(it){ fixItem(it, log); });
+   parsed.items = out; parsed.__post = log;
+   if(log.length){ try{ console.info('[bp] gem-post', log.join(',')); }catch(e){} }
+  }catch(e){ try{ console.warn('[bp] gem-post', e); }catch(_e){} }
+  return parsed;
+ }
+ window.bpGemPost = fixParsed;
+ function wrap(){
+  var f = window.applyExtractedOrderObject; if(typeof f !== 'function' || f.__bpPost) return false;
+  var w = function(parsed){ return f.call(this, fixParsed(parsed)); }; w.__bpPost = 1; window.applyExtractedOrderObject = w; return true;
+ }
+ if(!wrap()){ var n = 0, t = setInterval(function(){ if(wrap() || ++n > 40) clearInterval(t); }, 500); }
+})();
