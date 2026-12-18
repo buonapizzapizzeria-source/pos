@@ -1315,3 +1315,9 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - `366`: لوحة الحاسبة بتفتح لوحدها لما سطر الشراء يبقى له اسم، الوحدة kg/g/lt، والكمية فاضية (مرة لكل سطر، وزرار «Salta» يقفلها). الحالة محفوظة بين إعادة رسم النموذج؛ بعد «Usa» اللوحة بتتقفل.
 - `061.01 best()`: جدول مرادفات (SYN) + تطابق تام بعد التطبيع أولًا + عتبة `> 0.5` بدل `>= 0.5` (عشان «Prosciutto crudo» ما يتربطش بـ«Prosciutto cotto»). زرار «✨ Collega tutti i suggeriti» اتضاف كمان لقائمة «مكوّنات المنيو بدون صنف» (قاموس الأسماء فقط، مفيش مخزون بيتغيّر).
 - المشروبات: كلها موجودة أصلًا (menu 111–124 + inventory 96–109 + وصفات 1 pz). الاسم «coca grande» (menu 116 / inventory 102) هيتغيّر لـ«Coca Grande 1.5L» بعد موافقة المستخدم على SQL.
+
+## D327 · b38.270 — عدّ العجين الصبح + الأنواع الخاصة
+- `365`: «☀️ Salva solo la conta del mattino» بيحفظ `closings[day]` بـ`partial:true` (left=null) وبيضبط المخزون = بداية + اتعجن − مباع-لحد-دلوقتي؛ العدّ المسائي بعده بيكمّل على نفس اليوم. بانر «ليلة امبارح مقفولة؟» مع زرار «Vai a ieri». «Senza Glutine» (قطعة) ضمن عناصر العدّ («Arrivati oggi» بدل «Impastati»). `tomorrow()` بيتجاهل الإقفالات الجزئية.
+- `059.19 usageFor`: لو اسم الصنف فيه «+ Integrale» سطر العجين (`sw:'dough'` أو اسم «Impasto pizza») بيتخصم من «Impasto Integrale» بعدد الكور نفسه؛ «+ Senza glutine» من «Senza Glutine» = 1 للبيتزا (بدون عجين عادي)؛ «+ Mozzarella senza lattosio» من «Mozzarella senza lattosio» بدل «Mozzarella». لو الصنف البديل مش موجود في المخزون بيكمل بالعادي. `contentSig` بيضيف علامات I/G/L عشان تعديل الطلب يعيد الحساب، وحفظ الوصفة من الشاشة بيحافظ على `sw`.
+- `365 pill()`: شريط «🚫 Finito: …» ثابت لما أي «Impasto*»/«Senza Glutine» مخزونه ≤ 0 (لمسة تخفيه 30 دقيقة؛ إيقاف `localStorage.bp_outpill='0'`).
+- ملاحظة بيانات: «Impasto Integrale» في المخزون وحدته Kg (id 72) → لازم تتغير لـPz من شاشة المخزون قبل العدّ بالكور.
