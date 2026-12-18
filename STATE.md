@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.273` (زرار «📷 Scansiona scontrino» في تبويب المشتريات وجوه نموذج الشراء: صورة الفاتورة ← Gemini ← سطور مربوطة بالمخزون (مع إدخال وزن العبوة) ← معاينة ← «Porta nel modulo» ← أنت تحفظ؛ + بيانات: عجين إنتجرالي 6 Pz، سنسا جلوتين 6، «Mozzarella senza lattosio» 1.5 كجم، تسمية المشروبات، Bresaola=0 (`sql/stock_names_01.sql`)) |
-| الكاش | `sw.js` = `bp-pos-v560` · `sw-order.js` = `bp-order-v296` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.274` (زرار «📷 Scansiona scontrino» في تبويب المشتريات وجوه نموذج الشراء: صورة الفاتورة ← Gemini ← سطور مربوطة بالمخزون (مع إدخال وزن العبوة) ← معاينة ← «Porta nel modulo» ← أنت تحفظ؛ + بيانات: عجين إنتجرالي 6 Pz، سنسا جلوتين 6، «Mozzarella senza lattosio» 1.5 كجم، تسمية المشروبات، Bresaola=0 (`sql/stock_names_01.sql`)) |
+| الكاش | `sw.js` = `bp-pos-v561` · `sw-order.js` = `bp-order-v297` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |

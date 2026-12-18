@@ -167,6 +167,7 @@ function bpRcMenuKind(parsed){
  try{ var low = nm.toLowerCase(), p = allMenu.find(function(x){ return String(x.name).toLowerCase() === low; }); if(p && /^\s*men[uù]/i.test(String(p.category || ""))) return "prod"; }catch(e){}
  return "";
 }
+window.bpMenuDrink = function(n){ var m = /\+\s*(coca zero|sprite|fanta)\b/i.exec(String(n || '')); return m ? m[1].replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : ''; };
 function bpRcModsHtml(parsed, isService, noBase){
   var settings = loadSettings();
   var ingMode = settings && settings.ui && settings.ui.ingredientsMode ? settings.ui.ingredientsMode : 'clean';
@@ -177,7 +178,7 @@ function bpRcModsHtml(parsed, isService, noBase){
  parsed.mods.forEach(function(m){
  if(/^\+?\s*solo\b/i.test(m)){ solo = true; return; }
  if(/^senza\b/i.test(m)) rem.push(m.replace(/^senza\s+/i, "").trim());
- else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; (ns[ingNorm(n)] ? notes : add).push(n); }
+ else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && /^(coca zero|fanta|sprite)$/i.test(n)) n = 'Bibita: ' + n; (ns[ingNorm(n)] ? notes : add).push(n); }
  else other.push(m);
  });
  if(!solo && !isService){ try{ solo = bpSoloOf(parsed); }catch(e){ bpWarn(e); } }
@@ -375,6 +376,8 @@ window.bpGoSummary = function(items){
     add(dol, 'Dolce', 'Dolci');
     add(fries, 'Patatine', 'Patatine');
     add(drinks, 'Bevanda', 'Bevande');
+    var dk = {}; list.forEach(function(i){ var d = window.bpMenuDrink(i.product_name); if(d) dk[d] = (dk[d] || 0) + Number(i.quantity || 1); });
+    Object.keys(dk).forEach(function(d){ out.push('↳ ' + dk[d] + ' ' + d.toUpperCase() + ' (menu)'); });
   }catch(e){}
   return out;
 };
@@ -622,7 +625,7 @@ function buildReceiptHtml(o, items){
  </div>
  ${(!isService && Number(i.quantity||1) > 1) ? `<div class="rc-unit" style="padding-left:4ch;font-size:11px;font-weight:700">${i.quantity} × ${euro(bpUnitPrice(i))}</div>` : ''}
  ${modsLines}
- ${isMenuRow ? (function(){ var mu = 0; try{ mu = bpItemFD(i).menu || 0; }catch(e){} mu = mu || Number(i.quantity || 1); return '<div class="rc-incl" style="margin:1px 0 2px 4ch;padding-left:6px;border-left:3px solid #000;font-weight:900;font-size:13px;line-height:1.25">└─ INCL. MENU: ' + mu + '× Patatine Fritte<br>└─ INCL. MENU: ' + mu + '× Bibita</div>'; })() : ''}
+ ${isMenuRow ? (function(){ var mu = 0; try{ mu = bpItemFD(i).menu || 0; }catch(e){} mu = mu || Number(i.quantity || 1); return '<div class="rc-incl" style="margin:1px 0 2px 4ch;padding-left:6px;border-left:3px solid #000;font-weight:900;font-size:13px;line-height:1.25">└─ INCL. MENU: ' + mu + '× Patatine Fritte<br>└─ INCL. MENU: ' + mu + '× Bibita' + (window.bpMenuDrink(i.product_name) ? ' (' + window.bpMenuDrink(i.product_name).toUpperCase() + ')' : '') + '</div>'; })() : ''}
  </div>
  `;
  };

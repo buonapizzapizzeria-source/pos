@@ -459,6 +459,7 @@
  else if(m.charAt(0) === '+'){
  var n = m.replace(/^\+\s*/, '').trim();
  if(mk === 'flag' && /^(bibita|patatine)$/i.test(n)) return;
+ if(mk && /^(coca zero|fanta|sprite)$/i.test(n)) n = 'Bibita: ' + n;
  (ns[ingNorm(n)] ? R.notes : R.add).push(n);
  } else R.other.push(m);
  });
@@ -673,7 +674,7 @@
  var __mu = 0; try{ __mu = bpItemFD(i).menu || 0; }catch(e){}
  if(!__mu) __mu = inf.qty || 1;
  d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Patatine Fritte', {b: 1}, 5);
- d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Bibita', {b: 1}, 5);
+ d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Bibita' + (window.bpMenuDrink && bpMenuDrink(i.product_name) ? ' (' + bpMenuDrink(i.product_name).toUpperCase() + ')' : ''), {b: 1}, 5);
  }
  });
  if(post) post();
