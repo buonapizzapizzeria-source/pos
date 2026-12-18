@@ -505,6 +505,8 @@ function gemShowReview(parsed, rows, menu){
  back.querySelector('#gemLegend').onclick = (e) => { if(e.target.closest('#gemShowOk')){ showAllOk = !showAllOk; updLegend(); } };
  function addRow(r){
  const it = r.it || { name: '', size: 'Normale', quantity: 1, removed: [], added: [] };
+ const isNormSz0 = !/maxi|baby/i.test(String(it.size || ''));
+ const doughAI = isNormSz0 ? ((it.added || []).map(x => String(x).trim()).map(x => /integrale/i.test(x) ? 'Integrale' : (/glutin|gluten/i.test(x) ? 'Senza glutine' : '')).find(Boolean) || '') : '';
  const d = document.createElement('div');
  d.className = 'gem-row';
  d.dataset.auto = r.prod ? String(r.prod.id) : '';
@@ -519,22 +521,23 @@ function gemShowReview(parsed, rows, menu){
  <select class="gp">${gemProductOptions(menu, r.prod ? r.prod.id : '')}</select>
  </div>
  <div class="gem-r2">
- <select class="gs"><option>Normale</option><option>Maxi</option><option>Baby</option></select>
+ <select class="gs"><option>Normale</option><option>Maxi</option><option>Baby</option><option value="Integrale">🌾 Integrale</option><option value="Senza glutine">🚫 Senza glutine</option></select>
  <label class="gmn-l" style="display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:.8em;font-weight:700"><input type="checkbox" class="gmn" style="width:20px;height:20px;min-height:0">🍟🥤 Menu</label>
- <input class="gm" placeholder="Modifiche: -cipolla, +mozzarella" value="${esc(gemFmtMods(it.removed, it.added))}">
+ <input class="gm" placeholder="Modifiche: -cipolla, +mozzarella" value="${esc(gemFmtMods(it.removed, (it.added || []).filter(x => !(isNormSz0 && /^\+?\s*(impasto\s+)?(integrale|senza\s+glutine|gluten[\s-]*free)$/i.test(String(x).trim())))))}">
  <button type="button" class="secondary gx" title="Rimuovi riga">🗑️</button>
  </div>
  <div class="gem-alts"></div>
  ${d.dataset.ai ? `<div class="gem-src">Letto dall'AI: «${esc(d.dataset.ai)}»${r.prod && r.low ? ' · ❓ <strong>AI incerta: verifica</strong>' : ''}${r.prod && r.fuzzy ? ' · ≈ <strong>abbinato per somiglianza</strong>' : ''}${r.it && r.it.__pwarn ? '<br><strong>' + esc(r.it.__pwarn) + '</strong>' : ''}</div>` : ''}`;
  const gs = d.querySelector('.gs'), gp = d.querySelector('.gp');
- gs.value = /maxi/i.test(String(it.size || '')) ? 'Maxi' : (/baby/i.test(String(it.size || '')) ? 'Baby' : 'Normale');
+ gs.value = /maxi/i.test(String(it.size || '')) ? 'Maxi' : (/baby/i.test(String(it.size || '')) ? 'Baby' : (doughAI || 'Normale'));
  d.querySelector('.gmn').checked = !!it.menu;
  let fell = false;
  const syncSize = () => {
  const p = menu.find(x => String(x.id) === gp.value);
  const hasMaxi = !!(p && p.price_maxi != null && Number(p.price_maxi) > 0);
  gs.querySelector('option:nth-child(2)').disabled = !hasMaxi;
- const mn = d.querySelector('.gmn'); if(mn){ if(gs.value !== 'Normale') mn.checked = false; mn.disabled = gs.value !== 'Normale'; }
+ const mn = d.querySelector('.gmn'); const nSz = (gs.value === 'Maxi' || gs.value === 'Baby'); if(mn){ if(nSz) mn.checked = false; mn.disabled = nSz; }
+ const isPz = !!(p && /pizz|calzon/i.test(String(p.category || '') + ' ' + String(p.name || ''))); Array.prototype.forEach.call(gs.querySelectorAll('option[value="Integrale"],option[value="Senza glutine"]'), o => { o.disabled = !isPz; }); if(!isPz && (gs.value === 'Integrale' || gs.value === 'Senza glutine')) gs.value = 'Normale';
  fell = false;
  if(!hasMaxi && gs.value === 'Maxi'){ gs.value = 'Normale'; fell = !!p; }
  };
@@ -614,7 +617,9 @@ function gemShowReview(parsed, rows, menu){
  const prod = menu.find(x => String(x.id) === pid);
  if(!prod){ if(d.dataset.ai) skipped.push(d.dataset.ai); return; }
  const mods = gemParseMods(d.querySelector('.gm').value);
- final.push({ prod, size: d.querySelector('.gs').value, qty: d.querySelector('.gq').value, rem: mods.rem, add: mods.add, menu: d.querySelector('.gmn').checked && d.querySelector('.gs').value === 'Normale' });
+ const gsv = d.querySelector('.gs').value, isDough = gsv === 'Integrale' || gsv === 'Senza glutine', addL = (mods.add || []).filter(x => !(isDough && /integrale|glutin|gluten/i.test(String(x))));
+ if(isDough) addL.unshift(gsv);
+ final.push({ prod, size: isDough ? 'Normale' : gsv, qty: d.querySelector('.gq').value, rem: mods.rem, add: addL, menu: d.querySelector('.gmn').checked && (gsv === 'Normale' || isDough) });
  const canLearn = typeof bpFeat !== 'function' || bpFeat('learn');
  if(canLearn && d.dataset.ai && (d.dataset.auto !== String(prod.id) || d.dataset.cf === '1') && gemAliasSet(d.dataset.ai, prod.id)) learned.push(`«${d.dataset.ai}» → ${prod.name}`);
  try{ if(canLearn){ gemLearnIng(JSON.parse(d.dataset.rem0 || '[]'), mods.rem, learned); gemLearnIng(JSON.parse(d.dataset.add0 || '[]'), mods.add, learned); } }catch(_e){ bpWarn(_e); }
@@ -681,7 +686,7 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  infoLog.push(`📝 ${esc(parsed.notes)}`);
  }
 
- const cleanIng = x => String(x || '').replace(/^\s*(senza|no|togli|aggiungi|aggiunta|extra|con)\s+/i, '').trim();
+ const cleanIng = x => /^\s*(?:\+\s*)?(?:senza\s+glutin\w*|gluten[\s-]*free)\s*$/i.test(String(x || '')) ? 'Senza glutine' : String(x || '').replace(/^\s*(senza|no|togli|aggiungi|aggiunta|extra|con)\s+/i, '').trim();
  let addedItemsLog = [];
  (finalRows || []).forEach(r => {
  let prod = r.prod;
