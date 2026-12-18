@@ -3,4 +3,4 @@
 .panel.order.bp-ty-asp:not(.bp-online){--tyc:#0d9488;--tyt:#e6f7f4}
 .panel.order.bp-ty-tav:not(.bp-online){--tyc:#64748b;--tyt:#eef1f5}
 html body .panel.order.bp-ty-cons:not(.bp-online),html body .panel.order.bp-ty-asp:not(.bp-online),html body .panel.order.bp-ty-tav:not(.bp-online){background:linear-gradient(var(--tyc),var(--tyc)) top left/100% 7px no-repeat,var(--tyt)!important}
-@media (prefers-color-scheme:dark){.panel.order.bp-ty-cons:not(.bp-online){--tyt:#14263f}.panel.order.bp-ty-asp:not(.bp-online){--tyt:#11302c}.panel.order.bp-ty-tav:not(.bp-online){--tyt:#232a35}}
+/* b38.301: niente tinta scura — le card dell'app restano chiare anche con tema telefono scuro */
