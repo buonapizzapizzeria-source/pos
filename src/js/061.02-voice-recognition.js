@@ -61,10 +61,18 @@ try{
  function ui(){
  if(UI.el) return UI.el;
  var d = document.createElement('div'); d.id = 'bpVc'; d.className = 'no-print'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
- d.innerHTML = '<div class="orb"><i></i><i></i><i></i><i></i></div><div class="tx"><span class="st"></span><div class="lv" dir="auto"></div></div><button type="button" class="lg"></button><button type="button" class="stop" aria-label="Stop">■</button>';
+ d.innerHTML = '<div class="orb"><i></i><i></i><i></i><i></i></div><div class="tx"><span class="st"></span><div class="lv" dir="auto"></div></div><button type="button" class="lg"></button><button type="button" class="mn" aria-label="Riduci" title="Riduci">▾</button><button type="button" class="stop" aria-label="Stop">■</button>';
  document.body.appendChild(d); UI.el = d;
  d.querySelector('.stop').onclick = function(){ if(CUR) CUR.stop(); };
  d.querySelector('.lg').onclick = function(){ if(CUR) CUR._switchLang(); };
+ /* b38.279 · riduci a pallino trascinabile: la dettatura continua, lo schermo resta libero */
+ try{ if(localStorage.getItem('bp_vc_mini') === '1') d.classList.add('mini'); var sp = JSON.parse(localStorage.getItem('bp_vc_pos') || 'null'); if(sp){ d.style.setProperty('--vcl', sp.l + 'px'); d.style.setProperty('--vcr', 'auto'); d.style.setProperty('--vct', sp.t + 'px'); } }catch(e){}
+ d.querySelector('.mn').onclick = function(){ d.classList.add('mini'); try{ localStorage.setItem('bp_vc_mini', '1'); }catch(e){} };
+ var drag = null;
+ d.addEventListener('pointerdown', function(e){ if(!d.classList.contains('mini')) return; var r = d.getBoundingClientRect(); drag = {x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false}; try{ d.setPointerCapture(e.pointerId); }catch(x){} });
+ d.addEventListener('pointermove', function(e){ if(!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return; drag.moved = true;
+  var l = Math.max(4, Math.min(innerWidth - 60, drag.l + dx)), t = Math.max(4, Math.min(innerHeight - 60, drag.t + dy)); d.style.setProperty('--vcl', l + 'px'); d.style.setProperty('--vcr', 'auto'); d.style.setProperty('--vct', t + 'px'); drag.l2 = l; drag.t2 = t; });
+ d.addEventListener('pointerup', function(){ if(!drag) return; var m = drag.moved; if(m){ try{ localStorage.setItem('bp_vc_pos', JSON.stringify({l: drag.l2, t: drag.t2})); }catch(e){} } else { d.classList.remove('mini'); try{ localStorage.setItem('bp_vc_mini', '0'); }catch(e){} } drag = null; });
  return d;
  }
  UI.show = function(){ clearTimeout(UI.hideT); var d = ui(); d.classList.remove('proc', 'err', 'talk'); d.classList.add('on'); UI.lang(); UI.set('start', ''); };
