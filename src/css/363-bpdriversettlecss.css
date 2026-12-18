@@ -1,0 +1,18 @@
+/* b38.262 · Resa conti autisti (scheda Autisti, solo responsabile) */
+#bpDrvSettle{margin-top:18px}
+#bpDrvSettle .dr-st-h input{min-height:40px;font-size:15px;padding:4px 8px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff}
+#bpDrvSettle .ds-row{margin:8px 0;padding:10px 12px;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;display:grid;gap:4px}
+#bpDrvSettle .ds-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#bpDrvSettle .ds-h b{font-size:17px}
+#bpDrvSettle .ds-h span,#bpDrvSettle .ds-sub{font-size:13px;color:#667085}
+#bpDrvSettle .ds-big{font-size:16px}
+#bpDrvSettle .ds-big b{font-size:20px;color:#067647}
+#bpDrvSettle .ds-warn{color:#b54708}
+#bpDrvSettle .ds-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+#bpDrvSettle .ds-act button{min-height:40px;padding:4px 12px;border-radius:10px;border:1.5px solid #12b76a;background:#ecfdf3;color:#027a48;font-weight:700}
+#bpDrvSettle .ds-act .ds-clr{border-color:#d0d5dd;background:#f9fafb;color:#667085}
+#bpDrvSettle .ds-ok{font-weight:700;color:#027a48;flex:1 1 100%}
+#bpDrvSettle .ds-ok.ds-bad{color:#b42318}
+#bpDrvSettle .ds-tot{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101828;color:#fff}
+#bpDrvSettle .ds-tot b{color:#6ce9a6}
+#bpDrvSettle .ds-note{margin-top:6px;font-size:12px;color:#667085}
