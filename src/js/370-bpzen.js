@@ -3,6 +3,7 @@
    «Pronto» = come il pizzaiolo vecchio: segna le sue pizze e, se in cucina non c'è lavoro (kebab…), l'ordine diventa Pronto per la cassa. */
 (function(){ try{
  if(window.__bpZen) return; window.__bpZen = 1;
+ var toolsOpen = false, classicWanted = false;
  var ID = 'bpZen', K_T = 'bp_zen_theme', K_F = 'bp_zen_fs', K_OFF = 'bp_zen_off';
  var zen = null, tick = 0, sig = '', seen = null, openSet = {}, undo = null, undoT = 0, wake = null, newIds = {};
  function $(s, r){ return (r || document).querySelector(s); }
@@ -145,8 +146,11 @@
   if(a === 'th'){ ls(K_T, b.getAttribute('data-v')); paint(); return; }
   if(a === 'fm' || a === 'fp'){ var f = Math.max(.85, Math.min(1.9, (parseFloat(ls(K_F)) || 1) + (a === 'fp' ? .1 : -.1))); ls(K_F, f.toFixed(2)); paint(); return; }
   if(a === 'fs'){ try{ if(document.fullscreenElement) document.exitFullscreen(); else zen.requestFullscreen(); }catch(x){} return; }
-  if(a === 'old'){ ls(K_OFF, '1'); closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
+  if(a === 'x'){ classicWanted = true; closeZen(); var px = document.querySelector('#bpPZ .pz-x'); if(px) px.click(); return; }
+  if(a === 'gear'){ toolsOpen = !toolsOpen; sig = ''; paint(); return; }
+  if(a === 'old'){ classicWanted = true; closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
  }
+ try{ if(!ls('bp_pz_def2')){ ls('bp_pz_set', '0'); ls('bp_pz_def2', '1'); } }catch(e){}
  function openZen(){
   if(zen || !document.body) return;
   try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
@@ -164,7 +168,7 @@
   if(!zen) return; clearInterval(tick); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
   try{ if(wake) wake.release(); }catch(e){} wake = null; zen.remove(); zen = null; document.documentElement.classList.remove('bp-zen-on');
  }
- window.bpOpenZen = function(){ ls(K_OFF, '0'); openZen(); };
+ window.bpOpenZen = function(){ classicWanted = false; openZen(); };
  window.bpCloseZen = closeZen;
 
  /* ---------- ingressi: pulsante accanto a «Schermo pizzaiolo», nella schermata vecchia, e apertura automatica per il ruolo pizzaiolo ---------- */
@@ -177,8 +181,9 @@
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
    var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
+   var cl = document.getElementById('bpPZ'); if(!cl) classicWanted = false; else if(!zen && !classicWanted && cl.offsetParent !== null && !(window.BP_ROLE === 'driver')) openZen();
    var role = document.body.getAttribute('data-role');
-   if(role === 'pizzaiolo' && !autoDone && ls(K_OFF) !== '1' && PZ()){ autoDone = true; setTimeout(openZen, 900); }
+   if(role === 'pizzaiolo' && !autoDone && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;
   }catch(e){}
  }, 1500);

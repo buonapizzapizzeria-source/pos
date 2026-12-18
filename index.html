@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.287 (زرار ✨ Zen ظاهر في شاشة البيتزايولو للمدير) · قبلها b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.288 (Zen هي الشاشة الافتراضية + الإعدادات مطوية) · قبلها b38.287 (زرار ✨ Zen ظاهر في شاشة البيتزايولو للمدير) · قبلها b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.287";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.288";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1494,7 +1494,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.287
+ POS Pro v94 · b38.288
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9641,6 +9641,9 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 #bpZen .zn-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-weight:700;box-shadow:0 8px 24px #0006}
 #bpZen .zn-toast button{border:0;border-radius:12px;background:var(--acc);color:#2b1a05;font-weight:800;padding:8px 14px;min-height:40px}
 html.bp-zen-on{overflow:hidden}
+#bpZen .zn-gear{margin-inline-start:auto;min-height:44px;min-width:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:1.2em}
+#bpZen .zn-top{flex-wrap:wrap}
+#bpZen .zn-gear[data-a=gear]{margin-inline-start:auto}
 </style>
 <style id="bpUrgFoldCss">#urgencyRadarBanner{position:relative}
 #urgencyRadarBanner .bp-ub-tg{position:absolute;top:6px;inset-inline-start:6px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid #d0d5dd;color:#912018;font-size:16px;line-height:1;box-shadow:none}
@@ -61733,6 +61736,7 @@ try{(function(){
    «Pronto» = come il pizzaiolo vecchio: segna le sue pizze e, se in cucina non c'è lavoro (kebab…), l'ordine diventa Pronto per la cassa. */
 (function(){ try{
  if(window.__bpZen) return; window.__bpZen = 1;
+ var toolsOpen = false, classicWanted = false;
  var ID = 'bpZen', K_T = 'bp_zen_theme', K_F = 'bp_zen_fs', K_OFF = 'bp_zen_off';
  var zen = null, tick = 0, sig = '', seen = null, openSet = {}, undo = null, undoT = 0, wake = null, newIds = {};
  function $(s, r){ return (r || document).querySelector(s); }
@@ -61875,8 +61879,11 @@ try{(function(){
   if(a === 'th'){ ls(K_T, b.getAttribute('data-v')); paint(); return; }
   if(a === 'fm' || a === 'fp'){ var f = Math.max(.85, Math.min(1.9, (parseFloat(ls(K_F)) || 1) + (a === 'fp' ? .1 : -.1))); ls(K_F, f.toFixed(2)); paint(); return; }
   if(a === 'fs'){ try{ if(document.fullscreenElement) document.exitFullscreen(); else zen.requestFullscreen(); }catch(x){} return; }
-  if(a === 'old'){ ls(K_OFF, '1'); closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
+  if(a === 'x'){ classicWanted = true; closeZen(); var px = document.querySelector('#bpPZ .pz-x'); if(px) px.click(); return; }
+  if(a === 'gear'){ toolsOpen = !toolsOpen; sig = ''; paint(); return; }
+  if(a === 'old'){ classicWanted = true; closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
  }
+ try{ if(!ls('bp_pz_def2')){ ls('bp_pz_set', '0'); ls('bp_pz_def2', '1'); } }catch(e){}
  function openZen(){
   if(zen || !document.body) return;
   try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
@@ -61894,7 +61901,7 @@ try{(function(){
   if(!zen) return; clearInterval(tick); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
   try{ if(wake) wake.release(); }catch(e){} wake = null; zen.remove(); zen = null; document.documentElement.classList.remove('bp-zen-on');
  }
- window.bpOpenZen = function(){ ls(K_OFF, '0'); openZen(); };
+ window.bpOpenZen = function(){ classicWanted = false; openZen(); };
  window.bpCloseZen = closeZen;
 
  /* ---------- ingressi: pulsante accanto a «Schermo pizzaiolo», nella schermata vecchia, e apertura automatica per il ruolo pizzaiolo ---------- */
@@ -61907,8 +61914,9 @@ try{(function(){
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
    var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
+   var cl = document.getElementById('bpPZ'); if(!cl) classicWanted = false; else if(!zen && !classicWanted && cl.offsetParent !== null && !(window.BP_ROLE === 'driver')) openZen();
    var role = document.body.getAttribute('data-role');
-   if(role === 'pizzaiolo' && !autoDone && ls(K_OFF) !== '1' && PZ()){ autoDone = true; setTimeout(openZen, 900); }
+   if(role === 'pizzaiolo' && !autoDone && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;
   }catch(e){}
  }, 1500);
