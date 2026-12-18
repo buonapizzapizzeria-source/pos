@@ -125,22 +125,20 @@
  return;
  }
 
+ var openSet = window.__bpInvOpen = window.__bpInvOpen || {};
+ listContainer.onclick = function(e){ var sm = e.target.closest && e.target.closest('summary'); if(sm){ var d = sm.parentNode, k = d.getAttribute('data-id'); setTimeout(function(){ if(d.open) openSet[k] = 1; else delete openSet[k]; }, 0); } };
  listContainer.innerHTML = items.map(function(item){
  var id = Number(item.id);
  var isLow = Number(item.stock) <= Number(item.min_alert);
+ var stk = Math.round((Number(item.stock) || 0) * 1000) / 1000;
  return `
- <div class="menu-admin-row ${isLow ? 'inactive' : ''}" style="${isLow ? 'border-left:6px solid var(--red)' : ''}">
- <div>
- <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
- <strong style="font-size:16px">${esc(item.name)}</strong>
- ${isLow ? '<span class="pill st-annullato">⚠️ Scorta bassa!</span>' : ''}
- </div>
- <div class="muted" style="margin-top:2px">Soglia di allarme: ${esc(item.min_alert)} ${esc(item.unit)}</div>
- </div>
+ <details class="inv-d ${isLow ? 'low' : ''}" data-id="${id}" ${openSet[id] ? 'open' : ''}>
+ <summary><span class="inv-n">${isLow ? '⚠️ ' : ''}${esc(item.name)}</span><span class="inv-q">${esc(stk)} <small>${esc(item.unit)}</small></span><span class="inv-m">soglia ${esc(item.min_alert)}</span></summary>
+ <div class="inv-b">
  <div class="price-inputs">
  <div class="mini-field" style="width:120px">
  <span>Giacenza attuale</span>
- <input type="number" step="1" value="${esc(item.stock)}" onchange="updateStockValue(${id}, this.value)">
+ <input type="number" step="any" value="${esc(item.stock)}" onchange="updateStockValue(${id}, this.value)">
  </div>
  <span style="font-weight:800;color:#475467">${esc(item.unit)}</span>
  </div>
@@ -151,6 +149,7 @@
  <button type="button" class="secondary btn-sm" style="color:var(--red)" onclick="deleteInventoryItem(${id})">🗑️</button>
  </div>
  </div>
+ </details>
  `;
  }).join('');
  };
@@ -201,11 +200,15 @@
  };
 
  window.openInventoryModal = async function(){
- var name = prompt('Nome della nuova materia prima (es. Pomodori, Formaggio, Scatole):');
+ var name, unit, stock, minAlert;
+ if(window.bpItemSheet){ var sh = await window.bpItemSheet({title: '➕ Nuovo articolo', name: '', unit: 'Kg', stock: 0, min: 5, askStock: true}); if(!sh) return; name = sh.name; unit = sh.unit; stock = sh.stock; minAlert = sh.min; }
+ else {
+ name = prompt('Nome della nuova materia prima (es. Pomodori, Formaggio, Scatole):');
  if(!name || !name.trim()) return;
- var unit = (prompt('Unità di misura (Kg, Litri, Pz):', 'Kg') || 'Kg').trim();
- var stock = Number(prompt('Giacenza attuale:', '20')); if(isNaN(stock)) stock = 0;
- var minAlert = Number(prompt('Soglia minima di allarme:', '5')); if(isNaN(minAlert)) minAlert = 5;
+ unit = (prompt('Unità di misura (Kg, Litri, Pz):', 'Kg') || 'Kg').trim();
+ stock = Number(prompt('Giacenza attuale:', '20')); if(isNaN(stock)) stock = 0;
+ minAlert = Number(prompt('Soglia minima di allarme:', '5')); if(isNaN(minAlert)) minAlert = 5;
+ }
  if(sharedOk){
  var r = await sb.from(TABLE).insert({name: name.trim(), unit: unit, stock: Math.max(0, stock), min_alert: minAlert});
  if(r.error) fail(r.error);
@@ -220,17 +223,21 @@
  window.editInventoryItem = async function(id){
  var cur = cache.filter(function(x){ return Number(x.id) === id; })[0];
  if(!cur) return;
- var name = prompt('Nome materia prima:', cur.name);
+ var name, unit, minAlert;
+ if(window.bpItemSheet){ var sh2 = await window.bpItemSheet({title: '✏️ Modifica articolo', name: cur.name, unit: cur.unit || 'Pz', min: cur.min_alert, askStock: false}); if(!sh2) return; name = sh2.name; unit = sh2.unit; minAlert = sh2.min; }
+ else {
+ name = prompt('Nome materia prima:', cur.name);
  if(name === null) return; // Annulla = nessuna modifica
  name = name.trim();
  if(!name){ alert('Il nome non può essere vuoto.'); return; }
- var unit = prompt('Unità di misura (Kg, Litri, Pz):', cur.unit || 'Pz');
+ unit = prompt('Unità di misura (Kg, Litri, Pz):', cur.unit || 'Pz');
  if(unit === null) return;
  unit = unit.trim() || cur.unit || 'Pz';
  var minRaw = prompt('Soglia minima di allarme:', cur.min_alert);
  if(minRaw === null) return;
- var minAlert = Number(String(minRaw).replace(',', '.'));
+ minAlert = Number(String(minRaw).replace(',', '.'));
  if(isNaN(minAlert) || minAlert < 0){ alert('Soglia non valida.'); return; }
+ }
 
  if(sharedOk){
  var r = await sb.from(TABLE).update({name: name, unit: unit, min_alert: minAlert, updated_at: new Date().toISOString()}).eq('id', id);

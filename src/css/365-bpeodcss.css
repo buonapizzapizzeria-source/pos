@@ -54,3 +54,15 @@
 #bpEodOv .eo-note.ok{background:#12b76a22;color:#6ce9a6}
 #bpEodOv .eo-lnk{margin-inline-start:8px;min-height:36px;padding:0 12px;border-radius:10px;border:0;background:#ffffff22;color:#fff;font-weight:700}
 #bpOutPill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);z-index:2147483000;max-width:92vw;padding:8px 14px;border-radius:99px;border:0;background:#d92d20;color:#fff;font-size:14px;font-weight:800;box-shadow:0 6px 18px #d92d2066}
+/* b38.272 · versione compatta: 3 conteggi sulla stessa riga */
+#bpEodOv .eo-hello{font-size:14px;line-height:1.35}
+#bpEodOv .eo-c{padding:10px 12px;gap:6px;border-radius:16px}
+#bpEodOv .eo-t{font-size:17px}#bpEodOv .eo-sub{font-size:13px}
+#bpEodOv .eo-g{grid-template-columns:repeat(3,1fr);gap:8px}
+#bpEodOv .eo-g label{font-size:12px;margin-bottom:3px;min-height:30px;line-height:1.2}
+#bpEodOv .eo-st{grid-template-columns:1fr 1fr;gap:5px}
+#bpEodOv .eo-st input{grid-column:1/-1;grid-row:1;min-height:46px;font-size:24px;border-radius:12px}
+#bpEodOv .eo-st button{grid-row:2;min-height:42px;font-size:22px;border-radius:12px}
+#bpEodOv .eo-res{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+#bpEodOv .eo-res .eo-d,#bpEodOv .eo-res .eo-tip{grid-column:1/-1}
+#bpEodOv .eo-r{font-size:13px}#bpEodOv .eo-r b{font-size:15px}

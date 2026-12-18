@@ -1,0 +1,39 @@
+/* b38.272 · scheda articolo + Centro ordine */
+#bpHubBtn{width:100%;min-height:56px;margin:0 0 10px;font-size:18px;font-weight:800;border:0;border-radius:16px;background:linear-gradient(135deg,#7a5af8,#5925dc);color:#fff;box-shadow:0 6px 16px #5925dc44}
+#bpHubBtn small{font-weight:500;opacity:.85;font-size:12.5px}
+#bpHubOv{position:fixed;inset:0;z-index:2147483300;background:rgba(16,24,40,.6);display:flex;align-items:flex-end;justify-content:center}
+#bpHubOv .hb-box{width:min(100%,620px);max-height:92vh;display:flex;flex-direction:column;background:#fff;color:#101828;border-radius:22px 22px 0 0;overflow:hidden}
+#bpHubOv .hb-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eaecf0;font-size:20px}
+#bpHubOv .hb-hd button{min-width:44px;min-height:44px;border-radius:12px;border:0;background:#f2f4f7;font-size:16px}
+#bpHubOv .hb-bd{padding:14px 14px calc(22px + env(safe-area-inset-bottom,0px));overflow:auto;display:grid;gap:10px;align-content:start}
+#bpHubOv .hb-p{margin:0;color:#475467;font-size:15px;line-height:1.5}#bpHubOv .hb-p small{color:#667085}
+#bpHubOv .hb-c{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:16px;border:1.5px solid #eaecf0;background:#f9fafb}
+#bpHubOv .hb-c.todo{border-color:#fdb022;background:#fffaeb}#bpHubOv .hb-c.ok{background:#ecfdf3;border-color:#abefc6}
+#bpHubOv .hb-n{font-size:26px;font-weight:900;text-align:center}
+#bpHubOv .hb-t b{display:block;font-size:16px}#bpHubOv .hb-t small{display:block;color:#667085;font-size:12.5px;margin-top:2px}
+#bpHubOv .hb-c button{min-height:46px;padding:0 14px;border-radius:12px;border:0;background:#5925dc;color:#fff;font-weight:800;font-size:14.5px}
+#bpHubOv .hb-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bpHubOv .hb-row button{min-height:52px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:800;font-size:15px}
+#bpItemSheet{position:fixed;inset:0;z-index:2147483600;background:rgba(16,24,40,.6);display:flex;align-items:flex-end;justify-content:center}
+#bpItemSheet .is-box{width:min(100%,520px);background:#fff;color:#101828;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+#bpItemSheet .is-hd{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+#bpItemSheet .is-x{min-width:44px;min-height:44px;border-radius:12px;border:0;background:#f2f4f7;font-size:16px}
+#bpItemSheet label{display:grid;gap:4px;font-size:14px;font-weight:700;color:#475467}
+#bpItemSheet input{min-height:52px;font-size:20px;border-radius:14px;border:1.5px solid #d0d5dd;padding:0 12px;box-sizing:border-box;width:100%;background:#fff;color:#101828}
+#bpItemSheet .is-u{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#bpItemSheet .is-u button{min-height:54px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-size:16px;font-weight:800}
+#bpItemSheet .is-u button.on{background:#5925dc;color:#fff;border-color:#5925dc}
+#bpItemSheet .is-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bpItemSheet .is-ok{min-height:56px;border-radius:16px;border:0;background:#12b76a;color:#fff;font-size:18px;font-weight:800}
+#bpItemSheet .is-no{min-height:46px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-weight:700}
+/* b38.272 · magazzino compatto: una riga per articolo, i comandi si aprono al tocco */
+.inv-d{background:#fff;border:1.5px solid #eaecf0;border-radius:14px;margin:6px 0;overflow:hidden}
+.inv-d.low{border-left:6px solid #d92d20;background:#fffbfa}
+.inv-d summary{list-style:none;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n q" "m q";align-items:center;gap:0 10px;padding:10px 14px;min-height:52px;cursor:pointer}
+.inv-d summary::-webkit-details-marker{display:none}
+.inv-n{grid-area:n;font-size:16px;font-weight:800}
+.inv-q{grid-area:q;font-size:22px;font-weight:900;color:#101828;text-align:end}.inv-q small{font-size:13px;color:#667085;font-weight:700}
+.inv-d.low .inv-q{color:#d92d20}
+.inv-m{grid-area:m;font-size:12px;color:#98a2b3}
+.inv-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 12px;border-top:1px dashed #eaecf0}
+.inv-b .price-inputs,.inv-b .admin-actions{margin:0}

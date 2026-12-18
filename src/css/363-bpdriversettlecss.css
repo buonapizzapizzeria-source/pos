@@ -21,3 +21,11 @@
 #bpDrvSettle .ds-left{font-weight:700;font-size:14px}
 #bpDrvSettle .ds-left.ds-bad{color:#b42318}
 #bpDrvSettle .ds-left.ds-okc{color:#027a48}
+/* b38.272 · layout più pulito + Annulla */
+#bpDrvSettle .ds-row{padding:12px;gap:6px;border-radius:16px;box-shadow:0 1px 3px #1018280d}
+#bpDrvSettle .ds-big{display:flex;justify-content:space-between;align-items:center;background:#ecfdf3;border-radius:12px;padding:8px 12px}
+#bpDrvSettle .ds-h2{background:#f9fafb;border:1px solid #eaecf0;border-radius:12px;padding:4px 4px 4px 12px;font-size:15px}
+#bpDrvSettle .ds-h2 .ds-clr{min-height:40px;min-width:0;padding:0 12px;font-weight:700;font-size:14px;color:#b42318;border-color:#fda29b;background:#fef3f2}
+#bpDrvSettle .ds-act button{min-height:48px;flex:1;font-size:16px}
+#bpDrvSettle .ds-snack{position:sticky;bottom:80px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:#101828;color:#fff;font-weight:600}
+#bpDrvSettle .ds-snack button{min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#6ce9a6;color:#05603a;font-weight:800}

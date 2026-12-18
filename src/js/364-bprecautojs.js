@@ -167,13 +167,22 @@
  /* ---------- piano: cosa creare/riempire ---------- */
  function findInv(names, list){ for(var i = 0; i < names.length; i++){ var n = nrm(names[i]); for(var j = 0; j < list.length; j++) if(nrm(list[j].name) === n) return list[j]; } return null; }
  function unitOf(u){ var s = nrm(u); if(/^kg|kilo/.test(s)) return 'g'; if(/^l$|litri|litro|^lt/.test(s)) return 'ml'; return 'pz'; }
+ /* b38.272: Menu Combo = prodotto base + patatine fritte + una lattina (Coca) */
+ function comboBase(m){
+  var n = nrm(m.name).replace(/^menu\s+/, ''), L = menu().filter(function(x){ return x.active !== false && nrm(x.category) !== 'menu combo'; });
+  var f = L.filter(function(x){ return nrm(x.name) === n; })[0] || L.filter(function(x){ return nrm(x.name) === n.replace(/^pizza\s+/, ''); })[0];
+  return f || null;
+ }
+ function friesMenu(){ return menu().filter(function(x){ return nrm(x.category) === 'fritti' && nrm(x.name) === 'patatine fritte'; })[0] || null; }
+ function drinkInv(){ return inv().filter(function(x){ return /^coca lattina/i.test(String(x.name || '').trim()); })[0] || null; }
  function plan(){
-  var list = inv(), R = cfg().recipes || {}, P = {recipes: [], skipped: [], haveRec: 0, create: {}, fill: [], unknown: {}, noInv: 0};
+  var list = inv(), R = cfg().recipes || {}, P = {recipes: [], combos: [], skipped: [], haveRec: 0, create: {}, fill: [], unknown: {}, noInv: 0};
   var need = {};
   menu().filter(function(m){ return m.active !== false && (Number(m.price_normal) > 0 || Number(m.price_maxi) > 0); }).forEach(function(m){
    var sizes = Number(m.price_maxi) > 0 ? ['Normale', 'Maxi'] : ['Normale'], any = false;
    sizes.forEach(function(sz){
     if(R[m.id + '|' + sz] && R[m.id + '|' + sz].lines && R[m.id + '|' + sz].lines.length){ P.haveRec++; return; }
+    if(nrm(m.category) === 'menu combo'){ if(sz === 'Normale'){ var cb = comboBase(m); if(cb) P.combos.push({m: m, base: cb}); else P.skipped.push(m.name); } return; }
     var r = recipeFor(m, sz); if(r.skip){ if(sz === 'Normale') P.skipped.push(m.name); return; }
     if(!r.lines.length) return; any = true;
     r.unk.forEach(function(u){ P.unknown[u] = (P.unknown[u] || 0) + 1; });
@@ -216,6 +225,15 @@
    });
    if(lines.length){ var key = r.m.id + '|' + r.size; c.recipes[key] = {lines: lines}; undo.recipes.push(key); made++; }
   });
+  var combos = 0, fm = friesMenu(), dr = drinkInv(), fr = fm && c.recipes[fm.id + '|Normale'];
+  P.combos.forEach(function(x){
+   var bl = c.recipes[x.base.id + '|Normale']; if(!bl || !bl.lines || !bl.lines.length) return;
+   var lines = JSON.parse(JSON.stringify(bl.lines));
+   if(fr && fr.lines) JSON.parse(JSON.stringify(fr.lines)).forEach(function(l){ l.g = 'fries'; lines.push(l); });
+   if(dr) lines.push({inv: isNaN(Number(dr.id)) ? dr.id : Number(dr.id), a: 1, u: 'pz', g: 'drink'});
+   var key = x.m.id + '|Normale'; c.recipes[key] = {lines: lines}; undo.recipes.push(key); combos++;
+  });
+  made += combos;
   if(!b || !b.saveCfg || !b.saveCfg()) throw new Error('Salvataggio ricette non riuscito (serve il responsabile)');
   try{ localStorage.setItem(UNDO, JSON.stringify(undo)); }catch(e){}
   try{ api.reload(); }catch(e){}
@@ -249,18 +267,20 @@
    PL = plan();
    var cr = Object.keys(PL.create).map(function(k){ return PL.create[k]; }), unk = Object.keys(PL.unknown);
    var hasU = ls(UNDO);
-   if(!PL.recipes.length && !cr.length){
+   if(!PL.recipes.length && !cr.length && !PL.combos.length){
     bd.innerHTML = '<div class="ra-big">✅</div><p class="ra-p">Tutte le ricette ci sono già, non c’è niente da compilare.<br><small dir="rtl">كل الوصفات موجودة بالفعل.</small></p>' + (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '') + '<button type="button" class="ra-pri" data-x="1">Chiudi</button>'; return;
    }
    bd.innerHTML = '<p class="ra-p">Leggo gli ingredienti di ogni prodotto e preparo le <b>ricette</b>, gli <b>impasti</b>, le <b>scatole</b> e le <b>scorte</b> con numeri realistici. Poi tu li correggi dove serve.<br><small dir="rtl">هعمل الوصفات والعجين والعلب والمخزون بأرقام معقولة، وانت تعدّل بعدين.</small></p>' +
     num(PL.recipes.length, '🍕', 'ricette da creare', PL.haveRec ? PL.haveRec + ' già presenti restano com’è' : 'pizze, calzoni, panini, fritti, bevande…') +
+    (PL.combos.length ? num(PL.combos.length, '🍱', 'menu combo', 'prodotto + patatine fritte + lattina Coca (+ Sprite/Fanta/Coca Zero se scelta)') : '') +
     num(cr.length, '📦', 'articoli nuovi in magazzino', 'impasti, scatole, ingredienti che mancavano') +
     num(PL.fill.length, '📊', 'scorte a zero da riempire', 'quelle con un numero non si toccano') +
     '<details class="ra-d"><summary>Vedi i dettagli</summary>' +
+    (PL.combos.length ? '<div class="ra-l"><b>Menu combo</b>' + PL.combos.map(function(x){ return '<span>' + X(x.m.name) + ' = ' + X(x.base.name) + ' + Patatine + Coca</span>'; }).join('') + '</div>' : '') +
     (cr.length ? '<div class="ra-l"><b>Articoli nuovi</b>' + cr.map(function(x){ return '<span>' + X(x.name) + ' · ' + x.st + ' ' + X(x.unit) + '</span>'; }).join('') + '</div>' : '') +
     (PL.fill.length ? '<div class="ra-l"><b>Scorte riempite</b>' + PL.fill.map(function(x){ return '<span>' + X(x.name) + ' · ' + x.qty + ' ' + X(x.unit) + '</span>'; }).join('') + '</div>' : '') +
     (unk.length ? '<div class="ra-l"><b>Ingredienti non riconosciuti (ignorati)</b>' + unk.slice(0, 30).map(function(x){ return '<span>' + X(x) + '</span>'; }).join('') + '</div>' : '') +
-    '<div class="ra-l"><b>Regole</b><span>Maxi = 3 panetti</span><span>Scatole/vaschette solo Asporto e Consegna</span><span>Menu Combo: non ancora</span></div></details>' +
+    '<div class="ra-l"><b>Regole</b><span>Maxi = 3 panetti</span><span>Scatole/vaschette solo Asporto e Consegna</span><span>Combo: prodotto + patatine + Coca lattina</span></div></details>' +
     '<button type="button" class="ra-pri" data-go="1">✅ Applica tutto</button><button type="button" class="ra-sec" data-x="1">Non ora</button>' +
     (hasU ? '<button type="button" class="ra-sec" data-un="1">↩️ Annulla l’ultimo riempimento</button>' : '');
   }, 60);

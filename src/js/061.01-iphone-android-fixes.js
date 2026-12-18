@@ -670,10 +670,10 @@ try{
  return Object.keys(g).map(function(k){ return g[k]; }).sort(function(x, y){ return y.t - x.t; });
  }
  function unmappedIngredients(){
- var a = api(), out = [], seen = {};
+ var a = api(), out = [], seen = {}, ign = {}; try{ ((a.cfg && a.cfg().ignoreIng) || []).forEach(function(k){ ign[k] = 1; }); }catch(e){}
  var names = []; try{ names = ingUnique(getAllKnownIngredients()); }catch(e){}
  names.forEach(function(n){
- var k = ingNorm(n); if(!k || seen[k]) return; seen[k] = 1;
+ var k = ingNorm(n); if(!k || seen[k] || ign[k]) return; seen[k] = 1;
  if(a.invMatch(n)) return; out.push({k: k, n: n});
  });
  return out;
@@ -734,8 +734,10 @@ try{
  var b = best(r.n);
  h += '<div class="card" data-row="' + E(r.k) + '"><b>' + E(r.n) + '</b><select data-inv>' + invOptions(b) + '</select>' +
  '<div class="row"><button type="button" class="ok" data-act="link-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('🔗 Collega', '🔗 ربط') + '</button>' +
- '<select data-un style="margin-top:0"><option>kg</option><option>g</option><option>lt</option><option>pz</option></select><button type="button" data-act="new-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('➕ Nuovo articolo', '➕ صنف جديد') + '</button></div></div>';
+ '<button type="button" data-act="ign-ing" data-k="' + E(r.k) + '">' + L('🚫 Non lo uso', '🚫 مش بستخدمه') + '</button><select data-un style="margin-top:0"><option>kg</option><option>g</option><option>lt</option><option>pz</option></select><button type="button" data-act="new-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('➕ Nuovo articolo', '➕ صنف جديد') + '</button></div></div>';
  });
+ var igl = (a.cfg().ignoreIng || []);
+ if(igl.length) h += '<details class="card"><summary>' + L('🚫 Ignorati (', '🚫 المتجاهلة (') + igl.length + ')</summary>' + igl.map(function(k){ return '<div class="row" style="align-items:center;margin-top:2px"><span style="flex:1 1 60%">' + E(k) + '</span><button type="button" data-act="unign" data-k="' + E(k) + '">' + L('↩️ Ripristina', '↩️ استرجاع') + '</button></div>'; }).join('') + '</details>';
  var ak = Object.keys(al);
  if(ak.length){
  h += '<h4>' + L('📖 Dizionario', '📖 القاموس') + '</h4><div class="card">' + ak.slice(0, 80).map(function(k){ var i = invById(al[k]); return '<div class="row" style="align-items:center;margin-top:2px"><span style="flex:1 1 60%">' + E(k) + ' → <b>' + (i ? E(i.name) : '⚠️ ?') + '</b></span><button type="button" data-act="unalias" data-k="' + E(k) + '" style="flex:0 0 auto">✕</button></div>'; }).join('') + '</div>';
@@ -807,7 +809,8 @@ try{
  [].forEach.call(o.querySelectorAll('.tb button'), function(t){ t.classList.toggle('on', t.getAttribute('data-t') === S.tab); });
  }
  function toast(m, bad){ try{ bpFlash(m, bad); }catch(e){ alert(m); } }
- function open(){
+ function open(tab){
+ if(typeof tab === 'string') S.tab = tab;
  if(!mgr()){ toast(L('❌ Solo il responsabile', '❌ من حساب المسؤول فقط'), true); return; }
  if(!api()){ toast(L('⏳ L\'app si sta ancora caricando', '⏳ التطبيق ما زال قيد التحميل'), true); return; }
  try{ window.bpInvApi && window.bpInvApi.reload(); }catch(e){}
@@ -825,6 +828,8 @@ try{
  var b = e.target.closest('[data-act]'); if(!b) return;
  var act = b.getAttribute('data-act'), k = b.getAttribute('data-k'), n = b.getAttribute('data-n'), row = b.closest('[data-row]'), a = api();
  if(act === 'more'){ S.lim += 40; paint(); return; }
+ if(act === 'ign-ing'){ var cg = a.cfg(); cg.ignoreIng = cg.ignoreIng || []; if(cg.ignoreIng.indexOf(k) < 0) cg.ignoreIng.push(k); if(!a.saveCfg()){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; } toast(L('🚫 Nascosto', '🚫 اتخفى')); paint(); return; }
+ if(act === 'unign'){ var cg2 = a.cfg(); cg2.ignoreIng = (cg2.ignoreIng || []).filter(function(x){ return x !== k; }); a.saveCfg(); paint(); return; }
  if(act === 'link-all-ing'){
  var sg2 = unmappedIngredients().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b; });
  if(!sg2.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
@@ -877,7 +882,7 @@ try{
  try{ await navigator.clipboard.writeText(csv); toast(L('📋 Copiato', '📋 تم النسخ')); }catch(x){ prompt(L('Copia:', 'انسخ:'), csv); }
  }
  }
- window.bpAcc = {open: open};
+ window.bpAcc = {open: open, counts: function(){ try{ return {pur: unlinkedPurchases().length, ing: unmappedIngredients().length}; }catch(e){ return {pur: 0, ing: 0}; } }};
  /* pulsante d'ingresso nelle schede Acquisti e Magazzino (solo responsabile) */
  function bpAccIns(){
  if(!mgr()) return;

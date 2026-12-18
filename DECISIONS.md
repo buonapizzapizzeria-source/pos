@@ -1325,3 +1325,9 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 ## D328 · b38.271 — مسح الفواتير بالتصوير + تعديلات بيانات المخزون
 - `src/js/367-bpreceiptjs.js` + css: صورة ← ضغط (1800px) ← Gemini (نفس مفتاح/بروكسي ⚙️ AI) ← JSON (store/date/total/lines{name,qty,unit,line_total,pack_g}) ← ربط بالمخزون (`bp36.invMatch` ثم تطابق كلمات الصنف كلها داخل الاسم) ← معاينة قابلة للتعديل (الكمية، إجمالي السطر، جرامات العبوة، الصنف أو «صنف جديد») ← «Porta nel modulo» تستدعي `bp36.fillScan` (جديد في `059.18`) اللي بيملا سطور نموذج الشراء. الحفظ يدوي؛ الأصناف الجديدة بتتعمل بس عند «Porta nel modulo»؛ الاسم المختلف بيتسجّل كـalias. السعر = إجمالي السطر ÷ الكمية بالكيلو (4 خانات). إيقاف: `localStorage.bp_receipt='0'`.
 - بيانات (بموافقة «نفّذ»، `sql/stock_names_01.sql` + rollback): Impasto Integrale→Pz=6، Senza Glutine=6، «Mozzarella senza lattosio» 1.5 كجم (id 110)، تسمية Coca Grande 1.5L وCoca/Coca Zero/Fanta/Sprite Lattina 33cl في menu وinventory، Bresaola=0 (البيتزات الأربع مش اتغيرت). المنتجات الجديدة في المنيو من الفاتورة: مش في الدفعة دي.
+
+## D329 · b38.272 — مركز الترتيب + كومبو + شاشة الصنف + تراجع السواقين
+- `368-bphubjs.js/css`: `bpItemSheet` (شاشة صنف بدل prompt() في 059.12 و059.18) + «🧰 Centro ordine» (عدّادات: وصفات/مشتريات/مكوّنات/أسعار/نواقص + زراير). `061.01`: «🚫 Non lo uso» ← `cfg.ignoreIng` (مضاف لـ cfg0) + استرجاع، `bpAcc.counts()`.
+- كومبو: `364` يبني وصفة Menu = المنتج الأساسي + Patatine (`g:'fries'`) + Coca lattina (`g:'drink'`)؛ المحرك يتخطى بـ «Senza Patatine/Bibita» ويبدّل العلبة بـ «+ Sprite/Fanta/Coca Zero».
+- `367`: صنف جديد من الفاتورة يقدر يتضاف كمنتج منيو + وصفة 1 pz.
+- `363`: زر «↩️ Annulla» + «Ripristina»؛ `365` css مضغوط (3 عدّادات في صف).

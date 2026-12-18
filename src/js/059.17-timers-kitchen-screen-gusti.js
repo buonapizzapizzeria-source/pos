@@ -367,7 +367,7 @@
  grpMode: 'default', grpOrder: [], ingMode: {}, ingOrder: {}, ingHide: {}, invAlias: {}, invConv: {},
  gusti: {rule: {mm: 'avg', g2: 'avg', g3: 'avg', g4: 'avg'}, sup: {mm: {Normale: bpSplitSur(), Maxi: bpSplitSur()}, g2: {Normale: bpSplitSur(), Maxi: bpSplitSur()}, g3: {Normale: bpSplitSur(), Maxi: bpSplitSur()}, g4: {Normale: bpSplitSur(), Maxi: bpSplitSur()}}, fixed: {mm: z(), g2: z(), g3: z(), g4: z()}},
  pcats: PCATS0.slice(), _u: 0,
- closings: {}, /* b38.267: chiusure serali (impasto, incasso, costo) */
+ closings: {}, ignoreIng: [], /* b38.272: ingredienti che non usi (nascosti dalla lista «senza articolo») */ /* b38.267: chiusure serali (impasto, incasso, costo) */
  upsell: {on: false, rules: []}, /* b38.260: suggerimenti di vendita (mergeCfg scarta le chiavi non elencate qui) */
  recipes: {}, stockOn: false, stockFrom: '', yestOn: true, nightEnd: 6
  };

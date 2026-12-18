@@ -1444,6 +1444,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/368-bphubcss.css"
+   ],
+   "open": "<style id=\"bpHubCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2932,6 +2940,14 @@
     "js/367-bpreceiptjs.js"
    ],
    "open": "<script id=\"bpReceiptJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/368-bphubjs.js"
+   ],
+   "open": "<script id=\"bpHubJs\">",
    "tail": "</script>\n"
   },
   {

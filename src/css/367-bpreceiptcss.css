@@ -22,3 +22,5 @@
 #bpScanOv .sc-wait{text-align:center;padding:50px 10px;font-size:17px;font-weight:700;color:#344054}
 #bpScanOv .sc-spin{width:42px;height:42px;margin:0 auto 14px;border:5px solid #eaecf0;border-top-color:#0e9384;border-radius:50%;animation:scSpin 1s linear infinite}
 @keyframes scSpin{to{transform:rotate(360deg)}}
+#bpScanOv .sc-mk{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:700;color:#344054}#bpScanOv .sc-mk input{width:22px;min-height:22px}
+#bpScanOv .sc-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}

@@ -302,10 +302,14 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  if(t.hasAttribute('data-linvq')){ l.invq = t.value; return; }
  if(t.hasAttribute('data-linv')){
  if(t.value === '__new__'){
- var nm = prompt('Nome della nuova voce di magazzino:', l.n || ''); if(!nm || !nm.trim()){ drawP(); return; }
- var un = prompt('Unità di misura in magazzino (Kg, Litri, Pz):', {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz'); if(un === null){ drawP(); return; }
- var thr = Number(prompt('Soglia minima di allarme:', '5')); 
- var id = window.bpInvApi ? await window.bpInvApi.create(nm.trim(), un.trim() || 'Pz', 0, isNaN(thr) ? 5 : thr) : null;
+ var nm, un, thr;
+ if(window.bpItemSheet){ var shn = await window.bpItemSheet({title: '➕ Nuovo articolo di magazzino', name: l.n || '', unit: {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz', min: 5, askStock: false}); if(!shn){ drawP(); return; } nm = shn.name; un = shn.unit; thr = shn.min; }
+ else {
+ nm = prompt('Nome della nuova voce di magazzino:', l.n || ''); if(!nm || !nm.trim()){ drawP(); return; }
+ un = prompt('Unità di misura in magazzino (Kg, Litri, Pz):', {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz'); if(un === null){ drawP(); return; }
+ thr = Number(prompt('Soglia minima di allarme:', '5'));
+ }
+ var id = window.bpInvApi ? await window.bpInvApi.create(nm.trim(), String(un).trim() || 'Pz', 0, isNaN(thr) ? 5 : thr) : null;
  if(id != null){ l.inv = id; if(!l.n) l.n = nm.trim(); }
  }else{ l.inv = t.value === '' ? '' : t.value; }
  drawP(); return;
