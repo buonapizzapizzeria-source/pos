@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.303` (علامة الشنطة 👜 مربوطة: بتتحفظ في orders.bag_ok_at وبتوصل لكل الأجهزة بالـRealtime، وكل الشاشات على نفس الموبايل (كارت مطوي/مفتوح، جيرو، 🚗) بتتحدّث في نفس اللحظة) |
-| الكاش | `sw.js` = `bp-pos-v590` · `sw-order.js` = `bp-order-v326` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.304` (صور حقيقية لـ3 بيتزات: Salsiccia وSalsiccia e Scamorza وSpeck Rucola Grana كملفات في img/ مش جوه الـHTML، للكاشير ولصفحة الأونلاين) |
+| الكاش | `sw.js` = `bp-pos-v591` · `sw-order.js` = `bp-order-v327` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
