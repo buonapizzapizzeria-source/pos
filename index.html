@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.289 (إصلاح: Zen بتغطي الكلاسيك فعلاً) · قبلها b38.288 (Zen هي الشاشة الافتراضية + الإعدادات مطوية) · قبلها b38.287 (زرار ✨ Zen ظاهر في شاشة البيتزايولو للمدير) · قبلها b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.290 (إصلاح: Zen كانت بتفتح ورا الكلاسيك — z-index) · قبلها b38.289 (إصلاح: Zen بتغطي الكلاسيك فعلاً) · قبلها b38.288 (Zen هي الشاشة الافتراضية + الإعدادات مطوية) · قبلها b38.287 (زرار ✨ Zen ظاهر في شاشة البيتزايولو للمدير) · قبلها b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.289";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.290";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1494,7 +1494,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.289
+ POS Pro v94 · b38.290
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9596,7 +9596,7 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 <style id="bpZenCss">/* b38.284 · Pizzaiolo Zen: colori morbidi (né bianco puro né nero), chiaro/scuro/auto, testo regolabile */
 #bpZen{--bg:#f3ead9;--card:#fffaf0;--ink:#2e2a22;--mut:#7b705e;--line:#e4d7bd;--acc:#e08a3c;--ok:#4f9d69;--okbg:#d8efdf;--warn:#c98a14;--warnbg:#fbe9bd;--bad:#c9473f;--badbg:#f7d3cf;
  --piz:#f7bfae;--fam:#f7d99a;--calz:#bfe3bf;--pat:#fbe38f;--panz:#f9cfa6;--tileink:#3a2a1c;
- position:fixed;inset:0;z-index:2147483600;background:var(--bg);color:var(--ink);font-size:calc(16px * var(--zf,1));font-family:inherit;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+ position:fixed;inset:0;z-index:2147483646;background:var(--bg);color:var(--ink);font-size:calc(16px * var(--zf,1));font-family:inherit;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
 #bpZen[data-th=dark]{--bg:#232838;--card:#2f364a;--ink:#efe9dd;--mut:#aaa595;--line:#434b63;--acc:#f0a35a;--ok:#7bc795;--okbg:#2c4a3a;--warn:#e9b44c;--warnbg:#51421f;--bad:#ef8b83;--badbg:#573030;
  --piz:#8a5648;--fam:#8a7340;--calz:#4f7a52;--pat:#8d7b30;--panz:#8b6038;--tileink:#fff6e8}
 @media(prefers-color-scheme:dark){#bpZen[data-th=auto]{--bg:#232838;--card:#2f364a;--ink:#efe9dd;--mut:#aaa595;--line:#434b63;--acc:#f0a35a;--ok:#7bc795;--okbg:#2c4a3a;--warn:#e9b44c;--warnbg:#51421f;--bad:#ef8b83;--badbg:#573030;
@@ -9644,6 +9644,8 @@ html.bp-zen-on{overflow:hidden}
 #bpZen .zn-gear{margin-inline-start:auto;min-height:44px;min-width:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:1.2em}
 #bpZen .zn-top{flex-wrap:wrap}
 #bpZen .zn-gear[data-a=gear]{margin-inline-start:auto}
+#bpZen .zn-gear[data-a=gear]{margin-inline-start:auto}
+#bpZen .zn-xx{background:#c0392b;color:#fff;border-color:#c0392b}
 </style>
 <style id="bpUrgFoldCss">#urgencyRadarBanner{position:relative}
 #urgencyRadarBanner .bp-ub-tg{position:absolute;top:6px;inset-inline-start:6px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid #d0d5dd;color:#912018;font-size:16px;line-height:1;box-shadow:none}
@@ -61843,7 +61845,7 @@ try{(function(){
   zen.setAttribute('data-th', th); zen.style.setProperty('--zf', ls(K_F) || '1');
   var tb = '<button data-a="th" data-v="light" class="' + (th === 'light' ? 'on' : '') + '" aria-label="Chiaro">☀️</button><button data-a="th" data-v="dark" class="' + (th === 'dark' ? 'on' : '') + '" aria-label="Scuro">🌙</button><button data-a="th" data-v="auto" class="' + (th === 'auto' ? 'on' : '') + '" aria-label="Auto">🌓</button>' +
    '<span class="sp"></span><button data-a="fm" aria-label="Testo più piccolo">A−</button><button data-a="fp" aria-label="Testo più grande">A+</button><span class="sp"></span><button data-a="fs" aria-label="Schermo intero">⛶</button><button data-a="old" aria-label="Schermata classica">↩︎ Classica</button>';
-  zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><div class="zn-tools">' + tb + '</div></div>' +
+  zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><button type="button" class="zn-gear" data-a="gear" aria-label="Impostazioni">⚙︎</button><button type="button" class="zn-gear zn-xx" data-a="x" aria-label="Chiudi">✕</button>' + (toolsOpen ? '<div class="zn-tools">' + tb + '</div>' : '') + '</div>' +
    '<div class="zn-scroll"><div class="zn-main"><aside class="zn-side">' + sideHtml(ords) + '</aside><section class="zn-q"><div class="zn-sec">In coda · ' + ords.length + '</div>' +
    (ords.length ? ords.map(cardHtml).join('') : '<div class="zn-empty">✅ Tutto fatto<br><small>Nuovi ordini appaiono qui da soli</small></div>') + '</section></div></div>' +
    (undo ? '<div class="zn-toast"><span>✓ #' + E(undo.id) + ' segnato pronto</span><button type="button" data-a="undo">↩︎ Annulla</button></div>' : '');
