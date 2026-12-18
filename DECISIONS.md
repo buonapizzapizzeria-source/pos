@@ -1427,3 +1427,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D356 · b38.299 — مجموعات الوصفة في ضبط رد Gemini
 - في DB وصفة البانينو/البيادينا «Carne, insalate, salse» (مجموعتين). `372` بقى بيفرد «insalate» = Pomodoro + Insalata + Cipolla و«salse» = Salsa bianca + Salsa piccante قبل المقارنة، فـ«Con X» لأي منهم = لا شيء و«Senza X» = حذف صح. كشف التضارب (Con+Senza لنفس المكوّن) بيحصل *قبل* مقارنة الوصفة عشان ما يضيعش. لا تغيير في DB.
+
+## D357 · b38.300 · لون كارت الأوردر حسب النوع
+القرار: كلاس `bp-ty-cons/asp/tav` على الكارت + CSS في `373-bporderkindcss.css` يلوّن الخلفية فقط (تينت + شريط علوي 7px). لا يلمس الحد الجانبي (حالة)، ولا box-shadow (شكوى)، ولا خلفية `.bp-online` (بنفسجي). ألوان: Consegna #1d6fd8 · Asporto #0d9488 · Tavolo #64748b؛ تجنّبنا البنفسجي/الأحمر/الوردي/الأخضر/البرتقالي لأنها محجوزة. كاش: sw v587 · sw-order v323.
