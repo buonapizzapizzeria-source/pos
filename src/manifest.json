@@ -1452,6 +1452,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/370-bpzencss.css"
+   ],
+   "open": "<style id=\"bpZenCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2956,6 +2964,14 @@
     "js/369-bpmenuswap.js"
    ],
    "open": "<script id=\"bpMenuSwapJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/370-bpzen.js"
+   ],
+   "open": "<script id=\"bpZenJs\">",
    "tail": "</script>\n"
   },
   {
