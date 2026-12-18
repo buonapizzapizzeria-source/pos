@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.282";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.283";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1040,6 +1040,8 @@ var ci=window.clearInterval;window.clearInterval=function(id){for(var i=0;i<Q.le
     { group: 'الواجهة', path: 'ui.threeColumnDesktop', label: 'تخطيط 3 أعمدة على الشاشات العريضة', type: 'bool', live: true },
     { group: 'الواجهة', path: 'ui.keyboardShortcuts', label: 'اختصارات الكيبورد', type: 'bool', live: true },
     { group: 'التوصيل', path: 'features.live_track', label: '🛵 خريطة التتبع الحية للزبون (مكاني وأنا جاي)', type: 'bool', live: true },
+    { group: 'التوصيل', path: 'engage.nearMsg', label: '💬 رسالة «السواق قرّب» للزبون (فاضي = الافتراضية)', type: 'text', live: true },
+    { group: 'التوصيل', path: 'engage.arrivedMsg', label: '💬 رسالة «السواق وصل» للزبون (فاضي = الافتراضية)', type: 'text', live: true },
     { group: 'المطعم', path: 'restaurant.originAddress', label: 'عنوان الانطلاق (خرائط التوصيل)', type: 'text', live: false },
     { group: 'المطعم', path: 'restaurant.reviewUrl', label: 'رابط تقييم Google (QR)', type: 'url', live: false }
   ];
@@ -1492,7 +1494,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.282
+ POS Pro v94 · b38.283
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}

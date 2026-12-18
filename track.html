@@ -323,8 +323,9 @@ async function liveMap0(o){
     var dm = LM.dest ? lmDist(pt, LM.dest) : 99999;
     var lv = dm < 120 ? 2 : (dm < 450 ? 1 : 0);
     if(lv !== LM.nearLv){ LM.nearLv = lv; LM.nearX = false; }
-    if(lv === 2) nr.innerHTML = '<b>🛵 Il fattorino è arrivato!</b> Ti aspetta fuori, grazie 🙏<button class="x" type="button" aria-label="Chiudi">✕</button>';
-    else if(lv === 1) nr.innerHTML = '<b>🛵 Ci siamo quasi!</b> Se puoi, aspettalo fuori dal portone, anche con la pioggia: consegna subito e la pizza resta caldissima 🙏<button class="x" type="button" aria-label="Chiudi">✕</button>';
+    var LMG = o.live_msgs || {}, DEF = {1: '🛵 Ci siamo quasi! Il fattorino è a pochi minuti da te: tieniti pronto, la tua pizza arriva caldissima 🙏', 2: '🛵 Il fattorino è arrivato! Ti aspetta qui fuori, grazie 🙏'};
+    function esc2(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+    if(lv) nr.innerHTML = esc2((lv === 2 ? LMG.arrived : LMG.near) || DEF[lv]) + '<button class="x" type="button" aria-label="Chiudi">✕</button>';
     var xb = nr.querySelector('.x'); if(xb) xb.onclick = function(){ LM.nearX = true; nr.style.display = 'none'; };
     nr.style.display = (lv && !LM.nearX) ? 'block' : 'none';
   }
