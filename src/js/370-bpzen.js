@@ -72,6 +72,10 @@
   h += '<div class="zn-rad two">' + tile('pat', r.pat, '🍟', 'Patatine', 'c-pat') + tile('panz', r.panz, '🫓', 'Panzerotti', 'c-panz') + '</div>';
   var sm = []; if(r.pan) sm.push('🥪 ' + r.pan + ' panini'); if(r.pia) sm.push('🫓 ' + r.pia + ' piadine'); if(r.frx) sm.push('🍗 ' + r.frx + ' altri fritti');
   h += '<div class="zn-small">' + (sm.length ? sm.join(' · ') : 'Panini · piadine · altri fritti: niente') + '</div>';
+  return h;
+ }
+ function doughHtml(ords){
+  var r = radar(ords), need = r.piz + r.calz + r.fam * 3, d = dough(need), h = '';
   h += '<div class="zn-sec">Impasto</div><div class="zn-dough">';
   if(!d.length) h += '<div class="zn-note">Nessun articolo «Impasto» in magazzino.</div>';
   d.forEach(function(x){
@@ -112,7 +116,7 @@
    '<span class="sp"></span><button data-a="fm" aria-label="Testo più piccolo">A−</button><button data-a="fp" aria-label="Testo più grande">A+</button><span class="sp"></span><button data-a="fs" aria-label="Schermo intero">⛶</button><button data-a="old" aria-label="Schermata classica">↩︎ Classica</button>';
   zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><button type="button" class="zn-gear" data-a="gear" aria-label="Impostazioni">⚙︎</button><button type="button" class="zn-gear zn-xx" data-a="x" aria-label="Chiudi">✕</button>' + (toolsOpen ? '<div class="zn-tools">' + tb + '</div>' : '') + '</div>' +
    '<div class="zn-scroll"><div class="zn-main"><aside class="zn-side">' + sideHtml(ords) + '</aside><section class="zn-q"><div class="zn-sec">In coda · ' + ords.length + '</div>' +
-   (ords.length ? ords.map(cardHtml).join('') : '<div class="zn-empty">✅ Tutto fatto<br><small>Nuovi ordini appaiono qui da soli</small></div>') + '</section></div></div>' +
+   (ords.length ? ords.map(cardHtml).join('') : '<div class="zn-empty">✅ Tutto fatto<br><small>Nuovi ordini appaiono qui da soli</small></div>') + '</section><aside class="zn-dg">' + doughHtml(ords) + '</aside></div></div>' +
    (undo ? '<div class="zn-toast"><span>✓ #' + E(undo.id) + ' segnato pronto</span><button type="button" data-a="undo">↩︎ Annulla</button></div>' : '');
   var s2 = $('.zn-scroll', zen); if(s2) s2.scrollTop = sc;
  }
