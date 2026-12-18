@@ -124,4 +124,6 @@
   };
  }
  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab="settings"]')) setTimeout(card, 120); }, true);
+ /* الإعدادات بتتفتح كمان من «Altro» بمسار تاني: نفحص كل ثانية لو التاب ظاهر ومفيش الكارت */
+ setInterval(function(){ try{ var h = document.getElementById('settingsTab'); if(h && !h.classList.contains('hidden') && h.offsetParent !== null && !document.getElementById('bpUpCfg')) card(); }catch(e){} }, 1000);
 })();
