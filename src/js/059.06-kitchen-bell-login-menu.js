@@ -771,7 +771,7 @@ async function insertOrderItemsForOrder(orderId, items, delivFee, extra, extraRe
  let basePayload = items.map(x=>{
  let remUnique = [...new Set(x.removedIngs||[])];
  let addUnique = [...new Set(x.addedIngs||[])];
- let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
+ let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...((x.drink && x.drink !== 'Coca' && (x.menu || /^men[uù]\b/i.test(String(x.name || '')))) ? ['+ ' + x.drink] : []), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
  let __dn = (window.bpDN ? window.bpDN(x.name) : x.name);
  let finalName = mods ? `${__dn} (${mods})` : __dn;
  return {
@@ -906,7 +906,7 @@ async function _doSaveOrderCore(){
  if(window.__bpRpc !== false){
  try{
  const __rows = items.map(function(x){
- let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat((x.drink && x.drink !== 'Coca' && (x.menu || /^men[uù]\b/i.test(String(x.name || '')))) ? ['+ ' + x.drink] : []).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: __m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + __m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(delivFee > 0) __rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: delivFee, line_total: delivFee});

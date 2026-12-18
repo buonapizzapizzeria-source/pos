@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.272 (مركز الترتيب + كومبو + تراجع السواقين) -->
+<!-- BUILD: voice-v2026-12-18-b38.273 (اختيار مشروب المنيو) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.272";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.273";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.272
+ POS Pro v94 · b38.273
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -16284,7 +16284,7 @@ async function insertOrderItemsForOrder(orderId, items, delivFee, extra, extraRe
  let basePayload = items.map(x=>{
  let remUnique = [...new Set(x.removedIngs||[])];
  let addUnique = [...new Set(x.addedIngs||[])];
- let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
+ let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...((x.drink && x.drink !== 'Coca' && (x.menu || /^men[uù]\b/i.test(String(x.name || '')))) ? ['+ ' + x.drink] : []), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
  let __dn = (window.bpDN ? window.bpDN(x.name) : x.name);
  let finalName = mods ? `${__dn} (${mods})` : __dn;
  return {
@@ -16419,7 +16419,7 @@ async function _doSaveOrderCore(){
  if(window.__bpRpc !== false){
  try{
  const __rows = items.map(function(x){
- let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat((x.drink && x.drink !== 'Coca' && (x.menu || /^men[uù]\b/i.test(String(x.name || '')))) ? ['+ ' + x.drink] : []).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: __m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + __m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(delivFee > 0) __rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: delivFee, line_total: delivFee});
@@ -20067,7 +20067,7 @@ try{
  function qSet(a){ jset(QK, a); renderQueue(); }
  function rowsFor(q){
  var rows = q.items.map(function(x){
- var m = [...new Set(x.removedIngs || [])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs || [])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ var m = [...new Set(x.removedIngs || [])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs || [])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat((x.drink && x.drink !== 'Coca' && (x.menu || /^men[uù]\b/i.test(String(x.name || '')))) ? ['+ ' + x.drink] : []).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(q.delivFee > 0) rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: q.delivFee, line_total: q.delivFee});
@@ -27572,8 +27572,10 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale';
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
+ var gD = false, gF = false;
  list.forEach(function(m){
  var rc = m ? R[rkey(m.id, sz)] : null;
+ if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
  covered++;
  rc.lines.forEach(function(l){
@@ -27592,6 +27594,10 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * f;
  });
  });
+ /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
+ var cn2 = String(it.product_name || '');
+ if(!gD && /\+\s*bibita/i.test(cn2)){ var dm2 = /\+\s*(coca zero|sprite|fanta)/i.exec(cn2), dre2 = new RegExp('^' + (dm2 ? dm2[1] : 'coca lattina'), 'i'), dv2 = invList().filter(function(x){ return dre2.test(String(x.name || '').trim()); })[0] || invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
+ if(!gF && /\+\s*patatine/i.test(cn2) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
@@ -31655,6 +31661,7 @@ function decorCart(){var keys=Array.from(cart.keys());
  [].forEach.call(document.querySelectorAll('#cart .cartrow'),function(row,i){var key=keys[i],it=cart.get(key);if(!it||row.getAttribute('data-m62'))return;row.setAttribute('data-m62','1');
  var s=row.querySelector('strong');if(it.menu&&s)s.textContent='Menu '+it.name;
  if(it.menu){var mp=document.createElement('div');mp.className='muted';mp.style.cssText='margin-top:4px;font-weight:800;color:#16794b';mp.textContent='＋ Bibita ＋ Patatine (+'+MENU_PRICE+' €)';var hd=row.querySelector('.cart-mods');if(hd)hd.before(mp)}
+ if(it.menu||/^men[uù]\b/i.test(String(it.name||''))){var DR=['Coca','Fanta','Sprite','Coca Zero'],dc=document.createElement('button');dc.type='button';dc.className='cart-mod-btn b73drink';dc.style.cssText='font-weight:800';var up=function(){dc.textContent='🥤 '+(it.drink||'Coca')+' ▸ cambia'};up();dc.onclick=function(){var i=DR.indexOf(it.drink||'Coca');it.drink=DR[(i+1)%DR.length];up()};var cm0=row.querySelector('.cart-mods');(cm0||row).appendChild(dc)}
  if(isPizzaN(it)){var b=document.createElement('button');b.type='button';b.className='cart-mod-btn b62menu'+(it.menu?' on':'');b.textContent=it.menu?'✅ Menu (+'+MENU_PRICE+' €) · togli':'🍟🥤 Menu +'+MENU_PRICE+' € (bibita + patatine)';b.onclick=function(){toggleMenu(key)};var cm=row.querySelector('.cart-mods');(cm||row).appendChild(b)}})}
 bpCartAfter(function(){try{decorCart()}catch(e){console.error(e)}});
 window.bpToggleMenu=toggleMenu;window.bpMenuPrice=MENU_PRICE;
