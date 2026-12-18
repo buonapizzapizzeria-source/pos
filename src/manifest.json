@@ -1460,6 +1460,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/371-bpurgfoldcss.css"
+   ],
+   "open": "<style id=\"bpUrgFoldCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2972,6 +2980,14 @@
     "js/370-bpzen.js"
    ],
    "open": "<script id=\"bpZenJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/371-bpurgfold.js"
+   ],
+   "open": "<script id=\"bpUrgFoldJs\">",
    "tail": "</script>\n"
   },
   {
