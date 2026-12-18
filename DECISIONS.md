@@ -1349,3 +1349,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - `365`: مسودة تلقائية (localStorage bp_eod_draft_<يوم>) للأرقام في قفلة المساء، تتمسح بعد الحفظ.
 - `177`: المدير يشارك موقعه من زرار صغير في تبويب Autisti (نفس جدول driver_locations، RLS بتسمح لأي مستخدم مسجّل بصفه فقط — مفيش تغيير DB). الإحصائيات و«Resa conti» (363) بقت `<details>` مقفولة.
 - `track.html`: كارت خريطة حية (Leaflet) لما الطلب «In consegna» و`get_order_tracking.driver` موجود (RPC كانت جاهزة): علامة 🛵 + اسم الشارع (Nominatim كل 30ث). الـ RPC بتربط السواق بمن حطّ الطلب «In consegna» أو بالوحيد النشط.
+
+## D334 · b38.277 — خريطة تتبع فخمة للزبون + مفتاح تشغيل
+- SQL منفَّذ (sql/track_live_01.sql، رجوع: track_live_01_rollback.sql): `get_order_tracking` بتضيف `dest` (عنوان الطلب، فقط In consegna) و`live_on` (shop_settings.features.live_track، الافتراضي true).
+- `track.html`: خريطة داكنة (CARTO)، علامة 🛵 تتحرك بنعومة، 🏠 للوجهة (Nominatim)، طريق + دقايق وصول (OSRM)، رسالة «اقترب/وصل» (<450م / <120م) تطلب من الزبون ينتظر برّه. تختفي لو المفتاح مقفول.
+- الإعدادات: «🛵 خريطة التتبع الحية للزبون» (features.live_track). خريطة Autisti عند المدير بقت داكنة.

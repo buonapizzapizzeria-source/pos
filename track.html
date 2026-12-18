@@ -266,25 +266,80 @@ function lmLoad(){
 function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * r * Math.cos(a[0] * r), dy = (b[0] - a[0]) * r; return R * Math.sqrt(dx * dx + dy * dy); }
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
 async function liveMap0(o){
-  var d = o && o.status === 'In consegna' && o.driver && o.driver.lat != null ? o.driver : null;
+  var d = o && o.status === 'In consegna' && o.live_on !== false && o.driver && o.driver.lat != null ? o.driver : null;
   if(!d){ if(LM.div) LM.div.style.display = 'none'; return; }
   if(!LM.div){
-    var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 12px;max-width:560px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px #0001}#bpLive .lv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}#bpLive small{color:#667085}#lvMap{height:240px;border-radius:14px;overflow:hidden}.bp-pin{font-size:28px;line-height:34px;text-align:center}';
+    var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 14px;max-width:560px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#171a24,#0e1017);color:#f4f1ea;box-shadow:0 10px 34px #0006,0 0 0 1px #ffffff14;font-family:inherit}'
+    + '#bpLive .lv-top{padding:14px 16px 10px;display:flex;align-items:center;gap:12px}#bpLive .lv-t{flex:1;min-width:0}#bpLive .lv-t b{display:block;font-size:16px;letter-spacing:.2px}#bpLive .lv-t small{display:block;opacity:.7;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
+    + '#lvMap{height:290px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
+    + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
+    + '@keyframes lvp{70%{box-shadow:0 0 0 9px #43d17a00}100%{box-shadow:0 0 0 0 #43d17a00}}'
+    + '.lv-pin{position:relative;width:46px;height:46px}.lv-pin .lv-r{position:absolute;inset:0;border-radius:50%;background:#f6c65b55;animation:lvr 2s infinite}.lv-pin .lv-c{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(135deg,#f6c65b,#e39b2d);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px #000a;border:2px solid #fff}'
+    + '#lvNear{position:absolute;left:10px;right:10px;bottom:10px;z-index:800;background:#fffdf7f2;color:#2a1b00;border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.4;box-shadow:0 8px 24px #0008;display:none;animation:lvu .5s ease-out}#lvNear b{display:block;font-size:15px;margin-bottom:2px}@keyframes lvu{from{transform:translateY(24px);opacity:0}}'
+    + '@keyframes lvr{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.25);opacity:0}}'
+    + '.lv-home{width:38px;height:38px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #000a}.lv-home b{transform:rotate(45deg);font-size:18px}';
     document.head.appendChild(st);
     LM.div = document.createElement('div'); LM.div.id = 'bpLive';
-    LM.div.innerHTML = '<div class="lv-h"><b>🛵 Il tuo ordine sta arrivando</b><small id="lvSt"></small></div><div id="lvMap"></div>';
+    LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div style="position:relative"><div id="lvMap"></div><div id="lvNear"></div></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
     root.parentNode.insertBefore(LM.div, root);
   }
   LM.div.style.display = 'block';
   var pt = [Number(d.lat), Number(d.lng)];
   await lmLoad();
-  if(!LM.map){ LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true}).setView(pt, 16); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(LM.map); LM.mk = L.marker(pt, {icon: L.divIcon({html: '<div class="bp-pin">🛵</div>', className: '', iconSize: [34, 34], iconAnchor: [17, 17]})}).addTo(LM.map); }
-  else { LM.mk.setLatLng(pt); LM.map.panTo(pt, {animate: true}); }
+  if(!LM.map){
+    LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25}).setView(pt, 16);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap · © CARTO'}).addTo(LM.map);
+    LM.mk = L.marker(pt, {icon: L.divIcon({className: '', html: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-c">🛵</div></div>', iconSize: [46, 46], iconAnchor: [23, 23]}), zIndexOffset: 1000}).addTo(LM.map);
+    LM.cur = pt;
+  } else {
+    /* scorrimento fluido del motorino */
+    var a = LM.cur || pt, b = pt, t0 = performance.now(); LM.cur = b;
+    (function step(t){ var k = Math.min(1, (t - t0) / 2500), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; LM.mk.setLatLng([a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]); if(k < 1) requestAnimationFrame(step); })(t0);
+  }
   LM.map.invalidateSize();
+  /* destinazione: indirizzo dell'ordine -> coordinate (una volta sola) */
+  if(o.dest && LM.destTxt !== o.dest){
+    LM.destTxt = o.dest; LM.dest = null;
+    try{
+      var q = o.dest + (/\d{5}|italia|italy/i.test(o.dest) ? '' : (TPL && TPL.get && TPL.get('restaurant.city', '') ? ', ' + TPL.get('restaurant.city', '') : ''));
+      var gr = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q=' + encodeURIComponent(q));
+      var gj = await gr.json();
+      if(gj && gj[0]){ LM.dest = [Number(gj[0].lat), Number(gj[0].lon)];
+        if(LM.hm) LM.map.removeLayer(LM.hm);
+        LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }
+    }catch(e){}
+  }
+  /* vicino a casa: messaggio sulla mappa */
+  var nr = document.getElementById('lvNear');
+  if(nr){
+    var dm = LM.dest ? lmDist(pt, LM.dest) : 99999;
+    if(dm < 120) nr.innerHTML = '<b>🛵 Il fattorino è arrivato!</b>Ti aspetta fuori: scendi pure, grazie! 🙏';
+    else if(dm < 450) nr.innerHTML = '<b>🛵 Ci siamo quasi!</b>Il fattorino è a pochi minuti da te. Se puoi, aspettalo fuori dal portone, anche con la pioggia: così consegna subito, la pizza arriva caldissima e lui torna in pizzeria per i prossimi ordini. Grazie! 🙏';
+    nr.style.display = dm < 450 ? 'block' : 'none';
+  }
   var age = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 1000));
   var stEl = document.getElementById('lvSt');
-  function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street + ' · ' : '') + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
+  function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
   paint();
+  /* percorso + minuti stimati (OSRM), al massimo ogni 25 s e solo se si è mosso */
+  if(LM.dest && Date.now() - (LM.rtAt || 0) > 25000 && (!LM.rtPt || lmDist(LM.rtPt, pt) > 50)){
+    LM.rtAt = Date.now(); LM.rtPt = pt;
+    try{
+      var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson');
+      var rj = await rr2.json(), rt = rj && rj.routes && rj.routes[0];
+      if(rt){
+        var ll = rt.geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+        if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
+        LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
+        LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
+        var mins = Math.max(1, Math.round(rt.duration / 60)), em = document.getElementById('lvEm'), ee = document.getElementById('lvEta');
+        if(em) em.textContent = mins; if(ee) ee.style.display = '';
+        var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
+        LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17});
+      }
+    }catch(e){}
+  } else if(!LM.dest && !LM.fit){ LM.fit = 1; }
   /* nome della via (OpenStreetMap), al massimo ogni 30 s e solo se si è mosso */
   if(Date.now() - LM.geoAt > 30000 && (!LM.geoPt || lmDist(LM.geoPt, pt) > 40)){
     LM.geoAt = Date.now(); LM.geoPt = pt;
@@ -292,6 +347,7 @@ async function liveMap0(o){
       var rr = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=' + pt[0] + '&lon=' + pt[1] + '&accept-language=it');
       var jj = await rr.json(), ad = jj && jj.address || {};
       LM.street = ad.road || ad.pedestrian || ad.suburb || ''; paint();
+      if(!LM.dest) LM.map.panTo(pt, {animate: true});
     }catch(e){}
   }
 }

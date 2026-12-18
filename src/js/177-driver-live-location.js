@@ -21,7 +21,7 @@
   return lfP;
  }
  function pin(){ return L.divIcon({html:'<div class="bp-drv-pin">🛵</div>',className:'',iconSize:[34,34],iconAnchor:[17,17]}); }
- function tiles(m){ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m); }
+ function tiles(m){ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;

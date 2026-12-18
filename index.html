@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.276";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.277";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1039,6 +1039,7 @@ var ci=window.clearInterval;window.clearInterval=function(id){for(var i=0;i<Q.le
     { group: 'الواجهة', path: 'ui.tileSize', label: 'حجم البلاطات', type: 'select', options: ['compact', 'standard', 'large'], live: true },
     { group: 'الواجهة', path: 'ui.threeColumnDesktop', label: 'تخطيط 3 أعمدة على الشاشات العريضة', type: 'bool', live: true },
     { group: 'الواجهة', path: 'ui.keyboardShortcuts', label: 'اختصارات الكيبورد', type: 'bool', live: true },
+    { group: 'التوصيل', path: 'features.live_track', label: '🛵 خريطة التتبع الحية للزبون (مكاني وأنا جاي)', type: 'bool', live: true },
     { group: 'المطعم', path: 'restaurant.originAddress', label: 'عنوان الانطلاق (خرائط التوصيل)', type: 'text', live: false },
     { group: 'المطعم', path: 'restaurant.reviewUrl', label: 'رابط تقييم Google (QR)', type: 'url', live: false }
   ];
@@ -1206,7 +1207,7 @@ var ci=window.clearInterval;window.clearInterval=function(id){for(var i=0;i<Q.le
 
     card.appendChild(h('h3', { text: '🧩 إعدادات القالب' }));
     FIELDS.forEach(function (f) {
-      var cur = global.TemplateConfig.get(f.path, '');
+      var cur = global.TemplateConfig.get(f.path, f.path === 'features.live_track' ? true : '');
       var input;
       if (f.type === 'bool') {
         input = h('input', { type: 'checkbox' });
@@ -1491,7 +1492,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.276
+ POS Pro v94 · b38.277
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -44465,7 +44466,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   return lfP;
  }
  function pin(){ return L.divIcon({html:'<div class="bp-drv-pin">🛵</div>',className:'',iconSize:[34,34],iconAnchor:[17,17]}); }
- function tiles(m){ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m); }
+ function tiles(m){ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;
