@@ -58,8 +58,10 @@
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale';
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
+ var gD = false, gF = false;
  list.forEach(function(m){
  var rc = m ? R[rkey(m.id, sz)] : null;
+ if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
  covered++;
  rc.lines.forEach(function(l){
@@ -78,6 +80,10 @@
  map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * f;
  });
  });
+ /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
+ var cn2 = String(it.product_name || '');
+ if(!gD && /\+\s*bibita/i.test(cn2)){ var dm2 = /\+\s*(coca zero|sprite|fanta)/i.exec(cn2), dre2 = new RegExp('^' + (dm2 ? dm2[1] : 'coca lattina'), 'i'), dv2 = invList().filter(function(x){ return dre2.test(String(x.name || '').trim()); })[0] || invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
+ if(!gF && /\+\s*patatine/i.test(cn2) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }

@@ -1331,3 +1331,7 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - كومبو: `364` يبني وصفة Menu = المنتج الأساسي + Patatine (`g:'fries'`) + Coca lattina (`g:'drink'`)؛ المحرك يتخطى بـ «Senza Patatine/Bibita» ويبدّل العلبة بـ «+ Sprite/Fanta/Coca Zero».
 - `367`: صنف جديد من الفاتورة يقدر يتضاف كمنتج منيو + وصفة 1 pz.
 - `363`: زر «↩️ Annulla» + «Ripristina»؛ `365` css مضغوط (3 عدّادات في صف).
+
+## D330 · b38.273 — مشروب المنيو
+- `059.26` زرار «🥤 Coca ▸ cambia» على أي صنف Menu (flag أو Menu Combo): يلف Coca→Fanta→Sprite→Coca Zero (`it.drink`)؛ الحفظ (059.06 مسارين + 059.10 أوفلاين) يضيف `+ Fanta/Sprite/Coca Zero` للاسم (Coca = افتراضي بدون إضافة).
+- `059.19` المحرك: `+ Bibita` على منتج عادي ← يخصم لاتينا (Coca أو البديل)؛ `+ Patatine` ← وصفة Patatine Fritte (الـ pk للأسبورتو/التوصيل فقط)؛ لا تكرار لو الوصفة كومبو فيها g.
