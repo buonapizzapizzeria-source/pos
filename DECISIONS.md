@@ -1394,3 +1394,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D346 · b38.289 — إصلاح: Zen مكانتش بتغطي الكلاسيك
 - السبب: الشرط كان `offsetParent !== null` و`#bpPZ` عنصر fixed فـ offsetParent بيرجع null دايماً. اتبدّل بـ getComputedStyle().display + فحص كل 250ms.
+
+## D347 · b38.290 — السبب الحقيقي: Zen كانت بتفتح *ورا* الكلاسيك
+- `#bpPZ` z-index 2147483645 وZen كانت 2147483600. اتغيّرت لـ 2147483646. الاختبار السابق كان بيتأكد من وجود العنصر بس، فاتضاف تحقق بـ elementFromPoint.
