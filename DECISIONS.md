@@ -1240,3 +1240,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D312 · نوفو ريكلامو في الكاشير بنفس شكل الزبون (b38.255، 17/12)
 - بطلبه: شاشة «Registra reclamo» (الكاشير والمدير) بقت زي صفحة الزبون: بلاطات الأقسام بصور المنيو (`img/cc-*.jpg`) ← مشاكل القسم بلاطات أيقونات ← بعدها الأوردر القريب والملاحظة والصورة ثم التعويض. نفس تقسيم الأكواد (`pizza_`/`kebab_`/`panino_`/`piadina_`/`box_`/`fritti_`) والقديم `cold`/`burnt_raw` تحت Pizza و`damaged_box` تحت Box. أقل من 5 أسباب أو قسم واحد: القائمة القديمة زي ما هي. وضع «التعويض» (تعديل شكوى موجودة) ما اتغيرش. من غير SQL. الديمو: دفعة ج.
+
+## D313 · Ordini مضمومة + إصلاح ارتعاش الآيفون (b38.256، 18/12)
+- بطلبه (سكرينتين): Ordini من غير أوردرات واخدة نص الصفحة. الأزرار المشطوبة (Giro، Reclami، Schermo pizzaiolo، Forno، Buoni، Giri suggeriti) اتضمّت ورا زرار واحد «⋯ Altro» (CSS بيخفيها لحد الفتح؛ نفس الـids والـhandlers ومفيش DOM اتنقل). الحالة محفوظة على الجهاز (`bp_ord_more`). شريط Giro 1/2/3 اتنقل بـCSS `order` تحت Consegne/Sala (تفسير سهم الصورة). مفتاح الرجوع: `localStorage.bp_ord_compact='0'`.
+- آيفون (فيديو عمر): السكرول في Nuovo كان بيقفز ~55px في فريم واحد وصور البلاطات بتفرّغ وتترسم. السبب المرجّح: `content-visibility:auto` + `contain-intrinsic-size:auto 150px` على `.bpm-tile` (الحقيقي أكبر) وSafari من غير scroll anchoring. اتقفل على iOS بس بـ`@supports (-webkit-touch-callout:none)` (`361-bpiosscrollcss.css`)، وأندرويد زي ما هو. رجوع: `localStorage.bp_ios_cv='0'`. كروت Ordini/Storico (`.orders>.order`) ما اتلمستش.
+- الاختبار هنا Chromium بس (smoke 0 فشل)؛ قاعدة iOS اتأكدت بالـcomputed style، مش على آيفون حقيقي: محتاج تجربة. من غير SQL.

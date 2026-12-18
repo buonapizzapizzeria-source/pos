@@ -1,0 +1,11 @@
+/* b38.256 · آيفون بس: بلاطات المنيو (Nuovo) كانت بترعش وقت السكرول.
+   السبب: content-visibility:auto مع ارتفاع تقديري 150px (الحقيقي أكبر) + translateZ(0) على كل بلاطة.
+   Safari بيعدّل طول الصفحة تحت إيدك (من غير scroll anchoring) فبتحصل قفزات، والصور بتتفرّغ وتترسم تاني.
+   أندرويد/كمبيوتر ما بيتأثروش (@supports ده WebKit بتاع iOS بس). الرجوع: localStorage.bp_ios_cv='0'. */
+@supports (-webkit-touch-callout:none){
+ html:not(.bp-ios-cv-old) body .bpm-tile,
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa{content-visibility:visible!important;contain-intrinsic-size:none!important}
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa{transform:none!important}
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa:active{transform:scale(.97)!important}
+ html:not(.bp-ios-cv-old) body .bpm-tile.pa .bpm-bg img{content-visibility:visible!important}
+}

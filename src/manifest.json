@@ -1380,6 +1380,22 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/360-bpordmorecss.css"
+   ],
+   "open": "<style id=\"bpOrdMoreCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/361-bpiosscrollcss.css"
+   ],
+   "open": "<style id=\"bpIosScrollCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2812,6 +2828,14 @@
     "js/359-bpkeepreview.js"
    ],
    "open": "<script id=\"bpKeepReview\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/360-bpordmorejs.js"
+   ],
+   "open": "<script id=\"bpOrdMoreJs\">",
    "tail": "</script>\n"
   },
   {
