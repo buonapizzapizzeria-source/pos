@@ -1335,3 +1335,7 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 ## D330 · b38.273 — مشروب المنيو
 - `059.26` زرار «🥤 Coca ▸ cambia» على أي صنف Menu (flag أو Menu Combo): يلف Coca→Fanta→Sprite→Coca Zero (`it.drink`)؛ الحفظ (059.06 مسارين + 059.10 أوفلاين) يضيف `+ Fanta/Sprite/Coca Zero` للاسم (Coca = افتراضي بدون إضافة).
 - `059.19` المحرك: `+ Bibita` على منتج عادي ← يخصم لاتينا (Coca أو البديل)؛ `+ Patatine` ← وصفة Patatine Fritte (الـ pk للأسبورتو/التوصيل فقط)؛ لا تكرار لو الوصفة كومبو فيها g.
+
+## D331 · b38.274 — مشروب المنيو في الوصل/السواق/تعديل الطلب
+- `bpMenuDrink(name)` (059.08). الوصل HTML (`bpRcModsHtml` + سطر INCL. MENU) والحراري (`086` itemInfo + INCL) يعرضوا «Bibita: Fanta». شنطة السواق `bpGoSummary` تضيف «↳ 1 FANTA (menu)».
+- تعديل الطلب (Ordini): البنود المحمّلة بـ «+ Bibita,+ Patatine» تاخد زرار المشروب أيضًا؛ اسم المشروب يتشال من addedIngs ويتحط في `it.drink` (مسارات الحفظ الثلاثة بتكتب `+ X` لو مش Coca).
