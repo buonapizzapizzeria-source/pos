@@ -230,7 +230,7 @@
  function pick(mode){ MODE = mode === 'cash' ? 'cash' : '';
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bp36 || !bp36.fillScan){ alert('L’app si sta ancora caricando: riprova tra un attimo'); return; }
-  var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
+  var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.style.display = 'none'; document.body.appendChild(f);
   f.onchange = function(){ var file = f.files && f.files[0]; f.remove(); if(file) run(file); };
   f.click();
  }
