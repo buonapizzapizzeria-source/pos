@@ -176,6 +176,7 @@
     var tl = $(sel); if(!tl || $('.zn-open', tl)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'blue zn-open'; b.textContent = '✨ Pizzaiolo Zen'; b.onclick = function(){ window.bpOpenZen(); }; (tl.querySelector('.pz-open') || tl.lastChild || tl).after ? (tl.querySelector('.pz-open') ? tl.querySelector('.pz-open').after(b) : tl.appendChild(b)) : tl.appendChild(b);
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
+   var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
    var role = document.body.getAttribute('data-role');
    if(role === 'pizzaiolo' && !autoDone && ls(K_OFF) !== '1' && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;
