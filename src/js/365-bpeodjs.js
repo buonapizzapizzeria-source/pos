@@ -65,11 +65,25 @@
  }
  function saveDraft(){ try{ localStorage.setItem('bp_eod_draft_' + S.day, JSON.stringify({t: Date.now(), v: S.vals})); }catch(e){} }
  function clearDraft(){ try{ localStorage.removeItem('bp_eod_draft_' + S.day); }catch(e){} }
+ function wd(d){ var t = new Date(d + 'T12:00:00'); return (t.getDay() + 6) % 7; } /* 0 = lunedì … 6 = domenica (settimana lun→dom) */
+ function addDay(d, n){ var t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); var m = t.getMonth() + 1, dd = t.getDate(); return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+ var WDN = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+ function soldOf(C, d, k){ var x = d === S.day && !C[d] ? {sold: S.usage[k] || 0} : (C[d] && C[d].dough && C[d].dough[k]); return x && typeof x.sold === 'number' ? x.sold : null; }
+ /* previsione: media dello STESSO giorno della settimana nelle ultime settimane (impara col tempo); se poche, media ultimi 7 giorni */
  function tomorrow(k){
-  var C = closings(), ks = Object.keys(C).sort().slice(-7), tot = 0, n = 0;
-  ks.forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(x && typeof x.sold === 'number'){ tot += x.sold; n++; } });
-  var sold = S.usage[k] || 0; if(sold > 0 && !(C[S.day])){ tot += sold; n++; }
-  if(!n) return null; return tot / n;
+  var C = closings(), tm = wd(addDay(S.day, 1)), same = [], all = [];
+  Object.keys(C).sort().forEach(function(d){ if(d > S.day) return; var v = soldOf(C, d, k); if(v == null) return; all.push(v); if(wd(d) === tm) same.push(v); });
+  var sv = S.usage[k] || 0; if(sv > 0 && !C[S.day]){ all.push(sv); if(wd(S.day) === tm) same.push(sv); }
+  same = same.slice(-6); all = all.slice(-7);
+  var src = same.length >= 2 ? same : all; if(!src.length) return null;
+  tomorrow.n = src.length; tomorrow.same = src === same; tomorrow.day = WDN[tm];
+  return src.reduce(function(a, b){ return a + b; }, 0) / src.length;
+ }
+ /* riepilogo settimana (lun→dom): impastati e consumati */
+ function week(k, off){
+  var C = closings(), mon = addDay(S.day, -wd(S.day) - 7 * (off || 0)), kn = 0, so = 0, n = 0;
+  for(var i = 0; i < 7; i++){ var d = addDay(mon, i), x = C[d] && C[d].dough && C[d].dough[k]; if(x){ kn += num(x.knead); if(typeof x.sold === 'number') so += x.sold; n++; } else if(d === S.day && !C[d]){ var v = S.vals[k]; if(v){ kn += num(v.knead); so += S.usage[k] || 0; n++; } } }
+  return n ? {kn: kn, so: so, n: n} : null;
  }
  /* ---------- disegno ---------- */
  function stepper(k, f, v){
@@ -90,7 +104,8 @@
   h += '<div class="eo-r"><span>Previsti dalle vendite</span><b>' + r1(sold) + '</b></div>';
   var cls = Math.abs(diff) < 0.5 ? 'ok' : diff < 0 ? 'bad' : 'warn';
   h += '<div class="eo-d ' + cls + '">' + (Math.abs(diff) < 0.5 ? '✅ Tutto torna' : diff < 0 ? '🔻 Mancano ' + r1(-diff) + ' panetti (scarto, bruciati o non registrati)' : '🔺 Ne hai ' + r1(diff) + ' in più del previsto (vendite non registrate?)') + '</div>';
-  if(tm != null){ var want = Math.ceil(tm * 1.1), more = Math.max(0, want - num(v.left)); h += '<div class="eo-tip">💡 Domani impasta circa <b>' + more + '</b> panetti <small>(servono ~' + want + ' = media ' + r1(tm) + ' +10% − rimasti ' + r1(num(v.left)) + ')</small></div>'; }
+  if(tm != null){ var want = Math.ceil(tm * 1.1), more = Math.max(0, want - num(v.left)); h += '<div class="eo-tip">💡 Domani impasta circa <b>' + more + '</b> panetti <small>(servono ~' + want + ' = media ' + (tomorrow.same ? 'dei ' + tomorrow.n + ' ' + tomorrow.day + ' passati' : 'ultimi giorni') + ' ' + r1(tm) + ' +10% − rimasti ' + r1(num(v.left)) + ')</small></div>'; }
+  var w0 = week(k, 0), w1 = week(k, 1); if(w0 || w1){ h += '<div class="eo-tip">📅 Settimana (lun→dom): ' + (w0 ? 'impastati <b>' + r1(w0.kn) + '</b> · consumati <b>' + r1(w0.so) + '</b>' : '—') + (w1 ? ' <small>(scorsa: ' + r1(w1.kn) + ' / ' + r1(w1.so) + ')</small>' : '') + '</div>'; }
   return h;
  }
  function paintRes(){ [].forEach.call(document.querySelectorAll('#' + ID + ' [data-res]'), function(el){ el.innerHTML = resultFor(el.getAttribute('data-res')); }); }
