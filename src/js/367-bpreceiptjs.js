@@ -32,14 +32,14 @@
   return new Promise(function(res, rej){
    var rd = new FileReader(); rd.onerror = rej;
    rd.onload = function(ev){ var im = new Image(); im.onerror = function(){ rej(new Error('Immagine non leggibile')); };
-    im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1800 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+    im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1400 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
      var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-     var u = c.toDataURL('image/jpeg', 0.85); res({url: u, b64: u.split(',')[1]}); };
+     var u = c.toDataURL('image/jpeg', 0.8); res({url: u, b64: u.split(',')[1]}); };
     im.src = ev.target.result; };
    rd.readAsDataURL(file);
   });
  }
- var PROMPT = 'Sei un assistente contabile di una pizzeria. Leggi questo scontrino o fattura di acquisto (la foto può essere ruotata). Rispondi SOLO con JSON: {"store":"nome negozio","date":"YYYY-MM-DD oppure vuoto","total":numero,"lines":[{"name":"nome leggibile dell\'articolo in italiano (espandi le abbreviazioni)","qty":numero (confezioni o pezzi; per articoli venduti a peso: i kg),"unit":"pz|kg|lt","line_total":importo in euro della riga già moltiplicato per la quantità,"pack_g":numero oppure null (grammi o ml di UNA confezione SOLO se scritti sullo scontrino, es. 160 per «tonno 160g»)}]}. Include le righe di sconto con importo negativo. Ignora pagamento, resto, IVA, buoni pasto, dati fiscali. Decimali col punto.';
+ var PROMPT = 'Sei un assistente contabile di una pizzeria. Leggi questo scontrino o fattura di acquisto (la foto può essere ruotata). Rispondi SOLO con JSON: {"store":"nome negozio","date":"YYYY-MM-DD oppure vuoto","total":numero,"lines":[{"name":"nome leggibile dell\'articolo in italiano (espandi le abbreviazioni)","qty":numero (confezioni o pezzi; per articoli venduti a peso: i kg),"unit":"pz|kg|lt","line_total":importo in euro della riga già moltiplicato per la quantità,"pack_g":numero oppure null (grammi o ml di UNA confezione SOLO se scritti sullo scontrino, es. 160 per «tonno 160g»)}]}. Nelle righe con «Cad X Pz. N» sotto l’articolo: qty = N, line_total = il prezzo scritto a destra dell’articolo (NON ricalcolare). La data può essere GG-MM-AAAA. Include le righe di sconto con importo negativo. Ignora pagamento, resto, IVA, buoni pasto, dati fiscali. Decimali col punto.';
  function key(){ var k = ''; try{ k = (document.getElementById('geminiApiKey') || {}).value || ''; }catch(e){} return (k || ls('bp_gemini_key') || '').trim(); }
  function models(){ try{ if(typeof GEM_FALLBACK_MODELS !== 'undefined' && GEM_FALLBACK_MODELS.length) return GEM_FALLBACK_MODELS.slice(0, 3); }catch(e){} return ['gemini-flash-latest', 'gemini-2.5-flash']; }
  function parse(txt){
@@ -47,22 +47,30 @@
   try{ return JSON.parse(s); }catch(e){}
   var a = s.indexOf('{'), b = s.lastIndexOf('}'); if(a >= 0 && b > a){ try{ return JSON.parse(s.slice(a, b + 1)); }catch(e){} } return null;
  }
- async function ask(b64){
-  var k = key(); if(!k) throw new Error('Manca la chiave Gemini: inseriscila in ⚙️ AI (o attiva il proxy) e riprova.');
-  var ms = models(), last = '';
-  for(var i = 0; i < ms.length; i++){
-   var resp, data;
-   try{
-    resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + ms[i] + ':generateContent?key=' + encodeURIComponent(k), {method: 'POST', headers: {'Content-Type': 'application/json'},
-     body: JSON.stringify({contents: [{role: 'user', parts: [{text: PROMPT}, {inlineData: {mimeType: 'image/jpeg', data: b64}}]}], generationConfig: {responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 4096}})});
-    data = await resp.json();
-   }catch(e){ last = e.message || 'Errore di rete'; continue; }
-   if(data && data.error){ var er = typeof data.error === 'string' ? {message: data.error} : data.error; last = er.message || ('Errore ' + (er.code || resp.status)); if(Number(er.code || resp.status) === 401 || /api key/i.test(last)) throw new Error('Chiave Gemini non valida: ' + last); continue; }
-   var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-   var out = parts.filter(function(p){ return !p.thought && typeof p.text === 'string'; }).map(function(p){ return p.text; }).join('');
-   var j = parse(out); if(j && Array.isArray(j.lines)) return j; last = 'Risposta non leggibile';
-  }
-  throw new Error(last || 'Lettura non riuscita');
+ /* b38.294: سباق بين موديلات Gemini (الأول اللي يرجّع نتيجة صحيحة يكسب) بدل الجرّب واحد ورا التاني */
+ function askOne(m, k, b64, sig){
+  var gc = {responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 3072};
+  if(/2\.5|flash-latest|flash-lite-latest/i.test(m) && !/pro/i.test(m)) gc.thinkingConfig = {thinkingBudget: 0};
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(k), {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: sig,
+   body: JSON.stringify({contents: [{role: 'user', parts: [{text: PROMPT}, {inlineData: {mimeType: 'image/jpeg', data: b64}}]}], generationConfig: gc})})
+   .then(function(r){ return r.json().then(function(d){ return {r: r, d: d}; }); })
+   .then(function(x){
+    var data = x.d;
+    if(data && data.error){ var er = typeof data.error === 'string' ? {message: data.error} : data.error, msg = er.message || ('Errore ' + (er.code || x.r.status)); var e = new Error(msg); e.fatal = Number(er.code || x.r.status) === 401 || /api key/i.test(msg); throw e; }
+    var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    var out = parts.filter(function(p){ return !p.thought && typeof p.text === 'string'; }).map(function(p){ return p.text; }).join('');
+    var j = parse(out); if(j && Array.isArray(j.lines)) return j; throw new Error('Risposta non leggibile');
+   });
+ }
+ function ask(b64){
+  var k = key(); if(!k) return Promise.reject(new Error('Manca la chiave Gemini: inseriscila in ⚙️ AI (o attiva il proxy) e riprova.'));
+  var base = models(), ms = base.concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']).filter(function(m, i, a){ return a.indexOf(m) === i; }).slice(0, 5);
+  var ac = new AbortController(), delays = [0, 0, 1200, 2500, 4000];
+  return new Promise(function(res, rej){
+   var left = ms.length, last = '', done = false, tm = [];
+   function fail(e){ if(done) return; last = (e && e.message) || last; if(e && e.fatal){ done = true; tm.forEach(clearTimeout); ac.abort(); rej(new Error('Chiave Gemini non valida: ' + last)); return; } if(--left <= 0){ done = true; rej(new Error(last || 'Lettura non riuscita')); } }
+   ms.forEach(function(m, i){ tm.push(setTimeout(function(){ if(done) return; askOne(m, k, b64, ac.signal).then(function(j){ if(done) return; done = true; tm.forEach(clearTimeout); ac.abort(); res(j); }, fail); }, delays[i] || 0)); });
+  });
  }
  /* ---------- anteprima ---------- */
  function mkRow(l){
