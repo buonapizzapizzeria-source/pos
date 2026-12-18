@@ -1420,6 +1420,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/365-bpeodcss.css"
+   ],
+   "open": "<style id=\"bpEodCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2884,6 +2892,14 @@
     "js/364-bprecautojs.js"
    ],
    "open": "<script id=\"bpRecAutoJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/365-bpeodjs.js"
+   ],
+   "open": "<script id=\"bpEodJs\">",
    "tail": "</script>\n"
   },
   {
