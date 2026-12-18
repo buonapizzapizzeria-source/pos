@@ -2999,6 +2999,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/373-bporderkindcss.css"
+   ],
+   "open": "<style id=\"bpOrderKindCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

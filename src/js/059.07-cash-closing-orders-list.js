@@ -873,7 +873,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  let isPicked = selectedRouteOrderIds.includes(o.id);
  let routeStopIndex = selectedRouteOrderIds.indexOf(o.id) + 1;
  let d=document.createElement('div');
- d.className=`panel order ${stCls} ${isOpenTab ? u.cardClass : ''} ${isPicked?'route-picked':''} ${window.bpIsOnlineOrder&&bpIsOnlineOrder(o)?'bp-online':''}`;
+ d.className=`panel order ${stCls} ${isOpenTab ? u.cardClass : ''} ${isPicked?'route-picked':''} ${window.bpIsOnlineOrder&&bpIsOnlineOrder(o)?'bp-online':''} ${(function(){try{if(window.bpTableNo&&bpTableNo(o))return 'bp-ty-tav';}catch(e){}var t=String(o.order_type||'').toLowerCase();return /consegna|domicilio/.test(t)?'bp-ty-cons':(/asporto|ritiro/.test(t)?'bp-ty-asp':'');})()}`;
  let when=new Date(o.created_at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
  let parsedNotes = splitTimeAndNotes(o.notes);
 
