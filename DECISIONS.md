@@ -1436,3 +1436,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D359 · b38.302 · ربط صور المشروبات بعد إعادة التسمية
 الصور المدمجة BP_EMB مفاتيحها أسماء المنتجات (lowercase). بعد تسمية المشروبات (Coca Lattina 33cl…) ضاع الربط. الحل: `374-bpembalias.js` يضيف مفاتيح بديلة (لا يكتب فوق مفتاح موجود). 5 مشروبات + Pantera Rosa. بيتزات بدون صورة أصلاً: Salsiccia، Salsiccia e Scamorza، Speck Rucola Grana، Zola. كاش: sw v589 · sw-order v325.
+
+## D360 · b38.303 · علامة الشنطة مشتركة
+DB (اتنفّذ بموافقة المستخدم): `alter table public.orders add column if not exists bag_ok_at timestamptz;` — rollback: `alter table public.orders drop column if exists bag_ok_at;`. الكود: `351-bpbagcheck.js` — ok(id) = تعديل معلّق محلي (PEND) وإلا orders[].bag_ok_at؛ set() يحدّث الذاكرة + كل عناصر DOM (`[data-bag]`,`[data-bagchip]`) + حدث `bp-bag-change` (الـ🚗 بيسمعه) + يكتب في DB مع إعادة محاولة لو أوفلاين. bp_bagok القديم بيتنقل مرة واحدة. مفيش اسم للي علّم (عمود واحد بس). كاش: sw v590 · sw-order v326.

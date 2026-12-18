@@ -98,7 +98,7 @@
    if(c.note&&note){var nt=span('ocf-note','📝 '+note);nt.setAttribute('data-noar','1');sum.appendChild(nt)}
    var l3=line();l3.className+=' ocf-l3';
    if(c.bag&&window.bpBag&&pieces(o)){
-    var bg=ctl(el_('button','ocf-chip'+(bag?' ok':''),'👜 '+pieces(o)+' '+(bag?'✅':'☐')),function(){bpBag.toggle(o.id);paint(card)});bg.type='button';l3.appendChild(bg);
+    var bg=ctl(el_('button','ocf-chip'+(bag?' ok':''),'👜 '+pieces(o)+' '+(bag?'✅':'☐')),function(){bpBag.toggle(o.id);paint(card)});bg.type='button';bg.setAttribute('data-bagchip',o.id);l3.appendChild(bg);
    }else l3.appendChild(span('ocf-it',pieces(o)));
    if(c.contacts&&!isDel(o)&&o.phone){var t2=ctl(el_('a','ocf-q','📞'));t2.href='tel:'+o.phone;t2.setAttribute('aria-label','Chiama');l3.appendChild(t2)}
    var canPay=c.pay&&i.st!=='Annullato'&&!(window.bpIsDue&&bpIsDue(o));

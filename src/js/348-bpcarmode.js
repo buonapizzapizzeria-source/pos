@@ -133,6 +133,7 @@
  }
  async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
  function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
+ window.addEventListener('bp-bag-change', function(){ try{ if($('bpCarScr')){ lastSig = ''; render(); } }catch(e){} });
  function close(){ var m = $('bpCarScr'); if(m) m.remove(); fabs(false); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
  function openScr(){
   if(!canCar()) return; if($('bpCarScr')) return;
