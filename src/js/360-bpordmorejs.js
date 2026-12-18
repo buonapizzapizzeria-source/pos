@@ -48,13 +48,16 @@
  var saved = null, until = 0, moved = false;
  function grid(){ return document.getElementById('bpmGrid'); }
  document.addEventListener('scroll', function(e){
-  var el = e.target, g = grid(); if(!el || el.nodeType !== 1 || !g) return;
+  var el = e.target, g = grid(); if(!el || !g) return;
   if(Date.now() < until){ return; }
-  if(el === g || el.contains(g)) saved = {el: el, top: el.scrollTop};
+  if(el.nodeType === 9){ saved = {win: true, top: window.pageYOffset || document.documentElement.scrollTop || 0}; return; } /* b38.265: su iPhone scorre la pagina intera */
+  if(el.nodeType === 1 && (el === g || el.contains(g))) saved = {el: el, top: el.scrollTop};
  }, true);
  ['touchmove', 'wheel'].forEach(function(n){ document.addEventListener(n, function(){ if(Date.now() < until) moved = true; }, {capture: true, passive: true}); });
  function restore(){
-  if(moved || !saved || !saved.el.isConnected || saved.top < 40) return;
+  if(moved || !saved || saved.top < 40) return;
+  if(saved.win){ var y = window.pageYOffset || document.documentElement.scrollTop || 0; if(y < saved.top - 40) window.scrollTo(0, saved.top); return; }
+  if(!saved.el.isConnected) return;
   if(saved.el.scrollTop < saved.top - 40) saved.el.scrollTop = saved.top;
  }
  function hit(){
