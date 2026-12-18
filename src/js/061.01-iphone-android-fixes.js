@@ -644,9 +644,13 @@ try{
  ta.forEach(function(w){ if(tb.some(function(v){ return v === w || v.indexOf(w) === 0 || w.indexOf(v) === 0; })) hit++; });
  return hit / Math.max(ta.length, tb.length);
  }
+ var SYN = [[/^salsa bianca$/, 'salsa yogurt'], [/^(insalata|lattuga)$/, 'insalate'], [/^carne( kebab)?$/, 'kebab'], [/^uovo$/, 'uova'], [/^pomodoro fresco$/, 'pomodorini'], [/^melanzana$/, 'melanzane'], [/^pepsi\b/, 'coca grande'], [/^red ?bull/, 'red bull']];
  function best(name){
- var b = null, s = 0; inv().forEach(function(x){ var c = score(name, x.name); if(c > s){ s = c; b = x; } });
- return s >= 0.5 ? b : null;
+ var k = ingNorm(name), b = null, s = 0; SYN.some(function(r){ if(r[0].test(k)){ name = r[1]; return true; } return false; });
+ k = ingNorm(name); inv().forEach(function(x){ if(!b && ingNorm(x.name) === k){ b = x; s = 9; } });
+ if(s === 9) return b;
+ inv().forEach(function(x){ var c = score(name, x.name); if(c > s){ s = c; b = x; } });
+ return s > 0.5 ? b : null; /* b38.269: «Prosciutto crudo» non si abbina più a «Prosciutto cotto» */
  }
  function invOptions(sel){
  return '<option value="">' + L('— scegli articolo —', '— اختر صنفًا —') + '</option>' + inv().slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'it'); }).map(function(x){
@@ -722,6 +726,8 @@ try{
  h += '<h4>' + L('🥬 Ingredienti del menu senza articolo', '🥬 مكوّنات المنيو بدون صنف') + '</h4>';
  var q = ingNorm(S.q || '');
  h += '<input data-q placeholder="' + L('🔍 Cerca', '🔍 بحث') + '" value="' + E(S.q) + '">';
+ var sugIg = ig.filter(function(r){ return best(r.n); });
+ if(sugIg.length) h += '<button type="button" class="ok" data-act="link-all-ing" style="width:100%;min-height:52px;font-size:16px">' + L('✨ Collega tutti i suggeriti (', '✨ اربط كل المقترحات (') + sugIg.length + ')</button>';
  var igf = ig.filter(function(r){ return !q || r.k.indexOf(q) >= 0; });
  if(!igf.length) h += '<p class="good">' + L('✅ Nessuno', '✅ لا يوجد') + '</p>';
  igf.slice(0, S.lim).forEach(function(r){
@@ -819,6 +825,14 @@ try{
  var b = e.target.closest('[data-act]'); if(!b) return;
  var act = b.getAttribute('data-act'), k = b.getAttribute('data-k'), n = b.getAttribute('data-n'), row = b.closest('[data-row]'), a = api();
  if(act === 'more'){ S.lim += 40; paint(); return; }
+ if(act === 'link-all-ing'){
+ var sg2 = unmappedIngredients().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b; });
+ if(!sg2.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
+ if(!confirm(L('Collego ', 'هربط ') + sg2.length + L(' ingredienti:', ' مكوّن:') + '\n\n' + sg2.slice(0, 16).map(function(x){ return x.r.n + '  →  ' + x.b.name; }).join('\n') + (sg2.length > 16 ? '\n…' : ''))) return;
+ var ok2 = 0; sg2.forEach(function(x){ if(a.setAlias(x.r.n, x.b.id)) ok2++; });
+ if(!ok2){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; }
+ toast(L('🔗 Collegati ', '🔗 تم ربط ') + ok2); paint(); return;
+ }
  if(act === 'link-all'){
  var sg = unlinkedPurchases().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b && compat(x.r.u, x.b.unit); });
  if(!sg.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
