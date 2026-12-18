@@ -37,3 +37,36 @@
  }
  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* b38.257 · آيفون: «كل ما أدوس يطلعني لفوق». الشبكة بتتبنى من جديد بعد أي لمسة (عدّادات السلة) والبلاطات الجديدة بتبدأ أقصر
+   لحد ما صورها تتحمّل، فـSafari بيقصّ السكرول لفوق ومبيرجعش. بنحفظ آخر مكان سكرول للي حاوي الشبكة، ولو نزل فجأة بعد إعادة البناء
+   (من غير ما صاحب الجهاز يسحب) بنرجّعه كذا مرة لحد ما الصور تستقر. iOS بس. إيقاف: bp_ios_scroll='0'. تجربة في غير iOS: bp_ios_scroll='1'. */
+(function(){
+ function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+ var ios = false; try{ ios = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')); }catch(e){}
+ var f = ls('bp_ios_scroll'); if(f === '0' || (!ios && f !== '1')) return;
+ var saved = null, until = 0, moved = false;
+ function grid(){ return document.getElementById('bpmGrid'); }
+ document.addEventListener('scroll', function(e){
+  var el = e.target, g = grid(); if(!el || el.nodeType !== 1 || !g) return;
+  if(Date.now() < until){ return; }
+  if(el === g || el.contains(g)) saved = {el: el, top: el.scrollTop};
+ }, true);
+ ['touchmove', 'wheel'].forEach(function(n){ document.addEventListener(n, function(){ if(Date.now() < until) moved = true; }, {capture: true, passive: true}); });
+ function restore(){
+  if(moved || !saved || !saved.el.isConnected || saved.top < 40) return;
+  if(saved.el.scrollTop < saved.top - 40) saved.el.scrollTop = saved.top;
+ }
+ function hit(){
+  moved = false; until = Date.now() + 1500; restore();
+  requestAnimationFrame(restore); [120, 400, 900, 1400].forEach(function(t){ setTimeout(restore, t); });
+ }
+ function start(){
+  var root2 = document.getElementById('newTab') || document.body;
+  new MutationObserver(function(ml){
+   for(var i = 0; i < ml.length; i++){ var t = ml[i].target; if(t && t.id === 'bpmGrid'){ hit(); return; } }
+  }).observe(root2, {childList: true, subtree: true});
+  root2.addEventListener('load', function(e){ if(Date.now() < until && e.target && e.target.tagName === 'IMG') restore(); }, true);
+ }
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
