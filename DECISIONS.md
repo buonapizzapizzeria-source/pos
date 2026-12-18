@@ -1417,3 +1417,7 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - `059.04`: قاعدة جديدة في الـ prompt: «Pizza X integrale» أو سطر «Integrale» تحت البيتزا => `+integrale` في modifiche والاسم الأساسي بس؛ وكذلك `+senza glutine`.
 - `059.05`: قائمة الحجم في نموذج المراجعة فيها دلوقتي Normale / Maxi / Baby / 🌾 Integrale / 🚫 Senza glutine (الأخيرتين للبيتزا والكالزوني بس). لو الـ AI رجّع +integrale بيتحوّل لاختيار في القائمة، وعند التأكيد بيتحط كإضافة «Integrale»/«Senza glutine» بحجم Normale (زي الإدخال اليدوي). Maxi/Baby بتفضل زي ما هي.
 - ملاحظة: D352 (b38.295) = فصل عدّ Zen حسب العجينة (اتدمج #857).
+
+## D354 · b38.297 — مرحلة ضبط رد Gemini (البرنامج هو اللي يسيطر)
+- `372-bpgempost.js`: wrapper حول `applyExtractedOrderObject` بيعيد تصنيف `parsed.items` قبل المراجعة/التأكيد التلقائي: (1) عجينة من الاسم (Pizza X integrale)، (2) «Con X»→إضافة و«Senza X»→حذف و«Integrale/Senza glutine»→عجينة، (3) صف لوحده «Integrale» بيندمج في البيتزا اللي قبله، (4) تضارب Con/Senza لنفس المكوّن → شيل الحذف + الصف «للمراجعة» بتحذير، (5) تنضيف وتكرار. حتمي، بيتسجّل في `parsed.__post` وconsole. مفيش تعديل في 059.05 (فقط D353 قبلها).
+- لإضافة قاعدة جديدة بعدين: عدّل `fixItem`/`fixParsed` هناك.
