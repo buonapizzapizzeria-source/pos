@@ -74,7 +74,7 @@
   if(ls('bp_drvsettle') === '0' || !isMgr()) return;
   var t = document.getElementById('driversTab'); if(!t || t.classList.contains('hidden') || t.offsetParent === null || document.getElementById(ID)) return;
   day = day || workDay();
-  var c = document.createElement('div'); c.id = ID; c.setAttribute('data-noar', '1');
+  var c = document.createElement('div'); c.id = ID; c;
   c.innerHTML = '<div class="dr-st-h"><h3>🧾 Resa conti autisti</h3><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div>';
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');

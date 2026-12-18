@@ -15,7 +15,7 @@
    var old = document.getElementById('bpItemSheet'); if(old) old.remove();
    var u0 = String(o.unit || 'Kg'), units = ['Kg', 'Litri', 'Pz'];
    if(units.map(function(x){ return x.toLowerCase(); }).indexOf(u0.toLowerCase()) < 0) units.push(u0);
-   var el = document.createElement('div'); el.id = 'bpItemSheet'; el.className = 'no-print'; el.setAttribute('data-noar', '1');
+   var el = document.createElement('div'); el.id = 'bpItemSheet'; el.className = 'no-print'; el;
    el.innerHTML = '<div class="is-box"><div class="is-hd"><b>' + X(o.title || 'Articolo') + '</b><button type="button" class="is-x" data-c="1" aria-label="Chiudi">✕</button></div>' +
     '<label>Nome<input data-f="name" value="' + X(o.name || '') + '" placeholder="es. Pomodori, Scatole, Coca…"></label>' +
     '<label>Si misura in<div class="is-u">' + units.map(function(x){ return '<button type="button" data-u="' + X(x) + '" class="' + (x.toLowerCase() === u0.toLowerCase() ? 'on' : '') + '">' + (x === 'Kg' ? '⚖️ Kg' : x === 'Litri' ? '💧 Litri' : x === 'Pz' ? '🔢 Pezzi' : X(x)) + '</button>'; }).join('') + '</div></label>' +
@@ -52,7 +52,7 @@
  }
  function paint(){
   var o = document.getElementById(HID); if(!o) return; var s = stats(), bd = o.querySelector('.hb-bd'), h = '';
-  h += '<p class="hb-p">Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.<br><small dir="rtl">كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.</small></p>';
+  h += '<p class="hb-p">Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.<br><small dir="rtl" class="bp-arh">كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.</small></p>';
   h += card('🍕', s.rec, 'Ricette da compilare', 'prodotti senza ricetta (compresi i menu combo)', '✨ Compila', 'rec');
   h += card('🧾', s.pur, 'Acquisti da collegare', 'nomi degli acquisti non collegati a un articolo', '🔗 Collega', 'pur');
   h += card('🥬', s.ing, 'Ingredienti senza articolo', 'ingredienti del menu senza articolo (puoi ignorare quelli che non usi)', '🔗 Sistema', 'ing');
@@ -82,7 +82,7 @@
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bp36){ alert('L’app si sta ancora caricando'); return; }
   try{ window.bpInvApi.reload(); }catch(e){}
-  close(); var o = document.createElement('div'); o.id = HID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = HID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="hb-box"><div class="hb-hd"><b>🧰 Centro ordine</b><button type="button" data-x="1" aria-label="Chiudi">✕</button></div><div class="hb-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', function(e){ if(e.target === o || e.target.closest('[data-x]')){ close(); return; } var b = e.target.closest('[data-a]'); if(b) act(b.getAttribute('data-a'), b); });

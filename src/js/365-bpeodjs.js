@@ -100,7 +100,7 @@
   o.querySelector('.eo-day').textContent = nice(S.day);
   if(!S.loaded){ bd.innerHTML = '<div class="eo-wait"><div class="eo-spin"></div>Preparo la serata…</div>'; return; }
   var dough = doughItems(), saved = closings()[S.day];
-  h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl">خدّ نفس، كام رقم وخلصت.</small></p>';
+  h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl" class="bp-arh">خدّ نفس، كام رقم وخلصت.</small></p>';
   if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
   else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
   var yd = shift(S.day, -1); if(S.day === workDay() && !closings()[yd] && Object.keys(closings()).length) h += '<div class="eo-note">🌙 Ieri non hai salvato la chiusura. <button type="button" class="eo-lnk" data-nav="p">Vai a ieri</button></div>';
@@ -178,7 +178,7 @@
   if(!isMgr()){ alert('Solo il responsabile'); return; }
   if(!window.bpInvApi || !window.bpV38 || !window.bp36){ alert('L’app si sta ancora caricando: riprova tra un attimo'); return; }
   try{ window.bpInvApi.reload(); }catch(e){}
-  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o.setAttribute('data-noar', '1');
+  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o;
   o.innerHTML = '<div class="eo-box"><div class="eo-hd"><button type="button" class="eo-x" data-x="1" aria-label="Chiudi">✕</button><div class="eo-ttl"><b>🌙 Chiusura serale</b><div class="eo-dn"><button type="button" data-nav="p" aria-label="giorno prima">‹</button><span class="eo-day"></span><button type="button" data-nav="n" aria-label="giorno dopo">›</button></div></div></div><div class="eo-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', onClick);
@@ -205,7 +205,7 @@
    var roleOk = false; try{ roleOk = !!BP_ROLE; }catch(e){}
    if(!out.length || !roleOk){ if(el) el.remove(); return; }
    var t = '🚫 Finito: ' + out.join(', ');
-   if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'bpOutPill'; el.className = 'no-print'; el.setAttribute('data-noar', '1'); el.onclick = function(){ hideUntil = Date.now() + 30 * 60000; pill(); }; document.body.appendChild(el); }
+   if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'bpOutPill'; el.className = 'no-print'; el; el.onclick = function(){ hideUntil = Date.now() + 30 * 60000; pill(); }; document.body.appendChild(el); }
    if(el.textContent !== t) el.textContent = t;
   }catch(e){}
  }

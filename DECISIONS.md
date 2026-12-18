@@ -1339,3 +1339,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 ## D331 · b38.274 — مشروب المنيو في الوصل/السواق/تعديل الطلب
 - `bpMenuDrink(name)` (059.08). الوصل HTML (`bpRcModsHtml` + سطر INCL. MENU) والحراري (`086` itemInfo + INCL) يعرضوا «Bibita: Fanta». شنطة السواق `bpGoSummary` تضيف «↳ 1 FANTA (menu)».
 - تعديل الطلب (Ordini): البنود المحمّلة بـ «+ Bibita,+ Patatine» تاخد زرار المشروب أيضًا؛ اسم المشروب يتشال من addedIngs ويتحط في `it.drink` (مسارات الحفظ الثلاثة بتكتب `+ X` لو مش Coca).
+
+## D332 · b38.275 — كاميرا الفاتورة من الخزنة
+- `367`: `pick('cash')` + زرار «📷 Scansiona scontrino» في `#csMovesPanel`؛ المعاينة بنفس الربط + اختيار الدفع (cassa/carta/tasca/credito) ← `bp36.saveScan` (جديد في 059.18) يحفظ الشراء ويحدّث المخزون ويسجّل مصروف الخزنة عبر `cassaSync` لو cassa. تدفق الاستمارة القديم في تبويب المشتريات ما اتلمسش (`pick` من غير 'cash' = fillScan زي قبل).
+- b38.275: scheda «🧮 Completa articolo» (367): calcolatrice confezioni + collegamento + «a pezzi/a peso» + vendita in menu; si apre in sequenza prima di «Porta/Salva» per le righe incomplete e col bottone su ogni riga.
+- b38.275 (تكملة): ترجمة مصري للشاشات 363–368 (قاموس B38275 في 059.24: يضيف المفاتيح الجديدة بس)، شيل data-noar من الشاشات دي، تلميحات .bp-arh بتختفي في العربي؛ لوحة الميكروفون #bpVc اتنقلت لفوق ومضغوطة (ما بتغطيش التوتال/حفظ).
