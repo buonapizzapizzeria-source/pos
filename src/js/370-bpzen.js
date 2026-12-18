@@ -151,6 +151,8 @@
   if(a === 'old'){ classicWanted = true; closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
  }
  try{ if(!ls('bp_pz_def2')){ ls('bp_pz_set', '0'); ls('bp_pz_def2', '1'); } }catch(e){}
+ function cover(){ try{ var cl = document.getElementById('bpPZ'); if(!cl){ classicWanted = false; return; } if(!zen && !classicWanted && getComputedStyle(cl).display !== 'none' && !(window.BP_ROLE === 'driver')) openZen(); }catch(e){} }
+ setInterval(cover, 250);
  function openZen(){
   if(zen || !document.body) return;
   try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
@@ -181,7 +183,6 @@
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
    var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
-   var cl = document.getElementById('bpPZ'); if(!cl) classicWanted = false; else if(!zen && !classicWanted && cl.offsetParent !== null && !(window.BP_ROLE === 'driver')) openZen();
    var role = document.body.getAttribute('data-role');
    if(role === 'pizzaiolo' && !autoDone && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;

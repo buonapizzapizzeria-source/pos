@@ -1391,3 +1391,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D345 · b38.288 — Zen هي الافتراضية لكل الأدوار
 - أي فتح لشاشة البيتزايولو (زرار «Schermo pizzaiolo» أو الدور) بيطلّع Zen فوقها؛ «↩︎ Classica» بترجّع القديمة للجلسة الحالية بس. أدوات Zen (ثيم/خط/ملء الشاشة/كلاسيك) مطوية ورا ⚙︎. أدوات الكلاسيك مطوية افتراضياً (مرة واحدة `bp_pz_def2`).
+
+## D346 · b38.289 — إصلاح: Zen مكانتش بتغطي الكلاسيك
+- السبب: الشرط كان `offsetParent !== null` و`#bpPZ` عنصر fixed فـ offsetParent بيرجع null دايماً. اتبدّل بـ getComputedStyle().display + فحص كل 250ms.
