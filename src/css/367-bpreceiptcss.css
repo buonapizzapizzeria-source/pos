@@ -1,0 +1,24 @@
+/* b38.271 · scansione scontrino */
+#bpScanBtn,#bpScanBtn2{width:100%;min-height:52px;margin:0 0 10px;font-size:16px;font-weight:700;border-radius:14px;background:linear-gradient(135deg,#0e9384,#107569)!important;color:#fff!important;border:0!important}
+#bpScanOv{position:fixed;inset:0;z-index:2147483450;background:rgba(16,24,40,.6);display:flex;align-items:flex-end;justify-content:center}
+#bpScanOv .sc-box{width:min(100%,620px);height:92vh;display:flex;flex-direction:column;background:#fff;color:#101828;border-radius:22px 22px 0 0;overflow:hidden}
+#bpScanOv .sc-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eaecf0;font-size:19px}
+#bpScanOv .sc-x2{min-width:44px;min-height:44px;border-radius:12px;border:0;background:#f2f4f7;font-size:16px}
+#bpScanOv .sc-bd{flex:1;overflow:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:start}
+#bpScanOv .sc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px;color:#475467}
+#bpScanOv .sc-top b:first-child{font-size:18px;color:#101828}
+#bpScanOv .sc-c{border:1.5px solid #eaecf0;border-radius:16px;padding:12px;display:grid;gap:8px;background:#f9fafb}
+#bpScanOv .sc-r1{display:grid;grid-template-columns:1fr 44px;gap:8px}
+#bpScanOv input,#bpScanOv select{min-height:46px;font-size:17px;border-radius:12px;border:1.5px solid #d0d5dd;padding:0 10px;width:100%;box-sizing:border-box;background:#fff;color:#101828}
+#bpScanOv .sc-x{min-height:46px;border-radius:12px;border:0;background:#fee4e2;color:#b42318;font-size:16px}
+#bpScanOv .sc-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#bpScanOv label{display:grid;gap:3px;font-size:12.5px;color:#667085;font-weight:600}
+#bpScanOv .sc-s{font-size:15px;font-weight:700;color:#067647}
+#bpScanOv .sc-s.bad{color:#b54708}
+#bpScanOv .sc-sum{padding:10px 12px;border-radius:12px;font-size:15px}
+#bpScanOv .sc-sum.ok{background:#ecfdf3}#bpScanOv .sc-sum.warn{background:#fffaeb;color:#93370d}
+#bpScanOv .sc-go{min-height:58px;border-radius:16px;border:0;background:#12b76a;color:#fff;font-size:18px;font-weight:800}
+#bpScanOv .sc-hint{margin:0;text-align:center;color:#667085;font-size:13.5px}
+#bpScanOv .sc-wait{text-align:center;padding:50px 10px;font-size:17px;font-weight:700;color:#344054}
+#bpScanOv .sc-spin{width:42px;height:42px;margin:0 auto 14px;border:5px solid #eaecf0;border-top-color:#0e9384;border-radius:50%;animation:scSpin 1s linear infinite}
+@keyframes scSpin{to{transform:rotate(360deg)}}
