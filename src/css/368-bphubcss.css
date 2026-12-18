@@ -48,3 +48,10 @@
 
 /* b38.275 · التلميحات العربية المضافة جنب الإيطالي تختفي لما الواجهة تبقى عربي (الترجمة بتغطيها) */
 .bpar .bp-arh{display:none!important}
+
+/* b38.279 · pannello dettatura ridotto a pallino trascinabile (tocca = riapre) */
+#bpVc .mn{background:rgba(255,255,255,.14)!important;width:36px;height:36px;padding:0!important;border-radius:50%!important;font-size:16px!important}
+#bpVc.mini{left:var(--vcl,auto)!important;right:var(--vcr,12px)!important;top:var(--vct,130px)!important;bottom:auto!important;transform:none!important;width:58px!important;height:58px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;gap:0!important;touch-action:none;box-shadow:0 8px 24px #0008,0 0 0 2px rgba(255,255,255,.25)!important}
+#bpVc.mini.on{transform:none!important}
+#bpVc.mini .tx,#bpVc.mini button{display:none!important}
+#bpVc.mini .orb{margin:0!important;width:44px!important;height:44px!important}
