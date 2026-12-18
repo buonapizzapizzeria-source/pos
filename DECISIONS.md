@@ -1424,3 +1424,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D355 · b38.298 — ضبط رد Gemini على وصفة المنتج
 - `372`: بعد التصنيف، لو المنتج اتطابق وليه وصفة (`parseIngredients(prod.description)`): «Con X» لمكوّن في الوصفة = لا شيء، و«Senza X» لمكوّن مش في الوصفة = لا شيء، والمكوّنات المتطابقة بتترجّع بإملاء الوصفة (Pomodoro مش «il pomodoro»)، مع مرادفات (yogurt=bianca، insalate=insalata، peperoncino=piccante). ده بيمنع «Senza piccante» الغلط وتكرار «Insalata/insalate» لما المنصة بتسرد كل المكوّنات. منطق «SOLO CARNE…» الموجود (059.15) ما اتغيرش.
+
+## D356 · b38.299 — مجموعات الوصفة في ضبط رد Gemini
+- في DB وصفة البانينو/البيادينا «Carne, insalate, salse» (مجموعتين). `372` بقى بيفرد «insalate» = Pomodoro + Insalata + Cipolla و«salse» = Salsa bianca + Salsa piccante قبل المقارنة، فـ«Con X» لأي منهم = لا شيء و«Senza X» = حذف صح. كشف التضارب (Con+Senza لنفس المكوّن) بيحصل *قبل* مقارنة الوصفة عشان ما يضيعش. لا تغيير في DB.

@@ -21,7 +21,12 @@
   try{
    var menu = typeof getActiveMenu === 'function' ? getActiveMenu() : null, mi = (menu && typeof gemMatchInfo === 'function') ? gemMatchInfo(it.name, menu) : null, pr = mi && mi.prod;
    if(!pr || !pr.description || typeof parseIngredients !== 'function') return null;
-   var b = parseIngredients(pr.description).map(function(o){ return {c: canon(o), o: clean(o)}; }).filter(function(x){ return x.c; }); return b.length ? b : null;
+   var b = []; parseIngredients(pr.description).forEach(function(o){
+    var n = norm(o);
+    if(/^insalat[ae]$/.test(n)){ b.push({c: 'pomodoro', o: 'Pomodoro'}, {c: 'insalata', o: 'Insalata'}, {c: 'cipolla', o: 'Cipolla'}); } /* «insalate» = pomodoro + insalata + cipolla */
+    else if(/^salse$/.test(n)){ b.push({c: 'bianca', o: 'Salsa bianca'}, {c: 'piccante', o: 'Salsa piccante'}); } /* «salse» = bianca + piccante */
+    else { var c = canon(o); if(c) b.push({c: c, o: clean(o)}); }
+   }); return b.length ? b : null;
   }catch(e){ return null; }
  }
  function inBase(base, x){ var c = canon(x), f = null; base.some(function(b){ if(b.c === c || (c.length > 3 && b.c.indexOf(c) >= 0) || (b.c.length > 3 && c.indexOf(b.c) >= 0)){ f = b; return true; } return false; }); return f; }
@@ -47,11 +52,11 @@
    var mc = t.match(/^con\s+(.+)$/i); if(mc){ put(A, mc[1]); log.push('con→add'); return; }
    put(R, t);
   });
+  /* 4) تضارب */
+  var conflict = R.filter(function(r){ return A.some(function(a){ return canon(a) === canon(r); }); });
+  if(conflict.length){ R = R.filter(function(r){ return conflict.indexOf(r) < 0; }); it.confidence = 'low'; it.__pwarn = '⚠️ تضارب في «' + conflict.join(', ') + '» (مكتوب Con و Senza معاً) · راجع الصف'; log.push('conflict'); }
   var base = baseOf(it);
   if(base){ A = A.filter(function(a){ if(doughOf(a)) return true; if(inBase(base, a)){ log.push('base-add'); return false; } return true; }); var R2 = []; R.forEach(function(r){ var f = inBase(base, r); if(f){ if(!R2.some(function(y){ return norm(y) === norm(f.o); })) R2.push(f.o); } else log.push('base-rem'); }); R = R2; }
-  /* 4) تضارب */
-  var conflict = R.filter(function(r){ return A.some(function(a){ return norm(a) === norm(r); }); });
-  if(conflict.length){ R = R.filter(function(r){ return conflict.indexOf(r) < 0; }); it.confidence = 'low'; it.__pwarn = '⚠️ تضارب في «' + conflict.join(', ') + '» (مكتوب Con و Senza معاً) · راجع الصف'; log.push('conflict'); }
   if(dough){ A = A.filter(function(a){ return !doughOf(a); }); A.unshift(dough); }
   it.added = A; it.removed = R; if(dough) it.dough = dough;
  }
