@@ -1439,3 +1439,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D360 · b38.303 · علامة الشنطة مشتركة
 DB (اتنفّذ بموافقة المستخدم): `alter table public.orders add column if not exists bag_ok_at timestamptz;` — rollback: `alter table public.orders drop column if exists bag_ok_at;`. الكود: `351-bpbagcheck.js` — ok(id) = تعديل معلّق محلي (PEND) وإلا orders[].bag_ok_at؛ set() يحدّث الذاكرة + كل عناصر DOM (`[data-bag]`,`[data-bagchip]`) + حدث `bp-bag-change` (الـ🚗 بيسمعه) + يكتب في DB مع إعادة محاولة لو أوفلاين. bp_bagok القديم بيتنقل مرة واحدة. مفيش اسم للي علّم (عمود واحد بس). كاش: sw v590 · sw-order v326.
+
+## D361 · b38.304 · صور 3 بيتزات
+الصور اتولّدت على Canva وراجعها المستخدم. ملفات: `img/17b94ac7b0.jpg` (Speck Rucola Grana) · `img/98584e42f4.jpg` (Salsiccia e Scamorza) · `img/25d8d7cb7a.jpg` (Salsiccia) 900px للكاشير عبر `374-bpembalias.js` (BP_EMB بمسار ملف)، ومصغّرات 480px في `img/foto-extra.js` لـorder.html (`BP_PHOTOS_X`). لسه بدون صورة: Zola. كاش: sw v591 · sw-order v327.
