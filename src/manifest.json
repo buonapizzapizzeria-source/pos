@@ -3007,6 +3007,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/374-bpembalias.js"
+   ],
+   "open": "<script id=\"bpEmbAliasJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

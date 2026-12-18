@@ -1433,3 +1433,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D358 · b38.301 · إصلاح تينت النوع في الوضع الغامق
 السبب: كروت الأوردر في التطبيق فاتحة دايماً بخط غامق؛ التينت الغامق (prefers-color-scheme) خلّى الخط مش باين. القرار: حذف قاعدة الوضع الغامق من 373. كاش: sw v588 · sw-order v324.
+
+## D359 · b38.302 · ربط صور المشروبات بعد إعادة التسمية
+الصور المدمجة BP_EMB مفاتيحها أسماء المنتجات (lowercase). بعد تسمية المشروبات (Coca Lattina 33cl…) ضاع الربط. الحل: `374-bpembalias.js` يضيف مفاتيح بديلة (لا يكتب فوق مفتاح موجود). 5 مشروبات + Pantera Rosa. بيتزات بدون صورة أصلاً: Salsiccia، Salsiccia e Scamorza، Speck Rucola Grana، Zola. كاش: sw v589 · sw-order v325.
