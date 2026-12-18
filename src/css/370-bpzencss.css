@@ -51,3 +51,4 @@ html.bp-zen-on{overflow:hidden}
 #bpZen .zn-gear[data-a=gear]{margin-inline-start:auto}
 #bpZen .zn-gear[data-a=gear]{margin-inline-start:auto}
 #bpZen .zn-xx{background:#c0392b;color:#fff;border-color:#c0392b}
+@media(min-width:860px){#bpZen .zn-main{grid-template-areas:'side q' 'dg q';grid-template-rows:auto 1fr}#bpZen .zn-side{grid-area:side;position:static}#bpZen .zn-q{grid-area:q}#bpZen .zn-dg{grid-area:dg}}
