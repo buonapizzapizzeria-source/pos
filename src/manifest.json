@@ -1412,6 +1412,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/364-bprecautocss.css"
+   ],
+   "open": "<style id=\"bpRecAutoCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2868,6 +2876,14 @@
     "js/363-bpdriversettlejs.js"
    ],
    "open": "<script id=\"bpDrvSettleJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/364-bprecautojs.js"
+   ],
+   "open": "<script id=\"bpRecAutoJs\">",
    "tail": "</script>\n"
   },
   {
