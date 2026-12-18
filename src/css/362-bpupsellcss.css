@@ -1,0 +1,14 @@
+/* b38.258 · شريط اقتراحات البيع تحت السلة + كارت الضبط في الإعدادات */
+#bpUpsell{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:6px 8px;border:1.5px dashed #f79009;border-radius:12px;background:#fffaeb;color:#101828}
+#bpUpsell .up-l{font-size:16px}
+#bpUpsell button{min-height:36px;padding:4px 10px;border-radius:10px;border:1.5px solid #f79009;background:#fff;color:#7a2e0e;font-size:13px;font-weight:700;line-height:1.15}
+#bpUpsell button b{color:#b54708;margin-inline-start:4px}
+#bpUpsell button.up-x{margin-inline-start:auto;min-width:36px;padding:4px 8px;border-color:#d0d5dd;color:#667085;background:#f9fafb}
+#bpUpCfg{display:grid;gap:8px}
+#bpUpCfg .up-note{font-size:13px;color:#667085}
+#bpUpCfg .up-rule{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid #e4e7ec;border-radius:10px}
+#bpUpCfg .up-rule.off{opacity:.55}
+#bpUpCfg .up-rule>span{flex:1 1 100%;font-weight:700}
+#bpUpCfg .up-form{display:grid;gap:6px}
+#bpUpCfg .up-form label{display:grid;gap:2px;font-size:13px;font-weight:700}
+@media print{#bpUpsell{display:none!important}}

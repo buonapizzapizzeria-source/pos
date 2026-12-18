@@ -1396,6 +1396,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/362-bpupsellcss.css"
+   ],
+   "open": "<style id=\"bpUpsellCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2836,6 +2844,14 @@
     "js/360-bpordmorejs.js"
    ],
    "open": "<script id=\"bpOrdMoreJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/362-bpupselljs.js"
+   ],
+   "open": "<script id=\"bpUpsellJs\">",
    "tail": "</script>\n"
   },
   {
