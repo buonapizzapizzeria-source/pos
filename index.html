@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.264 (تسوية السواقين: سجل دفعات الكاش) -->
+<!-- BUILD: voice-v2026-12-18-b38.265 (آيفون: الصفحة مش بتنط لفوق بعد اللمس) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.264";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.265";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.264
+ POS Pro v94 · b38.265
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -24924,15 +24924,19 @@ openCartIngModal = function(key){
  more.innerHTML = '<div class="sheet">' + sheet + '</div>';
  }
  nav.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]'); if(g){ safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); return; }
  if(e.target.closest('[data-more]')) more.classList.toggle('hidden');
  };
  more.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]');
  if(g){ more.classList.add('hidden'); safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); }
  else if(e.target === more) more.classList.add('hidden');
  };
- if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
+ /* b38.265: lo scroll in cima solo se cambia davvero scheda (o si tocca la barra in basso): prima OGNI switchTab('new') richiamato da un tocco sul menu riportava la pagina in cima (iPhone: «salta su» dopo ogni tocco) */
+ var lastTabName = null;
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ if(name !== lastTabName || Date.now() - (window.__bpNavTapAt || 0) < 900) window.scrollTo({top: 0}); }catch(e){} lastTabName = name; return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  /* b38.165: mentre si scorre i contatori della barra aspettano (li ricalcolava su tutti gli ordini ogni 600ms) */
  var navScAt = 0; document.addEventListener('scroll', function(){ navScAt = Date.now(); }, {passive: true, capture: true});
@@ -59977,13 +59981,16 @@ try{(function(){
  var saved = null, until = 0, moved = false;
  function grid(){ return document.getElementById('bpmGrid'); }
  document.addEventListener('scroll', function(e){
-  var el = e.target, g = grid(); if(!el || el.nodeType !== 1 || !g) return;
+  var el = e.target, g = grid(); if(!el || !g) return;
   if(Date.now() < until){ return; }
-  if(el === g || el.contains(g)) saved = {el: el, top: el.scrollTop};
+  if(el.nodeType === 9){ saved = {win: true, top: window.pageYOffset || document.documentElement.scrollTop || 0}; return; } /* b38.265: su iPhone scorre la pagina intera */
+  if(el.nodeType === 1 && (el === g || el.contains(g))) saved = {el: el, top: el.scrollTop};
  }, true);
  ['touchmove', 'wheel'].forEach(function(n){ document.addEventListener(n, function(){ if(Date.now() < until) moved = true; }, {capture: true, passive: true}); });
  function restore(){
-  if(moved || !saved || !saved.el.isConnected || saved.top < 40) return;
+  if(moved || !saved || saved.top < 40) return;
+  if(saved.win){ var y = window.pageYOffset || document.documentElement.scrollTop || 0; if(y < saved.top - 40) window.scrollTo(0, saved.top); return; }
+  if(!saved.el.isConnected) return;
   if(saved.el.scrollTop < saved.top - 40) saved.el.scrollTop = saved.top;
  }
  function hit(){

@@ -191,15 +191,19 @@
  more.innerHTML = '<div class="sheet">' + sheet + '</div>';
  }
  nav.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]'); if(g){ safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); return; }
  if(e.target.closest('[data-more]')) more.classList.toggle('hidden');
  };
  more.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]');
  if(g){ more.classList.add('hidden'); safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); }
  else if(e.target === more) more.classList.add('hidden');
  };
- if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
+ /* b38.265: lo scroll in cima solo se cambia davvero scheda (o si tocca la barra in basso): prima OGNI switchTab('new') richiamato da un tocco sul menu riportava la pagina in cima (iPhone: «salta su» dopo ogni tocco) */
+ var lastTabName = null;
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ if(name !== lastTabName || Date.now() - (window.__bpNavTapAt || 0) < 900) window.scrollTo({top: 0}); }catch(e){} lastTabName = name; return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  /* b38.165: mentre si scorre i contatori della barra aspettano (li ricalcolava su tutti gli ordini ogni 600ms) */
  var navScAt = 0; document.addEventListener('scroll', function(){ navScAt = Date.now(); }, {passive: true, capture: true});
