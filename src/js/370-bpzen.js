@@ -40,9 +40,14 @@
   }catch(e){}
   return null;
  }
+ function dt(i){ /* نوع العجينة: int / sg / nor */
+  var t = String(i.product_name || '') + ' ' + String(i.notes || '') + ' ' + String(i.note || '');
+  try{ ['addedIngs', 'added', 'mods', 'extras'].forEach(function(k){ var v = i[k]; if(v) t += ' ' + (Array.isArray(v) ? v.map(function(x){ return typeof x === 'string' ? x : (x && x.name) || ''; }).join(' ') : String(v)); }); }catch(e){}
+  if(/glutin|gluten|celiac/i.test(t)) return 'sg'; if(/integrale/i.test(t)) return 'int'; return 'nor';
+ }
  function countsOf(o){
-  var c = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0}, its = H().itemsOf(o.id).filter(function(i){ return !isSvc(i); });
-  its.forEach(function(i){ var k = cls(i); if(k) c[k] += qty(i); });
+  var c = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0, d: {piz: {nor: 0, int: 0, sg: 0}, fam: {nor: 0, int: 0, sg: 0}, calz: {nor: 0, int: 0, sg: 0}}}, its = H().itemsOf(o.id).filter(function(i){ return !isSvc(i); });
+  its.forEach(function(i){ var k = cls(i); if(k){ c[k] += qty(i); if(c.d[k]) c.d[k][dt(i)] += qty(i); } });
   try{
    var t = bpFryDrink(its), oth = 0;
    Object.keys(t.friN || {}).forEach(function(n){ if(/panzerott/i.test(n)) return; if(!/patatin/i.test(n)) oth += t.friN[n]; });
@@ -52,30 +57,33 @@
  }
  function sumRe(m, re){ var n = 0; Object.keys(m || {}).forEach(function(k){ if(re.test(k)) n += m[k]; }); return n; }
  function radar(ords){
-  var t = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0};
-  ords.forEach(function(o){ var c = countsOf(o); Object.keys(t).forEach(function(k){ t[k] += c[k]; }); });
+  var t = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0, d: {piz: {nor: 0, int: 0, sg: 0}, fam: {nor: 0, int: 0, sg: 0}, calz: {nor: 0, int: 0, sg: 0}}};
+  ords.forEach(function(o){ var c = countsOf(o); Object.keys(t).forEach(function(k){ if(k !== 'd') t[k] += c[k]; }); ['piz', 'fam', 'calz'].forEach(function(k){ ['nor', 'int', 'sg'].forEach(function(y){ t.d[k][y] += c.d[k][y]; }); }); });
   return t;
  }
- function dough(need){
+ function needsOf(r){ var n = {nor: 0, int: 0, sg: 0}; ['piz', 'fam', 'calz'].forEach(function(k){ var m = k === 'fam' ? 3 : 1; ['nor', 'int', 'sg'].forEach(function(y){ n[y] += r.d[k][y] * m; }); }); return n; }
+ function dough(needs){
   var inv = []; try{ inv = window.bpInvApi ? window.bpInvApi.list() : []; }catch(e){}
   return inv.filter(function(i){ return /^impasto\b/i.test(String(i.name || '')); }).map(function(i){
-   var stock = Math.round((Number(i.stock) || 0) * 10) / 10, isPz = /pizza/i.test(i.name), n = isPz ? need : 0;
-   return {name: String(i.name), stock: stock, need: n, left: Math.round((stock - n) * 10) / 10, min: Number(i.min_alert) || 0, isPz: isPz};
+   var nm = String(i.name || ''), ty = /glutin|gluten|senza/i.test(nm) ? 'sg' : (/integrale/i.test(nm) ? 'int' : (/pizza/i.test(nm) ? 'nor' : null));
+   var stock = Math.round((Number(i.stock) || 0) * 10) / 10, isPz = !!ty, n = ty ? needs[ty] : 0;
+   return {name: nm, stock: stock, need: n, left: Math.round((stock - n) * 10) / 10, min: Number(i.min_alert) || 0, isPz: isPz};
   });
  }
 
  /* ---------- HTML ---------- */
- function tile(k, n, ico, lab, cls2){ return '<div class="zn-tile ' + cls2 + (n ? '' : ' zero') + '"><i>' + ico + '</i><b>' + n + '</b><span>' + lab + '</span></div>'; }
+ function subOf(d){ if(!d || (!d.int && !d.sg)) return ''; return '<em class="zn-sub">' + (d.nor ? '<u>' + d.nor + ' normali</u>' : '') + (d.int ? '<u class="i">🌾 ' + d.int + ' integrale</u>' : '') + (d.sg ? '<u class="g">🚫 ' + d.sg + ' senza glutine</u>' : '') + '</em>'; }
+ function tile(k, n, ico, lab, cls2, d){ return '<div class="zn-tile ' + cls2 + (n ? '' : ' zero') + '"><i>' + ico + '</i><b>' + n + '</b><span>' + lab + '</span>' + subOf(d) + '</div>'; }
  function sideHtml(ords){
-  var r = radar(ords), need = r.piz + r.calz + r.fam * 3, d = dough(need), h = '';
-  h += '<div class="zn-sec">Radar</div><div class="zn-rad">' + tile('piz', r.piz, '🍕', 'Pizze', 'c-piz') + tile('fam', r.fam, '🍕🍕', 'Famiglia · Maxi', 'c-fam') + tile('calz', r.calz, '🥟', 'Calzoni', 'c-calz') + '</div>';
+  var r = radar(ords), d = dough(needsOf(r)), h = '';
+  h += '<div class="zn-sec">Radar</div><div class="zn-rad">' + tile('piz', r.piz, '🍕', 'Pizze', 'c-piz', r.d.piz) + tile('fam', r.fam, '🍕🍕', 'Famiglia · Maxi', 'c-fam', r.d.fam) + tile('calz', r.calz, '🥟', 'Calzoni', 'c-calz', r.d.calz) + '</div>';
   h += '<div class="zn-rad two">' + tile('pat', r.pat, '🍟', 'Patatine', 'c-pat') + tile('panz', r.panz, '🫓', 'Panzerotti', 'c-panz') + '</div>';
   var sm = []; if(r.pan) sm.push('🥪 ' + r.pan + ' panini'); if(r.pia) sm.push('🫓 ' + r.pia + ' piadine'); if(r.frx) sm.push('🍗 ' + r.frx + ' altri fritti');
   h += '<div class="zn-small">' + (sm.length ? sm.join(' · ') : 'Panini · piadine · altri fritti: niente') + '</div>';
   return h;
  }
  function doughHtml(ords){
-  var r = radar(ords), need = r.piz + r.calz + r.fam * 3, d = dough(need), h = '';
+  var r = radar(ords), d = dough(needsOf(r)), h = '';
   h += '<div class="zn-sec">Impasto</div><div class="zn-dough">';
   if(!d.length) h += '<div class="zn-note">Nessun articolo «Impasto» in magazzino.</div>';
   d.forEach(function(x){
@@ -88,6 +96,7 @@
  function destChip(o){ var d = H().dest(o); return '<span class="zn-dst">' + d.ico + ' ' + E(d.lab) + '</span>'; }
  function sumChips(c){
   var a = []; [['piz', '🍕'], ['fam', '🍕🍕'], ['calz', '🥟'], ['panz', '🫓'], ['pan', '🥪'], ['pia', '🫓']].forEach(function(p){ if(c[p[0]]) a.push('<span class="zn-ch">' + c[p[0]] + ' ' + p[1] + '</span>'); });
+  try{ var ti = 0, tg = 0; ['piz', 'fam', 'calz'].forEach(function(k){ ti += c.d[k].int; tg += c.d[k].sg; }); if(ti) a.push('<span class="zn-ch zn-ci">🌾 ' + ti + '</span>'); if(tg) a.push('<span class="zn-ch zn-cg">🚫 ' + tg + ' SG</span>'); }catch(e){}
   return a.join('');
  }
  function linesHtml(o){
