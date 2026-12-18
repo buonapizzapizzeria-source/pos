@@ -1354,3 +1354,6 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - SQL منفَّذ (sql/track_live_01.sql، رجوع: track_live_01_rollback.sql): `get_order_tracking` بتضيف `dest` (عنوان الطلب، فقط In consegna) و`live_on` (shop_settings.features.live_track، الافتراضي true).
 - `track.html`: خريطة داكنة (CARTO)، علامة 🛵 تتحرك بنعومة، 🏠 للوجهة (Nominatim)، طريق + دقايق وصول (OSRM)، رسالة «اقترب/وصل» (<450م / <120م) تطلب من الزبون ينتظر برّه. تختفي لو المفتاح مقفول.
 - الإعدادات: «🛵 خريطة التتبع الحية للزبون» (features.live_track). خريطة Autisti عند المدير بقت داكنة.
+
+## D335 · b38.278 — زرار «Ricentra» 🎯 على الخريطتين
+- track.html: لو الزبون حرّك/زوّم الخريطة بإيده، المتابعة التلقائية بتقف وبيظهر زرار 🎯 يرجّعه للسواق + الطريق. عند المدير (177): زرار 🎯 دايم على خريطة Autisti.

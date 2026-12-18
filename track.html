@@ -292,6 +292,12 @@ async function liveMap0(o){
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap · © CARTO'}).addTo(LM.map);
     LM.mk = L.marker(pt, {icon: L.divIcon({className: '', html: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-c">🛵</div></div>', iconSize: [46, 46], iconAnchor: [23, 23]}), zIndexOffset: 1000}).addTo(LM.map);
     LM.cur = pt;
+    LM.free = false;
+    LM.map.on('dragstart zoomstart', function(){ LM.free = true; if(LM.re) LM.re.style.display = 'flex'; });
+    LM.re = document.createElement('button'); LM.re.type = 'button'; LM.re.id = 'lvRe'; LM.re.innerHTML = '🎯 <span>Ricentra</span>';
+    LM.re.style.cssText = 'position:absolute;top:12px;right:12px;z-index:900;display:none;align-items:center;gap:6px;border:0;border-radius:22px;padding:9px 14px;background:#fffdf7;color:#2a1b00;font:700 13px inherit;box-shadow:0 6px 18px #0009;cursor:pointer';
+    LM.re.onclick = function(){ LM.free = false; LM.re.style.display = 'none'; if(LM.line) LM.map.flyToBounds(LM.line.getBounds().pad(.25), {duration: .9, maxZoom: 17}); else LM.map.flyTo(LM.cur || pt, 16, {duration: .9}); };
+    document.getElementById('lvMap').parentNode.appendChild(LM.re);
   } else {
     /* scorrimento fluido del motorino */
     var a = LM.cur || pt, b = pt, t0 = performance.now(); LM.cur = b;
@@ -336,7 +342,7 @@ async function liveMap0(o){
         var mins = Math.max(1, Math.round(rt.duration / 60)), em = document.getElementById('lvEm'), ee = document.getElementById('lvEta');
         if(em) em.textContent = mins; if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
-        LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17});
+        if(!LM.free) LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17});
       }
     }catch(e){}
   } else if(!LM.dest && !LM.fit){ LM.fit = 1; }
@@ -347,7 +353,7 @@ async function liveMap0(o){
       var rr = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=' + pt[0] + '&lon=' + pt[1] + '&accept-language=it');
       var jj = await rr.json(), ad = jj && jj.address || {};
       LM.street = ad.road || ad.pedestrian || ad.suburb || ''; paint();
-      if(!LM.dest) LM.map.panTo(pt, {animate: true});
+      if(!LM.dest && !LM.free) LM.map.panTo(pt, {animate: true});
     }catch(e){}
   }
 }

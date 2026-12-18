@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.277";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.278";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1492,7 +1492,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.277
+ POS Pro v94 · b38.278
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -44625,7 +44625,8 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false; }
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false;
+   var RC=L.control({position:'topright'}); RC.onAdd=function(){ var b=L.DomUtil.create('button','dr-recenter'); b.type='button'; b.title='Ricentra'; b.innerHTML='🎯'; b.style.cssText='width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px #0005;font-size:20px;cursor:pointer'; L.DomEvent.disableClickPropagation(b); b.onclick=function(){ var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],16,{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[40,40],duration:.8}); }; return b; }; RC.addTo(map); }
   map.invalidateSize();
   var seen={}, pts=[];
   list.forEach(function(d){
