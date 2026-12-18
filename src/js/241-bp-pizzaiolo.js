@@ -48,6 +48,7 @@ async function doneAll(o){
   var rk = reqKeys(o); o.pz_done = rk; lset('p' + o.id, rk);
   try{ var r = await sb.from('orders').update({pz_done: rk}).eq('id', o.id); if(colErr(r)) colMissing = true; }catch(e){ console.warn('[pz] doneAll', e); }
 }
+async function undoDone(o, prev){ var a = Array.isArray(prev) ? prev : []; o.pz_done = a; lset('p' + o.id, a); try{ var r = await sb.from('orders').update({pz_done: a}).eq('id', o.id); if(colErr(r)) colMissing = true; }catch(e){ console.warn('[pz] undo', e); } } /* b38.284: usata da Pizzaiolo Zen */
 async function finalize(o){
   var st = stOf(o);
   if(st === 'Completato' || st === 'Annullato' || st === 'In consegna') return;
@@ -453,7 +454,7 @@ function init(){
   if(hasDoc){ try{ var opened = false, chk = function(){ if(document.body && document.body.getAttribute('data-role') === 'pizzaiolo' && !opened){ opened = true; setTimeout(openPZ, 300); } else if(document.body && document.body.getAttribute('data-role') !== 'pizzaiolo'){ opened = false; } };
     new MutationObserver(chk).observe(document.body, {attributes: true, attributeFilter: ['data-role']}); chk(); }catch(e){ console.warn('[pz] role watch', e); } }
 }
-window.__pz = {h: {pzLines: pzLines, lineKey: lineKey, doneArr: doneArr, targetMs: targetMs, dest: dest, stOf: stOf, allOrders: allOrders, itemsOf: itemsOf, hhmm: hhmm, E: E, ls: ls, findOrder: findOrder, toast: toastMsg}, model: model, buildHtml: buildHtml, toggle: toggle, doneArr: doneArr, allDone: allDone, reqKeys: reqKeys, dest: dest, init: init, flags: function(){ return {colMissing: colMissing}; }};
+window.__pz = {doneAll: doneAll, finalize: finalize, undoDone: undoDone, h: {pzLines: pzLines, lineKey: lineKey, doneArr: doneArr, targetMs: targetMs, dest: dest, stOf: stOf, allOrders: allOrders, itemsOf: itemsOf, hhmm: hhmm, E: E, ls: ls, findOrder: findOrder, toast: toastMsg}, model: model, buildHtml: buildHtml, toggle: toggle, doneArr: doneArr, allDone: allDone, reqKeys: reqKeys, dest: dest, init: init, flags: function(){ return {colMissing: colMissing}; }};
 /* conteggi per la barra in basso: pezzi ancora da fare */
 window.bpPzPending = function(){ var now = Date.now(), n = 0; model().forEach(function(x){ if(urg(x, now) === 'done') return; x.lines.forEach(function(i, k){ if(x.d.indexOf(lineKey(i, k)) < 0) n += Number(i.quantity || 1); }); }); return n; };
 window.bpKPending = function(){ var n = 0; allOrders().forEach(function(o){

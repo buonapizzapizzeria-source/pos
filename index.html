@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.283";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.284";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1494,7 +1494,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.283
+ POS Pro v94 · b38.284
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9592,6 +9592,55 @@ html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
 
 /* b38.280 · mappa scura senza chiave: tessere OpenStreetMap con filtro */
 .bp-dark{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
+</style>
+<style id="bpZenCss">/* b38.284 · Pizzaiolo Zen: colori morbidi (né bianco puro né nero), chiaro/scuro/auto, testo regolabile */
+#bpZen{--bg:#f3ead9;--card:#fffaf0;--ink:#2e2a22;--mut:#7b705e;--line:#e4d7bd;--acc:#e08a3c;--ok:#4f9d69;--okbg:#d8efdf;--warn:#c98a14;--warnbg:#fbe9bd;--bad:#c9473f;--badbg:#f7d3cf;
+ --piz:#f7bfae;--fam:#f7d99a;--calz:#bfe3bf;--pat:#fbe38f;--panz:#f9cfa6;--tileink:#3a2a1c;
+ position:fixed;inset:0;z-index:2147483600;background:var(--bg);color:var(--ink);font-size:calc(16px * var(--zf,1));font-family:inherit;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+#bpZen[data-th=dark]{--bg:#232838;--card:#2f364a;--ink:#efe9dd;--mut:#aaa595;--line:#434b63;--acc:#f0a35a;--ok:#7bc795;--okbg:#2c4a3a;--warn:#e9b44c;--warnbg:#51421f;--bad:#ef8b83;--badbg:#573030;
+ --piz:#8a5648;--fam:#8a7340;--calz:#4f7a52;--pat:#8d7b30;--panz:#8b6038;--tileink:#fff6e8}
+@media(prefers-color-scheme:dark){#bpZen[data-th=auto]{--bg:#232838;--card:#2f364a;--ink:#efe9dd;--mut:#aaa595;--line:#434b63;--acc:#f0a35a;--ok:#7bc795;--okbg:#2c4a3a;--warn:#e9b44c;--warnbg:#51421f;--bad:#ef8b83;--badbg:#573030;
+ --piz:#8a5648;--fam:#8a7340;--calz:#4f7a52;--pat:#8d7b30;--panz:#8b6038;--tileink:#fff6e8}}
+#bpZen *{box-sizing:border-box}
+#bpZen .zn-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px;flex-wrap:wrap}
+#bpZen .zn-ti{font-weight:800;font-size:1.25em;flex:1 1 auto}
+#bpZen .zn-ck{font-weight:800;font-size:1.6em;letter-spacing:1px;color:var(--mut)}
+#bpZen .zn-tools{display:flex;gap:6px;align-items:center;flex:1 1 100%;flex-wrap:wrap}
+#bpZen .zn-tools .sp{width:8px}
+#bpZen .zn-tools button{min-height:44px;min-width:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-weight:700;font-size:.95em;padding:6px 12px}
+#bpZen .zn-tools button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+#bpZen .zn-scroll{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 90px)}
+#bpZen .zn-main{display:grid;grid-template-columns:1fr;gap:16px;max-width:1180px;margin:0 auto}
+@media(min-width:860px){#bpZen .zn-main{grid-template-columns:minmax(320px,40%) 1fr;align-items:start}#bpZen .zn-side{position:sticky;top:0}}
+#bpZen .zn-sec{font-weight:800;color:var(--mut);letter-spacing:.6px;text-transform:uppercase;font-size:.8em;margin:10px 2px 8px}
+#bpZen .zn-rad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#bpZen .zn-rad.two{grid-template-columns:repeat(2,1fr);margin-top:10px}
+#bpZen .zn-tile{border-radius:22px;padding:12px 8px;text-align:center;color:var(--tileink);display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+#bpZen .zn-tile i{font-style:normal;font-size:1.3em;line-height:1.1}#bpZen .zn-tile b{font-size:3em;line-height:1;font-weight:900}#bpZen .zn-tile span{font-size:.82em;font-weight:700;opacity:.85}
+#bpZen .zn-tile.zero{opacity:.45}
+#bpZen .c-piz{background:var(--piz)}#bpZen .c-fam{background:var(--fam)}#bpZen .c-calz{background:var(--calz)}#bpZen .c-pat{background:var(--pat)}#bpZen .c-panz{background:var(--panz)}
+#bpZen .zn-small{margin-top:10px;color:var(--mut);font-size:.88em;font-weight:600}
+#bpZen .zn-dough{display:flex;flex-direction:column;gap:8px}
+#bpZen .zn-d{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px}
+#bpZen .zn-d .n{flex:1 1 auto;font-weight:800}#bpZen .zn-d .v{text-align:center;min-width:56px}#bpZen .zn-d .v b{display:block;font-size:1.6em;line-height:1}#bpZen .zn-d .v small{color:var(--mut);font-size:.72em;font-weight:700}
+#bpZen .zn-d.ok{border-color:var(--ok);background:var(--okbg)}#bpZen .zn-d.warn{border-color:var(--warn);background:var(--warnbg)}#bpZen .zn-d.bad{border-color:var(--bad);background:var(--badbg)}
+#bpZen .zn-note,#bpZen .zn-empty{color:var(--mut);font-weight:700;padding:14px;text-align:center}
+#bpZen .zn-empty{font-size:1.4em;padding:50px 10px}#bpZen .zn-empty small{font-size:.6em;font-weight:600}
+#bpZen .zn-o{background:var(--card);border:2px solid var(--line);border-radius:22px;margin-bottom:12px;overflow:hidden}
+#bpZen .zn-o.first{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+#bpZen .zn-o.fresh{animation:znf 1.2s ease-out 2}@keyframes znf{50%{background:color-mix(in srgb,var(--acc) 22%,var(--card))}}
+#bpZen .zn-hd{padding:12px 14px;cursor:pointer;background:transparent;color:inherit}
+#bpZen .r1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#bpZen .r1 .id{font-size:1.5em}
+#bpZen .zn-dst{background:var(--bg);border-radius:12px;padding:3px 9px;font-weight:700;font-size:.85em}
+#bpZen .tm{font-weight:800;color:var(--acc)}#bpZen .cu{color:var(--mut);font-weight:700}
+#bpZen .r2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}#bpZen .zn-ch{background:var(--bg);border-radius:12px;padding:4px 10px;font-weight:800;font-size:1.05em}#bpZen .nm{color:var(--mut);font-weight:600;font-size:.9em}
+#bpZen .r3{display:flex;align-items:center;justify-content:space-between;margin-top:8px}#bpZen .hint{color:var(--mut);font-size:.78em;font-weight:600}
+#bpZen .zn-ok{min-height:46px;border:0;border-radius:16px;background:var(--okbg);color:var(--ok);font-weight:800;font-size:1em;padding:8px 18px;border:2px solid var(--ok)}
+#bpZen .zn-b{display:none;border-top:2px dashed var(--line);padding:10px 14px 14px}#bpZen .zn-o.open .zn-b{display:block}
+#bpZen .zn-l{display:flex;gap:10px;padding:6px 0}#bpZen .zn-l>b{font-size:1.3em;min-width:34px}#bpZen .zn-l .t{font-weight:800;font-size:1.15em}#bpZen .zn-l .m{color:var(--mut);font-weight:600;font-size:.92em}#bpZen .zn-l em{font-style:normal;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:1px 7px;font-size:.7em;font-weight:800}
+#bpZen .zn-nt{margin-top:8px;background:var(--warnbg);border-radius:14px;padding:8px 12px;font-weight:700}
+#bpZen .zn-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-weight:700;box-shadow:0 8px 24px #0006}
+#bpZen .zn-toast button{border:0;border-radius:12px;background:var(--acc);color:#2b1a05;font-weight:800;padding:8px 14px;min-height:40px}
+html.bp-zen-on{overflow:hidden}
 </style>
 <script id="bpCssEarlyJs">/* b38.143 · CSS in testa al <body> (passo 3 «ثبات الواجهة»).
    Tutti i blocchi <style> che prima stavano DOPO #app ora sono qui, nello stesso ordine:
@@ -47242,6 +47291,7 @@ async function doneAll(o){
   var rk = reqKeys(o); o.pz_done = rk; lset('p' + o.id, rk);
   try{ var r = await sb.from('orders').update({pz_done: rk}).eq('id', o.id); if(colErr(r)) colMissing = true; }catch(e){ console.warn('[pz] doneAll', e); }
 }
+async function undoDone(o, prev){ var a = Array.isArray(prev) ? prev : []; o.pz_done = a; lset('p' + o.id, a); try{ var r = await sb.from('orders').update({pz_done: a}).eq('id', o.id); if(colErr(r)) colMissing = true; }catch(e){ console.warn('[pz] undo', e); } } /* b38.284: usata da Pizzaiolo Zen */
 async function finalize(o){
   var st = stOf(o);
   if(st === 'Completato' || st === 'Annullato' || st === 'In consegna') return;
@@ -47647,7 +47697,7 @@ function init(){
   if(hasDoc){ try{ var opened = false, chk = function(){ if(document.body && document.body.getAttribute('data-role') === 'pizzaiolo' && !opened){ opened = true; setTimeout(openPZ, 300); } else if(document.body && document.body.getAttribute('data-role') !== 'pizzaiolo'){ opened = false; } };
     new MutationObserver(chk).observe(document.body, {attributes: true, attributeFilter: ['data-role']}); chk(); }catch(e){ console.warn('[pz] role watch', e); } }
 }
-window.__pz = {h: {pzLines: pzLines, lineKey: lineKey, doneArr: doneArr, targetMs: targetMs, dest: dest, stOf: stOf, allOrders: allOrders, itemsOf: itemsOf, hhmm: hhmm, E: E, ls: ls, findOrder: findOrder, toast: toastMsg}, model: model, buildHtml: buildHtml, toggle: toggle, doneArr: doneArr, allDone: allDone, reqKeys: reqKeys, dest: dest, init: init, flags: function(){ return {colMissing: colMissing}; }};
+window.__pz = {doneAll: doneAll, finalize: finalize, undoDone: undoDone, h: {pzLines: pzLines, lineKey: lineKey, doneArr: doneArr, targetMs: targetMs, dest: dest, stOf: stOf, allOrders: allOrders, itemsOf: itemsOf, hhmm: hhmm, E: E, ls: ls, findOrder: findOrder, toast: toastMsg}, model: model, buildHtml: buildHtml, toggle: toggle, doneArr: doneArr, allDone: allDone, reqKeys: reqKeys, dest: dest, init: init, flags: function(){ return {colMissing: colMissing}; }};
 /* conteggi per la barra in basso: pezzi ancora da fare */
 window.bpPzPending = function(){ var now = Date.now(), n = 0; model().forEach(function(x){ if(urg(x, now) === 'done') return; x.lines.forEach(function(i, k){ if(x.d.indexOf(lineKey(i, k)) < 0) n += Number(i.quantity || 1); }); }); return n; };
 window.bpKPending = function(){ var n = 0; allOrders().forEach(function(o){
@@ -61652,6 +61702,191 @@ try{(function(){
  window.bpMenuSwap = swap; window.bpMenuTwin = twin;
  if(typeof bpCartAfter === 'function') bpCartAfter(function(){ try{ decorate(); }catch(e){ console.error(e); } });
 }catch(e){ console.error('menuswap', e); } })();
+</script>
+<script id="bpZenJs">/* b38.284 · «Pizzaiolo Zen»: schermata nuova, calma e leggibile, per chi ha le mani in pasta.
+   Radar del lavoro + impasto + coda ordini (chiusi di default). Non sostituisce la schermata vecchia (bpPZ): ci si passa con un pulsante.
+   «Pronto» = come il pizzaiolo vecchio: segna le sue pizze e, se in cucina non c'è lavoro (kebab…), l'ordine diventa Pronto per la cassa. */
+(function(){ try{
+ if(window.__bpZen) return; window.__bpZen = 1;
+ var ID = 'bpZen', K_T = 'bp_zen_theme', K_F = 'bp_zen_fs', K_OFF = 'bp_zen_off';
+ var zen = null, tick = 0, sig = '', seen = null, openSet = {}, undo = null, undoT = 0, wake = null, newIds = {};
+ function $(s, r){ return (r || document).querySelector(s); }
+ function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+ function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+ function PZ(){ return window.__pz || null; }
+ function H(){ return PZ() && PZ().h; }
+ function pad(n){ return (n < 10 ? '0' : '') + n; }
+ function hhmm(ms){ var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+ function isSvc(i){ try{ return bpIsSvc(i.product_name); }catch(e){ return false; } }
+ function qty(i){ return Number(i.quantity || 1) || 1; }
+
+ /* ---------- dati ---------- */
+ function startOf(o){ var tg = H().targetMs(o); return isNaN(tg.ms) ? (o.created_at ? new Date(o.created_at).getTime() : Date.now()) : tg.ms; }
+ function list(){
+  var h = H(), z = PZ(), out = []; if(!h) return out;
+  h.allOrders().forEach(function(o){
+   var s = h.stOf(o); if(s !== 'Nuovo' && s !== 'In preparazione') return;
+   try{ if(getOrderUrgencyMeta(o).type === 'future') return; }catch(e){}
+   if(!z.reqKeys(o).length || z.allDone(o)) return;
+   out.push(o);
+  });
+  out.sort(function(a, b){ return startOf(a) - startOf(b); });
+  return out;
+ }
+ function cls(i){
+  try{
+   var nm = String(i.product_name || ''), wc = bpWorkCat(i);
+   if(wc.k === 'servizio' || wc.k === 'bustina' || wc.k === 'bevanda' || wc.k === 'dolce') return null;
+   if(/calzon/i.test(nm)) return 'calz';
+   if(wc.k === 'pizza') return /maxi/i.test(String(i.size || '')) ? 'fam' : 'piz';
+   if(wc.panz || /panzerott/i.test(nm)) return 'panz';
+   if(wc.k === 'panino' && !wc.box) return /piadin/i.test(nm) ? 'pia' : 'pan';
+  }catch(e){}
+  return null;
+ }
+ function countsOf(o){
+  var c = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0}, its = H().itemsOf(o.id).filter(function(i){ return !isSvc(i); });
+  its.forEach(function(i){ var k = cls(i); if(k) c[k] += qty(i); });
+  try{
+   var t = bpFryDrink(its), oth = 0;
+   Object.keys(t.friN || {}).forEach(function(n){ if(/panzerott/i.test(n)) return; if(!/patatin/i.test(n)) oth += t.friN[n]; });
+   c.frx = oth; c.pat = Math.max(0, (t.fri || 0) - oth - sumRe(t.friN, /panzerott/i));
+  }catch(e){}
+  return c;
+ }
+ function sumRe(m, re){ var n = 0; Object.keys(m || {}).forEach(function(k){ if(re.test(k)) n += m[k]; }); return n; }
+ function radar(ords){
+  var t = {piz: 0, fam: 0, calz: 0, pan: 0, pia: 0, panz: 0, pat: 0, frx: 0};
+  ords.forEach(function(o){ var c = countsOf(o); Object.keys(t).forEach(function(k){ t[k] += c[k]; }); });
+  return t;
+ }
+ function dough(need){
+  var inv = []; try{ inv = window.bpInvApi ? window.bpInvApi.list() : []; }catch(e){}
+  return inv.filter(function(i){ return /^impasto\b/i.test(String(i.name || '')); }).map(function(i){
+   var stock = Math.round((Number(i.stock) || 0) * 10) / 10, isPz = /pizza/i.test(i.name), n = isPz ? need : 0;
+   return {name: String(i.name), stock: stock, need: n, left: Math.round((stock - n) * 10) / 10, min: Number(i.min_alert) || 0, isPz: isPz};
+  });
+ }
+
+ /* ---------- HTML ---------- */
+ function tile(k, n, ico, lab, cls2){ return '<div class="zn-tile ' + cls2 + (n ? '' : ' zero') + '"><i>' + ico + '</i><b>' + n + '</b><span>' + lab + '</span></div>'; }
+ function sideHtml(ords){
+  var r = radar(ords), need = r.piz + r.calz + r.fam * 3, d = dough(need), h = '';
+  h += '<div class="zn-sec">Radar</div><div class="zn-rad">' + tile('piz', r.piz, '🍕', 'Pizze', 'c-piz') + tile('fam', r.fam, '🍕🍕', 'Famiglia · Maxi', 'c-fam') + tile('calz', r.calz, '🥟', 'Calzoni', 'c-calz') + '</div>';
+  h += '<div class="zn-rad two">' + tile('pat', r.pat, '🍟', 'Patatine', 'c-pat') + tile('panz', r.panz, '🫓', 'Panzerotti', 'c-panz') + '</div>';
+  var sm = []; if(r.pan) sm.push('🥪 ' + r.pan + ' panini'); if(r.pia) sm.push('🫓 ' + r.pia + ' piadine'); if(r.frx) sm.push('🍗 ' + r.frx + ' altri fritti');
+  h += '<div class="zn-small">' + (sm.length ? sm.join(' · ') : 'Panini · piadine · altri fritti: niente') + '</div>';
+  h += '<div class="zn-sec">Impasto</div><div class="zn-dough">';
+  if(!d.length) h += '<div class="zn-note">Nessun articolo «Impasto» in magazzino.</div>';
+  d.forEach(function(x){
+   var st = x.isPz ? (x.left < 0 ? 'bad' : (x.left <= Math.max(3, x.min) ? 'warn' : 'ok')) : (x.min && x.stock <= x.min ? 'warn' : 'ok');
+   h += '<div class="zn-d ' + st + '"><div class="n">' + E(x.name) + '</div><div class="v"><b>' + x.stock + '</b><small>ne hai</small></div>' +
+    (x.isPz ? '<div class="v"><b>' + x.need + '</b><small>servono ora</small></div><div class="v"><b>' + x.left + '</b><small>restano</small></div>' : '') + '</div>';
+  });
+  return h + '</div>';
+ }
+ function destChip(o){ var d = H().dest(o); return '<span class="zn-dst">' + d.ico + ' ' + E(d.lab) + '</span>'; }
+ function sumChips(c){
+  var a = []; [['piz', '🍕'], ['fam', '🍕🍕'], ['calz', '🥟'], ['panz', '🫓'], ['pan', '🥪'], ['pia', '🫓']].forEach(function(p){ if(c[p[0]]) a.push('<span class="zn-ch">' + c[p[0]] + ' ' + p[1] + '</span>'); });
+  return a.join('');
+ }
+ function linesHtml(o){
+  return H().itemsOf(o.id).filter(function(i){ return !isSvc(i); }).map(function(i){
+   var pa = {baseName: i.product_name, mods: []}; try{ pa = splitProductAndMods(i.product_name); }catch(e){}
+   var sz = String(i.size || '').toLowerCase() === 'maxi' ? ' <em>MAXI</em>' : (String(i.size || '').toLowerCase() === 'baby' ? ' <em>BABY</em>' : '');
+   var mods = (pa.mods || []).length ? '<div class="m">' + (pa.mods || []).map(E).join(' · ') + '</div>' : '';
+   return '<div class="zn-l"><b>' + qty(i) + '×</b><div><div class="t">' + E(pa.baseName || i.product_name) + sz + '</div>' + mods + '</div></div>';
+  }).join('');
+ }
+ function noteOf(o){ try{ return String(splitTimeAndNotes(o.notes).cleanNotes || '').trim(); }catch(e){ return ''; } }
+ function cardHtml(o, idx){
+  var c = countsOf(o), tg = H().targetMs(o), op = !!openSet[o.id], cu = String(o.customer_name || '').trim(), note = noteOf(o);
+  var names = H().itemsOf(o.id).filter(function(i){ return !isSvc(i) && cls(i); }).map(function(i){ var pa = {baseName: i.product_name}; try{ pa = splitProductAndMods(i.product_name); }catch(e){} return (qty(i) > 1 ? qty(i) + '× ' : '') + String(pa.baseName || ''); }).slice(0, 4).join(' · ');
+  return '<div class="zn-o' + (idx === 0 ? ' first' : '') + (op ? ' open' : '') + (newIds[o.id] && Date.now() - newIds[o.id] < 9000 ? ' fresh' : '') + '" data-o="' + E(o.id) + '">' +
+   '<div class="zn-hd" data-a="tg" data-o="' + E(o.id) + '"><div class="r1"><b class="id">#' + E(o.id) + '</b>' + destChip(o) + '<span class="tm">' + E(tg.lab || hhmm(startOf(o))) + '</span>' + (cu && cu !== 'Cliente' ? '<span class="cu">' + E(cu.split(' ')[0]) + '</span>' : '') + '</div>' +
+   '<div class="r2">' + sumChips(c) + '<span class="nm">' + E(names) + '</span></div>' +
+   '<div class="r3"><span class="hint">' + (op ? 'Tocca per chiudere' : 'Tocca per i dettagli') + '</span><button type="button" class="zn-ok" data-a="ok" data-o="' + E(o.id) + '">✓ Pronto</button></div></div>' +
+   '<div class="zn-b">' + linesHtml(o) + (note ? '<div class="zn-nt">📝 ' + E(note) + '</div>' : '') + '</div></div>';
+ }
+ function paint(){
+  if(!zen) return;
+  var ords = list(), sc = $('.zn-scroll', zen) ? $('.zn-scroll', zen).scrollTop : 0, th = ls(K_T) || 'auto';
+  zen.setAttribute('data-th', th); zen.style.setProperty('--zf', ls(K_F) || '1');
+  var tb = '<button data-a="th" data-v="light" class="' + (th === 'light' ? 'on' : '') + '" aria-label="Chiaro">☀️</button><button data-a="th" data-v="dark" class="' + (th === 'dark' ? 'on' : '') + '" aria-label="Scuro">🌙</button><button data-a="th" data-v="auto" class="' + (th === 'auto' ? 'on' : '') + '" aria-label="Auto">🌓</button>' +
+   '<span class="sp"></span><button data-a="fm" aria-label="Testo più piccolo">A−</button><button data-a="fp" aria-label="Testo più grande">A+</button><span class="sp"></span><button data-a="fs" aria-label="Schermo intero">⛶</button><button data-a="old" aria-label="Schermata classica">↩︎ Classica</button>';
+  zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><div class="zn-tools">' + tb + '</div></div>' +
+   '<div class="zn-scroll"><div class="zn-main"><aside class="zn-side">' + sideHtml(ords) + '</aside><section class="zn-q"><div class="zn-sec">In coda · ' + ords.length + '</div>' +
+   (ords.length ? ords.map(cardHtml).join('') : '<div class="zn-empty">✅ Tutto fatto<br><small>Nuovi ordini appaiono qui da soli</small></div>') + '</section></div></div>' +
+   (undo ? '<div class="zn-toast"><span>✓ #' + E(undo.id) + ' segnato pronto</span><button type="button" data-a="undo">↩︎ Annulla</button></div>' : '');
+  var s2 = $('.zn-scroll', zen); if(s2) s2.scrollTop = sc;
+ }
+ function signature(){
+  var h = H(); if(!h) return '';
+  return h.allOrders().map(function(o){ return o.id + '|' + o.status + '|' + (Array.isArray(o.pz_done) ? o.pz_done.join('.') : '') + '|' + (o.k_done ? 1 : 0) + '|' + h.itemsOf(o.id).length; }).join(',') + '#' + (undo ? undo.id : '') + openKeys();
+ }
+ function openKeys(){ return Object.keys(openSet).filter(function(k){ return openSet[k]; }).join('.'); }
+ function beep(){ try{ var C = window.AudioContext || window.webkitAudioContext, a = new C(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .6); }catch(e){} }
+ function checkNew(){ var ids = {}, fresh = false; list().forEach(function(o){ ids[o.id] = 1; if(seen && !seen[o.id]){ fresh = true; newIds[o.id] = Date.now(); } }); seen = ids; if(fresh) beep(); }
+
+ /* ---------- azioni ---------- */
+ async function ready(id){
+  var o = H().findOrder(id); if(!o) return;
+  var prev = Array.isArray(o.pz_done) ? o.pz_done.slice() : null;
+  try{ await PZ().doneAll(o); await PZ().finalize(o); }catch(e){ console.warn('[zen] ready', e); alert('Errore: ' + (e && e.message || e)); return; }
+  undo = {id: o.id, prev: prev}; clearTimeout(undoT); undoT = setTimeout(function(){ undo = null; paint(); }, 9000);
+  try{ if(typeof loadOrders === 'function') await loadOrders(); }catch(e){}
+  sig = ''; paint();
+ }
+ async function doUndo(){
+  if(!undo) return; var u = undo, o = H().findOrder(u.id); undo = null; clearTimeout(undoT);
+  if(o){ try{ await PZ().undoDone(o, u.prev); await PZ().finalize(o); if(typeof loadOrders === 'function') await loadOrders(); }catch(e){ console.warn('[zen] undo', e); } }
+  sig = ''; paint();
+ }
+ function onClick(e){
+  var b = e.target.closest('[data-a]'); if(!b || !zen) return; var a = b.getAttribute('data-a');
+  if(a === 'ok'){ e.stopPropagation(); b.disabled = true; ready(b.getAttribute('data-o')); return; }
+  if(a === 'tg'){ var id = b.getAttribute('data-o'); openSet[id] = !openSet[id]; paint(); return; }
+  if(a === 'undo'){ doUndo(); return; }
+  if(a === 'th'){ ls(K_T, b.getAttribute('data-v')); paint(); return; }
+  if(a === 'fm' || a === 'fp'){ var f = Math.max(.85, Math.min(1.9, (parseFloat(ls(K_F)) || 1) + (a === 'fp' ? .1 : -.1))); ls(K_F, f.toFixed(2)); paint(); return; }
+  if(a === 'fs'){ try{ if(document.fullscreenElement) document.exitFullscreen(); else zen.requestFullscreen(); }catch(x){} return; }
+  if(a === 'old'){ ls(K_OFF, '1'); closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
+ }
+ function openZen(){
+  if(zen || !document.body) return;
+  try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
+  zen = document.createElement('div'); zen.id = ID; zen.className = 'no-print';
+  document.body.appendChild(zen); document.documentElement.classList.add('bp-zen-on');
+  zen.addEventListener('click', onClick);
+  seen = null; sig = ''; paint(); checkNew();
+  tick = setInterval(function(){
+   var c = $('#znClock', zen); if(c) c.textContent = hhmm(Date.now());
+   var s = signature(); if(s !== sig){ sig = s; checkNew(); paint(); }
+  }, 1000);
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); }catch(e){}
+ }
+ function closeZen(){
+  if(!zen) return; clearInterval(tick); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  try{ if(wake) wake.release(); }catch(e){} wake = null; zen.remove(); zen = null; document.documentElement.classList.remove('bp-zen-on');
+ }
+ window.bpOpenZen = function(){ ls(K_OFF, '0'); openZen(); };
+ window.bpCloseZen = closeZen;
+
+ /* ---------- ingressi: pulsante accanto a «Schermo pizzaiolo», nella schermata vecchia, e apertura automatica per il ruolo pizzaiolo ---------- */
+ var autoDone = false;
+ setInterval(function(){
+  try{
+   if(!document.body) return;
+   ['#kitchenTab .topline', '#ordersTab .topline'].forEach(function(sel){
+    var tl = $(sel); if(!tl || $('.zn-open', tl)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'blue zn-open'; b.textContent = '✨ Pizzaiolo Zen'; b.onclick = function(){ window.bpOpenZen(); }; (tl.querySelector('.pz-open') || tl.lastChild || tl).after ? (tl.querySelector('.pz-open') ? tl.querySelector('.pz-open').after(b) : tl.appendChild(b)) : tl.appendChild(b);
+   });
+   var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
+   var role = document.body.getAttribute('data-role');
+   if(role === 'pizzaiolo' && !autoDone && ls(K_OFF) !== '1' && PZ()){ autoDone = true; setTimeout(openZen, 900); }
+   if(role !== 'pizzaiolo') autoDone = false;
+  }catch(e){}
+ }, 1500);
+}catch(e){ console.error('zen', e); } })();
 </script>
 </body>
 </html>
