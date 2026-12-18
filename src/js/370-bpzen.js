@@ -114,7 +114,7 @@
   zen.setAttribute('data-th', th); zen.style.setProperty('--zf', ls(K_F) || '1');
   var tb = '<button data-a="th" data-v="light" class="' + (th === 'light' ? 'on' : '') + '" aria-label="Chiaro">☀️</button><button data-a="th" data-v="dark" class="' + (th === 'dark' ? 'on' : '') + '" aria-label="Scuro">🌙</button><button data-a="th" data-v="auto" class="' + (th === 'auto' ? 'on' : '') + '" aria-label="Auto">🌓</button>' +
    '<span class="sp"></span><button data-a="fm" aria-label="Testo più piccolo">A−</button><button data-a="fp" aria-label="Testo più grande">A+</button><span class="sp"></span><button data-a="fs" aria-label="Schermo intero">⛶</button><button data-a="old" aria-label="Schermata classica">↩︎ Classica</button>';
-  zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><button type="button" class="zn-gear" data-a="gear" aria-label="Impostazioni">⚙︎</button><button type="button" class="zn-gear zn-xx" data-a="x" aria-label="Chiudi">✕</button>' + (toolsOpen ? '<div class="zn-tools">' + tb + '</div>' : '') + '</div>' +
+  zen.innerHTML = '<div class="zn-top"><div class="zn-ti">🍕 Pizzaiolo</div><div class="zn-ck" id="znClock">' + hhmm(Date.now()) + '</div><button type="button" class="zn-gear zn-lgb" data-noar="1" data-a="lang">' + lgLab() + '</button><button type="button" class="zn-gear" data-a="gear" aria-label="Impostazioni">⚙︎</button><button type="button" class="zn-gear zn-xx" data-a="x" aria-label="Chiudi">✕</button>' + (toolsOpen ? '<div class="zn-tools">' + tb + '</div>' : '') + '</div>' +
    '<div class="zn-scroll"><div class="zn-main"><aside class="zn-side">' + sideHtml(ords) + '</aside><section class="zn-q"><div class="zn-sec">In coda · ' + ords.length + '</div>' +
    (ords.length ? ords.map(cardHtml).join('') : '<div class="zn-empty">✅ Tutto fatto<br><small>Nuovi ordini appaiono qui da soli</small></div>') + '</section><aside class="zn-dg">' + doughHtml(ords) + '</aside></div></div>' +
    (undo ? '<div class="zn-toast"><span>✓ #' + E(undo.id) + ' segnato pronto</span><button type="button" data-a="undo">↩︎ Annulla</button></div>' : '');
@@ -151,12 +151,16 @@
   if(a === 'fm' || a === 'fp'){ var f = Math.max(.85, Math.min(1.9, (parseFloat(ls(K_F)) || 1) + (a === 'fp' ? .1 : -.1))); ls(K_F, f.toFixed(2)); paint(); return; }
   if(a === 'fs'){ try{ if(document.fullscreenElement) document.exitFullscreen(); else zen.requestFullscreen(); }catch(x){} return; }
   if(a === 'x'){ classicWanted = true; closeZen(); var px = document.querySelector('#bpPZ .pz-x'); if(px) px.click(); return; }
+  if(a === 'lang'){ lgDo(); return; }
   if(a === 'gear'){ toolsOpen = !toolsOpen; sig = ''; paint(); return; }
   if(a === 'old'){ classicWanted = true; closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
  }
  try{ if(!ls('bp_pz_def2')){ ls('bp_pz_set', '0'); ls('bp_pz_def2', '1'); } }catch(e){}
  function cover(){ try{ var cl = document.getElementById('bpPZ'); if(!cl){ classicWanted = false; return; } if(!zen && !classicWanted && getComputedStyle(cl).display !== 'none' && !(window.BP_ROLE === 'driver')) openZen(); }catch(e){} }
  setInterval(cover, 250);
+ function lgLab(){ try{ return (window.BPAR && BPAR.isOn()) ? '🇮🇹 Italiano' : '🇪🇬 عربي'; }catch(e){ return '🇪🇬 عربي'; } }
+ function lgDo(){ try{ if(window.BPAR) BPAR.toggle(); }catch(e){} setTimeout(function(){ sig = ''; if(zen) paint(); [].forEach.call(document.querySelectorAll('.zn-lgb'), function(b){ b.textContent = lgLab(); }); }, 80); }
+ function mkLg(cls){ var b = document.createElement('button'); b.type = 'button'; b.className = cls + ' zn-lgb'; b.setAttribute('data-noar', '1'); b.textContent = lgLab(); b.onclick = function(ev){ ev.stopPropagation(); lgDo(); }; return b; }
  function openZen(){
   if(zen || !document.body) return;
   try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
@@ -187,6 +191,9 @@
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
    var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
+   var ph2 = $('#bpPZ .pz-head'); if(ph2 && !$('.zn-lgb', ph2)){ var xx = $('.pz-x', ph2); var lb = mkLg('pz-btn'); lb.style.cssText = 'border-radius:12px;padding:8px 12px;font-weight:800'; if(xx) xx.before(lb); else ph2.appendChild(lb); }
+   ['#kitchenTab .topline', '#ordersTab .topline'].forEach(function(sel){ var tl = $(sel); if(tl && !$('.zn-lgb', tl)){ tl.appendChild(mkLg('secondary')); } });
+   [].forEach.call(document.querySelectorAll('.zn-lgb'), function(b){ var t = lgLab(); if(b.textContent !== t) b.textContent = t; });
    var role = document.body.getAttribute('data-role');
    if(role === 'pizzaiolo' && !autoDone && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;
