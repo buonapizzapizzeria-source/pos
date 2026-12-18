@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-17-b38.255 (نوفو ريكلامو في الكاشير: أقسام بصور ثم مشاكل بلاطات) -->
+<!-- BUILD: voice-v2026-12-18-b38.256 (Ordini: زرار «Altro» بيضم الأزرار الثانوية + إصلاح ارتعاش بلاطات المنيو على الآيفون) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-17-b38.255";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.256";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1491,7 +1491,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.255
+ POS Pro v94 · b38.256
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -9266,6 +9266,35 @@ html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:0 0 auto;padding:0 12px!imp
 html.pos64.bpcp-row body #p64Bar:not(#_) [data-w=cust]{flex:0 0 auto}
 html.pos64.bpcp-row body #p64Bar:not(#_) button b{max-width:none;overflow:visible}
 html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpGear,html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpMore{flex:0 0 44px;padding:0!important}
+}
+</style>
+<style id="bpOrdMoreCss">/* b38.256 · Ordini: الأزرار الثانوية مضمومة في زرار واحد «⋯ Altro» + شريط الجيرو تحت Consegne.
+   CSS فوق نفس الـDOM (ما فيش id ولا handler اتغيّر ولا اتنقل). الرجوع الكامل: localStorage.bp_ord_compact='0'. */
+html:not(.bp-ord-compact-off) body #ordersTab:not(.hidden){display:flex;flex-direction:column}
+html:not(.bp-ord-compact-off) body #ordersTab>*{order:4}
+html:not(.bp-ord-compact-off) body #ordersTab>#ocfKinds{order:1}
+html:not(.bp-ord-compact-off) body #ordersTab>#bpGiriBar{order:2}
+html:not(.bp-ord-compact-off) body #ordersTab>.topline{order:3}
+html:not(.bp-ord-compact-off) body #ordersTab::after{order:9}
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline button[onclick*="selectReadyDeliveries"],
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpCcAdmBtn,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline .pz-open,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline .ov-open2,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpVBtn,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpGiroBox{display:none!important}
+html body #ordersTab #bpOrdMoreBtn{white-space:nowrap}
+html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
+</style>
+<style id="bpIosScrollCss">/* b38.256 · آيفون بس: بلاطات المنيو (Nuovo) كانت بترعش وقت السكرول.
+   السبب: content-visibility:auto مع ارتفاع تقديري 150px (الحقيقي أكبر) + translateZ(0) على كل بلاطة.
+   Safari بيعدّل طول الصفحة تحت إيدك (من غير scroll anchoring) فبتحصل قفزات، والصور بتتفرّغ وتترسم تاني.
+   أندرويد/كمبيوتر ما بيتأثروش (@supports ده WebKit بتاع iOS بس). الرجوع: localStorage.bp_ios_cv='0'. */
+@supports (-webkit-touch-callout:none){
+ html:not(.bp-ios-cv-old) body .bpm-tile,
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa{content-visibility:visible!important;contain-intrinsic-size:none!important}
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa{transform:none!important}
+ html:not(.bp-ios-cv-old) body #newTab #bpmGrid .bpm-tile.pa:active{transform:scale(.97)!important}
+ html:not(.bp-ios-cv-old) body .bpm-tile.pa .bpm-bg img{content-visibility:visible!important}
 }
 </style>
 <script id="bpCssEarlyJs">/* b38.143 · CSS in testa al <body> (passo 3 «ثبات الواجهة»).
@@ -59852,6 +59881,46 @@ try{(function(){
   }catch(e){ console.warn('[keepreview]', e); }
  }, 1500);
  window.__bpKeepRev = {reopen: reopen, read: read};
+})();
+</script>
+<script id="bpOrdMoreJs">/* b38.256 · Ordini: زرار «⋯ Altro» بيضم (Giro / Reclami / Schermo pizzaiolo / Forno / Buoni / Giri suggeriti).
+   الأزرار نفسها وhandlers بتاعتها ما اتغيّرتش؛ CSS بس بيخفيها لحد ما تفتح الزرار. الحالة محفوظة على الجهاز.
+   مفاتيح الرجوع: bp_ord_compact='0' (الشكل القديم كله) · bp_ios_cv='0' (إصلاح الآيفون). */
+(function(){
+ if(window.__bpOrdMore) return; window.__bpOrdMore = 1;
+ var root = document.documentElement, LS = 'bp_ord_more';
+ function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+ if(ls('bp_ord_compact') === '0') root.classList.add('bp-ord-compact-off');
+ if(ls('bp_ios_cv') === '0') root.classList.add('bp-ios-cv-old');
+ if(ls(LS) === '1') root.classList.add('bp-om-open');
+ function paint(b){
+  var open = root.classList.contains('bp-om-open'), t = open ? '✕ Chiudi' : '⋯ Altro';
+  if(b.textContent !== t) b.textContent = t;
+  var a = open ? 'true' : 'false'; if(b.getAttribute('aria-expanded') !== a) b.setAttribute('aria-expanded', a);
+ }
+ function toggle(){
+  root.classList.toggle('bp-om-open');
+  try{ localStorage.setItem(LS, root.classList.contains('bp-om-open') ? '1' : '0'); }catch(e){}
+  var b = document.getElementById('bpOrdMoreBtn'); if(b) paint(b);
+ }
+ function ensure(){
+  var t = document.getElementById('ordersTab'); if(!t) return;
+  var tl = t.querySelector('.topline'); if(!tl) return;
+  var b = document.getElementById('bpOrdMoreBtn');
+  if(!b){
+   var ref = tl.querySelector('button[onclick="loadOrders()"]'); if(!ref || !ref.parentNode) return;
+   b = document.createElement('button'); b.type = 'button'; b.id = 'bpOrdMoreBtn'; b.className = 'secondary btn-sm';
+   b.setAttribute('data-noar', '1'); b.addEventListener('click', toggle);
+   ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
+  paint(b);
+ }
+ function start(){
+  ensure();
+  var tl = document.querySelector('#ordersTab .topline');
+  if(tl && window.MutationObserver) new MutationObserver(ensure).observe(tl, {childList: true, subtree: true});
+ }
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 </body>

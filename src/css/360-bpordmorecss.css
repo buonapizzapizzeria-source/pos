@@ -1,0 +1,16 @@
+/* b38.256 · Ordini: الأزرار الثانوية مضمومة في زرار واحد «⋯ Altro» + شريط الجيرو تحت Consegne.
+   CSS فوق نفس الـDOM (ما فيش id ولا handler اتغيّر ولا اتنقل). الرجوع الكامل: localStorage.bp_ord_compact='0'. */
+html:not(.bp-ord-compact-off) body #ordersTab:not(.hidden){display:flex;flex-direction:column}
+html:not(.bp-ord-compact-off) body #ordersTab>*{order:4}
+html:not(.bp-ord-compact-off) body #ordersTab>#ocfKinds{order:1}
+html:not(.bp-ord-compact-off) body #ordersTab>#bpGiriBar{order:2}
+html:not(.bp-ord-compact-off) body #ordersTab>.topline{order:3}
+html:not(.bp-ord-compact-off) body #ordersTab::after{order:9}
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline button[onclick*="selectReadyDeliveries"],
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpCcAdmBtn,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline .pz-open,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab .topline .ov-open2,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpVBtn,
+html:not(.bp-ord-compact-off):not(.bp-om-open) body #ordersTab #bpGiroBox{display:none!important}
+html body #ordersTab #bpOrdMoreBtn{white-space:nowrap}
+html.bp-ord-compact-off body #ordersTab #bpOrdMoreBtn{display:none!important}
