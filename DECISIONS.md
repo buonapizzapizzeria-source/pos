@@ -1412,3 +1412,8 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 
 ## D352 · b38.295 — Zen: فصل العد حسب نوع العجينة
 - `370`: كل بلاطة (بيتزا/فاميليا/كالزوني) بتحت منها «N normali · 🌾 N integrale · 🚫 N senza glutine» (لو فيه خاص)، وكارت الطلب فيه شيبس 🌾/🚫 SG، وحساب العجين لكل نوع (impasto pizza / integrale / senza glutine) بيتطابق على اسم صنف المخزن. النوع بيتعرف من اسم الصنف/الإضافات (`dt()`). مفيش تغيير في الشاشة القديمة.
+
+## D353 · b38.296 — استيراد أوردر (Gemini): نوع العجينة
+- `059.04`: قاعدة جديدة في الـ prompt: «Pizza X integrale» أو سطر «Integrale» تحت البيتزا => `+integrale` في modifiche والاسم الأساسي بس؛ وكذلك `+senza glutine`.
+- `059.05`: قائمة الحجم في نموذج المراجعة فيها دلوقتي Normale / Maxi / Baby / 🌾 Integrale / 🚫 Senza glutine (الأخيرتين للبيتزا والكالزوني بس). لو الـ AI رجّع +integrale بيتحوّل لاختيار في القائمة، وعند التأكيد بيتحط كإضافة «Integrale»/«Senza glutine» بحجم Normale (زي الإدخال اليدوي). Maxi/Baby بتفضل زي ما هي.
+- ملاحظة: D352 (b38.295) = فصل عدّ Zen حسب العجينة (اتدمج #857).
