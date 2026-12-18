@@ -52,8 +52,8 @@
  return parts.length >= 2 ? parts.map(menuByName) : null;
  }
  function foodRows(rows){ return (rows || []).filter(function(it){ return !bpIsSvc(it.product_name); }); }
- function usageFor(rows){
- var map = {}, miss = 0, covered = 0, R = recipes();
+ function usageFor(rows, ord){
+ var map = {}, miss = 0, covered = 0, R = recipes(), sala = !!ord && /^tavolo$/i.test(String(ord.order_type || ''));
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale';
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
@@ -62,6 +62,7 @@
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
  covered++;
  rc.lines.forEach(function(l){
+ if(l.pk && sala) return; // b38.266: scatole/vaschette solo Asporto/Consegna
  var inv = invById(l.inv); if(!inv) return;
  map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * f;
  });
@@ -69,8 +70,8 @@
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
- function contentSig(rows){
- var a = foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1); }).sort().join(';');
+ function contentSig(rows, ord){
+ var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1); }).sort().join(';');
  var h = 5381; for(var i = 0; i < a.length; i++){ h = ((h << 5) + h + a.charCodeAt(i)) | 0; }
  return 'c' + (h >>> 0).toString(36) + a.length;
  }
@@ -152,9 +153,9 @@
  var rows = itemsByOrder.get(o.id) || [], canc = normStatus(o.status) === 'Annullato';
  if(!canc && !foodRows(rows).length) continue;
  if(!rec && canc) continue;
- var sig = canc ? 'void' : contentSig(rows);
+ var sig = canc ? 'void' : contentSig(rows, o);
  if(rec && rec.sig === sig) continue;
- await transition(o, rec, sig, canc ? [] : usageFor(rows).items);
+ await transition(o, rec, sig, canc ? [] : usageFor(rows, o).items);
  }
  if(ords.length){
  var ids = Object.keys(map);
@@ -308,7 +309,7 @@
  var b = B(), c = cfg(), m = menuById(R.pid); if(!b || !m) return;
  if(!c.recipes || typeof c.recipes !== 'object') c.recipes = {};
  SIZES.forEach(function(s){
- var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ return {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; });
+ var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ var o = {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; if(l.pk) o.pk = 1; return o; });
  if(clean.length) c.recipes[rkey(m.id, s)] = {lines: clean}; else delete c.recipes[rkey(m.id, s)];
  });
  if(b.saveCfg()){ flash('✅ Ricetta salvata · ' + m.name); R.view = 'list'; paint(); }

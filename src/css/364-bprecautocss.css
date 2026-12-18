@@ -1,0 +1,29 @@
+/* b38.266 · «✨ Compila ricette»: pulsante in Ricette + finestra guidata */
+#bpRaBtn.ra-main{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(135deg,#7a5af8,#6172f3);color:#fff;box-shadow:0 6px 18px #6172f355}
+#bpRaBtn .i{font-size:30px}
+#bpRaBtn b{display:block;font-size:17px}
+#bpRaBtn small{display:block;opacity:.9;font-size:12.5px;font-weight:500;margin-top:2px}
+#bpRaOv{position:fixed;inset:0;z-index:2147483500;background:rgba(16,24,40,.6);display:none;align-items:flex-end;justify-content:center}
+#bpRaOv.on{display:flex}
+#bpRaOv .ra-box{width:min(100%,560px);max-height:92vh;display:flex;flex-direction:column;background:#fff;color:#101828;border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 -10px 40px #0004}
+#bpRaOv .ra-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #eaecf0;font-size:19px}
+#bpRaOv .ra-x{min-width:40px;min-height:40px;border-radius:12px;background:#f2f4f7;color:#344054;border:0;font-size:16px}
+#bpRaOv .ra-bd{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;display:grid;gap:12px;align-content:start}
+#bpRaOv .ra-p{margin:0;font-size:15.5px;line-height:1.5;color:#344054}
+#bpRaOv .ra-p small{color:#667085}
+#bpRaOv .ra-n{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#f9fafb;border:1.5px solid #eaecf0}
+#bpRaOv .ra-n .i{font-size:30px}
+#bpRaOv .ra-n b{font-size:24px;color:#5925dc}
+#bpRaOv .ra-n small{display:block;color:#667085;font-size:12.5px;margin-top:2px}
+#bpRaOv .ra-d{border:1px solid #eaecf0;border-radius:14px;padding:10px 12px;background:#fff}
+#bpRaOv .ra-d summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+#bpRaOv .ra-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#bpRaOv .ra-l b{flex:1 1 100%;font-size:13px;color:#667085;text-transform:uppercase}
+#bpRaOv .ra-l span{background:#f2f4f7;border-radius:99px;padding:4px 10px;font-size:13px}
+#bpRaOv .ra-pri{min-height:58px;border-radius:16px;border:0;background:#12b76a;color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 16px #12b76a44}
+#bpRaOv .ra-sec{min-height:48px;border-radius:14px;border:1.5px solid #d0d5dd;background:#fff;color:#344054;font-size:15px;font-weight:700}
+#bpRaOv .ra-big{font-size:56px;text-align:center}
+#bpRaOv .ra-wait{text-align:center;padding:26px 10px;font-size:17px;font-weight:700;color:#344054}
+#bpRaOv .ra-wait small{display:block;margin-top:8px;font-weight:500;color:#b54708}
+#bpRaOv .ra-spin{width:42px;height:42px;margin:0 auto 14px;border:5px solid #eaecf0;border-top-color:#6172f3;border-radius:50%;animation:raSpin 1s linear infinite}
+@keyframes raSpin{to{transform:rotate(360deg)}}
