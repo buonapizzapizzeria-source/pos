@@ -3,7 +3,7 @@
    Contanti da riconsegnare = ordini «Consegna» Completati pagati in contanti (anche se l'autista li ha segnati «[✅ PAGATO]»: li segna lui quando incassa).
    Carta / App non sono dovuti; «Da pagare» e consegne ancora in corso sono mostrati a parte.
    L'autista di un ordine = orders.route_driver, altrimenti chi ha messo «In consegna» (order_events).
-   Non scrive nulla sul DB (la cifra «Ricevuto» resta su questo dispositivo finché non c'è la tabella condivisa).
+   Le consegne di contanti dell'autista (anche a più riprese) si registrano in driver_handovers (solo responsabile, sql/driver_handovers_01.sql); gli ordini non vengono toccati.
    Giornata di lavoro = da nightEnd:00 (default 06:00) a nightEnd:00 del giorno dopo, come gli altri avvisi.
    Stop: localStorage.bp_drvsettle='0'. */
 (function(){
@@ -22,7 +22,6 @@
  function st(o){ try{ return normStatus(o.status); }catch(e){ return String(o.status || ''); } }
  function paidTag(o){ try{ return BP_PAID_RE.test(String(o.notes || '')); }catch(e){ return /\[✅\s*PAGATO\]/i.test(String(o.notes || '')); } }
  function kind(o){ try{ return bpPayKind(o.payment_method); }catch(e){ return 'cash'; } }
- function hk(drv){ return 'bp_drv_handed:' + day + ':' + drv; }
 
  async function load(box){
   if(busy) return; busy = true;
@@ -49,19 +48,24 @@
     else if(k === 'app') p.app += t;
     else p.cash += t; /* contanti: anche «[✅ PAGATO]» (lo segna l'autista quando incassa, poi deve riconsegnare) */
    });
+   var hv = await sb.from('driver_handovers').select('id,driver,amount,created_at').eq('day', day).order('created_at', {ascending: true}).limit(500);
+   if(hv.error) throw new Error('driver_handovers: ' + (hv.error.message || hv.error));
+   var got = {};
+   (hv.data || []).forEach(function(h){ var d = String(h.driver || '').toLowerCase() || '—'; (got[d] = got[d] || []).push(h); if(!per[d]) per[d] = {n: 0, open: 0, cash: 0, cashOpen: 0, card: 0, app: 0, due: 0, dueN: 0, tot: 0}; });
    var keys = Object.keys(per).sort(function(a, b){ return per[b].n - per[a].n; });
    if(!keys.length){ box.innerHTML = '<div class="dr-empty">Nessuna consegna in questa giornata.</div>'; return; }
-   var sum = {n: 0, cash: 0};
+   var sum = {n: 0, cash: 0, got: 0};
    box.innerHTML = keys.map(function(k){
-    var p = per[k], got = ls(hk(k)), diff = got == null ? null : Math.round((Number(got) - p.cash) * 100) / 100; sum.n += p.n; sum.cash += p.cash;
+    var p = per[k], hs = got[k] || [], rec = hs.reduce(function(a, h){ return a + Number(h.amount || 0); }, 0), left = Math.round((p.cash - rec) * 100) / 100; sum.n += p.n; sum.cash += p.cash; sum.got += rec;
     return '<div class="ds-row"><div class="ds-h"><b>' + X(k === '—' ? 'Senza autista' : k.split('@')[0]) + '</b><span>' + p.n + ' consegne</span></div>' +
      '<div class="ds-big">💵 Da riconsegnare <b>' + X(eur(p.cash)) + '</b></div>' +
      '<div class="ds-sub">Carta ' + X(eur(p.card)) + ' · App ' + X(eur(p.app)) + (p.dueN ? ' · <i>Da pagare ' + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
      (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + ' ancora in corso' + (p.cashOpen ? ' · contanti previsti ' + X(eur(p.cashOpen)) : '') + '</div>' : '') +
-     '<div class="ds-act">' + (got == null ? '' : '<span class="ds-ok' + (diff === 0 ? '' : ' ds-bad') + '">Ricevuto ' + X(eur(Number(got))) + (diff === 0 ? ' ✅' : ' · differenza ' + X((diff > 0 ? '+' : '') + eur(diff))) + '</span>') +
-     '<button type="button" data-ds="' + X(k) + '" data-v="' + X(p.cash) + '">' + (got == null ? '✅ Ricevuto' : '✏️ Cambia') + '</button>' + (got == null ? '' : '<button type="button" class="ds-clr" data-dc="' + X(k) + '">✕</button>') + '</div></div>';
-   }).join('') + '<div class="ds-tot">Totale contanti da riconsegnare: <b>' + X(eur(sum.cash)) + '</b> · ' + sum.n + ' consegne</div>' +
-   '<div class="ds-note">Solo lettura: «Ricevuto» si salva su questo telefono. Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
+     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="Elimina">✕</button></div>'; }).join('') +
+     '<div class="ds-left ' + (left > 0 ? 'ds-bad' : 'ds-okc') + '">' + (left > 0 ? 'Mancano ' + X(eur(left)) : left < 0 ? 'In più (a credito) ' + X(eur(-left)) : (rec > 0 ? 'Tutto riconsegnato ✅' : 'Ancora niente')) + ' · ricevuti ' + X(eur(rec)) + '</div>' +
+     '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ Ricevuto</button></div></div>';
+   }).join('') + '<div class="ds-tot">Da riconsegnare <b>' + X(eur(sum.cash)) + '</b> · ricevuti <b>' + X(eur(sum.got)) + '</b> · restano <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
+   '<div class="ds-note">Ogni «Ricevuto» è una consegna di contanti (puoi farne più d’una al giorno). Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
   }catch(err){
    box.innerHTML = '<div class="dr-empty">⚠️ Impossibile leggere gli ordini.<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
   }finally{ busy = false; }
@@ -77,8 +81,16 @@
   c.querySelector('#bpDsDay').onchange = function(){ if(this.value){ day = this.value; load(box); } };
   c.onclick = function(e){
    var b = e.target.closest && e.target.closest('button'); if(!b) return;
-   if(b.hasAttribute('data-ds')){ var k = b.getAttribute('data-ds'), v = prompt('Contanti ricevuti da ' + (k === '—' ? 'Senza autista' : k.split('@')[0]) + ' (€):', String(Number(b.getAttribute('data-v')).toFixed(2)).replace('.', ',')); if(v == null) return; var n = Number(String(v).replace(',', '.')); if(!isFinite(n) || n < 0) return alert('Importo non valido'); lset(hk(k), String(Math.round(n * 100) / 100)); load(box); }
-   else if(b.hasAttribute('data-dc')){ try{ localStorage.removeItem(hk(b.getAttribute('data-dc'))); }catch(x){} load(box); }
+   if(b.hasAttribute('data-ds')){
+    var k = b.getAttribute('data-ds'), v = prompt('Contanti ricevuti da ' + (k === '—' ? 'Senza autista' : k.split('@')[0]) + ' (€):', Number(b.getAttribute('data-v')).toFixed(2).replace('.', ','));
+    if(v == null) return; var n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; if(!isFinite(n) || n <= 0) return alert('Importo non valido');
+    b.disabled = true;
+    Promise.resolve(sb.from('driver_handovers').insert({day: day, driver: k === '—' ? '' : k, amount: n})).then(function(r){ if(r && r.error) alert('Errore: ' + (r.error.message || r.error)); load(box); });
+   }
+   else if(b.hasAttribute('data-dc')){
+    if(!confirm('Eliminare questa consegna di contanti?')) return; b.disabled = true;
+    Promise.resolve(sb.from('driver_handovers').delete().eq('id', b.getAttribute('data-dc'))).then(function(r){ if(r && r.error) alert('Errore: ' + (r.error.message || r.error)); load(box); });
+   }
   };
   load(box);
  }

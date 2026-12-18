@@ -16,3 +16,8 @@
 #bpDrvSettle .ds-tot{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101828;color:#fff}
 #bpDrvSettle .ds-tot b{color:#6ce9a6}
 #bpDrvSettle .ds-note{margin-top:6px;font-size:12px;color:#667085}
+#bpDrvSettle .ds-h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:2px 0}
+#bpDrvSettle .ds-h2 .ds-clr{min-height:36px;min-width:36px;padding:2px 8px;border-radius:10px;border:1.5px solid #d0d5dd;background:#f9fafb;color:#667085}
+#bpDrvSettle .ds-left{font-weight:700;font-size:14px}
+#bpDrvSettle .ds-left.ds-bad{color:#b42318}
+#bpDrvSettle .ds-left.ds-okc{color:#027a48}
