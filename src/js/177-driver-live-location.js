@@ -180,7 +180,8 @@
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false; }
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false;
+   var RC=L.control({position:'topright'}); RC.onAdd=function(){ var b=L.DomUtil.create('button','dr-recenter'); b.type='button'; b.title='Ricentra'; b.innerHTML='🎯'; b.style.cssText='width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px #0005;font-size:20px;cursor:pointer'; L.DomEvent.disableClickPropagation(b); b.onclick=function(){ var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],16,{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[40,40],duration:.8}); }; return b; }; RC.addTo(map); }
   map.invalidateSize();
   var seen={}, pts=[];
   list.forEach(function(d){
