@@ -55,3 +55,6 @@
 #bpVc.mini.on{transform:none!important}
 #bpVc.mini .tx,#bpVc.mini button{display:none!important}
 #bpVc.mini .orb{margin:0!important;width:44px!important;height:44px!important}
+
+/* b38.280 · mappa scura senza chiave: tessere OpenStreetMap con filtro */
+.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}

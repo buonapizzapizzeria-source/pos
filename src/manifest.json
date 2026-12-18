@@ -2951,6 +2951,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/369-bpmenuswap.js"
+   ],
+   "open": "<script id=\"bpMenuSwapJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
