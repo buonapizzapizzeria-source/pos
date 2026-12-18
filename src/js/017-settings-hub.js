@@ -21,6 +21,8 @@
     { group: 'الواجهة', path: 'ui.threeColumnDesktop', label: 'تخطيط 3 أعمدة على الشاشات العريضة', type: 'bool', live: true },
     { group: 'الواجهة', path: 'ui.keyboardShortcuts', label: 'اختصارات الكيبورد', type: 'bool', live: true },
     { group: 'التوصيل', path: 'features.live_track', label: '🛵 خريطة التتبع الحية للزبون (مكاني وأنا جاي)', type: 'bool', live: true },
+    { group: 'التوصيل', path: 'engage.nearMsg', label: '💬 رسالة «السواق قرّب» للزبون (فاضي = الافتراضية)', type: 'text', live: true },
+    { group: 'التوصيل', path: 'engage.arrivedMsg', label: '💬 رسالة «السواق وصل» للزبون (فاضي = الافتراضية)', type: 'text', live: true },
     { group: 'المطعم', path: 'restaurant.originAddress', label: 'عنوان الانطلاق (خرائط التوصيل)', type: 'text', live: false },
     { group: 'المطعم', path: 'restaurant.reviewUrl', label: 'رابط تقييم Google (QR)', type: 'url', live: false }
   ];
