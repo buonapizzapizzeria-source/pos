@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-18-b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
+<!-- BUILD: voice-v2026-12-18-b38.287 (زرار ✨ Zen ظاهر في شاشة البيتزايولو للمدير) · قبلها b38.286 (تنبيه التأخير مطوي) · قبلها b38.285 (كاميرا الفاتورة + تعلّم العجين أسبوعياً) · قبلها b38.284 (Pizzaiolo Zen: شاشة بيتزايولو جديدة) · قبلها b38.283 (رسائل اقتراب السواق من الإعدادات بدون ذكر المطر) · قبلها b38.282 (رسالة الاقتراب صغيرة وتتقفل) · قبلها b38.281 (إصلاح: خريطة الزبون ماكانتش بتظهر) · قبلها b38.280 (تبديل سولو⇄منيو في السلة + خريطة داكنة بدون مفتاح) · قبلها b38.279 (لوحة الإملاء تتصغر لدايرة قابلة للسحب) · قبلها b38.278 (زرار ترجيع الخريطة 🎯) · قبلها b38.277 (خريطة تتبع فخمة داكنة + طريق + رسالة الاقتراب) · قبلها b38.276 (مشاركة موقع المدير + خريطة الزبون + تبويب السواقين مضغوط) -->
 <!-- BUILD: voice-v2026-12-06-b38.43 (stampa termica passo 1: coda di stampa unica (un lavoro alla volta + 300 ms), invio a pezzi 512 byte / 30 ms verso RawBT e ponte WiFi, ESC @ + ESC t 19 a inizio di ogni ticket, sanitizeEscPosText / encodeEscPosText, registro ultime 20 stampe pos_print_logs; nuovo livello bpAddPrintReceiptLayer(25); nessun cambio di layout della ricevuta), voice-v2026-12-06-b38.42 (Storico: cambio Contanti/Carta con un tocco; conferma pagamento al Completato; Reclamo: nuovo o precedenti) -->
-<script>window.BP_BUILD="voice-v2026-12-18-b38.286";</script>
+<script>window.BP_BUILD="voice-v2026-12-18-b38.287";</script>
 <html lang="it">
  <head>
  <meta charset="utf-8"/>
@@ -1494,7 +1494,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.286
+ POS Pro v94 · b38.287
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -61906,6 +61906,7 @@ try{(function(){
     var tl = $(sel); if(!tl || $('.zn-open', tl)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'blue zn-open'; b.textContent = '✨ Pizzaiolo Zen'; b.onclick = function(){ window.bpOpenZen(); }; (tl.querySelector('.pz-open') || tl.lastChild || tl).after ? (tl.querySelector('.pz-open') ? tl.querySelector('.pz-open').after(b) : tl.appendChild(b)) : tl.appendChild(b);
    });
    var pt = $('#bpPZ .pz-tools'); if(pt && !$('.zn-open', pt)){ var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pz-btn zn-open'; b2.textContent = '✨ Schermata Zen'; b2.setAttribute('data-noar', '1'); b2.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; pt.appendChild(b2); }
+   var ph = $('#bpPZ .pz-head'); if(ph && !$('.zn-hd2', ph)){ var x = $('.pz-x', ph), b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'pz-btn zn-hd2'; b3.textContent = '✨ Zen'; b3.setAttribute('data-noar', '1'); b3.style.cssText = 'background:#7c6cf0;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px'; b3.onclick = function(ev){ ev.stopPropagation(); window.bpOpenZen(); }; if(x) x.before(b3); else ph.appendChild(b3); }
    var role = document.body.getAttribute('data-role');
    if(role === 'pizzaiolo' && !autoDone && ls(K_OFF) !== '1' && PZ()){ autoDone = true; setTimeout(openZen, 900); }
    if(role !== 'pizzaiolo') autoDone = false;
