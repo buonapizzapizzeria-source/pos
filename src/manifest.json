@@ -1436,6 +1436,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/367-bpreceiptcss.css"
+   ],
+   "open": "<style id=\"bpReceiptCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2916,6 +2924,14 @@
     "js/366-bppackcalcjs.js"
    ],
    "open": "<script id=\"bpPackCalcJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/367-bpreceiptjs.js"
+   ],
+   "open": "<script id=\"bpReceiptJs\">",
    "tail": "</script>\n"
   },
   {

@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-18-b38.270` (شاشة آخر اليوم: زرار «☀️ Salva solo la conta del mattino» (بيضبط المخزون = بداية + اتعجن − مباع)، تنبيه «ليلة امبارح مش مقفولة»، و«Senza Glutine» ضمن العدّ (بالقطعة)؛ محرك الوصفات: «+ Integrale» بيخصم من «Impasto Integrale»، «+ Senza glutine» من «Senza Glutine» (قطعة)، «+ Mozzarella senza lattosio» من صنفها بدل العادي؛ شريط أحمر «🚫 Finito: …» لما العجين/السنسا جلوتين يوصل صفر) |
-| الكاش | `sw.js` = `bp-pos-v557` · `sw-order.js` = `bp-order-v293` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-18-b38.271` (زرار «📷 Scansiona scontrino» في تبويب المشتريات وجوه نموذج الشراء: صورة الفاتورة ← Gemini ← سطور مربوطة بالمخزون (مع إدخال وزن العبوة) ← معاينة ← «Porta nel modulo» ← أنت تحفظ؛ + بيانات: عجين إنتجرالي 6 Pz، سنسا جلوتين 6، «Mozzarella senza lattosio» 1.5 كجم، تسمية المشروبات، Bresaola=0 (`sql/stock_names_01.sql`)) |
+| الكاش | `sw.js` = `bp-pos-v558` · `sw-order.js` = `bp-order-v294` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |

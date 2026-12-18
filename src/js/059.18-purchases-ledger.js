@@ -449,10 +449,21 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  };
  }catch(e){ warn(e); }
 
+ /* b38.271: la scansione dello scontrino (367) porta le righe nel modulo acquisto; il salvataggio resta manuale */
+ function fillScan(d){
+ if(!isMgr()) return false;
+ var o = document.getElementById('bp36P'); if(!o || o.classList.contains('hidden') || !P.F) openForm(null);
+ var F = P.F; if(!F) return false;
+ var keep = F.lines.filter(function(l){ return String(l.n || '').trim() || num(l.q) > 0; });
+ F.lines = keep.concat((d.lines || []).map(function(x){ return {n: x.n, q: x.q, u: x.u || 'pz', p: x.p, inv: x.inv == null ? null : x.inv, invq: x.invq || ''}; }));
+ if(!F.lines.length) F.lines = [blankLine()];
+ if(d.date) F.date = d.date; if(d.supplier && !F.supplier) F.supplier = d.supplier;
+ F.manual = false; F.total = ''; drawP(); return true;
+ }
  /* ---------- API pubblica ---------- */
  window.bp36 = {
  sortMenu: sortMenu, openOrder: openOrd, openGusti: openG, startGusti: startG, editGusti: openGEdit, renderPurchases: function(){ var t = ensureTab(); if(t){ t.setAttribute('data-force', '1'); renderPurchases(); t.removeAttribute('data-force'); } },
- openForm: openForm, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
+ openForm: openForm, fillScan: fillScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,
  purAll: purAll, purLive: purLive, purSave: purSave, invMatch: invMatch, invDelta: invDelta, lineTot: lineTot,
  aliases: function(){ return C.invAlias || {}; }, conv: function(){ return C.invConv || {}; },
