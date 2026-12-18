@@ -1270,3 +1270,10 @@ gemini-3.8-flash وflash-latest بقوا يرفضوا thinkingLevel=minimal، و
 - SQL (اتنفّذ على المحل بعد «نفّذ»): دالة `bp_marketing_optin()` SECURITY DEFINER، بترجّع `phone_key` + `consent_at` للمدير بس، من غير اسم/إيميل؛ EXECUTE لـauthenticated فقط (anon اتسحب). الرجوع: `sql/marketing_01_rollback.sql`.
 - الكاشير: `openWinback` في `059.22` بيفلتر على الأرقام الموافقة ويكتب «X con consenso su Y inattivi». لو الدالة فشلت: رسالة ومفيش قائمة (مش بيرجع يبعت للكل). لسه لمسة واحدة لكل عميل، مفيش إرسال جماعي.
 - ملاحظة: مفيش بعد كده وسيلة تسحب الموافقة من الكاشير؛ لو عميل طلب يتشال، يتعدّل `wallet_cards.marketing` من لوحة Supabase.
+
+## D319 · تسوية حساب السواقين، مرحلة أ (b38.262، 18/12)
+- كارت «🧾 Resa conti autisti» في تاب Autisti للمدير بس (`363-bpdriversettlejs.js`): لكل سواق ولليوم المختار: عدد التوصيلات المكتملة، **كاش لازم يسلّمه**، كارت/مدفوع مقدمًا، App، «Da pagare» لوحدها، والأوردرات اللي لسه في الطريق.
+- القواعد: أوردر `Consegna` + `Completato` + كاش + مفيش `[✅ PAGATO]` في الملاحظات = كاش مستحق. الملغي مش بيتحسب. السواق = `orders.route_driver`، ولو فاضي فمن `order_events` (اللي حط «In consegna»)، وإلا «Senza autista».
+- يوم الشغل = من `nightEnd` (افتراضي 06:00) للـ06:00 اللي بعده، نفس قاعدة باقي الكاشير.
+- قراءة فقط: مفيش كتابة في `orders` ولا `cash_days` ولا `staff_ledger`. «Ricevuto» والفرق بيتحفظوا على الجهاز بس (`bp_drv_handed:<يوم>:<سواق>`) لحد المرحلة ب (جدول مشترك، بموافقة «نفّذ»).
+- مش متغطي لسه: أجرة السواق (باليوم ولا بالتوصيلة)، والتسليم على دفعات، وربطها بالخزنة. وقف طارئ: `localStorage.bp_drvsettle='0'`.
