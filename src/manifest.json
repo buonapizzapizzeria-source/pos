@@ -1428,6 +1428,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/366-bppackcalccss.css"
+   ],
+   "open": "<style id=\"bpPackCalcCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2900,6 +2908,14 @@
     "js/365-bpeodjs.js"
    ],
    "open": "<script id=\"bpEodJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/366-bppackcalcjs.js"
+   ],
+   "open": "<script id=\"bpPackCalcJs\">",
    "tail": "</script>\n"
   },
   {
