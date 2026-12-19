@@ -3056,6 +3056,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/380-bpfloatdrag.js"
+   ],
+   "open": "<script id=\"bpFloatDragJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

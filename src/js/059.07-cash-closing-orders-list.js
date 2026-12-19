@@ -552,13 +552,17 @@ function renderRouteBuilder(){
 
 /* b38.323+: «Consegnato» direttamente dal giro, con conferma incasso (contanti / POS / gia' pagato) */
 async function bpGiroDeliver(o, btn){
+ /* b38.327: contanti/carta -> stessa schermata di «Come ha pagato?» della modalita' auto (livello 25 di updateOrderStatus); gia' pagato -> conferma semplice */
  var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
- var tot = Number(o.total) || 0, name = '#' + o.id + ' · ' + (o.customer_name || 'Cliente');
- var msg = (k === 'app' || paid) ? '✅ Già pagato. Consegnato?\nمدفوع. تم التسليم؟\n\n' + name
-  : (k === 'card' ? '💳 POS: hai incassato ' + euro(tot) + ' con carta?\nحصّلت ' + euro(tot) + ' بالكارت؟\n\n' + name
-  : '💶 Contanti: hai incassato ' + euro(tot) + '?\nحصّلت ' + euro(tot) + ' كاش؟\n\n' + name);
- if(!confirm(msg)) return;
- try{ if(btn) btn.disabled = true; await updateOrderStatus(o.id, 'Completato'); if(selectedRouteOrderIds.indexOf(o.id) >= 0) toggleOrderInRoute(o.id); }
+ var name = '#' + o.id + ' · ' + (o.customer_name || 'Cliente');
+ if(!((k === 'cash' || k === 'card') && !paid) && !confirm('✅ Consegnato?\nتم التسليم؟\n\n' + name)) return;
+ try{
+  if(btn) btn.disabled = true;
+  var r = await updateOrderStatus(o.id, 'Completato');
+  if(btn) btn.disabled = false;
+  if(r === false) return;
+  if(selectedRouteOrderIds.indexOf(o.id) >= 0) toggleOrderInRoute(o.id);
+ }
  catch(e){ console.warn('[giro-done]', e); if(btn) btn.disabled = false; alert('Errore · حصل خطأ، جرّب تاني'); }
 }
 function openGoogleMapsMultiRoute(){
