@@ -526,7 +526,7 @@ function renderRouteBuilder(){
  <div class="rs-mini"><div class="rs-info" data-rs-toggle>
  <div class="rs-line"><span class="pill ${u.badgeClass}">${esc(u.badgeText)}</span>${bpGiroPay(o, true)}</div>
  <div class="rs-ad1">📍 ${esc(o.address||'—')}</div></div>
- ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}
+ ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}<button type="button" class="rs-q rs-qdone" data-done aria-label="Consegnato · تم التسليم" title="Consegnato · تم التسليم" style="border:0;background:#16a34a;color:#fff;font-weight:900;padding:0">✅</button>
  </div>
  ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []), k = window.bpBag && bpBag.ok(o.id), nt = window.bpBag ? bpBag.note(o) : ''; return (g.length ? '<div class="rs-go' + (k ? ' bag-ok' : '') + '" data-bag="' + esc(o.id) + '">🛍️ <span>' + g.map(esc).join(' + ') + '</span><b class="rs-gk">' + (k ? '✅' : '☐') + '</b></div>' : '') + (nt ? '<div class="rs-note" data-rs-toggle>📝 ' + esc(nt) + '</div>' : ''); }catch(e){ return ''; } })()}
  <div class="rs-more">
@@ -542,6 +542,7 @@ function renderRouteBuilder(){
  row.classList.toggle('rs-open', bpRsOpen.has(o.id));
  row.querySelectorAll('[data-rs-toggle]').forEach(function(t){ t.onclick = function(){ var on = !bpRsOpen.has(o.id); if(on) bpRsOpen.add(o.id); else bpRsOpen.delete(o.id); row.classList.toggle('rs-open', on); }; });
  row.querySelectorAll('[data-bag]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); var v = window.bpBag ? bpBag.toggle(o.id) : false; b.classList.toggle('bag-ok', v); var k = b.querySelector('.rs-gk'); if(k) k.textContent = v ? '✅' : '☐'; }; });
+ row.querySelector('[data-done]').onclick = function(ev){ ev.stopPropagation(); bpGiroDeliver(o, ev.currentTarget); };
  row.querySelector('[data-up]').onclick = ()=>moveRouteStop(idx, -1);
  row.querySelector('[data-down]').onclick = ()=>moveRouteStop(idx, 1);
  row.querySelector('[data-rem]').onclick = ()=>toggleOrderInRoute(id);
@@ -549,6 +550,17 @@ function renderRouteBuilder(){
  });
 }
 
+/* b38.323+: «Consegnato» direttamente dal giro, con conferma incasso (contanti / POS / gia' pagato) */
+async function bpGiroDeliver(o, btn){
+ var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
+ var tot = Number(o.total) || 0, name = '#' + o.id + ' · ' + (o.customer_name || 'Cliente');
+ var msg = (k === 'app' || paid) ? '✅ Già pagato. Consegnato?\nمدفوع. تم التسليم؟\n\n' + name
+  : (k === 'card' ? '💳 POS: hai incassato ' + euro(tot) + ' con carta?\nحصّلت ' + euro(tot) + ' بالكارت؟\n\n' + name
+  : '💶 Contanti: hai incassato ' + euro(tot) + '?\nحصّلت ' + euro(tot) + ' كاش؟\n\n' + name);
+ if(!confirm(msg)) return;
+ try{ if(btn) btn.disabled = true; await updateOrderStatus(o.id, 'Completato'); if(selectedRouteOrderIds.indexOf(o.id) >= 0) toggleOrderInRoute(o.id); }
+ catch(e){ console.warn('[giro-done]', e); if(btn) btn.disabled = false; alert('Errore · حصل خطأ، جرّب تاني'); }
+}
 function openGoogleMapsMultiRoute(){
  let stops = selectedRouteOrderIds
  .map(id => orders.find(x=>x.id===id))
