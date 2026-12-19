@@ -426,7 +426,7 @@
   l.innerHTML = rows.length ? rows.map(function(x){
    var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (nameFor(x.phone) || d.customer || x.caller_label || x.phone || 'مجهول');
    return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (failedRow(x) ? '⚠️ التحليل فشل' : busyRow(x) ? '⏳ بيتحلل…' : (ST[x.status] || esc(x.status))) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
-    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (!x.draft ? (x.file_path && !busyRow(x) ? '<button type="button" class="go" data-o="redo">🔁 حلّل تاني</button>' : '') : (x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
+    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (x.draft && x.file_path ? '<button type="button" data-o="redo">🔁 حلّل تاني</button>' : '') + (!x.draft ? (x.file_path && !busyRow(x) ? '<button type="button" class="go" data-o="redo">🔁 حلّل تاني</button>' : '') : (x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
   }).join('') : '<div class="od-ok">مفيش مسودات</div>';
  }
  async function oldClick(e){
