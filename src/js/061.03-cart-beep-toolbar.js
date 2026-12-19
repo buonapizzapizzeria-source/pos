@@ -149,7 +149,7 @@ try{
  }
  function quickNow(){
  var o = {};
- try{ ['pizza', 'altro', 'kebab'].forEach(function(k){ o[k] = (window.bpQuickGet ? window.bpQuickGet(k) : []).map(function(x){ var pr = (k === 'kebab') ? (Number(ingPrice(x[0])) || 0) : (Number(x[2]) || 0); return [x[0], x[1] || '➕', Math.round(pr * 100) / 100]; }); }); }catch(e){}
+ try{ ['pizza', 'altro', 'kebab', 'piadina'].forEach(function(k){ o[k] = (window.bpQuickGet ? window.bpQuickGet(k) : []).map(function(x){ var pr = (k === 'kebab' || k === 'piadina') ? (Number(ingPrice(x[0])) || 0) : (Number(x[2]) || 0); return [x[0], x[1] || '➕', Math.round(pr * 100) / 100]; }); }); }catch(e){}
  return o;
  }
  async function pub(force){

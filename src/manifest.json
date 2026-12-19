@@ -3015,6 +3015,30 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/375-bpsugphotos.js"
+   ],
+   "open": "<script id=\"bpSugPhotosJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "style",
+   "files": [
+    "css/376-bpunifiedcss.css"
+   ],
+   "open": "<style id=\"bpUnifiedCss\">",
+   "tail": "</style>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/377-bpunifiedcust.js"
+   ],
+   "open": "<script id=\"bpUnifiedCustJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

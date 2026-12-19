@@ -1445,3 +1445,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D362 · b38.305 · صورة Zola
 ملفات `img/0847a161fb.jpg` (900px للكاشير عبر 374) و`img/41f2397098.jpg` (480px في foto-extra.js للأونلاين). المنيو كله بقى عنده صور. كاش: sw v592 · sw-order v328.
+
+## D363 · b38.306 · شاشة تعديل موحدة (بيتزا / كباب / بيادينا) في الكاشير والأونلاين
+شاشة ⚙️ واحدة لكل المسارات (⚙️، ضغطة طويلة، تعديل سطر السلة، metà/gusti، order.html): صورة، مكونات للحذف، بلاطات اقتراحات بصور (قايمة مسطحة 16 بيتزا / 15 كباب / 8 بيادينا)، Extra، وشريط العيلة. Impasto: Normale / Integrale +2 / Senza Glutine +5 (Normale بس) / Senza Lattosio +2 (يبدّل الموتزاريلا فقط). أفعال: Solo carne، Solo carne e 2 salse، Senza salse، Fuori cottura (بيسأل أنهي مكوّن). Salsa yogurt = Salsa bianca (alias في الكود بدون تغيير داتابيز). القوائم قابلة للتعديل من الإعدادات (`bp_item_quick_v1` v2، ترحيل تلقائي على جهاز المدير) وبتتنشر في `extras_config` id=4 (بما فيها piadina)؛ التعلّم يعيد الترتيب محليًا فقط (`bp_sug_rank_v1`) بدون مزامنة. السعر المدفوع (>0) يروح `add` والمجاني `nt`، السيرفر بدون تغيير. صور: 44 webp جديدة + `img/sug-photos.js`. كاش: sw v593 · sw-order v329. أي تغيير في الداتابيز: لا.
