@@ -64,12 +64,13 @@ h += '<div class="bp36-chips"><button type="button" class="bp36-chip' + (P.view 
 t.innerHTML = h;
  }
  /* integrazione con la Cassa: le spese pagate in contanti dalla cassa diventano un'uscita */
+ function cashNote(p){ return (p.lines || []).map(function(l){ var q = num(l.q), t = lineTot(l); return (q ? fmtQ(q) + (l.u ? ' ' + l.u : '') + ' × ' : '') + l.n + (t ? ' — ' + eur(t) : ''); }).join('\n').slice(0, 2000); }
  function cassaSync(p){
  if(typeof window.bpCassaSpesa !== 'function') return;
  var want = !p._del && p.pay === 'cassa' && p.paid, d = p.paidOn || p.date, res;
  if(p.cassaDate && (!want || p.cassaDate !== d)){ window.bpCassaSpesa(p.cassaDate, p.id, 0); p.cassaDate = null; }
  if(want){
- res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), (p.lines || []).map(function(l){ var q = num(l.q), t = lineTot(l); return (q ? fmtQ(q) + (l.u ? ' ' + l.u : '') + ' × ' : '') + l.n + (t ? ' — ' + eur(t) : ''); }).join('\n').slice(0, 2000));
+ res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), cashNote(p));
  if(res === 'closed') flash('⚠️ La cassa di quel giorno è chiusa: spesa non registrata in cassa', true); else p.cassaDate = d;
  }
  }
@@ -497,6 +498,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  openForm: openForm, fillScan: fillScan, saveScan: saveScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,
  purAll: purAll, purLive: purLive, purSave: purSave, invMatch: invMatch, invDelta: invDelta, lineTot: lineTot,
+ cashNote: function(ref){ try{ var p = purAll().filter(function(x){ return String(x.id) === String(ref); })[0]; return p && (p.lines || []).length ? cashNote(p) : ''; }catch(e){ return ''; } },
  aliases: function(){ return C.invAlias || {}; }, conv: function(){ return C.invConv || {}; },
  setAlias: function(name, id){ if(!isMgr()) return false; C.invAlias = C.invAlias || {}; C.invAlias[ingNorm(name)] = String(id); return saveCfg(); },
  delAlias: function(k){ if(!isMgr()) return false; if(C.invAlias) delete C.invAlias[k]; return saveCfg(); },
