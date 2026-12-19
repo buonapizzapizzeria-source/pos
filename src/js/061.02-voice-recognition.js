@@ -174,6 +174,13 @@ try{
  CUR = this; s.active = true; s.stopping = false; s.fatal = false; s.fin = []; s.cur = null; s.started = false; s.fast = 0; s.tries = 0; s.heard = false;
  s.grace = Math.max(0, Number(this.bpSilenceMs) || 0); s.t00 = Date.now(); clearTimeout(s.sil); /* b38.10: pausa breve tra i prodotti = il microfono resta aperto; chiude dopo bpSilenceMs di silenzio */
  UI.show(); wlOn(); this._spawn();
+ /* b38.309: il microfono NON resta aperto all'infinito: nessuna parola per 25 s (o 3 minuti in tutto) = si chiude da solo (modalita' continua: prima restava acceso finche' non si premeva Stop) */
+ var selfI = this; s.lastAct = Date.now(); clearInterval(s.idle);
+ s.idle = setInterval(function(){
+  if(!s.active){ clearInterval(s.idle); return; }
+  var now = Date.now();
+  if(!s.stopping && (now - (s.lastAct || s.t00) > 25000 || now - s.t00 > 180000)){ clearInterval(s.idle); try{ UI.note(isAr() ? '🎤 المايك اتقفل (مفيش كلام)' : '🎤 Microfono chiuso (silenzio)', 2200); }catch(e){} selfI.stop(); }
+ }, 2000);
  };
  NativeRec.prototype._spawn = function(){
  var self = this, s = this._s, r;
@@ -182,11 +189,15 @@ try{
  r.lang = this.lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = Math.max(5, this.maxAlternatives || 1);
  r.onstart = function(){ if(!s.started){ s.started = true; self._emit('start'); } clearTimeout(s.wd); UI.set('listen', self._text(), ''); };
  r.onaudiostart = function(){ self._emit('audiostart'); };
- r.onspeechstart = function(){ s.heard = true; UI.talk(); self._emit('speechstart'); };
+ r.onspeechstart = function(){ s.heard = true; s.lastAct = Date.now(); UI.talk(); self._emit('speechstart'); };
  r.onnomatch = function(){ self._emit('nomatch'); };
  r.onresult = function(e){
- s.heard = true; UI.talk();
- if(s.grace){ clearTimeout(s.sil); s.sil = setTimeout(function(){ if(s.active && !s.stopping) self.stop(); }, s.grace); }
+ s.heard = true; s.lastAct = Date.now(); UI.talk();
+ if(s.grace){ clearTimeout(s.sil);
+  /* b38.309: se la frase finisce a meta' («una pizza kebab solo», «due», «senza», «poco»...) il microfono aspetta di piu' prima di chiudere */
+  var lt = ''; try{ var lr = e.results[e.results.length - 1]; lt = String(lr[0].transcript || ''); }catch(_e){}
+  var more = /(?:^|\s)(?:un|una|uno|due|tre|quattro|cinque|sei|e|ed|con|senza|solo|pi[uù]|poco|poca|doppio|doppia|ben|a|di|il|la|per|al|da|che|i|le|ho|\d+)\s*$/i.test(lt.trim()) ? 1800 : 0;
+  s.sil = setTimeout(function(){ if(s.active && !s.stopping) self.stop(); }, s.grace + more); }
  var parts = [], res = e.results, last = res[res.length - 1], fin = !!last.isFinal, alts;
  if(res.length > 1){ var t = ''; for(var i = 0; i < res.length; i++){ t += pickAlts(res[i])[0].transcript + ' '; } alts = pickAlts(last); alts[0] = {transcript: t.trim(), confidence: alts[0] ? alts[0].confidence : 0}; }
  else alts = pickAlts(last);

@@ -582,7 +582,12 @@
  var vDone = false, last = '', lastAt = 0, tS = Date.now(), gap = lastEnd ? (tS - lastEnd) : 0;
  var run = function(){
  if(vDone) return; vDone = true; var t = String(last || '').trim(); if(!t) return;
- var now = Date.now(); nChunk++; lastHeard = now;
+ var now = Date.now();
+ /* b38.309: la stessa frase letta due volte di fila entro 20 s (rumore / eco / riavvio) = ignorata, cosi' non nascono ordini doppi */
+ var tk = t.toLowerCase().replace(/[^a-z0-9à-ù ]/g, '').replace(/\s+/g, ' ');
+ if(window.__bpMicLast && window.__bpMicLast.k === tk && now - window.__bpMicLast.at < 20000){ try{ bpFlash('🎤 ↩︎ ' + (bpVoiceLang() === 'ar-EG' ? 'نفس الجملة اتجاهلت' : 'Frase già letta')); }catch(e){} return; }
+ window.__bpMicLast = {k: tk, at: now};
+ nChunk++; lastHeard = now;
  try{ window.__bpMicStat = {m: mode, pause: pause, lat: lastAt ? now - lastAt : null, gap: gap, n: nChunk, at: now - t0}; }catch(e){}
  var md;
  try{ md = bpVoiceSmartFinal(t); } finally{ window.__bpMicStat = null; }
@@ -598,7 +603,7 @@
   M.rec = null; var had = !!String(last || '').trim(); run(); lastEnd = Date.now();
   if(cont && !M.manual){
    if(!had && Date.now() - tS < 800){ quickFails++; } else quickFails = 0;
-   if(quickFails >= 2 || Date.now() - lastHeard > 60000){ b.classList.remove('on'); try{ bpFlash('🎤 OFF'); }catch(e){} return; } /* مفيش كلام لدقيقة أو الميكروفون بيفشل: نقفل */
+   if(quickFails >= 2 || Date.now() - lastHeard > 20000 || document.hidden || !document.getElementById('bpmMic')){ b.classList.remove('on'); try{ bpFlash('🎤 OFF'); }catch(e){} return; } /* مفيش كلام لدقيقة أو الميكروفون بيفشل: نقفل */
    setTimeout(function(){ if(!M.rec && !M.manual) one(); }, 120);
   }
  }
