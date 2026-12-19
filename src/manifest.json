@@ -3048,6 +3048,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/379-bpcounter.js"
+   ],
+   "open": "<script id=\"bpCounterJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
