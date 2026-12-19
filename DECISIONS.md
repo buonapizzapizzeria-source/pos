@@ -1463,3 +1463,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D367 (b38.310) — piastrelle Opzioni rapide piu' grandi
 - Telefono: 4 colonne (prima 6), font nome 12px; tablet 6, desktop 8. Stessa cosa in order.html (`.pkg.sg`). Extra resta sopra i suggerimenti.
 - `call-draft` edge function v14 (nessun file nel repo): se tutti i modelli rispondono 429/503 riprova il giro dopo 6 s e 20 s. Rollback = v13 (backup fuori repo).
+
+## D368 (b38.311) — «رجّع كمسودة» لمسودة قديمة
+- السبب: `load()` في 347 بيقرا المسودات من آخر 12 ساعة بس، فمسودة أقدم (مثلاً مكالمة أمس) بترجع `new` في الداتابيز لكن ما بتظهرش في الكاشير. الحل: `load()` بيجيب كمان الـ ids المرجَّعة (`bp_cd_force`) مهما كان عمرها؛ والـ force بقى يعيش 7 أيام (كان 24 ساعة).
