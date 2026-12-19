@@ -13,7 +13,8 @@
  function role(){ return document.body.getAttribute('data-role') || ''; }
  function mgrOnly(){ var app = $('app'); return !!app && !app.classList.contains('hidden') && role() === 'manager'; }
  function mgr(){ var app = $('app'); return !!app && !app.classList.contains('hidden') && (role() === 'manager' || role() === 'cashier'); }
- function bq(q){ return role() === 'cashier' ? q.like('caller_label', 'banco-%') : q; }
+ function mineIds(){ try{ var a = JSON.parse(localStorage.getItem('bp_ctr_mine') || '[]'); return Array.isArray(a) && a.length ? a.slice(-200) : [-1]; }catch(e){ return [-1]; } }
+ function bq(q){ return role() === 'cashier' ? q.like('caller_label', 'banco-%').in('id', mineIds()) : q; }
  function gkey(){ try{ var k = (localStorage.getItem('bp_gemini_key') || '').trim(); return k.length > 20 && k !== 'proxy' ? k : ''; }catch(e){ return ''; } }
  function freeTable(){ try{ var t = window.OpsEngine && OpsEngine._t, occ = t.occupiedTables(), n = t.tableCount(); for(var i = 1; i <= n; i++){ if(!occ[String(i)]) return i; } }catch(e){} return ''; }
  function tableBusy(n){ try{ return !!(window.OpsEngine && OpsEngine._t.occupiedTables()[String(n)]); }catch(e){ return false; } }

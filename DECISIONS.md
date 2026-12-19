@@ -1492,3 +1492,7 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - call-draft v16 (إضافة فقط؛ rollback = v15 `/home/claude/work/call-draft.v15.ts`): (1) schema + `phone` و`table`؛ (2) قواعد الكاونتر: mangio qui/al tavolo → Tavolo (+رقم الطاولة لو اتقال)، porto via/asporto/banco/مفيش كلام → Asporto، consegna → Consegna + اسم/عنوان/رقم؛ الدفع فاضي لو «بعدين»؛ الرقم من الصوت بيتحفظ في call_drafts.phone بس لو 8-13 رقم؛ (3) **مفتاح Gemini بتاع الجهاز** في header `x-gemini-key` (بيُستخدم للطلب ده بس، مش بيتخزّن ولا بيتسجّل)، الكاشير من غير مفتاح = 403 no_key؛ المدير من غير مفتاح = مفتاح السيرفر.
 - الكاشير: طاولة فاضية تلقائي (`OpsEngine._t.occupiedTables/tableCount`) لو Tavolo من غير رقم؛ رقم مشغول = أصفر.
 - الصوت (059.04): `mangio/mangiamo qui|qua|dentro`, `sul posto` → Tavolo؛ `porto via`, `portare via`, `d'asporto`, `sporto` → Asporto.
+
+
+## D373 (b38.316) — زر 🎧 أكبر + الكاشير يشوف مسودات جهازه بس (فلتر واجهة)
+- شاشة ≥700px: الزر 46px (والعدّاد 80px). الكاشير: استعلامات call_drafts محصورة في ids اللي اتسجّلت من الجهاز ده (`localStorage bp_ctr_mine`، آخر 200) + `banco-%`. ده فلتر واجهة، مش حماية؛ الحماية الحقيقية = سياسات RLS (مقترحة، مستنية «نفّذ»: جدول draft_access + دالة نطاق + ختم -u<uid8> في اسم الملف من الدالة).

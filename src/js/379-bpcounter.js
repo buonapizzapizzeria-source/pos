@@ -67,6 +67,8 @@
    var j = null; try{ j = await r.json(); }catch(e){}
    if(r.status === 403 && j && j.error === 'no_key'){ busy = false; paint(); toast('🎧 الجهاز ده محتاج مفتاح جيميناي في الإعدادات', true); return; }
    if(!r.ok || !j || !j.id) throw new Error('HTTP ' + r.status + ' ' + (j && j.error || ''));
+   try{ var mk = JSON.parse(localStorage.getItem('bp_ctr_mine') || '[]'); if(!Array.isArray(mk)) mk = []; mk.push(j.id); localStorage.setItem('bp_ctr_mine', JSON.stringify(mk.slice(-200))); }catch(e){}
+   try{ if(window.__bpCdApi) window.__bpCdApi.load(); }catch(e){}
    lastBlob = null; busy = false; paint();
    toast('🎧 اتبعت — الأوردر هيظهر في المسودات خلال ثواني');
    watch(j.id, durSec, up.size);
@@ -96,7 +98,7 @@
  function mount(){
   if(btn || !document.body) return;
   var st = document.createElement('style');
-  st.textContent = '#bpCtr{position:fixed;left:8px;top:6px;z-index:9000;box-sizing:border-box;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;line-height:1;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(15,23,42,.6);color:#fff;font-size:13px;display:none;align-items:center;justify-content:center;opacity:.85;box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;touch-action:manipulation}#bpCtr.on{opacity:1;background:#dc2626;width:auto;min-width:50px;border-radius:13px;padding:0 8px;animation:bpCtrP 1.2s infinite}#bpCtr.busy{opacity:.8}#bpCtr b{font-size:13px}@keyframes bpCtrP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}';
+  st.textContent = '#bpCtr{position:fixed;left:8px;top:6px;z-index:9000;box-sizing:border-box;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;line-height:1;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(15,23,42,.6);color:#fff;font-size:13px;display:none;align-items:center;justify-content:center;opacity:.85;box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;touch-action:manipulation}#bpCtr.on{opacity:1;background:#dc2626;width:auto;min-width:50px;border-radius:13px;padding:0 8px;animation:bpCtrP 1.2s infinite}#bpCtr.busy{opacity:.8}#bpCtr b{font-size:13px}@media (min-width:700px){#bpCtr{width:46px;height:46px;min-width:46px;max-height:46px;font-size:24px;left:12px;top:6px}#bpCtr.on{min-width:80px;border-radius:23px;padding:0 12px}#bpCtr b{font-size:20px}}@keyframes bpCtrP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}';
   document.head.appendChild(st);
   btn = document.createElement('button'); btn.id = 'bpCtr'; btn.type = 'button';
   btn.onclick = function(){
