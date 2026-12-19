@@ -264,16 +264,20 @@ function lmLoad(){
   return LM.lf;
 }
 function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * r * Math.cos(a[0] * r), dy = (b[0] - a[0]) * r; return R * Math.sqrt(dx * dx + dy * dy); }
-window.liveMap = liveMap; window.bpLM = LM;
+function lmThemeGet(){ try{ return localStorage.getItem('bp_lm_theme') === 'light' ? 'light' : 'dark'; }catch(e){ return 'dark'; } }
+function lmThemeSet(v){ try{ localStorage.setItem('bp_lm_theme', v); }catch(e){} lmThemeApply(); }
+function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙' : '☀️'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
+function lmHide(){ if(LM.raf){ cancelAnimationFrame(LM.raf); LM.raf = 0; } if(LM.div) LM.div.style.display = 'none'; }
+window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
 async function liveMap0(o){
   var d = o && o.status === 'In consegna' && o.live_on !== false && o.driver && o.driver.lat != null ? o.driver : null;
-  if(!d){ if(LM.div) LM.div.style.display = 'none'; return; }
+  if(!d){ lmHide(); return; }
   if(!LM.div){
     var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 14px;max-width:560px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#171a24,#0e1017);color:#f4f1ea;box-shadow:0 10px 34px #0006,0 0 0 1px #ffffff14;font-family:inherit}'
     + '#bpLive .lv-top{padding:14px 16px 10px;display:flex;align-items:center;gap:12px}#bpLive .lv-t{flex:1;min-width:0}#bpLive .lv-t b{display:block;font-size:16px;letter-spacing:.2px}#bpLive .lv-t small{display:block;opacity:.7;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
-    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}#lvMap{height:290px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
+    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:290px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
     + '@keyframes lvp{70%{box-shadow:0 0 0 9px #43d17a00}100%{box-shadow:0 0 0 0 #43d17a00}}'
     + '.lv-pin{position:relative;width:46px;height:46px}.lv-pin .lv-r{position:absolute;inset:0;border-radius:50%;background:#f6c65b55;animation:lvr 2s infinite}.lv-pin .lv-c{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(135deg,#f6c65b,#e39b2d);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px #000a;border:2px solid #fff}'
@@ -290,9 +294,13 @@ async function liveMap0(o){
   await lmLoad();
   if(!LM.map){
     LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25}).setView(pt, 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, className: 'bp-dark', attribution: '© OpenStreetMap'}).addTo(LM.map);
+    LM.tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(LM.map);
+    LM.th = document.createElement('button'); LM.th.type = 'button'; LM.th.id = 'lvTh'; LM.th.setAttribute('aria-label', 'Tema mappa');
+    LM.th.style.cssText = 'position:absolute;top:12px;left:12px;z-index:900;width:38px;height:38px;border:0;border-radius:50%;background:#fffdf7;color:#2a1b00;font-size:18px;line-height:1;box-shadow:0 6px 18px #0009;cursor:pointer;padding:0';
+    LM.th.onclick = function(){ lmThemeSet(lmThemeGet() === 'light' ? 'dark' : 'light'); };
+    document.getElementById('lvMap').parentNode.appendChild(LM.th); lmThemeApply();
     LM.mk = L.marker(pt, {icon: L.divIcon({className: '', html: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-c">🛵</div></div>', iconSize: [46, 46], iconAnchor: [23, 23]}), zIndexOffset: 1000}).addTo(LM.map);
-    LM.cur = pt;
+    LM.cur = pt; LM.pos = pt; LM.fixAt = performance.now();
     LM.free = false;
     LM.map.on('dragstart zoomstart', function(){ LM.free = true; if(LM.re) LM.re.style.display = 'flex'; });
     LM.re = document.createElement('button'); LM.re.type = 'button'; LM.re.id = 'lvRe'; LM.re.innerHTML = '🎯 <span>Ricentra</span>';
@@ -300,9 +308,12 @@ async function liveMap0(o){
     LM.re.onclick = function(){ LM.free = false; LM.re.style.display = 'none'; if(LM.line) LM.map.flyToBounds(LM.line.getBounds().pad(.25), {duration: .9, maxZoom: 17}); else LM.map.flyTo(LM.cur || pt, 16, {duration: .9}); };
     document.getElementById('lvMap').parentNode.appendChild(LM.re);
   } else {
-    /* scorrimento fluido del motorino */
-    var a = LM.cur || pt, b = pt, t0 = performance.now(); LM.cur = b;
-    (function step(t){ var k = Math.min(1, (t - t0) / 2500), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; LM.mk.setLatLng([a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]); if(k < 1) requestAnimationFrame(step); })(t0);
+    /* scorrimento continuo del motorino (come una mappa di navigazione): velocita' costante fino al punto successivo */
+    var now0 = performance.now(), gap = LM.fixAt ? now0 - LM.fixAt : 3000; LM.fixAt = now0;
+    var dur = Math.max(1500, Math.min(6000, gap * 1.05));
+    var a = LM.pos || LM.cur || pt, b = pt; LM.cur = b;
+    if(LM.raf) cancelAnimationFrame(LM.raf);
+    (function step(t){ var k = Math.min(1, (t - now0) / dur); LM.pos = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; LM.mk.setLatLng(LM.pos); if(k < 1) LM.raf = requestAnimationFrame(step); else LM.raf = 0; })(now0);
   }
   LM.map.invalidateSize();
   /* destinazione: indirizzo dell'ordine -> coordinate (una volta sola) */
@@ -553,6 +564,7 @@ async function load(){
     if(!r.data){ root.innerHTML='<div class="card err">Ordine non trovato. Controlla il link.</div>'; done = true; return; }
     fails = 0;
     var o = r.data, sig = JSON.stringify([o.status, o.pending, o.total, o.items]);
+    if(!(o.status === 'In consegna' && o.live_on !== false)) try{ window.bpLmHide && window.bpLmHide(); }catch(e){}
     try{ liveMap(o); }catch(e){}
     if(sig !== lastSig){
       var changed = lastStatus !== null && o.status !== lastStatus;
@@ -570,9 +582,10 @@ async function load(){
     if(!document.querySelector('.steps')) root.innerHTML='<div class="card err">Impossibile caricare l’ordine. Riprova tra poco.<br><small>'+esc((e&&e.message)||e)+'</small></div>';
   }finally{ busy = false; }
 }
-function tick(){ if(!document.hidden && (fails < 5 || Date.now()%5 === 0)) load(); }
+var lastLoad = 0;
+function tick(){ var LMx = window.bpLM, fast = LMx && LMx.div && LMx.div.style.display === 'block'; if(!document.hidden && Date.now() - lastLoad >= (fast ? 1800 : 2900) && (fails < 5 || Date.now()%5 === 0)){ lastLoad = Date.now(); load(); } }
 load();
-timer = setInterval(tick, POLL_MS);
+timer = setInterval(tick, 1000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
 window.addEventListener('online', load);
 window.addEventListener('focus', load);
