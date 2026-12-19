@@ -5,7 +5,7 @@
  'use strict';
  if(window.__bpCallDraft) return; window.__bpCallDraft = 1;
  var ROWSOLD = {}, SND = 'bp_ct_sound', MUTE = 'bp_ct_mute', HIDE = 'bp_cd_hide';
- var ROWS = [], loading = false, lastLoad = 0, lastAlert = 0, seen = {}, audio = null, firstLoad = true;
+ var ADDRS = {}, ROWS = [], loading = false, lastLoad = 0, lastAlert = 0, seen = {}, audio = null, firstLoad = true;
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -24,13 +24,35 @@
  function goodName(n){ n = String(n || '').trim(); return n && !/^(cliente|sconosciuto|مجهول)$/i.test(n) && !/^[\d\s+().-]+$/.test(n) ? n : ''; }
  async function loadNames(force){
   if(!force && Date.now() - namesAt < 60000) return; namesAt = Date.now();
-  try{ var r = await sb.from('customers').select('name,phone').not('phone', 'is', null).order('last_seen', {ascending:false}).limit(2000);
-   if(r.error) return; var m = {}; (r.data || []).forEach(function(c){ var k = key(c.phone), n = goodName(c.name); if(k && n && !m[k]) m[k] = n; }); NAMES = m; }catch(e){}
+  try{ var r = await sb.from('customers').select('name,phone,address').not('phone', 'is', null).order('last_seen', {ascending:false}).limit(2000);
+   if(r.error) return; var m = {}, ad = {}; (r.data || []).forEach(function(c){ var k = key(c.phone), n = goodName(c.name); if(k && n && !m[k]) m[k] = n; var a = String(c.address || '').trim(); if(k && a.length >= 6 && !ad[k]) ad[k] = a; }); NAMES = m; ADDRS = ad; }catch(e){}
  }
  function nameFor(phone){
   var k = key(phone); if(k.length < 9) return ''; if(NAMES[k]) return NAMES[k];
   try{ for(var i = 0; i < orders.length; i++){ var o = orders[i]; if(key(o.customer_phone || o.phone) === k && goodName(o.customer_name)) return goodName(o.customer_name); } }catch(e){}
   return '';
+ }
+
+ /* b38.312 · عنوان العميل القديم (من جدول customers أو آخر أوردر توصيل ليه) */
+ function addrFor(phone){
+  var k = key(phone); if(k.length < 9) return '';
+  if(ADDRS[k]) return ADDRS[k];
+  try{ var best = null; (orders || []).forEach(function(o){ if(!o || key(o.customer_phone || o.phone) !== k) return; var a = String(o.delivery_address || o.address || '').trim(); if(a.length >= 6 && (!best || String(o.created_at) > String(best.created_at))) best = {a:a, created_at:o.created_at}; }); if(best) return best.a; }catch(e){}
+  return '';
+ }
+ /* b38.312 · مكالمة مش أوردر: من غير أصناف (أو is_order=false). بتتفصل عن المسودات الحقيقية فمفيش صوت ولا عدّاد */
+ function isNonOrder(r){
+  try{ var d = r.draft || {}; if(d.is_order === false) return true; var its = Array.isArray(d.items) ? d.items : []; return !its.some(function(i){ return i && String(i.name || '').trim(); }); }catch(e){ return false; }
+ }
+ /* b38.312 · أوردر مفتوح لنفس الرقم (آخر 4 ساعات): للمتصل اللي بيسأل «فين البيتزا» */
+ var LIVE_ST = {'Nuovo':'🆕 جديد', 'In preparazione':'👨‍🍳 بيتحضّر', 'Pronto':'✅ جاهز', 'In consegna':'🛵 في الطريق'};
+ function liveOrder(phone){
+  var k = key(phone); if(k.length < 9) return null;
+  try{ var best = null; (orders || []).forEach(function(o){ if(!o || key(o.customer_phone || o.phone) !== k || !LIVE_ST[String(o.status || '')]) return; var t = new Date(o.created_at).getTime(); if(!t || Date.now() - t > 4 * 3600000) return; if(!best || t > best.t) best = {o:o, t:t}; }); return best && best.o; }catch(e){ return null; }
+ }
+ function liveHtml(phone){
+  var o = liveOrder(phone); if(!o) return '';
+  return '<div class="cd-live">🍕 عنده أوردر ' + (o.order_number ? '#' + esc(o.order_number) + ' ' : '') + '<b>' + (LIVE_ST[String(o.status)] || esc(o.status)) + '</b> · من ' + age(new Date(o.created_at).getTime()) + ' د</div>';
  }
 
  /* ---------- قراءة المسودات ---------- */
@@ -102,7 +124,8 @@
  /* b38.212 · المسودة اللي اتحمّلت في الفورم (لسه ما اتحفظتش) ما تفضلش تظهر في العدّاد؛ لو الفورم اتفضّى من غير حفظ ترجع لوحدها */
  var LOADED = '';
  function formActive(){ try{ var p = $('phone'); return !!(cart && cart.size) || !!(p && p.value.trim()); }catch(e){ return false; } }
- function open(){ var h = hidden(), c = coveredIds(), f = forced(), busy = formActive(); return ROWS.filter(function(r){ return !h[r.id] && (!c[r.id] || f[r.id]) && !(busy && LOADED && String(r.id) === LOADED); }); }
+ function nonOrders(){ var h = hidden(); return ROWS.filter(function(r){ return !h[r.id] && isNonOrder(r); }); }
+ function open(){ var h = hidden(), c = coveredIds(), f = forced(), busy = formActive(); return ROWS.filter(function(r){ return !h[r.id] && !isNonOrder(r) && (!c[r.id] || f[r.id]) && !(busy && LOADED && String(r.id) === LOADED); }); }
  /* المسودة جاية من مكالمة مستقلة: تحذير «ordine duplicato / Possibile doppione» ما يوقفش حفظها (بيتفعّل وقت التثبيت/المراجعة بس) */
  var FLOW = {k:'', t:0};
  window.bpCdFlowOk = function(phone){ try{ return !!FLOW.t && Date.now() - FLOW.t < 15 * 60000 && key(phone) === FLOW.k; }catch(e){ return false; } };
@@ -118,33 +141,38 @@
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
-  var d = r.draft || {}, m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [];
+  var d = r.draft || {}, m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [];
   its.forEach(function(it){
    if(!it || !String(it.name || '').trim()) return;
    var mi = {prod:null, sure:false}; try{ mi = gemMatchInfo(it.name, m) || mi; }catch(e){}
+   var isOffItem = false; if(!mi.prod){ try{ var mo = gemMatchInfo(it.name, allMenu.filter(function(x){ return x.active === false; })); if(mo && mo.prod){ isOffItem = true; offs.push(mo.prod.name); } }catch(e){} }
    var q = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), size = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale';
    var rem = Array.isArray(it.removed) ? it.removed : [], add = Array.isArray(it.added) ? it.added : [];
    if(!mi.prod) unm++; else if(!mi.sure) fuzzy++;
    rows.push({prod:mi.prod, size:size, qty:q, rem:rem.slice(), add:add.slice(), menu:false, ai:it.name});
-   lines.push({q:q, name:(mi.prod ? mi.prod.name : it.name) + (size === 'Maxi' ? ' (Maxi)' : ''), rem:rem, add:add, note:it.note || '', bad:!mi.prod, fz:!!mi.prod && !mi.sure});
+   lines.push({q:q, name:(mi.prod ? mi.prod.name : it.name) + (size === 'Maxi' ? ' (Maxi)' : ''), rem:rem, add:add, note:it.note || '', bad:!mi.prod, fz:!!mi.prod && !mi.sure, off:isOffItem});
   });
   var type = /^(Consegna|Asporto|Tavolo)$/.test(String(d.type || '')) ? d.type : '';
   var pay = /cont/i.test(d.payment || '') ? 'Contanti' : /cart|pos|bancomat/i.test(d.payment || '') ? 'Carta' : '';
   var conf = Number(r.confidence) || 0, unc = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : [];
-  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:String(d.address || '').trim(), orderType:type || (d.address ? 'Consegna' : 'Asporto'), deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
+  var spoken = String(d.address || '').trim(), addr = spoken, addrAuto = false;
+  if(!addr && type === 'Consegna'){ addr = addrFor(r.phone); addrAuto = !!addr; }
+  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:addr, orderType:type || (spoken ? 'Consegna' : 'Asporto'), deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
    items:rows.map(function(x){ return {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
   var lvl = 'g', why = [];
   if(!rows.length){ lvl = 'r'; why.push('مفيش أصناف'); }
   if(unm){ lvl = 'r'; why.push(unm + ' صنف مش لاقيه في المنيو'); }
   if(conf < 0.6){ lvl = 'r'; why.push('الثقة واطية'); }
+  if(offs.length){ lvl = 'r'; why.unshift(offs.length > 1 ? '⛔ ' + offs.length + ' أصناف خلصانة: ' + offs.join('، ') : '⛔ ' + offs[0] + ' خلصان'); }
   if(lvl !== 'r'){
+   if(addrAuto){ lvl = 'y'; why.push('العنوان من العميل القديم — راجعه'); }
    if(fuzzy){ lvl = 'y'; why.push('صنف متطابق بالتقريب'); }
    if(conf < 0.85){ lvl = 'y'; why.push('ثقة متوسطة'); }
    if(unc.length){ lvl = 'y'; why.push(unc.slice(0, 2).join(' · ')); }
    if(!type){ lvl = 'y'; why.push('نوع الطلب مش واضح'); }
    if(parsed.orderType === 'Consegna' && !parsed.address){ lvl = 'y'; why.push('مفيش عنوان'); }
   }
-  return {r:r, parsed:parsed, rows:rows, lines:lines, lvl:lvl, why:why, name:parsed.customerName};
+  return {r:r, parsed:parsed, rows:rows, lines:lines, lvl:lvl, why:why, name:parsed.customerName, offs:offs};
  }
 
  /* b38.243 · «alle 5» معناها 17:00: المحل مش بيستلم طلبات من 1 لـ8 الصبح */
@@ -171,13 +199,27 @@
     gemCommitOrder(b.parsed, b.rows.map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, menu:false}; }), []);
     var id = await doSaveOrder();
     var oid = id || window.__lastSavedOrderId || null;
-    if(oid && typeof oid !== 'object') await sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', b.r.id);
+    if(oid && typeof oid !== 'object'){ await sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', b.r.id); trkBtn(oid, b.r.phone); }
    }catch(e){ console.warn('[calldraft]', e); }
    FLOW = {k:'', t:0};
   }else{
    try{ applyExtractedOrderObject(b.parsed); }catch(e){ console.warn('[calldraft]', e); alert('ما قدرتش أفتح المراجعة. اعمل الطلب يدوي من الكارت.'); }
   }
   lastLoad = 0; setTimeout(load, 1500);
+ }
+ /* b38.312 · بعد تثبيت المسودة: زرار كبير «ابعت لينك التتبع» (واتساب جاهز بالرسالة، تدوس إرسال). واتساب ما بيسمحش يتبعت لوحده، فالضغطة لازم تكون من إيدك */
+ async function trkBtn(oid, phone){
+  try{
+   if(key(phone).length < 9 || ls('bp_cd_trk') === '0') return;
+   var old = $('bpCdTrk'); if(old) old.remove();
+   var q = await sb.from('orders').select('id,phone,customer_name,track_token').eq('id', oid).maybeSingle(); var o = q && q.data; if(!o || !o.phone) return;
+   var bt = document.createElement('button'); bt.id = 'bpCdTrk'; bt.type = 'button'; bt.className = 'no-print'; bt.setAttribute('data-noar', '1'); bt.setAttribute('dir', 'rtl');
+   bt.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99999;padding:14px 22px;border:0;border-radius:30px;background:#16a34a;color:#fff;font:900 17px system-ui;box-shadow:0 6px 20px #0006';
+   bt.textContent = '📲 ابعت لينك التتبع للزبون'; document.body.appendChild(bt);
+   var gone = function(){ try{ bt.remove(); }catch(e){} };
+   bt.onclick = function(){ gone(); try{ sendTrackingLink(o); }catch(e){ console.warn('[calldraft]', e); } };
+   setTimeout(gone, 25000);
+  }catch(e){ console.warn('[calldraft]', e); }
  }
  async function dismiss(b){
   hideId(b.r.id); paint();
@@ -233,7 +275,7 @@
   var r = b.r, p = b.parsed, t = new Date(r.called_at || r.created_at).getTime(), lv = LV[b.lvl];
   var items = b.lines.map(function(l){
    var mods = (l.rem.length ? ' <i>بدون ' + esc(l.rem.join('، ')) + '</i>' : '') + (l.add.length ? ' <i>+ ' + esc(l.add.join('، ')) + '</i>' : '') + (l.note ? ' <i>(' + esc(l.note) + ')</i>' : '');
-   return '<li' + (l.bad ? ' class="bad"' : l.fz ? ' class="fz"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + mods + (l.bad ? ' ⚠️' : '') + '</li>';
+   return '<li' + (l.bad ? ' class="bad"' : l.fz ? ' class="fz"' : '') + '><b>' + l.q + '×</b> ' + esc(l.name) + mods + (l.off ? ' ⛔ <b>خلصان</b>' : l.bad ? ' ⚠️' : '') + '</li>';
   }).join('') || '<li class="bad">مفيش أصناف واضحة</li>';
   var meta = [];
   meta.push('🛵 ' + esc(p.orderType === 'Consegna' ? 'توصيل' : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام'));
@@ -243,10 +285,18 @@
   var eta = null; try{ eta = etaInfo(b); }catch(e){}
   var main = b.lvl === 'g' ? '<div class="cd-sl" data-sl="1"><span class="cd-h">⇦</span><b>اسحب للتثبيت</b></div>' : '<button type="button" class="cd-go" data-a="open">افتح للمراجعة والتعديل</button>';
   return '<div class="cd-c l' + b.lvl + '" data-id="' + esc(r.id) + '"><div class="cd-t"><b dir="auto">' + lv[0] + ' ' + esc(b.name || r.phone || 'مجهول') + '</b><span>' + hm(t) + ' · من ' + age(t) + ' د</span></div>' +
-   '<div class="cd-s">' + lv[1] + (b.why.length ? ' · ' + esc(b.why.join(' · ')) : '') + ' · <bdi>' + esc(r.phone || '') + '</bdi></div><ul>' + items + '</ul><div class="cd-m">' + meta.join(' &nbsp; ') + '</div>' +
+   liveHtml(r.phone) + '<div class="cd-s">' + lv[1] + (b.why.length ? ' · ' + esc(b.why.join(' · ')) : '') + ' · <bdi>' + esc(r.phone || '') + '</bdi></div><ul>' + items + '</ul><div class="cd-m">' + meta.join(' &nbsp; ') + '</div>' +
    (p.notes ? '<div class="cd-m">📝 ' + esc(p.notes) + '</div>' : '') +
    (eta ? '<div class="cd-eta">⏱️ ' + (eta.orders ? 'قدامه ' + eta.orders + ' أوردر (' + eta.pizzas + ' بيتزا)' : 'المطبخ فاضي') + ' · جاهز حوالي <b>' + eta.hh + '</b> (~' + eta.min + ' د)' + (eta.warn ? '<br><span>' + esc(eta.warn) + '</span>' : '') + '</div>' : '') + main +
    '<div class="cd-b"><button type="button" data-a="play">▶ اسمع التسجيل</button>' + (b.lvl === 'g' ? '<button type="button" data-a="open">✎ عدّل</button>' : '') + '<button type="button" data-a="no">✕ تجاهل</button></div><div class="cd-au"></div></div>';
+ }
+/* b38.312 · صف مختصر لمكالمة مش أوردر (من غير أصناف): الجملة + حالة أوردره المفتوح + تجاهل/افتح */
+ function compactHtml(b){
+  var r = b.r, t = new Date(r.called_at || r.created_at).getTime(), tx = String((r.draft || {}).transcript || '').replace(/\s+/g, ' ').trim();
+  if(tx.length > 90) tx = tx.slice(0, 90) + '…';
+  return '<div class="cd-c cd-n" data-id="' + esc(r.id) + '"><div class="cd-t"><b dir="auto">📞 ' + esc(b.name || r.phone || 'مجهول') + '</b><span>' + hm(t) + ' · من ' + age(t) + ' د</span></div>' + liveHtml(r.phone) +
+   (tx ? '<div class="cd-s" dir="auto">' + esc(tx) + '</div>' : '') +
+   '<div class="cd-b"><button type="button" data-a="play">▶</button><button type="button" data-a="open">افتح</button><button type="button" data-a="no">✕ تجاهل</button></div><div class="cd-au"></div></div>';
  }
  var lastHtml = '', BUILT = {};
  /* b38.210 · الشاشة عايمة: من غير ستارة بتقفل الشغل، تتسحب من العنوان وتتصغّر، ومكانها محفوظ */
@@ -272,9 +322,9 @@
  window.addEventListener('resize', function(){ try{ place(); }catch(e){} });
  function sheet(){
   var m = $('bpCdSheet'); if(!m) return;
-  var list = open(); BUILT = {}; list.forEach(function(r){ BUILT[r.id] = build(r); });
+  var list = open(), nol = nonOrders(); BUILT = {}; list.concat(nol).forEach(function(r){ BUILT[r.id] = build(r); });
   var h = '<div class="cd-box' + (MIN ? ' mini' : '') + '"><div class="cd-hd"><b>🎙️ مسودات من المكالمات</b><span><button type="button" data-a="min">' + (MIN ? '▢' : '—') + '</button> <button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="cd-l">' +
-   (list.map(function(r){ return cardHtml(BUILT[r.id]); }).join('') || '<div class="cd-ok">👍 مفيش مسودة مستنية</div>') + '</div></div>';
+   (list.map(function(r){ return cardHtml(BUILT[r.id]); }).join('') || '<div class="cd-ok">👍 مفيش مسودة مستنية</div>') + (nol.length ? '<div class="cd-nh">📞 مكالمات مش أوردر (' + nol.length + ')</div>' + nol.map(function(r){ return compactHtml(BUILT[r.id]); }).join('') : '') + '</div></div>';
   if(h !== lastHtml){ lastHtml = h; var l = m.querySelector('.cd-l'), y = l ? l.scrollTop : 0, playing = m.querySelector('audio'); if(playing && !playing.paused) return; m.innerHTML = h; var l2 = m.querySelector('.cd-l'); if(l2) l2.scrollTop = y; }
   place();
  }
@@ -409,7 +459,9 @@
   '#bpCdSheet .cd-go{width:100%;min-height:58px;margin-top:8px;font-size:17px;background:#f79009;border-color:#f79009;color:#fff}' +
   '#bpCdSheet .cd-sl{direction:ltr;position:relative;margin-top:8px;height:60px;border-radius:30px;background:linear-gradient(270deg,#1e7f4f calc(var(--p,0)*100%),#d1fadf 0);overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;color:#05603a;font-size:17px}' +
   '#bpCdSheet .cd-sl .cd-h{position:absolute;right:4px;top:4px;width:52px;height:52px;border-radius:50%;background:#1e7f4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}#bpCdSheet .cd-sl.ok b{color:#fff}' +
-  '#bpCdSheet .cd-b{display:flex;gap:6px;margin-top:8px}#bpCdSheet .cd-b>*{flex:1;font-size:14px}#bpCdSheet .cd-au{margin-top:6px}#bpCdSheet .cd-eta{margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4ff;color:#1d3a8a;font-size:13px;font-weight:700}#bpCdSheet .cd-eta span{color:#b42318}#bpCdSheet .cd-ok{text-align:center;font-weight:900;padding:24px}';
+  '#bpCdSheet .cd-b{display:flex;gap:6px;margin-top:8px}#bpCdSheet .cd-b>*{flex:1;font-size:14px}#bpCdSheet .cd-au{margin-top:6px}#bpCdSheet .cd-eta{margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4ff;color:#1d3a8a;font-size:13px;font-weight:700}#bpCdSheet .cd-eta span{color:#b42318}#bpCdSheet .cd-ok{text-align:center;font-weight:900;padding:24px}' +
+  '#bpCdSheet .cd-live{margin:4px 0;padding:5px 9px;border-radius:9px;background:#e0f2fe;color:#0c4a6e;font-size:14px;font-weight:700}' +
+  '#bpCdSheet .cd-nh{margin:12px 0 6px;font-size:14px;font-weight:900;color:#667085}#bpCdSheet .cd-n{border-right-color:#98a2b3;padding:7px 10px}#bpCdSheet .cd-n .cd-t{font-size:15px}#bpCdSheet .cd-n .cd-s{font-size:13px;color:#475467}#bpCdSheet .cd-n .cd-b{margin-top:5px}#bpCdSheet .cd-n .cd-b>*{font-size:13px;min-height:36px}';
  document.head.appendChild(st);
 
  /* b38.211 · الأزرار العايمة على الحافة: بتدخل جوّه وتسيب شريط صغير باين (الأخضر للمسودات)، وأول لمسة بتطلّعها من غير ما تنفّذ حاجة،

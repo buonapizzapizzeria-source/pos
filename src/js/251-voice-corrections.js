@@ -126,7 +126,7 @@
     return null;
   }
   var DIET_LAT = /(?:(?:mozzarella|formaggio)\s+)?(?:senza|no|zero|privo di)\s+lattosio|lactose free|(?:بدون|من غير|بلا)\s*(?:لاكتوز\w*|لاتوز\w*|لاكتوس\w*)/g;
-  var DIET_GLU = /(?:impasto\s+|pasta\s+|base\s+)?(?:senza|no|zero|privo di)\s+glutine|gluten free|per celiac[oi]|celiac[oai]|(?:بدون|من غير|بلا)\s*(?:جلوتين\w*|غلوتين\w*|جلوتن\w*)/g;
+  var DIET_GLU = /(?:impasto\s+|pasta\s+|base\s+)?(?:senza|no|zero|privo di)\s+glutin[ei]|gluten[\s-]?free|glutin[ei]?[\s-]?free|per celiac[oi]|celiac[oai]|(?:بدون|من غير|بلا)\s*(?:جلوتين\w*|غلوتين\w*|جلوتن\w*)/g;
   var DIET_INT = /(?:impasto\s+|pasta\s+|base\s+)?integrale/g;
   var DIET_ALL = new RegExp(DIET_LAT.source + "|" + DIET_GLU.source + "|" + DIET_INT.source, "g");
   var DIET_FILL = {e: 1, anche: 1, pure: 1, con: 1, metti: 1, mettila: 1, mettilo: 1, mettici: 1, falla: 1, fallo: 1, fai: 1, solo: 1, impasto: 1, pasta: 1, base: 1, di: 1, grazie: 1, "و": 1, خلي: 1, خليها: 1, كمان: 1, ضيف: 1, حط: 1};

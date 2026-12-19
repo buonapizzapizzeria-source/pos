@@ -31,6 +31,7 @@
  ];
  var CELL = 474, COLS = 4, ROWS = 5;
  var ING_REAL_PHOTOS = window.ING_REAL_PHOTOS = {}; /* "M-0-0" → data URI 128x128 */
+ try{ var OVR = window.BP_ING_OVR || {}; for(var ok in OVR) ING_REAL_PHOTOS[ok] = OVR[ok]; }catch(eo){} /* b38.312: صور ناقصة في السبرايت */
  var cache = {};
  function nrm(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim(); }
  function realKey(name){

@@ -62,3 +62,10 @@
 .ss-bd .bpu-t.on::after{width:18px;height:18px;line-height:18px;font-size:12px;top:3px;right:3px}
 .ss-bd .bpu-dg .bpu-i{aspect-ratio:3/2}
 .ss-bd .bpu-sgblk{margin-top:12px}
+
+/* b38.312: preset veloci */
+.ss-bd .bpu-presets{margin:0 0 10px}
+.ss-bd .bpu-prow{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.ss-bd .bpu-pre{flex:1 1 44%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px;border:3px solid #d0d5dd;border-radius:14px;background:#fff;color:#101828;font-size:15px;line-height:1.15}
+.ss-bd .bpu-pre b{font-weight:900}.ss-bd .bpu-pre small{font-size:12px;color:#667085;font-weight:700}
+.ss-bd .bpu-pre.on{border-color:#1e7f4f;background:#e7f6ee}.ss-bd .bpu-pre.on b{color:#166534}

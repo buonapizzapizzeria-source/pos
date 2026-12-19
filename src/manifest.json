@@ -2289,6 +2289,7 @@
   {
    "type": "script",
    "files": [
+    "js/220-ing-overrides.js",
     "js/221-ingredient-photos.js"
    ],
    "open": "<script>",
@@ -3036,6 +3037,14 @@
     "js/377-bpunifiedcust.js"
    ],
    "open": "<script id=\"bpUnifiedCustJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/378-bpsolito.js"
+   ],
+   "open": "<script id=\"bpSolitoJs\">",
    "tail": "</script>\n"
   },
   {
