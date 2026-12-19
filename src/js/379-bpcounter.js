@@ -7,7 +7,9 @@
  var MAXS = 300, rec = null, chunks = [], stream = null, t0 = 0, tick = null, btn = null, lastBlob = null, busy = false;
  function W(e){ try{ bpWarn(e); }catch(x){ try{ console.warn('[bp counter]', e); }catch(y){} } }
  function toast(m, bad){ try{ ssToast(m, bad); }catch(e){ try{ bpFlash(m, bad); }catch(x){} } }
- function isMgr(){ try{ return typeof BP_ROLE !== 'undefined' && BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function role(){ try{ return document.body.getAttribute('data-role') || (typeof BP_ROLE !== 'undefined' ? BP_ROLE : ''); }catch(e){ return ''; } }
+ function isMgr(){ var r = role(); return r === 'manager' || r === 'cashier'; }
+ function gkey(){ try{ var k = (localStorage.getItem('bp_gemini_key') || '').trim(); return k.length > 20 && k !== 'proxy' ? k : ''; }catch(e){ return ''; } }
  var lastSig = '';
  function paint(){
   if(!btn) return;
@@ -56,11 +58,14 @@
   try{
    var up = blob, ext = /mp4/.test(blob.type) ? 'm4a' : 'webm', ct = blob.type || 'audio/webm';
    try{ var w = await toWav(blob); up = w.blob; ext = 'wav'; ct = 'audio/wav'; }catch(e){ W(e); }
+   if(role() === 'cashier' && !gkey()){ busy = false; paint(); toast('🎧 حط مفتاح جيميناي بتاع الجهاز ده في الإعدادات الأول (كل جهاز بمفتاحه) — دوس ↻ بعدها', true); return; }
    var ses = await sb.auth.getSession(), tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
    if(!tok) throw new Error('no session');
    var name = 'banco-' + new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
-   var r = await fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/call-draft', {method: 'POST', headers: {'Authorization': 'Bearer ' + tok, 'apikey': sb.supabaseKey, 'x-counter': '1', 'x-file-name': name, 'Content-Type': ct}, body: up});
+   var hd = {'Authorization': 'Bearer ' + tok, 'apikey': sb.supabaseKey, 'x-counter': '1', 'x-file-name': name, 'Content-Type': ct}; if(gkey()) hd['x-gemini-key'] = gkey();
+   var r = await fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/call-draft', {method: 'POST', headers: hd, body: up});
    var j = null; try{ j = await r.json(); }catch(e){}
+   if(r.status === 403 && j && j.error === 'no_key'){ busy = false; paint(); toast('🎧 الجهاز ده محتاج مفتاح جيميناي في الإعدادات', true); return; }
    if(!r.ok || !j || !j.id) throw new Error('HTTP ' + r.status + ' ' + (j && j.error || ''));
    lastBlob = null; busy = false; paint();
    toast('🎧 اتبعت — الأوردر هيظهر في المسودات خلال ثواني');

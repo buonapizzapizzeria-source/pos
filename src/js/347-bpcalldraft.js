@@ -9,7 +9,14 @@
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
- function mgr(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && r === 'manager'; }
+ /* b38.315: الكاشير كمان يشوف مسودات «🎧 الكاونتر» (banco-*) بس. مسودات المكالمات (فيها أرقام الزباين) تفضل للمدير. */
+ function role(){ return document.body.getAttribute('data-role') || ''; }
+ function mgrOnly(){ var app = $('app'); return !!app && !app.classList.contains('hidden') && role() === 'manager'; }
+ function mgr(){ var app = $('app'); return !!app && !app.classList.contains('hidden') && (role() === 'manager' || role() === 'cashier'); }
+ function bq(q){ return role() === 'cashier' ? q.like('caller_label', 'banco-%') : q; }
+ function gkey(){ try{ var k = (localStorage.getItem('bp_gemini_key') || '').trim(); return k.length > 20 && k !== 'proxy' ? k : ''; }catch(e){ return ''; } }
+ function freeTable(){ try{ var t = window.OpsEngine && OpsEngine._t, occ = t.occupiedTables(), n = t.tableCount(); for(var i = 1; i <= n; i++){ if(!occ[String(i)]) return i; } }catch(e){} return ''; }
+ function tableBusy(n){ try{ return !!(window.OpsEngine && OpsEngine._t.occupiedTables()[String(n)]); }catch(e){ return false; } }
  function key(p){ return String(p || '').replace(/\D/g, '').slice(-9); }
  function hidden(){ try{ return JSON.parse(ls(HIDE) || '{}') || {}; }catch(e){ return {}; } }
  function forced(){ try{ return JSON.parse(ls('bp_cd_force') || '{}') || {}; }catch(e){ return {}; } }
@@ -60,11 +67,11 @@
   if(loading || !mgr()) return; loading = true; lastLoad = Date.now();
   try{
    await loadNames();
-   var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').eq('status', 'new').not('draft', 'is', null).gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
+   var r = await bq(sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path')).eq('status', 'new').not('draft', 'is', null).gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
    if(!r.error){ ROWS = r.data || [];
     /* b38.311 · «رجّع كمسودة» لمسودة أقدم من 12 ساعة: الاستعلام فوق بيقطع عند 12 ساعة فكانت ترجع «new» في الداتابيز وما تظهرش. نجيب كمان المسودات المرجَّعة (forced) مهما كان عمرها */
     try{ var fids = Object.keys(forced()).filter(function(k){ return !ROWS.some(function(x){ return String(x.id) === String(k); }); }).map(Number).filter(function(n){ return n > 0; }).slice(0, 20);
-     if(fids.length){ var r2 = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').in('id', fids).eq('status', 'new').not('draft', 'is', null); if(!r2.error && r2.data && r2.data.length){ ROWS = ROWS.concat(r2.data).sort(function(a, b){ return String(a.created_at) < String(b.created_at) ? -1 : 1; }); } } }catch(e){}
+     if(fids.length){ var r2 = await bq(sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path')).in('id', fids).eq('status', 'new').not('draft', 'is', null); if(!r2.error && r2.data && r2.data.length){ ROWS = ROWS.concat(r2.data).sort(function(a, b){ return String(a.created_at) < String(b.created_at) ? -1 : 1; }); } } }catch(e){}
     /* b38.210 · الرقم الحقيقي = الرقم اللي في اسم ملف التسجيل (Registrazione_chiamata__39…_يومشهر_وقت) لو الدالة سجّلت رقم تاني (مكالمتين ورا بعض) */
     ROWS.forEach(function(x){ var m = /(\d{9,13})_\d{6}_\d{6}/.exec(String(x.file_path || '')); if(m && key(m[1]) !== key(x.phone)){ x.phone_raw = x.phone; x.phone = '+' + m[1]; } });
     /* السيرفر هو المرجع: لو مسودة لسه «new» في الداتابيز وعدّى على «تجاهل» المحلي أكتر من دقيقة (يعني اتعاد تحليلها)، نرجّعها */
@@ -79,7 +86,7 @@
  var ARK = 'bp_cd_auto', ARD = [25000, 90000, 240000, 600000], AR_BUSY = false;
  function arGet(){ try{ return JSON.parse(ls(ARK) || '{}') || {}; }catch(e){ return {}; } }
  async function autoRetry(){
-  if(AR_BUSY || !mgr() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return; AR_BUSY = true;
+  if(AR_BUSY || !mgrOnly() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return; AR_BUSY = true;
   try{
    var q = await sb.from('call_drafts').select('id,created_at,status,draft,file_path').is('draft', null).in('status', ['error', 'new']).not('file_path', 'is', null).gte('created_at', new Date(Date.now() - 3 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(8);
    if(q.error || !q.data || !q.data.length) return;
@@ -157,7 +164,8 @@
   var conf = Number(r.confidence) || 0, unc = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : [];
   var spoken = String(d.address || '').trim(), addr = spoken, addrAuto = false;
   if(!addr && type === 'Consegna'){ addr = addrFor(r.phone); addrAuto = !!addr; }
-  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:addr, orderType:type || (spoken ? 'Consegna' : 'Asporto'), deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
+  var tno = '', tAuto = false; if(type === 'Tavolo'){ tno = Number(d.table) > 0 ? Number(d.table) : ''; if(!tno){ tno = freeTable(); tAuto = !!tno; } }
+  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:addr, orderType:type || (spoken ? 'Consegna' : 'Asporto'), tableNo:tno, deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
    items:rows.map(function(x){ return {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
   var lvl = 'g', why = [];
   if(!rows.length){ lvl = 'r'; why.push('مفيش أصناف'); }
@@ -170,6 +178,7 @@
    if(conf < 0.85){ lvl = 'y'; why.push('ثقة متوسطة'); }
    if(unc.length){ lvl = 'y'; why.push(unc.slice(0, 2).join(' · ')); }
    if(!type){ lvl = 'y'; why.push('نوع الطلب مش واضح'); }
+   if(type === 'Tavolo' && tno && !tAuto && tableBusy(tno)){ lvl = 'y'; why.push('طاولة ' + tno + ' مشغولة'); }
    if(parsed.orderType === 'Consegna' && !parsed.address){ lvl = 'y'; why.push('مفيش عنوان'); }
   }
   return {r:r, parsed:parsed, rows:rows, lines:lines, lvl:lvl, why:why, name:parsed.customerName, offs:offs};
@@ -281,6 +290,7 @@
   meta.push('🛵 ' + esc(p.orderType === 'Consegna' ? 'توصيل' : p.orderType === 'Tavolo' ? 'طاولة' : 'استلام'));
   if(p.deliveryTime) meta.push('⏰ ' + esc(p.deliveryTime));
   if(p.address) meta.push('📍 ' + esc(p.address));
+  if(p.orderType === 'Tavolo') meta.push('🍽️ Tavolo ' + esc(p.tableNo || '?'));
   if(p.paymentMethod) meta.push('💳 ' + esc(p.paymentMethod));
   var eta = null; try{ eta = etaInfo(b); }catch(e){}
   var main = b.lvl === 'g' ? '<div class="cd-sl" data-sl="1"><span class="cd-h">⇦</span><b>اسحب للتثبيت</b></div>' : '<button type="button" class="cd-go" data-a="open">افتح للمراجعة والتعديل</button>';
@@ -388,7 +398,8 @@
   b.disabled = true; b.textContent = '⏳ بيتحلل…';
   try{
    var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id);
-   var r = await sb.functions.invoke('call-draft', {body:{}, headers:{'x-redo-id':String(id)}}); if(r && r.error) throw r.error;
+   var rh = {'x-redo-id':String(id)}; if(gkey()) rh['x-gemini-key'] = gkey();
+   var r = await sb.functions.invoke('call-draft', {body:{}, headers:rh}); if(r && r.error) throw r.error;
    /* المسودة بتتفتح لوحدها لما التحليل يخلص */
    for(var i = 0; i < 40; i++){
     await new Promise(function(ok){ setTimeout(ok, 3000); });
@@ -401,13 +412,13 @@
  }
 
  async function openOld(){
-  if(!mgr()) return; var o = $('bpCdOld'); if(o) o.remove();
+  if(!mgrOnly()) return; var o = $('bpCdOld'); if(o) o.remove();
   o = document.createElement('div'); o.id = 'bpCdOld'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
   o.innerHTML = '<div class="od-box"><div class="od-hd"><b>🗂️ مسودات المكالمات (7 أيام)</b><button type="button" data-o="x">✕</button></div><div class="od-l">… بحمّل</div></div>';
   o.addEventListener('click', oldClick); document.body.appendChild(o);
   var rows = [];
   await loadNames(true);
-  try{ var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('created_at', {ascending:false}).limit(40); rows = r.data || []; }catch(e){}
+  try{ var r = await bq(sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path')).gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('created_at', {ascending:false}).limit(40); rows = r.data || []; }catch(e){}
   var l = o.querySelector('.od-l'); if(!l) return;
   ROWSOLD = {}; rows.forEach(function(x){ ROWSOLD[x.id] = x; });
   l.innerHTML = rows.length ? rows.map(function(x){
@@ -434,7 +445,7 @@
 
  function mountOld(){
   try{
-   if(!mgr()) return; var bar = document.querySelector('#voiceOrderBox .voice-actions-bar'); if(!bar || $('bpCdOldBtn')) return;
+   if(!mgrOnly()) return; var bar = document.querySelector('#voiceOrderBox .voice-actions-bar'); if(!bar || $('bpCdOldBtn')) return;
    var b = document.createElement('button'); b.type = 'button'; b.id = 'bpCdOldBtn'; b.className = 'voice-btn bp-keep'; b.textContent = '🗂️ مسودات'; b.title = 'مسودات المكالمات القديمة';
    b.style.cssText = 'background:linear-gradient(135deg,#475467,#344054)!important;color:#fff'; b.onclick = openOld; bar.appendChild(b);
   }catch(e){}
