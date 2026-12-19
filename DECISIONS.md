@@ -1501,3 +1501,9 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - migration `drafts_01_scope_perms`: `bp_drafts_scope()` (owner/perm drafts → all، مدير/كاشير → own، غيره none). كاشير يشوف ملفات `banco-…-u<uid8>` بتاعته بس؛ تسجيلات call-recordings وcall_review مقفولة بنفس المنطق. المدير العادي ما بيشوفش المسودات إلا بصلاحية من الخزنة (`drafts`:view).
 - call-draft v17 بيختم الملف باسم الحساب ويكتب `src{email,device}`؛ الكاشير بيبعت `x-device-id`؛ كارت المسودة بيعرض «🎧 من: جهاز · حساب».
 - rollback: work/sql/drafts_01_rollback.sql. كاش v604 / v340.
+
+## D375 (b38.318) — خريطة التتبع: حركة مستمرة + تختفي عند الإقفال + نافذة 15 دقيقة
+- track.html: الموتوسيكل بينزلق بسرعة ثابتة لحد النقطة الجاية (بدل ease 2.5ث)، polling 1.8ث وقت الخريطة، زر ☀️/🌙 محفوظ في `bp_lm_theme`، فلتر الغامق أوضح. السبب في «الخريطة فضلت بعد الإقفال»: `liveMap` كان بيتخطى لو busy، والـpolling بيتوقف عند Completato -> دلوقتي `lmHide()` فوري.
+- 177-driver-live-location.js: إرسال الموقع كل 4ث (كان 8)، وشاشة السواقين تحدّث كل 2.5ث والمؤشر بينزلق.
+- DB migration `track_01_driver_15min_window`: `get_order_tracking` ما بترجّعش `driver` للأوردر اللي ليه ميعاد `[⏰ HH:MM]` قبل الميعاد بـ15 د. rollback: work/sql/track_01_rollback.sql. كاش v605 / v341.
+- أيضًا في b38.318: رسالة واتساب لينك التتبع (059.08) ما بقاش فيها «Ordina anche online» (الأوردر الأونلاين لسه مفتوحش). باقي الرسائل بتتحكم فيها خانة «Aggiungi il link Ordina online» في الأتمتة.

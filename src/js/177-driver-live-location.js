@@ -53,12 +53,12 @@
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   watchId=navigator.geolocation.watchPosition(function(pos){
    lastPos=pos;
-   if(Date.now()-lastSent<8000) return;
+   if(Date.now()-lastSent<4000) return;
    push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
    if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
    else setMsg('⚠️ Segnale GPS debole…');
-  },{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+  },{enableHighAccuracy:true,maximumAge:2000,timeout:25000});
  }
  function start(){
   if(sharing) return;
@@ -176,6 +176,11 @@
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
+ function glide(mk,b){
+  var a=mk.getLatLng(); a=[a.lat,a.lng]; if(mk._gl) cancelAnimationFrame(mk._gl);
+  var t0=performance.now(), dur=3000;
+  (function step(t){ var k=Math.min(1,(t-t0)/dur); mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]); if(k<1) mk._gl=requestAnimationFrame(step); else mk._gl=0; })(t0);
+ }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; return; }
@@ -186,7 +191,7 @@
   var seen={}, pts=[];
   list.forEach(function(d){
    var ll=[d.lat,d.lng], nm=String(d.email||'').split('@')[0]; pts.push(ll); seen[d.email]=1;
-   if(markers[d.email]){ markers[d.email].setLatLng(ll); }
+   if(markers[d.email]){ glide(markers[d.email],ll); }
    else { markers[d.email]=L.marker(ll,{icon:pin()}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-16]}); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ map.removeLayer(markers[k]); delete markers[k]; } });
@@ -226,5 +231,5 @@
    return r;
   });
  } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
- setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },10000);
+ setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },2500);
 })();
