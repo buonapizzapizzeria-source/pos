@@ -200,10 +200,15 @@
   }
   /* 6f) opzioni rapide */
   var sg = key ? sugTilesHtml(c, key, isKebab) : '';
-  if(extraBefore || sg){
-   var wrap = document.createElement('div'); wrap.className = 'bpu-blk'; wrap.innerHTML = extraBefore + sg;
-   var ex = b.querySelector('.ss-cats'); var exl = ex ? ex.previousElementSibling : null;
-   if(exl && exl.classList.contains('ss-lb')) b.insertBefore(wrap, exl); else if(ex) b.insertBefore(wrap, ex); else b.appendChild(wrap);
+  var ex = b.querySelector('.ss-cats'); var exl = ex ? ex.previousElementSibling : null;
+  if(extraBefore){
+   var w1 = document.createElement('div'); w1.className = 'bpu-blk'; w1.innerHTML = extraBefore;
+   if(exl && exl.classList.contains('ss-lb')) b.insertBefore(w1, exl); else if(ex) b.insertBefore(w1, ex); else b.appendChild(w1);
+  }
+  /* b38.307: Extra sopra, suggerimenti SOTTO le categorie Extra */
+  if(sg){
+   var w2 = document.createElement('div'); w2.className = 'bpu-blk bpu-sgblk'; w2.innerHTML = sg;
+   if(ex) b.insertBefore(w2, ex.nextSibling); else b.appendChild(w2);
   }
   /* 6g) click: prima di quelli originali */
   if(!b.__bpu){
