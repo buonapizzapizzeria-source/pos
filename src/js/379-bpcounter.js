@@ -91,7 +91,7 @@
  function mount(){
   if(btn || !document.body) return;
   var st = document.createElement('style');
-  st.textContent = '#bpCtr{position:fixed;left:3px;bottom:92px;z-index:60;width:30px;height:30px;border-radius:50%;border:0;background:rgba(15,23,42,.35);color:#fff;font-size:15px;display:none;align-items:center;justify-content:center;opacity:.28;padding:0;touch-action:manipulation}#bpCtr.on{opacity:1;background:#dc2626;width:auto;min-width:46px;border-radius:15px;padding:0 8px;animation:bpCtrP 1.2s infinite}#bpCtr.busy{opacity:.8}#bpCtr b{font-size:13px}@keyframes bpCtrP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}';
+  st.textContent = '#bpCtr{position:fixed;left:8px;top:6px;z-index:9000;box-sizing:border-box;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;line-height:1;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(15,23,42,.6);color:#fff;font-size:13px;display:none;align-items:center;justify-content:center;opacity:.85;box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;touch-action:manipulation}#bpCtr.on{opacity:1;background:#dc2626;width:auto;min-width:50px;border-radius:13px;padding:0 8px;animation:bpCtrP 1.2s infinite}#bpCtr.busy{opacity:.8}#bpCtr b{font-size:13px}@keyframes bpCtrP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}';
   document.head.appendChild(st);
   btn = document.createElement('button'); btn.id = 'bpCtr'; btn.type = 'button';
   btn.onclick = function(){
