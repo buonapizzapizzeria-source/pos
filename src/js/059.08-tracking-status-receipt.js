@@ -761,7 +761,7 @@ function buildReceiptHtml(o, items){
 
  ${parsedNotes.cleanNotes ? `<div class="rc-note-alert">📝 <strong>NOTE ORDINE:</strong> ${esc(parsedNotes.cleanNotes)}</div>` : ''}
 
- ${(function(){ try{ var g = bpGoSummary(items); return g.length ? '<div class="rc-go" style="margin:6px;border:3px solid #000;padding:5px 8px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="background:#000;color:#fff;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0;margin:-5px -8px 4px">CONTROLLO BORSA</div><div style="font-size:18px;font-weight:950;line-height:1.3;text-align:center">' + g.map(esc).join(' + ') + '</div></div>' : ''; }catch(e){ return ''; } })()}
+ ${(function(){ try{ var g = bpGoSummary(items); return g.length ? '<div class="rc-go" style="margin:6px;border:3px solid #000;padding:5px 8px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="background:#000;color:#fff;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0;margin:-5px -8px 4px">CONTROLLO BORSA</div><div style="font-size:18px;font-weight:950;line-height:1.3;text-align:center;direction:ltr;unicode-bidi:isolate" dir="ltr">' + g.map(esc).join(' + ') + '</div></div>' : ''; }catch(e){ return ''; } })()}
  <div class="rc-summary-box">
  ${sumHtml}
  <div class="rc-summary-row">
