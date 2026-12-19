@@ -470,7 +470,7 @@ function gemNormalizeOrder(o){
   const __pl = (function(){ const x = str(o.piattaforma).toLowerCase(); return /deliveroo/.test(x) ? 'Deliveroo' : (/glovo/.test(x) ? 'Glovo' : (/just\s*-?\s*eat/.test(x) ? 'Just Eat' : '')); })();
   const __tnum = (function(){ const n = parseInt(str(o.tavolo).replace(/\D/g, ''), 10); return n >= 1 && n <= 99 ? n : 0; })();
   let __rt = null; try{ if(window.bpvExtractRoute && typeof __gemSrcText === 'string' && __gemSrcText) __rt = window.bpvExtractRoute(__gemSrcText); }catch(_e){}
-  let orderType = __pl ? 'Asporto' : ((__tnum || /tavol/.test(t) || /\bmangia\s+qui\b/i.test(String(__gemSrcText || t))) ? 'Tavolo' : (/consegna|domicilio/.test(t) ? 'Consegna' : (/ritiro|asporto|banco/.test(t) ? 'Asporto' : '')));
+  let orderType = __pl ? 'Asporto' : ((__tnum || /tavol/.test(t) || /\b(?:mangia|mangio|mangiamo|mangiare)\s+(?:qui|qua|dentro)\b|\bsul\s+posto\b|\bqui\s+dentro\b/i.test(String(__gemSrcText || t))) ? 'Tavolo' : (/consegna|domicilio/.test(t) ? 'Consegna' : (/ritiro|asporto|banco|porto\s+via|portare\s+via|portarl[oa]\s+via|da\s+portare|d'asporto|sporto/.test(t) ? 'Asporto' : '')));
   let tableNo = orderType === 'Tavolo' ? (__tnum || '') : '';
   if(!__pl && __rt){ /* frase esplicita nel testo: tavolo N / al banco battono il modello; ritiro/asporto generico solo se il modello non ha deciso */
    if(__rt.type === 'Tavolo' && __rt.table){ orderType = 'Tavolo'; tableNo = Number(__rt.table); }

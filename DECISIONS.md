@@ -1485,3 +1485,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D371 (b38.314) — زر 🎧 اتنقل
 - كان تحت شمال وشريط «Ordine» غطّى عليه وشفافيته 28%. بقى `top:6px; left:8px (26px، فوق شمال جنب Strumenti)`، حدّ أبيض وشفافية 60%، z-index 9000. مفيش تغيير تاني.
+
+
+## D372 (b38.315) — وضع الزبون للكاشير + رقم/طاولة/دفع + مفتاح كل جهاز
+- زر 🎧 يظهر للمدير والكاشير. الكاشير يشوف مسودات `banco-*` بس (فلتر `caller_label like 'banco-%'` على كل الاستعلامات)؛ مسودات المكالمات والأرقام للمدير. «حلّل تاني» وإعادة المحاولة التلقائية: المدير بس لمسودات المكالمات، والكاشير لمسودات banco-* عبر الدالة.
+- call-draft v16 (إضافة فقط؛ rollback = v15 `/home/claude/work/call-draft.v15.ts`): (1) schema + `phone` و`table`؛ (2) قواعد الكاونتر: mangio qui/al tavolo → Tavolo (+رقم الطاولة لو اتقال)، porto via/asporto/banco/مفيش كلام → Asporto، consegna → Consegna + اسم/عنوان/رقم؛ الدفع فاضي لو «بعدين»؛ الرقم من الصوت بيتحفظ في call_drafts.phone بس لو 8-13 رقم؛ (3) **مفتاح Gemini بتاع الجهاز** في header `x-gemini-key` (بيُستخدم للطلب ده بس، مش بيتخزّن ولا بيتسجّل)، الكاشير من غير مفتاح = 403 no_key؛ المدير من غير مفتاح = مفتاح السيرفر.
+- الكاشير: طاولة فاضية تلقائي (`OpsEngine._t.occupiedTables/tableCount`) لو Tavolo من غير رقم؛ رقم مشغول = أصفر.
+- الصوت (059.04): `mangio/mangiamo qui|qua|dentro`, `sul posto` → Tavolo؛ `porto via`, `portare via`, `d'asporto`, `sporto` → Asporto.
