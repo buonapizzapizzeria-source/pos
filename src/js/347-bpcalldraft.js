@@ -294,9 +294,10 @@
   if(p.orderType === 'Tavolo') meta.push('🍽️ Tavolo ' + esc(p.tableNo || '?'));
   if(p.paymentMethod) meta.push('💳 ' + esc(p.paymentMethod));
   var eta = null; try{ eta = etaInfo(b); }catch(e){}
+  var srcH = ''; try{ var sx = (r.draft || {}).src; if(sx && (sx.device || sx.email)) srcH = '<div class="cd-m">🎧 من: ' + esc(sx.device || '؟') + (sx.email ? ' · ' + esc(sx.email) : '') + '</div>'; }catch(e){}
   var main = b.lvl === 'g' ? '<div class="cd-sl" data-sl="1"><span class="cd-h">⇦</span><b>اسحب للتثبيت</b></div>' : '<button type="button" class="cd-go" data-a="open">افتح للمراجعة والتعديل</button>';
   return '<div class="cd-c l' + b.lvl + '" data-id="' + esc(r.id) + '"><div class="cd-t"><b dir="auto">' + lv[0] + ' ' + esc(b.name || r.phone || 'مجهول') + '</b><span>' + hm(t) + ' · من ' + age(t) + ' د</span></div>' +
-   liveHtml(r.phone) + '<div class="cd-s">' + lv[1] + (b.why.length ? ' · ' + esc(b.why.join(' · ')) : '') + ' · <bdi>' + esc(r.phone || '') + '</bdi></div><ul>' + items + '</ul><div class="cd-m">' + meta.join(' &nbsp; ') + '</div>' +
+   liveHtml(r.phone) + '<div class="cd-s">' + lv[1] + (b.why.length ? ' · ' + esc(b.why.join(' · ')) : '') + ' · <bdi>' + esc(r.phone || '') + '</bdi></div><ul>' + items + '</ul><div class="cd-m">' + meta.join(' &nbsp; ') + '</div>' + srcH +
    (p.notes ? '<div class="cd-m">📝 ' + esc(p.notes) + '</div>' : '') +
    (eta ? '<div class="cd-eta">⏱️ ' + (eta.orders ? 'قدامه ' + eta.orders + ' أوردر (' + eta.pizzas + ' بيتزا)' : 'المطبخ فاضي') + ' · جاهز حوالي <b>' + eta.hh + '</b> (~' + eta.min + ' د)' + (eta.warn ? '<br><span>' + esc(eta.warn) + '</span>' : '') + '</div>' : '') + main +
    '<div class="cd-b"><button type="button" data-a="play">▶ اسمع التسجيل</button>' + (b.lvl === 'g' ? '<button type="button" data-a="open">✎ عدّل</button>' : '') + '<button type="button" data-a="no">✕ تجاهل</button></div><div class="cd-au"></div></div>';

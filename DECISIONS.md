@@ -1496,3 +1496,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D373 (b38.316) — زر 🎧 أكبر + الكاشير يشوف مسودات جهازه بس (فلتر واجهة)
 - شاشة ≥700px: الزر 46px (والعدّاد 80px). الكاشير: استعلامات call_drafts محصورة في ids اللي اتسجّلت من الجهاز ده (`localStorage bp_ctr_mine`، آخر 200) + `banco-%`. ده فلتر واجهة، مش حماية؛ الحماية الحقيقية = سياسات RLS (مقترحة، مستنية «نفّذ»: جدول draft_access + دالة نطاق + ختم -u<uid8> في اسم الملف من الدالة).
+
+## D374 (b38.317) — حماية المسودات حقيقية (RLS) + صلاحية drafts من خزنة المالك
+- migration `drafts_01_scope_perms`: `bp_drafts_scope()` (owner/perm drafts → all، مدير/كاشير → own، غيره none). كاشير يشوف ملفات `banco-…-u<uid8>` بتاعته بس؛ تسجيلات call-recordings وcall_review مقفولة بنفس المنطق. المدير العادي ما بيشوفش المسودات إلا بصلاحية من الخزنة (`drafts`:view).
+- call-draft v17 بيختم الملف باسم الحساب ويكتب `src{email,device}`؛ الكاشير بيبعت `x-device-id`؛ كارت المسودة بيعرض «🎧 من: جهاز · حساب».
+- rollback: work/sql/drafts_01_rollback.sql. كاش v604 / v340.

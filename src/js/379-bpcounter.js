@@ -62,7 +62,7 @@
    var ses = await sb.auth.getSession(), tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
    if(!tok) throw new Error('no session');
    var name = 'banco-' + new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
-   var hd = {'Authorization': 'Bearer ' + tok, 'apikey': sb.supabaseKey, 'x-counter': '1', 'x-file-name': name, 'Content-Type': ct}; if(gkey()) hd['x-gemini-key'] = gkey();
+   var hd = {'Authorization': 'Bearer ' + tok, 'apikey': sb.supabaseKey, 'x-counter': '1', 'x-file-name': name, 'Content-Type': ct}; if(gkey()) hd['x-gemini-key'] = gkey(); try{ var dv = localStorage.getItem('bp_device_id'); if(dv) hd['x-device-id'] = dv; }catch(e){}
    var r = await fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/call-draft', {method: 'POST', headers: hd, body: up});
    var j = null; try{ j = await r.json(); }catch(e){}
    if(r.status === 403 && j && j.error === 'no_key'){ busy = false; paint(); toast('🎧 الجهاز ده محتاج مفتاح جيميناي في الإعدادات', true); return; }
