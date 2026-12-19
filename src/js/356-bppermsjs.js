@@ -55,7 +55,7 @@
  var ACT = {view:'يشوف', edit:'يعدّل', add:'يضيف', cancel:'يلغي', 'delete':'يمسح'};
  var ROWS = [['orders','🧾 الأوردرات',['view','add','edit','cancel','delete']], ['past','📅 أوردرات الأيام اللي فاتت',['view']], ['totals','💰 الإجماليات',['view']], ['cash','💶 الكاسة واليومية',['view','edit']],
   ['staff','👷 العمال',['view','edit']], ['menu','🍕 المنيو والأسعار',['edit']], ['purchases','🛒 المشتريات',['view','edit']], ['vouchers','🎟️ القسائم',['view','edit']],
-  ['complaints','⚠️ الشكاوى',['view','edit']], ['access','🕐 الإجازات',['view','edit']], ['customers','📇 الزبائن',['view','edit']], ['settings','⚙️ الإعدادات',['edit']]];
+  ['complaints','⚠️ الشكاوى',['view','edit']], ['access','🕐 الإجازات',['view','edit']], ['customers','📇 الزبائن',['view','edit']], ['settings','⚙️ الإعدادات',['edit']], ['drafts','🎙️ مسودات المكالمات',['view']]];
  function all(fn){ var o = {}; ROWS.forEach(function(r){ r[2].forEach(function(a){ var v = fn(r[0], a); if(v === null) return; (o[r[0]] = o[r[0]] || {})[a] = v; }); }); return o; }
  var TPL = [
   ['↩️ الافتراضي', function(){ return null; }],
