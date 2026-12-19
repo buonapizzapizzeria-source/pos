@@ -1527,3 +1527,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - 348-bpcarmode.js: `orderBrief(o)` تضيف للرسالة «Il suo ordine: 2 pizze + …» + «Totale da pagare: X» (أو «già pagato» للأونلاين/المدفوع) + «Se qualcosa non torna…». رسالة «Sono qui» ما اتغيرتش. CSS: chip الساعة 21px والمبلغ 30px. كاش v610 / v346.
 - تكملة b38.323: قناة الرسالة افتراضيًا WhatsApp (wa.me) وبتفاصيل الأوردر كاملة («2 Margherita + 1 Siciliana») + المبلغ؛ زرار «💬 WhatsApp / ✉️ SMS» في هيدر وضع العربية بيبدّل (`bp_car_msg_ch`) وفي SMS الرسالة مختصرة بالعدد (2 pizze + …). «Sono qui» بنفس القناة.
 - تنسيق واتساب: رسالة منسّقة (*bold*، قايمة «• 2 × Margherita»، 💶 الإجمالي، ✅ Già pagato، 📍 لينك التتبع، تواصل)؛ SMS نص عادي مختصر.
+
+## D381 (b38.324) — شريط المتصل لتليفون من غير ماكرو ringing
+- السبب: 277-bpcallerjs.js كان بيعرض الشريط لـ`status='ringing'` بس. تليفون بونافيتسا بيبعت `answered` (رقم 10 خانات من غير +39) ومفيش `ringing`، فالشريط ما كانش بيظهر. دلوقتي `answered` طازة (أقل من 75ث، من غير duration، ومفيش ringing/ظهور لنفس الرقم في آخر 3 د) بتفتح الشريط. الأفضل برضه تضيف ماكرو «ringing» على التليفون ده. كاش v611 / v347.

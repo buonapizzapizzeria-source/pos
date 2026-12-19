@@ -1,7 +1,7 @@
 
 try{(function(){
  if(window.__bpCallerId) return; window.__bpCallerId=true;
- var TABLE='incoming_calls', queue=[], seen={}, cur=null, mode='main', pend=null, started=false, bar=null, mini=false, dot=null;
+ var TABLE='incoming_calls', queue=[], seen={}, cur=null, mode='main', pend=null, started=false, bar=null, mini=false, dot=null, RECENT={};
  function $(i){return document.getElementById(i)}
  function allowed(){return window.BP_ROLE==='manager'||window.BP_ROLE==='cashier'}
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -76,7 +76,13 @@ try{(function(){
   }
  }
  function push(r){
-  if(r&&r.status&&r.status!=='ringing')return; if(!allowed()||!r||!r.id||seen[r.id])return; seen[r.id]=1; var k=key(r.phone); if(!k)return;
+  if(r&&r.status&&r.status!=='ringing'){
+   /* b38.324: telefono senza macro «ringing»: una risposta fresca (<75 s, senza durata, senza squillo recente) mostra comunque la barra */
+   if(r.status!=='answered'||r.duration_sec!=null)return;
+   var ak=key(r.phone), ag=Date.now()-new Date(r.called_at||0).getTime();
+   if(!ak||!(ag>=0&&ag<75000)||(RECENT[ak]&&Date.now()-RECENT[ak]<180000))return;
+  }
+  if(!allowed()||!r||!r.id||seen[r.id])return; seen[r.id]=1; var k=key(r.phone); if(!k)return; RECENT[k]=Date.now();
   if(cur&&key(cur.phone)===k)return; for(var i=0;i<queue.length;i++)if(key(queue[i].phone)===k)return;
   try{if(localStorage.getItem('bp_ct_sound')!=='0')beep()}catch(e){} try{if(localStorage.getItem('bp_ct_vib')!=='0'&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){} if(!cur){cur=r;mode='main';render()}else{queue.push(r);render()}
  }
