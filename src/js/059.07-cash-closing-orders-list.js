@@ -865,7 +865,7 @@ function bpCardGroupedItems(items){
   out += sec('🥤', 'BEVANDE', q(G.bevanda), G.bevanda);
   if(G.servizio.length) out += '<div class="rc-sec bp-card-sec">' + G.servizio.map(renderOrderItemLineWithIcons).join('') + '</div>';
   var go = []; try{ go = bpGoSummary(items) || []; }catch(e){}
-  if(go.length) out += '<div class="bp-card-go"><div class="bp-card-go-h">CONTROLLO BORSA</div><div class="bp-card-go-b">' + go.map(esc).join(' + ') + '</div></div>';
+  if(go.length) out += '<div class="bp-card-go"><div class="bp-card-go-h">CONTROLLO BORSA</div><div class="bp-card-go-b" dir="ltr" style="direction:ltr;unicode-bidi:isolate">' + go.map(esc).join(' + ') + '</div></div>';
   return out ? '<div class="order-items-box bp-card-grouped">' + out + '</div>' : '';
  }catch(e){ try{ bpWarn(e); }catch(_){} return ''; }
 }

@@ -14,7 +14,7 @@
  function S(el, k, v){ el.style.setProperty(k, v, 'important'); }
  function sel(suf){ return IDS.map(function(i){ return 'html body #' + i + suf; }).join(','); }
  var css = document.createElement('style');
- css.textContent = SEL.split(',').join(',') + '{touch-action:none}' +
+ css.textContent = sel('') + '{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
   sel('[data-fd]') + '{right:auto!important;bottom:auto!important;inset-inline-end:auto!important;margin:0!important;transition:none}' +
   sel('[data-fd="F"]') + '{transform:none!important;opacity:1!important}' +
   'html body #bpCdPill[data-fd="F"],html body #bpCtPill[data-fd="F"]{border-radius:999px!important;animation:none!important}' +
