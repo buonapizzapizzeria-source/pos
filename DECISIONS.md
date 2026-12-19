@@ -1507,3 +1507,9 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - 177-driver-live-location.js: إرسال الموقع كل 4ث (كان 8)، وشاشة السواقين تحدّث كل 2.5ث والمؤشر بينزلق.
 - DB migration `track_01_driver_15min_window`: `get_order_tracking` ما بترجّعش `driver` للأوردر اللي ليه ميعاد `[⏰ HH:MM]` قبل الميعاد بـ15 د. rollback: work/sql/track_01_rollback.sql. كاش v605 / v341.
 - أيضًا في b38.318: رسالة واتساب لينك التتبع (059.08) ما بقاش فيها «Ordina anche online» (الأوردر الأونلاين لسه مفتوحش). باقي الرسائل بتتحكم فيها خانة «Aggiungi il link Ordina online» في الأتمتة.
+
+## D376 (b38.319) — نص صرف الكاسة للمشتريات + زيوت المخزن
+- `cassaSync` (059.18): أصناف الفاتورة في حركة الكاسة 600 حرف (كانت 120 فتتقطع).
+- بيانات: 3 صفوف في `inventory_items` (ids 111-113): Olio di oliva / Olio di mais / Olio per friggere، وحدة L، كمية 0. للرجوع: `delete from inventory_items where id in (111,112,113)`.
+- موجود من قبل في نموذج الشراء: خيار «＋ Crea nuova voce in magazzino…» في اختيار المخزن لكل سطر. كاش v606 / v342.
+- b38.319 (تكملة): حركة الكاسة للمشتريات بتعرض الفاتورة سطر سطر (كمية × صنف — سعر) عند الضغط (white-space:pre-line، 2000 حرف). نموذج الشراء: لو السطر مش مربوط بالمخزن، 3 اقتراحات «💡 Forse» بضغطة واحدة (`invSuggest` بالكلمات/البادئات).

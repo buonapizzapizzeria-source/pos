@@ -69,7 +69,7 @@ t.innerHTML = h;
  var want = !p._del && p.pay === 'cassa' && p.paid, d = p.paidOn || p.date, res;
  if(p.cassaDate && (!want || p.cassaDate !== d)){ window.bpCassaSpesa(p.cassaDate, p.id, 0); p.cassaDate = null; }
  if(want){
- res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), (p.lines || []).map(function(l){ return l.n; }).join(', ').slice(0, 120));
+ res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), (p.lines || []).map(function(l){ var q = num(l.q), t = lineTot(l); return (q ? fmtQ(q) + (l.u ? ' ' + l.u : '') + ' × ' : '') + l.n + (t ? ' — ' + eur(t) : ''); }).join('\n').slice(0, 2000));
  if(res === 'closed') flash('⚠️ La cassa di quel giorno è chiusa: spesa non registrata in cassa', true); else p.cassaDate = d;
  }
  }
@@ -99,6 +99,16 @@ t.innerHTML = h;
  if(/^(kg|kilo|chili)/.test(u)) return 'kg'; if(u === 'g' || /^gr/.test(u)) return 'g';
  if(/^(l|lt|litri|litro)$/.test(u)) return 'l'; if(/^(pz|pezzi|pezzo|n)$/.test(u)) return 'pz';
  return u;
+ }
+ function invSuggest(name){
+ var tn = ingNorm(name || '').split(' ').filter(function(w){ return w.length > 2; }); if(!tn.length) return [];
+ var out = [];
+ invList().forEach(function(x){
+ var tx = ingNorm(x.name).split(' ').filter(function(w){ return w.length > 2; }), sc = 0;
+ tx.forEach(function(w){ if(tn.some(function(v){ return v === w || (Math.min(v.length, w.length) >= 4 && (v.indexOf(w) === 0 || w.indexOf(v) === 0)); })) sc += 2; else if(tn.some(function(v){ return Math.min(v.length, w.length) >= 4 && (v.indexOf(w) >= 0 || w.indexOf(v) >= 0); })) sc += 1; });
+ if(sc > 0) out.push({x: x, sc: sc});
+ });
+ return out.sort(function(a, b){ return b.sc - a.sc; }).slice(0, 3).map(function(o){ return o.x; });
  }
  function invSame(l, inv){ var a = unitKey(l.u), b = unitKey(inv.unit); return a === b || (a === 'kg' && b === 'g') || (a === 'g' && b === 'kg'); }
  function invDelta(l, inv){
@@ -182,6 +192,7 @@ t.innerHTML = h;
  h += '<label class="bp36-note" style="display:flex;gap:6px;align-items:center;margin:0">Quanti <b>' + E(cur.unit) + '</b> entrano in magazzino? <input data-linvq type="number" inputmode="decimal" step="0.01" min="0" value="' + E(l.invq) + '" style="width:90px;min-height:38px"></label>';
  }
  }
+ if(!cur && String(l.n || '').trim()){ var sg = invSuggest(l.n); if(sg.length) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><small class="muted">💡 Forse:</small>' + sg.map(function(x){ return '<button type="button" class="secondary" data-lsug="' + E(String(x.id)) + '" style="min-height:34px;padding:4px 10px">📦 ' + E(x.name) + '</button>'; }).join('') + '</div>'; }
  return h + '</div>';
  }
  function fillFromHist(l){
@@ -272,6 +283,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  var fi = t.getAttribute('data-finv'); if(fi){ var iv = invById(fi); if(iv){ l.inv = iv.id; l.u = unitFromInv(iv.unit); } }
  autoLink(l); if(!ex) F.lines.push(l); drawP(); return;
  }
+ if((t = e.target.closest('[data-lsug]'))){ var lsl = t.closest('[data-li]'), lsg = lsl && F.lines[Number(lsl.getAttribute('data-li'))]; if(lsg){ var sv = invById(t.getAttribute('data-lsug')); lsg.inv = t.getAttribute('data-lsug'); if(sv && !num(lsg.invq)) lsg.u = lsg.u || unitFromInv(sv.unit); } drawP(); return; }
  if(e.target.closest('[data-fadd]')){ F.lines.push(blankLine()); drawP(); return; }
  if((t = e.target.closest('[data-lx]'))){ var i = Number(t.closest('[data-li]').getAttribute('data-li')); F.lines.splice(i, 1); if(!F.lines.length) F.lines.push(blankLine()); drawP(); return; }
  if(e.target.closest('[data-fsave]')){ var sb2 = e.target.closest('[data-fsave]'); if(sb2.disabled) return; sb2.disabled = true; saveForm().then(function(){ sb2.disabled = false; }, function(er){ sb2.disabled = false; warn(er); }); return; }
