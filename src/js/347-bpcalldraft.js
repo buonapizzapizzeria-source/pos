@@ -13,7 +13,7 @@
  function key(p){ return String(p || '').replace(/\D/g, '').slice(-9); }
  function hidden(){ try{ return JSON.parse(ls(HIDE) || '{}') || {}; }catch(e){ return {}; } }
  function forced(){ try{ return JSON.parse(ls('bp_cd_force') || '{}') || {}; }catch(e){ return {}; } }
- function forceId(id){ var f = forced(); f[id] = Date.now(); Object.keys(f).forEach(function(k){ if(f[k] < Date.now() - 864e5) delete f[k]; }); ls('bp_cd_force', JSON.stringify(f)); }
+ function forceId(id){ var f = forced(); f[id] = Date.now(); Object.keys(f).forEach(function(k){ if(f[k] < Date.now() - 6048e5) delete f[k]; }); ls('bp_cd_force', JSON.stringify(f)); }
  function hideId(id){ var h = hidden(), now = Date.now(); Object.keys(h).forEach(function(k){ if(h[k] < now - 864e5) delete h[k]; }); h[id] = now; ls(HIDE, JSON.stringify(h)); }
  function age(t){ return Math.max(0, Math.floor((Date.now() - t) / 60000)); }
  function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -40,6 +40,9 @@
    await loadNames();
    var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').eq('status', 'new').not('draft', 'is', null).gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
    if(!r.error){ ROWS = r.data || [];
+    /* b38.311 · «رجّع كمسودة» لمسودة أقدم من 12 ساعة: الاستعلام فوق بيقطع عند 12 ساعة فكانت ترجع «new» في الداتابيز وما تظهرش. نجيب كمان المسودات المرجَّعة (forced) مهما كان عمرها */
+    try{ var fids = Object.keys(forced()).filter(function(k){ return !ROWS.some(function(x){ return String(x.id) === String(k); }); }).map(Number).filter(function(n){ return n > 0; }).slice(0, 20);
+     if(fids.length){ var r2 = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').in('id', fids).eq('status', 'new').not('draft', 'is', null); if(!r2.error && r2.data && r2.data.length){ ROWS = ROWS.concat(r2.data).sort(function(a, b){ return String(a.created_at) < String(b.created_at) ? -1 : 1; }); } } }catch(e){}
     /* b38.210 · الرقم الحقيقي = الرقم اللي في اسم ملف التسجيل (Registrazione_chiamata__39…_يومشهر_وقت) لو الدالة سجّلت رقم تاني (مكالمتين ورا بعض) */
     ROWS.forEach(function(x){ var m = /(\d{9,13})_\d{6}_\d{6}/.exec(String(x.file_path || '')); if(m && key(m[1]) !== key(x.phone)){ x.phone_raw = x.phone; x.phone = '+' + m[1]; } });
     /* السيرفر هو المرجع: لو مسودة لسه «new» في الداتابيز وعدّى على «تجاهل» المحلي أكتر من دقيقة (يعني اتعاد تحليلها)، نرجّعها */
