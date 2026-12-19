@@ -54,13 +54,72 @@
     return need.length > 0 && need.every(function(n){ return tw.some(function(w){ return w === n || (n.length >= 5 && lev1(w, n) <= 1) || (n.length >= 4 && w.length >= 4 && (n.indexOf(w) === 0 || w.indexOf(n) === 0)); }); });
   }
   var CHIPS = [[/\bdoppio\s+piccante\b/i, "Doppio piccante"], [/\bnon\s+tagliat[ae]\b/i, "Non tagliata"], [/\b(?<!non\s)tagliat[ae]\b/i, "Tagliata"], [/\bben\s+cott[ae]\b/i, "Ben cotta"]];
+  var QP = [
+        [/\bsalsa\s+bianca\s+a\s+parte\b/i, "Salsa bianca a parte"], [/\bsalsa\s+piccante\s+a\s+parte\b/i, "Salsa piccante a parte"], [/\bsalse\s+a\s+parte\b/i, "Salse a parte"], [/\bolio\s+piccante\s+a\s+parte\b/i, "Olio piccante a parte"], [/\bsalsa\s+a\s+parte\b/i, "Salsa a parte"],
+        [/\bdoppia\s+salsa\s+bianca\b/i, "Doppia salsa bianca"], [/\bdoppia\s+salsa\s+piccante\b/i, "Doppia salsa piccante"], [/\bpoca\s+salsa\s+bianca\b/i, "Poca salsa bianca"], [/\bpoca\s+salsa\s+piccante\b/i, "Poca salsa piccante"],
+        [/\bcarne\s+ben\s+cott[ae]\b/i, "Carne ben cotta"], [/\bpoca\s+carne\b/i, "Poca carne"], [/\bdoppia\s+carne\b/i, "Doppia carne"],
+        [/\bpoco\s+cott[aoe]\b/i, "Poco cotta"], [/\bbordo\s+sottile\b/i, "Bordo sottile"], [/\bdoppio\s+impasto\b/i, "Doppio impasto"],
+        [/\bpoc[ao]\s+mozzarella\b/i, "Poca mozzarella"], [/\bdoppia\s+mozzarella\b/i, "Doppia mozzarella"], [/\bpoco\s+pomodoro\b/i, "Poco pomodoro"], [/\bdoppio\s+pomodoro\b/i, "Doppio pomodoro"],
+        [/\ba\s+quadretti\b/i, "A quadretti"], [/\btostat[oa]\b/i, "Tostato"], [/\btagliat[oa]\s+a\s+met[aà]/i, "@meta"],
+        [/\bsenza\s+salse\b/i, "@nosauce"], [/(?<!salsa\s)(?<!e\s)\bbianca\b/i, "@bianca"], [/\brossa\b/i, "@rossa"],
+        [/\b([a-zàèéìòù]{4,})\s+fuori\s+cottura\b/i, "@fuori"]
+      ];
+  /* b38.309: livello esterno (50): protegge le opzioni rapide («poco pomodoro», «ben cotta»...) dalle correzioni apprese (es. «prosciutto poco» -> «prosciutto cotto») sostituendole con un gettone */
+  if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(50, function(text, next){
+    text = String(text == null ? "" : text); window.__bpQPcap = window.__bpQPcap || [];
+    QP.forEach(function(q, qi){
+      var rx = new RegExp(q[0].source, "gi");
+      text = text.replace(rx, function(){ var m = Array.prototype.slice.call(arguments, 0, -2); window.__bpQPcap.push(m); return " qxq" + qi + "n" + (window.__bpQPcap.length - 1) + "z "; });
+    });
+    return next(text);
+  });
   if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(10, function(text, next){
     /* "una porzione di patatine" = "una patatine": la parola "porzione" non deve combaciare con Prosciutto */
     text = String(text == null ? "" : text).replace(/\b(?:porzion[ei]|piatto|piatti)\s+(?:di\s+|d')?/gi, " ");
     text = text.replace(/\bpi[uù]\s*s?ca\s*mor[sz]a\b/gi, "più scamorza"); /* dettatura: «piusca morsa» = «più scamorza» */
     /* v98: «solo carne [e X]» riferito a OGNI prodotto: lo tolgo dal testo (la lettura base lo confondeva) e lo riapplico al prodotto giusto per posizione */
     var __orig = text.toLowerCase(), __solos = [];
-    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|(?:e\s+)?\b(?:patatin[ei]|maionese|ketchup)\b|\b(?:tavolo|asporto|consegna|ritiro|al\s+banco|portare\s+via|da\s+portare)\b|\be\s+(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
+    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|\bqxq\d+n\d+z\b|\btostat[oa]\b|\btagliat[oa]\s+a\s+met|\bdoppi[ao]\b|\bpoc[ao]\b|\bben\s+cott|\bbordo\b|\ba\s+parte\b|\b[a-zàèéìòù]{4,}\s+fuori\b|(?:e\s+)?\b(?:patatin[ei]|maionese|ketchup)\b|\b(?:tavolo|asporto|consegna|ritiro|al\s+banco|portare\s+via|da\s+portare)\b|\be\s+(?!(?:2|due)\s+salse\b)(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
+    /* b38.309: opzioni rapide a voce (stesse della schermata unificata): «poca mozzarella», «ben cotta», «doppia carne», «senza salse»...
+       Si leggono PRIMA e si cancellano dal testo (stessa lunghezza) cosi' la lettura base non le scambia per ingredienti. */
+    text = text.replace(/\b(pi[uù]|extra|con|aggiungi)\s+zola\b/gi, "$1 gorgonzola");
+    var __plus = [];
+    try{
+      var __kn = ingUnique(getAllKnownIngredients()), __al = {zola: "Gorgonzola"};
+      var rxPl = /\b(?:pi[uù]|extra|aggiungi)\s+([a-zàèéìòù]+(?:\s+[a-zàèéìòù]+)?)/gi, pl;
+      while((pl = rxPl.exec(text)) !== null){
+        var ws2 = words(pl[1]), cn2 = null, used = 0;
+        for(var n2 = Math.min(2, ws2.length); n2 >= 1 && !cn2; n2--){
+          var tn2 = ws2.slice(0, n2).join(" ");
+          if(__al[tn2]) cn2 = __al[tn2]; else cn2 = __kn.filter(function(k){ return words(k).join(" ") === tn2; })[0] || null;
+          if(cn2) used = n2;
+        }
+        if(!cn2) continue;
+        var endIdx = pl.index + pl[0].length;
+        if(used === 1 && ws2.length === 2){ var sp = pl[0].search(/\s+[a-zàèéìòù]+$/); endIdx = pl.index + sp; }
+        __plus.push({idx: pl.index, name: cn2});
+        text = text.slice(0, pl.index) + " ".repeat(endIdx - pl.index) + text.slice(endIdx);
+        rxPl.lastIndex = endIdx;
+      }
+    }catch(_e){}
+    var __qp = [];
+    (function(){
+      var rxT = /\bqxq(\d+)n(\d+)z\b/g, tm;
+      while((tm = rxT.exec(text)) !== null){
+        var qq = QP[+tm[1]], mm = (window.__bpQPcap || [])[+tm[2]] || [qq[1]];
+        __qp.push({idx: tm.index, name: qq[1], m: mm});
+        text = text.slice(0, tm.index) + " ".repeat(tm[0].length) + text.slice(tm.index + tm[0].length);
+      }
+      QP.forEach(function(q){
+        var rx = new RegExp(q[0].source, "gi"), m;
+        while((m = rx.exec(text)) !== null){
+          __qp.push({idx: m.index, name: q[1], m: m});
+          text = text.slice(0, m.index) + " ".repeat(m[0].length) + text.slice(m.index + m[0].length);
+          rx.lastIndex = m.index + m[0].length;
+          if(m[0].length === 0) rx.lastIndex++;
+        }
+      });
+    })();
     var items = next(text);
     try{
       var tx = String(text || ""), low = tx.toLowerCase(), tw = words(tx), foods = items.filter(function(it){ return it && !it.choice && it.p; });
@@ -80,18 +139,51 @@
       CHIPS.forEach(function(c){ var m = c[0].exec(tx); if(!m) return; var it = owner(m.index), nm = c[1];
         it.add = it.add.filter(function(a){ return !(nm === "Doppio piccante" && /piccante/i.test(a) && a !== nm) && !(a.toLowerCase() === "non tagliata" && nm === "Tagliata"); });
         if(!it.add.some(function(a){ return a.toLowerCase() === nm.toLowerCase(); })) it.add.push(nm); });
+      __plus.forEach(function(q){ var it = owner(q.idx); if(it && !it.choice && it.add && !it.add.some(function(a){ return words(a).join(" ") === words(q.name).join(" "); })) it.add.push(q.name); });
+      /* b38.309: applica le opzioni rapide lette sopra al prodotto giusto per posizione */
+      __qp.forEach(function(q){
+        var it = owner(q.idx); if(!it || it.choice || !it.p) return;
+        var pn = String(it.p.name || ""), cat = String(it.p.category || ""), isPia = /piadin/i.test(pn + " " + cat), isPizza = /pizz/i.test(cat) && !isPia, isKeb = /kebab|panin|burger/i.test(pn + " " + cat);
+        var nm = q.name, SAUCE = /salsa|maionese|ketchup|yogurt|senape|harissa|bbq|barbecue|pesto/i;
+        it.add = it.add || []; it.rem = it.rem || [];
+        if(nm === "@meta"){ nm = isPia ? "Tagliata a metà" : "Tagliato a metà"; }
+        else if(nm === "@bianca"){ if(!isPizza) return; nm = "Bianca"; }
+        else if(nm === "@rossa"){ if(!isPizza) return; nm = "Rossa"; }
+        else if(nm === "@nosauce"){
+          var bs = []; try{ bs = ingUnique(parseIngredients(it.p.description || "")); }catch(_e){}
+          bs.forEach(function(b){ if(SAUCE.test(ingNorm(b)) && it.rem.indexOf(b) < 0) it.rem.push(b); });
+          it.add = it.add.filter(function(a){ return !SAUCE.test(String(a)); });
+          return;
+        }
+        else if(nm === "@fuori"){
+          var w0 = q.m[1], bs2 = []; try{ bs2 = ingUnique(parseIngredients(it.p.description || "")).concat(known); }catch(_e){}
+          var w0n = words(w0).join(""), cand = bs2.filter(function(b){ return words(b).some(function(w){ return w.length >= 4 && (w === w0n || lev1(w, w0n) <= 1); }); })[0];
+          if(!cand) return; nm = cand + " fuori cottura";
+        }
+        else if(/^poca carne|^doppia carne|^carne ben cotta/i.test(nm) && isPizza && !isKeb) return;
+        /* le coppie opposte si escludono */
+        var OPP = {"poca mozzarella": "doppia mozzarella", "doppia mozzarella": "poca mozzarella", "poco pomodoro": "doppio pomodoro", "doppio pomodoro": "poco pomodoro", "poca carne": "doppia carne", "doppia carne": "poca carne", "ben cotta": "poco cotta", "poco cotta": "ben cotta"};
+        var op = OPP[nm.toLowerCase()];
+        if(op) it.add = it.add.filter(function(a){ return String(a).toLowerCase() !== op; });
+        if(!it.add.some(function(a){ return String(a).toLowerCase() === nm.toLowerCase(); })) it.add.push(nm);
+      });
       /* "solo carne" / "solo carne e pomodoro" = tieni solo quelli, togli il resto (per ogni prodotto) */
       __solos.forEach(function(sm){
         var it2 = ownerIn(sm.idx, PO); if(it2.half) return;
         var keep = sm.txt.split(/\s+e\s+|\s+ed\s+/i).map(function(x){ return words(x).join(" "); }).filter(Boolean);
         keep = keep.reduce(function(a, x){ var m2 = /^(carne|kebab|pollo)\s+(.+)$/.exec(x); if(m2){ a.push(m2[1], m2[2]); } else a.push(x); return a; }, []); /* b38.62: «solo carne salsa bianca» senza «e» = carne + salsa bianca */
+        /* b38.309: «solo carne e 2 salse» = carne + le salse; «solo carne e cipolla pomodoro» = ogni parola e' un ingrediente da tenere */
+        var __keepSauces = keep.some(function(k){ return /^(?:2|due)\s+salse$/.test(k); });
+        keep = keep.filter(function(k){ return !/^(?:2|due)\s+salse$/.test(k); });
+        keep = keep.reduce(function(a, k){ var ws = k.split(" ").filter(Boolean); if(ws.length < 2 || /^salsa\s+\w+$/.test(k)) { a.push(k); return a; }
+          var j = 0; while(j < ws.length){ if(ws[j] === "salsa" && ws[j + 1]){ a.push("salsa " + ws[j + 1]); j += 2; } else { a.push(ws[j]); j++; } } return a; }, []);
         var isMenu = /^men[uù]/i.test(String(it2.p.category || "")) || /^men[uù]\b/i.test(it2.p.name);
         var comps = /^(?:patatine|bibita|piadina|panino|pizza|burger|calzone)\b/i;
         var base = []; try{ base = ingUnique(parseIngredients(it2.p.description || "")); }catch(_e){}
         if(/^pizz/i.test(String(it2.p.category || ""))) base = base.filter(function(b){ return !/^(?:pomodoro|mozzarella)$/i.test(String(b).trim()); }); /* b38.190: «solo carne» su una pizza = la base (pomodoro + mozzarella) resta */
         var hit = function(ing){ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
-        it2.add = it2.add.filter(function(a){ return !hit(a); });
-        base.forEach(function(b){ if(hit(b) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
+        it2.add = it2.add.filter(function(a){ return /^(?:poca|doppia|carne ben|tostato|tagliat)/i.test(a) || !hit(a); });
+        base.forEach(function(b){ if(hit(b) || (__keepSauces && /salsa|maionese|ketchup|yogurt/i.test(ingNorm(b))) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
       });
       /* extra rapidi sul kebab detti di seguito (patatine, maionese, ketchup, poco piccante) */
       var rxQ = /\b(patatin[ei]|patatine|maionese|ketchup|poco\s+piccante)\b/gi, qm;

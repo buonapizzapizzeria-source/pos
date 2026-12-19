@@ -46,7 +46,36 @@
     try{ var hh = hidden(), ch = false, nw = Date.now(); ROWS.forEach(function(x){ if(hh[x.id] && nw - hh[x.id] > 60000){ delete hh[x.id]; ch = true; } }); if(ch) ls(HIDE, JSON.stringify(hh)); }catch(e){}
    }
   }catch(e){ /* من غير نت: نسيب آخر قايمة */ }
-  finally{ loading = false; paint(); }
+  finally{ loading = false; paint(); try{ autoRetry(); }catch(e){} }
+ }
+
+ /* b38.309 · إعادة محاولة تلقائية: لو جوجل رجّع 429 (الحصة) أو 503 (زحمة) المسودة تبقى status=error. من غير ما تدخل تدوس «حلّل تاني»:
+    كل جهاز مدير يحاول لوحده بعد 25 ث ← 90 ث ← 4 د ← 10 د (4 مرات بالكتير). أول جهاز يقلب الصف من error لـ new بيكسب (مفيش تحليل مرتين). */
+ var ARK = 'bp_cd_auto', ARD = [25000, 90000, 240000, 600000], AR_BUSY = false;
+ function arGet(){ try{ return JSON.parse(ls(ARK) || '{}') || {}; }catch(e){ return {}; } }
+ async function autoRetry(){
+  if(AR_BUSY || !mgr() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return; AR_BUSY = true;
+  try{
+   var q = await sb.from('call_drafts').select('id,created_at,status,draft,file_path').is('draft', null).in('status', ['error', 'new']).not('file_path', 'is', null).gte('created_at', new Date(Date.now() - 3 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(8);
+   if(q.error || !q.data || !q.data.length) return;
+   var st = arGet(), now = Date.now(), next = 0;
+   for(var i = 0; i < q.data.length; i++){
+    var x = q.data[i], rec = st[x.id] || {n: 0, t: 0};
+    if(x.status === 'new' && now - new Date(x.created_at).getTime() < 4 * 60000) continue; /* لسه بيتحلل لأول مرة */
+    if(x.status === 'new' && rec.n === 0 && now - new Date(x.created_at).getTime() < 8 * 60000) continue;
+    if(rec.n >= ARD.length) continue;
+    var wait = ARD[rec.n] - (now - rec.t); if(rec.t && wait > 0){ next = next ? Math.min(next, wait) : wait; continue; }
+    /* مطالبة ذرّية: أول جهاز يغيّر الحالة هو اللي يعيد التحليل */
+    var cl = await sb.from('call_drafts').update({status: 'new'}).eq('id', x.id).eq('status', x.status).is('draft', null).select('id');
+    st[x.id] = {n: rec.n + 1, t: Date.now()}; ls(ARK, JSON.stringify(st));
+    if(cl.error || !cl.data || !cl.data.length) continue;
+    try{ forceId(x.id); var r = await sb.functions.invoke('call-draft', {body:{}, headers:{'x-redo-id':String(x.id)}}); if(r && r.error) throw r.error; }
+    catch(er){ try{ await sb.from('call_drafts').update({status: 'error'}).eq('id', x.id).is('draft', null); }catch(_){} }
+    next = next ? Math.min(next, 15000) : 15000;
+   }
+   if(next) setTimeout(function(){ lastLoad = 0; load(); }, Math.max(8000, next));
+  }catch(e){ console.warn('[calldraft] auto', e); }
+  finally{ AR_BUSY = false; }
  }
  /* b38.209 · كل مكالمة = مسودة مستقلة. المسودة بتختفي لوحدها لو اتعمل طلب لنفس الرقم بعد المكالمة،
    بس الطلب الواحد بيقفل مسودة واحدة (الأقدم اللي لسه مفتوحة) مش كل مسودات نفس الرقم. */

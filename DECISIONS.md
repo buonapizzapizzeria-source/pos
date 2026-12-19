@@ -1454,3 +1454,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D365 · b38.308 · بلاطات أصغر + Extra فوق
 بلاطات الاقتراحات والـImpasto في شاشة الكاشير بقت نص الحجم (6 أعمدة على الموبايل). الترتيب: مكونات ← Extra (الفئات) ← الاقتراحات. «Più gusti» فضلت فوق. كاش: sw v595 · sw-order v331. داتابيز: لا.
+
+## D366 · b38.309 · الصوت مربوط بالشاشة الموحدة + المايك + مسودات المكالمات
+- الصوت: «poca/doppia mozzarella، poco/doppio pomodoro، ben/poco cotta، bordo sottile، doppio impasto، bianca/rossa، doppia/poca carne، carne ben cotta، doppia/poca salsa، salsa a parte، tostato، tagliato a metà، senza salse، X fuori cottura، solo carne e 2 salse» بتتسجل كخيارات (نفس أسماء الشاشة الموحدة). طبقة 50 (جديدة) بتحميها من التصحيحات المتعلّمة (مثلاً «prosciutto poco»→cotto) بتوكن؛ «solo carne e cipolla pomodoro» بقت تحتفظ بكل كلمة.
+- المايك: الوضع المستمر بقى يقفل لوحده بعد 25 ث من غير كلام (أو 3 د)، والمايك السريع بيستنى أكتر لو الجملة واقفة على «una/due/senza/solo/poco...»، وبيتجاهل نفس الجملة مرتين خلال 20 ث، والمايك المستمر بيقفل بعد 20 ث صمت أو لو الصفحة اتخبّت.
+- مسودات المكالمات: الفشل كان 429 (حصة جوجل) و503 (زحمة). الجهاز المدير دلوقتي بيعيد التحليل تلقائي (25 ث ← 90 ث ← 4 د ← 10 د) بمطالبة ذرية. كمان order.html: Extra قبل الاقتراحات وبلاطات أصغر. كاش: sw v596 · sw-order v332. داتابيز: لا.
