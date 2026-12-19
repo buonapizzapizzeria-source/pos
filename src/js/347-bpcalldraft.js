@@ -440,7 +440,7 @@
   }catch(e){}
  }
  setInterval(mountOld, 1500);
- window.__bpCdApi = {open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
+ window.__bpCdApi = {sheet:function(){ try{ return sheet(); }catch(e){} }, open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
  /* التنبيه بتاع «مكالمة من غير طلب» يسكت لو في مسودة مستنية لنفس الرقم (المسودة هي التنبيه) */
  window.__bpCdHas = function(k){ try{ return open().some(function(r){ return key(r.phone) === k; }); }catch(e){ return false; } };
 

@@ -109,6 +109,15 @@
     x.text = x.entries.map(function(e){ return e.text; }).join(" ⏎ ");
     x.updated = iso(); pending = x.id; save(a); dirty(x.capture_id); scheduleParsed(x.id);
   }
+  /* b38.313 · «وضع الزبون»: سجل مستقل (من غير ما يلمس الأوردر الحالي) بنص اللي الذكاء سمعه من تسجيل الكاونتر */
+  window.bpVoiceLogExternal = function(text, src, meta, parsed){
+    try{
+      text = String(text || "").trim(); if(!text) return null;
+      var a = load(), now = Date.now(), en = {ts: iso(), t: now, text: text, lang: "it", src: src || "banco"}; if(meta) en.mic = meta;
+      var x = {id: now, capture_id: newCid(), ts: iso(), lang: "it", device: dev(), user: who(), entries: [en], text: text, parsed: parsed || null, final: null, diff: null, ok: null, order_id: null, status: "counter"};
+      a.push(x); save(a); dirty(x.capture_id); return x.capture_id;
+    }catch(e){ return null; }
+  };
   /* b38.214 · إضافة زمن معالجة البرنامج (proc) لآخر جملة اتسجّلت، من ميكروفون الإضافة بالصوت */
   window.bpVoiceLogMic = function(p){ try{ var a = load(), x = cur(a); if(!x) return; var le = x.entries[x.entries.length - 1]; if(!le) return; le.mic = Object.assign(le.mic || {}, p); save(a); dirty(x.capture_id); }catch(e){} };
   function wrap(name, mk){ try{ var o = window[name]; if(typeof o !== "function") return; window[name] = mk(o); }catch(e){} }
