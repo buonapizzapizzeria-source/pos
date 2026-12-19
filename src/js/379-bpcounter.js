@@ -52,18 +52,20 @@
  }
  function stopTracks(){ try{ if(stream) stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} stream = null; }
  function stop(){ try{ if(rec && rec.state !== 'inactive') rec.stop(); }catch(e){ W(e); } }
+ var busyAt = 0;
  async function send(blob, durSec){
   if(durSec < 3){ toast('🎧 التسجيل قصير جدًا · troppo breve', true); lastBlob = null; paint(); return; }
-  busy = true; paint();
+  busy = true; busyAt = Date.now(); paint();
   try{
    var up = blob, ext = /mp4/.test(blob.type) ? 'm4a' : 'webm', ct = blob.type || 'audio/webm';
-   try{ var w = await toWav(blob); up = w.blob; ext = 'wav'; ct = 'audio/wav'; }catch(e){ W(e); }
+   try{ var w = await Promise.race([toWav(blob), new Promise(function(_, no){ setTimeout(function(){ no(new Error('wav timeout')); }, 12000); })]); up = w.blob; ext = 'wav'; ct = 'audio/wav'; }catch(e){ W(e); }
    if(role() === 'cashier' && !gkey()){ busy = false; paint(); toast('🎧 حط مفتاح جيميناي بتاع الجهاز ده في الإعدادات الأول (كل جهاز بمفتاحه) — دوس ↻ بعدها', true); return; }
    var ses = await sb.auth.getSession(), tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
    if(!tok) throw new Error('no session');
    var name = 'banco-' + new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
    var hd = {'Authorization': 'Bearer ' + tok, 'apikey': sb.supabaseKey, 'x-counter': '1', 'x-file-name': name, 'Content-Type': ct}; if(gkey()) hd['x-gemini-key'] = gkey(); try{ var dv = localStorage.getItem('bp_device_id'); if(dv) hd['x-device-id'] = dv; }catch(e){}
-   var r = await fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/call-draft', {method: 'POST', headers: hd, body: up});
+   var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ try{ if(ac) ac.abort(); }catch(e){} }, 60000), r;
+   try{ r = await fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/call-draft', {method: 'POST', headers: hd, body: up, signal: ac ? ac.signal : undefined}); } finally { clearTimeout(to); }
    var j = null; try{ j = await r.json(); }catch(e){}
    if(r.status === 403 && j && j.error === 'no_key'){ busy = false; paint(); toast('🎧 الجهاز ده محتاج مفتاح جيميناي في الإعدادات', true); return; }
    if(!r.ok || !j || !j.id) throw new Error('HTTP ' + r.status + ' ' + (j && j.error || ''));
@@ -102,7 +104,8 @@
   document.head.appendChild(st);
   btn = document.createElement('button'); btn.id = 'bpCtr'; btn.type = 'button';
   btn.onclick = function(){
-   if(busy) return;
+   if(busy && Date.now() - busyAt < 45000){ toast('🎧 لسه بيتبعت… استنى شوية · invio in corso'); return; }
+   busy = false;
    if(rec) stop(); else if(lastBlob) send(lastBlob, Math.max(4, (Date.now() - t0) / 1000)); else start();
   };
   document.body.appendChild(btn); paint(); setInterval(paint, 2000);
