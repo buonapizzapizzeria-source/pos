@@ -10,7 +10,7 @@
 #csShell .mvx-tag{padding:1px 8px;border-radius:99px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 #csShell .mvx-note{grid-area:note;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.09);border:1px solid rgba(127,127,127,.14);font-size:13px;font-weight:600;line-height:1.55;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;cursor:pointer}
 #csShell .mvx-note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#csShell .mvx-note.open span{display:block}
+#csShell .mvx-note.open span{display:block;white-space:pre-line}
 #csShell .mvx-amt{grid-area:amt;justify-self:end;white-space:nowrap;font-size:19px;font-weight:900;line-height:1.2;color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 #csShell .mvx-del{grid-area:del;justify-self:end;align-self:end;margin-top:10px!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;min-width:0!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:10px!important;font-size:12.5px!important;font-weight:800!important;line-height:1.2!important;background:#fee4e2!important;color:#b42318!important}
 #csShell .mvx-del:active{transform:scale(.95)}
