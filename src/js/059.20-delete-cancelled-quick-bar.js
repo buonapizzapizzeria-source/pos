@@ -473,28 +473,49 @@ try{
 
  /* ---------- extra rapidi dell'articolo (Ben cotta, Doppia mozzarella...) modificabili ---------- */
  var QK = 'bp_item_quick_v1';
- var QDEF = {kebab: [['Ketchup','🥫',0],['Maionese','🥚',0],['Patatine','🍟',0],['Poco piccante','🌶️',0],['Doppio piccante','🔥',0],['Mozzarella','🧀',0]], pizza: [['Ben cotta', '🔥', 0], ['Doppia mozzarella', '🧀', 2], ['Poco mozzarella', '🧀', 0]], altro: []};
- function qLoad(){ var c = null; try{ c = JSON.parse(localStorage.getItem(QK) || 'null'); }catch(e){} if(!c || !Array.isArray(c.pizza) || !Array.isArray(c.altro)) c = JSON.parse(JSON.stringify(QDEF)); if(!Array.isArray(c.kebab)) c.kebab = JSON.parse(JSON.stringify(QDEF.kebab)); return c; }
- function qSave(c){ try{ c._u = Date.now(); localStorage.setItem(QK, JSON.stringify(c)); }catch(e){} try{ if(window.bpQkPush) window.bpQkPush(); }catch(e){} }
+ var QSV = 2; /* b38.306: elenchi unificati (foto grandi in Personalizza). Versione < 2 = si sostituiscono con quelli nuovi, tenendo le foto proprie per nome */
+ var QDEF = {
+  pizza: [['Ben cotta','🔥',0],['Poco cotta','🥖',0],['Bordo sottile','🍕',0],['Doppio impasto','🍞',2],['Poca mozzarella','🧀',0],['Doppia mozzarella','🧀',2],['Poco pomodoro','🍅',0],['Doppio pomodoro','🍅',0],['Bianca','⚪',0],['Rossa','🔴',0],['Fuori cottura','🌿',0],['Olio piccante a parte','🌶️',0],['Salsa a parte','🥫',0],['Tagliata','🔪',0],['Non tagliata','🍕',0],['A quadretti','▦',0]],
+  kebab: [['Poca carne','🥩',0],['Doppia carne','🥩',2],['Carne ben cotta','🔥',0],['Solo carne','🥩',0],['Solo carne e 2 salse','🥩',0],['Doppia salsa bianca','🥛',0],['Doppia salsa piccante','🌶️',0],['Poca salsa bianca','🥛',0],['Poca salsa piccante','🌶️',0],['Senza salse','🚫',0],['Tostato','♨️',0],['Tagliato a metà','🔪',0],['Salsa bianca a parte','🥛',0],['Salsa piccante a parte','🌶️',0],['Salse a parte','🥫',0]],
+  piadina: [['Ben cotta','🔥',0],['Poco cotta','🥖',0],['Poca carne','🥩',0],['Doppia carne','🥩',2],['Tagliata a metà','🔪',0],['Senza salse','🚫',0],['Doppia salsa','🥫',0],['Salsa a parte','🥫',0]],
+  altro: []};
+ function qClone(o){ return JSON.parse(JSON.stringify(o)); }
+ function qLoad(){
+  var c = null; try{ c = JSON.parse(localStorage.getItem(QK) || 'null'); }catch(e){}
+  if(!c || !Array.isArray(c.pizza) || !Array.isArray(c.altro)) c = qClone(QDEF);
+  if((c._sv || 0) < QSV){
+   var old = c; c = {altro: Array.isArray(old.altro) ? old.altro : [], _sv: QSV, _u: old._u || 0};
+   ['pizza', 'kebab', 'piadina'].forEach(function(k){
+    var ph = {}; (Array.isArray(old[k]) ? old[k] : []).forEach(function(x){ if(x && x[3]) ph[String(x[0]).toLowerCase()] = x[3]; });
+    c[k] = qClone(QDEF[k]).map(function(x){ var f = ph[String(x[0]).toLowerCase()]; if(f) x[3] = f; return x; });
+   });
+   try{ if(qkIsMgr()){ c._u = Date.now(); localStorage.setItem(QK, JSON.stringify(c)); if(window.bpQkPush) window.bpQkPush(); } }catch(e){}
+  }
+  if(!Array.isArray(c.kebab)) c.kebab = qClone(QDEF.kebab);
+  if(!Array.isArray(c.piadina)) c.piadina = qClone(QDEF.piadina);
+  return c;
+ }
+ function qSave(c){ try{ c._u = Date.now(); c._sv = QSV; localStorage.setItem(QK, JSON.stringify(c)); }catch(e){} try{ if(window.bpQkPush) window.bpQkPush(); }catch(e){} }
  window.bpQuickGet = function(kind){
  var c = qLoad(), k = String(kind || ''), L;
- if(k.indexOf('kebab') === 0){
- var seen = {}; L = c.kebab.concat(k === 'kebab:pizza' ? c.pizza : []).filter(function(x){ var n = String(x[0]).toLowerCase(); if(seen[n]) return false; seen[n] = 1; return true; });
- } else L = (k === 'pizza' ? c.pizza : c.altro);
+ if(k === 'kebab:piadina' || k === 'piadina') L = c.piadina;
+ else if(k === 'kebab:pizza' || k === 'pizza') L = c.pizza;
+ else if(k.indexOf('kebab') === 0 || k === 'panino') L = c.kebab;
+ else L = c.altro;
  return L.map(function(x){ return [x[0], x[1] || '➕', x[2] || 0, x[3] || '']; });
  };
  var qTab = 'pizza';
  function qDraw(){
  var s = el('bpQkSheet'); if(!s) return; var c = qLoad(), L = c[qTab], canE = qkIsMgr();
  var h = '<div class="sh"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:17px">✏️ Extra rapidi · إضافات سريعة</b><button type="button" class="secondary" data-q="close">✖</button></div>' +
- '<div style="display:flex;gap:6px;margin:10px 0"><button type="button" class="' + (qTab === 'pizza' ? 'blue' : 'secondary') + '" data-q="tab" data-v="pizza">🍕 Pizze</button><button type="button" class="' + (qTab === 'kebab' ? 'blue' : 'secondary') + '" data-q="tab" data-v="kebab">🥙 Kebab</button><button type="button" class="' + (qTab === 'altro' ? 'blue' : 'secondary') + '" data-q="tab" data-v="altro">🥙 Altri prodotti</button></div>' +
+ '<div style="display:flex;gap:6px;margin:10px 0"><button type="button" class="' + (qTab === 'pizza' ? 'blue' : 'secondary') + '" data-q="tab" data-v="pizza">🍕 Pizze</button><button type="button" class="' + (qTab === 'kebab' ? 'blue' : 'secondary') + '" data-q="tab" data-v="kebab">🥙 Kebab</button><button type="button" class="' + (qTab === 'piadina' ? 'blue' : 'secondary') + '" data-q="tab" data-v="piadina">🫓 Piadine</button><button type="button" class="' + (qTab === 'altro' ? 'blue' : 'secondary') + '" data-q="tab" data-v="altro">🥙 Altri prodotti</button></div>' +
  '<div class="muted" style="margin-bottom:6px">Il prezzo segue «Gestione Aggiunte». · السعر حسب إعدادات الإضافات</div>';
  if(!L.length) h += '<p class="muted">Nessun extra rapido.</p>';
  L.forEach(function(x, i){
  var pic = qkPicHtml(x, 'phi qk-ph'), phH = !!pic; var tile = '<span class="qk-tile' + (phH ? ' has' : '') + '">' + (pic || '<span class="qk-em">' + esc(x[1] || '➕') + '</span>') + '<b class="qk-nm">' + esc(x[0]) + '</b></span>';
   h += '<div class="qk-item"><div class="r"><span class="n">' + tile + (x[2] ? ' <small>+' + euro(x[2]) + '</small>' : '') + '</span>' +
  (canE ? '<button type="button" class="secondary" data-q="up" data-i="' + i + '">↑</button><button type="button" class="secondary" data-q="dn" data-i="' + i + '">↓</button>' +
- '<button type="button" class="secondary" data-q="ren" data-i="' + i + '">✏️</button><button type="button" class="secondary" style="color:#b42318" data-q="del" data-i="' + i + '">🗑️</button>' : '') + '</div>' + qkActs(x, i, canE) + '</div>';
+ '<button type="button" class="secondary" data-q="ren" data-i="' + i + '">✏️</button><button type="button" class="secondary" data-q="price" data-i="' + i + '" title="Prezzo · السعر">💶</button><button type="button" class="secondary" style="color:#b42318" data-q="del" data-i="' + i + '">🗑️</button>' : '') + '</div>' + qkActs(x, i, canE) + '</div>';
  });
  h += (canE ? '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="green" data-q="add">＋ Aggiungi</button><button type="button" class="secondary" data-q="rst">↺ Ripristina</button></div>' : '') + '</div>';
  s.innerHTML = h; try{ if(window.bpPhHydrate) bpPhHydrate(s); }catch(e){}
@@ -622,7 +643,7 @@ try{
    document.addEventListener('visibilitychange', function(){ if(!document.hidden) qkPull(); });
   })();
   window.bpQuickEdit = function(kind){
- qTab = kind === 'pizza' ? 'pizza' : (String(kind).indexOf('kebab') === 0 ? 'kebab' : 'altro');
+ qTab = kind === 'pizza' ? 'pizza' : ((kind === 'piadina' || kind === 'kebab:piadina') ? 'piadina' : (String(kind).indexOf('kebab') === 0 || kind === 'panino' ? 'kebab' : 'altro'));
  var s = el('bpQkSheet');
  if(!s){
  s = document.createElement('div'); s.id = 'bpQkSheet'; s.className = 'no-print'; document.body.appendChild(s);
@@ -643,6 +664,7 @@ try{
   else if(k === 'nophoto'){ if(!confirm('Rimuovere la foto?')) return; var nmx = L[i][0]; delete L[i][3]; if(window.bpPhDel){ bpPhDel(nmx).then(function(){ qSave(c); qDraw(); qRedraw(); }); return; } }
   else if(k === 'del'){ if(!confirm('Eliminare?')) return; L.splice(i, 1); }
  else if(k === 'ren'){ var v = prompt('Emoji + nome (es. 🔥 Ben cotta):', (L[i][1] || '') + ' ' + L[i][0]); if(v && v.trim()){ var p = qParse(v); L[i] = [p[0], p[1], L[i][2] || 0, L[i][3] || '']; } }
+ else if(k === 'price'){ var pv = prompt('Prezzo extra in € (0 = gratis) · السعر:', String(L[i][2] || 0)); if(pv === null) return; var pn = Number(String(pv).replace(',', '.')); if(isFinite(pn) && pn >= 0) L[i] = [L[i][0], L[i][1], Math.round(pn * 100) / 100, L[i][3] || '']; }
  else if(k === 'add'){ var t = prompt('Nome extra rapido (es. 🌶️ Salsa piccante):'); if(t && t.trim()) L.push(qParse(t)); }
  else if(k === 'rst'){ if(!confirm('Ripristinare gli extra rapidi predefiniti?')) return; c = JSON.parse(JSON.stringify(QDEF)); }
  qSave(c); qDraw(); qRedraw();
