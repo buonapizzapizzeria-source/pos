@@ -605,7 +605,7 @@ el('kitchenTab').addEventListener('click', function(e){
  return '<div class="mvx" style="--c:' + t.color + '"><div class="mvx-ic">' + t.icon + '</div><div class="mvx-main"><b class="mvx-title" dir="auto">' + esc(m.reason) + '</b>' +
  '<div class="mvx-meta"><span class="mvx-tag">' + t.label + '</span><span>' + fmtTime(m.ts) + '</span>' + (who ? '<span>' + esc(who) + '</span>' : '') + '</div>' +
  '</div>' +
- '<div class="mvx-amt">' + (t.sign > 0 ? '+' : '\u2212') + euro(m.amount) + '</div>' + (m.note ? '<div class="mvx-note" dir="auto" onclick="this.classList.toggle(\'open\')"><span>' + esc(m.note) + '</span></div>' : '') + (D.closed ? '' : '<button type="button" class="mvx-del" onclick="csDelMove(' + m.id + ')">\ud83d\uddd1 Elimina</button>') + '</div>';
+ '<div class="mvx-amt">' + (t.sign > 0 ? '+' : '\u2212') + euro(m.amount) + '</div>' + ((m.ref && window.bp36 && bp36.cashNote && bp36.cashNote(m.ref)) || m.note ? '<div class="mvx-note" dir="auto" onclick="this.classList.toggle(\'open\')"><span>' + esc((m.ref && window.bp36 && bp36.cashNote && bp36.cashNote(m.ref)) || m.note) + '</span></div>' : '') + (D.closed ? '' : '<button type="button" class="mvx-del" onclick="csDelMove(' + m.id + ')">\ud83d\uddd1 Elimina</button>') + '</div>';
  }).join('') : '<div class="mvx-empty">Nessun movimento registrato.<br>Registra qui spese, prelievi e versamenti: entrano nel calcolo del cassetto.</div>';
  }
  function renderLists(){
