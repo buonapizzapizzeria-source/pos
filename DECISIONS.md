@@ -289,3 +289,11 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - `supabase/functions/README.md`: جدول الـSecrets لكل دالة، JWT مطلوب ولا لا، أوامر النشر، و4 حاجات لازم تتعدّل لفرع جديد (CORS بتاع gemini-proxy، افتراضيات wallet-issue، prompt الـcall-draft، مفاتيح VAPID).
 - **مش مجرّب:** نشرها على مشروع جديد. لو حد عدّل دالة من لوحة Supabase بعد اللقطة دي، النسخة هنا أقدم.
 - docs فقط: مفيش تغيير في الكاشير (مفيش بيلد/كاش جديد).
+
+## D402 — b38.341: صلصات Pizza Kebab + أزرار السلة
+- **المشكلة 1:** شاشة Personalizza لـ«Pizza Kebab» كانت بتقرا قائمة `pizza` بس (`sugKey` بيرجّع `pizza` للـkind=pizza قبل ما يشوف الكباب)، فإضافات b38.336 (Poca/Doppia salsa، Poca insalata) ما بتظهرش.
+- **الحل:** `377-bpunifiedcust.js` → `sugListKey`: Pizza Kebab بتقرا `bpQuickGet('kebab:pizza')` (قائمة البيتزا + صلصات/سلطة/لحمة الكباب). مفتاح الصور والترتيب فاضل `pizza` (مع رجوع لصور الكباب/البيادينا للأزرار الجديدة). زرار «Modifica lista» لسه بيفتح تبويب Pizze؛ الصلصات في تبويب Kebab.
+- **المشكلة 2:** في Carrello Pro كل `.cart-mod-btn` كان بيتكتب عليه `✏️ Personalizza` بـCSS، فزرار «🥤 Fanta ▸ cambia» و«↩️ Solo …» كانوا مخفيين. الفانتا كانت متحفوظة وبتتطبع.
+- **الحل:** CSS في `376-bpunifiedcss.css` يخلي `.b73drink` و`.bp-swap` يعرضوا نصهم.
+- Rollback: شيل سطرين `sugListKey` في 377 وآخر كتلة CSS في 376. كاش sw v628 / sw-order v364.
+- **صور:** 5 صور جديدة (poca/doppia salsa bianca وpiccante وpoca insalata) في `img/` ومربوطة في `375-bpsugphotos.js` بمفاتيح `kebab:` و`piadina:`.
