@@ -3088,6 +3088,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/384-bpordersuggest.js"
+   ],
+   "open": "<script id=\"bpOrderSuggestJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

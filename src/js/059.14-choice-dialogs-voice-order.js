@@ -245,18 +245,34 @@ function bpArProcessBase(text, auto){
  }
  var choices = items.filter(function(it){ return it.choice; }); items = items.filter(function(it){ return !it.choice; });
  if(!items.length && !choices.length){ msg = (ar ? "❌ ما فهمتش أي منتج في: «" : "❌ Nessun prodotto riconosciuto in «") + text + "»"; ssToast(msg, true); try{ setVoiceMsg(msg, "error"); }catch(e){ bpWarn(e); } return false; }
- /* v98: le bibite dette insieme ai Menu sono la bibita del menu (già nel prezzo): vanno in nota «2 coca zero», non in cassa */
+ /* v98 → b38.339: le bibite dette insieme ai Menu sono la bibita del menu (già nel prezzo, mai in cassa).
+   Prima la categoria era «Bevande» e il filtro cercava «bibit»: non scattava mai e la lattina finiva a pagamento.
+   Ora: Coca = default (niente), Sprite / Fanta / Coca Zero = «+ Sprite» sul menu (riga bibita + magazzino giusti).
+   Con 2 menu e «una fanta»: il menu si divide (1 con Fanta, 1 normale). Acqua, birra, Coca Grande restano righe a parte. */
  try{
   var __mn = 0; items.forEach(function(it){ if(!it.half && /^men[uù]\b/i.test(it.p.name)) __mn += it.qty; });
   if(__mn > 0){
-   var __dn = [];
+   var __DRN = /^(coca zero|coca|fanta|sprite)\s+lattina/i, __dq = [];
    items = items.filter(function(it){
-    if(it.half || !/bibit/i.test(String(it.p.category || "")) || it.add.length || it.rem.length) return true;
+    if(it.half || !/bibit|bevand/i.test(String(it.p.category || "")) || it.add.length || it.rem.length) return true;
+    var mm = __DRN.exec(String(it.p.name)); if(!mm) return true;
     var ab = Math.min(it.qty, __mn); if(ab <= 0) return true;
-    __mn -= ab; it.qty -= ab; __dn.push(ab + " " + String(it.p.name).toLowerCase());
+    __mn -= ab; it.qty -= ab; for(var q = 0; q < ab; q++) __dq.push(mm[1].toLowerCase());
     return it.qty > 0;
    });
-   if(__dn.length){ var __ne = document.getElementById("notes"); if(__ne){ var __cur = String(__ne.value || "").trim(), __add = __dn.join(", "); if(__cur.toLowerCase().indexOf(__add) < 0) __ne.value = __cur ? __cur + " · " + __add : __add; } }
+   var __out = [];
+   items.forEach(function(it){
+    __out.push(it);
+    if(it.half || !/^men[uù]\b/i.test(it.p.name) || !__dq.length) return;
+    var take = []; while(take.length < it.qty && __dq.length) take.push(__dq.shift());
+    var cnt = {}; take.forEach(function(d){ if(d !== "coca") cnt[d] = (cnt[d] || 0) + 1; });
+    Object.keys(cnt).forEach(function(d){
+     var nm = d.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+     __out.push(Object.assign({}, it, {qty: cnt[d], add: it.add.concat([nm]), rem: it.rem.slice()}));
+     it.qty -= cnt[d];
+    });
+   });
+   items = __out.filter(function(it){ return it.qty > 0; });
   }
  }catch(e){ bpWarn(e); }
  items.forEach(function(it){ if(it.half && it.screen){ try{ window.bpGustiScreen(it.parts.length); }catch(e){ bpWarn(e); } return; } if(it.half && it.parts.some(function(x){ return x.unres; })){ try{ window.bpHalfAsk(it); }catch(e){ bpWarn(e); } return; } if(it.half){ var __ok = false; try{ __ok = window.bpSplitAdd(it.parts, it.qty, it.size); }catch(e){ bpWarn(e); } if(!__ok) window.bpSplitFallback(it.parts, it.qty, it.size); } else bpSsAddItem(it); });
