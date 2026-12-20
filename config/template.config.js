@@ -386,6 +386,36 @@
       { path: 'restaurant.reviewUrl', label: 'رابط تقييم Google (اختياري)', type: 'url' },
       { path: 'locale.currency', label: 'رمز العملة', type: 'text' }
     ] },
+    { id: 'brand', title: 'الهوية والألوان والتفاصيل', fields: [
+      { path: 'restaurant.shortName', label: 'الاسم المختصر (للشعار والرسائل)', type: 'text' },
+      { path: 'ui.colors.primary', label: 'اللون الأساسي (hex مثل #c62828، فاضي = الافتراضي)', type: 'color' },
+      { path: 'ui.colors.primaryDark', label: 'اللون الأساسي الغامق (hex، اختياري)', type: 'color' },
+      { path: 'restaurant.city', label: 'المدينة', type: 'text' },
+      { path: 'restaurant.province', label: 'اختصار المحافظة (مثال: MI)', type: 'text' },
+      { path: 'restaurant.postalCode', label: 'الرمز البريدي', type: 'text' },
+      { path: 'restaurant.hours', label: 'المواعيد على الإيصال', type: 'text' },
+      { path: 'restaurant.whatsapp', label: 'رقم واتساب', type: 'text' },
+      { path: 'restaurant.vatNumber', label: 'P.IVA (الرقم الضريبي)', type: 'text' },
+      { path: 'restaurant.siteUrl', label: 'رابط الموقع العام (ينتهي بـ /)', type: 'url' }
+    ] },
+    { id: 'features', title: 'الميزات المفعّلة', fields: [
+      { path: 'features.onlineOrdering', label: 'الطلب أونلاين (order.html)', type: 'checkbox' },
+      { path: 'features.tableQR', label: 'QR الطاولات', type: 'checkbox' },
+      { path: 'features.tableReservation', label: 'حجز الطاولات', type: 'checkbox' },
+      { path: 'features.splitPizza', label: 'بيتزا نصف/نصف', type: 'checkbox' },
+      { path: 'features.menuAddon', label: 'إضافة Menu (مشروب + بطاطس)', type: 'checkbox' },
+      { path: 'features.loyaltyCard', label: 'كارتا الولاء', type: 'checkbox' },
+      { path: 'features.googleWallet', label: 'Google Wallet', type: 'checkbox' },
+      { path: 'features.promotions', label: 'العروض', type: 'checkbox' },
+      { path: 'features.voiceExtraction', label: 'الإدخال الصوتي/الصور', type: 'checkbox' },
+      { path: 'features.multiStopRouting', label: 'توجيه التوصيل متعدد النقاط', type: 'checkbox' },
+      { path: 'features.kitchenDisplay', label: 'شاشة المطبخ', type: 'checkbox' },
+      { path: 'features.voiceAnnouncements', label: 'إعلانات صوتية', type: 'checkbox' },
+      { path: 'features.dayCash', label: 'صندوق اليوم', type: 'checkbox' },
+      { path: 'features.purchases', label: 'المشتريات', type: 'checkbox' },
+      { path: 'features.translation', label: 'الترجمة', type: 'checkbox' },
+      { path: 'features.salaQueue', label: 'طابور الصالة', type: 'checkbox' }
+    ] },
     { id: 'backend', title: 'قاعدة البيانات (Supabase)', test: true, fields: [
       { path: 'backend.supabaseUrl', label: 'Supabase URL (اختياري للعمل المحلي)', type: 'url' },
       { path: 'backend.supabaseAnonKey', label: 'Supabase anon key', type: 'password' }
@@ -416,6 +446,7 @@
     '.tpl-f{display:block;margin-bottom:10px}' +
     '.tpl-f>span{display:block;font-size:13px;color:#374151;margin-bottom:4px}' +
     '.tpl-f input,.tpl-f select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;color:#111}' +
+    '.tpl-chk{display:flex;align-items:center;gap:10px}.tpl-chk>span{margin:0!important;font-size:15px!important}.tpl-chk input{width:22px!important;height:22px;flex:none}' +
     '.tpl-err{color:#b42318;font-size:12px;margin-top:3px}' +
     '.tpl-nav{display:flex;gap:8px;margin-top:14px}' +
     '.tpl-btn{flex:1;padding:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#111;border-radius:12px;font-size:15px;cursor:pointer;margin-top:6px}' +
@@ -453,7 +484,7 @@
     if (!step || !step.fields) return;
     step.fields.forEach(function (f) {
       var inp = document.getElementById(fid(f.path));
-      if (inp) wz.draft[f.path] = inp.value;
+      if (inp) wz.draft[f.path] = inp.type === 'checkbox' ? inp.checked : inp.value;
     });
   }
 
@@ -462,10 +493,12 @@
     wz.errors = {};
     step.fields.forEach(function (f) {
       var v = wz.draft[f.path];
+      if (f.type === 'checkbox') return;
       v = v == null ? '' : String(v).trim();
       if (f.required && !v) { wz.errors[f.path] = 'هذا الحقل مطلوب'; ok = false; return; }
       if (!v) return;
       if (f.type === 'url' && !isUrl(v)) { wz.errors[f.path] = 'رابط غير صالح'; ok = false; }
+      if (f.type === 'color' && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) { wz.errors[f.path] = 'لون hex مثل #c62828'; ok = false; }
       if (f.type === 'number') {
         var n = Number(v);
         if (!isFinite(n) || n < f.min || n > f.max) { wz.errors[f.path] = 'قيمة بين ' + f.min + ' و ' + f.max; ok = false; }
@@ -478,13 +511,19 @@
   function renderFields(box, step) {
     step.fields.forEach(function (f) {
       var cur = draftOr(f.path), input;
+      if (f.type === 'checkbox') {
+        input = h('input', { id: fid(f.path), type: 'checkbox' });
+        input.checked = !!cur;
+        box.appendChild(h('label', { class: 'tpl-f tpl-chk' }, [input, h('span', { text: f.label })]));
+        return;
+      }
       if (f.type === 'select') {
         input = h('select', { id: fid(f.path) }, f.options.map(function (o) {
           return h('option', { value: o, text: o });
         }));
         input.value = String(cur);
       } else {
-        var ltr = f.type === 'url' || f.type === 'password' || f.type === 'number';
+        var ltr = f.type === 'url' || f.type === 'password' || f.type === 'number' || f.type === 'color';
         input = h('input', {
           id: fid(f.path),
           type: f.type === 'password' ? 'password' : (f.type === 'number' ? 'number' : (f.type === 'url' ? 'url' : 'text')),
@@ -517,6 +556,62 @@
     }
   }
 
+  /* b38.340: حزمة الفرع الجاهزة (config/tenant.js). من غير أسرار: بدون PIN ولا مفاتيح Gemini/Maps، ومفتاح Supabase لازم يكون anon العام */
+  function snapshot() {
+    if (!state) load();
+    var s = clone(state);
+    Object.keys(wz.draft).forEach(function (p) {
+      var parts = p.split('.'), def = DEFAULTS, cur = s, i;
+      for (i = 0; i < parts.length - 1; i++) {
+        def = def[parts[i]]; cur = cur[parts[i]];
+        if (!isObj(def) || !isObj(cur)) return;
+      }
+      var last = parts[parts.length - 1];
+      if (!(last in def)) return;
+      var v = coerce(wz.draft[p], def[last]);
+      if (v !== undefined) cur[last] = v;
+    });
+    return s;
+  }
+  function badAnonKey(k) {
+    k = String(k || '').trim();
+    if (!k) return '';
+    if (/^sb_secret_/i.test(k)) return 'المفتاح ده سري (secret). لازم مفتاح anon/publishable العام.';
+    var seg = k.split('.');
+    if (seg.length === 3) {
+      try {
+        var pl = JSON.parse(atob(seg[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (pl && pl.role && pl.role !== 'anon') return 'المفتاح ده role=' + pl.role + '. لازم مفتاح anon العام بس (ممنوع service_role).';
+      } catch (e) { /* مش JWT معروف: نكمّل */ }
+    }
+    return '';
+  }
+  function tenantText(s) {
+    var bad = badAnonKey(s.backend && s.backend.supabaseAnonKey);
+    if (bad) throw new Error(bad);
+    var pack = {
+      setupDone: true, rev: 1, enforce: ['ops.tables', 'features'],
+      push: { vapidPublicKey: (s.push && s.push.vapidPublicKey) || '' },
+      restaurant: s.restaurant, locale: s.locale,
+      backend: { supabaseUrl: s.backend.supabaseUrl, supabaseAnonKey: s.backend.supabaseAnonKey },
+      ops: s.ops, ui: { themeColor: s.ui.themeColor, colors: s.ui.colors },
+      loyalty: s.loyalty, engage: s.engage, voice: { custom: [] }, features: s.features
+    };
+    return '/* config/tenant.js — حزمة فرع «' + String(pack.restaurant.name || '').replace(/\*\//g, '') + '» (اتولّدت من معالج الإعداد). من غير أسرار: PIN ومفاتيح Gemini/Maps بتتحط من الإعدادات على كل جهاز. */\n' +
+      '(function () {\n  var PACK = ' + JSON.stringify(pack, null, 2).replace(/\n/g, '\n  ') + ';\n' +
+      '  window.TEMPLATE_TENANT = {\n    geo: { outerTownsRe: "", outerMinFee: 0, knownCities: [], addrTownsRe: "" },\n    streetDb: []\n  };\n' +
+      '  if (window.TemplateConfig && window.TemplateConfig.seed) window.TemplateConfig.seed(PACK);\n})();\n';
+  }
+  function downloadTenant() {
+    try {
+      var txt = tenantText(snapshot());
+      var a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })), download: 'tenant.js' });
+      document.body.appendChild(a); a.click(); a.remove();
+      wz.status = '✅ اتنزّل tenant.js. حطّه في config/tenant.js في نسخة الفرع، واللوجو في config/brand/logo.png والأيقونة في config/brand/favicon.png.';
+    } catch (e) { wz.status = '❌ ' + errText(e); }
+    render();
+  }
+
   function renderFinish(box) {
     var rows = [
       ['المطعم', draftOr('restaurant.name') || '—'],
@@ -533,6 +628,7 @@
     var btn = h('button', { class: 'tpl-btn tpl-pri', text: wz.busy ? 'جارٍ الحفظ...' : 'حفظ وتشغيل', onclick: finishSetup });
     if (wz.busy) btn.disabled = true;
     box.appendChild(btn);
+    box.appendChild(h('button', { class: 'tpl-btn', text: '⬇️ تنزيل حزمة الفرع (tenant.js) لنسخة جديدة', onclick: function () { collect(); downloadTenant(); } }));
     if (wz.syncFailed) {
       box.appendChild(h('button', { class: 'tpl-btn', text: 'متابعة بدون مزامنة', onclick: finishReady }));
     }
@@ -828,6 +924,7 @@
     push: push,
     testConnection: testConnection,
     exportJSON: exportJSON,
+    tenantText: function () { if (!state) load(); return tenantText(wz.open ? snapshot() : clone(state)); },
     importJSON: importJSON,
     seed: seed,
     setList: setList,

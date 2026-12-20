@@ -268,3 +268,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - **مشروب المنيو من الصوت** (059.14): الفلتر القديم (v98) كان بيدوّر على فئة «bibit» والفئة الحقيقية «Bevande»، فمكانش بيشتغل أبدًا والكانز كانت بتتحسب على حدة. دلوقتي «menù panino kebab e una sprite» = Menu مع 🥤 SPRITE بنفس السعر. Coca = الافتراضي (مفيش حاجة)، Sprite/Fanta/Coca Zero على المنيو. لو معاك menu×2 و«una fanta» المنيو بيتقسم. Acqua/birra/Coca Grande بتفضل أصناف لوحدها.
 - **«e patatine»** (383): «margherita e patatine fritte» كانت بتطلع Patatosa و«coca e patatine» كانت بتحط Patatine إضافة على الكوكا؛ دلوقتي صنف Patatine Fritte لوحده. «wurstel e patatine» و«tonno patatine» (منتجات) و«con patatine» ما اتغيّروش.
 - Rollback: شيل 384 من `manifest.json`، ورجّع كتلة v98 في 059.14، وشيل سطر «e patatine» من 383.
+
+## D399 — b38.340: معالج الفرع الجديد
+- المعالج الموجود (`TemplateConfig.openWizard`، 4 خطوات) اتوسّع لـ7: بيانات المطعم ← **الهوية والألوان والتفاصيل** (اسم مختصر، لونين hex بتحقق، مدينة/محافظة/CAP، مواعيد، واتساب، P.IVA، رابط الموقع) ← **الميزات** (16 مفتاح checkbox) ← Supabase ← التشغيل ← AI ← مراجعة.
+- في المراجعة زرار **⬇️ تنزيل حزمة الفرع (tenant.js)**: ملف جاهز بصيغة `tenant.sample.js` (`setupDone:true`, `rev:1`, `enforce`). **من غير أسرار**: بدون PIN/Gemini/Maps، ويرفض مفتاح `service_role` أو `sb_secret_`. بيقرا من المسودة الحالية (حتى قبل الحفظ). متاح كمان `TemplateConfig.tenantText()`.
+- `WHITE_LABEL_HANDOVER.md`: خطوات تسليم فرع. **مش مؤتمت لسه:** schema Supabase الأساسي (مفيش سكربت واحد). ده البيلد الجاي ومحتاج «نفّذ».
+- التغيير في `config/template.config.js` بس (مفيش تغيير في سلوك الفرع الحالي؛ المعالج بيفتح بس لو `setupDone` false أو من الإعدادات).
+- Rollback: رجّع `config/template.config.js` وامسح `WHITE_LABEL_HANDOVER.md`.
