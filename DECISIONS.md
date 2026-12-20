@@ -303,3 +303,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - الحل: layer جديد `385-bpautosharegps.js` بيلف `updateOrderStatus` و`markRouteInConsegna` وبعد ما الحالة تبقى In consegna بينادي `bpDriverShareAuto()` (جديدة في 177): لو الدور driver أو manager والتطبيق مفتوح والإذن مش مرفوض يبدأ المشاركة. الزرار اليدوي لسه شغال.
 - لازم الشاشة تفضل مفتوحة (المتصفح بيوقف GPS في الخلفية).
 - Rollback: شيل 385 من manifest وكتلة `bpDriverShareAuto` من 177. كاش sw v629 / sw-order v365.
+
+## D404 — b38.343: Personalizza بتتمرر كلها
+- المشكلة (بيتزا ميتا-ميتا / أي Personalizza على الموبايل): الاسم + SOLO CARNE + Rapidi + أزرار الأقسام كانت ثابتة وبتاخد نص الشاشة، والمكونات بتتمرر في مساحة صغيرة تحتها.
+- الحل: CSS في `376-bpunifiedcss.css` (بس خارج وضع الأفقي القصير): `.pk-sheet` هو اللي بيتمرر، و`.pk-body` مش بيتمرر لوحده؛ العنوان فوق و«Fatto» تحت ثابتين (sticky). شريط «Scelti» بقى في آخر التمرير (العدّاد ➕/🚫 لسه ثابت في الفوتر).
+- Rollback: شيل كتلة b38.343 من آخر 376. كاش sw v630 / sw-order v366.
