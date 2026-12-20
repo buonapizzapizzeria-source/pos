@@ -131,6 +131,15 @@
   }catch(e){}
  }
  setInterval(shareTick,2000);
+ /* b38.342: quando un ordine passa a «In consegna» la condivisione posizione parte da sola (autista/responsabile), se il permesso GPS non e' negato */
+ window.bpDriverShareAuto=function(){
+  try{
+   var r=role(); if((r!=='driver' && r!=='manager') || !appOn() || sharing) return;
+   var go=function(){ if(!sharing) start(); };
+   if(navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(function(p){ if(p.state!=='denied') go(); }).catch(go);
+   else go();
+  }catch(e){}
+ };
 
  /* ================= LATO MANAGER: mappa autisti ================= */
  var DATA=[], map=null, markers={}, fitted=false, loading=false, statDays=1, statBusy=false;

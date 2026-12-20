@@ -3095,6 +3095,7 @@
    "open": "<script id=\"bpOrderSuggestJs\">",
    "tail": "</script>\n"
   },
+    {"type":"script","files":["js/385-bpautosharegps.js"],"open":"<script id=\"bpAutoShareGpsJs\">","tail":"</script>\n"},
   {
    "type": "html",
    "files": [
