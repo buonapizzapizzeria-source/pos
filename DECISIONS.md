@@ -297,3 +297,9 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - **الحل:** CSS في `376-bpunifiedcss.css` يخلي `.b73drink` و`.bp-swap` يعرضوا نصهم.
 - Rollback: شيل سطرين `sugListKey` في 377 وآخر كتلة CSS في 376. كاش sw v628 / sw-order v364.
 - **صور:** 5 صور جديدة (poca/doppia salsa bianca وpiccante وpoca insalata) في `img/` ومربوطة في `375-bpsugphotos.js` بمفاتيح `kebab:` و`piadina:`.
+
+## D403 — b38.342: مشاركة الموقع أوتوماتيك عند In consegna
+- السبب: خريطة الزبون بتحتاج حالة «In consegna» + موقع السواق أحدث من 3 دقايق. الحالة كانت بتتحوّل، لكن المشاركة زرار يدوي (📡) فالموقع كان واقف من الصبح (أوردر 1758).
+- الحل: layer جديد `385-bpautosharegps.js` بيلف `updateOrderStatus` و`markRouteInConsegna` وبعد ما الحالة تبقى In consegna بينادي `bpDriverShareAuto()` (جديدة في 177): لو الدور driver أو manager والتطبيق مفتوح والإذن مش مرفوض يبدأ المشاركة. الزرار اليدوي لسه شغال.
+- لازم الشاشة تفضل مفتوحة (المتصفح بيوقف GPS في الخلفية).
+- Rollback: شيل 385 من manifest وكتلة `bpDriverShareAuto` من 177. كاش sw v629 / sw-order v365.
