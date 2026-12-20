@@ -198,6 +198,8 @@ function upsertCustomerProfile(name, phone, address, incrementCount=false, lastO
  if(incrementCount) existing.ordersCount = (existing.ordersCount ?? 0) + 1;
  if(lastOrderId) existing.lastOrderId = lastOrderId;
  existing.lastSeen = Date.now();
+ }else if(!cName && cPhone){
+ /* b38.338: رقم من غير اسم مش بيتحط في دليل العملاء (الرقم بيتسجّل في ملاحظة الأوردر) */
  }else{
  customerDirectory.unshift({
  name: cName,

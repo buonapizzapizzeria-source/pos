@@ -831,6 +831,7 @@ function renderOrderItemLineWithIcons(i){
  <strong><span class="bp-qty">${i.quantity} ×</span>${bpNameHtml((window.bpIsMenu&&bpIsMenu(parsed)?'Menu ':'')+parsed.baseName)}</strong> ${bpIsInt(i.product_name) ? bpIntTag(i.size) : `<span class="muted">(${esc(i.size)})</span>`}${(function(){ try{ var lb = bpCompletoLabel(i); return lb ? ' <span class="kr-completo" style="font-weight:900;white-space:nowrap">(' + lb + ')</span>' : ''; }catch(e){ return ''; } })()}
  ${bpCardIngHtml(parsed)}
  ${modsHtml ? `<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${modsHtml}</div>` : ''}
+ ${i._bpNote && i._bpNote.length ? `<div class="order-note" style="margin-top:4px">📝 ${esc(i._bpNote.join(' · '))}</div>` : ''}
  </div>
  <span>${euro(i.line_total)}</span>
  </div>
@@ -896,6 +897,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  let parsedNotes = splitTimeAndNotes(o.notes);
 
  let items=itemsByOrder.get(o.id)||[];
+ try{ let __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ items = __bn.items; parsedNotes = splitTimeAndNotes(__bn.o.notes); } }catch(e){ bpWarn(e); } /* b38.336+: ملاحظة كل صنف تحت صنفه في كارت الأوردر (العرض بس) */
  let itemsHtml=items.length
  ? (bpCardGroupedItems(items) || `<div class="order-items-box">${items.map(i=>renderOrderItemLineWithIcons(i)).join('')}</div>`)
  : `<div class="muted" style="margin:6px 0">Nessun articolo caricato · clicca Ricevuta</div>`;
