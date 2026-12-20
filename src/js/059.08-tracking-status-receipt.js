@@ -147,6 +147,8 @@ function bpMenuByName(){
  return map;
 }
 function splitPMR(raw){ var r = raw; try{ if(window.bpON) r = window.bpON(raw); }catch(e){} return splitProductAndMods(r); }
+/* b38.333: bibita del menu diversa da Coca («+ Sprite/Fanta/Coca Zero» nel nome: lo legge anche il magazzino) = riga piccola a parte, non tra i extra/note */
+window.bpDrinkOf = function(mods){ var d = '', r = []; (mods || []).forEach(function(m){ var x = /^\+\s*(coca zero|fanta|sprite)$/i.exec(String(m).trim()); if(x) d = x[1].toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }); else r.push(m); }); return {drink: d, mods: r}; };
 
 /* v72: scontrino — ingredienti originali + senza + extra + note */
 function bpRcNoteSet(){
@@ -173,12 +175,12 @@ function bpRcModsHtml(parsed, isService, noBase){
   var ingMode = settings && settings.ui && settings.ui.ingredientsMode ? settings.ui.ingredientsMode : 'clean';
   var showIng = ingMode === 'full';
 
- var rem = [], add = [], notes = [], other = [], solo = false, ns = bpRcNoteSet();
+ var rem = [], add = [], notes = [], other = [], solo = false, drinkL = '', ns = bpRcNoteSet();
  var mk = isService ? "" : bpRcMenuKind(parsed), isMenu = mk === "flag"; /* solo col flag Bibita/Patatine non sono "extra" */
  parsed.mods.forEach(function(m){
  if(/^\+?\s*solo\b/i.test(m)){ solo = true; return; }
  if(/^senza\b/i.test(m)) rem.push(m.replace(/^senza\s+/i, "").trim());
- else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && /^(coca zero|fanta|sprite)$/i.test(n)) n = 'Bibita: ' + n; (ns[ingNorm(n)] ? notes : add).push(n); }
+ else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ drinkL = bpDrinkOf(['+ ' + n]).drink; return; } (ns[ingNorm(n)] ? notes : add).push(n); }
  else other.push(m);
  });
  if(!solo && !isService){ try{ solo = bpSoloOf(parsed); }catch(e){ bpWarn(e); } }
@@ -222,6 +224,7 @@ function bpRcModsHtml(parsed, isService, noBase){
  var allRem = remInBase.concat(remNotInBase);
  if(allRem.length) h += row("senza", "🚫 Senza", up(allRem));
  if(add.length) h += row("extra", "➕ Extra", up(add));
+ if(drinkL) h += row("drink", "🥤", esc(drinkL.toUpperCase()));
  if(notes.length) h += row("note", "📝 Note", up(notes));
  other.forEach(function(m){ h += row("other note", "📝 Note", esc(m)); });
  return h ? '<div class="rc-ing-box">' + h + '</div>' : "";
