@@ -219,3 +219,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - **rollback (الأصل بالظبط):** `update menu set description = case id when 38 then 'Pomodoro, Mozzarella, Carne, Insalata, Cipolla, salsa bianca, Salsa piccante' when 65 then 'Pomodoro, Mozzarella, kebab, insalate, salsa bianca, salsa piccante, Cipolla' when 83 then 'Pomodoro, Carne, insalate, Cipolla, salsa bianca, Salsa piccante' when 86 then 'Pomodoro, Carne, insalate, cipolla, salsa bianca, salsa piccante' when 103 then 'Pomodoro, Carne, insalate, Cipolla, salsa bianca, Salsa piccante' when 96 then 'Pomodoro, Pizza Kebab, Bibita, Patatine, Insalata, Cipolla, salsa bianca, Salsa piccante' when 97 then 'Pomodoro, Panino Kebab, Patatine, Bibita, Insalata, Cipolla, salsa bianca, Salsa piccante' when 98 then 'Pomodoro, Piadina Kebab, Patatine, Bibita, Insalata, Cipolla, salsa bianca, Salsa piccante' end where id in (38,65,83,86,103,96,97,98);`
 - **درس:** أي اختبار لازم يتعمل على بيانات جدول `menu` الحقيقي، وأي SQL على المنيو يتكتب على `menu`.
 - Vaschetta Piccola (id 102) وPiadina Kebab Champignon (id 90) ما اتلمسوش.
+
+## D392 — b38.333: سطر المشروب في المنيو
+- المشروب الافتراضي Coca ما بيتكتبش. لو الزبون اختار Sprite أو Fanta أو Coca Zero بيظهر **سطر صغير لوحده** (🥤 على الشاشة والمطبخ، `BIBITA:` على الحراري) بدل ما يتكتب جوه الإضافات (`+ Bibita: Sprite`).
+- **التخزين ما اتغيّرش:** `+ Sprite` فاضل في اسم الصنف، لأن خصم المخزون (059.19) بيقراه من هناك ويخصم Sprite بدل Coca lattina.
+- المنيو بس (علامة +Menù أو منتج Menu Combo). صنف عادي زي `Pizza (+ Sprite)` فاضل إضافة عادية.
+- الكود: `window.bpDrinkOf` (059.08) + 059.07 (الأوردرات) و059.08 (الإيصال) و059.09 (المطبخ/KDS) و086 (الحراري، 3 أنماط).
+- **لسه:** D393 لوج صور تطبيقات التوصيل (7 أيام).

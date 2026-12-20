@@ -424,7 +424,7 @@
 
  /* ================= dati di una riga ordine (stessa logica della ricevuta a video) ================= */
  function itemInfo(i){
- var R = {service: false, qty: Number(i.quantity || 1), title: '', head: '', gusti: null, solo: false, base: [], rem: [], add: [], notes: [], other: [], tag: '', vol: ''};
+ var R = {service: false, qty: Number(i.quantity || 1), title: '', head: '', gusti: null, solo: false, base: [], rem: [], add: [], notes: [], other: [], tag: '', vol: '', drink: ''};
  var parsed = splitProductAndMods(i.product_name), sz = String(i.size || '').toLowerCase();
  R.service = bpIsSvc(i.product_name) || sz === 'servizio';
  if(R.service){ R.title = R.head = String(i.product_name || ''); return R; }
@@ -459,7 +459,7 @@
  else if(m.charAt(0) === '+'){
  var n = m.replace(/^\+\s*/, '').trim();
  if(mk === 'flag' && /^(bibita|patatine)$/i.test(n)) return;
- if(mk && /^(coca zero|fanta|sprite)$/i.test(n)) n = 'Bibita: ' + n;
+ if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ R.drink = bpDrinkOf(['+ ' + n]).drink; return; } /* b38.333: riga a parte */
  (ns[ingNorm(n)] ? R.notes : R.add).push(n);
  } else R.other.push(m);
  });
@@ -541,6 +541,7 @@
  if(!showIng && ingMode === 'compact' && inf.base.length) d.p(ind + '🍅🧀', sm, hang);
  if(inf.rem.length && !inf.solo) PI(ind + mk + 'SENZA: ' + up(inf.rem), st, hg);
  if(inf.add.length) PI(ind + mk + 'EXTRA: ' + up(inf.add), st, hg);
+ if(inf.drink) d.p(ind + 'BIBITA: ' + String(inf.drink).toUpperCase(), sm, hang);
  if(inf.notes.length) PI(ind + mk + 'NOTE: ' + up(inf.notes), st, hg);
  inf.other.forEach(function(m){ PI(ind + mk + 'NOTE: ' + String(m).toUpperCase(), st, hg); });
  }
@@ -805,6 +806,7 @@ function bigItem(d, qty, name, price){
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} line('!', st0); }
   if(!inf.solo) inf.rem.forEach(function(x){ line('O', x); });
   inf.add.forEach(function(x){ line('+', x); });
+  if(inf.drink) d.p(I + 'BIBITA: ' + String(inf.drink).toUpperCase(), {b: 1}, 12);
   inf.notes.forEach(function(x){ line('!', x); });
   inf.other.forEach(function(x){ line('!', x); });
  }
@@ -1119,6 +1121,7 @@ try{
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} st0 = String(st0); if(/^solo\b/i.test(st0)) add('SOLO', st0.replace(/^solo\s*/i, ''), true); else add('NOTA', st0); }
   if(!inf.solo) inf.rem.forEach(function(x){ add('SENZA', x); });
   f(inf.add).forEach(function(x){ add('EXTRA', x); });
+  if(inf.drink) add('BIBITA', String(inf.drink).toUpperCase());
   f(inf.notes).forEach(function(x){ add('NOTA', x); });
   f(inf.other).forEach(function(x){ add('NOTA', x); });
  }

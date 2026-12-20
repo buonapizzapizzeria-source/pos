@@ -807,7 +807,8 @@ function bpCardIngHtml(parsed){
 function renderOrderItemLineWithIcons(i){
  let parsed = splitProductAndMods(i.product_name);
  let soloKeep = null; try{ soloKeep = bpSoloKeepOf(parsed); }catch(e){ bpWarn(e); }
- let modsHtml = ((window.bpIsMenu&&bpIsMenu(parsed))?bpMenuStrip(parsed):parsed).mods.map(m=>{
+ let __isMenuRow = !!(window.bpIsMenu&&bpIsMenu(parsed)), __dsp = __isMenuRow ? bpDrinkOf(bpMenuStrip(parsed).mods) : {drink: '', mods: parsed.mods};
+ let modsHtml = (__isMenuRow?{mods: __dsp.mods}:parsed).mods.map(m=>{
  let ml = m.toLowerCase();
  if(/^\+?\s*solo\b/i.test(m)) return soloKeep ? '' : `<span class="pill" style="font-size:12px;padding:1px 8px;background:#111;color:#fff;font-weight:900">${window.bpKebabIcon?bpKebabIcon():"🥩"} SOLO CARNE</span>`;
  if(soloKeep && ml.startsWith('senza')) return '';
@@ -822,6 +823,7 @@ function renderOrderItemLineWithIcons(i){
  return `<span class="pill st-prep" style="font-size:11px;padding:1px 6px">${esc(m)}</span>`;
  }).join(' ');
  try{ if(soloKeep) modsHtml = '<span class="pill" style="font-size:12px;padding:1px 8px;background:#111;color:#fff;font-weight:900">' + (window.bpKebabIcon ? bpKebabIcon() : "🥩") + ' ' + esc(bpSoloText(soloKeep)) + '</span> ' + modsHtml; }catch(e){ bpWarn(e); }
+ if(__dsp.drink) modsHtml += ' <span class="muted" style="display:block;font-size:11px;font-weight:800">🥤 ' + esc(__dsp.drink) + '</span>';
 
  return `
  <div class="order-item-line">

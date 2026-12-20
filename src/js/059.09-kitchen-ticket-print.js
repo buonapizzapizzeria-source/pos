@@ -328,13 +328,14 @@ function bpKitchenHtml(plan, mode, sections){
  function line(i, sec){
  var p = splitPMR(i.product_name), isF = false;
  try{ isF = bpIsMenu(p); if(isF) p = bpMenuStrip(p); }catch(e){}
+ var __dk = ''; if(isF){ try{ var __ds = bpDrinkOf(p.mods); __dk = __ds.drink; p = {baseName: p.baseName, mods: __ds.mods}; }catch(e){} }
  var disp = isF ? 'Menu ' + p.baseName : p.baseName.replace(/^men[uù]\s+/i, '');
  var sk = null; try{ sk = bpSoloKeepOf(p); }catch(e){} var so = sk !== null;
  var mods = (so ? '<div class="' + cm + ' solo">🥩 ' + esc(bpSoloText(sk)) + '</div>' : '') + p.mods.map(function(m){
  if(/^\+?\s*solo\b/i.test(m)) return '';
  var no = /^senza\s+/i.test(m); if(no && so) return '';
  return '<div class="' + cm + ' ' + (no ? 'no' : 'ex') + '">' + (no ? '🚫 SENZA ' : /^nota:/i.test(m) || bpIsPrepNote(m) ? '📝 ' : '➕ EXTRA ') + esc(m.replace(/^senza\s+|^\+\s*|^nota:\s*/i, '').toUpperCase()) + '</div>';
- }).join('');
+ }).join('') + (__dk ? '<div class="' + cm + ' drink" style="font-size:.85em;font-weight:800">🥤 ' + esc(__dk.toUpperCase()) + '</div>' : '');
  var extra = '', top = '';
  try{ var lb = bpCompletoLabel(i); if(lb) extra += ' <span class="kt-completo">(' + lb + ')</span>'; }catch(e){}
  try{
