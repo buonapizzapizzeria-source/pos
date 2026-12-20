@@ -3064,6 +3064,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/381-bpdeliveryphotolog.js"
+   ],
+   "open": "<script id=\"bpDeliveryPhotoLogJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

@@ -890,6 +890,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  if(type === 'image'){
  el('orderImgStatus').textContent = '✅ Foto letta con successo! Controlla i dati inseriti.';
  }
+ try{ if(type === 'image' && window.bpDeliveryLog) window.bpDeliveryLog.capture(payloadObj, parsed); }catch(e){ bpWarn(e); } /* b38.334: log foto piattaforme (Deliveroo/Just Eat/Glovo) */
  /* Validazione rigida (audio): nessun ordine nella chiamata => niente ordine finto, carrello svuotato, avviso chiaro */
  if(type !== 'audio' && parsed) parsed.transcript = ''; /* b38.5: la trascrizione serve solo per le chiamate */
  /* b38.7: "interno 2" / "scala B" fuori dall'indirizzo (nelle note) + default tipo/pagamento su ordine nuovo */
