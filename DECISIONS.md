@@ -205,3 +205,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - **الكود:** «solo carne [e X]» على Pizza/Calzone Kebab كان بيشيل الكباب والـpom/mozz (الداتابيز بتكتبهم مختصرين). دلوقتي الكباب والصلصة والموتزاريلا بيفضلوا. على المنتجات اللي فيها kebab: «salsa di pomodoro» / «sugo» / «passata» / «base» = `pom`، و«pomodoro» لوحدها = fresco.
 - **لوج الصوت:** `ok` ما بيعتبرش تحويل Asporto→Consegna خطأ لو العنوان اتكتب.
 - **لسه مفتوح (مش اتعدّل):** كلمة «menù» مع panino/piadina kebab بتضيع في الصوت، لأن `bpMenuTwin` في 369-bpmenuswap.js بيستبدل نسخة 059.13 باسم وتوقيع مختلفين (وصف المنيو `Panino Kebab + Patatine + Bibita` ما فيهوش مكونات الكباب). محتاج قرار قبل التعديل.
+
+## D390 — b38.332: المنيو بمكونات الكباب (حل 1)
+- **الداتابيز (اتنفّذ):** `menu_items` id 68 و69 و70 (MENÙ PIZZA/PANINO/PIADINA KEBAB) بقوا فيهم مكونات الكباب + `Patatine + Bibita` (البيتزا: `+ Bibita` بس).
+- **rollback:** `update menu_items set ingredients='Pizza Kebab + Bibita' where id=68; update menu_items set ingredients='Panino Kebab + Patatine + Bibita' where id=69; update menu_items set ingredients='Piadina Kebab + Patatine + Bibita' where id=70;`
+- **الكود:** `369-bpmenuswap.js` كان بيستبدل `window.bpMenuTwin` (بحث بـ(list, p) في 059.13) بدالة تانية (it)، فـ«menù» كانت بتضيع في الصوت. اتسمّت `bpMenuTwinOf`. و059.14 بيستخدم الغريم MENÙ بس لو وصفه فيه مكونات المنتج (الفلافل وHot Dog زي ما كانوا). البيتزا فاضلة بعلامة +Menù.
+- المخزون ما اتأثرش: وصفة Menu Combo من المنتج الأساسي + بطاطس + Coca lattina.
+- **التالي:** D391 سطر المشروب (مش Coca) لوحده، ثم D392 لوج صور التوصيل (7 أيام).

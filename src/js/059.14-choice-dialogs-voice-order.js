@@ -96,7 +96,7 @@ function bpArParseBase(text){
  if(cur && cur.p === f.p && last === i && pq == null){ i += f.len - 1; last = i + 1; continue; }
  var soloRem = [];
  if(solo){ try{ var ihs = arFindIng(toks, i, ingUnique(parseIngredients(f.p.description))); if(ihs) soloRem = window.arAutoRem(f.p, ihs.ing); }catch(e){ bpWarn(e); } solo = false; }
- var __tw = pendMenu ? window.bpMenuTwin(getActiveMenu(), f.p) : null; cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
+ var __tw = (pendMenu && !arIsPizza(f.p)) ? window.bpMenuTwin(getActiveMenu(), f.p) : null; /* b38.332: le pizze restano col flag +Menù */ if(__tw){ try{ var __tk = parseIngredients(__tw.description).map(ingNorm); if(!parseIngredients(f.p.description).every(function(g){ return __tk.indexOf(ingNorm(g)) >= 0; })) __tw = null; }catch(_e){ __tw = null; } } /* b38.332: il gemello si usa solo se il suo listino contiene gli ingredienti del prodotto (così senza/solo/extra restano applicabili) */ cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
  }else if(!mode && !(typeof BP_ORDER_STOP !== "undefined" && BP_ORDER_STOP[w]) && w.length >= 3){ /* v96-fix3: parole d'ordine/articoli non sono ingredienti */
  var ih = arFindIng(toks, i, all);
  if(ih){
