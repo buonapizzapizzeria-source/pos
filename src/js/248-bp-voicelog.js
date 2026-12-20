@@ -146,7 +146,7 @@
       var a = load(), x = cur(a); if(!x) return;
       if(!x.parsed) x.parsed = snap();
       x.final = snap(); x.saved_at = iso(); x.saved_id_before = window.__lastSavedOrderId || null;
-      x.diff = diff(x.parsed, x.final); x.ok = x.diff.filter(function(d){ return d.t !== "field_filled"; }).length === 0;
+      x.diff = diff(x.parsed, x.final); x.ok = x.diff.filter(function(d){ return d.t !== "field_filled" && !(d.t === "field" && d.field === "type" && d.from === "Asporto" && d.to === "Consegna" && x.final && String(x.final.address || "").trim()); }).length === 0; /* b38.331: Asporto→Consegna perché il cassiere ha messo l'indirizzo non è un errore di riconoscimento */
       x.updated = iso(); save(a); dirty(x.capture_id);
     }catch(er){}
   }, true);
