@@ -84,3 +84,9 @@ html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink::after,html.p
  .pk .pk-sheet .pk-head{position:sticky;top:0;z-index:7;background:#fff}
  .pk .pk-sheet .pk-foot{position:sticky;bottom:0;z-index:7;background:#fff;box-shadow:0 -6px 14px #0000001a}
 }
+/* b38.348: ordine con reclamo = molto piu' evidente. Prima il tinte «Consegna» (373) copriva il rosa: ora rosa forte + bordo rosso + pulsazione se APERTO */
+html body .order.bpcc-has.bpcc-has:not(.bpcc-done),html body .panel.order.bpcc-has.bpcc-has:not(.bpcc-done){background:linear-gradient(#b42318,#b42318) top left/100% 9px no-repeat,#ffd9d6!important;border:3px solid #b42318!important;box-shadow:0 0 0 4px #b42318,0 6px 22px #b4231866!important;animation:bpccPulse 1.6s ease-in-out infinite}
+html body .order.bpcc-has.bpcc-has:not(.bpcc-done) .bpcc-tag,html body .order.bpcc-has.bpcc-has:not(.bpcc-done)>.bpcc-tag{font-size:17px!important;padding:12px 14px!important;background:#b42318!important;color:#fff!important;border-radius:12px!important;box-shadow:0 3px 10px #b4231899}
+html body .order.bpcc-has.bpcc-has.bpcc-done,html body .panel.order.bpcc-has.bpcc-has.bpcc-done{background:#fbeeea!important;border:2px solid #b4836f!important}
+@keyframes bpccPulse{0%,100%{box-shadow:0 0 0 4px #b42318,0 6px 22px #b4231866}50%{box-shadow:0 0 0 7px #f04438,0 6px 30px #f0443899}}
+@media (prefers-reduced-motion:reduce){html body .order.bpcc-has.bpcc-has:not(.bpcc-done){animation:none}}
