@@ -892,6 +892,10 @@ async function _doSaveOrderCore(){
  if(__sch.on && __sch.at){ let __sd = new Date(__sch.at); selectedTime = bpPad2(__sd.getHours()) + ':' + bpPad2(__sd.getMinutes()); }
  let cashTag = bpCashTagFor(total);
  let userNotes = el('notes').value.trim();
+ try{ /* b38.338: رقم من غير اسم = يتكتب في الملاحظات (للرجوع للزبون) ومش بيدخل دليل العملاء */
+  let __n0 = String(el('customer').value || '').trim().toLowerCase(), __p0 = String(el('phone').value || '').trim(), __pd = __p0.replace(/\D+/g, '');
+  if(__pd.length >= 7 && (!__n0 || __n0 === 'cliente' || __n0 === 'cliente al banco') && userNotes.replace(/\D+/g, '').indexOf(__pd.slice(-9)) < 0) userNotes = (userNotes ? userNotes + ' ' : '') + '📞 ' + __p0;
+ }catch(e){ bpWarn(e); }
  let combinedNotes = `[⏰ ${selectedTime}]` + (cashTag ? ` ${cashTag}` : '') + (userNotes ? ` ${userNotes}` : '') + ((editingOrderId != null && window.__bpEditPaidId == editingOrderId) ? ' [✅ PAGATO]' : '');
 
  let custNameVal = el('customer').value.trim();

@@ -37,6 +37,7 @@
  * v405: b38.118 (scheda chiusa in Ordini, comandi della festa, barra richiudibile).
  * v404: b38.117 (festa: Chiama/Richiama sempre presente in Ordini).
  * v403: b38.116 (Richiama in fondo alla scheda; segni della festa sempre presenti).
+ * v625: b38.338 (telefono senza nome: va nelle note e non in rubrica; nota per articolo anche nella card ordine).
  * v624: b38.337 (voce: bibite coca/coca zero/coca grande al prodotto giusto; «kebab piadina» = Piadina Kebab; nuovo modulo 383).
  * v623: b38.336 (opzioni rapide kebab: Poca/Doppia salsa bianca e piccante + Poca insalata su pizza kebab, panino e piadina).
  * v622: b38.335 (note per articolo: la nota dell'ordine scende sotto l'articolo giusto su comanda e scontrino; nuovo modulo 382).
@@ -210,8 +211,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v624';
-const BUILD = 'voice-v2026-12-20-b38.337'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v625';
+const BUILD = 'voice-v2026-12-20-b38.338'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
