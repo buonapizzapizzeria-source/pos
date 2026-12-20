@@ -49,6 +49,6 @@
  var st = document.createElement('style'); st.id = 'bpSwapCss';
  st.textContent = '#cart .bp-swap{margin-top:6px;font-weight:800;background:#fff4d6;border:2px solid #f79009;color:#7a2e0e}#cart .bp-swap.on{background:#16794b;border-color:#16794b;color:#fff}';
  document.head.appendChild(st);
- window.bpMenuSwap = swap; window.bpMenuTwin = twin;
+ window.bpMenuSwap = swap; window.bpMenuTwinOf = twin; /* b38.332: NON window.bpMenuTwin: quel nome è la ricerca (lista, prodotto) del parser vocale in 059.13 e veniva sovrascritto da questa (it) */
  if(typeof bpCartAfter === 'function') bpCartAfter(function(){ try{ decorate(); }catch(e){ console.error(e); } });
 }catch(e){ console.error('menuswap', e); } })();
