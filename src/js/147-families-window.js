@@ -68,9 +68,8 @@
  /* bottone 🗂️ accanto alla ricerca + pressione lunga su una categoria */
  setInterval(function(){
   var top=$('#bpMenu .bpm-top');
-  if(top&&!document.getElementById('bpmFamBtn')){var b=document.createElement('button');b.type='button';b.id='bpmFamBtn';b.className='bpm-ib';b.title='Famiglie · العائلات';b.textContent='🗂️';
-   b.onclick=function(e){e.preventDefault();var on=$('#bpmCats .bpm-chip.on');var c=on?on.getAttribute('data-cat'):null;open(c&&c.indexOf('__')!==0?c:null);};
-   var s=top.querySelector('.bpm-search');if(s&&s.nextSibling)top.insertBefore(b,s.nextSibling);else top.appendChild(b);}
+  /* b38.345: il bottone 🗂️ (Famiglie) e' stato tolto dalla barra: al suo posto c'e' il 📞 registro chiamate (347). La finestra resta disponibile via bpFam.open(). */
+  var old=document.getElementById('bpmFamBtn'); if(old) old.remove();
  },900);
  (function(){var lp=null,hit=false;
   document.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest('#bpmCats .bpm-chip');if(!c)return;hit=false;clearTimeout(lp);

@@ -414,7 +414,7 @@
  }
 
  async function openOld(){
-  if(!mgrOnly()) return; var o = $('bpCdOld'); if(o) o.remove();
+  if(!mgr()) return; var o = $('bpCdOld'); if(o) o.remove(); /* b38.345: anche la cassa (solo i suoi «banco»); il manager vede tutto */
   o = document.createElement('div'); o.id = 'bpCdOld'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
   o.innerHTML = '<div class="od-box"><div class="od-hd"><b>🗂️ مسودات المكالمات (7 أيام)</b><button type="button" data-o="x">✕</button></div><div class="od-l">… بحمّل</div></div>';
   o.addEventListener('click', oldClick); document.body.appendChild(o);
@@ -452,6 +452,17 @@
    b.style.cssText = 'background:linear-gradient(135deg,#475467,#344054)!important;color:#fff'; b.onclick = openOld; bar.appendChild(b);
   }catch(e){}
  }
+ /* b38.345: 📞 nella barra del menu (al posto di 🗂️): registro chiamate. Manager = tutte; cassa = solo le proprie. */
+ function mountLog(){
+  try{
+   var top = document.querySelector('#bpMenu .bpm-top'); if(!top) return; var ex = $('bpmLogBtn');
+   if(!mgr()){ if(ex) ex.remove(); return; } if(ex) return;
+   var b = document.createElement('button'); b.type = 'button'; b.id = 'bpmLogBtn'; b.className = 'bpm-ib'; b.title = 'Registro chiamate · سجل المكالمات'; b.textContent = '📞'; b.style.fontSize = '18px';
+   b.onclick = function(e){ e.preventDefault(); openOld(); };
+   var s = top.querySelector('.bpm-search'); if(s && s.nextSibling) top.insertBefore(b, s.nextSibling); else top.appendChild(b);
+  }catch(e){}
+ }
+ setInterval(mountLog, 900);
  setInterval(mountOld, 1500);
  window.__bpCdApi = {sheet:function(){ try{ return sheet(); }catch(e){} }, open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
  /* التنبيه بتاع «مكالمة من غير طلب» يسكت لو في مسودة مستنية لنفس الرقم (المسودة هي التنبيه) */
