@@ -32,6 +32,7 @@ function bpMenuKindInfo(i){
  return r;
 }
 function buildCompactKitchenHtml(o, items){
+ try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  var DP = window.bpDirectPrint; if(!DP || typeof DP.itemInfo !== 'function') return '';
  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;

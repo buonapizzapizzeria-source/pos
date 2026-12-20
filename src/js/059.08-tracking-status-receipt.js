@@ -468,6 +468,7 @@ function bpAllergyHtmlCompact(ALG){
  return '<div style="margin:3px 6px;color:#000"><div style="background:#000;color:#fff;text-align:center;font-size:14px;font-weight:950;padding:2px 4px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">ALLERGIA: ' + esc(tags.join(' / ')) + '</div>' + ALG.rows.map(function(r){ return '<div style="font-size:15px;font-weight:900;line-height:1.2">' + r.q + '× ' + esc(r.name) + '</div>'; }).join('') + (ALG.note ? '<div style="font-size:15px;font-weight:900">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
 }
 function buildCompactReceiptHtml(o, items){
+ try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  var DP = window.bpDirectPrint; if(!DP || typeof DP.itemInfo !== 'function' || !window.bpShop) return '';
  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
