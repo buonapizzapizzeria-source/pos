@@ -33,7 +33,7 @@ const CORS = {
                 };
 
                 async function importKey(pem: string): Promise<CryptoKey> {
-                  const body = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s+/g, "");
+                  const body = pem.replace(/-----(?:BEGIN|END) PRIVATE KEY-----|\s+/g, "");
                     const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
                       return crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
                       }

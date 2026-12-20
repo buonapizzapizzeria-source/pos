@@ -284,8 +284,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - **مش مجرّب:** تشغيله على مشروع Supabase حقيقي جديد، ولا نشر Edge Functions (كودها مش في المستودع). مفيش أي تغيير على مشروع الفرع الحالي.
 
 ## D401 — كود الـEdge Functions في المستودع (`supabase/functions/`)
-- اتقرا **بالقراءة بس** من مشروع الفرع ونزل **كما هو منشور** (12 دالة). كان في المستودع 6 منهم (call-draft، cc-photo، cust-notify، order-notify، security-notify، vault-admin)، اتحدّث منهم call-draft وvault-admin، واتضاف 6: gemini-proxy، shift-notify، traccar-ingest، tts-eg، wallet-issue، wallet-sync. مفيش تعديل في الكود ولا إعادة نشر على المشروع.
-- **قرار المالك (20/12):** رفع الناقص + التحديثات بعد ما auto mode نبّه إن ده كود سيرفر في ريبو عام. فحصي مالقاش مفاتيح/إيميلات/أرقام (الأسرار `Deno.env` أو `bp_hooks`).
+- اتقرا **بالقراءة بس** من مشروع الفرع ونزل **كما هو منشور** (12 دالة). كان في المستودع 6 منهم (call-draft، cc-photo، cust-notify، order-notify، security-notify، vault-admin)، اتحدّث منهم call-draft وvault-admin، واتضاف 6: gemini-proxy، shift-notify، traccar-ingest، tts-eg، wallet-issue، wallet-sync. تعديلين شكليين بس لفحص الأسرار في الـCI (رقم مثال في تعليق wallet-sync، وسلسلة PEM بـ`(?:BEGIN|END)`)؛ نفس السلوك. مفيش إعادة نشر على المشروع.
+- **قرار المالك (20/12):** رفع الناقص + التحديثات بعد ما auto mode نبّه إن ده كود سيرفر في ريبو عام. فحصي المحلي فاته رقم تليفون في تعليق wallet-sync، والـCI (`static_checks`) لقطه واتشال؛ مفيش مفاتيح/إيميلات (الأسرار `Deno.env` أو `bp_hooks`).
 - `supabase/functions/README.md`: جدول الـSecrets لكل دالة، JWT مطلوب ولا لا، أوامر النشر، و4 حاجات لازم تتعدّل لفرع جديد (CORS بتاع gemini-proxy، افتراضيات wallet-issue، prompt الـcall-draft، مفاتيح VAPID).
 - **مش مجرّب:** نشرها على مشروع جديد. لو حد عدّل دالة من لوحة Supabase بعد اللقطة دي، النسخة هنا أقدم.
 - docs فقط: مفيش تغيير في الكاشير (مفيش بيلد/كاش جديد).

@@ -2,7 +2,7 @@
 // Aggiorna le carte GIÀ salvate in Google Wallet con le fette attuali (PATCH su loyaltyObject).
 // La chiama il database (trigger su orders, via pg_net) ogni volta che un ordine cambia stato.
 //
-// Body: {"phone_key":"3475885867"}  -> aggiorna solo quella carta
+// Body: {"phone_key":"<digits>"}  -> aggiorna solo quella carta
 //       {"all":true}                -> aggiorna tutte le carte salvate
 // Header obbligatorio: x-sync-secret = secret WALLET_SYNC_SECRET
 //
@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200) =>
 
           async function signJwt(claims: Record<string, unknown>, pem: string): Promise<string> {
             const der = Uint8Array.from(
-                atob(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s+/g, "")),
+                atob(pem.replace(/-----(?:BEGIN|END) PRIVATE KEY-----|\s+/g, "")),
                     (c) => c.charCodeAt(0),
                       );
                         const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
