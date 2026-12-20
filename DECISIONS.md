@@ -198,3 +198,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - نقل D69–D340 من `DECISIONS.md` إلى `DECISIONS_ARCHIVE_2.md` بنفس النص حرفيًا. الأسئلة المفتوحة فضلت في `DECISIONS.md`.
 - ما اتمسحش أي ملف كود أو أصل. `img/sug-photos.js` نسخة من `src/js/375-bpsugphotos.js` بس `order.html` وsw-order بيحمّلوه مستقل، فيفضل. `wallet-hero*.jpg` مفيش مرجع ليها في المستودع، لكن ممكن Google Wallet يعتمد على روابطها، فاتسابت لحد تأكيدك.
 - مفيش بيلد ولا كاش اتزوّدوا (التعديل docs بس).
+
+## D389 — b38.331: توحيد مكونات الكباب + إصلاح «Solo carne» + لوج الصوت
+- **الداتابيز (اتنفّذ بعد كلمة «نفّذ»):** `menu_items` ids 40 و65 و90 و97 و102 (Pizza/Calzone/Panino/Piadina/Vaschetta Kebab). كل واحد فيه دلوقتي `insalata, pomodoro fresco, cipolla` بالترتيب ده. `pom` (قبل `mozz`) = صلصة البيتزا، و`pomodoro fresco` = الطماطم الفريسكو (مكوّن مستقل، ما بيتدمجش مع الصلصة). Piadina Kebab Champignon (id 101) ما اتلمستش. صفوف المنيو ما اتعدّلتش: بتاخد من المنتج الأساسي.
+- **rollback:** `update menu_items set ingredients='pom, mozz, kebab, insalate' where id=40; ... ='pom, mozz, kebab, insalate, salse' where id=65; ... ='Carne, insalate, salse' where id in (90,97); ... ='Piccola / Grande - carne, insalate, salse' where id=102;`
+- **الكود:** «solo carne [e X]» على Pizza/Calzone Kebab كان بيشيل الكباب والـpom/mozz (الداتابيز بتكتبهم مختصرين). دلوقتي الكباب والصلصة والموتزاريلا بيفضلوا. على المنتجات اللي فيها kebab: «salsa di pomodoro» / «sugo» / «passata» / «base» = `pom`، و«pomodoro» لوحدها = fresco.
+- **لوج الصوت:** `ok` ما بيعتبرش تحويل Asporto→Consegna خطأ لو العنوان اتكتب.
+- **لسه مفتوح (مش اتعدّل):** كلمة «menù» مع panino/piadina kebab بتضيع في الصوت، لأن `bpMenuTwin` في 369-bpmenuswap.js بيستبدل نسخة 059.13 باسم وتوقيع مختلفين (وصف المنيو `Panino Kebab + Patatine + Bibita` ما فيهوش مكونات الكباب). محتاج قرار قبل التعديل.

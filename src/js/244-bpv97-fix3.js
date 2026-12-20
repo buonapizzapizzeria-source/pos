@@ -76,6 +76,7 @@
   if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(10, function(text, next){
     /* "una porzione di patatine" = "una patatine": la parola "porzione" non deve combaciare con Prosciutto */
     text = String(text == null ? "" : text).replace(/\b(?:porzion[ei]|piatto|piatti)\s+(?:di\s+|d')?/gi, " ");
+    if(/kebab/i.test(text)) text = text.replace(/\b(?:salsa\s+(?:di\s+)?pomodoro|salsa\s+rossa|sugo(?:\s+di\s+pomodoro)?|passata|pomodoro\s+(?:base|sulla\s+base))\b/gi, "pom"); /* b38.331: sul kebab «pomodoro» = fresco; la salsa base si dice «salsa di pomodoro»/«sugo»/«base» → «pom» del listino */
     text = text.replace(/\bpi[uù]\s*s?ca\s*mor[sz]a\b/gi, "più scamorza"); /* dettatura: «piusca morsa» = «più scamorza» */
     /* v98: «solo carne [e X]» riferito a OGNI prodotto: lo tolgo dal testo (la lettura base lo confondeva) e lo riapplico al prodotto giusto per posizione */
     var __orig = text.toLowerCase(), __solos = [];
@@ -180,8 +181,8 @@
         var isMenu = /^men[uù]/i.test(String(it2.p.category || "")) || /^men[uù]\b/i.test(it2.p.name);
         var comps = /^(?:patatine|bibita|piadina|panino|pizza|burger|calzone)\b/i;
         var base = []; try{ base = ingUnique(parseIngredients(it2.p.description || "")); }catch(_e){}
-        if(/^pizz/i.test(String(it2.p.category || ""))) base = base.filter(function(b){ return !/^(?:pomodoro|mozzarella)$/i.test(String(b).trim()); }); /* b38.190: «solo carne» su una pizza = la base (pomodoro + mozzarella) resta */
-        var hit = function(ing){ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
+        if(/^pizz/i.test(String(it2.p.category || ""))) base = base.filter(function(b){ return !/^(?:pom|pomodoro|mozz|mozzarella)$/i.test(String(b).trim()); }); /* b38.331: anche le sigle del listino «pom»/«mozz» */ /* b38.190: «solo carne» su una pizza = la base (pomodoro + mozzarella) resta */
+        var hit = function(ing){ try{ if(typeof bpIsMeat === "function" && bpIsMeat(ing)) return true; }catch(_m){} /* b38.331: «solo carne» tiene sempre la carne (Kebab/Carne), anche se nel listino si chiama «kebab» */ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
         it2.add = it2.add.filter(function(a){ return /^(?:poca|doppia|carne ben|tostato|tagliat)/i.test(a) || !hit(a); });
         base.forEach(function(b){ if(hit(b) || (__keepSauces && /salsa|maionese|ketchup|yogurt/i.test(ingNorm(b))) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
       });
