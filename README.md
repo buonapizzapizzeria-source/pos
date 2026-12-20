@@ -15,7 +15,7 @@
 
 > آخر بيلد: **b38.91** (`index.html`، متبني من `src/`) · كاش `sw.js` = `bp-pos-v378` · كاش `sw-order.js` = `bp-order-v114`.
 > ✅ **b38.15 معتمد على الموبايل (3/12/2026)** ونسخة الرجوع القديمة (commit `3e6e701`). Ibrido 2 (الإيصال) معتمد 7/12.
-> الحالة الحالية في `STATE.md`، والقرارات في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68).
+> الحالة الحالية في `STATE.md`، والقرارات في `DECISIONS.md` (من D341) و`DECISIONS_ARCHIVE.md` (D1–D68) و`DECISIONS_ARCHIVE_2.md` (D69–D340).
 
 ---
 
@@ -62,7 +62,7 @@
 | `images.js` + `img/` | فهرس صور المنيو (162)؛ الصور نفسها ملفات في `img/` باسم بصمة المحتوى (من b38.38) | ارفعه **قبل** `index.html` لو اتغيّر. |
 | `img/foto-menu.js` | صور صفحة الطلب (2.8 MB base64 جوه الملف) | اتنقل لـ`img/` في b38.83 مع باقي الصور. |
 | `STATE.md` / `STATE_ARCHIVE.md` | الحالة الحالية / القديم | |
-| `DECISIONS.md` / `DECISIONS_ARCHIVE.md` | القرارات من D69 / D1–D68 | |
+| `DECISIONS.md` / `DECISIONS_ARCHIVE.md` / `DECISIONS_ARCHIVE_2.md` | القرارات من D341 / D1–D68 / D69–D340 | |
 | `check.html` | فحص ومقارنة بيلدين | `check.html?f=index.html`. |
 | `config/template.config.js` | **المحرك الموحد** TemplateConfig v4 | قالب عام. مفتاح التخزين `bp_tpl_config_v1`، وفيه FeatureFlags ووضع public والمزامنة. |
 | `config/tenant.sample.js` | حزمة فرع فاضية ومحايدة | انسخها `tenant.js` لأي فرع جديد. |
