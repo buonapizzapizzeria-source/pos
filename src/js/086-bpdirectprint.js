@@ -486,6 +486,7 @@
  }
  R.head = [R.title, R.tag, R.vol].filter(Boolean).join(' ');
  try{ R.menuRow = !g && (isMenuFlag || (typeof bpMenuUnits === 'function' && bpMenuUnits(i) > 0)); }catch(e){ R.menuRow = false; }
+ if(i._bpNote && i._bpNote.length) i._bpNote.forEach(function(x){ R.notes.push(x); }); /* b38.335: ملاحظة الصنف من ملاحظة الأوردر */
  return R;
  }
 
@@ -1498,6 +1499,7 @@ try{
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
+ try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
  var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;

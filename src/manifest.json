@@ -3072,6 +3072,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/382-bpitemnotes.js"
+   ],
+   "open": "<script id=\"bpItemNotesJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"
