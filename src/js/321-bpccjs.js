@@ -371,9 +371,10 @@ try{(function(){
   if(!allowed()||!navigator.onLine)return;
   (reasons.length?Promise.resolve():loadReasons()).then(function(){return sb.from('customer_complaints').select('order_id,status,reason_id').neq('status','rejected_abuse').order('created_at',{ascending:false}).limit(500)}).then(function(r){
    if(r.error||!r.data)return;var m={};
+   var cnt={};r.data.forEach(function(c){if(c.order_id&&c.status!=='resolved')cnt[c.order_id]=(cnt[c.order_id]||0)+1});
    r.data.forEach(function(c){var o=c.order_id;if(!o)return;if(m[o]&&(m[o].open||c.status==='resolved'))return;
     var rs=reasons.filter(function(x){return x.id===c.reason_id})[0],open=c.status!=='resolved';
-    m[o]={open:open,label:(open?'⚠️ '+L('RECLAMO','طلب عليه شكوى'):'✔ '+L('Reclamo chiuso','شكوى مغلقة'))+(rs?' · '+reasonLabel(rs):'')}});
+    m[o]={open:open,label:(open?'🚨 '+L('RECLAMO','طلب عليه شكوى')+(cnt[o]>1?' ×'+cnt[o]:''):'✔ '+L('Reclamo chiuso','شكوى مغلقة'))+(rs?' · '+reasonLabel(rs):'')}});
    hasIds=m;decorate()},function(){});
  }
  function staff(){return /^(manager|cashier|kitchen|driver|pizzaiolo)$/.test(window.BP_ROLE||'')&&typeof sb!=='undefined'&&!!sb}
