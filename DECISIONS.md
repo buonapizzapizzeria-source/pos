@@ -312,3 +312,7 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D405 — b38.344: نص البيتزا بنفس نافذة Personalizza
 - gOpenMod يفتح ssOpen("half") (ctx بدون formato/qty) بدل pk-sheet القديم؛ G.mods وgModTxt والطباعة كما هي (كانت تقرأ [senza…, +…] لكل نص). Fallback للقديم عند أي خطأ.
 - Rollback: رجّع النداء لـ openIngPicker في gOpenMod. sw v631 / sw-order v367.
+
+## D406 — b38.345: 📞 سجل المكالمات مكان 🗂️
+- شيل زرار 🗂️ من 147 وأضاف 📞 في 347 يفتح openOld (المدير: الكل، الكاشير: «banco» بتاعه بس). مكالمات MacroDroid بلا بصمة جهاز فمش مفصولة.
+- Rollback: رجّع حقن 🗂️ في 147 وشيل mountLog. sw v632 / sw-order v368.
