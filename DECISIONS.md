@@ -275,3 +275,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - `WHITE_LABEL_HANDOVER.md`: خطوات تسليم فرع. **مش مؤتمت لسه:** schema Supabase الأساسي (مفيش سكربت واحد). ده البيلد الجاي ومحتاج «نفّذ».
 - التغيير في `config/template.config.js` بس (مفيش تغيير في سلوك الفرع الحالي؛ المعالج بيفتح بس لو `setupDone` false أو من الإعدادات).
 - Rollback: رجّع `config/template.config.js` وامسح `WHITE_LABEL_HANDOVER.md`.
+
+## D400 — `sql/schema_base.sql`: الـschema الأساسي للفروع الجديدة
+- اتولّد **بالقراءة بس** (`pg_get_*` من الكتالوج) من مشروع الفرع: 50 جدول public + 12 في `bp_private`، 275 policy، 117 دالة، 42 trigger، 95 index، 2 view، grants، Realtime، 4 buckets + policies الـstorage، وبذور فاضية (`shop_settings`، `bp_hooks` بقيم فاضية، `sec_cfg`). **مفيش بيانات ولا أسرار** (اتفحص: مفيش إيميلات/أرقام/مفاتيح). استثنيت `menu_desc_backup_20261207` (نسخة احتياطية قديمة).
+- رابط المشروع اتشال من دالتين (`order-notify`/`cust-notify`) واتحط `__SUPABASE_URL__`.
+- **اتجرّب** على Postgres 16 محلي بـstubs لـauth/storage: قاعدة فاضية = 0 أخطاء، تشغيل تاني = 0 أخطاء، والأعداد بتطابق الأصل (الجداول والـpolicies والدوال والـtriggers والـindexes).
+- لقيت وصلحت أثناء الاختبار: أعمدة identity (21)، العمود المحسوب `shift_handovers.difference`، الـindexes اللي بتنادي دوال (اتنقلت بعد الدوال)، وتكرار الـPK (idempotent).
+- **مش مجرّب:** تشغيله على مشروع Supabase حقيقي جديد، ولا نشر Edge Functions (كودها مش في المستودع). مفيش أي تغيير على مشروع الفرع الحالي.
