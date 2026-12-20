@@ -320,3 +320,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D407 — b38.346: ضغطة طويلة على بيتزا في شاشة الجوستي
 - 059.17: pointerdown 480ms على [data-gp] = يحط البيتزا في الشريحة النشطة (gChoose) ويفتح gOpenMod (نافذة Personalizza الموحدة ssOpen half). النقرة القصيرة زي ما هي.
 - Rollback: شيل كتلة b38.346 قبل listener input في 059.17. sw v633 / sw-order v369.
+
+## D408 — b38.347: حد نص الشكوى 800
+- rate.html: maxlength وslice من 300 إلى 800. القاعدة (بإذنه الصريح): migration `complaint_note_limit_800` غيّرت `left(...,300)` إلى 800 في `submit_track_complaint`. Rollback: نفس الدالة بـ 300. sw v634 / sw-order v370.

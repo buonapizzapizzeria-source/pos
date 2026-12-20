@@ -242,7 +242,7 @@ function form(low){
   lastLow=low; sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
   var chips=canReport()?pick(info.reasons,'chips'):'';
   c.innerHTML=(low?'<div class="face">😔</div><h1>Ci dispiace davvero 💛</h1><p class="mut">Raccontaci cosa non è andato: lo leggiamo noi, di persona, e rimediamo.</p>':'<div class="face">🆘</div><h1>Cosa è successo?</h1><p class="mut">Dillo prima a noi: rimediamo subito.</p>')+
-    chips+'<textarea id="t" rows="4" maxlength="'+(canReport()?300:500)+'" placeholder="'+(low?'Cosa possiamo migliorare?':'Dettagli (facoltativo)')+'"></textarea><div id="phBox"></div><div class="err" id="em"></div><button class="btn'+(low?'':' warn')+'" id="s" type="button">Invia</button>'+
+    chips+'<textarea id="t" rows="4" maxlength="'+(canReport()?800:800)+'" placeholder="'+(low?'Cosa possiamo migliorare?':'Dettagli (facoltativo)')+'"></textarea><div id="phBox"></div><div class="err" id="em"></div><button class="btn'+(low?'':' warn')+'" id="s" type="button">Invia</button>'+
     (low?'':'<button class="btn ghost" type="button" data-a="back">Indietro</button>');
   if(canReport()){probe();photoBox()}
 }
@@ -261,7 +261,7 @@ async function send(low){
   try{
     if(low&&rating) await save(rating,txt);
     if(sel){
-      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:txt.slice(0,300)||null});
+      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:txt.slice(0,800)||null});
       if(r.error||!r.data||!r.data.ok){ if(!low) throw 0; }
       else if(pic&&canPhoto){ em.textContent='Invio la foto…';
         try{ var f=await sb.functions.invoke('cc-photo',{body:{token:token,reason:sel,image:pic}}); photoFail=!(f&&f.data&&f.data.ok); }catch(_){ photoFail=true; } }
