@@ -69,3 +69,7 @@
 .ss-bd .bpu-pre{flex:1 1 44%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px;border:3px solid #d0d5dd;border-radius:14px;background:#fff;color:#101828;font-size:15px;line-height:1.15}
 .ss-bd .bpu-pre b{font-weight:900}.ss-bd .bpu-pre small{font-size:12px;color:#667085;font-weight:700}
 .ss-bd .bpu-pre.on{border-color:#1e7f4f;background:#e7f6ee}.ss-bd .bpu-pre.on b{color:#166534}
+
+/* b38.341 · Carrello Pro: i chip «🥤 Bibita ▸ cambia» e «↩️ Solo …» mostrano il proprio testo (prima tutti i .cart-mod-btn diventavano «✏️ Personalizza» e la bibita non si vedeva) */
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink,html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.bp-swap{font-size:12px!important;font-weight:800!important;padding:0 10px!important;white-space:nowrap!important;line-height:1!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink::after,html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.bp-swap::after{content:none!important;display:none!important}

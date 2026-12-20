@@ -66,6 +66,8 @@
  };
 
  /* ---------- 4) helpers prodotto ---------- */
+ /* b38.341: Pizza Kebab = lista pizza + salse/insalata/carne del kebab (bpQuickGet 'kebab:pizza'); la chiave resta 'pizza' per foto/ordinamento */
+ function sugListKey(key, isKebab){ return (key === 'pizza' && isKebab) ? 'kebab:pizza' : key; }
  function sugKey(kind, isKebab){ if(kind === 'piadina') return 'piadina'; if(kind === 'pizza') return 'pizza'; if(kind === 'panino' || isKebab) return 'kebab'; return null; }
  function isSauce(x){ var s = String(x); return /salsa|maionese|ketchup|yogurt|harissa|barbecue|bbq|^piccante$/i.test(s) && !/salam|salsicc|diavol|peperon|nduja/i.test(s); }
  function has(set, name){ var k = N(name), r = false; set.forEach(function(x){ if(N(x) === k) r = true; }); return r; }
@@ -139,7 +141,7 @@
 
  /* ---------- 6) disegno ---------- */
  function sugTilesHtml(c, key, isKebab){
-  var L = []; try{ L = bpQuickGet(key); }catch(e){ W(e); }
+  var L = []; try{ L = bpQuickGet(sugListKey(key, isKebab)); }catch(e){ W(e); }
   if(!L.length) return '';
   var rk = (rankGet()[key]) || {}, idx = {};
   L.forEach(function(x, i){ idx[N(x[0])] = i; });
@@ -148,7 +150,7 @@
   var n = 0; ord.forEach(function(x){ if(tileOn(c, x[0], isKebab)) n++; });
   var h = '<div class="bpu-sg"><div class="bpu-sgh"><b>⚡ Opzioni rapide · اختيارات سريعة</b>' + (n ? '<i>' + n + '</i>' : '') + (mgr ? '<button type="button" class="ss-ch" data-qedit="' + key + '">✏️ Modifica lista</button>' : '') + '</div><div class="bpu-grid">';
   ord.forEach(function(x){
-   var nm = x[0], on = tileOn(c, nm, isKebab), pr = Number(ingPrice(nm)) || 0, u = x[3] || IMG[key + ':' + N(nm)] || '';
+   var nm = x[0], on = tileOn(c, nm, isKebab), pr = Number(ingPrice(nm)) || 0, u = x[3] || IMG[key + ':' + N(nm)] || IMG['kebab:' + N(nm)] || IMG['piadina:' + N(nm)] || '';
    h += '<button type="button" class="bpu-t' + (on ? ' on' : '') + '" data-sg="' + E(nm) + '"><span class="bpu-i">' + (u ? '<img alt="" decoding="async" loading="lazy" src="' + E(u) + '">' : '<em>' + E(x[1] || '➕') + '</em>') + '</span><span class="bpu-n">' + E(nm) + '</span>' + (pr > 0 ? '<small>+' + euro(pr) + '</small>' : '') + '</button>';
   });
   return h + '</div></div>';
@@ -294,7 +296,7 @@
    if(!e.target.closest || !e.target.closest('#ssOk')) return;
    var c = ssCtx(); if(!c) return;
    var kind = getProductKind(c.prod), key = sugKey(kind, bpIsKebabName(c.name)); if(!key) return;
-   var names = []; bpQuickGet(key).forEach(function(x){ if(tileOn(c, x[0], false)) names.push(N(x[0])); });
+   var names = []; bpQuickGet(sugListKey(key, bpIsKebabName(c.name))).forEach(function(x){ if(tileOn(c, x[0], false)) names.push(N(x[0])); });
    if(names.length) rankHit(key, names);
   }catch(x){ W(x); }
  }, true);
