@@ -1343,6 +1343,7 @@
  return;
  }
  if(e.target.closest('[data-gback]')){ gMicStop(); G.pick = -1; drawG(); return; }
+ if(window.__bpGLpHit){ window.__bpGLpHit = false; if(e.target.closest('[data-gp]')) return; }
  if((t = e.target.closest('[data-gp]'))){
  var id = t.getAttribute('data-gp'), p = pizzaList().filter(function(x){ return String(x.id) === id; })[0];
  if(p) gChoose(p); drawG(); return;
@@ -1352,6 +1353,26 @@
  if(e.target.closest('[data-gsave]')){ gSave(); return; }
  if(e.target.closest('[data-gauto]')){ G.priceOv = null; drawG(); return; }
  });
+/* b38.346: tocco lungo su una pizza della lista = la mette nella fetta attiva e apre la STESSA finestra Personalizza (gOpenMod) */
+ (function(){
+ var tm = null, sx = 0, sy = 0, tt = null;
+ document.addEventListener('pointerdown', function(e){
+  var o = document.getElementById('bp36G'); if(!o || o.classList.contains('hidden') || !o.contains(e.target)) return;
+  var t = e.target.closest && e.target.closest('[data-gp]'); if(!t || G.fill === true) return;
+  sx = e.clientX; sy = e.clientY; tt = t; clearTimeout(tm);
+  tm = setTimeout(function(){
+   try{
+    var id = tt.getAttribute('data-gp'), p = pizzaList().filter(function(x){ return String(x.id) === id; })[0]; if(!p) return;
+    var i = G.pick; if(i == null || i < 0 || i >= G.slots.length){ flash('👆 Tocca prima una fetta · المس شريحة الأول', true); window.__bpGLpHit = true; return; }
+    window.__bpGLpHit = true; try{ navigator.vibrate && navigator.vibrate(20); }catch(_){}
+    gChoose(p); drawG(); gOpenMod(i);
+   }catch(er){ console.warn('[bp] gusti long-press', er); }
+  }, 480);
+ }, true);
+ document.addEventListener('pointermove', function(e){ if(Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) clearTimeout(tm); }, true);
+ ['pointerup', 'pointercancel'].forEach(function(n){ document.addEventListener(n, function(){ clearTimeout(tm); setTimeout(function(){ window.__bpGLpHit = false; }, 400); }, true); });
+ document.addEventListener('contextmenu', function(e){ if(e.target.closest && e.target.closest('#bp36G [data-gp]')) e.preventDefault(); }, true);
+ })();
  document.addEventListener('input', function(e){
  var o = document.getElementById('bp36G'); if(!o || o.classList.contains('hidden') || !o.contains(e.target)) return;
  var t = e.target;
