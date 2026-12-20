@@ -182,7 +182,7 @@
  }
  function famHtml(c, p){
   try{
-   if(ss.mode === 'cart' || !p || p.id == null) return '';
+   if(ss.mode === 'cart' || ss.mode === 'half' || !p || p.id == null) return '';
    var all = getActiveMenu() || [], kb = /kebab|kebap|d[oö]ner|berlinese|bidone/i;
    var L = kb.test(p.name + ' ' + (p.category || '')) ? all.filter(function(x){ return kb.test(x.name + ' ' + (x.category || '')); }) : all.filter(function(x){ return x.category === p.category; });
    if(L.length < 2) return '';
@@ -212,7 +212,7 @@
   if(anchor && anchor.parentNode === b) b.insertBefore(holder, anchor.nextSibling); else b.insertBefore(holder, b.firstChild);
   /* 6e) Piu' gusti (solo pizze, dal menu) */
   var extraBefore = '';
-  if(ss.mode !== 'cart' && kind === 'pizza' && !/calzon|focacc/i.test((c.prod.category || '') + ' ' + c.name) && window.bp36 && bp36.startGusti){
+  if(ss.mode !== 'cart' && ss.mode !== 'half' && kind === 'pizza' && !/calzon|focacc/i.test((c.prod.category || '') + ' ' + c.name) && window.bp36 && bp36.startGusti){
    extraBefore += '<div class="bpu-g1"><span>🍕 Più gusti · أكتر من طعم</span><button type="button" data-g1="mm">🌓 Metà</button><button type="button" data-g1="g3"><b>⅓</b> 3 gusti</button><button type="button" data-g1="g4"><b>¼</b> 4 gusti</button></div>';
   }
   /* 6f) opzioni rapide */

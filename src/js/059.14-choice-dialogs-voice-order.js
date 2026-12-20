@@ -443,7 +443,7 @@ function ssEl(){
  return d;
 }
 function ssToast(msg, bad){ var t = el("ssToast"), r = el("ssRoot"); if(!t || !r || r.classList.contains("hidden")) return; t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("hidden"); clearTimeout(ssToast._t); ssToast._t = setTimeout(function(){ t.classList.add("hidden"); }, 4500); }
-function ssOpen(mode){ ss.mode = mode === "cart" ? "cart" : "menu"; ss.stack = [ss.mode === "cart" ? "cust" : "cats"]; ss.cat = null; ss.q = ""; ss.sec = null; ssEl().classList.remove("hidden"); document.body.style.overflow = "hidden"; ssBuild(); }
+function ssOpen(mode){ ss.mode = mode === "cart" ? "cart" : (mode === "half" ? "half" : "menu"); ss.stack = [ss.mode === "menu" ? "cats" : "cust"]; /* b38.344: «half» = personalizza una META' di pizza a gusti con la stessa finestra */ ss.cat = null; ss.q = ""; ss.sec = null; ssEl().classList.remove("hidden"); document.body.style.overflow = "hidden"; ssBuild(); }
 function ssClose(){ ssStopRec(); ss.q = ""; var d = el("ssRoot"); if(d) d.classList.add("hidden"); document.body.style.overflow = ""; try{ refreshProductButton(); }catch(e){ bpWarn(e); } }
 function ssPush(l){ ss.stack.push(l); ssBuild(); }
 function ssTo(i){ ss.stack.length = i + 1; ss.q = ""; ssBuild(); }
@@ -740,6 +740,7 @@ function ssProd(){ return ss.pid ? ssMenu().filter(function(x){ return String(x.
 function ssTotal(){ var p = ssProd(); if(!p) return 0; return (pkSizePrice(p, el("ddSizeSelect").value) + Number(el("ddExtraPriceSelect").value || 0)) * Number(el("ddQtySelect").value || 1); }
 function ssSumExtra(set){ var s = 0; set.forEach(function(a){ s += ingPrice(a); }); return Math.round(s * 100) / 100; }
 function ssCtx(){
+ if(ss.mode === "half") return ss.halfCtx ? ss.halfCtx() : null;
  if(ss.mode === "cart"){
  var it = cart.get(activeCartKey); if(!it) return null;
  return {name: it.name, prod: {name: it.name, category: it.category, description: it.baseDesc}, base: parseIngredients(it.baseDesc), added: tempAddedIngs, removed: tempRemovedIngs, sizes: [[it.size, it.basePrice]], size: it.size, qty: it.qty, setSize: function(){}, setQty: function(d){ it.qty = Math.max(1, Math.min(50, it.qty + d)); }, total: function(){ return (it.basePrice + ssSumExtra(tempAddedIngs)) * it.qty; }, sync: function(){}, label: "✅ Conferma modifiche",

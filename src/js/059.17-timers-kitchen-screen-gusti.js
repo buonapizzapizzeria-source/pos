@@ -971,6 +971,16 @@
  }
  function gOpenMod(i){
  var p = G.slots[i]; if(!p) return; var m = gModOf(i);
+ /* b38.344: stessa finestra «Personalizza» di tutte le altre pizze (ssOpen) invece del vecchio selettore */
+ if(typeof ssOpen === 'function' && typeof ssSumExtra === 'function' && document.getElementById('ssRoot') !== undefined){
+  try{
+   ss.menu = false; ss.baby = false;
+   ss.halfCtx = function(){ return {name: p.name, prod: p, base: parseIngredients(p.description), added: m.added, removed: m.removed, sizes: [], size: '', qty: 1, noFmt: true, setSize: function(){}, setQty: function(){}, total: function(){ return ssSumExtra(m.added); }, sync: function(){}, label: '✅ Fatto · ' + GM[G.mode].fr + ' ' + p.name, ok: function(){ ssClose(); }}; };
+   ssOpen('half');
+   var sr = document.getElementById('ssRoot');
+   if(sr){ sr.style.zIndex = '2147483300'; var so = new MutationObserver(function(){ if(sr.classList.contains('hidden')){ sr.style.zIndex = ''; so.disconnect(); ss.halfCtx = null; ss.mode = 'menu'; drawG(); } }); so.observe(sr, {attributes: true, attributeFilter: ['class']}); return; }
+  }catch(e){ console.warn('[bp] half->ss, uso il selettore vecchio', e); }
+ }
  openIngPicker({tab: 'extra', product: p, baseIngs: parseIngredients(p.description), added: m.added, removed: m.removed, sizeLabel: GM[G.mode].fr + ' · ' + p.name, confirmText: '✅ Fatto', onChange: function(){}, onConfirm: function(){ drawG(); }});
  var r = document.getElementById('pkRoot');
  if(r){ r.style.zIndex = '2147483300'; var mo = new MutationObserver(function(){ if(r.classList.contains('hidden')){ r.style.zIndex = ''; mo.disconnect(); drawG(); } }); mo.observe(r, {attributes: true, attributeFilter: ['class']}); }

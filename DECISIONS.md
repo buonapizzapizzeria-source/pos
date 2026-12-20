@@ -308,3 +308,7 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - المشكلة (بيتزا ميتا-ميتا / أي Personalizza على الموبايل): الاسم + SOLO CARNE + Rapidi + أزرار الأقسام كانت ثابتة وبتاخد نص الشاشة، والمكونات بتتمرر في مساحة صغيرة تحتها.
 - الحل: CSS في `376-bpunifiedcss.css` (بس خارج وضع الأفقي القصير): `.pk-sheet` هو اللي بيتمرر، و`.pk-body` مش بيتمرر لوحده؛ العنوان فوق و«Fatto» تحت ثابتين (sticky). شريط «Scelti» بقى في آخر التمرير (العدّاد ➕/🚫 لسه ثابت في الفوتر).
 - Rollback: شيل كتلة b38.343 من آخر 376. كاش sw v630 / sw-order v366.
+
+## D405 — b38.344: نص البيتزا بنفس نافذة Personalizza
+- gOpenMod يفتح ssOpen("half") (ctx بدون formato/qty) بدل pk-sheet القديم؛ G.mods وgModTxt والطباعة كما هي (كانت تقرأ [senza…, +…] لكل نص). Fallback للقديم عند أي خطأ.
+- Rollback: رجّع النداء لـ openIngPicker في gOpenMod. sw v631 / sw-order v367.
