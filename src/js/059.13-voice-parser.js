@@ -518,12 +518,24 @@ function bpTyAdj(p, w, i, toks){
  else if(spk && ps && ps !== spk) adj -= 12;
  return adj - nm.length * 0.01;
 }
+/* b38.330: «acqua naturale/frizzante» senza formato = 0.5L (prima prendeva la 1.5L, la prima nel menu); con 1.5 / litro / grande resta la grande */
+function bpWaterPick(best, toks, i){
+ if(!best || !best.p) return best;
+ var rx05 = /(^|\D)0[.,]?5\s*l/, nm = String(best.p.name || "").toLowerCase();
+ if(!/^acqua/.test(nm) || rx05.test(nm)) return best;
+ var said = (toks || []).slice(i, i + (best.len || 1) + 3);
+ if(said.some(function(w){ return /^(1|1[.,]5|uno|litro|litri|grande|maxi|grossa|1,5l|1\.5l|لتر)$/.test(String(w)); })) return best;
+ var strip = function(x){ return String(x || "").toLowerCase().replace(/\d+[.,]?\d*\s*l\b/g, "").replace(/\s+/g, " ").trim(); }, base = strip(nm);
+ var alt = null; getActiveMenu().forEach(function(q){ if(!alt && q !== best.p && rx05.test(String(q.name || "").toLowerCase()) && strip(q.name) === base) alt = q; });
+ return alt ? {p: alt, len: best.len, sc: best.sc} : best;
+}
 function arFindProduct(toks, i){
  var best = null, menuSaid = toks.some(function(w){ return window.bpMenuWordRx.test(w); });
  arWin(toks, i, 6).forEach(function(w){ if(w.len === 1 && BP_SIZE_WORD[toks[i]]) return; if(w.len > 1 && window.bpMenuWordRx.test(toks[i + w.len - 1])) return; /* "menu" in coda appartiene all'articolo dopo */ /* v53: finestra fino a 6 parole, cosi' una pizza dedicata a nome lungo vince sulla pizza base + modifiche */
- getActiveMenu().forEach(function(p){ var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; if(w.len > 1){ for(var __n = 1; __n < w.len; __n++){ var __tn = toks[i + __n]; if((AR_IT_NUM[__tn] != null || AR_NUM[__tn] != null) && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[__tn] || __tn) < 0) return; } } /* b38.10: «margherita due coca»: il numero in mezzo apre un altro articolo */ var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0); if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
+ getActiveMenu().forEach(function(p){ var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; if(w.len > 1){ for(var __n = 1; __n < w.len; __n++){ var __tn = toks[i + __n]; if((AR_IT_NUM[__tn] != null || AR_NUM[__tn] != null) && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[__tn] || __tn) < 0) return; } } /* b38.10: «margherita due coca»: il numero in mezzo apre un altro articolo */ var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0) ; if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
  });
  try{ var __dp = bpDirectProduct(toks, i); if(__dp && (!best || (__dp.full && __dp.len >= best.len && __dp.p !== best.p))) best = __dp; }catch(e){ bpWarn(e); } /* b38.10: nome detto per intero (coca, coca zero, coche) batte lo scheletro fonetico approssimato */
+ try{ best = bpWaterPick(best, toks, i); }catch(e){ bpWarn(e); }
  return best;
 }
 /* b38.10: prodotto del menu con esattamente gli ingredienti di p + aggiunte (stessa categoria). Origano/olio/peperoncino (gratis) non contano;
