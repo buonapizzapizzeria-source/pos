@@ -493,13 +493,27 @@ try{
   }
   if(!Array.isArray(c.kebab)) c.kebab = qClone(QDEF.kebab);
   if(!Array.isArray(c.piadina)) c.piadina = qClone(QDEF.piadina);
+  /* b38.336: salse/insalata Poca-Doppia per tutto il kebab. Aggiunge SOLO quelle mancanti (per nome), non tocca le modifiche del responsabile; una volta sola (flag _k3). Insalata: solo «Poca» (la doppia non si ordina) */
+  if(!c._k3){
+   var KADD = [['Poca salsa bianca','🥛',0],['Doppia salsa bianca','🥛',0],['Poca salsa piccante','🌶️',0],['Doppia salsa piccante','🌶️',0],['Poca insalata','🥬',0]];
+   ['kebab', 'piadina'].forEach(function(k){
+    var have = {}; c[k].forEach(function(x){ have[String(x[0]).toLowerCase()] = 1; });
+    KADD.forEach(function(x){ if(!have[x[0].toLowerCase()]) c[k].push(x.slice()); });
+   });
+   c._k3 = 1;
+   try{ if(qkIsMgr()){ c._u = Date.now(); localStorage.setItem(QK, JSON.stringify(c)); if(window.bpQkPush) window.bpQkPush(); } }catch(e){}
+  }
   return c;
  }
  function qSave(c){ try{ c._u = Date.now(); c._sv = QSV; localStorage.setItem(QK, JSON.stringify(c)); }catch(e){} try{ if(window.bpQkPush) window.bpQkPush(); }catch(e){} }
  window.bpQuickGet = function(kind){
  var c = qLoad(), k = String(kind || ''), L;
  if(k === 'kebab:piadina' || k === 'piadina') L = c.piadina;
- else if(k === 'kebab:pizza' || k === 'pizza') L = c.pizza;
+ else if(k === 'kebab:pizza'){ /* b38.336: Pizza Kebab = opzioni pizza + salse/insalata/carne del kebab */
+  var __nm = {}; L = c.pizza.slice(); L.forEach(function(x){ __nm[String(x[0]).toLowerCase()] = 1; });
+  c.kebab.forEach(function(x){ var n = String(x[0]); if(/^(poca|poco|doppia|doppio)\s+(salsa|insalata|carne)/i.test(n) && !__nm[n.toLowerCase()]){ __nm[n.toLowerCase()] = 1; L.push(x); } });
+ }
+ else if(k === 'pizza') L = c.pizza;
  else if(k.indexOf('kebab') === 0 || k === 'panino') L = c.kebab;
  else L = c.altro;
  return L.map(function(x){ return [x[0], x[1] || '➕', x[2] || 0, x[3] || '']; });

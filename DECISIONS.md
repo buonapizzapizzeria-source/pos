@@ -242,3 +242,9 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - مش مغطّى: نمط الإيصال القديم `legacy` (HTML القديم).
 - **لوج صور التوصيل (D393) اتنفّذ SQL بتاعه** (جدول + bucket خاص + 4 سياسات).
 - Rollback: شيل استدعاءات `bpItemNotes` الثلاثة (الملاحظة ترجع كلها فوق).
+
+## D395 — b38.336: صلصات وإنسالاتا Poca/Doppia في الكباب كله
+- قايمة «Opzioni rapide» لـPizza Kebab كانت بتاخد قايمة البيتزا بس. دلوقتي `bpQuickGet('kebab:pizza')` = قايمة البيتزا + (Poca/Doppia) salsa وinsalata وcarne من قايمة الكباب.
+- قايمتا الكباب (panino) والبيادينا اتضاف فيهم لو ناقصين بالاسم: Poca/Doppia salsa bianca، Poca/Doppia salsa piccante، **Poca insalata** (الإنسالاتا Poca بس، مفيش Doppia). مرة واحدة (علامة `_k3` في `bp_item_quick_v1`)، ومفيش حاجة اتمسحت أو اتغيّرت من تعديلات المدير.
+- الأسماء نفس اللي الصوت بيفهمها. السعر 0 (حسب «Gestione Aggiunte»).
+- Rollback: رجّع `059.20` (القوائم المضافة تتشال بالحذف 🗑️ من «Extra rapidi»).
