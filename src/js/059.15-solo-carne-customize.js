@@ -94,9 +94,12 @@ function ssDrawCust(b, i){
  var base = ingUnique(c.base).filter(function(x){ return ssIngQMatch(x, q); });
  if(base.length) h += '<div class="ss-lb">🚫 Senza · بدون</div><div class="ss-g">' + base.map(function(x){ var salsa = window.bpSalsaFirst ? bpSalsaFirst(ingUnique(c.base), kind === "pizza" || /pizza|calzone/i.test(String(c.name || ""))) : null; return '<button type="button" class="ss-ch rm ss-tl' + (c.removed.has(x) ? " on" : "") + '" data-r="' + esc(x) + '"><span class="ti">' + ((salsa !== null && x === salsa) ? bpSalsaHtml : (window.bpPh ? bpPh(x) : ingIcon(x))) + '</span><span class="nm">' + esc(x) + '</span></button>'; }).join("") + '</div>';
  /* ---- Formato + quantità ---- */
- h += '<div class="ss-card"><div class="ss-lb0">📏 Formato · الحجم والكمية</div><div class="ss-fmtrow">';
+ h += '<div class="ss-card">';
+ if(!c.noFmt){ /* b38.344: la meta' di una pizza a gusti non ha formato/quantita' (si scelgono nella finestra gusti) */
+ h += '<div class="ss-lb0">📏 Formato · الحجم والكمية</div><div class="ss-fmtrow">';
  c.sizes.forEach(function(s){ h += '<button type="button" class="ss-ch sz' + (s[0] === c.size ? " on" : "") + '" data-sz="' + esc(s[0]) + '">' + esc(s[0]) + ' <small>' + euro(s[1]) + '</small></button>'; });
  h += '<span class="ss-qty"><button type="button" data-q="-1">−</button><b style="font-size:18px">' + c.qty + '</b><button type="button" data-q="1">＋</button></span></div>';
+ }
  if(useSpec){
   h += '<div class="ss-lb0" style="margin-top:10px">🌾 Impasto · العجينة</div><div class="ss-dough">' + dough.map(function(x){
    var on = c.added.has(x), isI = /integrale/i.test(x), pr = ingPrice(x);
