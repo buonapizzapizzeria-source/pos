@@ -961,11 +961,37 @@
  G.mode = m; var n = GM[m].n; while(G.slots.length < n) G.slots.push(null); G.slots.length = n; G.mods.length = Math.min(G.mods.length, n);
  }
  function gModOf(i){ return G.mods[i] || (G.mods[i] = {added: new Set(), removed: new Set(), other: []}); }
+ /* b38.349: impasto/lattosio per TUTTA la pizza (Integrale · Senza glutine · Senza lattosio): si scrive su ogni metà e si paga UNA volta */
+ var G_DOUGH_RX = /integrale|glutin|gluten|lattosio|lactose/i;
+ function gDoughName(k){
+ var known = []; try{ known = ingUnique(getAllKnownIngredients()); }catch(e){}
+ var rx = k === 'i' ? /integrale/i : k === 'g' ? /glutin|gluten/i : /lattosio|lactose/i, i, d = k === 'i' ? 'Integrale' : k === 'g' ? 'Senza glutine' : 'Mozzarella senza lattosio';
+ for(i = 0; i < known.length; i++){ if(rx.test(known[i]) && (k === 'l' ? !/integrale|glutin|gluten/i.test(known[i]) : true)) return known[i]; }
+ return d;
+ }
+ function gDoughOn(k){
+ if(G.dough && G.dough[k]) return true;
+ var nm = ingNorm(gDoughName(k)), f = G.slots.map(function(p, i){ return p ? i : -1; }).filter(function(i){ return i >= 0; });
+ return !!f.length && f.every(function(i){ var m = G.mods[i]; return m && Array.from(m.added).some(function(x){ return ingNorm(x) === nm; }); });
+ }
+ function gDoughSet(k, on){
+ G.dough = G.dough || {}; var nm = ingNorm(gDoughName(k));
+ G.dough[k] = !!on;
+ if(!on) G.mods.forEach(function(m){ if(m) Array.from(m.added).forEach(function(x){ if(ingNorm(x) === nm) m.added.delete(x); }); });
+ if(on && k === 'i') gDoughSet('g', false);
+ if(on && k === 'g') gDoughSet('i', false);
+ }
+ function gDoughNames(){ var o = []; ['i', 'g', 'l'].forEach(function(k){ if(G.dough && G.dough[k]) o.push(gDoughName(k)); }); return o; }
  function gModPrice(){
- var s = 0; G.slots.forEach(function(p, i){ var m = G.mods[i]; if(p && m) m.added.forEach(function(x){ s += ingPrice(x); }); }); return s;
+ var s = 0, seen = {};
+ G.slots.forEach(function(p, i){ var m = G.mods[i]; if(p && m) m.added.forEach(function(x){ var n = ingNorm(x); if(G_DOUGH_RX.test(x)){ if(seen[n]) return; seen[n] = 1; } s += ingPrice(x); }); });
+ gDoughNames().forEach(function(x){ var n = ingNorm(x); if(seen[n]) return; seen[n] = 1; s += ingPrice(x); });
+ return s;
  }
  function gModTxt(i){
- var m = G.mods[i]; if(!m || (!m.added.size && !m.removed.size && !(m.other || []).length)) return '';
+ var m = G.mods[i], dn = (G.slots[i] ? gDoughNames() : []);
+ if(dn.length){ var mm = m ? {added: new Set(m.added), removed: m.removed, other: m.other} : {added: new Set(), removed: new Set(), other: []}; dn.forEach(function(x){ var n = ingNorm(x); if(!Array.from(mm.added).some(function(y){ return ingNorm(y) === n; })) mm.added.add(x); }); m = mm; }
+ if(!m || (!m.added.size && !m.removed.size && !(m.other || []).length)) return '';
  var cl = function(x){ return String(x).replace(/[\[\]()\/,]/g, ' ').replace(/\s+/g, ' ').trim(); };
  return ' [' + Array.from(m.removed).map(function(x){ return bpModLabel('senza ', cl(x)); }).concat(Array.from(m.added).map(function(x){ return bpModLabel('+', cl(x)); })).concat((m.other || []).map(cl)).join(', ') + ']';
  }
@@ -1096,6 +1122,10 @@
       var dis = s === 'Maxi' && !ok;
       return '<button type="button" data-gs="' + s + '" class="' + (G.size === s && !G.baby ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + (s === 'Maxi' ? 'Maxi' : 'Normale') + '</button>' + (s === 'Normale' ? '<button type="button" data-gb="1" class="' + (G.baby ? 'on' : '') + '">👶 Baby</button>' : '');
     }).join('') + '</div></div>';
+    h += '<div class="g1-sizes g1-dough" style="margin:6px 0 2px;flex-wrap:wrap">' + [['i', '🌾 Integrale'], ['g', '🌾 Senza glutine'], ['l', '🥛 Senza lattosio']].map(function(d){
+      var on = gDoughOn(d[0]), pr = ingPrice(gDoughName(d[0])), dis = d[0] === 'g' && G.size === 'Maxi';
+      return '<button type="button" data-gd="' + d[0] + '" class="' + (on ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + d[1] + (pr > 0 ? ' <small>+' + eur(pr) + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
     h += '<div class="g1-slices n' + n + '">' + G.slots.map(function(p, i){ return gSliceHtml(p, i, n); }).join('') + '</div>';
     if(emp >= 2) h += '<button type="button" class="g1-fill' + (G.fill ? ' on' : '') + '" data-gfill>⚡ Riempi i restanti · املأ كل الشرائح الفارغة ' + (G.fill ? '✓ (tocca una pizza)' : '') + '</button>';
     h += '</div>';
@@ -1131,7 +1161,7 @@
  function gSz(){ return (G.baby && G.size !== 'Maxi') ? 'Baby' : G.size; } /* b38.72: Baby = prezzo/ingredienti del Normale, riga con size Baby */
  function resetG(){
  G.baby = false; G.edit = null; G.priceOv = null; G.menuAdd = 0; G.mode = 'mm'; G.size = 'Normale';
- G.slots = [null, null]; G.mods = []; G.qty = 1; G.note = ''; G.pick = -1; G.q = '';
+ G.slots = [null, null]; G.mods = []; G.dough = {}; G.qty = 1; G.note = ''; G.pick = -1; G.q = '';
  }
   /* da una pizza normale: la mette nella fetta 1 e lascia la fetta 2 attiva */
   function startG(p, mode, size, add, rem){
@@ -1324,7 +1354,8 @@
  if(e.target.closest('[data-gmic]')){ if(G.mic) gMicStop(), drawG(); else gMicStart(); return; }
  if((t = e.target.closest('[data-gm]'))){ setMode(t.getAttribute('data-gm')); G.priceOv = null; G.pick = gFirstEmpty(0); drawG(); return; }
  if((t = e.target.closest('[data-gb]'))){ G.size = 'Normale'; G.baby = !G.baby; G.priceOv = null; drawG(); return; }
- if((t = e.target.closest('[data-gs]'))){ if(!t.disabled){ G.size = t.getAttribute('data-gs'); G.baby = false; G.priceOv = null; drawG(); } return; }
+ if((t = e.target.closest('[data-gd]'))){ if(!t.disabled){ var dk = t.getAttribute('data-gd'); gDoughSet(dk, !gDoughOn(dk)); G.priceOv = null; drawG(); } return; }
+ if((t = e.target.closest('[data-gs]'))){ if(!t.disabled){ G.size = t.getAttribute('data-gs'); G.baby = false; G.priceOv = null; if(G.size === 'Maxi' && gDoughOn('g')) gDoughSet('g', false); drawG(); } return; }
  if((t = e.target.closest('[data-gcp]'))){ if(!t.disabled){ var gs = Number(t.getAttribute('data-gcp')), gt = (G.pick >= 0 && !G.slots[G.pick]) ? G.pick : gFirstEmpty(gs + 1); if(gt >= 0){ gDup(gt, gs); drawG(); } } return; }
  if((t = e.target.closest('[data-gdup]'))){ if(!t.disabled){ var ds = t.getAttribute('data-gsrc'); gDup(Number(t.getAttribute('data-gdup')), ds == null ? null : Number(ds)); drawG(); } return; }
   if((t = e.target.closest('[data-gclr]'))){ gClr(Number(t.getAttribute('data-gclr'))); drawG(); return; }
