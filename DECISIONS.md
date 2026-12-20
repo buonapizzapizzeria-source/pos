@@ -316,3 +316,7 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D406 — b38.345: 📞 سجل المكالمات مكان 🗂️
 - شيل زرار 🗂️ من 147 وأضاف 📞 في 347 يفتح openOld (المدير: الكل، الكاشير: «banco» بتاعه بس). مكالمات MacroDroid بلا بصمة جهاز فمش مفصولة.
 - Rollback: رجّع حقن 🗂️ في 147 وشيل mountLog. sw v632 / sw-order v368.
+
+## D407 — b38.346: ضغطة طويلة على بيتزا في شاشة الجوستي
+- 059.17: pointerdown 480ms على [data-gp] = يحط البيتزا في الشريحة النشطة (gChoose) ويفتح gOpenMod (نافذة Personalizza الموحدة ssOpen half). النقرة القصيرة زي ما هي.
+- Rollback: شيل كتلة b38.346 قبل listener input في 059.17. sw v633 / sw-order v369.
