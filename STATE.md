@@ -1,6 +1,6 @@
 # STATE — Buona Pizza POS
 
-آخر تحديث: السبت 19 ديسمبر 2026 · التفاصيل التاريخية في `DECISIONS.md` (من D69) و`DECISIONS_ARCHIVE.md` (D1–D68) · الأقسام القديمة من الملف ده في `STATE_ARCHIVE.md`.
+آخر تحديث: السبت 19 ديسمبر 2026 · التفاصيل التاريخية في `DECISIONS.md` (من D341) و`DECISIONS_ARCHIVE.md` (D1–D68) و`DECISIONS_ARCHIVE_2.md` (D69–D340) · الأقسام القديمة من الملف ده في `STATE_ARCHIVE.md`.
 
 ## الحالة الحالية (`main`)
 | البند | القيمة |
@@ -61,4 +61,4 @@
 - `BP_PERF.itClean = 0`، `ops.printOnSave`، `ops.addressAutoFormat`، `ops.receiptStyle` (compact / ibrido1 / ibrido2 / legacy). `supabase-js` = `2.119.2`.
 
 ## سجل البيلدات
-القديم (b38.43 ← b38.164) في `STATE_ARCHIVE.md`، والقرارات من D214 لآخر واحد في `DECISIONS.md`.
+القديم (b38.43 ← b38.164) في `STATE_ARCHIVE.md`، والقرارات D69–D340 في `DECISIONS_ARCHIVE_2.md`، ومن D341 لآخر واحد في `DECISIONS.md`.
