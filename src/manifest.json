@@ -3080,6 +3080,14 @@
    "tail": "</script>\n"
   },
   {
+   "type": "script",
+   "files": [
+    "js/383-bpvoicedrinks.js"
+   ],
+   "open": "<script id=\"bpVoiceDrinksJs\">",
+   "tail": "</script>\n"
+  },
+  {
    "type": "html",
    "files": [
     "html/335-html.html"

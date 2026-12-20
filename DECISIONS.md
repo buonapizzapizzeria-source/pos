@@ -248,3 +248,10 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - قايمتا الكباب (panino) والبيادينا اتضاف فيهم لو ناقصين بالاسم: Poca/Doppia salsa bianca، Poca/Doppia salsa piccante، **Poca insalata** (الإنسالاتا Poca بس، مفيش Doppia). مرة واحدة (علامة `_k3` في `bp_item_quick_v1`)، ومفيش حاجة اتمسحت أو اتغيّرت من تعديلات المدير.
 - الأسماء نفس اللي الصوت بيفهمها. السعر 0 (حسب «Gestione Aggiunte»).
 - Rollback: رجّع `059.20` (القوائم المضافة تتشال بالحذف 🗑️ من «Extra rapidi»).
+
+## D396 — b38.337: بيبسي/كوكا من الصوت
+- الاختبار على المنيو الحقيقي لقى: «coca cola» → Olive cipolle، «coca zero» → Cheddar Fries، «una coca» / «coca in lattina» → Coca Grande 1.5L (تطابق صوتي غلط).
+- `src/js/383-bpvoicedrinks.js` (طبقة parser خارجية at=60): قبل الـparser بيحوّل النص لأسماء الليستينو بالظبط: coca / coca cola / coca in lattina = Coca Lattina 33cl، coca zero = Coca Zero Lattina 33cl، coca grande / 1,5 / litro e mezzo = Coca Grande 1.5L. وكمان «kebab piadina/panino» = «piadina/panino kebab».
+- Sprite وFanta وAcqua وBirra كانوا شغالين. مش متغيّر: المشروب مع المنيو (بيتعامل في حوار المنيو v98).
+- **لسه:** سطر اقتراح «تضيف مشروب/بطاطس؟» للأوردر الناقص.
+- Rollback: شيل 383 من `manifest.json`.
