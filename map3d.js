@@ -46,7 +46,7 @@
   }catch(e){} };
   if(mm.isStyleLoaded()) run(); else mm.once('load',run);
  }
- function setFree(){ S.free=true; clearTimeout(S.ft); S.ft=setTimeout(recenter,12000); }
+ function setFree(){ S.free=true; clearTimeout(S.ft); S.ft=setTimeout(function(){ S.free=false; },3500); }
  function recenter(){
   clearTimeout(S.ft); S.free=false; if(!S.map||!S.last) return;
   var d=S.last.drivers&&S.last.drivers[0]; if(!d) return;
@@ -111,7 +111,9 @@
    if(mb) mm.on('error',function(e){ var st=e&&e.error&&(e.error.status||e.error.statusCode); if(!S.fb&&(st===401||st===403||st===429)) toFree(); });
    if(mb) setTimeout(function(){ if(S.map===mm&&S.prov==='mapbox'&&!S.fb&&!mm.isStyleLoaded()&&!mm.loaded()) toFree(); },12000);
    addSwitch(root,o);
-   mm.on('dragstart',setFree); mm.on('rotatestart',setFree); mm.on('pitchstart',function(e){ if(e&&e.originalEvent) setFree(); }); mm.on('zoomstart',function(e){ if(e&&e.originalEvent) setFree(); });
+   S.cam=false; root.style.opacity='0'; root.style.transition='opacity .35s';
+   var show=function(){ try{ root.style.opacity='1'; }catch(e){} }; mm.once('idle',function(){ if(S.cam) show(); }); setTimeout(show,4000);
+   mm.on('dragstart',setFree);
    mm.on('error',function(e){ S.err=String(e&&e.error&&e.error.message||''); });
    if(o.shop&&o.shop.ll){
     var el=document.createElement('div'); el.className='b3-shop';
@@ -123,6 +125,7 @@
  }
  function update(st){
   S.last=st; var mm=S.map; if(!mm||!G()) return;
+  if(!S.cam&&st.drivers&&st.drivers[0]){ var d00=st.drivers[0]; try{ mm.jumpTo({center:[d00.ll[1],d00.ll[0]],zoom:17.6,pitch:52,bearing:0}); S.cam=true; if(mm.loaded()) mm.once('idle',function(){ try{ S.root.style.opacity='1'; }catch(e){} }); else mm.once('idle',function(){ try{ S.root.style.opacity='1'; }catch(e){} }); }catch(e){} }
   var seen={};
   (st.drivers||[]).forEach(function(d,i){
    seen[d.id]=1; var to=[d.ll[1],d.ll[0]], h=(d.heading==null||isNaN(d.heading))?null:Number(d.heading);
@@ -147,6 +150,7 @@
   var to=[d.ll[1],d.ll[0]]; m.setLngLat(to); if(S.lb[d.id]) S.lb[d.id].setLngLat(to);
   var h=(d.heading==null||isNaN(d.heading))?null:Number(d.heading);
   if(h!=null){ var p=S.hs==null?h:S.hs; while(h-p>180) h-=360; while(h-p<-180) h+=360; S.hs=p+(h-p)*0.06; S.ang=S.hs; try{ m.setRotation(S.hs); }catch(e){} }
+  if(!S.cam){ try{ mm.jumpTo({center:to,zoom:17.6,pitch:52,bearing:S.ang||0}); S.cam=true; }catch(e){} }
   if(!S.free) mm.jumpTo({center:to,bearing:S.ang||0});
  }
  function close(){
