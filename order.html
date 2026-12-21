@@ -173,6 +173,8 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .tl.hhsel{border-color:#1d4ed8;background:color-mix(in srgb,#1d4ed8 14%,var(--card));box-shadow:0 0 0 3px rgba(29,78,216,.25)}
 .tl.hhsel::after{content:"✓";position:absolute;top:4px;right:9px;font-weight:900;color:#1d4ed8}
 .pkt button.dis{opacity:.45}
+.pkt .pkh{flex:none;position:sticky;right:0;margin-left:-8px;padding:0 4px 0 22px;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--ok);font-size:26px;font-weight:900;line-height:1;cursor:pointer;animation:pkh 1s ease-in-out infinite}
+@keyframes pkh{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(6px);opacity:1}}
 @media(prefers-color-scheme:dark){.mnu:not(.on){background:linear-gradient(135deg,#2e2016,#2a1a12);color:#ffd9b8}}
 /* ===== metà e metà: layout a schede (come POS) ===== */
 #list>.hhbox{grid-column:1/-1}
@@ -637,6 +639,17 @@ function openCustom(id,size){
 function sgImg(p,n){var M2=window.BP_SUG_IMG||{},k=kind(p),l=k==='piadina'?'piadina':(isKeb(p)||k==='panino'?'kebab':'pizza');return M2[l+':'+String(n).toLowerCase()]||''}
 function tileH(cls,attr,icon,name,pr,sel){return '<button type="button" class="tl'+(cls?' '+cls:'')+(sel?' sel':'')+'" '+attr+'><span class="ic">'+icon+'</span><span class="nm">'+esc(name)+'</span>'+(pr||'')+'</button>'}
 function bdgH(n){return n?'<span class="bdg">'+n+'</span>':''}
+/* b38.361: la barra delle schede (Formaggi, Salumi, Verdure...) scorre di lato: freccia animata finche' c'e' altro da vedere; la posizione non torna all'inizio quando si tocca una scheda */
+function pktHint(bx,psl){
+  var k=bx.querySelector('.pkt');if(!k)return;
+  var a=k.querySelector('button.on');k.scrollLeft=psl;
+  if(a){var l=a.offsetLeft,r=l+a.offsetWidth;if(l<k.scrollLeft+8)k.scrollLeft=Math.max(0,l-30);else if(r>k.scrollLeft+k.clientWidth-44)k.scrollLeft=r-k.clientWidth+44}
+  var h=document.createElement('button');h.type='button';h.className='pkh';h.setAttribute('aria-label','Altre schede');h.textContent='›';
+  h.onclick=function(e){e.stopPropagation();k.scrollBy({left:Math.max(120,k.clientWidth*0.6),behavior:'smooth'})};
+  k.appendChild(h);
+  function up(){h.style.display=(k.scrollWidth-k.clientWidth-k.scrollLeft<=6)?'none':''}
+  k.addEventListener('scroll',up,{passive:true});up();
+}
 function drawCustom(){
   var p=S.p;if(!hhGroup().some(function(x){return String(x.id)===S.cur}))setCur(p.id);var cp=prod(S.cur)||p,base=ings(cp),bn=base.map(norm),K=xk(cp),L=xlist(K),secs=[],nl=noteList(cp),h='';
   if(L){L.forEach(function(s){secs.push([s.g,(s.i||[]).map(function(x){return x[0]})])})}
@@ -675,7 +688,8 @@ function drawCustom(){
   if(hm&&S.tab!=='__hh') h+='<div class="hhs">🍕 '+esc(hhText())+'</div>';
   h+='<div class="pkf"><div class="tot g"><span>Totale</span><span>'+euro(price)+'</span></div>';
   h+='<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="q2"><button data-q="-1">−</button><b>'+S.qty+'</b><button data-q="1">+</button></div><button class="btn g" id="sadd" style="flex:1">'+(S.hmode?'✔ Fatto':'✅ Aggiungi all\'ordine')+'</button></div></div>';
-  var bx=$('sbox'),st=bx.scrollTop; bx.innerHTML=h; bx.scrollTop=S.rs?0:st; S.rs=false;
+  var bx=$('sbox'),st=bx.scrollTop,po=bx.querySelector('.pkt'),psl=po?po.scrollLeft:0; bx.innerHTML=h; bx.scrollTop=S.rs?0:st; S.rs=false;
+  try{pktHint(bx,psl)}catch(_){}
 }
 
 /* ---- metà e metà / più gusti ---- */
@@ -902,7 +916,7 @@ function upd(){
   $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(lineOff(l).length?'<div class="err">⛔ '+esc(lineOff(l).join(', '))+' esaurito: toglilo dall’ordine e riaggiungilo scegliendo un’alternativa.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,disc=pvDisc(),net=Math.max(0,sub()-disc),fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   var dl=(disc>0&&PV&&PV.discount_lines||[]).map(function(x){return '<div class="tot pvl"><span>🏷️ '+esc(pvLabel(x.name))+'</span><span>− '+euro(Math.abs(Number(x.price||0)))+'</span></div>'}).join('');
-  $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="mut" style="font-size:13px;margin-top:8px">Consegna '+euro(fee)+' per ordini inferiori a '+euro(M.free_from)+'</div>':'');
+  $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="offb" style="margin-top:10px"><b>Perché '+euro(fee)+' di consegna?</b><br>Per ordini sotto '+euro(M.free_from)+' la consegna costa '+euro(fee)+'. Ti mancano <b>'+euro(Number(M.free_from)-net)+'</b> per averla gratis. Il ritiro in pizzeria è sempre gratuito.</div>':'');
   pvSched();pgPaint();encPaint();
   paintBar();updBadges();
 }
