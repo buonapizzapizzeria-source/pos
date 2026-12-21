@@ -83,7 +83,7 @@
    if(k === 'app' || paid) L.push('', '✅ *Già pagato*');
    else if(tot > 0) L.push('', '💶 *Totale da pagare:* ' + eur2(tot), k === 'card' ? '_(pagamento con carta)_' : '_Se può, prepari l\'importo esatto._');
    var tu = ''; try{ if(typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
-   if(tu) L.push('', '📍 *Mi segua in tempo reale:*', tu);
+   if(tu) L.push('', '📍 *Mi segua in tempo reale:*', tu, '👉 Apra il link e tocchi *«Sono qui»*: così trovo la sua porta esatta.');
    L.push('', 'Se qualcosa non torna, mi scriva o mi chiami. Grazie! 🙏');
   }
   return L.join('\n');
@@ -93,7 +93,7 @@
   var tx = kind === 'here' ? 'Buonasera, sono il fattorino di ' + brand() + ': sono qui sotto con il suo ordine.' : 'Buonasera, sono il fattorino di ' + brand() + ': sono in arrivo con il suo ordine, tra pochi minuti.';
   if(kind !== 'here'){ try{ tx += ' ' + orderBrief(o); }catch(e){} }
   var tu = ''; try{ if(kind !== 'here' && typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
-  if(tu) tx += ' Può seguirmi qui: ' + tu;
+  if(tu) tx += ' Può seguirmi qui: ' + tu + ' (tocchi «Sono qui» nella pagina così trovo la sua porta esatta)';
   return 'sms:' + String(o.phone || '').replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent(tx);
  }
  function nextText(d){ var o = d.o; return 'Prossima consegna: ' + (o.customer_name || 'cliente') + ', ' + o.address + (d.t !== 'subito' ? ', alle ' + d.t : ', subito') + '.'; }
