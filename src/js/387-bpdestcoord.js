@@ -31,7 +31,7 @@
  };
  async function autoGeo(id){
   var o=findOrder(id); if(!o||!o.address||o.dest_lat!=null) return;
-  var t=''; try{ t=localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
+  var t=''; try{ t=(window.TemplateConfig&&TemplateConfig.get('maps.mapboxToken',''))||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
   if(!/^pk\./.test(t)) return;
   try{
    var a=''; try{ a=normalizeDeliveryAddress(o.address); }catch(e){ a=String(o.address); }

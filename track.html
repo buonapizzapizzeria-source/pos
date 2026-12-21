@@ -274,7 +274,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b388'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b390'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -457,6 +457,7 @@ function lmHide(){ if(LM.live){ LM.live.stop(); LM.live = null; } if(LM.raf){ ca
 window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
 async function liveMap0(o){
+  if(o && o.mb && /^pk\./.test(o.mb)){ try{ window.BP_MAPBOX_TOKEN = o.mb; }catch(e){} }
   var d = o && o.status === 'In consegna' && o.live_on !== false && o.driver && o.driver.lat != null ? o.driver : null;
   if(!d){ lmHide(); return; }
   if(!LM.div){

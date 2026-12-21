@@ -518,3 +518,6 @@ GitHub push-protection رفض ملف فيه توكن Mapbox (حتى pk.)، ود�
 
 ## D451 — إحداثيات الوجهة المخزّنة (b38.389)
 المشكلة: Nominatim تقريبي والسواق بيستخدم جوجل مابس. الحل: عمودان orders.dest_lat/dest_lng (migration dest_coords_01 اتنفّذت بموافقة المالك، Rollback في sql/dest_coords_01_rollback.sql) + dest_ll في get_order_tracking. الكاشير: 📌 لصق إحداثيات أو رابط جوجل الطويل (الرابط القصير مستحيل يتحلّل من المتصفح)، وتلقائي Mapbox Geocoding (relevance≥0.7) عند In consegna لو التوكن متخزّن على الجهاز. الزبون: dest_ll لها أولوية على Nominatim، و«Sono qui» أعلى منها. البطارية: أغلب الاستهلاك من Traccar (دقة Massima + كل ثانية + CPU awake) — ينصح بتخفيفه خارج التوصيل.
+
+## D452 — توكن Mapbox مركزي (b38.390)
+shop_settings بيقبل صف 'main' بس (check)، والمزامنة بتكتب data كاملة، فالتوكن بقى قسم maps.mapboxToken في TemplateConfig (SYNC). الكاشير اللي عنده التوكن في localStorage بيرفعه تلقائياً (seedTok). get_order_tracking بيرجّع 'mb' (migration dest_coords_02 اتنفّذت بموافقة المالك، Rollback: sql/dest_coords_02_rollback.sql). مفيش توكن في الريبو (GitHub push protection).
