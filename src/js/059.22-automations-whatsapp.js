@@ -229,7 +229,7 @@ async function onStatus(id,newSt,oldSt){
  'Pronto':deliv?'✅ il tuo ordine #'+o.id+' è pronto, parte a breve!':'✅ il tuo ordine #'+o.id+' è pronto, puoi passare a ritirarlo.',
  'In consegna':'🛵 il fattorino è in arrivo con il tuo ordine #'+o.id+'!'}[newSt];
  if(!body) return;
- var msg=hi+body+(link&&newSt!=='Pronto'?' Seguilo qui: '+link:'')+promoLine();
+ var msg=hi+body+(link&&newSt!=='Pronto'?' Seguilo qui: '+link+(newSt==='In consegna'?'\n\n📍 Apri il link e tocca «Sono qui»: così il fattorino trova la tua porta esatta.':''):'')+promoLine();
  toast('st:'+o.id+':'+newSt,'#'+o.id+' → '+newSt+' · '+(n||o.phone),'📲 Invia',function(){wa(o,msg)});
 }
 if(typeof bpAddStatusLayer === 'function') bpAddStatusLayer(20, async function(id,st,next){

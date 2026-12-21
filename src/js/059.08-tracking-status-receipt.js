@@ -33,7 +33,7 @@ async function sendTrackingLink(o){
  if(!url){ alert('Manca la colonna track_token.\nEsegui 01_tracking.sql in Supabase → SQL Editor, poi riprova.'); return; }
  if(isPrivateUrl(url)){ alert('Il link punta a un indirizzo locale (' + url.split('/track.html')[0] + ') e il cliente non potrebbe aprirlo.\n\nIl Responsabile deve impostare l\'indirizzo pubblico di track.html in ⚙️ Automazioni → Indirizzo pubblico.'); return; }
  var name = String(o.customer_name||'').split(' ')[0];
- var msg = 'Ciao' + (name?' '+name:'') + '! 🍕 Segui il tuo ordine #' + o.id + ' da '+bpBrandName()+' qui: ' + url;
+ var msg = 'Ciao' + (name?' '+name:'') + '! 🍕 Segui il tuo ordine #' + o.id + ' da '+bpBrandName()+' qui: ' + url + '\n\n📍 Apri il link e tocca «Sono qui»: così il fattorino trova la tua porta esatta.';
  window.open('https://wa.me/' + waPhone(o.phone) + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
