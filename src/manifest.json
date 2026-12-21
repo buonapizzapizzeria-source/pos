@@ -3095,7 +3095,22 @@
    "open": "<script id=\"bpOrderSuggestJs\">",
    "tail": "</script>\n"
   },
-    {"type":"script","files":["js/385-bpautosharegps.js"],"open":"<script id=\"bpAutoShareGpsJs\">","tail":"</script>\n"},
+  {
+   "type": "script",
+   "files": [
+    "js/385-bpautosharegps.js"
+   ],
+   "open": "<script id=\"bpAutoShareGpsJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/386-bpcustomerdisplay.js"
+   ],
+   "open": "<script id=\"bpCustomerDisplayJs\">",
+   "tail": "</script>\n"
+  },
   {
    "type": "html",
    "files": [
