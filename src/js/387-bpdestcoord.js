@@ -45,4 +45,23 @@
  }
  if(typeof bpAddStatusLayer==='function') bpAddStatusLayer(40,async function(id,st,next){ await next(); if(st==='In consegna') autoGeo(id); });
  window.bpParseLL=parseLL;
+ /* b38.399: quando il cliente tocca «Sono qui» la posizione arriva SUBITO al cassiere/autista (controllo ogni 3 s, solo con ordini In consegna e app visibile) */
+ var busyW=false;
+ async function watch(){
+  if(busyW||document.hidden||typeof sb==='undefined'||!sb) return;
+  var app=document.getElementById('app'); if(!app||app.classList.contains('hidden')) return;
+  var ids=[]; try{ ids=(orders||[]).filter(function(o){ return String(o.status||'')==='In consegna'||(typeof normStatus==='function'&&normStatus(o.status)==='In consegna'); }).map(function(o){ return o.id; }); }catch(e){}
+  if(!ids.length) return; busyW=true;
+  try{
+   var r=await sb.from('orders').select('id,dest_lat,dest_lng').in('id',ids);
+   var ch=0; (r.data||[]).forEach(function(x){ var o=findOrder(x.id); if(!o) return; if(Number(o.dest_lat)!==Number(x.dest_lat)||Number(o.dest_lng)!==Number(x.dest_lng)){ o.dest_lat=x.dest_lat; o.dest_lng=x.dest_lng; ch++; } });
+   if(ch){
+    try{ renderOrders(); }catch(e){} try{ if(window.__bpDrRender) window.__bpDrRender(); }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(e){}
+    try{ if(typeof toast==='function') toast('📍 Il cliente ha inviato la posizione esatta'); }catch(e){}
+   }
+  }catch(e){}
+  busyW=false;
+ }
+ setInterval(watch,3000);
 })();
