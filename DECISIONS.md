@@ -474,3 +474,7 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - `bpAddTabLayer(5)` بيحفظ آخر تاب في sessionStorage (`bp_last_tab`) وبعد الـReload (لما #app يظهر والـnav يتبني) بيرجع `switchTab(saved)` — بس للـreload/نفس الجلسة، مش لفتح جديد.
 - `restaurant.shopLat/shopLng` (45.30045, 9.41813 = Via Libertà، Lodi Vecchio، من OSM؛ رقم 29 مش موجود فالنقطة تقريبية على الشارع) للعلامة على الخريطة. ملحوظة: `restaurant.lat/lng` (45.3144, 9.4989) بتشاور على Lodi وليس Lodi Vecchio، وبيستخدمها giro-engine وTPL_CENTER — محتاج قرار منه قبل التغيير.
 - `#drDiag`: «mappa vettoriale attiva» أو «mappa a immagini (السبب)». مهلة الـvector 15 ثانية، و`load` بيعدّ نجاح. sw v663 / sw-order v399.
+
+## D439 — b38.377: خريطة 3D
+- ملف مستقل `map3d.js` (API: BPMap3D.open/update/recenter/theme/close) فوق نفس مكان خريطة Leaflet: MapLibre GL 4.7.1 + style liberty (OpenFreeMap) بمباني fill-extrusion، pitch 62، bearing = اتجاه الموتوسيكل، markers مسطحة على الأرض (rotationAlignment/pitchAlignment=map) + اسم + صورة المحل (+ بيت ومسار الزبون). Ricentra والثيم والـ2D بنفس أزرار تحت الخريطة. لو WebGL مش موجود بيظهر سبب في سطر التشخيص ويفضل 2D.
+- مفيش SQL ولا مفاتيح. الخريطة 2D فضلت كما هي. sw v664 (map3d.js + shop.jpg في الـprecache) / sw-order v400.
