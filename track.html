@@ -151,6 +151,7 @@ var TPL_ENG = {phrases:TPL.get('engage.phrases',true)!==false, facts:TPL.get('en
 function noLoyFor(type){ return !TPL.feature('loyaltyCard') || (!TPL_LOYDEL && /consegna/i.test(String(type||''))); }
 TPL.applyBranding({title:'Il tuo ordine'});
 var token = new URLSearchParams(location.search).get('t') || '';
+window.__bpMapBumpC = function(k){ try{ sb.rpc('bump_map_usage', {p_kind: k}).then(function(){}, function(){}); }catch(e){} };
 var root = document.getElementById('root');
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -274,7 +275,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b392'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b403'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -598,14 +599,26 @@ async function liveMap0(o){
   if(LM.dest && Date.now() - (LM.rtAt || 0) > 8000 && (!LM.rtPt || lmDist(LM.rtPt, pt) > 25)){
     LM.rtAt = Date.now(); LM.rtPt = pt;
     try{
-      var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson');
-      var rj = await rr2.json(), rt = rj && rj.routes && rj.routes[0];
+      /* Mapbox Directions (traffico + sensi unici) al massimo ogni 30 s; altrimenti/errore -> OSRM */
+      var rt = null, viaMb = false, mbt = window.BP_MAPBOX_TOKEN;
+      if(mbt && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) > 30000){
+        LM.mbDirAt = Date.now();
+        try{
+          var md = await fetch('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson&access_token=' + encodeURIComponent(mbt));
+          if(md.status === 401 || md.status === 403 || md.status === 429) LM.noMbDir = true;
+          var mj = await md.json(); if(mj && mj.routes && mj.routes[0]){ rt = mj.routes[0]; viaMb = true; window.__bpMapBumpC('dir'); }
+        }catch(e){}
+      }
+      if(!rt){
+        var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson');
+        var rj = await rr2.json(); rt = rj && rj.routes && rj.routes[0];
+      }
       if(rt){
         var ll = rt.geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
-        var raw = Math.max(rt.duration * 1.7, rt.distance / 6.1), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
+        var raw = Math.max(rt.duration * (viaMb ? 1.25 : 1.7), rt.distance / 6.1), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
         if(cur != null && nsec > cur) nsec = cur + Math.min(nsec - cur, 15); /* ما يطلعش فجأة: يزيد بالتدريج */
         LM.etaS = nsec; LM.etaT = Date.now(); lmEtaPaint(); var ee = document.getElementById('lvEta'); if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';

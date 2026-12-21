@@ -106,6 +106,7 @@
    var c=(o.center||(o.shop&&o.shop.ll)||[45.3004,9.4181]);
    var mb=S.prov==='mapbox';
    if(mb){ try{ mapboxgl.accessToken=tok(); }catch(e){} }
+   if(mb){ try{ (window.bpMapBump||window.__bpMapBumpC||function(){})('load'); }catch(e){} }
    var mm=new (G()).Map({container:root,style:mb?(S.dark?MBS.dark:MBS.light):STYLE,center:[c[1],c[0]],zoom:17.6,pitch:52,bearing:0,maxPitch:75,attributionControl:{compact:true},pitchWithRotate:true});
    S.map=mm; if(!mb) paint(mm,S.dark);
    if(mb) mm.on('error',function(e){ var st=e&&e.error&&(e.error.status||e.error.statusCode); if(!S.fb&&(st===401||st===403||st===429)) toFree(); });
