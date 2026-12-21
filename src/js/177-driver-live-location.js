@@ -160,12 +160,12 @@
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   watchId=navigator.geolocation.watchPosition(function(pos){
    lastPos=pos;
-   if(Date.now()-lastSent<4000) return;
+   if(Date.now()-lastSent<1800) return;
    push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
    if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
    else setMsg('⚠️ Segnale GPS debole…');
-  },{enableHighAccuracy:true,maximumAge:2000,timeout:25000});
+  },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
  }
  function start(){
   if(sharing) return;
@@ -173,7 +173,8 @@
   sharing=true; try{ localStorage.setItem(LKEY,'1'); }catch(e){}
   watchGps();
   /* se l'autista sta fermo il GPS non scatta: rinvio periodico dell'ultima posizione */
-  hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>20000) push(lastPos,true); },15000);
+  hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>5000) push(lastPos,true); },3000);
+  window.__bpDrvResume=function(){ if(!sharing) return; getWake(); watchGps(); if(lastPos) push(lastPos,true); };
   getWake(); paint(); setMsg('Attivazione GPS…');
  }
  function stop(silent){
@@ -295,7 +296,7 @@
  }
  function glide(mk,b,gps){
   var a=mk.getLatLng(); a=[a.lat,a.lng]; if(mk._gl) cancelAnimationFrame(mk._gl); heading(mk,a,b,gps);
-  var t0=performance.now(), dur=3000;
+  var t0=performance.now(), gp=mk._fx?t0-mk._fx:3000, dur=Math.max(1500,Math.min(6000,gp*1.08)); mk._fx=t0;
   (function step(t){ var k=Math.min(1,(t-t0)/dur); mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]); follow(); if(k<1) mk._gl=requestAnimationFrame(step); else mk._gl=0; })(t0);
  }
  function drawMap(list){
@@ -353,7 +354,7 @@
   });
  } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
  setInterval(diag,3000);
- setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },2500);
+ setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },1500);
 })();
 
 /* b38.376: dopo un Refresh si resta sulla stessa schermata (non si torna a «Nuovo») */
@@ -370,3 +371,6 @@
   },500);
  }
 })();
+
+/* b38.379: quando l'app torna in primo piano si riavvia subito il GPS e si invia la posizione */
+document.addEventListener('visibilitychange',function(){ try{ if(!document.hidden && window.__bpDrvResume) window.__bpDrvResume(); }catch(e){} });
