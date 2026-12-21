@@ -267,6 +267,14 @@ function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * 
 function lmThemeGet(){ try{ return localStorage.getItem('bp_lm_theme') === 'light' ? 'light' : 'dark'; }catch(e){ return 'dark'; } }
 function lmThemeSet(v){ try{ localStorage.setItem('bp_lm_theme', v); }catch(e){} lmThemeApply(); }
 function lmTools(){ var t = document.getElementById('lvTools'); if(!t){ t = document.createElement('div'); t.id = 'lvTools'; var w = document.getElementById('lvMap').parentNode; w.parentNode.insertBefore(t, w.nextSibling); } return t; }
+function bpShopInfo(){
+  try{ var T=window.TemplateConfig; if(!T||!T.get) return null;
+   var la=Number(T.get('restaurant.shopLat',0)||0), ln=Number(T.get('restaurant.shopLng',0)||0);
+   if(!(la&&ln)){ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.ll){ la=c.ll[0]; ln=c.ll[1]; } }
+   if(!(la&&ln)) return null;
+   return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
+  }catch(e){ return null; } }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b377'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -334,7 +342,21 @@ function lmBase(map){
   }catch(e){}
   return lmRaster(map);
 }
-function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ var mm = LM.tl && LM.tl.getMaplibreMap && LM.tl.getMaplibreMap(); if(mm){ bpVecTheme(mm, !l); } else if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
+function lm3dBtn(){
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'lv-tb'; b.id = 'lv3d'; b.textContent = '🧭 3D'; LM.b3 = b;
+  b.onclick = function(){
+    if(window.BPMap3D && BPMap3D.isOpen()){ BPMap3D.close(); return; }
+    b.textContent = '⏳ 3D…';
+    bp3dLoad().then(function(){ return BPMap3D.open({host: document.getElementById('lvMap'), dark: lmThemeGet() !== 'light', pin: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot">' + document.querySelector('#lvMap .lv-sc').outerHTML + '</div></div>', shop: bpShopInfo(), center: LM.pos || LM.cur, onClose: function(){ b.textContent = '🧭 3D'; }}); })
+      .then(function(){ b.textContent = '🗺️ 2D'; lm3dSend(); }).catch(function(e){ b.textContent = '🧭 3D'; var st = document.getElementById('lvBt'); if(st) st.textContent = '3D non disponibile'; });
+  };
+  lmTools().appendChild(b);
+}
+function lm3dSend(){
+  if(!(window.BPMap3D && BPMap3D.isOpen()) || !LM.cur) return;
+  BPMap3D.update({drivers: [{id: 'drv', name: '🛵 Fattorino', ll: LM.cur, heading: LM.ang}], dest: LM.dest || null, route: LM.line ? LM.line.getLatLngs().map(function(p){ return [p.lat, p.lng]; }) : null});
+}
+function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ if(window.BPMap3D && BPMap3D.isOpen()) BPMap3D.theme(!l); var mm = LM.tl && LM.tl.getMaplibreMap && LM.tl.getMaplibreMap(); if(mm){ bpVecTheme(mm, !l); } else if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
 function lmHide(){ if(LM.raf){ cancelAnimationFrame(LM.raf); LM.raf = 0; } if(LM.div) LM.div.style.display = 'none'; }
 window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
@@ -376,7 +398,7 @@ async function liveMap0(o){
     LM.th = document.createElement('button'); LM.th.type = 'button'; LM.th.id = 'lvTh'; LM.th.setAttribute('aria-label', 'Tema mappa');
     LM.th.className = 'lv-tb';
     LM.th.onclick = function(){ lmThemeSet(lmThemeGet() === 'light' ? 'dark' : 'light'); };
-    lmTools().appendChild(LM.th); lmThemeApply(); setTimeout(lmThemeApply, 600); setTimeout(lmThemeApply, 2500);
+    lmTools().appendChild(LM.th); lm3dBtn(); lmThemeApply(); setTimeout(lmThemeApply, 600); setTimeout(lmThemeApply, 2500);
     LM.mk = L.marker(pt, {icon: L.divIcon({className: '', html: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>', iconSize: [46, 46], iconAnchor: [23, 23]}), zIndexOffset: 1000}).addTo(LM.map);
     LM.cur = pt; LM.pos = pt; LM.fixAt = performance.now();
     LM.free = false;
@@ -385,7 +407,7 @@ async function liveMap0(o){
     var lmc = LM.map.getContainer(); lmc.addEventListener('wheel', lmFree, {passive: true}); lmc.addEventListener('touchstart', function(e){ if(e.touches && e.touches.length > 1) lmFree(); }, {passive: true});
     LM.re = document.createElement('button'); LM.re.type = 'button'; LM.re.id = 'lvRe'; LM.re.innerHTML = '🎯 <span>Ricentra</span>';
     LM.re.className = 'lv-tb';
-    LM.re.onclick = function(){ clearTimeout(LM.ft); LM.free = false; LM.map.flyTo(LM.pos || LM.cur || pt, Math.max(LM.map.getZoom(), 16), {duration: .9}); };
+    LM.re.onclick = function(){ clearTimeout(LM.ft); LM.free = false; if(window.BPMap3D && BPMap3D.isOpen()) BPMap3D.recenter(); LM.map.flyTo(LM.pos || LM.cur || pt, Math.max(LM.map.getZoom(), 16), {duration: .9}); };
     lmTools().appendChild(LM.re);
   } else {
     /* scorrimento continuo del motorino (come una mappa di navigazione): velocita' costante fino al punto successivo */
@@ -428,6 +450,7 @@ async function liveMap0(o){
     var xb = nr.querySelector('.x'); if(xb) xb.onclick = function(){ LM.nearX = true; nr.style.display = 'none'; };
     nr.style.display = (lv && !LM.nearX) ? 'block' : 'none';
   }
+  lm3dSend();
   var age = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 1000));
   var stEl = document.getElementById('lvSt');
   function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
