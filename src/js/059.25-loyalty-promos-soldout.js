@@ -612,9 +612,11 @@ function offIn(base, rem, add, src){
 function partsOf(name){
  var g = null; S(function(){ g = bpGustiInfo(name); });
  if(!g) return null;
- return g.parts.map(function(p){
+ return g.parts.map(function(p, i){
  var m = String(p).match(/^(.*?)\s*\[(.*)\]\s*$/);
- return m ? {n: m[1].trim(), mods: modsParse(m[2].split(','))} : {n: String(p).trim(), mods: {rem: [], add: []}};
+ if(m) return {n: m[1].trim(), mods: modsParse(m[2].split(','))};
+ /* b38.366: i livelli gusti separano le modifiche [senza X, +Y] in g.mods[i]: senza questo il «Senza» / la sostituzione di una meta' non toglieva mai l'avviso «esaurito» */
+ return {n: String(p).trim(), mods: modsParse((g.mods && g.mods[i]) || [])};
  });
 }
 function cartIssues(it){
