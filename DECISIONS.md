@@ -345,3 +345,9 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - التسعير: السيرفر (`create_online_order`) بيجمع سعر كل إضافة في كل جزء، فالعجينة بتتكتب على **الجزء الأول بس** عشان تتدفع مرة واحدة (زي الكاشير)، وملاحظة «Impasto … su tutta la pizza» بتتضاف للصنف عشان المطبخ يفهمها لكل البيتزا. خصم المخزون في الكاشير (`usageFor`) بيقرا العجينة من الاسم كله فبيحسبها صح.
 - ما اتغيّرتش القاعدة ولا العقد. Baby أونلاين: السيرفر بيحوّل أي حجم مش Maxi لـNormale، فمحتاج تعديل `create_online_order` (موافقة صريحة + Rollback).
 - Rollback: Revert للـPR (order.html بس). sw v638 / sw-order v374.
+
+## D413 — b38.352: Baby أونلاين (order.html + create_online_order)
+- القياس: الكاشير فيه Baby (نفس سعر Normale، وبيخصم 85% من المخزون) والأونلاين ما كانش فيه.
+- الدالة: `create_online_order` بقت تقبل `size:'Baby'` للبيتزا بس (غير كده `BAD_ITEM`)، بنفس سعر Normale، وبتسجل السطر `size='Baby'` في `order_items` (فالمخزون بيخصم 85% من D411). Baby مع Menu مرفوض. اتنفذت بعد موافقة «نفّذ»، والـRollback في `sql/online_baby_01_rollback.sql`.
+- الصفحة: زرار «👶 Baby» جنب Normale/Maxi للبيتزا العادية بس (مش في نص-نص). مع Senza glutine أو Menu بيتلغي، والبروموهات بتعتبره Normale زي السيرفر.
+- Rollback: Revert للـPR، والدالة القديمة من ملف الـRollback.
