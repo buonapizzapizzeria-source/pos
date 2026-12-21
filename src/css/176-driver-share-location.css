@@ -48,3 +48,5 @@ html.bp-dark #drTools button,body.dark-mode #drTools button{background:#1b2236;c
 /* b38.375: il reset globale max-width:100% azzerava i marker Leaflet (pannelli larghi 0) */
 #drMap .leaflet-marker-icon,#drMap .leaflet-marker-icon *,#drMap .leaflet-tooltip,#drMap .leaflet-tooltip *,#drMap .leaflet-pane,#drMap .leaflet-popup,#drMap .leaflet-popup *{max-width:none}
 #drMap .bp-drv-tip{width:max-content}
+
+#drDiag{flex-basis:100%;font:700 12px system-ui;opacity:.7;padding:0 4px}

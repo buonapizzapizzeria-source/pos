@@ -41,7 +41,9 @@
       postalCode: "26855",
       addressSuffix: "Lodi Vecchio LO, Italia",
       lat: 45.3144,
-      lng: 9.4989
+      lng: 9.4989,
+      shopLat: 45.30045,
+      shopLng: 9.41813
     },
     locale: { currency: "€", language: "it", timezone: "Europe/Rome" },
     backend: {

@@ -469,3 +469,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - السبب الجذري لاختفاء الموتوسيكل/اسم السواق/صورة المحل في تاب الأوتيستي: قاعدة عامة `:where(main,.pk,.modal-backdrop) :where(div,…){max-width:100%}` بتخلي عناصر Leaflet (داخل panes عرضها 0) عرضها 0. اتحلت بـ`#drMap … {max-width:none}` + `width:max-content` للتولتيب واللابل.
 - الخريطة الـvector: ثيم غامق مرسوم بـsetPaintProperty (أرضية/ماء/حدائق/مباني/طرق/حروف) بدل CSS filter على WebGL؛ `bpVecGuard` لو ما رسمتش (idle) خلال 9 ثواني أو WebGL فشل بترجع لتايلات الصور تلقائياً.
 - `config/brand/shop.jpg` (قص مربع 480px لواجهة المحل) تظهر على الخريطة، و`shop-inside.jpg` للاستخدام لاحقاً. sw v662 / sw-order v398.
+
+## D438 — b38.376: Refresh على نفس التاب + موقع المحل + تشخيص الخريطة
+- `bpAddTabLayer(5)` بيحفظ آخر تاب في sessionStorage (`bp_last_tab`) وبعد الـReload (لما #app يظهر والـnav يتبني) بيرجع `switchTab(saved)` — بس للـreload/نفس الجلسة، مش لفتح جديد.
+- `restaurant.shopLat/shopLng` (45.30045, 9.41813 = Via Libertà، Lodi Vecchio، من OSM؛ رقم 29 مش موجود فالنقطة تقريبية على الشارع) للعلامة على الخريطة. ملحوظة: `restaurant.lat/lng` (45.3144, 9.4989) بتشاور على Lodi وليس Lodi Vecchio، وبيستخدمها giro-engine وTPL_CENTER — محتاج قرار منه قبل التغيير.
+- `#drDiag`: «mappa vettoriale attiva» أو «mappa a immagini (السبب)». مهلة الـvector 15 ثانية، و`load` بيعدّ نجاح. sw v663 / sw-order v399.

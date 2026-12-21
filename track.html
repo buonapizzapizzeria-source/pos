@@ -273,7 +273,7 @@ function bpShopMarker(map){
     var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
     function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
     function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:500,interactive:false}).addTo(map); }
-    var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
+    var la=Number(T.get('restaurant.shopLat',0)||0), ln=Number(T.get('restaurant.shopLng',0)||0);
     if(la&&ln) return put([la,ln]);
     var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
     try{ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.q===q&&c.ll) return put(c.ll); }catch(e){}

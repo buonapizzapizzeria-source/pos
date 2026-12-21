@@ -28,13 +28,13 @@
  function loadVec(){
   window.__bpVecTried=1;
   return new Promise(function(res){
-   var done=false; function fin(){ if(!done){ done=true; res(); } }
-   try{ var gl=document.createElement('canvas'); if(!(gl.getContext('webgl2')||gl.getContext('webgl'))) return fin(); }catch(e){ return fin(); }
-   setTimeout(fin,7000);
+   var done=false; function fin(w){ if(w&&!window.__bpVecWhy) window.__bpVecWhy=w; if(!done){ done=true; res(); } }
+   try{ var gl=document.createElement('canvas'); if(!(gl.getContext('webgl2')||gl.getContext('webgl'))) return fin('WebGL non disponibile'); }catch(e){ return fin('WebGL errore'); }
+   setTimeout(function(){ fin('librerie lente (>12s)'); },12000);
    var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
    var a=document.createElement('script'); a.src='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-   a.onload=function(){ var b=document.createElement('script'); b.src='https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'; b.onload=fin; b.onerror=fin; document.head.appendChild(b); };
-   a.onerror=fin; document.head.appendChild(a);
+   a.onload=function(){ var b=document.createElement('script'); b.src='https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'; b.onload=function(){ fin(); }; b.onerror=function(){ fin('plugin non caricato'); }; document.head.appendChild(b); };
+   a.onerror=function(){ fin('maplibre non caricato'); }; document.head.appendChild(a);
   });
  }
  function bpShopMarker(map){
@@ -43,7 +43,7 @@
      var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
      function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
      function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:500,interactive:false}).addTo(map); }
-     var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
+     var la=Number(T.get('restaurant.shopLat',0)||0), ln=Number(T.get('restaurant.shopLng',0)||0);
      if(la&&ln) return put([la,ln]);
      var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
      try{ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.q===q&&c.ll) return put(c.ll); }catch(e){}
@@ -99,12 +99,13 @@
   }catch(e){} };
   if(mm.isStyleLoaded()) run(); else mm.once('load',run);
  }
+ function diag(){ var d=$('drDiag'); if(!d) return; var w=window.__bpVecWhy; d.textContent='🗺️ '+(w==='ok'?'mappa vettoriale attiva':'mappa a immagini'+(w?' ('+w+')':'')); }
  function bpVecGuard(map,v,onFallback){
   try{ var mm=v.getMaplibreMap&&v.getMaplibreMap(); if(!mm) return onFallback();
-   var ok=false; mm.on('idle',function(){ ok=true; });
-   mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||''); if(!ok&&/webgl|context|style|Failed to fetch.*style/i.test(m)) onFallback(); });
-   setTimeout(function(){ if(!ok) onFallback(); },9000);
-  }catch(e){ onFallback(); } }
+   var ok=false; function good(){ ok=true; window.__bpVecWhy='ok'; diag(); } mm.on('idle',good); mm.on('load',good);
+   mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||e&&e.message||''); window.__bpVecErr=m.slice(0,80); if(!ok&&/webgl|context|style|Failed to fetch|Forbidden|Not Found|NetworkError/i.test(m)&&!/sprite|glyph|image/i.test(m)){ window.__bpVecWhy='errore: '+m.slice(0,60); onFallback(); } });
+   setTimeout(function(){ if(!ok){ window.__bpVecWhy='nessun disegno entro 15s'+(window.__bpVecErr?' · '+window.__bpVecErr:''); onFallback(); } },15000);
+  }catch(e){ window.__bpVecWhy='eccezione: '+String(e&&e.message||e).slice(0,50); onFallback(); } }
  function tiles(m){
   if(window.maplibregl && L.maplibreGL){ try{
    var v=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(m); tl=v; var gone=false;
@@ -286,7 +287,7 @@
   mb.style.display='block';
   if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:19}); tiles(map); bpShopMarker(map); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
-   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button>'; mb.insertAdjacentElement('afterend',tb); }
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=recenter; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
   var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
   map.invalidateSize();
@@ -333,5 +334,21 @@
    return r;
   });
  } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
+ setInterval(diag,3000);
  setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },2500);
+})();
+
+/* b38.376: dopo un Refresh si resta sulla stessa schermata (non si torna a «Nuovo») */
+(function(){
+ if(window.__bpTabKeep) return; window.__bpTabKeep=1;
+ var K='bp_last_tab', saved=null; try{ saved=sessionStorage.getItem(K); }catch(e){}
+ if(typeof bpAddTabLayer==='function') bpAddTabLayer(5,function(name,next){ try{ if(name) sessionStorage.setItem(K,name); }catch(e){} return next(name); });
+ if(saved && saved!=='new'){
+  var n=0, iv=setInterval(function(){ n++;
+   var app=document.getElementById('app');
+   if(app && !app.classList.contains('hidden') && document.querySelector('[data-tab]') && typeof switchTab==='function'){
+    clearInterval(iv); setTimeout(function(){ try{ switchTab(saved); }catch(e){} },900);
+   } else if(n>80) clearInterval(iv);
+  },500);
+ }
 })();
