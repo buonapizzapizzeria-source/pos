@@ -397,18 +397,30 @@ function lmEtaRem(){ return LM.etaS == null ? null : Math.max(0, LM.etaS - (Date
 function lmEtaPaint(){ var r = lmEtaRem(), em = document.getElementById('lvEm'); if(r == null || !em) return; em.textContent = Math.max(1, Math.ceil(r / 60)); }
 setInterval(lmEtaPaint, 1000);
 function lmHere(){
-  var hb = LM.hb, bb = document.getElementById('lvHereBtn');
-  function txt(t){ if(hb) hb.textContent = t; if(bb) bb.textContent = t; }
-  if(!navigator.geolocation){ txt('GPS non disponibile'); return; }
-  txt('⏳ Cerco la tua posizione…');
-  navigator.geolocation.getCurrentPosition(function(p){
-    LM.destGps = 1; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
-    try{ if(LM.hm) LM.hm.setLatLng(LM.dest); else LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
-    try{ sb.rpc('set_order_dest', {p_token: token, p_lat: LM.dest[0], p_lng: LM.dest[1]}).then(function(){}, function(){}); }catch(e){}
-    txt('✅ Posizione inviata: il fattorino arriva da te'); var hw = document.getElementById('lvHere'); if(hw) hw.classList.add('done');
-    lm3dSend();
-  }, function(){ txt('📍 Sono qui — tocca per dirci dove ti trovi'); }, {enableHighAccuracy: true, timeout: 15000});
+  var bb = document.getElementById('lvHereBtn'), busy = LM.hereBusy && Date.now() - LM.hereBusy < 25000;
+  function txt(t){ if(bb) bb.textContent = t; if(LM.hb) LM.hb.textContent = t; }
+  if(busy) return;
+  if(!navigator.geolocation){ txt('⚠️ GPS non disponibile su questo telefono'); return; }
+  LM.hereBusy = Date.now(); txt('⏳ Cerco la tua posizione… (consenti la posizione)');
+  function ok(p){
+    LM.hereBusy = 0;
+    try{
+      LM.destGps = 1; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
+      try{ if(LM.hm) LM.hm.setLatLng(LM.dest); else if(LM.map) LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
+      try{ sb.rpc('set_order_dest', {p_token: token, p_lat: LM.dest[0], p_lng: LM.dest[1]}).then(function(){}, function(){}); }catch(e){}
+      var hw = document.getElementById('lvHere'); if(hw) hw.classList.add('done');
+      lm3dSend();
+    }catch(e){ console.warn('[here]', e); }
+    txt('✅ Posizione inviata: il fattorino arriva da te');
+  }
+  function fail(e, retry){
+    if(retry && e && e.code !== 1){ navigator.geolocation.getCurrentPosition(ok, function(e2){ fail(e2, false); }, {enableHighAccuracy: false, timeout: 20000, maximumAge: 60000}); return; }
+    LM.hereBusy = 0;
+    txt(e && e.code === 1 ? '🚫 Posizione bloccata: abilitala nelle impostazioni del sito, poi tocca di nuovo' : '⚠️ Posizione non trovata, tocca di nuovo');
+  }
+  navigator.geolocation.getCurrentPosition(ok, function(e){ fail(e, true); }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 15000});
 }
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest && e.target.closest('#lvHereBtn'); if(t){ e.preventDefault(); lmHere(); } }, true);
 function lm3dSend(){
   bpHornCheck();
   if(!(window.BPMap3D && BPMap3D.isOpen()) || !LM.cur) return;
@@ -499,7 +511,7 @@ async function liveMap0(o){
     document.head.appendChild(st);
     LM.div = document.createElement('div'); LM.div.id = 'bpLive';
     LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div class="lv-mapw" style="position:relative"><div id="lvMap"></div></div><div id="lvHere"><button type="button" id="lvHereBtn">📍 Sono qui — tocca per dirci dove ti trovi</button><small>Cosi il fattorino trova la tua porta esatta</small></div><div id="lvNear"></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
-    try{ document.getElementById('lvHereBtn').onclick = lmHere; }catch(e){}
+    
     root.parentNode.insertBefore(LM.div, root);
   }
   LM.div.style.display = 'block';
