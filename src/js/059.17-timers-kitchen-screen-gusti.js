@@ -1037,6 +1037,8 @@
       G.fill = false;
     } else gSetSlot(i, p, false);
     if(G.q) G._rs = true;
+    try{ if(G.q && G._vq && typeof gemAliasSet === 'function'){ var tp = gSearch(G.q)[0]; if(tp && String(tp.id) !== String(p.id)) gemAliasSet(G.q, p.id); } }catch(_){}
+    G._vq = false;
     G.priceOv = null; G.pick = gFirstEmpty(i + 1); G.q = '';
     return true;
   }
@@ -1061,8 +1063,7 @@
   function gRank(p, q){ var n = ingNorm(p.name); return n === q ? 0 : n.indexOf(q) === 0 ? 1 : (' ' + n).indexOf(' ' + q) >= 0 ? 2 : n.indexOf(q) >= 0 ? 3 : 4; }
   function gListHtml(){
     var q = ingNorm(G.q || '');
-    var list = pizzaList().filter(function(p){ return !q || ingNorm(p.name + ' ' + (p.description || '')).indexOf(q) >= 0; });
-    if(q) list = list.slice().sort(function(a, b){ return gRank(a, q) - gRank(b, q); });
+    var list = q ? gSearch(G.q) : pizzaList();
     return list.map(gTile).join('') + (list.length ? '' : '<div class="bp36-empty" style="grid-column:1/-1">Nessuna pizza trovata</div>');
   }
   function gRefreshList(){
@@ -1265,9 +1266,63 @@
  .replace(/\s+/g, ' ').trim();
  }
  function gMatches(q){
- q = ingNorm(q || '');
- return pizzaList().filter(function(p){ return !q || ingNorm(p.name + ' ' + (p.description || '')).indexOf(q) >= 0; });
+ return gWords(q).length ? gSearch(q) : pizzaList();
  }
+ /* b38.364: ricerca gusti = stessa logica della pagina ordini online: parole in qualsiasi ordine, errori di riconoscimento vocale (distanza di Levenshtein, parole spezzate), nomi appresi (gemAliasLoad) e prima la ricetta uguale a quello che si dice (prosciutto funghi -> Regina) */
+ var GSTOP = {di:1, e:1, con:1, la:1, il:1, lo:1, le:1, i:1, gli:1, un:1, una:1, uno:1, al:1, alla:1, del:1, della:1, pizza:1, pizze:1, gusto:1, gusti:1, per:1, favore:1, grazie:1, vorrei:1, voglio:1, metti:1, mettere:1};
+ var GBASE = /^(pomodoro|salsa di pomodoro|mozzarella|fior di latte|passata)$/;
+ function gWords(s){ return ingNorm(s || '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); }
+ function gStem(w){ return w.length >= 5 ? w.replace(/[aeiou]+$/, '') : w; }
+ function gLev(a, b){ var m = a.length, n = b.length, d = [], i, j; for(i = 0; i <= m; i++){ d[i] = [i]; } for(j = 1; j <= n; j++) d[0][j] = j; for(i = 1; i <= m; i++) for(j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1)); return d[m][n]; }
+ function gMatchTk(list, tk){
+ var st = tk.map(gStem), out = [];
+ list.forEach(function(p){
+ var nm = ingNorm(p.name), hay = nm + ' ' + ingNorm(p.description || ''), sc = 0, i;
+ for(i = 0; i < st.length; i++){ var k = st[i]; if(hay.indexOf(k) < 0) return; sc += nm.indexOf(k) >= 0 ? 3 : 1; if(nm.indexOf(k) === 0) sc += 2; }
+ var ex = 0, hit = 0;
+ try{ parseIngredients(p.description).forEach(function(g){ var n = ingNorm(g); if(GBASE.test(n)) return; if(st.some(function(k){ return n.indexOf(k) >= 0; })) hit++; else ex++; }); }catch(_){}
+ if(hit) sc += ex ? -Math.min(ex, 9) : 50;
+ out.push([sc, p]);
+ });
+ return out;
+ }
+ function gFixTk(list, tk){
+ var vs = {}, v = [];
+ list.forEach(function(p){ gWords((p.name || '') + ' ' + (p.description || '')).forEach(function(x){ if(x.length >= 4 && !GSTOP[x] && !vs[x]){ vs[x] = 1; v.push(x); } }); });
+ function best(t){ if(t.length < 4 || vs[t] || vs[gStem(t)]) return null; var b = null, bd = 99, mx = t.length >= 8 ? 2 : 1; v.forEach(function(x){ if(Math.abs(x.length - t.length) > mx) return; var d = gLev(t, x); if(d <= mx && d < bd){ bd = d; b = x; } }); return b; }
+ var out = [], i = 0;
+ while(i < tk.length){
+ var t = tk[i], j = null;
+ if(i + 1 < tk.length && t.length >= 2 && tk[i+1].length >= 2){ var jn = t + tk[i+1]; if(vs[jn] || best(jn)) j = vs[jn] ? jn : best(jn); }
+ if(j){ out.push(j); i += 2; continue; }
+ out.push(best(t) || t); i++;
+ }
+ return out;
+ }
+ function gAliasProd(q){
+ try{
+ if(typeof gemAliasLoad !== 'function') return null;
+ var m = gemAliasLoad(), nq = ' ' + gWords(q).join(' ') + ' ', best = null, bl = 0;
+ Object.keys(m).forEach(function(k){
+ var id = String(m[k] == null ? '' : m[k]); if(!id || id.indexOf('ing:') === 0 || id.indexOf('txt:') === 0) return;
+ var kk = gWords(k).join(' '); if(kk.length < 3) return;
+ if(nq.indexOf(' ' + kk + ' ') >= 0 && kk.length > bl){ best = id; bl = kk.length; }
+ });
+ if(!best) return null;
+ return pizzaList().filter(function(p){ return String(p.id) === best; })[0] || null;
+ }catch(_){ return null; }
+ }
+ function gSearch(q){
+ var list = pizzaList(), raw = gWords(q), tk = raw.filter(function(x){ return !GSTOP[x]; });
+ if(!tk.length) tk = raw; if(!tk.length) return list;
+ var out = gMatchTk(list, tk);
+ if(!out.length){ var fx = gFixTk(list, tk); if(fx.join(' ') !== tk.join(' ')) out = gMatchTk(list, fx); }
+ out.sort(function(a, b){ return b[0] - a[0] || String(a[1].name).localeCompare(String(b[1].name), 'it'); });
+ var res = out.map(function(x){ return x[1]; }), al = gAliasProd(q);
+ if(al){ res = res.filter(function(x){ return String(x.id) !== String(al.id); }); res.unshift(al); }
+ return res;
+ }
+
  /* imposta il gusto i; se attivo "riempi", copia lo stesso gusto anche negli altri slot ancora vuoti */
  function gSetSlot(i, p, fillEmpty){
  if(!G.slots[i] || String(G.slots[i].id) !== String(p.id)) G.mods[i] = null;
@@ -1317,7 +1372,7 @@
  for(var i = ev.resultIndex; i < ev.results.length; i++){ txt += ev.results[i][0].transcript + ' '; if(ev.results[i].isFinal) fin = true; }
  var q = gVoiceClean(txt);
  if(fin){ finalTxt = q; rawFinal = (rawFinal + ' ' + txt).trim(); }
- if(q){ G.q = q; G._focus = false; G._rs = true; drawG(); }
+ if(q){ G.q = q; G._vq = true; G._focus = false; G._rs = true; drawG(); }
  };
  r.onerror = function(ev){
  if(gRec !== r) return;
@@ -1407,7 +1462,7 @@
  document.addEventListener('input', function(e){
  var o = document.getElementById('bp36G'); if(!o || o.classList.contains('hidden') || !o.contains(e.target)) return;
  var t = e.target;
- if(t.hasAttribute('data-gq')){ G.q = t.value; gRefreshList(); var pk0 = o.querySelector('.g1-pick'); if(pk0) pk0.scrollTop = 0; return; }
+ if(t.hasAttribute('data-gq')){ G.q = t.value; G._vq = false; gRefreshList(); var pk0 = o.querySelector('.g1-pick'); if(pk0) pk0.scrollTop = 0; return; }
  if(t.hasAttribute('data-gnote')){ G.note = t.value; return; }
  if(t.hasAttribute('data-gprice')){
  var v = String(t.value).trim(); G.priceOv = v === '' ? null : Math.max(0, r2(num(v)));
