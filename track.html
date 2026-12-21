@@ -274,7 +274,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b387'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b388'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -354,6 +354,17 @@ function lm3dBtn(){
   var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'lv-tb'; fb.textContent = '⤢ Schermo intero';
   fb.onclick = function(){ var on = LM.div.classList.toggle('lv-fs'); document.body.style.overflow = on ? 'hidden' : ''; fb.textContent = on ? '⤡ Riduci' : '⤢ Schermo intero'; setTimeout(function(){ try{ if(window.BPMap3D) BPMap3D.resize(); if(LM.map) LM.map.invalidateSize(); }catch(e){} }, 60); };
   lmTools().appendChild(fb);
+  var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'lv-tb'; hb.textContent = '📍 Sono qui';
+  hb.onclick = function(){
+    if(!navigator.geolocation){ hb.textContent = 'GPS non disponibile'; return; }
+    hb.textContent = '⏳ …';
+    navigator.geolocation.getCurrentPosition(function(p){
+      LM.destGps = 1; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
+      try{ if(LM.hm) LM.hm.setLatLng(LM.dest); else LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
+      hb.textContent = '✅ Consegna qui'; lm3dSend();
+    }, function(){ hb.textContent = '📍 Sono qui'; }, {enableHighAccuracy: true, timeout: 15000});
+  };
+  lmTools().appendChild(hb);
   setTimeout(function(){ if(!(window.BPMap3D && BPMap3D.isOpen())) b.click(); }, 600);
 }
 /* b38.386: clacson quando il fattorino e' vicino a casa (suono sintetizzato, nessun file) */
@@ -501,7 +512,7 @@ async function liveMap0(o){
   }
   LM.map.invalidateSize();
   /* destinazione: indirizzo dell'ordine -> coordinate (una volta sola) */
-  if(o.dest && LM.destTxt !== o.dest){
+  if(o.dest && LM.destTxt !== o.dest && !LM.destGps){
     LM.destTxt = o.dest; LM.dest = null;
     try{
       var q = o.dest + (/\d{5}|italia|italy/i.test(o.dest) ? '' : (TPL && TPL.get && TPL.get('restaurant.city', '') ? ', ' + TPL.get('restaurant.city', '') : ''));
@@ -532,7 +543,7 @@ async function liveMap0(o){
   function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
   paint();
   /* percorso + minuti stimati (OSRM), al massimo ogni 25 s e solo se si è mosso */
-  if(LM.dest && Date.now() - (LM.rtAt || 0) > 25000 && (!LM.rtPt || lmDist(LM.rtPt, pt) > 50)){
+  if(LM.dest && Date.now() - (LM.rtAt || 0) > 8000 && (!LM.rtPt || lmDist(LM.rtPt, pt) > 25)){
     LM.rtAt = Date.now(); LM.rtPt = pt;
     try{
       var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson');

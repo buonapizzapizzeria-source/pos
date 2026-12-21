@@ -134,6 +134,7 @@
    if(h!=null){ if(i===0){ var p=S.ang; while(h-p>180) h-=360; while(h-p<-180) h+=360; S.ang=h; } try{ m.setRotation(h); }catch(e){} }
   });
   Object.keys(S.mk).forEach(function(k){ if(!seen[k]){ S.mk[k].remove(); S.lb[k].remove(); delete S.mk[k]; delete S.lb[k]; } });
+  if(st.dest&&S.dest){ try{ S.dest.setLngLat([st.dest[1],st.dest[0]]); }catch(e){} }
   if(st.dest&&!S.dest){ var he=document.createElement('div'); he.className='b3-home'; he.innerHTML='<b>🏠</b>'; S.dest=new (G()).Marker({element:he,anchor:'bottom'}).setLngLat([st.dest[1],st.dest[0]]).addTo(mm); }
   if(st.route) route(st);
   var d0=(st.drivers||[])[0];
