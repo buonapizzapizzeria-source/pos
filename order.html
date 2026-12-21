@@ -93,7 +93,9 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .tl{position:relative;border:2.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:104px}
 .tl:active{transform:scale(.97)}
 .tl[data-off]{opacity:.45}
-.offb{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff4e5;border:1.5px solid #f79009;font-size:13px;line-height:1.5}.offb button{margin-inline-start:6px;border:0;border-radius:99px;background:#f79009;color:#fff;font-weight:800;font-size:12.5px;padding:5px 11px}
+.offb{margin:8px 0;padding:9px 11px;border-radius:12px;background:#fff4e5;border:1.5px solid #f79009;font-size:14px;line-height:1.55;color:#5b3300}.offb b{color:#7a2e0e}.offb.warn{background:#fee4e2;border-color:#d92d20;color:#7a271a;animation:offs .4s}.offb>div+div{margin-top:6px}@keyframes offs{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shd{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:10px;margin:-16px -14px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}.shd h2{margin:0;flex:1;font-size:19px}.shd .bk{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 15px;font-weight:800;font-size:14px}
+.addm{width:100%;margin:8px 0 12px;border:2px dashed var(--acc);background:transparent;color:var(--acc);border-radius:14px;padding:12px;font-weight:800;font-size:15px}.offb button{margin-inline-start:6px;border:0;border-radius:99px;background:#f79009;color:#fff;font-weight:800;font-size:12.5px;padding:5px 11px}
 .tl .ic{font-size:34px;line-height:1}.tl .nm{font-weight:800;font-size:13px;line-height:1.15}.tl .pr{font-size:12px;font-weight:800;color:#b54708}.tl .pr.f{color:var(--ok)}
 .tl.sel{border-color:#16794b;background:color-mix(in srgb,#16794b 16%,var(--card));box-shadow:0 0 0 3px rgba(22,121,75,.25)}
 .tl.rem.sel{border-color:#b42318;background:color-mix(in srgb,#b42318 14%,var(--card));box-shadow:0 0 0 3px rgba(180,35,24,.22)}
@@ -349,6 +351,9 @@ function xp(i,k){var L=xlist(k),n=String(i).toLowerCase();var np=notePr(i);if(np
 /* b38.355: ingredienti esauriti (M.off dal server) + sostituzione gratuita di un ingrediente base esaurito: sw = {esaurito: sostituto}, il server la valida e non fa pagare il sostituto */
 function al(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function isOff(n){var o=M&&M.off;if(!o||!o.length)return false;var k=al(n);return o.some(function(x){return al(x)===k})}
+function offLeft(p,rem){if(!p||!M||!M.off||!M.off.length)return[];var r=(rem||[]).map(norm);return ings(p).filter(function(i){return isOff(i)&&r.indexOf(norm(i))<0})}
+function lineOff(l){var o=[];if(l.hhd){l.hhd.forEach(function(h){offLeft(prod(h.id),h.rem).forEach(function(n){if(o.indexOf(n)<0)o.push(n)})})}else offLeft(prod(l.id),l.rem).forEach(function(n){if(o.indexOf(n)<0)o.push(n)});return o}
+function offGo(p,names){toast('⛔ '+names.join(', ')+' esaurito: sostituiscilo o toglilo');openCustom(p.id)}
 function swV(sw){var o={};Object.keys(sw||{}).forEach(function(k){if(isOff(k)&&!isOff(sw[k]))o[k]=sw[k]});return o}
 function swList(l){var v=swV(l&&l.sw),k=Object.keys(v);return k.length?k.map(function(o){return{o:o,i:v[o]}}):undefined}
 function xsumS(a,k,sw){var v=swV(sw),fr={};Object.keys(v).forEach(function(o){fr[al(v[o])]=1});return a.reduce(function(s,i){return s+(fr[al(i)]?0:xp(i,k))},0)}
@@ -461,7 +466,7 @@ function updBadges(){
 }
 /* sincronizza la lista nel riepilogo se è aperto */
 function syncSheet(){if(!$('ov').classList.contains('hide')&&$('ls'))upd()}
-function stepAdd(id){var p=prod(id);if(!p)return;var tot=0;lines().forEach(function(l){if(String(l.id)===String(id)&&!isHH(l))tot+=l.qty});if(tot>=20)return;put(p,'Normale',1,[],[],[]);syncSheet();if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}}
+function stepAdd(id){var p=prod(id);if(!p)return;var ol1=offLeft(p,[]);if(ol1.length){offGo(p,ol1);return}var tot=0;lines().forEach(function(l){if(String(l.id)===String(id)&&!isHH(l))tot+=l.qty});if(tot>=20)return;put(p,'Normale',1,[],[],[]);syncSheet();if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}}
 function stepSub(id){
   var plain=id+'|Normale|'+sigOf([],[],[]),k=null;
   if(cart[plain])k=plain;
@@ -558,6 +563,7 @@ $('list').onclick=function(e){
   if(mn){p=prod(mn.getAttribute('data-m'));sz='Normale';nt=[MENU_NT]}
   else{var a=b.getAttribute('data-a').split('|');p=prod(a[0]);sz=a[1]}
   if(!p)return;
+  var ol0=offLeft(p,[]);if(ol0.length){offGo(p,ol0);return}
   put(p,sz,1,[],[],nt);
   var tl=b.closest('.pt');if(tl){tl.classList.remove('pop');void tl.offsetWidth;tl.classList.add('pop')}
   toast('✓ '+p.name+(sz==='Maxi'?' Maxi':'')+(nt.length?' + Menu 🍟🥤':'')+' aggiunta');
@@ -568,7 +574,7 @@ $('barBtn').onclick=openSheet;
 /* ---- personalizzazione ingredienti (⚙️) ---- */
 function openCustom(id,size){
   var p=prod(id); if(!p) return;
-  var r0={},a0={};S={p:p,size:(size==='Maxi'&&p.pm>0)?'Maxi':'Normale',qty:1,rem:r0,add:a0,nt:{},tab:'',rs:true,hn:1,hh:[],sm:{},sw:{},cur:String(p.id)};S.sm[S.cur]={rem:r0,add:a0};
+  var r0={},a0={};S={p:p,size:(size==='Maxi'&&p.pm>0)?'Maxi':'Normale',qty:1,rem:r0,add:a0,nt:{},tab:'',rs:true,hn:1,hh:[],sm:{},sw:{},warn:0,cur:String(p.id)};S.sm[S.cur]={rem:r0,add:a0};
   $('sov').classList.remove('hide'); drawCustom();
 }
 function sgImg(p,n){var M2=window.BP_SUG_IMG||{},k=kind(p),l=k==='piadina'?'piadina':(isKeb(p)||k==='panino'?'kebab':'pizza');return M2[l+':'+String(n).toLowerCase()]||''}
@@ -587,7 +593,7 @@ function drawCustom(){
   if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza') h+='<div class="dgl">🥖 IMPASTO</div><div class="seg dg">'+[['n','Normale',0],['i','Integrale',2],['g','Senza Glutine',5],['l','Senza Lattosio',2]].map(function(d){return '<button type="button" data-do="'+d[0]+'" class="'+(doughOn(d[0])?'on':'')+'">'+d[1]+(d[2]?'<small>+'+euro(d[2])+'</small>':'')+'</button>'}).join('')+'</div>';
   if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   if(hm){var hg=hhGroup();h+='<div class="hsl-l mut">Stai personalizzando:</div><div class="hsl">'+hg.map(function(x){var m=S.sm[String(x.id)],n=m?Object.keys(m.rem).length+Object.keys(m.add).length:0;return '<button type="button" data-hs="'+esc(x.id)+'" class="'+(String(x.id)===S.cur?'on':'')+'">'+(FR[hg.length]||'')+' '+esc(x.name)+bdgH(n)+'</button>'}).join('')+'</div>'}
-  if(K==='pizza'&&!S.hmode&&S.hn<=1){var ob=base.filter(isOff);if(ob.length)h+='<div class="offb">'+ob.map(function(o){var w=(S.sw||{})[o];return w&&S.rem[o]&&S.add[w]?'<div>🔁 <b>'+esc(o)+'</b> → <b>'+esc(w)+'</b> · gratis <button type="button" data-swx="'+esc(o)+'">✕</button></div>':'<div>⛔ <b>'+esc(o)+'</b> esaurito <button type="button" data-swo="'+esc(o)+'">Sostituisci gratis</button></div>'}).join('')+'</div>'}
+  if(!S.hmode&&S.hn<=1){var ob=base.filter(isOff),cs=K==='pizza';if(ob.length)h+='<div class="offb'+(S.warn?' warn':'')+'">'+ob.map(function(o){var w=(S.sw||{})[o];if(w&&S.rem[o]&&S.add[w])return '<div>🔁 <b>'+esc(o)+'</b> → <b>'+esc(w)+'</b> · gratis <button type="button" data-swx="'+esc(o)+'">✕</button></div>';if(S.rem[o])return '<div>🚫 <b>'+esc(o)+'</b> esaurito · tolto <button type="button" data-swx="'+esc(o)+'">✕</button></div>';return '<div>⛔ <b>'+esc(o)+'</b> è esaurito: '+(S.warn?'<b>per continuare devi sostituirlo o toglierlo.</b> ':'')+(cs?'<button type="button" data-swo="'+esc(o)+'">Sostituisci gratis</button> ':'')+'<button type="button" data-swr="'+esc(o)+'">Togli</button></div>'}).join('')+'</div>'}
   /* schede */
   var remN=Object.keys(S.rem).length, noteN=nl.filter(function(x){return noteOn(cp,x[0])}).length;
   h+='<div class="pkt">';
@@ -601,13 +607,13 @@ function drawCustom(){
   }else if(S.tab==='senza'){
     h+=base.length?'<div class="pkg">'+base.map(function(i){return (K==='pizza'&&isOff(i)&&!S.hmode&&S.hn<=1)?tileH('rem','data-swo="'+esc(i)+'"',ico(i),i+' ⛔','<span class="pr">esaurito · sostituisci</span>',S.rem[i]):tileH('rem','data-r="'+esc(i)+'"',ico(i),i,'<span class="pr f">senza</span>',S.rem[i])}).join('')+'</div>':'<div class="pke mut">Nessun ingrediente base da togliere.</div>';
   }else if(S.tab==='__sw'){
-    var cands=[];secs.forEach(function(s2){s2[1].forEach(function(i){if(!isOff(i)&&bn.indexOf(norm(i))<0&&cands.indexOf(i)<0)cands.push(i)})});
-    h+='<div class="pke">⛔ <b>'+esc(S.swo)+'</b> è esaurito. Scegli cosa mettere al suo posto: <b>gratis</b>.</div><div class="pkg">'+cands.map(function(i){return tileH('','data-swp="'+esc(i)+'"',ico(i),i,'<span class="pr f">gratis</span>',(S.sw||{})[S.swo]===i)}).join('')+'</div><button type="button" class="btn" data-swb="1" style="margin-top:8px">‹ Indietro</button>';
+    var cands=[],coff=[];secs.forEach(function(s2){s2[1].forEach(function(i){if(bn.indexOf(norm(i))>=0||cands.indexOf(i)>=0||coff.indexOf(i)>=0)return;if(isOff(i))coff.push(i);else cands.push(i)})});
+    h+='<div class="pke">⛔ <b>'+esc(S.swo)+'</b> è esaurito. Scegli cosa mettere al suo posto: <b>gratis</b>.</div><div class="pkg">'+cands.map(function(i){return tileH('','data-swp="'+esc(i)+'"',ico(i),i,'<span class="pr f">gratis</span>',(S.sw||{})[S.swo]===i)}).join('')+coff.map(function(i){return tileH('','data-off="'+esc(i)+'"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false)}).join('')+'</div><button type="button" class="btn" data-swb="1" style="margin-top:8px">‹ Indietro</button>';
   }else if(S.tab==='__note'){
     h+='<div class="pkg sg">'+nl.map(function(x){var pr=Number(x[2])||0,im=sgImg(cp,x[0]);return tileH('','data-n="'+esc(x[0])+'"',im?'<img class="sgi" alt="" loading="lazy" src="'+im+'">':((window.bpRealIngImg&&window.bpRealIngImg(x[0]))||icoE(x[1]||'➕')),x[0],pr>0?'<span class="pr">+'+euro(pr)+'</span>':'',noteOn(cp,x[0]))}).join('')+'</div>';
   }else{
     var sc=secs.filter(function(s){return s[0]===S.tab})[0]; var items=sc?sc[1]:[];
-    h+=items.length?'<div class="pkg">'+items.map(function(i){var dbl=bn.indexOf(norm(i))>=0,pr=xp(i,K);if(isOff(i))return tileH('','data-off="1"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false);return tileH('','data-e="'+esc(i)+'"',ico(i),i+(dbl?' (doppio)':''),'<span class="pr'+(pr?'':' f')+'">'+(pr?'+'+euro(pr):'gratis')+'</span>',S.add[i])}).join('')+'</div>':'<div class="pke mut">Nessuna aggiunta in questo gruppo.</div>';
+    h+=items.length?'<div class="pkg">'+items.map(function(i){var dbl=bn.indexOf(norm(i))>=0,pr=xp(i,K);if(isOff(i))return tileH('','data-off="'+esc(i)+'"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false);return tileH('','data-e="'+esc(i)+'"',ico(i),i+(dbl?' (doppio)':''),'<span class="pr'+(pr?'':' f')+'">'+(pr?'+'+euro(pr):'gratis')+'</span>',S.add[i])}).join('')+'</div>':'<div class="pke mut">Nessuna aggiunta in questo gruppo.</div>';
   }
   if(hm&&S.tab!=='__hh') h+='<div class="hhs">🍕 '+esc(hhText())+'</div>';
   h+='<div class="pkf"><div class="tot g"><span>Totale</span><span>'+euro(price)+'</span></div>';
@@ -692,7 +698,8 @@ $('sbox').onclick=function(e){
   if((t=e.target.closest('[data-hs]'))){setCur(t.getAttribute('data-hs'));drawCustom();return}
   if((t=e.target.closest('[data-sz]'))){if(S.add[DOUGH.g]&&t.getAttribute('data-sz')!=='Normale'){toast('Senza glutine solo formato Normale');return}S.size=t.getAttribute('data-sz');if(S.size!=='Normale')delete S.nt[MENU_NT];S.hh=S.hh.filter(function(i){var x=prod(i);return x&&(S.size==='Maxi'?x.pm>0:x.pn>0)});pruneSm();drawCustom();return}
   if((t=e.target.closest('[data-mn]'))){if(S.nt[MENU_NT])delete S.nt[MENU_NT];else S.nt[MENU_NT]=1;drawCustom();return}
-  if((t=e.target.closest('[data-off]'))){toast('Ingrediente esaurito');return}
+  if((t=e.target.closest('[data-off]'))){toast('⛔ '+(t.getAttribute('data-off')||'Ingrediente')+' è esaurito: scegline un altro');return}
+  if((t=e.target.closest('[data-swr]'))){S.rem[t.getAttribute('data-swr')]=1;S.warn=0;drawCustom();return}
   if((t=e.target.closest('[data-swo]'))){S.swo=t.getAttribute('data-swo');S.tab='__sw';S.rs=true;drawCustom();return}
   if((t=e.target.closest('[data-swp]'))){var so=S.swo,sn=t.getAttribute('data-swp');S.sw=S.sw||{};var sp=S.sw[so];if(sp===sn){delete S.sw[so];delete S.add[sn];delete S.rem[so]}else{if(sp)delete S.add[sp];S.sw[so]=sn;S.rem[so]=1;S.add[sn]=1}S.tab='senza';S.rs=true;drawCustom();return}
   if((t=e.target.closest('[data-swx]'))){var xo=t.getAttribute('data-swx'),xn=(S.sw||{})[xo];if(xn)delete S.add[xn];delete S.rem[xo];if(S.sw)delete S.sw[xo];drawCustom();return}
@@ -711,6 +718,8 @@ $('sbox').onclick=function(e){
       pp=hhPayer();rm=[];ad=hhAdds();po=hhBase();hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}});nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';nt.unshift(HHP+hhText());
     }
     var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=[];ad=rsw.keep}
+    if(S.hn<=1){var offl=offLeft(pp,rm);if(offl.length){S.warn=1;S.rs=true;S.tab='senza';drawCustom();toast('⛔ '+offl.join(', ')+' esaurito: sostituiscilo o toglilo per continuare');if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(_){}return}}
+    else{var oh=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh.push(n+' ('+x.name+')')})});if(oh.length){toast('⛔ Esaurito: '+oh.join(', ')+'. Toglilo con «Senza» o scegli un’altra pizza');return}}
     var swm=null;if(!rsw&&S.hn<=1){var sc2={};Object.keys(S.sw||{}).forEach(function(o){if(S.rem[o]&&S.add[S.sw[o]])sc2[o]=S.sw[o]});if(Object.keys(swV(sc2)).length)swm=swV(sc2)}
     put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd,swm);$('sov').classList.add('hide');syncSheet();toast((rsw?'✨ ':'✓ ')+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
 };
@@ -784,6 +793,7 @@ function hhListClick(e){
   if(e.target.closest('[data-xadd]')){
     if(!hhFill()){var mc=H.slots.filter(function(i){return !i}).length;toast('Scegli ancora '+mc+(mc===1?' gusto':' gusti'));return}
     hhPrep();
+    var oh2=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh2.push(n+' ('+x.name+')')})});if(oh2.length){toast('⛔ Esaurito: '+oh2.join(', ')+'. Toglilo con «Senza» o scegli un’altra pizza');return}
     var nt=[],pp=hhPayer(),hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}}),nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';
     nt.unshift(HHP+hhText());
     var dgn=hhDgNames();
@@ -807,7 +817,7 @@ function slots(){
 }
 function openSheet(){
   var sv={};try{sv=JSON.parse(localStorage.getItem('bp_cust')||'{}')}catch(_){}
-  $('box').innerHTML='<h2>🧾 Il tuo ordine</h2><div id="ls"></div><div id="tt"></div>'+
+  $('box').innerHTML='<div class="shd"><button type="button" class="bk" id="bk">‹ Menu</button><h2>🧾 Il tuo ordine</h2></div><div id="ls"></div><button type="button" class="addm" id="addm">➕ Aggiungi altro dal menu</button><div id="tt"></div>'+
    '<label>Nome '+(TV?'(facoltativo)':'')+'</label><input id="fn" autocomplete="name" value="'+esc(sv.n||'')+'">'+
    '<label>Telefono</label><input id="fp" type="tel" autocomplete="tel" value="'+esc(sv.p||'')+'">'+
    '<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà.</div>'+
@@ -826,12 +836,13 @@ function openSheet(){
   $('ov').classList.remove('hide');
   $('ft').onchange=function(){$('fa').classList.toggle('hide',$('ft').value!=='Consegna');$('ftb').classList.toggle('hide',$('ft').value!=='Tavolo');if($('ft').value==='Tavolo')loadTables();upd();loyPaint()};
   $('fh').onchange=function(){if($('ft').value==='Tavolo')loadTables()};
-  $('cl').onclick=function(){$('ov').classList.add('hide')};
+  $('cl').onclick=$('bk').onclick=function(){$('ov').classList.add('hide')};
+  $('addm').onclick=function(){$('ov').classList.add('hide');var st=document.querySelector('.stk');if(st)try{st.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}};
   $('go').onclick=send; $('pgb').onclick=pgClick; upd(); loyInit();
 }
 function upd(){
   var ls=lines(); if(!ls.length){$('ov').classList.add('hide');paintBar();updBadges();return}
-  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
+  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(lineOff(l).length?'<div class="err">⛔ '+esc(lineOff(l).join(', '))+' esaurito: toglilo dall’ordine e riaggiungilo scegliendo un’alternativa.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,disc=pvDisc(),net=Math.max(0,sub()-disc),fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   var dl=(disc>0&&PV&&PV.discount_lines||[]).map(function(x){return '<div class="tot pvl"><span>🏷️ '+esc(pvLabel(x.name))+'</span><span>− '+euro(Math.abs(Number(x.price||0)))+'</span></div>'}).join('');
   $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="mut" style="font-size:13px;margin-top:8px">Consegna '+euro(fee)+' per ordini inferiori a '+euro(M.free_from)+'</div>':'');
@@ -869,6 +880,7 @@ async function checkFresh(){
   clearTimeout(PVTM);PVSIG=JSON.stringify([pvLines(),pvType()]);await pvRun();
   if(!canOrder)return !M.enabled?ERR.ONLINE_OFF:ERR.CLOSED;
   if(timePassed()){var fh=$('fh');fh.innerHTML=slots();return 'L’orario scelto non è più disponibile: scegline un altro.'}
+  var lo=[];lines().forEach(function(l){lineOff(l).forEach(function(n){if(lo.indexOf(n)<0)lo.push(n)})});if(lo.length)return '⛔ '+lo.join(', ')+' è esaurito: toglilo dall’ordine o riaggiungi la pizza scegliendo un’alternativa.';
   if(lines().some(function(l){return l.gone}))return 'Un prodotto o un extra del tuo ordine non è più disponibile: toglilo e riprova.';
   var after=quote().shown;
   if(after>before+0.005||PGIFTS.length<gifts){upd();return 'Prezzi o promo aggiornati: il totale ora è '+euro(after)+' (prima '+euro(before)+'). Controlla e premi di nuovo «Invia ordine».'}
@@ -1326,6 +1338,26 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
 <script async src="img/foto-menu.js?v=b38.83"></script>
 <script async src="img/foto-extra.js?v=b38.305"></script>
 <script src="img/sug-photos.js?v=b38.306"></script>
+<script>/* b38.357: tasto «indietro» del telefono = chiude la finestra aperta (riepilogo, personalizzazione, guida, prenotazione) invece di uscire dalla pagina */
+(function(){
+  var stack=[],ign=0;
+  function vis(o){return !o.classList.contains('hide')}
+  function push(o){stack.push(o);try{history.pushState({bpo:1},'')}catch(_){}}
+  function watch(o){if(o.__bw)return;o.__bw=1;
+    new MutationObserver(function(){var v=vis(o),i=stack.indexOf(o);
+      if(v&&i<0)push(o);else if(!v&&i>=0){stack.splice(i,1);ign++;try{history.back()}catch(_){ign--}}}).observe(o,{attributes:true,attributeFilter:['class']});
+    if(vis(o))push(o)}
+  function scan(){document.querySelectorAll('.ov').forEach(watch)}
+  scan();new MutationObserver(scan).observe(document.body,{childList:true});
+  window.addEventListener('popstate',function(){
+    if(ign>0){ign--;return}
+    var o=stack.pop();if(!o||!vis(o))return;
+    if(o.id==='sov'&&typeof hhClose==='function'){hhClose();return}
+    if(o.id==='gov'){var g=document.getElementById('gX');if(g){g.click();return}}
+    o.classList.add('hide');
+  });
+})();
+</script>
 <script>/* sw-order.js solo per order.html: non deve prendere il posto di sw.js (cassa) sulla cartella intera */
 if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){
   var sc=new URL("order.html",location.href).href;
