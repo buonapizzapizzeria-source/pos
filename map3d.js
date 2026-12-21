@@ -52,7 +52,7 @@
   S.map.easeTo({center:[d.ll[1],d.ll[0]],zoom:17.6,pitch:52,bearing:S.ang||0,duration:900});
  }
  function pinEl(){
-  var e=document.createElement('div'); e.className='b3-pin'; e.innerHTML=S.opts.pin||'<div style="font-size:30px">🛵</div>'; return e;
+  var e=document.createElement('div'); e.className='b3-pin'; e.innerHTML='<svg viewBox="0 0 56 88" width="56" height="88" style="overflow:visible"><defs><linearGradient id="b3bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".5" stop-color="#f1b73c"/><stop offset="1" stop-color="#a86b0e"/></linearGradient><linearGradient id="b3bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a55"/><stop offset="1" stop-color="#b3150a"/></linearGradient><radialGradient id="b3hm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f4d37a"/><stop offset="1" stop-color="#8a5a10"/></radialGradient><linearGradient id="b3bw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient><filter id="b3gl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M28 12 L-14 -52 L70 -52Z" fill="url(#b3bw)" opacity=".85"/><circle class="b3-ring" cx="28" cy="46" r="34" fill="none" stroke="#f6c65b" stroke-width="2"/><ellipse cx="31" cy="50" rx="19" ry="38" fill="#000" opacity=".38" filter="url(#b3gl)"/><rect x="22" y="60" width="12" height="25" rx="6" fill="#14161c" stroke="#3b3f4c" stroke-width="1"/><rect x="23" y="4" width="10" height="20" rx="5" fill="#14161c" stroke="#3b3f4c" stroke-width="1"/><path d="M17 26 Q28 20 39 26 L42 48 Q43 62 38 66 L18 66 Q13 62 14 48Z" fill="url(#b3bm)" stroke="#6b430a" stroke-width="1.2"/><path d="M20 28 Q28 24 36 28" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><rect x="9" y="28" width="38" height="4" rx="2" fill="#dfe3ea" stroke="#7b8190" stroke-width=".8"/><rect x="16" y="54" width="24" height="20" rx="4" fill="url(#b3bx)" stroke="#6e0d05" stroke-width="1"/><rect x="19" y="57" width="18" height="3" rx="1.5" fill="#fff" opacity=".55"/><ellipse cx="28" cy="49" rx="11" ry="6.5" fill="#1b1e27"/><circle cx="28" cy="40" r="8" fill="url(#b3hm)" stroke="#5a3a08" stroke-width="1"/><path d="M22.5 38.5 Q28 35 33.5 38.5 L33 41 Q28 39 23 41Z" fill="#1b1e27" opacity=".9"/><circle cx="28" cy="9" r="4" fill="#fff" filter="url(#b3gl)"/><circle cx="28" cy="9" r="2.4" fill="#fffbe0"/><circle cx="28" cy="84" r="4" fill="#ff2d2d" filter="url(#b3gl)"/><circle cx="28" cy="84" r="2" fill="#ff7a7a"/></svg>'; return e;
  }
  function labelEl(t){ var e=document.createElement('div'); e.className='b3-lb'; e.textContent=t; return e; }
  function glide(id,m,lb,to){
@@ -127,7 +127,7 @@
    seen[d.id]=1; var to=[d.ll[1],d.ll[0]], h=(d.heading==null||isNaN(d.heading))?null:Number(d.heading);
    var m=S.mk[d.id];
    if(!m){
-    var lb=new (G()).Marker({element:labelEl(d.name),anchor:'bottom',offset:[0,-40]}).setLngLat(to).addTo(mm);
+    var lb=new (G()).Marker({element:labelEl(d.name),anchor:'bottom',offset:[0,-52]}).setLngLat(to).addTo(mm);
     m=new (G()).Marker({element:pinEl(),rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(to).addTo(mm);
     S.mk[d.id]=m; S.lb[d.id]=lb;
    } else { S.lb[d.id].getElement().textContent=d.name; if(!d.live) glide(d.id,m,S.lb[d.id],to); }
@@ -153,7 +153,7 @@
  }
  var css=document.createElement('style');
  css.textContent='#bp3d.b3-root,.maplibregl-map.b3-root,.mapboxgl-map.b3-root{position:absolute!important;inset:0;width:100%;height:100%;z-index:1000;background:#0f131a;border-radius:inherit;overflow:hidden}'
-  +'.b3-pin{width:46px;height:46px;position:relative}.b3-pin .lv-pin{position:relative;width:46px;height:46px}.b3-pin .lv-rot{position:absolute;inset:0;transform:none!important;transition:none!important}.b3-pin svg{overflow:visible;display:block}'
+  +'.b3-pin{width:56px;height:88px;position:relative;filter:drop-shadow(0 6px 8px #0009)}.b3-ring{transform-origin:28px 46px;animation:b3rg 2.2s ease-out infinite}@keyframes b3rg{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.25);opacity:0}}.b3-pin .lv-pin{position:relative;width:46px;height:46px}.b3-pin .lv-rot{position:absolute;inset:0;transform:none!important;transition:none!important}.b3-pin svg{overflow:visible;display:block}'
   +'.b3-lb{background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:3px 10px;font:900 13px system-ui;white-space:nowrap;box-shadow:0 4px 12px #0008}'
   +'.b3-shop{position:relative;width:64px;height:64px}.b3-shop img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 20px #000c;background:#fff;display:block}.b3-shop b{position:absolute;left:50%;top:68px;transform:translateX(-50%);width:max-content;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
   +'.b3-home{width:38px;height:38px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #000a}.b3-home b{transform:rotate(45deg);font-size:18px}'
