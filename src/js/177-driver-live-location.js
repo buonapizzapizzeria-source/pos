@@ -44,7 +44,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b384'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b386'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -69,6 +69,15 @@
   if(!lastList.length){ if(dg) dg.textContent='🧭 3D: nessun autista in linea'; return; }
   b.textContent='⏳ 3D…';
   bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:$('drMap'),switcher:true,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng],onClose:function(){ b.textContent='🧭 3D'; }}); }).then(function(){ b.textContent='🗺️ 2D'; send3d(); }).catch(function(e){ b.textContent='🧭 3D'; if(dg) dg.textContent='🧭 3D non disponibile: '+(e&&e.message||'errore'); });
+ }
+ /* b38.385: solo 3D (il 2D resta sotto come rete di sicurezza se il 3D non parte) */
+ var a3dBusy=false, a3dBlock=0;
+ function auto3d(){
+  if(a3dBusy||!lastList.length||Date.now()<a3dBlock||(window.BPMap3D&&BPMap3D.isOpen())) return;
+  var mb=$('drMap'); if(!mb||mb.offsetParent===null) return;
+  a3dBusy=true; var dg=$('drDiag');
+  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:mb,switcher:true,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng]}); })
+   .then(function(){ send3d(); }).catch(function(e){ a3dBlock=Date.now()+30000; if(dg) dg.textContent='3D non disponibile: '+(e&&e.message||'errore'); }).then(function(){ a3dBusy=false; });
  }
  function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
@@ -382,7 +391,7 @@
   mb.style.display='block';
   if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
-   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drThree">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
   var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
   map.invalidateSize();
@@ -393,7 +402,7 @@
    else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
-  send3d(list);
+  send3d(list); auto3d();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
  function render(){

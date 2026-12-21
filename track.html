@@ -274,7 +274,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b384'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b386'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -350,9 +350,36 @@ function lm3dBtn(){
     bp3dLoad().then(function(){ return BPMap3D.open({host: document.getElementById('lvMap'), dark: lmThemeGet() !== 'light', pin: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot">' + document.querySelector('#lvMap .lv-sc').outerHTML + '</div></div>', shop: bpShopInfo(), center: LM.pos || LM.cur, onClose: function(){ b.textContent = '🧭 3D'; }}); })
       .then(function(){ b.textContent = '🗺️ 2D'; lm3dSend(); }).catch(function(e){ b.textContent = '🧭 3D'; var st = document.getElementById('lvBt'); if(st) st.textContent = '3D non disponibile'; });
   };
-  lmTools().appendChild(b);
+  b.style.display = 'none'; lmTools().appendChild(b);
+  setTimeout(function(){ if(!(window.BPMap3D && BPMap3D.isOpen())) b.click(); }, 600);
+}
+/* b38.386: clacson quando il fattorino e' vicino a casa (suono sintetizzato, nessun file) */
+var BPH={ctx:null,done:false};
+function bpHornUnlock(){ try{ if(!BPH.ctx){ var C=window.AudioContext||window.webkitAudioContext; if(C) BPH.ctx=new C(); } if(BPH.ctx&&BPH.ctx.state==='suspended') BPH.ctx.resume(); }catch(e){} }
+['pointerdown','touchstart','click','keydown'].forEach(function(ev){ document.addEventListener(ev,bpHornUnlock,{passive:true}); });
+try{ if(/[?&]horn=test/.test(location.search)) document.addEventListener('click',function(){ setTimeout(bpHorn,50); },{once:true}); }catch(e){}
+function bpHorn(){
+  try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
+  try{
+    bpHornUnlock(); var c=BPH.ctx; if(!c) return; var t=c.currentTime+.02;
+    [[0,.32],[.42,.32]].forEach(function(b){
+      [420,520].forEach(function(fr){
+        var o=c.createOscillator(), g=c.createGain(), lp=c.createBiquadFilter();
+        o.type='sawtooth'; o.frequency.value=fr; lp.type='lowpass'; lp.frequency.value=1800;
+        g.gain.setValueAtTime(0,t+b[0]); g.gain.linearRampToValueAtTime(.22,t+b[0]+.03); g.gain.setValueAtTime(.22,t+b[0]+b[1]-.05); g.gain.linearRampToValueAtTime(0,t+b[0]+b[1]);
+        o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t+b[0]); o.stop(t+b[0]+b[1]+.02);
+      });
+    });
+  }catch(e){}
+}
+function bpHornCheck(){
+  if(!LM.cur||!LM.dest) return;
+  var a=LM.cur, b=LM.dest, k=Math.PI/180, dx=(b[1]-a[1])*k*Math.cos(a[0]*k), dy=(b[0]-a[0])*k, d=6371000*Math.sqrt(dx*dx+dy*dy);
+  if(d>400) BPH.done=false;
+  else if(d<120&&!BPH.done){ BPH.done=true; bpHorn(); }
 }
 function lm3dSend(){
+  bpHornCheck();
   if(!(window.BPMap3D && BPMap3D.isOpen()) || !LM.cur) return;
   BPMap3D.update({drivers: [{id: 'drv', name: '🛵 Fattorino', live: 1, ll: LM.cur, heading: LM.ang}], dest: LM.dest || null, route: LM.line ? LM.line.getLatLngs().map(function(p){ return [p.lat, p.lng]; }) : null});
 }
