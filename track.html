@@ -267,6 +267,30 @@ function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * 
 function lmThemeGet(){ try{ return localStorage.getItem('bp_lm_theme') === 'light' ? 'light' : 'dark'; }catch(e){ return 'dark'; } }
 function lmThemeSet(v){ try{ localStorage.setItem('bp_lm_theme', v); }catch(e){} lmThemeApply(); }
 function lmTools(){ var t = document.getElementById('lvTools'); if(!t){ t = document.createElement('div'); t.id = 'lvTools'; var w = document.getElementById('lvMap').parentNode; w.parentNode.insertBefore(t, w.nextSibling); } return t; }
+function lmLoadVec(){
+  if(LM.vp) return LM.vp;
+  LM.vp = new Promise(function(res){
+    var done = false; function fin(){ if(!done){ done = true; res(); } }
+    try{ var gl = document.createElement('canvas'); if(!(gl.getContext('webgl2') || gl.getContext('webgl'))) return fin(); }catch(e){ return fin(); }
+    setTimeout(fin, 7000);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
+    var a = document.createElement('script'); a.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    a.onload = function(){ var b = document.createElement('script'); b.src = 'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'; b.onload = fin; b.onerror = fin; document.head.appendChild(b); };
+    a.onerror = fin; document.head.appendChild(a);
+  });
+  return LM.vp;
+}
+function lmBase(map){
+  try{
+    if(window.maplibregl && L.maplibreGL){
+      var v = L.maplibreGL({style: 'https://tiles.openfreemap.org/styles/liberty', attribution: '© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(map);
+      var mm = v.getMaplibreMap && v.getMaplibreMap(); (function(mm){ if(!mm) return; var go=function(){ try{ mm.getStyle().layers.forEach(function(ly){ if(ly.type==='symbol' && ly.layout && ly.layout['text-field']){ try{ mm.setPaintProperty(ly.id,'text-color',/^(poi|housenumber|aeroway)/.test(ly.id)?'#5b4a36':'#1a120b'); mm.setPaintProperty(ly.id,'text-halo-color','#ffffff'); mm.setPaintProperty(ly.id,'text-halo-width',2.2); mm.setPaintProperty(ly.id,'text-halo-blur',0); }catch(e){} } }); }catch(e){} }; if(mm.isStyleLoaded()) go(); else mm.once('load',go); })(mm);
+      return v;
+    }
+  }catch(e){}
+  LM.rastered = 1;
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxZoom: 18, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(map);
+}
 function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
 function lmHide(){ if(LM.raf){ cancelAnimationFrame(LM.raf); LM.raf = 0; } if(LM.div) LM.div.style.display = 'none'; }
 window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
@@ -294,7 +318,7 @@ async function liveMap0(o){
   }
   LM.div.style.display = 'block';
   var pt = [Number(d.lat), Number(d.lng)];
-  await lmLoad();
+  await lmLoad(); await lmLoadVec();
   if(!window.lmFollow) window.lmFollow = function(){
     if(!LM.map || LM.free || !LM.pos) return;
     var m = LM.map, sz = m.getSize(), p = m.latLngToContainerPoint(LM.pos), mx = sz.x * .3, my = sz.y * .3, dx = 0, dy = 0;
@@ -303,12 +327,12 @@ async function liveMap0(o){
     if(dx || dy) m.panBy([dx * .25, dy * .25], {animate: false});
   };
   if(!LM.map){
-    LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25}).setView(pt, 16);
-    LM.tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxZoom: 18, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(LM.map);
+    LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25, maxZoom: 19}).setView(pt, 16);
+    LM.tl = lmBase(LM.map);
     LM.th = document.createElement('button'); LM.th.type = 'button'; LM.th.id = 'lvTh'; LM.th.setAttribute('aria-label', 'Tema mappa');
     LM.th.className = 'lv-tb';
     LM.th.onclick = function(){ lmThemeSet(lmThemeGet() === 'light' ? 'dark' : 'light'); };
-    lmTools().appendChild(LM.th); lmThemeApply();
+    lmTools().appendChild(LM.th); lmThemeApply(); setTimeout(lmThemeApply, 600); setTimeout(lmThemeApply, 2500);
     LM.mk = L.marker(pt, {icon: L.divIcon({className: '', html: '<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>', iconSize: [46, 46], iconAnchor: [23, 23]}), zIndexOffset: 1000}).addTo(LM.map);
     LM.cur = pt; LM.pos = pt; LM.fixAt = performance.now();
     LM.free = false;
