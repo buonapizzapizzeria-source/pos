@@ -37,6 +37,19 @@
    a.onerror=fin; document.head.appendChild(a);
   });
  }
+ function bpShopMarker(map){
+   try{
+     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
+     var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
+     function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+     function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[64,64],iconAnchor:[32,32]}),zIndexOffset:500,interactive:false}).addTo(map); }
+     var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
+     if(la&&ln) return put([la,ln]);
+     var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
+     try{ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.q===q&&c.ll) return put(c.ll); }catch(e){}
+     fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){ if(j&&j[0]){ var ll=[Number(j[0].lat),Number(j[0].lon)]; try{ localStorage.setItem('bp_shop_ll',JSON.stringify({q:q,ll:ll})); }catch(e){} put(ll); } }).catch(function(){});
+   }catch(e){}
+ }
  function pin(){ return L.divIcon({html:'<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>',className:'',iconSize:[46,46],iconAnchor:[23,23]}); }
  /* tema mappa (stessa chiave della pagina di tracking del cliente) */
  function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
@@ -238,7 +251,7 @@
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:19}); tiles(map); markers={}; fitted=false; free=false;
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:19}); tiles(map); bpShopMarker(map); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=recenter; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }

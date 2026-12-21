@@ -461,3 +461,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - الخرائط (track.html + تاب الأوتيستي): `L.maplibreGL` بـstyle `liberty` من OpenFreeMap (مجاني بلا مفتاح) = حروف vector حادة بدل صور مبكسلة؛ أسماء الشوارع بلون غامق وهالة بيضا 2.2؛ لو WebGL أو التحميل فشل يرجع تلقائياً للتايلات 512 (الشغل السابق). الثيم الغامق بنفس فلتر invert.
 - أسماء السواقين: زرار ✏️ جنب كل سواق في تاب Autisti، مخزّن في localStorage `bp_drv_names` (على الجهاز، بلا SQL)؛ بيظهر في بطاقة الخريطة والقايمة والإحصائيات بدل الإيميل. لمشاركته بين الأجهزة نحتاج مفتاح في bp36_data (SQL بموافقة).
 - display.html: `minmax(0,1fr)`، wrap للنصوص، `min(…vmin, …vw)` للتوتال، flex-wrap للبانر، تمرير للقايمة والملخص، فبعد تكبير الخط مفيش حاجة بتخرج عن الشاشة. sw v660 / sw-order v396.
+
+## D436 — b38.374: صورة البيتزارية على الخريطة
+- `bpShopMarker` في track.html وتاب الأوتيستي: دايرة بصورة + اسم المحل، موقعها من `restaurant.lat/lng` أو geocode لـ`homeQuery` مرة واحدة (cache `bp_shop_ll`). الصورة `restaurant.shopPhotoUrl` أو الافتراضي `config/brand/shop.jpg`، ولو مش موجودة بيظهر اللوجو. sw v661 / sw-order v397.
