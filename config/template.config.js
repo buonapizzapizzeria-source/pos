@@ -42,7 +42,7 @@
     restaurant: {
       name: '', logoUrl: '', address: '', phone: '',
       originAddress: '', reviewUrl: '', city: '', addressSuffix: '', homeQuery: '',
-      lat: 0, lng: 0,
+      lat: 0, lng: 0, shopLat: 0, shopLng: 0, shopPhotoUrl: '',
       // v3
       shortName: '', postalCode: '', faviconUrl: '', walletLogoUrl: '', phoneExample: '',
       // v4 (index.html): المحافظة (اختصار)، واتساب، رقم ضريبي، المواعيد، رابط الموقع العام

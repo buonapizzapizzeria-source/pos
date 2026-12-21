@@ -478,3 +478,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D439 — b38.377: خريطة 3D
 - ملف مستقل `map3d.js` (API: BPMap3D.open/update/recenter/theme/close) فوق نفس مكان خريطة Leaflet: MapLibre GL 4.7.1 + style liberty (OpenFreeMap) بمباني fill-extrusion، pitch 62، bearing = اتجاه الموتوسيكل، markers مسطحة على الأرض (rotationAlignment/pitchAlignment=map) + اسم + صورة المحل (+ بيت ومسار الزبون). Ricentra والثيم والـ2D بنفس أزرار تحت الخريطة. لو WebGL مش موجود بيظهر سبب في سطر التشخيص ويفضل 2D.
 - مفيش SQL ولا مفاتيح. الخريطة 2D فضلت كما هي. sw v664 (map3d.js + shop.jpg في الـprecache) / sw-order v400.
+
+## D440 — b38.378: إصلاح SW + مكتبات الخرايط محلية
+- باج في sw.js: لما طلب لمكتبة من cdn.jsdelivr.net يتأخر عن ASSET_TIMEOUT (4s) أو يفشل ومفيش نسخة، كان بيرجّع نسخة supabase-js (CDN) لأي مكتبة → maplibregl undefined → «librerie lente» وفشل 3D. دلوقتي الـfallback ده بس لـsupabase-js.
+- MapLibre 4.7.1 (BSD-3) + plugin leaflet-maplibre-gl 0.1.4 اتنسخوا في `lib/` ومحمّلين من نفس الموقع وفي precache الكاشير (ASSETS). `map3d.js` وtrack.html والأوتيستي بيحمّلوا منها.
+- `restaurant.shopLat/shopLng` = 45.30006, 9.41906 (فك Plus Code 8C29+2J من رابط جوجل مابس الخاص بالمحل). `restaurant.lat/lng` القديمة لسه على Lodi (غير ملموسة، بتأثر على giro-engine — بانتظار قراره). sw v665 / sw-order v401.

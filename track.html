@@ -294,16 +294,16 @@ function lmLoadVec(){
     var done = false; function fin(){ if(!done){ done = true; res(); } }
     try{ var gl = document.createElement('canvas'); if(!(gl.getContext('webgl2') || gl.getContext('webgl'))) return fin(); }catch(e){ return fin(); }
     setTimeout(fin, 7000);
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
-    var a = document.createElement('script'); a.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    a.onload = function(){ var b = document.createElement('script'); b.src = 'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'; b.onload = fin; b.onerror = fin; document.head.appendChild(b); };
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'lib/maplibre-gl-4.7.1.css'; document.head.appendChild(l);
+    var a = document.createElement('script'); a.src = 'lib/maplibre-gl-4.7.1.js';
+    a.onload = function(){ var b = document.createElement('script'); b.src = 'lib/leaflet-maplibre-gl-0.1.4.js'; b.onload = fin; b.onerror = fin; document.head.appendChild(b); };
     a.onerror = fin; document.head.appendChild(a);
   });
   return LM.vp;
 }
 function lmRaster(map){
   LM.rastered = 1;
-  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxZoom: 18, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(map);
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxNativeZoom: 18, maxZoom: 21, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(map);
 }
 function bpVecTheme(mm,dark){
  if(!mm) return;
@@ -393,7 +393,7 @@ async function liveMap0(o){
     if(dx || dy) m.panBy([dx * .25, dy * .25], {animate: false});
   };
   if(!LM.map){
-    LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25, maxZoom: 19}).setView(pt, 16);
+    LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25, maxZoom: 21}).setView(pt, 16);
     LM.tl = lmBase(LM.map); bpShopMarker(LM.map);
     LM.th = document.createElement('button'); LM.th.type = 'button'; LM.th.id = 'lvTh'; LM.th.setAttribute('aria-label', 'Tema mappa');
     LM.th.className = 'lv-tb';

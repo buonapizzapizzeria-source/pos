@@ -37,6 +37,7 @@
  * v405: b38.118 (scheda chiusa in Ordini, comandi della festa, barra richiudibile).
  * v404: b38.117 (festa: Chiama/Richiama sempre presente in Ordini).
  * v403: b38.116 (Richiama in fondo alla scheda; segni della festa sempre presenti).
+ * v665: b38.378 (lib/ maplibre locale + precache; fix fallback jsdelivr che serviva supabase-js al posto di altre librerie).
  * v664: b38.377 (map3d.js: mappa 3D autisti/tracking).
  * v663: b38.376 (refresh resta sulla stessa tab, shopLat/shopLng, diagnosi mappa vettoriale).
  * v662: b38.375 (fix marker Leaflet a larghezza 0, foto negozio, fallback vettoriale).
@@ -250,15 +251,15 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v664';
-const BUILD = 'voice-v2026-12-20-b38.377'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v665';
+const BUILD = 'voice-v2026-12-20-b38.378'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
-  'index.html', 'sala.html', 'display.html', 'map3d.js?v=b377',
+  'index.html', 'sala.html', 'display.html', 'map3d.js?v=b377', 'lib/maplibre-gl-4.7.1.js', 'lib/maplibre-gl-4.7.1.css', 'lib/leaflet-maplibre-gl-0.1.4.js',
   'images.js?v=b167', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png', 'config/brand/shop.jpg',
@@ -375,7 +376,7 @@ self.addEventListener('fetch', (e) => {
         // rete lenta: dopo il timeout, se c'è una copia la mostriamo subito (la rete continua e aggiorna la cache)
         const r = await Promise.race([net, wait(limit).then(() => null)]);
         if (r) return r;
-        const m = (await caches.match(req, { ignoreSearch: true })) || (isLib ? await caches.match(CDN) : null);
+        const m = (await caches.match(req, { ignoreSearch: true })) || (isLib && /supabase-js/.test(url.pathname) ? await caches.match(CDN) : null);
         if (m) { net.catch(() => {}); return m; }
       }
       return await net;
@@ -387,7 +388,7 @@ self.addEventListener('fetch', (e) => {
         const home = /\/(index\.html)?$/.test(url.pathname) ? ((await caches.match('./')) || (await caches.match('index.html'))) : null;
         return home || new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
-      if (isLib) return (await caches.match(CDN)) || Response.error();
+      if (isLib && /supabase-js/.test(url.pathname)) return (await caches.match(CDN)) || Response.error();
       return Response.error();   // mai una pagina HTML al posto di uno script
     }
   })());
