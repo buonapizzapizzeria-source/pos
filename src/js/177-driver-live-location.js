@@ -20,8 +20,34 @@
   });
   return lfP;
  }
- function pin(){ return L.divIcon({html:'<div class="bp-drv-pin">🛵</div>',className:'',iconSize:[34,34],iconAnchor:[17,17]}); }
- function tiles(m){ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'bp-dark',attribution:'© OpenStreetMap'}).addTo(m); }
+ function pin(){ return L.divIcon({html:'<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>',className:'',iconSize:[46,46],iconAnchor:[23,23]}); }
+ /* tema mappa (stessa chiave della pagina di tracking del cliente) */
+ function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
+ function thApply(){ var l=thGet()==='light', c=tl&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
+ /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
+ var tl=null, free=false, freeT=0, lastFit=0;
+ function setFree(){ free=true; clearTimeout(freeT); freeT=setTimeout(recenter,12000); }
+ function recenter(){ clearTimeout(freeT); free=false; if(!map) return; var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],Math.max(map.getZoom(),16),{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[50,50],maxZoom:17,duration:.8}); }
+ function follow(){
+  if(!map||free) return; var ks=Object.keys(markers); if(!ks.length) return;
+  var sz=map.getSize(), mx=sz.x*.28, my=sz.y*.28;
+  if(ks.length===1){ var p=map.latLngToContainerPoint(markers[ks[0]].getLatLng()), dx=0, dy=0;
+   if(p.x<mx) dx=p.x-mx; else if(p.x>sz.x-mx) dx=p.x-(sz.x-mx);
+   if(p.y<my) dy=p.y-my; else if(p.y>sz.y-my) dy=p.y-(sz.y-my);
+   if(dx||dy) map.panBy([dx*.25,dy*.25],{animate:false}); return; }
+  var out=ks.some(function(k){ var p=map.latLngToContainerPoint(markers[k].getLatLng()); return p.x<12||p.y<12||p.x>sz.x-12||p.y>sz.y-12; });
+  if(out && Date.now()-lastFit>3000){ lastFit=Date.now(); map.fitBounds(ks.map(function(k){ return markers[k].getLatLng(); }),{padding:[50,50],maxZoom:17,animate:true}); }
+ }
+ function heading(mk,a,b,gps){
+  var br=null, dm=Math.sqrt(Math.pow((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),2)+Math.pow(b[0]-a[0],2))*111320;
+  if(dm>4) br=Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI; else if(gps!=null&&!isNaN(gps)&&mk._ang==null) br=Number(gps);
+  if(br==null) return;
+  var pr=mk._ang==null?br:mk._ang; while(br-pr>180) br-=360; while(br-pr<-180) br+=360; mk._ang=br;
+  var el=mk.getElement(), ro=el&&el.querySelector('.lv-rot'), pn=el&&el.querySelector('.lv-pin');
+  if(ro) ro.style.transform='rotate('+br+'deg)';
+  if(pn){ pn.classList.add('mv'); clearTimeout(mk._mv); mk._mv=setTimeout(function(){ pn.classList.remove('mv'); },4500); }
+ }
+ function tiles(m){ tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxZoom:18,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;
@@ -185,23 +211,26 @@
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
- function glide(mk,b){
-  var a=mk.getLatLng(); a=[a.lat,a.lng]; if(mk._gl) cancelAnimationFrame(mk._gl);
+ function glide(mk,b,gps){
+  var a=mk.getLatLng(); a=[a.lat,a.lng]; if(mk._gl) cancelAnimationFrame(mk._gl); heading(mk,a,b,gps);
   var t0=performance.now(), dur=3000;
-  (function step(t){ var k=Math.min(1,(t-t0)/dur); mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]); if(k<1) mk._gl=requestAnimationFrame(step); else mk._gl=0; })(t0);
+  (function step(t){ var k=Math.min(1,(t-t0)/dur); mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]); follow(); if(k<1) mk._gl=requestAnimationFrame(step); else mk._gl=0; })(t0);
  }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
-  if(!list.length){ mb.style.display='none'; return; }
+  if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false;
-   var RC=L.control({position:'topright'}); RC.onAdd=function(){ var b=L.DomUtil.create('button','dr-recenter'); b.type='button'; b.title='Ricentra'; b.innerHTML='🎯'; b.style.cssText='width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px #0005;font-size:20px;cursor:pointer'; L.DomEvent.disableClickPropagation(b); b.onclick=function(){ var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],16,{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[40,40],duration:.8}); }; return b; }; RC.addTo(map); }
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false}); tiles(map); markers={}; fitted=false; free=false;
+   map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button>'; mb.insertAdjacentElement('afterend',tb); }
+   $('drRe').onclick=recenter; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
+  var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
   map.invalidateSize();
   var seen={}, pts=[];
   list.forEach(function(d){
    var ll=[d.lat,d.lng], nm=String(d.email||'').split('@')[0]; pts.push(ll); seen[d.email]=1;
-   if(markers[d.email]){ glide(markers[d.email],ll); }
-   else { markers[d.email]=L.marker(ll,{icon:pin()}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-16]}); }
+   if(markers[d.email]){ glide(markers[d.email],ll,d.heading); }
+   else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ map.removeLayer(markers[k]); delete markers[k]; } });
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
