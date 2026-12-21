@@ -363,3 +363,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - الحل في `order.html` بس (`recipeSwap`، نفس تطبيع الأسماء بتاع الكاشير): عند «Aggiungi» لبيتزا عادية بتتبعت id البيتزا المطابقة بدون Senza/Extra، فالسيرفر بيسعّرها من القايمة. من غير تغيير في الدالة ولا القاعدة. العجينة (Integrale/Senza glutine/Senza lattosio) بتفضل إضافة مدفوعة على البيتزا الجديدة.
 - بتتخطى: Baby، نص-نص/3-4 gusti، calzone/focaccia/Menu. الـMenu (Bibita + Patatine) مسموح.
 - Rollback: Revert للـPR (order.html بس). sw v641 / sw-order v377.
+
+## D416 — b38.355: المكونات الخلصانة أونلاين + بدّل مجاناً
+- الدوال (اتنفذت بعد «نفّذ»، ملفات `sql/online_swap_01*.sql`): `get_online_menu` بترجع `off` (أسماء الخلصان من `ing_off` من غير المنتجات `p:`)، و`create_online_order` بتقبل `sw:[{o,i}]` على البيتزا العادية: `o` لازم يكون خلصان وفي وصف البيتزا وفي Senza، و`i` مش خلصان وفي Extra، وساعتها `i` بيتحسب بصفر. غير كده بيتحاسب عادي.
+- الصفحة: مكوّن خلصان = ⛔ معطّل في Extra، وفي البيتزا اللي أساسها فيه خلصان بيظهر شريط «Sostituisci gratis» وبيفتح اختيار البديل. البديل مجاني في السعر والسلة وإعادة التسعير. نص-نص ما فيهوش تبديل.
+- Rollback: الدوال من `sql/online_swap_01_rollback.sql`، والصفحة Revert للـPR. sw v642 / sw-order v378.

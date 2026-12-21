@@ -82,6 +82,8 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin:4px 0 10px}
 .tl{position:relative;border:2.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:104px}
 .tl:active{transform:scale(.97)}
+.tl[data-off]{opacity:.45}
+.offb{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff4e5;border:1.5px solid #f79009;font-size:13px;line-height:1.5}.offb button{margin-inline-start:6px;border:0;border-radius:99px;background:#f79009;color:#fff;font-weight:800;font-size:12.5px;padding:5px 11px}
 .tl .ic{font-size:34px;line-height:1}.tl .nm{font-weight:800;font-size:13px;line-height:1.15}.tl .pr{font-size:12px;font-weight:800;color:#b54708}.tl .pr.f{color:var(--ok)}
 .tl.sel{border-color:#16794b;background:color-mix(in srgb,#16794b 16%,var(--card));box-shadow:0 0 0 3px rgba(22,121,75,.25)}
 .tl.rem.sel{border-color:#b42318;background:color-mix(in srgb,#b42318 14%,var(--card));box-shadow:0 0 0 3px rgba(180,35,24,.22)}
@@ -334,6 +336,12 @@ function xlist(k){var E=M&&M.extras;return E&&(E[k]||E.altro)||null}
 function xp(i,k){var L=xlist(k),n=String(i).toLowerCase();var np=notePr(i);if(np!=null&&!(L&&L.some(function(s){return (s.i||[]).some(function(x){return String(x[0]).toLowerCase()===n})})))return np;
   if(L){for(var a=0;a<L.length;a++){var it=(L[a].i||[]);for(var b=0;b<it.length;b++){if(String(it[b][0]).toLowerCase()===n)return Number(it[b][1])||0}}}
   return /salsa|maionese|ketchup|panna|yogurt|senape|harissa|bbq|barbecue|pesto/.test(norm(i))?0:2}
+/* b38.355: ingredienti esauriti (M.off dal server) + sostituzione gratuita di un ingrediente base esaurito: sw = {esaurito: sostituto}, il server la valida e non fa pagare il sostituto */
+function al(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function isOff(n){var o=M&&M.off;if(!o||!o.length)return false;var k=al(n);return o.some(function(x){return al(x)===k})}
+function swV(sw){var o={};Object.keys(sw||{}).forEach(function(k){if(isOff(k)&&!isOff(sw[k]))o[k]=sw[k]});return o}
+function swList(l){var v=swV(l&&l.sw),k=Object.keys(v);return k.length?k.map(function(o){return{o:o,i:v[o]}}):undefined}
+function xsumS(a,k,sw){var v=swV(sw),fr={};Object.keys(v).forEach(function(o){fr[al(v[o])]=1});return a.reduce(function(s,i){return s+(fr[al(i)]?0:xp(i,k))},0)}
 function xsum(a,k){return a.reduce(function(s,i){return s+xp(i,k)},0)}
 function ings(p){var seen={};return String(p.description||'').split(/[,;·•+]+/).map(function(x){x=x.trim();return /^salsa\s+yogurt$/i.test(x)?'Salsa bianca':x}).filter(function(x){var k=x.toLowerCase();if(!x||seen[k])return false;seen[k]=1;return true})}
 
@@ -486,11 +494,11 @@ function recipeSwap(p,size,rem,add){
     return hit?{p:hit,keep:keep}:null;
   }catch(_){return null}
 }
-function put(p,size,qty,rem,add,nt,nm,po,hd){
+function put(p,size,qty,rem,add,nt,nm,po,hd,sw){
   nt=nt||[];var sig=sigOf(rem,add,nt), k=p.id+'|'+size+'|'+sig;
   if(size==='Maxi'||size==='Baby')nt=nt.filter(function(x){return x!==MENU_NT});sig=sigOf(rem,add,nt);k=p.id+'|'+size+'|'+sig;
-  var price=(po!=null?po:(size==='Maxi'?p.pm:p.pn)+xsum(add,xk(p)))+(hasMenu(nt)?MENU_PRICE:0);
-  if(!cart[k]) cart[k]={id:p.id,name:nm||p.name,size:size,price:Number(price),qty:0,rem:rem.slice(),add:add.slice(),nt:nt.slice(),hh:po!=null,hhd:hd||null};
+  var price=(po!=null?po:(size==='Maxi'?p.pm:p.pn)+xsumS(add,xk(p),sw))+(hasMenu(nt)?MENU_PRICE:0);
+  if(!cart[k]) cart[k]={sw:sw||null,id:p.id,name:nm||p.name,size:size,price:Number(price),qty:0,rem:rem.slice(),add:add.slice(),nt:nt.slice(),hh:po!=null,hhd:hd||null};
   cart[k].qty=Math.min(20,cart[k].qty+qty); paintBar(); updBadges();
 }
 $('chips').onclick=function(e){var b=e.target.closest('[data-c]'); if(b){cat=b.getAttribute('data-c');paintList()}};
@@ -515,7 +523,7 @@ $('barBtn').onclick=openSheet;
 /* ---- personalizzazione ingredienti (⚙️) ---- */
 function openCustom(id,size){
   var p=prod(id); if(!p) return;
-  var r0={},a0={};S={p:p,size:(size==='Maxi'&&p.pm>0)?'Maxi':'Normale',qty:1,rem:r0,add:a0,nt:{},tab:'',rs:true,hn:1,hh:[],sm:{},cur:String(p.id)};S.sm[S.cur]={rem:r0,add:a0};
+  var r0={},a0={};S={p:p,size:(size==='Maxi'&&p.pm>0)?'Maxi':'Normale',qty:1,rem:r0,add:a0,nt:{},tab:'',rs:true,hn:1,hh:[],sm:{},sw:{},cur:String(p.id)};S.sm[S.cur]={rem:r0,add:a0};
   $('sov').classList.remove('hide'); drawCustom();
 }
 function sgImg(p,n){var M2=window.BP_SUG_IMG||{},k=kind(p),l=k==='piadina'?'piadina':(isKeb(p)||k==='panino'?'kebab':'pizza');return M2[l+':'+String(n).toLowerCase()]||''}
@@ -526,14 +534,15 @@ function drawCustom(){
   if(L){L.forEach(function(s){secs.push([s.g,(s.i||[]).map(function(x){return x[0]})])})}
   else{var groups={},order=[];pool().forEach(function(i){var g=groupOf(i);if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(i)});order.sort().forEach(function(g){secs.push([g,groups[g]])})}
   var hhA=false,hm=!!S.hmode&&S.hn>1,sOk=base.length;
-  var tabOk=(S.tab==='senza'&&sOk)||(S.tab==='__hh'&&hhA)||(S.tab==='__note'&&nl.length)||secs.some(function(s){return s[0]===S.tab});
+  var tabOk=(S.tab==='senza'&&sOk)||(S.tab==='__hh'&&hhA)||(S.tab==='__note'&&nl.length)||(S.tab==='__sw'&&S.swo)||secs.some(function(s){return s[0]===S.tab});
   if(!tabOk) S.tab=sOk?'senza':(nl.length?'__note':(secs[0]?secs[0][0]:(hhA?'__hh':'senza')));
-  var canMaxi=p.pm>0, price=((hm?hhBase()+hhDgPrice():((S.size==='Maxi'?p.pm:p.pn)+xsum(Object.keys(S.add),K)))+(S.nt[MENU_NT]?MENU_PRICE:0))*S.qty;
+  var canMaxi=p.pm>0, price=((hm?hhBase()+hhDgPrice():((S.size==='Maxi'?p.pm:p.pn)+xsumS(Object.keys(S.add),K,S.sw)))+(S.nt[MENU_NT]?MENU_PRICE:0))*S.qty;
   h+='<div class="pkh"><span class="pi'+(pic(p)?' ph':'')+'">'+picH(p)+'</span><span style="flex:1">'+esc(S.hmode?'Pizza '+(S.hn===2?'metà e metà':S.hn+' gusti'):p.name)+'</span><button type="button" class="x" id="scl0" aria-label="Chiudi">✖</button></div>';
   if((canMaxi||K==='pizza')&&!S.hmode) h+='<div class="seg"><button data-sz="Normale" class="'+(S.size==='Normale'?'on':'')+'">Normale · '+euro(p.pn)+'</button>'+(K==='pizza'?'<button data-sz="Baby" class="'+(S.size==='Baby'?'on':'')+'">👶 Baby · '+euro(p.pn)+'</button>':'')+(canMaxi?'<button data-sz="Maxi" class="'+(S.size==='Maxi'?'on':'')+'">Maxi · '+euro(p.pm)+'</button>':'')+'</div>';
   if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza') h+='<div class="dgl">🥖 IMPASTO</div><div class="seg dg">'+[['n','Normale',0],['i','Integrale',2],['g','Senza Glutine',5],['l','Senza Lattosio',2]].map(function(d){return '<button type="button" data-do="'+d[0]+'" class="'+(doughOn(d[0])?'on':'')+'">'+d[1]+(d[2]?'<small>+'+euro(d[2])+'</small>':'')+'</button>'}).join('')+'</div>';
   if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   if(hm){var hg=hhGroup();h+='<div class="hsl-l mut">Stai personalizzando:</div><div class="hsl">'+hg.map(function(x){var m=S.sm[String(x.id)],n=m?Object.keys(m.rem).length+Object.keys(m.add).length:0;return '<button type="button" data-hs="'+esc(x.id)+'" class="'+(String(x.id)===S.cur?'on':'')+'">'+(FR[hg.length]||'')+' '+esc(x.name)+bdgH(n)+'</button>'}).join('')+'</div>'}
+  if(K==='pizza'&&!S.hmode&&S.hn<=1){var ob=base.filter(isOff);if(ob.length)h+='<div class="offb">'+ob.map(function(o){var w=(S.sw||{})[o];return w&&S.rem[o]&&S.add[w]?'<div>🔁 <b>'+esc(o)+'</b> → <b>'+esc(w)+'</b> · gratis <button type="button" data-swx="'+esc(o)+'">✕</button></div>':'<div>⛔ <b>'+esc(o)+'</b> esaurito <button type="button" data-swo="'+esc(o)+'">Sostituisci gratis</button></div>'}).join('')+'</div>'}
   /* schede */
   var remN=Object.keys(S.rem).length, noteN=nl.filter(function(x){return noteOn(cp,x[0])}).length;
   h+='<div class="pkt">';
@@ -545,12 +554,15 @@ function drawCustom(){
   if(S.tab==='__hh'){
     h+=hhTab();
   }else if(S.tab==='senza'){
-    h+=base.length?'<div class="pkg">'+base.map(function(i){return tileH('rem','data-r="'+esc(i)+'"',ico(i),i,'<span class="pr f">senza</span>',S.rem[i])}).join('')+'</div>':'<div class="pke mut">Nessun ingrediente base da togliere.</div>';
+    h+=base.length?'<div class="pkg">'+base.map(function(i){return (K==='pizza'&&isOff(i)&&!S.hmode&&S.hn<=1)?tileH('rem','data-swo="'+esc(i)+'"',ico(i),i+' ⛔','<span class="pr">esaurito · sostituisci</span>',S.rem[i]):tileH('rem','data-r="'+esc(i)+'"',ico(i),i,'<span class="pr f">senza</span>',S.rem[i])}).join('')+'</div>':'<div class="pke mut">Nessun ingrediente base da togliere.</div>';
+  }else if(S.tab==='__sw'){
+    var cands=[];secs.forEach(function(s2){s2[1].forEach(function(i){if(!isOff(i)&&bn.indexOf(norm(i))<0&&cands.indexOf(i)<0)cands.push(i)})});
+    h+='<div class="pke">⛔ <b>'+esc(S.swo)+'</b> è esaurito. Scegli cosa mettere al suo posto: <b>gratis</b>.</div><div class="pkg">'+cands.map(function(i){return tileH('','data-swp="'+esc(i)+'"',ico(i),i,'<span class="pr f">gratis</span>',(S.sw||{})[S.swo]===i)}).join('')+'</div><button type="button" class="btn" data-swb="1" style="margin-top:8px">‹ Indietro</button>';
   }else if(S.tab==='__note'){
     h+='<div class="pkg sg">'+nl.map(function(x){var pr=Number(x[2])||0,im=sgImg(cp,x[0]);return tileH('','data-n="'+esc(x[0])+'"',im?'<img class="sgi" alt="" loading="lazy" src="'+im+'">':((window.bpRealIngImg&&window.bpRealIngImg(x[0]))||icoE(x[1]||'➕')),x[0],pr>0?'<span class="pr">+'+euro(pr)+'</span>':'',noteOn(cp,x[0]))}).join('')+'</div>';
   }else{
     var sc=secs.filter(function(s){return s[0]===S.tab})[0]; var items=sc?sc[1]:[];
-    h+=items.length?'<div class="pkg">'+items.map(function(i){var dbl=bn.indexOf(norm(i))>=0,pr=xp(i,K);return tileH('','data-e="'+esc(i)+'"',ico(i),i+(dbl?' (doppio)':''),'<span class="pr'+(pr?'':' f')+'">'+(pr?'+'+euro(pr):'gratis')+'</span>',S.add[i])}).join('')+'</div>':'<div class="pke mut">Nessuna aggiunta in questo gruppo.</div>';
+    h+=items.length?'<div class="pkg">'+items.map(function(i){var dbl=bn.indexOf(norm(i))>=0,pr=xp(i,K);if(isOff(i))return tileH('','data-off="1"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false);return tileH('','data-e="'+esc(i)+'"',ico(i),i+(dbl?' (doppio)':''),'<span class="pr'+(pr?'':' f')+'">'+(pr?'+'+euro(pr):'gratis')+'</span>',S.add[i])}).join('')+'</div>':'<div class="pke mut">Nessuna aggiunta in questo gruppo.</div>';
   }
   if(hm&&S.tab!=='__hh') h+='<div class="hhs">🍕 '+esc(hhText())+'</div>';
   h+='<div class="pkf"><div class="tot g"><span>Totale</span><span>'+euro(price)+'</span></div>';
@@ -635,6 +647,11 @@ $('sbox').onclick=function(e){
   if((t=e.target.closest('[data-hs]'))){setCur(t.getAttribute('data-hs'));drawCustom();return}
   if((t=e.target.closest('[data-sz]'))){if(S.add[DOUGH.g]&&t.getAttribute('data-sz')!=='Normale'){toast('Senza glutine solo formato Normale');return}S.size=t.getAttribute('data-sz');if(S.size!=='Normale')delete S.nt[MENU_NT];S.hh=S.hh.filter(function(i){var x=prod(i);return x&&(S.size==='Maxi'?x.pm>0:x.pn>0)});pruneSm();drawCustom();return}
   if((t=e.target.closest('[data-mn]'))){if(S.nt[MENU_NT])delete S.nt[MENU_NT];else S.nt[MENU_NT]=1;drawCustom();return}
+  if((t=e.target.closest('[data-off]'))){toast('Ingrediente esaurito');return}
+  if((t=e.target.closest('[data-swo]'))){S.swo=t.getAttribute('data-swo');S.tab='__sw';S.rs=true;drawCustom();return}
+  if((t=e.target.closest('[data-swp]'))){var so=S.swo,sn=t.getAttribute('data-swp');S.sw=S.sw||{};var sp=S.sw[so];if(sp===sn){delete S.sw[so];delete S.add[sn];delete S.rem[so]}else{if(sp)delete S.add[sp];S.sw[so]=sn;S.rem[so]=1;S.add[sn]=1}S.tab='senza';S.rs=true;drawCustom();return}
+  if((t=e.target.closest('[data-swx]'))){var xo=t.getAttribute('data-swx'),xn=(S.sw||{})[xo];if(xn)delete S.add[xn];delete S.rem[xo];if(S.sw)delete S.sw[xo];drawCustom();return}
+  if((t=e.target.closest('[data-swb]'))){S.tab='senza';S.rs=true;drawCustom();return}
   if((t=e.target.closest('[data-r]'))){var r=t.getAttribute('data-r');if(S.rem[r])delete S.rem[r];else S.rem[r]=1;drawCustom();return}
   if((t=e.target.closest('[data-e]'))){var x=t.getAttribute('data-e');if(S.add[x])delete S.add[x];else S.add[x]=1;drawCustom();return}
   if((t=e.target.closest('[data-do]'))){doughSet(t.getAttribute('data-do'));drawCustom();return}
@@ -649,7 +666,8 @@ $('sbox').onclick=function(e){
       pp=hhPayer();rm=[];ad=hhAdds();po=hhBase();hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}});nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';nt.unshift(HHP+hhText());
     }
     var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=[];ad=rsw.keep}
-    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd);$('sov').classList.add('hide');syncSheet();toast((rsw?'✨ ':'✓ ')+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
+    var swm=null;if(!rsw&&S.hn<=1){var sc2={};Object.keys(S.sw||{}).forEach(function(o){if(S.rem[o]&&S.add[S.sw[o]])sc2[o]=S.sw[o]});if(Object.keys(swV(sc2)).length)swm=swV(sc2)}
+    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd,swm);$('sov').classList.add('hide');syncSheet();toast((rsw?'✨ ':'✓ ')+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
 };
 $('sov').onclick=function(e){if(e.target===$('sov'))hhClose()};
 
@@ -864,7 +882,7 @@ async function send(){
     if(stop){busy=false;$('go').disabled=false;$('go').textContent='✅ Invia ordine';er.innerHTML='<div class="err">'+esc(stop)+'</div>';return}
     var tAt=tn?tvAt().toISOString():null;
     var arg={p_name:n,p_phone:ph,p_type:ty,p_address:ad,p_time:tm,p_notes:nt,
-      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined,note:lineNote(l)||undefined}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))};
+      p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined,note:lineNote(l)||undefined,sw:swList(l)}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))};
     if(tn){arg.p_table=tn;arg.p_table_at=tAt}
     arg.p_rid=reqId(JSON.stringify([n,ph,ty,ad,tm,nt,tn,arg.p_items]));
     arg.p_total=quote().server;
@@ -1090,7 +1108,7 @@ function linePrice(l){
     if(!parts.length||!parts.every(Boolean))return null;
     base=parts.reduce(function(a,x){return a+Number(mx?x.pm:x.pn)},0)/parts.length;
     base=hhR(base+(parts.length>1?HH_SUP:0)+l.hhd.reduce(function(a,h,i){return a+xsum(h.add||[],xk(parts[i]))},0));
-  }else{ if(!p)return null; base=Number(mx?p.pm:p.pn)+xsum(l.add,xk(p)) }
+  }else{ if(!p)return null; base=Number(mx?p.pm:p.pn)+xsumS(l.add,xk(p),l.sw) }
   return Number(base+(hasMenu(l.nt)?MENU_PRICE:0));
 }
 function extraOk(a,p){
