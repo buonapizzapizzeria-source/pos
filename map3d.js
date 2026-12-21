@@ -5,7 +5,7 @@
          BPMap3D.recenter() · BPMap3D.theme(dark) · BPMap3D.close() · BPMap3D.isOpen() */
 (function(){
  if(window.BPMap3D) return;
- var CDN='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl', STYLE='https://tiles.openfreemap.org/styles/liberty';
+ var CDN='lib/maplibre-gl-4.7.1', STYLE='https://tiles.openfreemap.org/styles/liberty';
  var S={map:null,root:null,mk:{},lb:{},shop:null,dest:null,free:false,ft:0,last:null,dark:true,opts:null,ang:0,loadP:null,routeOn:false};
  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
  function loadLib(){
