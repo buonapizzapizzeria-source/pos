@@ -322,37 +322,54 @@
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
- /* b38.381: movimento "alla Google Maps": le posizioni arrivano a scatti irregolari, quindi si disegna con ~2,3 s di ritardo
-    interpolando a velocita' costante tra due posizioni ricevute (come i giochi online) -> nessuno scatto e niente teletrasporti */
+ /* b38.382: motore di movimento v2 (stile navigatore): il marker INSEGUE un punto previsto con una molla morbida.
+    - predizione con velocita'/direzione (niente attesa fissa e niente soste tra un dato e l'altro)
+    - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
+    - direzione filtrata, teletrasporto solo se il salto e' enorme */
  function bpLive(onFrame){
-  var DELAY=2300, q=[], raf=0, lastAt=0;
-  function loop(){
-   var now=performance.now(), R=now-DELAY;
-   while(q.length>2&&q[1].t<=R) q.shift();
-   var a=q[0], b=q[1], p, k=1;
-   if(!b) p=a.ll; else { k=Math.max(0,Math.min(1,(R-a.t)/(b.t-a.t))); p=[a.ll[0]+(b.ll[0]-a.ll[0])*k,a.ll[1]+(b.ll[1]-a.ll[1])*k]; }
-   try{ onFrame(p,a,b); }catch(e){}
-   raf=requestAnimationFrame(loop);
+  var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0;
+  function cs(lat){ return Math.cos(lat*Math.PI/180); }
+  function frame(now){
+   var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
+   if(fx){
+    var age=Math.min(3,(now-fx.t)/1000), k=age<1.3?1:Math.max(0,1-(age-1.3)/1.7);
+    var tg=[fx.ll[0]+vel[0]*age*k, fx.ll[1]+vel[1]*age*k], a=1-Math.exp(-dt/.45);
+    cur=[cur[0]+(tg[0]-cur[0])*a, cur[1]+(tg[1]-cur[1])*a];
+    try{ onFrame(cur,hd); }catch(e){}
+   }
+   raf=requestAnimationFrame(frame);
   }
   return {
-   push:function(ll,at,hd){
+   push:function(ll,at){
     var now=performance.now(), ts=at?new Date(at).getTime():0;
-    if(q.length&&ts&&ts===lastAt) return;
-    var t=now;
-    if(!q.length){ q.push({t:now-DELAY,ll:ll,hd:hd}); }
-    else{ var lt=q[q.length-1].t; t=(ts&&lastAt)?lt+Math.max(400,Math.min(8000,ts-lastAt)):now; if(t>now) t=now; if(t<=lt) t=lt+50; }
-    lastAt=ts; q.push({t:t,ll:ll,hd:hd});
-    if(!raf) raf=requestAnimationFrame(loop);
+    if(!fx){ fx={ll:ll,t:now,ts:ts}; cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+    if(ts&&fx.ts&&ts===fx.ts) return;
+    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
+    var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
+    var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
+    var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
+    if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; cur=ll.slice(); vel=[0,0]; return; }
+    /* filtro alfa-beta: confronta il fix con la posizione prevista e corregge solo in parte (rumore GPS) */
+    var sp0=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+    if(hd!=null&&sp0>.8){ var h=hd*Math.PI/180, un=Math.cos(h), ue=Math.sin(h), al=dn*un+de*ue, cr=-dn*ue+de*un; cr*=.25; dn=al*un-cr*ue; de=al*ue+cr*un; }
+    var still=(sp0<.7&&dist<4), A=still?.12:.4, B=still?.04:.2;
+    fx={ll:[pr[0]+A*dn/M, pr[1]+A*de/(M*c)],t:now,ts:ts};
+    vel=[vel[0]+B*dn/gap/M, vel[1]+B*de/gap/(M*c)];
+    var sp=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+    if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
+    if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
    },
-   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; q=[]; }
+   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
   };
+ }
+ function applyHd(mk,p,h){
+  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<4) return; }
+  mk._ha=h; var r=h*Math.PI/180, q=[p[0]+Math.cos(r)*8/111320, p[1]+Math.sin(r)*8/(111320*Math.cos(p[0]*Math.PI/180))]; heading(mk,p,q,null);
  }
  function startLive(mk,email){
   if(mk._live) return mk._live;
-  mk._live=bpLive(function(p,a,b){
-   mk.setLatLng(p);
-   if(b&&mk._seg!==b){ mk._seg=b; heading(mk,a.ll,b.ll,b.hd); }
-   follow();
+  mk._live=bpLive(function(p,h){
+   mk.setLatLng(p); applyHd(mk,p,h); follow();
    if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.frame({id:email,name:dn(email),ll:p,heading:mk._ang});
   });
   return mk._live;
@@ -412,7 +429,7 @@
   });
  } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
  setInterval(diag,3000);
- setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },1500);
+ setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },1000);
 })();
 
 /* b38.376: dopo un Refresh si resta sulla stessa schermata (non si torna a «Nuovo») */
