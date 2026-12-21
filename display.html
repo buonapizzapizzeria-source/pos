@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#111418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Il tuo ordine</title>
 <script src="config/template.config.js" data-mode="public"></script>
 <script src="config/tenant.js"></script>
@@ -99,6 +103,10 @@ body.ok-pulse .cf-ok{animation:okp 1.6s ease-in-out infinite}
 @keyframes shD{0%{transform:translate(-14vw,var(--y)) rotate(0)}100%{transform:translate(114vw,calc(var(--y) + 38vh)) rotate(var(--rot,80deg))}}
 @keyframes shB{0%,100%{transform:scale(.55)}50%{transform:scale(1.25)}}
 @keyframes shS{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+#fsb{position:fixed;right:1.6vmin;bottom:1.6vmin;z-index:6;width:7vmin;height:7vmin;min-width:46px;min-height:46px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:900 3.4vmin system-ui;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .5s}
+#fsb.off{opacity:0;pointer-events:none}
+body.isfs #fsb{display:none}
+#hint{position:fixed;left:2vmin;right:2vmin;bottom:2vmin;z-index:6;background:rgba(0,0,0,.78);color:#fff;border-radius:2vmin;padding:2vmin 2.4vmin;font:700 2.6vmin system-ui;text-align:center;display:none}
 #ask{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;z-index:5;padding:4vmin;text-align:center}
 #ask input{font:700 3vmin system-ui;padding:1.6vmin 2vmin;border-radius:1.4vmin;border:.3vmin solid var(--line);background:var(--card);color:var(--ink);text-align:center;width:min(80vw,40ch)}
 #ask button{font:800 3vmin system-ui;padding:1.4vmin 4vmin;border:0;border-radius:1.4vmin;background:var(--acc);color:#fff}
@@ -109,6 +117,7 @@ body.ok-pulse .cf-ok{animation:okp 1.6s ease-in-out infinite}
 <header><img id="lg" alt="" hidden><h1 id="ttl"></h1><span id="dot" title="Collegamento"></span></header>
 <main id="mn"></main>
 <footer id="ft"></footer>
+<button id="fsb" type="button" aria-label="Schermo intero">⛶</button><div id="hint"></div>
 <div id="ask"><div style="font-size:4vmin;font-weight:900">🖥️ Schermo cliente</div><div style="color:var(--mut)">Inserisci il codice che trovi in Impostazioni → Schermo cliente, oppure apri il link dal cassiere.</div><input id="ci" placeholder="codice" autocapitalize="off" autocomplete="off"><button id="cb" type="button">Collega</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
@@ -203,7 +212,14 @@ body.ok-pulse .cf-ok{animation:okp 1.6s ease-in-out infinite}
   setInterval(function(){if(Date.now()-last>45000)hello()},20000);
   setInterval(function(){if(!st||st.st==='idle'){idleI++;paint()}},6000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)hello()});
-  document.body.addEventListener('dblclick',function(){var d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()}catch(e){}});
+  function fs(){var d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{var r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){r.call(d)}else{hint()}}}catch(e){hint()}}
+  function hint(){var h=$('hint'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);h.textContent=ios?'Per lo schermo intero: tocca Condividi ⬆️ → «Aggiungi alla schermata Home», poi apri l\'icona.':'Per lo schermo intero: menu del browser ⋮ → «Installa app» / «Aggiungi a schermata Home», poi apri l\'icona.';h.style.display='block';setTimeout(function(){h.style.display='none'},9000)}
+  $('fsb').onclick=fs;document.body.addEventListener('dblclick',fs);
+  var ft=0;function showB(){$('fsb').classList.remove('off');clearTimeout(ft);ft=setTimeout(function(){$('fsb').classList.add('off')},4000)}
+  ['click','touchstart','mousemove'].forEach(function(ev){document.addEventListener(ev,showB,{passive:true})});showB();
+  document.addEventListener('fullscreenchange',function(){document.body.classList.toggle('isfs',!!document.fullscreenElement)});
+  if(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)document.body.classList.add('isfs');
+  try{var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,''),mf={name:'Schermo cliente',short_name:'Schermo',start_url:base+'display.html?c='+code,scope:base,display:'fullscreen',orientation:'any',background_color:'#fdf6dc',theme_color:'#fdf6dc',icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png'}]};var lk=document.createElement('link');lk.rel='manifest';lk.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(lk)}catch(e){}
   try{if(navigator.wakeLock){var wl=function(){navigator.wakeLock.request('screen').catch(function(){})};wl();document.addEventListener('visibilitychange',function(){if(!document.hidden)wl()})}}catch(e){}
  }
  if(code){start()}else{$('ask').style.display='flex';$('cb').onclick=function(){code=($('ci').value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(code)start()}}
