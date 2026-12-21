@@ -272,7 +272,7 @@ function bpShopMarker(map){
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
     var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
     function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-    function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[64,64],iconAnchor:[32,32]}),zIndexOffset:500,interactive:false}).addTo(map); }
+    function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:500,interactive:false}).addTo(map); }
     var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
     if(la&&ln) return put([la,ln]);
     var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
@@ -293,18 +293,48 @@ function lmLoadVec(){
   });
   return LM.vp;
 }
+function lmRaster(map){
+  LM.rastered = 1;
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxZoom: 18, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(map);
+}
+function bpVecTheme(mm,dark){
+ if(!mm) return;
+ var run=function(){ try{
+  var st=mm.getStyle(); mm.__o=mm.__o||{};
+  st.layers.forEach(function(ly){
+   var id=ly.id, t=ly.type;
+   function set(p,v){ try{ var k=id+'|'+p; if(!(k in mm.__o)) mm.__o[k]=mm.getPaintProperty(id,p); mm.setPaintProperty(id,p,v===null?mm.__o[k]:v); }catch(e){} }
+   if(t==='symbol'){ if(!(ly.layout&&ly.layout['text-field'])) return;
+    if(dark){ set('text-color','#f6f1e4'); set('text-halo-color','#0d1118'); set('text-halo-width',2.2); }
+    else { set('text-color',/^(poi|housenumber|aeroway)/.test(id)?'#5b4a36':'#1a120b'); set('text-halo-color','#ffffff'); set('text-halo-width',2.2); }
+    return; }
+   if(!dark){ if(t==='background') set('background-color',null); else if(t==='fill') set('fill-color',null); else if(t==='line') set('line-color',null); else if(t==='fill-extrusion') set('fill-extrusion-color',null); return; }
+   var w=/water|ocean|river|lake/.test(id), g=/park|wood|grass|landcover|landuse|forest|garden|pitch|cemetery/.test(id);
+   if(t==='background') set('background-color','#0f131a');
+   else if(t==='fill') set('fill-color',w?'#0b2c44':g?'#14261b':/building/.test(id)?'#272d3a':'#171c26');
+   else if(t==='fill-extrusion') set('fill-extrusion-color','#2b3140');
+   else if(t==='line'){ if(w) set('line-color','#0b2c44'); else if(/casing/.test(id)) set('line-color','#0b0e14'); else if(/motorway|trunk|primary/.test(id)) set('line-color','#b58a33'); else if(/secondary|tertiary/.test(id)) set('line-color','#8a7a55'); else if(/rail|transit/.test(id)) set('line-color','#556'); else if(/road|street|path|bridge|tunnel|service|minor|link/.test(id)) set('line-color','#505872'); else set('line-color','#2a3140'); }
+  });
+ }catch(e){} };
+ if(mm.isStyleLoaded()) run(); else mm.once('load',run);
+}
+function bpVecGuard(map,v,onFallback){
+ try{ var mm=v.getMaplibreMap&&v.getMaplibreMap(); if(!mm) return onFallback();
+  var ok=false; mm.on('idle',function(){ ok=true; });
+  mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||''); if(!ok&&/webgl|context|style|Failed to fetch.*style/i.test(m)) onFallback(); });
+  setTimeout(function(){ if(!ok) onFallback(); },9000);
+ }catch(e){ onFallback(); } }
 function lmBase(map){
   try{
     if(window.maplibregl && L.maplibreGL){
       var v = L.maplibreGL({style: 'https://tiles.openfreemap.org/styles/liberty', attribution: '© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(map);
-      var mm = v.getMaplibreMap && v.getMaplibreMap(); (function(mm){ if(!mm) return; var go=function(){ try{ mm.getStyle().layers.forEach(function(ly){ if(ly.type==='symbol' && ly.layout && ly.layout['text-field']){ try{ mm.setPaintProperty(ly.id,'text-color',/^(poi|housenumber|aeroway)/.test(ly.id)?'#5b4a36':'#1a120b'); mm.setPaintProperty(ly.id,'text-halo-color','#ffffff'); mm.setPaintProperty(ly.id,'text-halo-width',2.2); mm.setPaintProperty(ly.id,'text-halo-blur',0); }catch(e){} } }); }catch(e){} }; if(mm.isStyleLoaded()) go(); else mm.once('load',go); })(mm);
+      bpVecGuard(map, v, function(){ if(LM.rastered) return; try{ map.removeLayer(v); }catch(e){} LM.tl = lmRaster(map); lmThemeApply(); });
       return v;
     }
   }catch(e){}
-  LM.rastered = 1;
-  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {tileSize: 512, zoomOffset: -1, maxZoom: 18, className: lmThemeGet() === 'light' ? '' : 'bp-dark', attribution: '© OpenStreetMap'}).addTo(map);
+  return lmRaster(map);
 }
-function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
+function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ var mm = LM.tl && LM.tl.getMaplibreMap && LM.tl.getMaplibreMap(); if(mm){ bpVecTheme(mm, !l); } else if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
 function lmHide(){ if(LM.raf){ cancelAnimationFrame(LM.raf); LM.raf = 0; } if(LM.div) LM.div.style.display = 'none'; }
 window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
@@ -315,7 +345,7 @@ async function liveMap0(o){
     var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 14px;max-width:560px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#171a24,#0e1017);color:#f4f1ea;box-shadow:0 10px 34px #0006,0 0 0 1px #ffffff14;font-family:inherit}'
     + '#bpLive .lv-top{padding:14px 16px 10px;display:flex;align-items:center;gap:12px}#bpLive .lv-t{flex:1;min-width:0}#bpLive .lv-t b{display:block;font-size:16px;letter-spacing:.2px}#bpLive .lv-t small{display:block;opacity:.7;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
-    + '.bp-shop{position:relative;width:64px;height:64px}.bp-shop img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{position:absolute;left:50%;top:68px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
+    + '.bp-shop{position:relative;width:72px;height:72px}.bp-shop img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{width:max-content;position:absolute;left:50%;top:76px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
     + '#lvTools{display:flex;gap:10px;padding:10px 16px 0}#lvTools .lv-tb{flex:1;border:0;border-radius:12px;padding:11px 10px;background:#fffdf7;color:#2a1b00;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0005}#lvTools .lv-tb span{margin-left:4px}'
     + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:340px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'

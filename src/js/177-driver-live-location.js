@@ -42,7 +42,7 @@
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
      var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
      function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-     function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[64,64],iconAnchor:[32,32]}),zIndexOffset:500,interactive:false}).addTo(map); }
+     function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:500,interactive:false}).addTo(map); }
      var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
      if(la&&ln) return put([la,ln]);
      var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
@@ -53,7 +53,7 @@
  function pin(){ return L.divIcon({html:'<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>',className:'',iconSize:[46,46],iconAnchor:[23,23]}); }
  /* tema mappa (stessa chiave della pagina di tracking del cliente) */
  function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
- function thApply(){ var l=thGet()==='light', c=tl&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
+ function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
  var tl=null, free=false, freeT=0, lastFit=0;
  function setFree(){ free=true; clearTimeout(freeT); freeT=setTimeout(recenter,12000); }
@@ -77,7 +77,40 @@
   if(ro) ro.style.transform='rotate('+br+'deg)';
   if(pn){ pn.classList.add('mv'); clearTimeout(mk._mv); mk._mv=setTimeout(function(){ pn.classList.remove('mv'); },4500); }
  }
- function tiles(m){ if(window.maplibregl && L.maplibreGL){ try{ tl=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(m); (function(mm){ if(!mm) return; var go=function(){ try{ mm.getStyle().layers.forEach(function(ly){ if(ly.type==='symbol' && ly.layout && ly.layout['text-field']){ try{ mm.setPaintProperty(ly.id,'text-color',/^(poi|housenumber|aeroway)/.test(ly.id)?'#5b4a36':'#1a120b'); mm.setPaintProperty(ly.id,'text-halo-color','#ffffff'); mm.setPaintProperty(ly.id,'text-halo-width',2.2); mm.setPaintProperty(ly.id,'text-halo-blur',0); }catch(e){} } }); }catch(e){} }; if(mm.isStyleLoaded()) go(); else mm.once('load',go); })(tl.getMaplibreMap&&tl.getMaplibreMap()); setTimeout(thApply,600); setTimeout(thApply,2500); return; }catch(e){} } tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxZoom:18,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); }
+ function rasterTiles(m){ tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxZoom:18,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); thApply(); }
+ function bpVecTheme(mm,dark){
+  if(!mm) return;
+  var run=function(){ try{
+   var st=mm.getStyle(); mm.__o=mm.__o||{};
+   st.layers.forEach(function(ly){
+    var id=ly.id, t=ly.type;
+    function set(p,v){ try{ var k=id+'|'+p; if(!(k in mm.__o)) mm.__o[k]=mm.getPaintProperty(id,p); mm.setPaintProperty(id,p,v===null?mm.__o[k]:v); }catch(e){} }
+    if(t==='symbol'){ if(!(ly.layout&&ly.layout['text-field'])) return;
+     if(dark){ set('text-color','#f6f1e4'); set('text-halo-color','#0d1118'); set('text-halo-width',2.2); }
+     else { set('text-color',/^(poi|housenumber|aeroway)/.test(id)?'#5b4a36':'#1a120b'); set('text-halo-color','#ffffff'); set('text-halo-width',2.2); }
+     return; }
+    if(!dark){ if(t==='background') set('background-color',null); else if(t==='fill') set('fill-color',null); else if(t==='line') set('line-color',null); else if(t==='fill-extrusion') set('fill-extrusion-color',null); return; }
+    var w=/water|ocean|river|lake/.test(id), g=/park|wood|grass|landcover|landuse|forest|garden|pitch|cemetery/.test(id);
+    if(t==='background') set('background-color','#0f131a');
+    else if(t==='fill') set('fill-color',w?'#0b2c44':g?'#14261b':/building/.test(id)?'#272d3a':'#171c26');
+    else if(t==='fill-extrusion') set('fill-extrusion-color','#2b3140');
+    else if(t==='line'){ if(w) set('line-color','#0b2c44'); else if(/casing/.test(id)) set('line-color','#0b0e14'); else if(/motorway|trunk|primary/.test(id)) set('line-color','#b58a33'); else if(/secondary|tertiary/.test(id)) set('line-color','#8a7a55'); else if(/rail|transit/.test(id)) set('line-color','#556'); else if(/road|street|path|bridge|tunnel|service|minor|link/.test(id)) set('line-color','#505872'); else set('line-color','#2a3140'); }
+   });
+  }catch(e){} };
+  if(mm.isStyleLoaded()) run(); else mm.once('load',run);
+ }
+ function bpVecGuard(map,v,onFallback){
+  try{ var mm=v.getMaplibreMap&&v.getMaplibreMap(); if(!mm) return onFallback();
+   var ok=false; mm.on('idle',function(){ ok=true; });
+   mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||''); if(!ok&&/webgl|context|style|Failed to fetch.*style/i.test(m)) onFallback(); });
+   setTimeout(function(){ if(!ok) onFallback(); },9000);
+  }catch(e){ onFallback(); } }
+ function tiles(m){
+  if(window.maplibregl && L.maplibreGL){ try{
+   var v=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(m); tl=v; var gone=false;
+   bpVecGuard(m,v,function(){ if(gone) return; gone=true; try{ m.removeLayer(v); }catch(e){} rasterTiles(m); });
+   setTimeout(thApply,300); return; }catch(e){} }
+  rasterTiles(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;
