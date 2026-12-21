@@ -452,6 +452,40 @@ function restoreCart(){
   if(count())try{applyMenu()}catch(_){cart={};paintBar()}
 }
 function paintBar(){saveCart();var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
+/* b38.354: se Senza/Extra rendono la pizza IDENTICA a un'altra pizza del listino -> diventa quella pizza al suo prezzo (come il Carrello del Cassiere: Prosciutto + Wurstel = Miami Beach). Nessuna modifica al server: arriva l'id della pizza del listino senza Senza/Extra. */
+function recipeSwap(p,size,rem,add){
+  try{
+    var DG=[DOUGH.i,DOUGH.g,DOUGH.l],keep=(add||[]).filter(function(x){return DG.indexOf(x)>=0}),ex=(add||[]).filter(function(x){return DG.indexOf(x)<0});
+    if(!p||!((rem&&rem.length)||ex.length))return null;
+    var skip=function(x){return /calzon|focacc|^men[uù]\b/i.test(String(x.category||'')+' '+String(x.name||''))};
+    if(kind(p)!=='pizza'||skip(p))return null;
+    var FREE={origano:1,olio:1,peperoncino:1,basilico:1,sale:1,pepe:1};
+    var canon=function(x){var k=norm(x).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+      if(/^pom(odoro)?$|^salsa di pomodoro$|^passata$/.test(k))return 'pomodoro';
+      if(/^mozz(arella)?$|^fior ?di ?latte$/.test(k))return 'mozzarella';
+      if(/^prosciutto( cotto)?$|^cotto$/.test(k))return 'prosciutto';
+      if(/^w[uü]rstel$|^wurstel$|^wuerstel$/.test(k))return 'wurstel';
+      if(/^patat/.test(k))return 'patatine';
+      if(/^funghi$|^fungo$|^champignon$/.test(k))return 'funghi';
+      if(/^peperon[ie]$/.test(k))return 'peperoni';
+      if(/^melanzan[ae]$/.test(k))return 'melanzane';
+      if(/^olive( nere| verdi)?$/.test(k))return 'olive';
+      if(/^uov[ao]$/.test(k))return 'uova';
+      return k};
+    var setOf=function(l){var o={};(l||[]).forEach(function(x){var c=canon(x);if(c&&!FREE[c])o[c]=1});return o};
+    var set=setOf(ings(p));
+    (rem||[]).forEach(function(x){delete set[canon(x)]});
+    ex.forEach(function(x){var c=canon(x);if(c&&!FREE[c])set[c]=1});
+    var want=Object.keys(set).sort().join('|'),mx=size==='Maxi',hit=null;
+    if(!want)return null;
+    M.menu.forEach(function(q){
+      if(hit||!q||String(q.id)===String(p.id)||kind(q)!=='pizza'||skip(q))return;
+      if(!(Number(mx?q.pm:q.pn)>0))return;
+      var qs=Object.keys(setOf(ings(q))).sort().join('|');
+      if(qs&&qs===want)hit=q});
+    return hit?{p:hit,keep:keep}:null;
+  }catch(_){return null}
+}
 function put(p,size,qty,rem,add,nt,nm,po,hd){
   nt=nt||[];var sig=sigOf(rem,add,nt), k=p.id+'|'+size+'|'+sig;
   if(size==='Maxi'||size==='Baby')nt=nt.filter(function(x){return x!==MENU_NT});sig=sigOf(rem,add,nt);k=p.id+'|'+size+'|'+sig;
@@ -614,7 +648,8 @@ $('sbox').onclick=function(e){
       if(S.hh.length<S.hn-1){var mc=S.hn-1-S.hh.length;toast('Scegli ancora '+mc+(mc===1?' gusto':' gusti'));S.tab='__hh';S.rs=true;drawCustom();return}
       pp=hhPayer();rm=[];ad=hhAdds();po=hhBase();hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}});nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';nt.unshift(HHP+hhText());
     }
-    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd);$('sov').classList.add('hide');syncSheet();toast('✓ '+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
+    var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=[];ad=rsw.keep}
+    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd);$('sov').classList.add('hide');syncSheet();toast((rsw?'✨ ':'✓ ')+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
 };
 $('sov').onclick=function(e){if(e.target===$('sov'))hhClose()};
 
