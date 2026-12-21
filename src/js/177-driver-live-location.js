@@ -30,7 +30,7 @@
   return new Promise(function(res){
    var done=false; function fin(w){ if(w&&!window.__bpVecWhy) window.__bpVecWhy=w; if(!done){ done=true; res(); } }
    try{ var gl=document.createElement('canvas'); if(!(gl.getContext('webgl2')||gl.getContext('webgl'))) return fin('WebGL non disponibile'); }catch(e){ return fin('WebGL errore'); }
-   setTimeout(function(){ fin('librerie lente (>12s)'); },12000);
+   setTimeout(function(){ fin('librerie lente (>40s)'); },40000);
    var l=document.createElement('link'); l.rel='stylesheet'; l.href='lib/maplibre-gl-4.7.1.css'; document.head.appendChild(l);
    var a=document.createElement('script'); a.src='lib/maplibre-gl-4.7.1.js';
    a.onload=function(){ var b=document.createElement('script'); b.src='lib/leaflet-maplibre-gl-0.1.4.js'; b.onload=function(){ fin(); }; b.onerror=function(){ fin('plugin non caricato'); }; document.head.appendChild(b); };
@@ -44,7 +44,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b377'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b381'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -62,7 +62,7 @@
  /* tema mappa (stessa chiave della pagina di tracking del cliente) */
  function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
  var lastList=[];
- function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; BPMap3D.update({drivers:(list||lastList).map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
+ function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; BPMap3D.update({drivers:(list||lastList).map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),live:1,ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
  function toggle3d(){
   var b=$('drThree'), dg=$('drDiag');
   if(window.BPMap3D&&BPMap3D.isOpen()){ BPMap3D.close(); return; }
@@ -121,7 +121,7 @@
   try{ var mm=v.getMaplibreMap&&v.getMaplibreMap(); if(!mm) return onFallback();
    var ok=false; function good(){ ok=true; window.__bpVecWhy='ok'; diag(); } mm.on('idle',good); mm.on('load',good);
    mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||e&&e.message||''); window.__bpVecErr=m.slice(0,80); if(!ok&&/webgl|context|style|Failed to fetch|Forbidden|Not Found|NetworkError/i.test(m)&&!/sprite|glyph|image/i.test(m)){ window.__bpVecWhy='errore: '+m.slice(0,60); onFallback(); } });
-   setTimeout(function(){ if(!ok){ window.__bpVecWhy='nessun disegno entro 15s'+(window.__bpVecErr?' · '+window.__bpVecErr:''); onFallback(); } },15000);
+   setTimeout(function(){ if(!ok){ window.__bpVecWhy='nessun disegno entro 40s'+(window.__bpVecErr?' · '+window.__bpVecErr:''); onFallback(); } },40000);
   }catch(e){ window.__bpVecWhy='eccezione: '+String(e&&e.message||e).slice(0,50); onFallback(); } }
  function tiles(m){
   if(window.maplibregl && L.maplibreGL){ try{
@@ -143,10 +143,38 @@
   box.classList.toggle('live',sharing);
   btnEl.textContent = sharing ? '🟢 Sto condividendo la mia posizione · ferma' : '📡 Condividi la mia posizione';
  }
+ /* b38.381: filtro GPS (Kalman) + aggancio alla strada (OSRM nearest): il motorino sta sulla carreggiata, senza saltelli dentro i palazzi */
+ var KF=null, snapLast=null, snapBusy=false, snapAt=0, hdLast=null;
+ function mdist(a,b){ var r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos(a[0]*r), dy=(b[0]-a[0])*r; return 6371000*Math.sqrt(dx*dx+dy*dy); }
+ function kalman(c){
+  var acc=Math.max(5,c.accuracy||20), ts=Date.now();
+  if(!KF||ts-KF.t>20000){ KF={lat:c.latitude,lng:c.longitude,v:acc*acc,t:ts}; return KF; }
+  var dt=Math.max(.2,(ts-KF.t)/1000), q=(c.speed!=null&&c.speed>1.5)?4:1;
+  KF.v+=dt*q*q; var k=KF.v/(KF.v+acc*acc);
+  KF.lat+=k*(c.latitude-KF.lat); KF.lng+=k*(c.longitude-KF.lng); KF.v=(1-k)*KF.v; KF.t=ts; return KF;
+ }
+ async function snapRoad(lat,lng){
+  if(snapBusy) return snapLast&&snapLast.ok?snapLast:null;
+  if(snapLast&&mdist([snapLast.fl,snapLast.fg],[lat,lng])<3&&Date.now()-snapAt<20000) return snapLast.ok?snapLast:null;
+  snapBusy=true;
+  try{
+   var ac=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ac) ac.abort(); },2500);
+   var r=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng.toFixed(6)+','+lat.toFixed(6)+'?number=1',ac?{signal:ac.signal}:{});
+   clearTimeout(to); var j=await r.json(), w=j&&j.waypoints&&j.waypoints[0];
+   if(w&&w.location&&w.distance<45){ snapLast={ok:true,lat:w.location[1],lng:w.location[0],fl:lat,fg:lng}; } else snapLast={ok:false,fl:lat,fg:lng};
+   snapAt=Date.now();
+  }catch(e){ snapLast={ok:false,fl:lat,fg:lng}; snapAt=Date.now()-15000; }
+  snapBusy=false; return snapLast.ok?snapLast:null;
+ }
  async function push(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
   var row={email:em,active:!!active,updated_at:new Date().toISOString()};
-  if(pos&&pos.coords){ row.lat=pos.coords.latitude; row.lng=pos.coords.longitude; row.accuracy=pos.coords.accuracy; row.heading=pos.coords.heading; row.speed=pos.coords.speed; }
+  if(pos&&pos.coords){
+   var cc=pos.coords, la=cc.latitude, ln=cc.longitude;
+   try{ if(!(cc.accuracy>80&&KF)){ var f=kalman(cc); la=f.lat; ln=f.lng; } else { la=KF.lat; ln=KF.lng; } }catch(e){}
+   try{ var sn=await snapRoad(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
+   var hd=cc.heading; if(hdLast&&mdist(hdLast,[la,ln])>6){ hd=Math.atan2((ln-hdLast[1])*Math.cos(la*Math.PI/180),la-hdLast[0])*180/Math.PI; if(hd<0) hd+=360; hdLast=[la,ln]; } else if(!hdLast) hdLast=[la,ln];
+   row.lat=la; row.lng=ln; row.accuracy=cc.accuracy; row.heading=hd; row.speed=cc.speed; }
   try{
    var r=await c.from('driver_locations').upsert(row,{onConflict:'email'});
    if(r&&r.error){ setMsg('⚠️ '+(r.error.message||'errore invio posizione')); return false; }
@@ -294,16 +322,46 @@
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
- function glide(mk,b,gps){
-  var a=mk.getLatLng(); a=[a.lat,a.lng]; if(mk._gl) cancelAnimationFrame(mk._gl); heading(mk,a,b,gps);
-  var t0=performance.now(), gp=mk._fx?t0-mk._fx:3000, dur=Math.max(1500,Math.min(6000,gp*1.08)); mk._fx=t0;
-  (function step(t){ var k=Math.min(1,(t-t0)/dur); mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]); follow(); if(k<1) mk._gl=requestAnimationFrame(step); else mk._gl=0; })(t0);
+ /* b38.381: movimento "alla Google Maps": le posizioni arrivano a scatti irregolari, quindi si disegna con ~2,3 s di ritardo
+    interpolando a velocita' costante tra due posizioni ricevute (come i giochi online) -> nessuno scatto e niente teletrasporti */
+ function bpLive(onFrame){
+  var DELAY=2300, q=[], raf=0, lastAt=0;
+  function loop(){
+   var now=performance.now(), R=now-DELAY;
+   while(q.length>2&&q[1].t<=R) q.shift();
+   var a=q[0], b=q[1], p, k=1;
+   if(!b) p=a.ll; else { k=Math.max(0,Math.min(1,(R-a.t)/(b.t-a.t))); p=[a.ll[0]+(b.ll[0]-a.ll[0])*k,a.ll[1]+(b.ll[1]-a.ll[1])*k]; }
+   try{ onFrame(p,a,b); }catch(e){}
+   raf=requestAnimationFrame(loop);
+  }
+  return {
+   push:function(ll,at,hd){
+    var now=performance.now(), ts=at?new Date(at).getTime():0;
+    if(q.length&&ts&&ts===lastAt) return;
+    var t=now;
+    if(!q.length){ q.push({t:now-DELAY,ll:ll,hd:hd}); }
+    else{ var lt=q[q.length-1].t; t=(ts&&lastAt)?lt+Math.max(400,Math.min(8000,ts-lastAt)):now; if(t>now) t=now; if(t<=lt) t=lt+50; }
+    lastAt=ts; q.push({t:t,ll:ll,hd:hd});
+    if(!raf) raf=requestAnimationFrame(loop);
+   },
+   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; q=[]; }
+  };
+ }
+ function startLive(mk,email){
+  if(mk._live) return mk._live;
+  mk._live=bpLive(function(p,a,b){
+   mk.setLatLng(p);
+   if(b&&mk._seg!==b){ mk._seg=b; heading(mk,a.ll,b.ll,b.hd); }
+   follow();
+   if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.frame({id:email,name:dn(email),ll:p,heading:mk._ang});
+  });
+  return mk._live;
  }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); markers={}; fitted=false; free=false;
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drThree">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
@@ -312,10 +370,10 @@
   var seen={}, pts=[]; lastList=list;
   list.forEach(function(d){
    var ll=[d.lat,d.lng], nm=dn(d.email); pts.push(ll); seen[d.email]=1;
-   if(markers[d.email]){ glide(markers[d.email],ll,d.heading); try{ markers[d.email].setTooltipContent(esc(nm)); }catch(e){} }
-   else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); }
+   if(markers[d.email]){ startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); try{ markers[d.email].setTooltipContent(esc(nm)); }catch(e){} }
+   else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); }
   });
-  Object.keys(markers).forEach(function(k){ if(!seen[k]){ map.removeLayer(markers[k]); delete markers[k]; } });
+  Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
   send3d(list);
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
