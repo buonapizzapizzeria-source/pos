@@ -3108,6 +3108,7 @@
    "files": [
     "js/386-bpcustomerdisplay.js",
     "js/388-bphonk.js",
+    "js/389-bpdelbar.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
