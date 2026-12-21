@@ -393,6 +393,9 @@ function bpHornCheck(){
 }
 /* «Sono qui»: il cliente tocca e la sua posizione diventa la destinazione (come inviare la posizione su WhatsApp).
    Viene anche inviata al locale (RPC set_order_dest) cosi' il fattorino naviga proprio li'. */
+function lmEtaRem(){ return LM.etaS == null ? null : Math.max(0, LM.etaS - (Date.now() - LM.etaT) / 1000); }
+function lmEtaPaint(){ var r = lmEtaRem(), em = document.getElementById('lvEm'); if(r == null || !em) return; em.textContent = Math.max(1, Math.ceil(r / 60)); }
+setInterval(lmEtaPaint, 1000);
 function lmHere(){
   var hb = LM.hb, bb = document.getElementById('lvHereBtn');
   function txt(t){ if(hb) hb.textContent = t; if(bb) bb.textContent = t; }
@@ -580,8 +583,9 @@ async function liveMap0(o){
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
-        var mins = Math.max(1, Math.round(Math.max(rt.duration * 1.7, rt.distance / 6.1) / 60)), em = document.getElementById('lvEm'), ee = document.getElementById('lvEta');
-        if(em) em.textContent = mins; if(ee) ee.style.display = '';
+        var raw = Math.max(rt.duration * 1.7, rt.distance / 6.1), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
+        if(cur != null && nsec > cur) nsec = cur + Math.min(nsec - cur, 15); /* ما يطلعش فجأة: يزيد بالتدريج */
+        LM.etaS = nsec; LM.etaT = Date.now(); lmEtaPaint(); var ee = document.getElementById('lvEta'); if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
         if(!LM.free && !LM.fitted){ LM.fitted = 1; if(rt.distance > 2500) LM.map.setView(LM.pos || pt, 16, {animate: true}); else LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17}); }
       }
