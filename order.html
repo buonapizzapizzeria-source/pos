@@ -196,6 +196,19 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .hh-p{margin-top:auto;font-weight:900;color:#b54708;font-size:14px}
 .hh-plus{font-size:34px;line-height:1;color:#7c3aed;font-weight:300}
 .hh-cu{border:2px solid #c7d7fe;background:#eef4ff;color:#1d3fa8;border-radius:12px;padding:8px 6px;font-weight:800;font-size:12.5px}
+.hh-slots{position:sticky;top:var(--stkh,148px);z-index:4;background:var(--bg);padding:8px 0 6px;align-items:start}
+.hh-sc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hh-slot{min-height:118px;padding:8px;justify-content:flex-end;gap:2px;overflow:hidden}
+.hh-slot.empty{min-height:118px;padding:6px}.hh-slot.empty .hh-plus{font-size:26px}.hh-slot.empty .hh-n{width:26px;height:26px;font-size:13px}.hh-slot.empty .hh-nm{font-size:13.5px}
+.hh-slot.filled{background:#2b2118 center/cover no-repeat;color:#fff}
+.hh-slot.filled::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.84))}
+.hh-slot.filled>*{position:relative;z-index:1}
+.hh-slot.filled .hh-n{position:absolute;top:8px;left:8px;width:26px;height:26px;font-size:13px}
+.hh-slot.filled .hh-nm{color:#fff;text-shadow:0 1px 3px #000;font-size:15px}
+.hh-slot.filled .hh-p{margin:0;color:#ffd8a8;text-shadow:0 1px 3px #000;font-size:14px}
+.hh-slot.filled .hh-cu{position:absolute;top:6px;right:6px;padding:5px 9px;font-size:12px;border-radius:10px}
+.hh-ing{font-size:11.5px;line-height:1.3;color:var(--mut);word-break:break-word}.hh-ing .no{color:#f04438;text-decoration:line-through}.hh-ing .of{color:#f79009;font-weight:800}.hh-ing .ad{color:var(--ok);font-weight:800}
+.hh-pz .hh-offb{position:absolute;top:6px;left:6px;z-index:2;background:#f79009;color:#fff;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:900}
 .hh-pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 10px}
 .hh-pz{position:relative;border:2.5px solid var(--line);border-radius:18px;overflow:hidden;padding:0;background:var(--card);aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;cursor:pointer;box-shadow:var(--shadow)}
 .hh-pz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -478,9 +491,9 @@ function searchRes(q){
   return res;
 }
 function paintList(){
-  var sr=SQ.length>1?(searchRes(SQ)||[]):null;
+  var sr=(SQ.length>1&&cat!=='__hh')?(searchRes(SQ)||[]):null;
   document.querySelectorAll('#chips button').forEach(function(b){b.classList.toggle('on',!sr&&b.getAttribute('data-c')===cat)});
-  if(cat==='__hh'&&!sr){$('list').innerHTML=hhView();return}
+  if(cat==='__hh'&&!sr){$('list').innerHTML=hhView();hhStk();return}
   $('list').innerHTML=(sr||M.menu.filter(function(p){return (p.category||'Altro')===cat}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'it')})).map(function(p){
     var id=esc(p.id),act='',a1='';
     if(canOrder){
@@ -817,7 +830,8 @@ function hhModsH(x){var m=HSM[String(x.id)];if(!m)return '';var p=Object.keys(m.
 function hhTextH(){var f=FR[H.hn]||'';return H.slots.map(function(i){var x=i&&prod(i);return x?f+' '+x.name+hhModsH(x):f+' …'}).join(' + ')}
 function hhView(){
   if(!H)hhReset();
-  var pool=hhPoolH(),maxi=pool.some(function(x){return Number(x.pm)>0}),h='',f=FR[H.hn]||'';
+  var pool=hhPoolH(),maxi=pool.some(function(x){return Number(x.pm)>0}),h='',f=FR[H.hn]||'',hq=SQ.length>1;
+  if(hq){var rk=searchRes(SQ)||[],od={};rk.forEach(function(x,i){od[String(x.id)]=i});pool=pool.filter(function(x){return od[String(x.id)]!=null}).sort(function(a,b){return od[String(a.id)]-od[String(b.id)]})}
   h+='<div class="hhbox">';
   h+='<div class="hhi mut">Scegli in quante parti dividere la pizza e il gusto di ogni parte. Prezzo: media dei prezzi dei gusti + '+euro(HH_SUP)+'. Ogni parte si personalizza a parte (Senza / Extra).</div>';
   h+='<div class="hh-lbl">Tipo</div><div class="hh-types">'+[2,3,4].map(function(k){return '<button type="button" data-xn="'+k+'" class="'+(H.hn===k?'on':'')+'"><span class="hh-big">'+(k===2?'½':FR[k]+'×'+k)+'</span><small>'+(k===2?'Metà metà':k+' gusti')+'</small></button>'}).join('')+'</div>';
@@ -825,17 +839,20 @@ function hhView(){
   h+='<div class="hh-lbl">🥖 Impasto · per tutta la pizza</div><div class="seg dg">'+[['n','Normale'],['i','Integrale'],['g','Senza Glutine'],['l','Senza Lattosio']].map(function(d){var pr=d[0]==='n'?0:xp(DOUGH[d[0]],hhDgK());return '<button type="button" data-xd="'+d[0]+'" class="'+(hhDgOn(d[0])?'on':'')+'">'+d[1]+(pr?'<small>+'+euro(pr)+'</small>':'')+'</button>'}).join('')+'</div>';
   h+='<div class="hh-lbl">Gusti · tocca una parte, poi scegli la pizza</div><div class="hh-slots">'+H.slots.map(function(i,ix){
     var x=i&&prod(i),on=H.act===ix?' on':'';
-    if(!x)return '<div class="hh-slot empty'+on+'" data-xslot="'+ix+'"><span class="hh-n">'+f+'</span><span class="hh-nm">Scegli il gusto '+(ix+1)+'</span><span class="hh-plus">+</span></div>';
-    var md=HSM[String(x.id)]||{rem:{},add:{}},ex=xsum(Object.keys(md.add),xk(x));
-    var tags=Object.keys(md.rem).map(function(k){return '<span class="hh-tag no">senza '+esc(k)+'</span>'}).concat(Object.keys(md.add).map(function(k){return '<span class="hh-tag ex">+ '+esc(k)+'</span>'})).join('');
-    return '<div class="hh-slot'+on+'" data-xslot="'+ix+'"><span class="hh-n">'+f+'</span><span class="hh-nm">'+esc(x.name)+'</span><div class="hh-tags">'+(tags||'<span class="hh-tag none">nessuna modifica</span>')+'</div><span class="hh-p">'+euro(hhP(x)+ex)+'</span><button type="button" class="hh-cu" data-xsm="'+ix+'">⚙️ Senza / Extra</button></div>';
+    if(!x)return '<div class="hh-sc"><div class="hh-slot empty'+on+'" data-xslot="'+ix+'"><span class="hh-n">'+f+'</span><span class="hh-nm">Scegli il gusto '+(ix+1)+'</span><span class="hh-plus">+</span></div><div class="hh-ing">&nbsp;</div></div>';
+    var md=HSM[String(x.id)]||{rem:{},add:{}},ex=xsum(Object.keys(md.add),xk(x)),u=pic(x),rl=Object.keys(md.rem).map(norm);
+    var ig=ings(x).map(function(g){var n=norm(g);return rl.indexOf(n)>=0?'<span class="no">'+esc(g)+'</span>':isOff(g)?'<span class="of">⛔ '+esc(g)+' esaurito</span>':esc(g)});
+    Object.keys(md.add).forEach(function(k){ig.push('<span class="ad">+ '+esc(k)+'</span>')});
+    return '<div class="hh-sc"><div class="hh-slot filled'+on+'" data-xslot="'+ix+'"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'><span class="hh-n">'+f+'</span><span class="hh-nm">'+esc(x.name)+'</span><span class="hh-p">'+euro(hhP(x)+ex)+'</span><button type="button" class="hh-cu" data-xsm="'+ix+'">⚙️ Senza/Extra</button></div><div class="hh-ing">'+ig.join(', ')+'</div></div>';
   }).join('')+'</div>';
-  h+='<div class="hh-lbl">Pizze disponibili · tocca per mettere nella parte selezionata</div><div class="hh-pkg">'+pool.map(function(x){var sel=H.slots.indexOf(String(x.id))>=0;var u=pic(x);return '<button type="button" class="hh-pz'+(sel?' sel':'')+'" data-xp="'+esc(x.id)+'">'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<span class="hh-pe">🍕</span>')+'<span class="hh-pzn"><b>'+esc(x.name)+'</b><small>'+euro(hhP(x))+'</small></span></button>'}).join('')+'</div>';
+  h+='<div class="hh-lbl">Pizze disponibili · tocca per mettere nella parte selezionata</div><div class="hh-pkg">'+pool.map(function(x){var sel=H.slots.indexOf(String(x.id))>=0;var u=pic(x);var oi=offLeft(x,[]);return '<button type="button" class="hh-pz'+(sel?' sel':'')+'" data-xp="'+esc(x.id)+'">'+(oi.length?'<span class="hh-offb">⛔ '+esc(oi[0])+'</span>':'')+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<span class="hh-pe">🍕</span>')+'<span class="hh-pzn"><b>'+esc(x.name)+'</b><small>'+euro(hhP(x))+'</small></span></button>'}).join('')+'</div>'+(hq&&!pool.length?'<div class="mut" style="padding:14px 4px">Nessun risultato per «'+esc(SQ)+'». Prova con un’altra parola.</div>':'');
   h+='<div class="hh-tot"><div><small>Media dei prezzi + '+euro(HH_SUP)+'</small><b>TOTALE UNITARIO</b></div><strong>'+euro(hhPriceH())+'</strong></div>';
   h+='<div class="pkf" style="margin:12px 0 90px"><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="q2"><button type="button" data-xq="-1">−</button><b>'+H.qty+'</b><button type="button" data-xq="1">+</button></div><button type="button" class="btn g" data-xadd="1" style="flex:1">✅ Aggiungi all’ordine · '+euro(hhPriceH()*H.qty)+'</button></div></div>';
   h+='</div>';
   return h}
-function hhRedraw(){var y=window.scrollY;$('list').innerHTML=hhView();window.scrollTo(0,y)}
+function hhStk(){try{var k=document.querySelector('.stk');if(k)document.documentElement.style.setProperty('--stkh',Math.round(k.getBoundingClientRect().height)+'px')}catch(_){}}
+window.addEventListener('resize',hhStk);
+function hhRedraw(){var y=window.scrollY;$('list').innerHTML=hhView();hhStk();window.scrollTo(0,y)}
 function hhPrep(ix){
   var f=H.slots.filter(Boolean),p=prod(f[0]);
   S={p:p,size:H.size,qty:H.qty,rem:{},add:{},nt:{},tab:'',rs:true,hn:H.hn,hh:f.slice(1),sm:HSM,cur:String(p.id),hmode:1};
@@ -856,6 +873,8 @@ function hhListClick(e){
     var id=String(t.getAttribute('data-xp')),ix=H.slots.indexOf(id);
     if(ix>=0){H.slots[ix]=null;H.act=ix;hhPruneH();hhRedraw();return}
     H.slots[H.act]=id;hhPruneH();
+    if(VQ&&Date.now()-VQ.t<60000){sqLrnSet(VQ.q,id);VQ=null}
+    try{var px=prod(id),po=px&&offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': toccalo ⚙️ e scegli Senza')}catch(_){}
     var nx=H.slots.indexOf(null);if(nx>=0)H.act=nx;
     hhRedraw();return}
   if((t=e.target.closest('[data-xq]'))){H.qty=Math.max(1,Math.min(20,H.qty+Number(t.getAttribute('data-xq'))));hhRedraw();return}
