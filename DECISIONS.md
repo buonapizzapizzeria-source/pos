@@ -464,3 +464,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 
 ## D436 — b38.374: صورة البيتزارية على الخريطة
 - `bpShopMarker` في track.html وتاب الأوتيستي: دايرة بصورة + اسم المحل، موقعها من `restaurant.lat/lng` أو geocode لـ`homeQuery` مرة واحدة (cache `bp_shop_ll`). الصورة `restaurant.shopPhotoUrl` أو الافتراضي `config/brand/shop.jpg`، ولو مش موجودة بيظهر اللوجو. sw v661 / sw-order v397.
+
+## D437 — b38.375: إصلاح علامات الخريطة + ثيم vector + صورة المحل
+- السبب الجذري لاختفاء الموتوسيكل/اسم السواق/صورة المحل في تاب الأوتيستي: قاعدة عامة `:where(main,.pk,.modal-backdrop) :where(div,…){max-width:100%}` بتخلي عناصر Leaflet (داخل panes عرضها 0) عرضها 0. اتحلت بـ`#drMap … {max-width:none}` + `width:max-content` للتولتيب واللابل.
+- الخريطة الـvector: ثيم غامق مرسوم بـsetPaintProperty (أرضية/ماء/حدائق/مباني/طرق/حروف) بدل CSS filter على WebGL؛ `bpVecGuard` لو ما رسمتش (idle) خلال 9 ثواني أو WebGL فشل بترجع لتايلات الصور تلقائياً.
+- `config/brand/shop.jpg` (قص مربع 480px لواجهة المحل) تظهر على الخريطة، و`shop-inside.jpg` للاستخدام لاحقاً. sw v662 / sw-order v398.

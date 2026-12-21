@@ -43,4 +43,8 @@ html.bp-dark #drTools button,body.dark-mode #drTools button{background:#1b2236;c
 @keyframes lvr{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 .dr-ren{border:0;background:transparent;font-size:15px;cursor:pointer;padding:2px 6px}
 
-.bp-shop{position:relative;width:64px;height:64px}.bp-shop img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{position:absolute;left:50%;top:68px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}
+.bp-shop{position:relative;width:72px;height:72px}.bp-shop img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{width:max-content;position:absolute;left:50%;top:76px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}
+
+/* b38.375: il reset globale max-width:100% azzerava i marker Leaflet (pannelli larghi 0) */
+#drMap .leaflet-marker-icon,#drMap .leaflet-marker-icon *,#drMap .leaflet-tooltip,#drMap .leaflet-tooltip *,#drMap .leaflet-pane,#drMap .leaflet-popup,#drMap .leaflet-popup *{max-width:none}
+#drMap .bp-drv-tip{width:max-content}
