@@ -274,7 +274,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b386'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b387'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -351,6 +351,9 @@ function lm3dBtn(){
       .then(function(){ b.textContent = '🗺️ 2D'; lm3dSend(); }).catch(function(e){ b.textContent = '🧭 3D'; var st = document.getElementById('lvBt'); if(st) st.textContent = '3D non disponibile'; });
   };
   b.style.display = 'none'; lmTools().appendChild(b);
+  var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'lv-tb'; fb.textContent = '⤢ Schermo intero';
+  fb.onclick = function(){ var on = LM.div.classList.toggle('lv-fs'); document.body.style.overflow = on ? 'hidden' : ''; fb.textContent = on ? '⤡ Riduci' : '⤢ Schermo intero'; setTimeout(function(){ try{ if(window.BPMap3D) BPMap3D.resize(); if(LM.map) LM.map.invalidateSize(); }catch(e){} }, 60); };
+  lmTools().appendChild(fb);
   setTimeout(function(){ if(!(window.BPMap3D && BPMap3D.isOpen())) b.click(); }, 600);
 }
 /* b38.386: clacson quando il fattorino e' vicino a casa (suono sintetizzato, nessun file) */
@@ -451,7 +454,7 @@ async function liveMap0(o){
     + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
     + '.bp-shop{position:relative;width:72px;height:72px}.bp-shop img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{width:max-content;position:absolute;left:50%;top:76px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
     + '#lvTools{display:flex;gap:10px;padding:10px 16px 0}#lvTools .lv-tb{flex:1;border:0;border-radius:12px;padding:11px 10px;background:#fffdf7;color:#2a1b00;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0005}#lvTools .lv-tb span{margin-left:4px}'
-    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:340px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
+    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:56vh;min-height:320px;background:#0e1017}#bpLive.lv-fs{position:fixed;inset:0;z-index:9999;margin:0;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto}#bpLive.lv-fs .lv-mapw{flex:1;display:flex;min-height:50vh}#bpLive.lv-fs #lvMap{flex:1;height:auto}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
     + '@keyframes lvp{70%{box-shadow:0 0 0 9px #43d17a00}100%{box-shadow:0 0 0 0 #43d17a00}}'
     + '.lv-pin .lv-rot{position:absolute;inset:0;transition:transform .8s cubic-bezier(.3,.7,.3,1);will-change:transform}.lv-pin .lv-rot svg{overflow:visible;display:block;filter:drop-shadow(0 4px 8px #000a)}.lv-pin.mv .lv-sc{animation:lvbob .5s ease-in-out infinite alternate}@keyframes lvbob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}'
@@ -461,7 +464,7 @@ async function liveMap0(o){
     + '.lv-home{width:38px;height:38px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #000a}.lv-home b{transform:rotate(45deg);font-size:18px}';
     document.head.appendChild(st);
     LM.div = document.createElement('div'); LM.div.id = 'bpLive';
-    LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div style="position:relative"><div id="lvMap"></div></div><div id="lvNear"></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
+    LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div class="lv-mapw" style="position:relative"><div id="lvMap"></div></div><div id="lvNear"></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
     root.parentNode.insertBefore(LM.div, root);
   }
   LM.div.style.display = 'block';
