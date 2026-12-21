@@ -4,6 +4,10 @@
  var TAB='driversTab', LKEY='bp_share_loc', STALE=120000, GONE=600000, LF='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
  function $(i){ return document.getElementById(i); }
  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+ /* nomi mostrati degli autisti (scelti dal gestore, salvati su questo dispositivo) */
+ function dnMap(){ try{ return JSON.parse(localStorage.getItem('bp_drv_names')||'{}')||{}; }catch(e){ return {}; } }
+ function dn(em){ var m=dnMap(), k=String(em||'').toLowerCase(); return (m[k]&&String(m[k]).trim())||String(em||'').split('@')[0]; }
+ function dnSet(em,nm){ var m=dnMap(), k=String(em||'').toLowerCase(); nm=String(nm||'').trim().slice(0,24); if(nm) m[k]=nm; else delete m[k]; try{ localStorage.setItem('bp_drv_names',JSON.stringify(m)); }catch(e){} }
  function role(){ try{ return BP_ROLE; }catch(e){ return ''; } }
  function cl(){ try{ return sb; }catch(e){ return null; } }
  function appOn(){ var a=$('app'); return !!a && !a.classList.contains('hidden'); }
@@ -12,13 +16,26 @@
  /* ---------- Leaflet caricato solo quando serve (non pesa all'avvio) ---------- */
  var lfP=null;
  function loadLeaflet(){
-  if(window.L && window.L.map) return Promise.resolve();
+  if(window.L && window.L.map){ return window.__bpVecTried ? Promise.resolve() : (lfP||(lfP=loadVec())); }
   if(lfP) return lfP;
   lfP = new Promise(function(res,rej){
    var l=document.createElement('link'); l.rel='stylesheet'; l.href=LF+'.css'; document.head.appendChild(l);
-   var s=document.createElement('script'); s.src=LF+'.js'; s.onload=res; s.onerror=function(){ lfP=null; rej(new Error('leaflet')); }; document.head.appendChild(s);
+   var s=document.createElement('script'); s.src=LF+'.js'; s.onload=function(){ loadVec().then(res); }; s.onerror=function(){ lfP=null; rej(new Error('leaflet')); }; document.head.appendChild(s);
   });
   return lfP;
+ }
+ /* mappa vettoriale (OpenFreeMap): scritte nitide a qualsiasi zoom; se non carica resta la mappa a immagini */
+ function loadVec(){
+  window.__bpVecTried=1;
+  return new Promise(function(res){
+   var done=false; function fin(){ if(!done){ done=true; res(); } }
+   try{ var gl=document.createElement('canvas'); if(!(gl.getContext('webgl2')||gl.getContext('webgl'))) return fin(); }catch(e){ return fin(); }
+   setTimeout(fin,7000);
+   var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
+   var a=document.createElement('script'); a.src='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+   a.onload=function(){ var b=document.createElement('script'); b.src='https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'; b.onload=fin; b.onerror=fin; document.head.appendChild(b); };
+   a.onerror=fin; document.head.appendChild(a);
+  });
  }
  function pin(){ return L.divIcon({html:'<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>',className:'',iconSize:[46,46],iconAnchor:[23,23]}); }
  /* tema mappa (stessa chiave della pagina di tracking del cliente) */
@@ -47,7 +64,7 @@
   if(ro) ro.style.transform='rotate('+br+'deg)';
   if(pn){ pn.classList.add('mv'); clearTimeout(mk._mv); mk._mv=setTimeout(function(){ pn.classList.remove('mv'); },4500); }
  }
- function tiles(m){ tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxZoom:18,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); }
+ function tiles(m){ if(window.maplibregl && L.maplibreGL){ try{ tl=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(m); (function(mm){ if(!mm) return; var go=function(){ try{ mm.getStyle().layers.forEach(function(ly){ if(ly.type==='symbol' && ly.layout && ly.layout['text-field']){ try{ mm.setPaintProperty(ly.id,'text-color',/^(poi|housenumber|aeroway)/.test(ly.id)?'#5b4a36':'#1a120b'); mm.setPaintProperty(ly.id,'text-halo-color','#ffffff'); mm.setPaintProperty(ly.id,'text-halo-width',2.2); mm.setPaintProperty(ly.id,'text-halo-blur',0); }catch(e){} } }); }catch(e){} }; if(mm.isStyleLoaded()) go(); else mm.once('load',go); })(tl.getMaplibreMap&&tl.getMaplibreMap()); setTimeout(thApply,600); setTimeout(thApply,2500); return; }catch(e){} } tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxZoom:18,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;
@@ -194,13 +211,14 @@
    if(!rows.length){ box.innerHTML='<div class="dr-empty">Nessuna consegna completata nel periodo.</div>'; }
    else{
     box.innerHTML='<table class="dr-st"><tr><th>Autista</th><th>Consegne</th><th>Media</th><th>Max</th></tr>'+rows.map(function(k){
-     var p=per[k]; return '<tr><td>'+esc(k.split('@')[0])+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+' min</td><td>'+Math.round(p.max)+' min</td></tr>';
+     var p=per[k]; return '<tr><td>'+esc(dn(k))+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+' min</td><td>'+Math.round(p.max)+' min</td></tr>';
     }).join('')+'</table><div class="dr-sub" style="margin-top:6px">Tempo = da «In consegna» a «Completato». Esclusi tempi oltre 3 ore.</div>';
    }
   }catch(e){
    box.innerHTML='<div class="dr-empty">⚠️ Impossibile leggere lo storico ordini.<br><small>'+esc((e&&e.message)||'errore')+'</small></div>';
   }finally{ statBusy=false; }
  }
+ document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.dr-ren'); if(!b) return; var em=b.getAttribute('data-em'), v=prompt('Nome da mostrare per questo autista (vuoto = ripristina):',dn(em)); if(v===null) return; dnSet(em,v); render(); });
  function ensure(){
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
@@ -220,7 +238,7 @@
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false}); tiles(map); markers={}; fitted=false; free=false;
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:19}); tiles(map); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=recenter; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
@@ -228,8 +246,8 @@
   map.invalidateSize();
   var seen={}, pts=[];
   list.forEach(function(d){
-   var ll=[d.lat,d.lng], nm=String(d.email||'').split('@')[0]; pts.push(ll); seen[d.email]=1;
-   if(markers[d.email]){ glide(markers[d.email],ll,d.heading); }
+   var ll=[d.lat,d.lng], nm=dn(d.email); pts.push(ll); seen[d.email]=1;
+   if(markers[d.email]){ glide(markers[d.email],ll,d.heading); try{ markers[d.email].setTooltipContent(esc(nm)); }catch(e){} }
    else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ map.removeLayer(markers[k]); delete markers[k]; } });
@@ -244,8 +262,8 @@
    lb.innerHTML='<div class="dr-empty">Nessuno sta condividendo la posizione. <small>L’autista (o tu, qui sopra) tocca «Condividi posizione».</small></div>';
   }else{
    lb.innerHTML=list.map(function(d){
-    var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=String(d.email||'').split('@')[0];
-    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
+    var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=dn(d.email);
+    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
    }).join('');
   }
   loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">Mappa non disponibile (connessione?)</div>'; } });

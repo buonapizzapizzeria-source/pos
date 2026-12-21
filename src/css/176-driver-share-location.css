@@ -41,3 +41,4 @@ html.bp-dark #drTools button,body.dark-mode #drTools button{background:#1b2236;c
 .lv-pin.mv .lv-sc{animation:lvbob .5s ease-in-out infinite alternate}
 @keyframes lvbob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
 @keyframes lvr{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.dr-ren{border:0;background:transparent;font-size:15px;cursor:pointer;padding:2px 6px}
