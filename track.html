@@ -385,20 +385,20 @@ try{
     try{ var bn = document.createElement('div'); bn.textContent = '📣 Il fattorino è qui fuori!'; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){}
   }).subscribe();
 }catch(e){}
-function bpHornBanner(t){ try{ var bn = document.createElement('div'); bn.textContent = t; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){} }
-/* clacson automatico: scatta UNA volta quando il fattorino entra nei 120 m dopo essere stato piu' lontano di 200 m.
-   Se il telefono non ha ancora avuto un tocco (audio/vibrazione bloccati dal browser) NON si considera fatto: riprova finche' non puo'. */
+function bpHornBanner(t){ try{ var old = document.getElementById('bpHornBn'); if(old) old.remove(); var bn = document.createElement('div'); bn.id = 'bpHornBn'; bn.textContent = t; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){} }
+/* clacson automatico: UNA volta (2 colpi) quando il fattorino entra nei 120 m dopo essere stato oltre 200 m.
+   Mai piu' di una volta ogni 60 s e al massimo 3 tentativi se l'audio e' bloccato (nessun tocco sulla pagina). */
 function bpHornCheck(){
   if(!LM.cur||!LM.dest) return;
   var a=LM.cur, b=LM.dest, k=Math.PI/180, dx=(b[1]-a[1])*k*Math.cos(a[0]*k), dy=(b[0]-a[0])*k, d=6371000*Math.sqrt(dx*dx+dy*dy);
-  if(BPH.armed===undefined) BPH.armed=true;
-  if(d>200) BPH.armed=true;
-  else if(d<120&&BPH.armed){
-    var act=true; try{ act = !navigator.userActivation || navigator.userActivation.hasBeenActive; }catch(e){}
+  if(BPH.armed===undefined){ BPH.armed=true; BPH.tries=0; BPH.last=0; }
+  if(d>200){ BPH.armed=true; BPH.tries=0; }
+  else if(d<120&&BPH.armed&&Date.now()-BPH.last>60000){
+    BPH.last=Date.now(); BPH.tries++;
     bpHornUnlock(); var run = !!(BPH.ctx && BPH.ctx.state==='running');
     bpHornBanner('🛵 Il fattorino è qui vicino!');
     bpHorn();
-    if(act && run) BPH.armed=false;
+    if(run || BPH.tries>=3) BPH.armed=false;
   }
 }
 /* «Sono qui»: il cliente tocca e la sua posizione diventa la destinazione (come inviare la posizione su WhatsApp).
@@ -510,7 +510,7 @@ async function liveMap0(o){
     + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
     + '.bp-shop{position:relative;width:72px;height:72px}.bp-shop img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{width:max-content;position:absolute;left:50%;top:76px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
     + '#lvTools{display:flex;gap:10px;padding:10px 16px 0}#lvTools .lv-tb{flex:1;border:0;border-radius:12px;padding:11px 10px;background:#fffdf7;color:#2a1b00;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0005}#lvTools .lv-tb span{margin-left:4px}'
-    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:56vh;min-height:320px;background:#0e1017}#lvHere{padding:10px 16px 0;text-align:center}#lvHereBtn{width:100%;border:0;border-radius:14px;padding:14px 12px;background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;font:900 16px inherit;font-family:inherit;box-shadow:0 4px 14px #0006;cursor:pointer}#lvHere small{display:block;margin-top:5px;opacity:.7;font-size:12px}#lvHere.done small{display:none}#lvHere.done #lvHereBtn{background:#2f7d4f;color:#fff;font-size:14px;padding:9px}#bpLive.lv-fs{position:fixed;inset:0;z-index:9999;margin:0;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto}#bpLive.lv-fs .lv-mapw{flex:1;display:flex;min-height:50vh}#bpLive.lv-fs #lvMap{flex:1;height:auto}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
+    + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:56vh;min-height:320px;background:#0e1017}#lvHere{padding:10px 16px 0;text-align:center}#lvHereBtn{width:100%;border:0;border-radius:18px;padding:22px 14px;background:linear-gradient(135deg,#ffd978,#e8901c);color:#2a1b00;font:900 21px/1.25 inherit;font-family:inherit;box-shadow:0 6px 22px #e8901c88;cursor:pointer;animation:lvPulse 1.6s ease-in-out infinite}@keyframes lvPulse{0%,100%{transform:scale(1);box-shadow:0 6px 22px #e8901c66}50%{transform:scale(1.035);box-shadow:0 8px 34px #ffd978cc}}#lvHere small{display:block;margin-top:8px;opacity:.9;font-size:15px;font-weight:700}#lvHere.done small{display:none}#lvHere.done #lvHereBtn{background:#2f7d4f;color:#fff;font-size:15px;padding:11px;animation:none;box-shadow:none}#bpLive.lv-fs{position:fixed;inset:0;z-index:9999;margin:0;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto}#bpLive.lv-fs .lv-mapw{flex:1;display:flex;min-height:50vh}#bpLive.lv-fs #lvMap{flex:1;height:auto}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
     + '@keyframes lvp{70%{box-shadow:0 0 0 9px #43d17a00}100%{box-shadow:0 0 0 0 #43d17a00}}'
     + '.lv-pin .lv-rot{position:absolute;inset:0;transition:transform .8s cubic-bezier(.3,.7,.3,1);will-change:transform}.lv-pin .lv-rot svg{overflow:visible;display:block;filter:drop-shadow(0 4px 8px #000a)}.lv-pin.mv .lv-sc{animation:lvbob .5s ease-in-out infinite alternate}@keyframes lvbob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}'
@@ -520,7 +520,7 @@ async function liveMap0(o){
     + '.lv-home{width:38px;height:38px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #000a}.lv-home b{transform:rotate(45deg);font-size:18px}';
     document.head.appendChild(st);
     LM.div = document.createElement('div'); LM.div.id = 'bpLive';
-    LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div class="lv-mapw" style="position:relative"><div id="lvMap"></div></div><div id="lvHere"><button type="button" id="lvHereBtn">📍 Sono qui — tocca per dirci dove ti trovi</button><small>Cosi il fattorino trova la tua porta esatta</small></div><div id="lvNear"></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
+    LM.div.innerHTML = '<div class="lv-top"><div class="lv-t"><b id="lvTt">🛵 Sta arrivando da te</b><small id="lvSt">…</small></div><div class="lv-eta" id="lvEta" style="display:none"><span id="lvEm">–</span><i>MIN</i></div></div><div class="lv-mapw" style="position:relative"><div id="lvMap"></div></div><div id="lvHere"><button type="button" id="lvHereBtn">📍 TOCCA QUI<br>per dirci dove ti trovi</button><small>Così il fattorino arriva alla tua porta esatta</small></div><div id="lvNear"></div><div class="lv-bot"><span class="lv-live"></span><span id="lvBt">Posizione in tempo reale</span></div>';
     
     root.parentNode.insertBefore(LM.div, root);
   }
