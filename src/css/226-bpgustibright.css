@@ -41,3 +41,13 @@
  #bp36G .g1-sl:not(.has) .nm{padding-top:8px}
  #bp36G .g1-sl:not(.has) .nm b{font-size:14.5px}
 }
+
+/* b38.364: i riquadri dei gusti con foto erano troppo chiari (il filtro luminosita' schiariva anche i testi): niente filtro sul riquadro, velo scuro piu' deciso e ingredienti leggibili */
+#bp36G .g1-sl.hasph{filter:none!important;background-image:linear-gradient(180deg,rgba(18,6,0,.34) 0%,rgba(18,6,0,.66) 42%,rgba(18,6,0,.93) 100%),var(--ph)!important}
+#bp36G .g1-sl.hasph .nm b{color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.9)}
+#bp36G .g1-sl.hasph .nm small{color:#ffe9c7;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#bp36G .g1-sl .nm small.ing{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;font-weight:700;line-height:1.2;margin-top:2px}
+#bp36G .g1-sl.hasph .nm small.ing{color:#fff}
+#bp36G .g1-slices.n2,#bp36G .g1-slices.n3{height:164px}
+#bp36G .g1-slices.n4{height:228px}
+#bp36G .g1-slices.n4 .nm small.ing{-webkit-line-clamp:1}
