@@ -509,6 +509,29 @@ function lineNote(l){return (l.nt||[]).filter(function(x){return String(x).index
 function lines(){return Object.keys(cart).map(function(k){return cart[k]})}
 function sub(){return lines().reduce(function(s,l){return s+l.price*l.qty},0)}
 function count(){return lines().reduce(function(s,l){return s+l.qty},0)}
+/* b38.359: «Ordina di nuovo» — l'ultimo ordine inviato resta SOLO sul telefono del cliente (bp_last_order); un tocco lo rimette nel carrello con prezzi e disponibilita' di oggi. Nessuna scrittura sul database. */
+var RO_KEY='bp_last_order';
+function roGet(){try{var o=JSON.parse(localStorage.getItem(RO_KEY)||'null');if(o&&o.lines&&o.lines.length&&Date.now()-o.t<90*864e5)return o}catch(_){}return null}
+function roSave(){try{var ks=Object.keys(cart).slice(0,12);if(!ks.length)return;localStorage.setItem(RO_KEY,JSON.stringify({t:Date.now(),lines:ks.map(function(k){var c=cart[k];return{k:k,l:{id:c.id,name:c.name,size:c.size,qty:c.qty,rem:c.rem||[],add:c.add||[],nt:c.nt||[],sw:c.sw||null,hh:c.hh,hhd:c.hhd||null}}})}))}catch(_){}}
+function roBuild(o){var ok=[],skip=[];(o.lines||[]).forEach(function(x){var l=JSON.parse(JSON.stringify(x.l));l.price=0;
+  if(!M||!M.menu||lineGone(l)||lineOff(l).length){skip.push(l.name||'');return}
+  var pr=linePrice(l);if(pr==null||!(pr>0)){skip.push(l.name||'');return}
+  l.price=Number(pr);l.qty=Math.max(1,Math.min(20,Number(l.qty)||1));ok.push({k:x.k,l:l})});return{ok:ok,skip:skip}}
+function roPaint(){
+  var c=$('roCard'),o=(typeof M!=='undefined'&&M&&canOrder&&!count())?roGet():null,chips=$('chips');
+  if(!o||!chips||!chips.parentNode){if(c)c.classList.add('hide');return}
+  var b=roBuild(o);if(!b.ok.length){if(c)c.classList.add('hide');return}
+  if(!c){c=document.createElement('div');c.id='roCard';c.className='card';c.style.cssText='margin-top:14px;display:flex;align-items:center;gap:12px';
+    var anc=(chips.parentNode.className==='stk')?chips.parentNode:chips;anc.parentNode.insertBefore(c,anc)}
+  var tot=b.ok.reduce(function(a,x){return a+x.l.price*x.l.qty},0),n=b.ok.reduce(function(a,x){return a+x.l.qty},0),nm=b.ok.slice(0,2).map(function(x){return x.l.name}).join(', ')+(b.ok.length>2?' +'+(b.ok.length-2):'');
+  c.classList.remove('hide');
+  c.innerHTML='<div style="font-size:30px">🔁</div><div style="flex:1;min-width:0"><b style="display:block">Ordina di nuovo</b><span class="mut" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(nm)+' · '+n+' · '+euro(tot)+'</span></div><button class="btn g" id="roBtn" style="width:auto;padding:11px 16px;font-size:15px">Riordina</button>';
+  $('roBtn').onclick=roGo}
+function roGo(){var o=roGet();if(!o||!M)return;var b=roBuild(o);if(!b.ok.length){toast('Questi prodotti non sono più disponibili');return}
+  b.ok.forEach(function(x){if(cart[x.k]){cart[x.k].qty=Math.min(20,cart[x.k].qty+x.l.qty)}else cart[x.k]=x.l});
+  paintBar();updBadges();
+  toast(b.skip.length?'Aggiunto. Non disponibili oggi: '+b.skip.join(', '):'🔁 Ordine ripristinato: controlla e invia');
+  try{$('barBtn').click()}catch(_){}}
 /* carrello salvato sul telefono: un refresh non lo perde (vale 6 ore) */
 var CART_KEY='bp_cart_v1',cartReady=false;
 function saveCart(){if(cartReady)try{localStorage.setItem(CART_KEY,JSON.stringify({t:Date.now(),tv:TV,cart:cart}))}catch(_){}}
@@ -518,7 +541,7 @@ function restoreCart(){
   cartReady=true;
   if(count())try{applyMenu()}catch(_){cart={};paintBar()}
 }
-function paintBar(){saveCart();var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
+function paintBar(){saveCart();try{roPaint()}catch(_){}var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
 /* b38.354: se Senza/Extra rendono la pizza IDENTICA a un'altra pizza del listino -> diventa quella pizza al suo prezzo (come il Carrello del Cassiere: Prosciutto + Wurstel = Miami Beach). Nessuna modifica al server: arriva l'id della pizza del listino senza Senza/Extra. */
 function recipeSwap(p,size,rem,add){
   try{
@@ -977,7 +1000,7 @@ async function send(){
     if(r.error) throw r.error;
     if(ph){try{localStorage.setItem('bp_cust',JSON.stringify({n:n0,p:ph,a:ad}))}catch(_){}}
     busy=false;try{localStorage.removeItem('bp_req')}catch(_){}
-    cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?{t:tn,at:tAt}:null;
+    roSave(); cart={}; GIFTS=[]; PGIFTS=[]; encCel=null; PV=null; PVSIG=''; paintBar(); var tOk=tn?{t:tn,at:tAt}:null;
     var tHm=tOk?(function(d){return hm(d.getHours()*60+d.getMinutes())})(new Date(tOk.at)):'';
     $('box').innerHTML='<h2>✅ Ordine inviato!</h2><p>Il tuo ordine <b>#'+esc(r.data.id)+'</b>'+(TV?' per il <b>Tavolo '+TV+'</b>':'')+' è stato ricevuto. Il locale lo confermerà a breve.</p>'+(tOk?'<div class="fam">🍽️ Il <b>Tavolo '+tOk.t+'</b> è riservato per te alle <b>'+tHm+'</b>. Arriva, siediti e mangia: troverai l’ordine pronto!</div>':'')+'<p class="mut">'+(TV?'Pagamento al tavolo. Buon appetito! 🍕':'Pagamento in contanti alla consegna o al ritiro.')+'</p>'+(ph?'<div class="fam">💛 Benvenuto nella '+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'!</div>':'')+'<a class="btn" href="track.html?t='+encodeURIComponent(r.data.token)+'">📍 Segui il tuo ordine</a>';
   }catch(e){
