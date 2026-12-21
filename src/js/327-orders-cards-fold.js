@@ -63,7 +63,7 @@
  function isDel(o){return /consegna|domicilio/i.test(String(o.order_type||''))}
  /* i comandi sulla scheda chiusa non la aprono */
  function ctl(x,fn){x.setAttribute('data-noar','1');x.addEventListener('click',function(e){e.stopPropagation();if(fn){e.preventDefault();fn(e)}});return x}
- function goMaps(o){var a=String(o.address||'');try{a=normalizeDeliveryAddress(o.address)}catch(e){}return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a)+'&travelmode=driving&dir_action=navigate'}
+ function goMaps(o){var a=String(o.address||'');try{a=normalizeDeliveryAddress(o.address)}catch(e){}if(o.dest_lat!=null&&o.dest_lng!=null)a=o.dest_lat+','+o.dest_lng;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a)+'&travelmode=driving&dir_action=navigate'}
  function paint(card){
   var S=isStor(card),id=bpOrderKey(card),o=id&&find(id,S);
   var sum=card.querySelector(':scope>.ocf-sum'),bar=card.querySelector(':scope>.ocf-bar');
