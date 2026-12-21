@@ -7,7 +7,7 @@ begin
   if p_token is null or length(p_token) < 12 then return false; end if;
   if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then return false; end if;
   update orders set dest_lat = p_lat, dest_lng = p_lng
-   where track_token = p_token and status in ('Nuovo','In preparazione','Pronto','In consegna');
+   where track_token = p_token and status not in ('Completato','Annullato');
   get diagnostics n = row_count;
   return n > 0;
 end $f$;
