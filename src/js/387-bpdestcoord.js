@@ -18,6 +18,7 @@
   var r=await sb.from('orders').update({dest_lat:ll?ll[0]:null,dest_lng:ll?ll[1]:null}).eq('id',id).select('id');
   if(r&&r.error) throw r.error;
   if(o){ o.dest_lat=ll?ll[0]:null; o.dest_lng=ll?ll[1]:null; }
+  try{ window.__bpDestSeen=window.__bpDestSeen||{}; window.__bpDestSeen[String(id)]=(ll?ll[0]:null)+','+(ll?ll[1]:null); }catch(e){}
   try{ if(typeof renderOrders==='function') renderOrders(); }catch(e){}
  }
  window.bpPinDest=async function(id){
@@ -60,7 +61,10 @@
   if(!ids.length) return; busyW=true;
   try{
    var r=await sb.from('orders').select('id,dest_lat,dest_lng').in('id',ids);
-   var ch=0, who=''; (r.data||[]).forEach(function(x){ var o=findOrder(x.id); if(!o) return; if(Number(o.dest_lat)!==Number(x.dest_lat)||Number(o.dest_lng)!==Number(x.dest_lng)){ o.dest_lat=x.dest_lat; o.dest_lng=x.dest_lng; ch++; who=o.customer_name||''; } });
+   var ch=0, who='', seen=(window.__bpDestSeen=window.__bpDestSeen||{}); (r.data||[]).forEach(function(x){ var o=findOrder(x.id), k=String(x.id), key=(x.dest_lat==null?null:Number(x.dest_lat))+','+(x.dest_lng==null?null:Number(x.dest_lng));
+    if(o&&(Number(o.dest_lat)!==Number(x.dest_lat)||Number(o.dest_lng)!==Number(x.dest_lng))){ o.dest_lat=x.dest_lat; o.dest_lng=x.dest_lng; ch+=0.5; }
+    if(!(k in seen)){ seen[k]=key; return; }
+    if(seen[k]!==key){ seen[k]=key; if(x.dest_lat!=null){ ch++; who=(o&&o.customer_name)||''; } else ch+=0.5; } });
    if(ch){
     try{ renderOrders(); }catch(e){} try{ if(window.__bpDrRender) window.__bpDrRender(); }catch(e){}
     bpAlert(who);
