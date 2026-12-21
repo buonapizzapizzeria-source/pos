@@ -512,7 +512,13 @@ async function liveMap0(o){
   }
   LM.map.invalidateSize();
   /* destinazione: indirizzo dell'ordine -> coordinate (una volta sola) */
-  if(o.dest && LM.destTxt !== o.dest && !LM.destGps){
+  if(o.dest_ll && o.dest_ll.length === 2 && !LM.destGps){
+    var dl = [Number(o.dest_ll[0]), Number(o.dest_ll[1])];
+    if(!LM.dest || LM.dest[0] !== dl[0] || LM.dest[1] !== dl[1]){
+      LM.dest = dl; LM.destTxt = o.dest; LM.rtAt = 0; LM.rtPt = null;
+      try{ if(LM.hm) LM.hm.setLatLng(dl); else LM.hm = L.marker(dl, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
+    }
+  } else if(o.dest && LM.destTxt !== o.dest && !LM.destGps){
     LM.destTxt = o.dest; LM.dest = null;
     try{
       var q = o.dest + (/\d{5}|italia|italy/i.test(o.dest) ? '' : (TPL && TPL.get && TPL.get('restaurant.city', '') ? ', ' + TPL.get('restaurant.city', '') : ''));

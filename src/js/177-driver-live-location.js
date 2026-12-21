@@ -396,7 +396,7 @@
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider(BPMap3D.providerName()==='mapbox'?'free':'mapbox'); setTimeout(updProv,1500); }; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
   var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
-  map.invalidateSize();
+  try{ var sz0=mb.clientWidth+'x'+mb.clientHeight; if(mb.__sz!==sz0){ mb.__sz=sz0; map.invalidateSize(); } }catch(e){}
   var seen={}, pts=[]; lastList=list;
   list.forEach(function(d){
    var ll=[d.lat,d.lng], nm=dn(d.email); pts.push(ll); seen[d.email]=1;
