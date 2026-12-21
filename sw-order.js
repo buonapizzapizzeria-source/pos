@@ -9,6 +9,7 @@
  * v371: b38.348 (allineamento versione).
  * v372: b38.349 (allineamento versione).
  * v373: b38.350 (allineamento versione).
+ * v385: b38.362 (order.html: dettaglio prezzi, protezione indietro).
  * v384: b38.361 (order.html: freccia schede, spiegazione consegna).
  * v383: b38.360 (order.html: ricerca, ricetta piu' simile prima).
  * v382: b38.359 (order.html: Ordina di nuovo).
@@ -108,7 +109,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v384',
+var V='bp-order-v385',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','img/foto-menu.js?v=b38.83','img/foto-extra.js?v=b38.305','img/sug-photos.js?v=b38.306','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',

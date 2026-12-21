@@ -173,6 +173,7 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .tl.hhsel{border-color:#1d4ed8;background:color-mix(in srgb,#1d4ed8 14%,var(--card));box-shadow:0 0 0 3px rgba(29,78,216,.25)}
 .tl.hhsel::after{content:"✓";position:absolute;top:4px;right:9px;font-weight:900;color:#1d4ed8}
 .pkt button.dis{opacity:.45}
+.brks{margin:6px 0 2px;font-size:13px;line-height:1.5}.brk{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed var(--line)}.brk span:last-child{white-space:nowrap;font-weight:800}.brk.g span:last-child{color:var(--ok)}.brk.x span:last-child{color:var(--acc)}
 .pkt .pkh{flex:none;position:sticky;right:0;margin-left:-8px;padding:0 4px 0 22px;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--ok);font-size:26px;font-weight:900;line-height:1;cursor:pointer;animation:pkh 1s ease-in-out infinite}
 @keyframes pkh{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(6px);opacity:1}}
 @media(prefers-color-scheme:dark){.mnu:not(.on){background:linear-gradient(135deg,#2e2016,#2a1a12);color:#ffd9b8}}
@@ -881,6 +882,23 @@ function hhClose(){
 
 /* ---- riepilogo e invio ---- */
 function modsHtml(l){return ((l.hh?[]:l.rem).map(function(x){return '<span class="tag no">'+esc(x)+'</span>'}).concat((l.hh?[]:l.add).map(function(x){return '<span class="tag ex">+ '+esc(x)+'</span>'})).concat((l.nt||[]).map(function(x){return String(x).indexOf(HHP)===0?'<span class="tag ex">'+esc(x)+'</span>':x===MENU_NT?'<span class="tag ex">🍟🥤 MENU +'+esc(euro(MENU_PRICE))+'</span>':'<span class="tag nt">📝 '+esc(x)+'</span>'}))).join('')}
+/* b38.362: dettaglio prezzi riga per riga: base + ogni extra col suo prezzo, Senza e sostituzioni gratuite, cosi' il cliente capisce da dove viene ogni euro */
+function brkHtml(l){
+  if(l.hhd||l.hh)return modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'';
+  var p=prod(l.id);if(!p||!M)return modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'';
+  var k=xk(p),mx=l.size==='Maxi',v=swV(l.sw),fr={},rows=[];
+  Object.keys(v).forEach(function(o){fr[al(v[o])]=o});
+  function r(t,pr,cls){rows.push('<div class="brk'+(cls?' '+cls:'')+'"><span>'+t+'</span><span>'+pr+'</span></div>')}
+  r('Pizza '+esc(l.name)+' · '+(mx?'Maxi':l.size==='Baby'?'Baby':'Normale'),euro(mx?p.pm:p.pn));
+  (l.rem||[]).forEach(function(x){if(Object.keys(v).some(function(o){return al(o)===al(x)}))return;r('🚫 Senza '+esc(x),'gratis','g')});
+  (l.add||[]).forEach(function(x){
+    if(fr[al(x)])r('🔄 '+esc(x)+' al posto di '+esc(fr[al(x)])+' (esaurito)','gratis','g');
+    else{var c=xp(x,k);r('➕ '+esc(x),c>0?'+ '+euro(c):'gratis',c>0?'x':'g')}});
+  (l.nt||[]).forEach(function(x){
+    if(x===MENU_NT)r('🍟🥤 Menu con bibita e patatine','+ '+euro(MENU_PRICE),'x');
+    else if(String(x).indexOf(HHP)!==0)r('📝 '+esc(x),'','g')});
+  return '<div class="brks">'+rows.join('')+'</div>';
+}
 function slots(){
   var open=mins(M.open),close=mins(M.close),nw=mins(M.now);if(close<=open){close+=1440;if(nw<open)nw+=1440}var start=Math.max(Math.ceil((nw+20)/15)*15,open),o='<option value="">Prima possibile</option>';
   for(var m=start;m<=close-15;m+=15) o+='<option value="'+hm(m)+'">'+hm(m)+'</option>';
@@ -913,7 +931,7 @@ function openSheet(){
 }
 function upd(){
   var ls=lines(); if(!ls.length){$('ov').classList.add('hide');paintBar();updBadges();return}
-  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(lineOff(l).length?'<div class="err">⛔ '+esc(lineOff(l).join(', '))+' esaurito: toglilo dall’ordine e riaggiungilo scegliendo un’alternativa.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
+  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(lineOff(l).length?'<div class="err">⛔ '+esc(lineOff(l).join(', '))+' esaurito: toglilo dall’ordine e riaggiungilo scegliendo un’alternativa.</div>':'')+brkHtml(l)+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,disc=pvDisc(),net=Math.max(0,sub()-disc),fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   var dl=(disc>0&&PV&&PV.discount_lines||[]).map(function(x){return '<div class="tot pvl"><span>🏷️ '+esc(pvLabel(x.name))+'</span><span>− '+euro(Math.abs(Number(x.price||0)))+'</span></div>'}).join('');
   $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="offb" style="margin-top:10px"><b>Perché '+euro(fee)+' di consegna?</b><br>Per ordini sotto '+euro(M.free_from)+' la consegna costa '+euro(fee)+'. Ti mancano <b>'+euro(Number(M.free_from)-net)+'</b> per averla gratis. Il ritiro in pizzeria è sempre gratuito.</div>':'');
@@ -1420,9 +1438,16 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
     if(vis(o))push(o)}
   function scan(){document.querySelectorAll('.ov').forEach(watch)}
   scan();new MutationObserver(scan).observe(document.body,{childList:true});
+  /* b38.362: protezione uscita: sulla pagina principale «indietro» non esce subito: servono 3 pressioni (le prime 2 mostrano un avviso e restano nella pagina) */
+  var bk=0,bkt=0;try{history.pushState({bpg:1},'')}catch(_){}
   window.addEventListener('popstate',function(){
     if(ign>0){ign--;return}
-    var o=stack.pop();if(!o||!vis(o))return;
+    var o=stack.pop();
+    if(!o){bk++;clearTimeout(bkt);bkt=setTimeout(function(){bk=0},6000);
+      if(bk<3){try{history.pushState({bpg:1},'')}catch(_){}try{toast('Premi indietro ancora '+(3-bk)+(3-bk===1?' volta':' volte')+' per uscire dall’ordine')}catch(_){}}
+      else{bk=0;try{history.back()}catch(_){}}
+      return}
+    if(!vis(o))return;
     if(o.id==='sov'&&typeof hhClose==='function'){hhClose();return}
     if(o.id==='gov'){var g=document.getElementById('gX');if(g){g.click();return}}
     o.classList.add('hide');
