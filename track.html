@@ -385,11 +385,21 @@ try{
     try{ var bn = document.createElement('div'); bn.textContent = '📣 Il fattorino è qui fuori!'; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){}
   }).subscribe();
 }catch(e){}
+function bpHornBanner(t){ try{ var bn = document.createElement('div'); bn.textContent = t; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){} }
+/* clacson automatico: scatta UNA volta quando il fattorino entra nei 120 m dopo essere stato piu' lontano di 200 m.
+   Se il telefono non ha ancora avuto un tocco (audio/vibrazione bloccati dal browser) NON si considera fatto: riprova finche' non puo'. */
 function bpHornCheck(){
   if(!LM.cur||!LM.dest) return;
   var a=LM.cur, b=LM.dest, k=Math.PI/180, dx=(b[1]-a[1])*k*Math.cos(a[0]*k), dy=(b[0]-a[0])*k, d=6371000*Math.sqrt(dx*dx+dy*dy);
-  if(d>400) BPH.done=false;
-  else if(d<120&&!BPH.done){ BPH.done=true; bpHorn(); }
+  if(BPH.armed===undefined) BPH.armed=true;
+  if(d>200) BPH.armed=true;
+  else if(d<120&&BPH.armed){
+    var act=true; try{ act = !navigator.userActivation || navigator.userActivation.hasBeenActive; }catch(e){}
+    bpHornUnlock(); var run = !!(BPH.ctx && BPH.ctx.state==='running');
+    bpHornBanner('🛵 Il fattorino è qui vicino!');
+    bpHorn();
+    if(act && run) BPH.armed=false;
+  }
 }
 /* «Sono qui»: il cliente tocca e la sua posizione diventa la destinazione (come inviare la posizione su WhatsApp).
    Viene anche inviata al locale (RPC set_order_dest) cosi' il fattorino naviga proprio li'. */
@@ -405,7 +415,7 @@ function lmHere(){
   function ok(p){
     LM.hereBusy = 0;
     try{
-      LM.destGps = 1; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
+      LM.destGps = 1; BPH.armed = true; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
       try{ if(LM.hm) LM.hm.setLatLng(LM.dest); else if(LM.map) LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
       try{ sb.rpc('set_order_dest', {p_token: token, p_lat: LM.dest[0], p_lng: LM.dest[1]}).then(function(){}, function(){}); }catch(e){}
       var hw = document.getElementById('lvHere'); if(hw) hw.classList.add('done');
