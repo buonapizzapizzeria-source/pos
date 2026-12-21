@@ -84,10 +84,12 @@
   open(o).then(function(){ if(last) update(last); }).catch(function(e){ S.err=String(e&&e.message||e); });
  }
  function toFree(){ if(S.fb) return; S.fb=true; S.err='Mapbox non disponibile: uso la mappa gratuita'; reopen(); }
- function setProv(p){ try{ localStorage.setItem('bp_map_provider',p); }catch(e){} S.force=p; S.fb=false; reopen(); }
+ function setProv(p){
+  if(p==='mapbox'&&!tok()){ var v=''; try{ v=(prompt('Incolla il token pubblico Mapbox (inizia con pk.)','')||'').trim(); }catch(e){} if(!/^pk\./.test(v)) return; try{ localStorage.setItem('bp_mapbox_token',v); }catch(e){} }
+  try{ localStorage.setItem('bp_map_provider',p); }catch(e){} S.force=p; S.fb=false; reopen(); }
  function addSwitch(root,o){
   if(!o||!o.switcher) return;
-  var b=document.createElement('button'); b.type='button'; b.className='b3-sw'; b.textContent=(S.prov==='mapbox'?'Mapbox':'Gratis')+' ⇄';
+  var b=document.createElement('button'); b.type='button'; b.className='b3-sw'; b.textContent=(S.prov==='mapbox'?'Mapbox':'Gratis')+' ⇄ '+(S.prov==='mapbox'?'Gratis':'Mapbox');
   b.onclick=function(e){ e.stopPropagation(); setProv(S.prov==='mapbox'?'free':'mapbox'); };
   root.appendChild(b);
  }
