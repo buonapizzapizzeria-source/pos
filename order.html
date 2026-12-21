@@ -457,6 +457,10 @@ function sqMatch(tk){
   M.menu.forEach(function(p){
     var nm=norm(p.name),hay=nm+' '+norm(p.description||'')+' '+norm(p.category||''),sc=0;
     for(var i=0;i<st.length;i++){var k=st[i];if(hay.indexOf(k)<0)return;sc+=nm.indexOf(k)>=0?3:1;if(nm.indexOf(k)===0)sc+=2}
+    /* b38.360: ricetta uguale a quello che dice il cliente -> prima (Regina per «prosciutto funghi»); meno ingredienti in piu' = piu' in alto. Pomodoro/mozzarella sono la base e non contano. */
+    var BASE=/^(pomodoro|salsa di pomodoro|mozzarella|fior di latte|passata)$/,ex=0,hit=0;
+    ings(p).forEach(function(g){var n=norm(g);if(BASE.test(n))return;if(st.some(function(k){return n.indexOf(k)>=0}))hit++;else ex++});
+    if(hit){sc+=ex?-Math.min(ex,9):50}
     out.push([sc,p])});
   return out;
 }
