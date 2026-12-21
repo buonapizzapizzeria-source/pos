@@ -982,13 +982,27 @@
  if(on && k === 'g') gDoughSet('i', false);
  }
  function gDoughNames(){ var o = []; ['i', 'g', 'l'].forEach(function(k){ if(G.dough && G.dough[k]) o.push(gDoughName(k)); }); return o; }
+ /* b38.366: 1 ingrediente ESAURITO = 1 sostituzione gratis (1:1). Se una metà ha aggiunte e un ingrediente esaurito della sua base non e' tolto, lo tolgo io (sparisce l'avviso «Decidi»); le prime N aggiunte (N = esauriti tolti) non si pagano, le altre si'. */
+ function gSwapFix(i){
+ var p = G.slots[i], m = G.mods[i]; if(!p || !m || typeof window.bpIngIsOff !== 'function') return [];
+ var off = window.bpIngIsOff, adds = Array.from(m.added).filter(function(x){ return !G_DOUGH_RX.test(x); });
+ try{
+  var base = parseIngredients(p.description || '');
+  var rk = {}; Array.from(m.removed).forEach(function(x){ rk[ingNorm(x)] = 1; });
+  var outs = base.filter(function(b){ var k = ingNorm(b); return !rk[k] && off(b); });
+  for(var k = 0; k < outs.length && k < adds.length - Array.from(m.removed).filter(function(x){ return off(x); }).length; k++){ m.removed.add(outs[k]); }
+ }catch(e){}
+ var nOff = Array.from(m.removed).filter(function(x){ try{ return off(x); }catch(e){ return false; } }).length;
+ return adds.slice(0, nOff);
+ }
  function gModPrice(){
  var s = 0, seen = {};
- G.slots.forEach(function(p, i){ var m = G.mods[i]; if(p && m) m.added.forEach(function(x){ var n = ingNorm(x); if(G_DOUGH_RX.test(x)){ if(seen[n]) return; seen[n] = 1; } s += ingPrice(x); }); });
+ G.slots.forEach(function(p, i){ var m = G.mods[i]; var fr = gSwapFix(i); if(p && m) m.added.forEach(function(x){ var n = ingNorm(x); if(G_DOUGH_RX.test(x)){ if(seen[n]) return; seen[n] = 1; } else if(fr.indexOf(x) >= 0){ fr.splice(fr.indexOf(x), 1); return; } s += ingPrice(x); }); });
  gDoughNames().forEach(function(x){ var n = ingNorm(x); if(seen[n]) return; seen[n] = 1; s += ingPrice(x); });
  return s;
  }
  function gModTxt(i){
+ gSwapFix(i);
  var m = G.mods[i], dn = (G.slots[i] ? gDoughNames() : []);
  if(dn.length){ var mm = m ? {added: new Set(m.added), removed: m.removed, other: m.other} : {added: new Set(), removed: new Set(), other: []}; dn.forEach(function(x){ var n = ingNorm(x); if(!Array.from(mm.added).some(function(y){ return ingNorm(y) === n; })) mm.added.add(x); }); m = mm; }
  if(!m || (!m.added.size && !m.removed.size && !(m.other || []).length)) return '';
