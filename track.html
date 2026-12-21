@@ -267,6 +267,19 @@ function lmDist(a, b){ var R = 6371000, r = Math.PI / 180, dx = (b[1] - a[1]) * 
 function lmThemeGet(){ try{ return localStorage.getItem('bp_lm_theme') === 'light' ? 'light' : 'dark'; }catch(e){ return 'dark'; } }
 function lmThemeSet(v){ try{ localStorage.setItem('bp_lm_theme', v); }catch(e){} lmThemeApply(); }
 function lmTools(){ var t = document.getElementById('lvTools'); if(!t){ t = document.createElement('div'); t.id = 'lvTools'; var w = document.getElementById('lvMap').parentNode; w.parentNode.insertBefore(t, w.nextSibling); } return t; }
+function bpShopMarker(map){
+  try{
+    var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
+    var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
+    function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[64,64],iconAnchor:[32,32]}),zIndexOffset:500,interactive:false}).addTo(map); }
+    var la=Number(T.get('restaurant.lat',0)), ln=Number(T.get('restaurant.lng',0));
+    if(la&&ln) return put([la,ln]);
+    var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
+    try{ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.q===q&&c.ll) return put(c.ll); }catch(e){}
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){ if(j&&j[0]){ var ll=[Number(j[0].lat),Number(j[0].lon)]; try{ localStorage.setItem('bp_shop_ll',JSON.stringify({q:q,ll:ll})); }catch(e){} put(ll); } }).catch(function(){});
+  }catch(e){}
+}
 function lmLoadVec(){
   if(LM.vp) return LM.vp;
   LM.vp = new Promise(function(res){
@@ -302,6 +315,7 @@ async function liveMap0(o){
     var st = document.createElement('style'); st.textContent = '#bpLive{margin:0 auto 14px;max-width:560px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#171a24,#0e1017);color:#f4f1ea;box-shadow:0 10px 34px #0006,0 0 0 1px #ffffff14;font-family:inherit}'
     + '#bpLive .lv-top{padding:14px 16px 10px;display:flex;align-items:center;gap:12px}#bpLive .lv-t{flex:1;min-width:0}#bpLive .lv-t b{display:block;font-size:16px;letter-spacing:.2px}#bpLive .lv-t small{display:block;opacity:.7;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '#bpLive .lv-eta{background:linear-gradient(135deg,#f6c65b,#e39b2d);color:#2a1b00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;line-height:1.05;min-width:64px}#bpLive .lv-eta span{display:block;font-size:20px}#bpLive .lv-eta i{font-style:normal;font-size:10px;font-weight:700;opacity:.75;letter-spacing:.8px}'
+    + '.bp-shop{position:relative;width:64px;height:64px}.bp-shop img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 16px #000b;background:#fff;display:block}.bp-shop b{position:absolute;left:50%;top:68px;transform:translateX(-50%);white-space:nowrap;background:#fffdf7;color:#2a1b00;border:2px solid #f6c65b;border-radius:10px;padding:2px 9px;font:900 12px system-ui;box-shadow:0 3px 10px #0007}'
     + '#lvTools{display:flex;gap:10px;padding:10px 16px 0}#lvTools .lv-tb{flex:1;border:0;border-radius:12px;padding:11px 10px;background:#fffdf7;color:#2a1b00;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0005}#lvTools .lv-tb span{margin-left:4px}'
     + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:340px;background:#0e1017}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
@@ -328,7 +342,7 @@ async function liveMap0(o){
   };
   if(!LM.map){
     LM.map = L.map('lvMap', {zoomControl: false, attributionControl: true, zoomSnap: .25, maxZoom: 19}).setView(pt, 16);
-    LM.tl = lmBase(LM.map);
+    LM.tl = lmBase(LM.map); bpShopMarker(LM.map);
     LM.th = document.createElement('button'); LM.th.type = 'button'; LM.th.id = 'lvTh'; LM.th.setAttribute('aria-label', 'Tema mappa');
     LM.th.className = 'lv-tb';
     LM.th.onclick = function(){ lmThemeSet(lmThemeGet() === 'light' ? 'dark' : 'light'); };
