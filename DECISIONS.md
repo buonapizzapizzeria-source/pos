@@ -434,3 +434,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - `hhVoicePlace` في order.html: بعد انتهاء الميكروفون في شاشة metà metà، لو النتيجة وحيدة أو مطابقة للوصفة (`hhExactTop`) تتحط في الجزء النشط (`H.act`) وبعدها في أول جزء فاضي؛ «una X e una Y» و«due X» بيملوا أكتر من جزء. لو مش مضبوطة بتفضل قايمة البحث للاختيار باللمس. تنبيه ⛔ للناقص زي التاتش. مفيش كتابة DB (تعلّم محلي بس).
 - فكرة مؤجلة: شاشة الزبون (claude/IDEAS_BACKLOG.md).
 - Rollback: Revert للـPR. sw v654 / sw-order v390.
+
+## D430 — b38.368: استبدال مجاني 1:1 لكل جزء في metà metà / 3-4 gusti أونلاين
+- SQL `sql/online_hh_swap_01.sql` اتنفّذ بموافقة المالك: `create_online_order` بيقبل `sw:[{o,i}]` داخل كل جزء من `hh`؛ نفس شروط البيتزا العادية (o ناقص في الداتابيز، i مش ناقص، o في وصفة الجزء ومتشال Senza، i مضاف، ومرة واحدة لكل بديل). باقي الدالة زي ما هو، و`anon` من غير execute. Rollback: `sql/online_hh_swap_01_rollback.sql`.
+- الصفحة: `smOf` فيه `sw` لكل جزء، زر «Sostituisci gratis» في ⚙️ الجزء، الأسعار (`hhBase`/`hhPriceH`/`hhView`/`linePrice`) بتستعمل `xsumS`، و`hd[i].sw=swList(m)` بيتبعت للسيرفر. بديل واحد مجاني لكل ناقص؛ الإضافة التانية بسعرها.
+- sw v655 / sw-order v391.

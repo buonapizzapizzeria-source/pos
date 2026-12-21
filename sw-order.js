@@ -9,6 +9,7 @@
  * v371: b38.348 (allineamento versione).
  * v372: b38.349 (allineamento versione).
  * v373: b38.350 (allineamento versione).
+ * v391: b38.368 (Metà e metà: Sostituisci gratis per ogni parte, sw per hh).
  * v390: b38.367 (voce in Metà e metà: gusto attivo, «una X e una Y»).
  * v389: b38.366 (allineamento versione).
  * v388: b38.365 (allineamento versione).
@@ -114,7 +115,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v390',
+var V='bp-order-v391',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','img/foto-menu.js?v=b38.83','img/foto-extra.js?v=b38.305','img/sug-photos.js?v=b38.306','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',
