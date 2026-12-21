@@ -32,7 +32,8 @@
  function brand(){ try{ return bpBrandName(); }catch(e){ return 'Pizzeria'; } }
 
  /* ---------- كلام ---------- */
- function say(t){ try{ if(!window.speechSynthesis || ls(SPK) === '0') return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'it-IT'; u.rate = 0.95; speechSynthesis.speak(u); }catch(e){} }
+ function say(t, force){ try{ if(!window.speechSynthesis || (!force && ls(SPK) === '0')) return false; var ss = speechSynthesis; if(ss.speaking || ss.pending) ss.cancel(); setTimeout(function(){ try{ var u = new SpeechSynthesisUtterance(t); var vs = ss.getVoices ? ss.getVoices() : [], v = null; for(var k = 0; k < vs.length; k++){ if(/^it/i.test(vs[k].lang)){ v = vs[k]; break; } } if(v) u.voice = v; u.lang = 'it-IT'; u.rate = 0.95; u.volume = 1; ss.resume(); ss.speak(u); }catch(e){ console.warn('[say]', e); } }, 150); return true; }catch(e){ return false; } }
+ window.bpSay = say;
  function draftText(b){
   var p = b.parsed, L = b.lines.map(function(l){ return l.q + ' ' + l.name + (l.rem.length ? ', senza ' + l.rem.join(' e ') : '') + (l.add.length ? ', più ' + l.add.join(' e ') : ''); }).join('; ');
   var col = b.lvl === 'g' ? 'Tutto chiaro.' : b.lvl === 'y' ? 'Da controllare.' : 'Attenzione, da correggere.';
@@ -187,7 +188,7 @@
   if(a === 'ch'){ ls('bp_car_msg_ch', msgCh() === 'wa' ? 'sms' : 'wa'); lastSig = ''; return render(); }
   if(a === 'lng'){ ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
   if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
-  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0)); return; }
+  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0), true); return; }
   var c = el.closest('.cm-c'); if(!c) return;
   var A = api(), B = (m.__B || {})[c.getAttribute('data-d')];
   if(a === 'dsay' && B) return say(draftText(B));
