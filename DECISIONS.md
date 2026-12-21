@@ -483,3 +483,6 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - باج في sw.js: لما طلب لمكتبة من cdn.jsdelivr.net يتأخر عن ASSET_TIMEOUT (4s) أو يفشل ومفيش نسخة، كان بيرجّع نسخة supabase-js (CDN) لأي مكتبة → maplibregl undefined → «librerie lente» وفشل 3D. دلوقتي الـfallback ده بس لـsupabase-js.
 - MapLibre 4.7.1 (BSD-3) + plugin leaflet-maplibre-gl 0.1.4 اتنسخوا في `lib/` ومحمّلين من نفس الموقع وفي precache الكاشير (ASSETS). `map3d.js` وtrack.html والأوتيستي بيحمّلوا منها.
 - `restaurant.shopLat/shopLng` = 45.30006, 9.41906 (فك Plus Code 8C29+2J من رابط جوجل مابس الخاص بالمحل). `restaurant.lat/lng` القديمة لسه على Lodi (غير ملموسة، بتأثر على giro-engine — بانتظار قراره). sw v665 / sw-order v401.
+
+## D441 — تتبع حي أسلس (b38.379)
+الإرسال كل ~1.8ث مع heartbeat 3ث، إعادة تشغيل الـGPS عند العودة للواجهة، glide بمدة الفجوة الفعلية، استطلاع الكاشير 1.5ث. حد معروف: الويب لا يرسل GPS والتطبيق في الخلفية؛ التطبيق لازم يفضل أمامي عند السواق.
