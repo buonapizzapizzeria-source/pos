@@ -454,7 +454,7 @@ function restoreCart(){
 function paintBar(){saveCart();var n=count(); $('bar').classList.toggle('hide',!n); $('barBtn').textContent='🛒 '+n+' · '+euro(sub())+' — Vedi ordine';}
 function put(p,size,qty,rem,add,nt,nm,po,hd){
   nt=nt||[];var sig=sigOf(rem,add,nt), k=p.id+'|'+size+'|'+sig;
-  if(size==='Maxi')nt=nt.filter(function(x){return x!==MENU_NT});sig=sigOf(rem,add,nt);k=p.id+'|'+size+'|'+sig;
+  if(size==='Maxi'||size==='Baby')nt=nt.filter(function(x){return x!==MENU_NT});sig=sigOf(rem,add,nt);k=p.id+'|'+size+'|'+sig;
   var price=(po!=null?po:(size==='Maxi'?p.pm:p.pn)+xsum(add,xk(p)))+(hasMenu(nt)?MENU_PRICE:0);
   if(!cart[k]) cart[k]={id:p.id,name:nm||p.name,size:size,price:Number(price),qty:0,rem:rem.slice(),add:add.slice(),nt:nt.slice(),hh:po!=null,hhd:hd||null};
   cart[k].qty=Math.min(20,cart[k].qty+qty); paintBar(); updBadges();
@@ -496,7 +496,7 @@ function drawCustom(){
   if(!tabOk) S.tab=sOk?'senza':(nl.length?'__note':(secs[0]?secs[0][0]:(hhA?'__hh':'senza')));
   var canMaxi=p.pm>0, price=((hm?hhBase()+hhDgPrice():((S.size==='Maxi'?p.pm:p.pn)+xsum(Object.keys(S.add),K)))+(S.nt[MENU_NT]?MENU_PRICE:0))*S.qty;
   h+='<div class="pkh"><span class="pi'+(pic(p)?' ph':'')+'">'+picH(p)+'</span><span style="flex:1">'+esc(S.hmode?'Pizza '+(S.hn===2?'metà e metà':S.hn+' gusti'):p.name)+'</span><button type="button" class="x" id="scl0" aria-label="Chiudi">✖</button></div>';
-  if(canMaxi&&!S.hmode) h+='<div class="seg"><button data-sz="Normale" class="'+(S.size==='Normale'?'on':'')+'">Normale · '+euro(p.pn)+'</button><button data-sz="Maxi" class="'+(S.size==='Maxi'?'on':'')+'">Maxi · '+euro(p.pm)+'</button></div>';
+  if((canMaxi||K==='pizza')&&!S.hmode) h+='<div class="seg"><button data-sz="Normale" class="'+(S.size==='Normale'?'on':'')+'">Normale · '+euro(p.pn)+'</button>'+(K==='pizza'?'<button data-sz="Baby" class="'+(S.size==='Baby'?'on':'')+'">👶 Baby · '+euro(p.pn)+'</button>':'')+(canMaxi?'<button data-sz="Maxi" class="'+(S.size==='Maxi'?'on':'')+'">Maxi · '+euro(p.pm)+'</button>':'')+'</div>';
   if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza') h+='<div class="dgl">🥖 IMPASTO</div><div class="seg dg">'+[['n','Normale',0],['i','Integrale',2],['g','Senza Glutine',5],['l','Senza Lattosio',2]].map(function(d){return '<button type="button" data-do="'+d[0]+'" class="'+(doughOn(d[0])?'on':'')+'">'+d[1]+(d[2]?'<small>+'+euro(d[2])+'</small>':'')+'</button>'}).join('')+'</div>';
   if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   if(hm){var hg=hhGroup();h+='<div class="hsl-l mut">Stai personalizzando:</div><div class="hsl">'+hg.map(function(x){var m=S.sm[String(x.id)],n=m?Object.keys(m.rem).length+Object.keys(m.add).length:0;return '<button type="button" data-hs="'+esc(x.id)+'" class="'+(String(x.id)===S.cur?'on':'')+'">'+(FR[hg.length]||'')+' '+esc(x.name)+bdgH(n)+'</button>'}).join('')+'</div>'}
@@ -599,7 +599,7 @@ $('sbox').onclick=function(e){
     else{if(S.hn<2)S.hn=2;if(S.hh.length>=S.hn-1){toast('Hai già scelto '+S.hn+' gusti');return}S.hh.push(gi)}
     pruneSm();drawCustom();return}
   if((t=e.target.closest('[data-hs]'))){setCur(t.getAttribute('data-hs'));drawCustom();return}
-  if((t=e.target.closest('[data-sz]'))){if(S.add[DOUGH.g]&&t.getAttribute('data-sz')==='Maxi'){toast('Senza glutine solo formato Normale');return}S.size=t.getAttribute('data-sz');if(S.size==='Maxi')delete S.nt[MENU_NT];S.hh=S.hh.filter(function(i){var x=prod(i);return x&&(S.size==='Maxi'?x.pm>0:x.pn>0)});pruneSm();drawCustom();return}
+  if((t=e.target.closest('[data-sz]'))){if(S.add[DOUGH.g]&&t.getAttribute('data-sz')!=='Normale'){toast('Senza glutine solo formato Normale');return}S.size=t.getAttribute('data-sz');if(S.size!=='Normale')delete S.nt[MENU_NT];S.hh=S.hh.filter(function(i){var x=prod(i);return x&&(S.size==='Maxi'?x.pm>0:x.pn>0)});pruneSm();drawCustom();return}
   if((t=e.target.closest('[data-mn]'))){if(S.nt[MENU_NT])delete S.nt[MENU_NT];else S.nt[MENU_NT]=1;drawCustom();return}
   if((t=e.target.closest('[data-r]'))){var r=t.getAttribute('data-r');if(S.rem[r])delete S.rem[r];else S.rem[r]=1;drawCustom();return}
   if((t=e.target.closest('[data-e]'))){var x=t.getAttribute('data-e');if(S.add[x])delete S.add[x];else S.add[x]=1;drawCustom();return}
@@ -614,7 +614,7 @@ $('sbox').onclick=function(e){
       if(S.hh.length<S.hn-1){var mc=S.hn-1-S.hh.length;toast('Scegli ancora '+mc+(mc===1?' gusto':' gusti'));S.tab='__hh';S.rs=true;drawCustom();return}
       pp=hhPayer();rm=[];ad=hhAdds();po=hhBase();hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}});nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';nt.unshift(HHP+hhText());
     }
-    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd);$('sov').classList.add('hide');syncSheet();toast('✓ '+(nm||pp.name)+(S.size==='Maxi'?' Maxi':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
+    put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd);$('sov').classList.add('hide');syncSheet();toast('✓ '+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
 };
 $('sov').onclick=function(e){if(e.target===$('sov'))hhClose()};
 
@@ -733,7 +733,7 @@ function openSheet(){
 }
 function upd(){
   var ls=lines(); if(!ls.length){$('ov').classList.add('hide');paintBar();updBadges();return}
-  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
+  $('ls').innerHTML=ls.map(function(l){var k=l.id+'|'+l.size+'|'+sigOf(l.rem,l.add,l.nt);return '<div class="ln"><div><b>'+esc(l.name)+'</b>'+(l.size==='Maxi'?' <b style="color:var(--acc)">MAXI</b>':l.size==='Baby'?' <b style="color:var(--acc)">👶 BABY</b>':'')+'<div class="mut">'+euro(l.price)+'</div>'+(l.gone?'<div class="err">⚠️ Non più disponibile: toglilo dall’ordine.</div>':'')+(modsHtml(l)?'<div class="mods">'+modsHtml(l)+'</div>':'')+'</div><div class="q2"><button data-m="'+esc(k)+'">−</button><b>'+l.qty+'</b><button data-p="'+esc(k)+'">+</button></div></div>'}).join('');
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,disc=pvDisc(),net=Math.max(0,sub()-disc),fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   var dl=(disc>0&&PV&&PV.discount_lines||[]).map(function(x){return '<div class="tot pvl"><span>🏷️ '+esc(pvLabel(x.name))+'</span><span>− '+euro(Math.abs(Number(x.price||0)))+'</span></div>'}).join('');
   $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="mut" style="font-size:13px;margin-top:8px">Consegna '+euro(fee)+' per ordini inferiori a '+euro(M.free_from)+'</div>':'');
@@ -778,7 +778,7 @@ async function checkFresh(){
 }
 function modNotes(){
   return lines().filter(function(l){return l.rem.length||l.add.length}).map(function(l){
-    return '• '+l.qty+'× '+l.name+(l.size==='Maxi'?' (Maxi)':'')+': '+l.rem.map(function(x){return 'SENZA '+x}).concat(l.add.map(function(x){return 'EXTRA '+x})).join(', ');
+    return '• '+l.qty+'× '+l.name+(l.size==='Maxi'?' (Maxi)':l.size==='Baby'?' (Baby)':'')+': '+l.rem.map(function(x){return 'SENZA '+x}).concat(l.add.map(function(x){return 'EXTRA '+x})).join(', ');
   }).join(' | ');
 }
 /* ---- tavolo con l'ordine (1..ORD_TABLES) ---- */
@@ -1006,7 +1006,7 @@ function pbPaint(){var b=$('promoBn');if(!b)return;
   b.innerHTML=L.map(function(p){var w=pbWhen(p);return '<div class="pb"><small>🔥 Promo di oggi</small><b>'+esc(p.name||'Promo')+'</b><span>'+esc(pbSum(p))+(w?' · '+esc(w):'')+'</span></div>'}).join('')}
 async function pbLoad(){if(!TPL.feature('promotions')){PB=[];pbPaint();return}try{var r=await sb.rpc('get_active_promos',{p_channel:'online'});if(!r.error&&Array.isArray(r.data))PB=r.data}catch(_){}pbPaint()}
 function pvLabel(n){return String(n||'Sconto promo').replace(/^\s*Sconto promo:?\s*/i,'')||'Promo'}
-function pvLines(){return lines().map(function(l){return{id:l.hhd?'':String(l.id),qty:l.qty,size:l.size,unit:Math.max(0,Number(l.price)-(hasMenu(l.nt)?MENU_PRICE:0)),cat:l.hhd?'Pizze':null,name:l.name}})}
+function pvLines(){return lines().map(function(l){return{id:l.hhd?'':String(l.id),qty:l.qty,size:l.size==='Baby'?'Normale':l.size,unit:Math.max(0,Number(l.price)-(hasMenu(l.nt)?MENU_PRICE:0)),cat:l.hhd?'Pizze':null,name:l.name}})}
 function pvType(){return ($('ft')&&$('ft').value==='Consegna'&&!TV)?'Consegna':'Asporto'}
 function pvDisc(){var d=PV?Number(PV.discount||0):0;return d>0?Math.min(d,sub()):0}
 function pvSched(){
