@@ -44,7 +44,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b381'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b384'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -68,7 +68,7 @@
   if(window.BPMap3D&&BPMap3D.isOpen()){ BPMap3D.close(); return; }
   if(!lastList.length){ if(dg) dg.textContent='🧭 3D: nessun autista in linea'; return; }
   b.textContent='⏳ 3D…';
-  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:$('drMap'),dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng],onClose:function(){ b.textContent='🧭 3D'; }}); }).then(function(){ b.textContent='🗺️ 2D'; send3d(); }).catch(function(e){ b.textContent='🧭 3D'; if(dg) dg.textContent='🧭 3D non disponibile: '+(e&&e.message||'errore'); });
+  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:$('drMap'),switcher:true,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng],onClose:function(){ b.textContent='🧭 3D'; }}); }).then(function(){ b.textContent='🗺️ 2D'; send3d(); }).catch(function(e){ b.textContent='🧭 3D'; if(dg) dg.textContent='🧭 3D non disponibile: '+(e&&e.message||'errore'); });
  }
  function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
