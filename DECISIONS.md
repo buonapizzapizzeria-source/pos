@@ -521,3 +521,6 @@ GitHub push-protection رفض ملف فيه توكن Mapbox (حتى pk.)، ود�
 
 ## D452 — توكن Mapbox مركزي (b38.390)
 shop_settings بيقبل صف 'main' بس (check)، والمزامنة بتكتب data كاملة، فالتوكن بقى قسم maps.mapboxToken في TemplateConfig (SYNC). الكاشير اللي عنده التوكن في localStorage بيرفعه تلقائياً (seedTok). get_order_tracking بيرجّع 'mb' (migration dest_coords_02 اتنفّذت بموافقة المالك، Rollback: sql/dest_coords_02_rollback.sql). مفيش توكن في الريبو (GitHub push protection).
+
+## D453 — 📣 كلاكس عن بُعد (b38.391)
+الكاشير يبعت broadcast على قناة honk:<track_token> (supabase Realtime، بلا جداول)، وصفحة الزبون مشتركة فيها وتشغّل كلاكس WebAudio (نغمتين، وقفة، نغمتين، مع compressor وصوت أعلى) + اهتزاز + شريط «الفattorino هنا». قيد المتصفح: الصوت محتاج لمسة واحدة من الزبون على الصفحة قبلها وإلا يهتز بس. القناة عامة وخطرها بسيط (لازم تعرف التوكن). مؤجّل: إصلاح منعطفات الحركة (اتوقف بطلب المالك).

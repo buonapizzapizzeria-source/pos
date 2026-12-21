@@ -372,20 +372,30 @@ var BPH={ctx:null,done:false};
 function bpHornUnlock(){ try{ if(!BPH.ctx){ var C=window.AudioContext||window.webkitAudioContext; if(C) BPH.ctx=new C(); } if(BPH.ctx&&BPH.ctx.state==='suspended') BPH.ctx.resume(); }catch(e){} }
 ['pointerdown','touchstart','click','keydown'].forEach(function(ev){ document.addEventListener(ev,bpHornUnlock,{passive:true}); });
 try{ if(/[?&]horn=test/.test(location.search)) document.addEventListener('click',function(){ setTimeout(bpHorn,50); },{once:true}); }catch(e){}
-function bpHorn(){
-  try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
+function bpHorn(loud){
+  try{ if(navigator.vibrate) navigator.vibrate(loud?[300,150,300,600,300,150,300]:[250,120,250]); }catch(e){}
   try{
-    bpHornUnlock(); var c=BPH.ctx; if(!c) return; var t=c.currentTime+.02;
-    [[0,.32],[.42,.32]].forEach(function(b){
+    bpHornUnlock(); var c=BPH.ctx; if(!c) return; var t=c.currentTime+.03;
+    var blasts=loud?[[0,.38],[.5,.38],[1.9,.38],[2.4,.38]]:[[0,.32],[.42,.32]], vol=loud?.7:.22;
+    var mix=c.createGain(); mix.gain.value=1; var comp=c.createDynamicsCompressor(); mix.connect(comp); comp.connect(c.destination);
+    blasts.forEach(function(b){
       [420,520].forEach(function(fr){
         var o=c.createOscillator(), g=c.createGain(), lp=c.createBiquadFilter();
-        o.type='sawtooth'; o.frequency.value=fr; lp.type='lowpass'; lp.frequency.value=1800;
-        g.gain.setValueAtTime(0,t+b[0]); g.gain.linearRampToValueAtTime(.22,t+b[0]+.03); g.gain.setValueAtTime(.22,t+b[0]+b[1]-.05); g.gain.linearRampToValueAtTime(0,t+b[0]+b[1]);
-        o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t+b[0]); o.stop(t+b[0]+b[1]+.02);
+        o.type='sawtooth'; o.frequency.value=fr; lp.type='lowpass'; lp.frequency.value=2200;
+        g.gain.setValueAtTime(0,t+b[0]); g.gain.linearRampToValueAtTime(vol,t+b[0]+.03); g.gain.setValueAtTime(vol,t+b[0]+b[1]-.05); g.gain.linearRampToValueAtTime(0,t+b[0]+b[1]);
+        o.connect(lp); lp.connect(g); g.connect(mix); o.start(t+b[0]); o.stop(t+b[0]+b[1]+.02);
       });
     });
   }catch(e){}
 }
+/* b38.391: il cassiere preme 📣 -> clacson subito sul telefono del cliente (Realtime broadcast, nessun DB) */
+try{
+  var hch = sb.channel('honk:' + token);
+  hch.on('broadcast', {event: 'honk'}, function(){
+    bpHorn(true);
+    try{ var bn = document.createElement('div'); bn.textContent = '📣 Il fattorino è qui fuori!'; bn.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#f6c65b;color:#2a1b00;font:900 18px system-ui;text-align:center;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0008'; document.body.appendChild(bn); setTimeout(function(){ bn.remove(); }, 6000); }catch(e){}
+  }).subscribe();
+}catch(e){}
 function bpHornCheck(){
   if(!LM.cur||!LM.dest) return;
   var a=LM.cur, b=LM.dest, k=Math.PI/180, dx=(b[1]-a[1])*k*Math.cos(a[0]*k), dy=(b[0]-a[0])*k, d=6371000*Math.sqrt(dx*dx+dy*dy);
