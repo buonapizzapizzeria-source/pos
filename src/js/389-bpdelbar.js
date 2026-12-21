@@ -14,9 +14,9 @@
   + '.bpd-card{border:1px solid #d6dbe8;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff}html.bp-dark .bpd-card,body.dark-mode .bpd-card{background:#141a2b;border-color:#2a3350;color:#f2f4f7}.bpd-t{display:flex;justify-content:space-between;gap:8px;font-size:16px}.bpd-a{margin:4px 0;font-size:14px;opacity:.85}.bpd-q{display:flex;gap:8px;margin-top:6px}.bpd-q a,.bpd-q button{flex:1;text-align:center;text-decoration:none;border:1px solid #cfd6e4;background:#fff;color:#1f2328;border-radius:12px;padding:10px 6px;font:800 14px inherit;font-family:inherit;cursor:pointer}'
   + '.bpd-h{font:900 16px inherit;margin:14px 0 4px}';
  document.head.appendChild(st);
- window.bpDelBar = function(o){
+ window.bpDelBar = function(o, op){
   var x = X(); if(!x || !o) return ''; var T = x.T, id = esc(o.id);
-  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">' + T('way') + '</button><button type="button" data-bpd="here">' + T('here') + '</button><button type="button" data-bpd="honk">📣 ' + (x.lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button><button type="button" data-bpd="pin">📌 ' + (o.dest_lat != null ? '✅' : (x.lang() === 'it' ? 'Posizione' : 'الموقع')) + '</button><button type="button" class="ok" data-bpd="done">' + T('done') + '</button></div>';
+  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">' + T('way') + '</button><button type="button" data-bpd="here">' + T('here') + '</button><button type="button" data-bpd="honk">📣 ' + (x.lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button><button type="button" data-bpd="pin">📌 ' + (o.dest_lat != null ? '✅' : (x.lang() === 'it' ? 'Posizione' : 'الموقع')) + '</button>' + (op && op.nodone ? '' : '<button type="button" class="ok" data-bpd="done">' + T('done') + '</button>') + '</div>';
  };
  window.bpDelBag = function(o){
   var x = X(); if(!x || !o) return ''; var g = x.bagLine(o); if(!g) return '';

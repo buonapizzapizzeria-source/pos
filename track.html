@@ -354,9 +354,6 @@ function lm3dBtn(){
   var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'lv-tb'; fb.textContent = '⤢ Schermo intero';
   fb.onclick = function(){ var on = LM.div.classList.toggle('lv-fs'); document.body.style.overflow = on ? 'hidden' : ''; fb.textContent = on ? '⤡ Riduci' : '⤢ Schermo intero'; setTimeout(function(){ try{ if(window.BPMap3D) BPMap3D.resize(); if(LM.map) LM.map.invalidateSize(); }catch(e){} }, 60); };
   lmTools().appendChild(fb);
-  var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'lv-tb'; hb.textContent = '📍 Sono qui'; LM.hb = hb;
-  hb.onclick = function(){ lmHere(); };
-  lmTools().appendChild(hb);
   setTimeout(function(){ if(!(window.BPMap3D && BPMap3D.isOpen())) b.click(); }, 600);
 }
 /* b38.386: clacson quando il fattorino e' vicino a casa (suono sintetizzato, nessun file) */
@@ -583,7 +580,7 @@ async function liveMap0(o){
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
-        var mins = Math.max(1, Math.round(rt.duration / 60)), em = document.getElementById('lvEm'), ee = document.getElementById('lvEta');
+        var mins = Math.max(1, Math.round(Math.max(rt.duration * 1.7, rt.distance / 6.1) / 60)), em = document.getElementById('lvEm'), ee = document.getElementById('lvEta');
         if(em) em.textContent = mins; if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
         if(!LM.free && !LM.fitted){ LM.fitted = 1; if(rt.distance > 2500) LM.map.setView(LM.pos || pt, 16, {animate: true}); else LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17}); }
