@@ -44,7 +44,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b390'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b392'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -340,13 +340,13 @@
     - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
     - direzione filtrata, teletrasporto solo se il salto e' enorme */
  function bpLive(onFrame){
-  var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0;
+  var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0, rawP=null, segH=null, turnT=0;
   function cs(lat){ return Math.cos(lat*Math.PI/180); }
   function frame(now){
    var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
    if(fx){
-    var age=Math.min(3,(now-fx.t)/1000), k=age<1.3?1:Math.max(0,1-(age-1.3)/1.7);
-    var vs=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(fx.ll[0]),2)), ld=vs>1.2?.8:0, tg=[fx.ll[0]+vel[0]*(age+ld)*k, fx.ll[1]+vel[1]*(age+ld)*k], a=1-Math.exp(-dt/.3);
+    var tn=now<turnT, age=Math.min(tn?1:3,(now-fx.t)/1000), k=tn?(age<.4?1:Math.max(0,1-(age-.4)/.6)):(age<1.3?1:Math.max(0,1-(age-1.3)/1.7));
+    var vs=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(fx.ll[0]),2)), ld=(vs>1.2&&!tn)?.8:0, tg=[fx.ll[0]+vel[0]*(age+ld)*k, fx.ll[1]+vel[1]*(age+ld)*k], a=1-Math.exp(-dt/.3);
     cur=[cur[0]+(tg[0]-cur[0])*a, cur[1]+(tg[1]-cur[1])*a];
     try{ onFrame(cur,hd); }catch(e){}
    }
@@ -355,13 +355,18 @@
   return {
    push:function(ll,at){
     var now=performance.now(), ts=at?new Date(at).getTime():0;
-    if(!fx){ fx={ll:ll,t:now,ts:ts}; cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
     if(ts&&fx.ts&&ts===fx.ts) return;
     var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
     var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
     var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
     var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
-    if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; cur=ll.slice(); vel=[0,0]; return; }
+    if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; cur=ll.slice(); vel=[0,0]; return; }
+    /* curva: se la direzione del tratto cambia molto niente predizione in avanti (evita lo scatto indietro dopo la svolta) */
+    var sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c, sl=Math.sqrt(sn*sn+se*se), sh=(sl/gap>.8&&sl>1.2)?Math.atan2(se,sn)*180/Math.PI:null;
+    rawP=ll.slice();
+    if(sh!=null){ var dh=segH==null?0:sh-segH; while(dh>180) dh-=360; while(dh<-180) dh+=360; segH=sh;
+     if(Math.abs(dh)>28){ turnT=now+1800; fx={ll:ll,t:now,ts:ts}; vel=[sn/gap/M, se/gap/(M*c)]; if(hd==null||Math.abs(dh)>60) hd=(sh+360)%360; return; } }
     /* filtro alfa-beta: confronta il fix con la posizione prevista e corregge solo in parte (rumore GPS) */
     var sp0=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
     if(hd!=null&&sp0>.8){ var h=hd*Math.PI/180, un=Math.cos(h), ue=Math.sin(h), al=dn*un+de*ue, cr=-dn*ue+de*un; cr*=.25; dn=al*un-cr*ue; de=al*ue+cr*un; }
