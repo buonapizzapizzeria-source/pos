@@ -329,7 +329,7 @@
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
   t=document.createElement('div'); t.id=TAB; t.className='hidden';
-  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
+  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><div id="drOrd"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
   app.appendChild(t);
   $('drRefresh').onclick=function(){ load(true); loadStats(); };
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
@@ -412,6 +412,9 @@
   send3d(list); auto3d(); updProv();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
+ var drOrdSig='';
+ function drOrd(force){ var b=$('drOrd'); if(!b||!window.bpDelOrders) return; var h=''; try{ h=bpDelOrders(); }catch(e){} if(force||h!==drOrdSig){ drOrdSig=h; b.innerHTML=h; } }
+ window.__bpDrRender=function(){ drOrd(true); };
  function render(){
   var t=ensure(); if(!t) return;
   var now=Date.now();
@@ -425,6 +428,7 @@
     return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
    }).join('');
   }
+  drOrd();
   loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">Mappa non disponibile (connessione?)</div>'; } });
  }
  async function load(showErr){

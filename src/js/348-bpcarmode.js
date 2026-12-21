@@ -125,7 +125,7 @@
    '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? T('now') : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
    '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (bag ? '<div class="cm-bag' + (bk ? ' ok' : '') + '" data-a="bag"><div class="cm-bh">' + T('bag') + (bk ? ' ✅' : ' ☐') + '</div><div class="cm-bt">' + bag.map(esc).join(' + ') + '</div><div class="cm-bs">' + (bk ? T('bagok') : T('bagtap')) + '</div></div>' : '') + (nt ? '<div class="cm-note2">📝 ' + esc(nt) + '</div>' : '') + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">' + T('out') + '</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" data-a="honk">📣 ' + (lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
  /* b38.208 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
@@ -195,6 +195,7 @@
   if(a === 'dok' && B){ close(); return A.confirm(B); }
   if(a === 'dedit' && B){ close(); return A.confirm(Object.assign({}, B, {lvl:'y'})); }
   var oid = c.getAttribute('data-o'); if(!oid) return;
+  if(a === 'honk'){ if(window.bpHonk) bpHonk(oid, el); return; }
   if(a === 'bag'){ if(window.bpBag) bpBag.toggle(oid); lastSig = ''; return render(); }
   if((a === 'out' || a === 'way') && window.bpBag && !bpBag.ok(oid) && !!el.closest('.cm-c').querySelector('.cm-bag')){
    if(!confirm(T('bagask'))){ e.preventDefault(); return; }
@@ -244,4 +245,5 @@
  function tick(){ try{ paintBtn(); fabs(!!$('bpCarScr')); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
  setInterval(tick, 3000);
+ window.bpCarX = {smsUrl:smsUrl, mapsUrl:mapsUrl, T:T, lang:lang, bagLine:bagLine, stOf:stOf, isDeliv:isDeliv};
 })();
