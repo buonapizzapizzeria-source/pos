@@ -308,7 +308,7 @@ var TPL_LOYNAME=String(TPL.get('loyalty.programName','')||'')||'Carta fedeltà';
 var TPL_LOYDEL=TPL.get('loyalty.onDelivery',false)===true;
 function tplDur(m){return m===60?'1 ora':m+' minuti'}
 TPL.applyBranding({title:'Ordina',cssVars:{'--acc':'ui.colors.primary'}});
-var SQ='',M=null,cart={},cat='',canOrder=false,busy=false,S=null,CATS=[];
+var SQ='',VQ=null,M=null,cart={},cat='',canOrder=false,busy=false,S=null,CATS=[];
 /* MENU = pizza Normale + Bibita + Patatine (+ € 3,00, come nel programma principale) */
 var HHP='🍕 ';/* prefisso nota per metà e metà / più gusti */
 var HH_SUP=tplNum('ops.splitSurcharge',1);/* supplemento pizza a gusti: come nel POS (media dei prezzi + ops.splitSurcharge) */
@@ -430,16 +430,45 @@ var BC=['#8c1f16','#6b3a1e','#9a6a12','#9a6a12','#2f6b3a','#5b3fa0','#2f7a3f','#
 /* b38.356: ricerca nel menu (testo o voce in italiano): ogni parola deve comparire nel nome, nella descrizione o nella categoria; singolare/plurale e parole di servizio («vorrei una pizza con…») sono tollerati */
 var SQ_STOP={pizza:1,pizze:1,con:1,senza:1,e:1,ed:1,di:1,del:1,della:1,dei:1,delle:1,al:1,alla:1,alle:1,il:1,lo:1,la:1,le:1,i:1,gli:1,un:1,una:1,uno:1,vorrei:1,voglio:1,cerco:1,cercare:1,mi:1,da:1,per:1,a:1,in:1,che:1,ha:1,hanno:1,ordinare:1,ordino:1,prendo:1,prendere:1,piace:1,piacerebbe:1};
 function sqStem(t){return t.length>3?t.replace(/h?[aeio]$/,''):t}
-function searchRes(q){
-  var raw=norm(q).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(function(x){return x}),tk=raw.filter(function(x){return !SQ_STOP[x]});
-  if(!tk.length)tk=raw; if(!tk.length)return null;
+/* b38.358: come la voce del Cassiere — (1) nomi appresi dallo staff (M.al: «marg» → Margherita) riscritti nel testo parlato, (2) errori del riconoscimento vocale (distanza di Levenshtein, parole spezzate «mar gherita»), (3) memoria locale su questo telefono: la pizza scelta dopo una ricerca vocale sale in cima la volta dopo */
+function sqLev(a,b){var m=a.length,n=b.length,i,j,p=[],c;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c}return p[n]}
+function sqWords(q){return norm(q).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(function(x){return x})}
+function sqAlias(q){
+  var al=M&&M.al;if(!al||!al.length)return q;var map={},mw=1;
+  al.forEach(function(a){var k=sqWords(a.k).join(' ');if(k&&a.n){map[k]=a.n;mw=Math.max(mw,k.split(' ').length)}});
+  var w=sqWords(q),out=[],i=0;
+  while(i<w.length){var hit=null;for(var l=Math.min(mw,w.length-i);l>=1&&!hit;l--){var k=w.slice(i,i+l).join(' ');if(map[k]){hit=map[k];i+=l}}if(hit)out.push(hit);else{out.push(w[i]);i++}}
+  return out.join(' ');
+}
+function sqVocab(){var v={};M.menu.forEach(function(p){sqWords((p.name||'')+' '+(p.description||'')+' '+(p.category||'')).forEach(function(x){if(x.length>=4&&!SQ_STOP[x])v[x]=1})});return Object.keys(v)}
+function sqFix(tk){
+  var v=sqVocab(),vs={};v.forEach(function(x){vs[x]=1});var out=[],i=0;
+  function best(t){if(t.length<4||vs[t]||vs[sqStem(t)])return null;var b=null,bd=99,mx=t.length>=8?2:1;v.forEach(function(x){if(Math.abs(x.length-t.length)>mx)return;var d=sqLev(t,x);if(d<=mx&&d<bd){bd=d;b=x}});return b}
+  while(i<tk.length){var t=tk[i],j=null;
+    if(i+1<tk.length&&t.length>=2&&tk[i+1].length>=2){var jn=t+tk[i+1];if(vs[jn]||best(jn)){j=vs[jn]?jn:best(jn)}}
+    if(j){out.push(j);i+=2;continue}
+    out.push(best(t)||t);i++}
+  return out;
+}
+function sqLrnGet(){try{return JSON.parse(localStorage.getItem('bp_sq_learn')||'{}')||{}}catch(_){return{}}}
+function sqLrnSet(q,id){var k=sqWords(q).join(' ');if(k.length<3)return;var o=sqLrnGet();o[k]={p:String(id),t:Date.now()};var ks=Object.keys(o);if(ks.length>60){ks.sort(function(a,b){return o[a].t-o[b].t}).slice(0,ks.length-60).forEach(function(x){delete o[x]})}try{localStorage.setItem('bp_sq_learn',JSON.stringify(o))}catch(_){}}
+function sqMatch(tk){
   var st=tk.map(sqStem),out=[];
   M.menu.forEach(function(p){
     var nm=norm(p.name),hay=nm+' '+norm(p.description||'')+' '+norm(p.category||''),sc=0;
     for(var i=0;i<st.length;i++){var k=st[i];if(hay.indexOf(k)<0)return;sc+=nm.indexOf(k)>=0?3:1;if(nm.indexOf(k)===0)sc+=2}
     out.push([sc,p])});
+  return out;
+}
+function searchRes(q){
+  var key=sqWords(q).join(' '),raw=sqWords(sqAlias(q)),tk=raw.filter(function(x){return !SQ_STOP[x]});
+  if(!tk.length)tk=raw; if(!tk.length)return null;
+  var out=sqMatch(tk);
+  if(!out.length){var fx=sqFix(tk);if(fx.join(' ')!==tk.join(' '))out=sqMatch(fx)}
   out.sort(function(a,b){return b[0]-a[0]||String(a[1].name).localeCompare(String(b[1].name),'it')});
-  return out.map(function(x){return x[1]});
+  var res=out.map(function(x){return x[1]}),L=sqLrnGet()[key];
+  if(L){var lp=prod(L.p);if(lp){res=res.filter(function(x){return String(x.id)!==String(lp.id)});res.unshift(lp)}}
+  return res;
 }
 function paintList(){
   var sr=SQ.length>1?(searchRes(SQ)||[]):null;
@@ -530,6 +559,7 @@ function put(p,size,qty,rem,add,nt,nm,po,hd,sw){
   var price=(po!=null?po:(size==='Maxi'?p.pm:p.pn)+xsumS(add,xk(p),sw))+(hasMenu(nt)?MENU_PRICE:0);
   if(!cart[k]) cart[k]={sw:sw||null,id:p.id,name:nm||p.name,size:size,price:Number(price),qty:0,rem:rem.slice(),add:add.slice(),nt:nt.slice(),hh:po!=null,hhd:hd||null};
   cart[k].qty=Math.min(20,cart[k].qty+qty); paintBar(); updBadges();
+  if(VQ&&Date.now()-VQ.t<60000&&!hd){sqLrnSet(VQ.q,p.id);VQ=null}
 }
 $('chips').onclick=function(e){var b=e.target.closest('[data-c]'); if(b){cat=b.getAttribute('data-c');if(SQ){SQ='';$('sq').value='';sqUi()}paintList()}};
 /* barra di ricerca + microfono (riconoscimento vocale del browser, lingua italiana) */
@@ -545,7 +575,7 @@ function sqUi(){$('sqx').classList.toggle('hide',!SQ)}
   mic.onclick=function(){
     if(mic.classList.contains('on')){stop();return}
     try{rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-      rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t;go(t)};
+      rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t;VQ={q:t,t:Date.now()};go(t)};
       rec.onerror=function(e){stop();if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed'))toast('Microfono non consentito: attivalo nelle impostazioni del browser');else if(e&&e.error==='no-speech')toast('Non ho sentito nulla, riprova')};
       rec.onend=function(){mic.classList.remove('on');inp.placeholder='Cerca una pizza o un ingrediente…'};
       inp.value='';go('');mic.classList.add('on');inp.placeholder='🎤 Parla ora… (es. «pizza con prosciutto e funghi»)';rec.start();
