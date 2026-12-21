@@ -1079,7 +1079,7 @@
     var h = '<div class="' + cls + '" data-slot="' + i + '" role="button" tabindex="0"' + st + '><span class="fr">' + (i + 1) + '/' + n + '</span>';
     if(p){
       var mt = gModShort(i), dis = gEmptyIdx().length ? '' : ' disabled';
-      h += '<span class="nm"><b>' + E(p.name) + '</b><small>' + eur(pkSizePrice(p, G.size)) + (mt ? ' · ' + E(mt) : '') + '</small></span>' +
+      h += '<span class="nm"><b>' + E(p.name) + '</b><small>' + eur(pkSizePrice(p, G.size)) + (mt ? ' · ' + E(mt) : '') + '</small><small class="ing">' + E(parseIngredients(p.description).filter(function(x){ return !/^(pomodoro|mozzarella)$/i.test(String(x).trim()); }).join(', ')) + '</small></span>' +
         '<span class="acts"><button type="button" data-gmod="' + i + '" title="Senza / Extra">✏️<em> +/−</em></button><button type="button" data-gcp="' + i + '" title="Copia questa pizza in una fetta vuota"' + dis + '>📋</button><button type="button" data-gclr="' + i + '" title="Svuota">✕</button></span>';
     } else {
       h += '<span class="nm"><b>＋ ' + (act ? 'Scegli qui' : 'Scegli') + '</b><small>' + (act ? 'tocca una pizza ↓' : 'tocca la fetta') + '</small></span>';
@@ -1312,13 +1312,17 @@
  return pizzaList().filter(function(p){ return String(p.id) === best; })[0] || null;
  }catch(_){ return null; }
  }
+ var gLastExact = false;
  function gSearch(q){
+ gLastExact = false;
  var list = pizzaList(), raw = gWords(q), tk = raw.filter(function(x){ return !GSTOP[x]; });
  if(!tk.length) tk = raw; if(!tk.length) return list;
  var out = gMatchTk(list, tk);
  if(!out.length){ var fx = gFixTk(list, tk); if(fx.join(' ') !== tk.join(' ')) out = gMatchTk(list, fx); }
  out.sort(function(a, b){ return b[0] - a[0] || String(a[1].name).localeCompare(String(b[1].name), 'it'); });
  var res = out.map(function(x){ return x[1]; }), al = gAliasProd(q);
+ if(out.length && out[0][0] >= 50 && (out.length < 2 || out[1][0] < 50)) gLastExact = true;
+ if(al) gLastExact = true;
  if(al){ res = res.filter(function(x){ return String(x.id) !== String(al.id); }); res.unshift(al); }
  return res;
  }
@@ -1337,6 +1341,8 @@
  a = l.filter(function(p){ return ingNorm(p.name).indexOf(q) === 0; }); if(a.length === 1) return a[0];
  a = l.filter(function(p){ return ingNorm(p.name).indexOf(q) >= 0; }); if(a.length === 1) return a[0];
  a = l.filter(function(p){ return ingNorm(p.name + ' ' + (p.description || '')).indexOf(q) >= 0; }); if(a.length === 1) return a[0];
+ /* b38.365: ricetta uguale / nome appreso / errore di riconoscimento: stessa ricerca della lista */
+ a = gSearch(q); if(a.length === 1 || (a.length && gLastExact)) return a[0];
  return null;
  }
  /* "3 tonno e cipolla 1 margherita" / "tre tonno e una margherita" / "tutti margherita" -> [{n, name}] oppure null */
@@ -1386,17 +1392,23 @@
  var multi = rawFinal ? gVoiceMulti(rawFinal) : null;
  if(multi && multi.length){
  var tot = multi.reduce(function(a, x){ return a + (x.n === 99 ? 0 : x.n); }, 0), hasAll = multi.some(function(x){ return x.n === 99; });
- if(tot <= G.slots.length && (tot > 0 || hasAll)){
- var idx = 0;
+ /* b38.365: «una X» / «due X e una Y» riempie a partire dalla fetta attiva (G.pick); se non ci stanno, usa solo le fette vuote e non cancella quelle gia' scelte */
+ var st0 = G.pick >= 0 ? G.pick : gFirstEmpty(0); if(st0 < 0) st0 = 0;
+ var tg = [], ns = G.slots.length, kk;
+ if(hasAll){ for(kk = 0; kk < ns; kk++) tg.push(kk); }
+ else if(tot <= ns - st0){ for(kk = st0; kk < st0 + tot; kk++) tg.push(kk); }
+ else { for(kk = 0; kk < ns; kk++){ var jj = (st0 + kk) % ns; if(!G.slots[jj]) tg.push(jj); } }
+ if(tg.length){
+ var ti = 0;
  multi.forEach(function(x){
- var cnt = x.n === 99 ? (G.slots.length - idx) : x.n;
- for(var k = 0; k < cnt && idx < G.slots.length; k++, idx++){ if(!G.slots[idx] || String(G.slots[idx].id) !== String(x.p.id)) G.mods[idx] = null; G.slots[idx] = x.p; }
+ var cnt = x.n === 99 ? (tg.length - ti) : x.n;
+ for(var k = 0; k < cnt && ti < tg.length; k++, ti++){ var idx = tg[ti]; if(!G.slots[idx] || String(G.slots[idx].id) !== String(x.p.id)) G.mods[idx] = null; G.slots[idx] = x.p; }
  });
  G.priceOv = null; G.pick = gFirstEmpty(0); G.q = ''; drawG(); return;
  }
  }
  var m = finalTxt ? gMatches(finalTxt) : [];
- if(m.length === 1 && G.pick >= 0){
+ if((m.length === 1 || (m.length && gLastExact)) && G.pick >= 0){
  gChoose(m[0]); G.q = '';
  }
  drawG();
