@@ -620,7 +620,7 @@ function sqUi(){$('sqx').classList.toggle('hide',!SQ)}
     try{rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
       rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t;VQ={q:t,t:Date.now()};go(t)};
       rec.onerror=function(e){stop();if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed'))toast('Microfono non consentito: attivalo nelle impostazioni del browser');else if(e&&e.error==='no-speech')toast('Non ho sentito nulla, riprova')};
-      rec.onend=function(){mic.classList.remove('on');inp.placeholder='Cerca una pizza o un ingrediente…'};
+      rec.onend=function(){mic.classList.remove('on');inp.placeholder='Cerca una pizza o un ingrediente…';if(cat==='__hh'&&VQ&&Date.now()-VQ.t<15000){try{if(hhVoicePlace(VQ.q)){inp.value='';go('')}}catch(_){}}};
       inp.value='';go('');mic.classList.add('on');inp.placeholder='🎤 Parla ora… (es. «pizza con prosciutto e funghi»)';rec.start();
     }catch(_){stop();toast('Ricerca vocale non disponibile su questo browser')}
   };
@@ -852,6 +852,34 @@ function hhView(){
   return h}
 function hhStk(){try{var k=document.querySelector('.stk');if(k)document.documentElement.style.setProperty('--stkh',Math.round(k.getBoundingClientRect().height)+'px')}catch(_){}}
 window.addEventListener('resize',hhStk);
+/* b38.367: voce in «Metà e metà» (come il Pizza a gusti del cassa): risultato esatto/unico -> va da solo nel gusto attivo, poi nel prossimo vuoto; «una X e una Y» / «due X» riempiono piu' gusti */
+function hhExactTop(q,p){
+  var raw=sqWords(sqAlias(q)),tk=raw.filter(function(x){return !SQ_STOP[x]});if(!tk.length)return false;
+  var st=tk.map(sqStem),BASE=/^(pomodoro|salsa di pomodoro|mozzarella|fior di latte|passata)$/,ex=0,hit=0;
+  if(norm(p.name)===norm(q))return true;
+  ings(p).forEach(function(g){var n=norm(g);if(BASE.test(n))return;if(st.some(function(k){return n.indexOf(k)>=0}))hit++;else ex++});
+  return hit>0&&!ex}
+function hhVoicePlace(t){
+  if(!H)return false;
+  var NUM={un:1,una:1,uno:1,due:2,tre:3,quattro:4},pool={};hhPoolH().forEach(function(x){pool[String(x.id)]=x});
+  var segs=String(t||'').toLowerCase().split(/\s+e\s+(?=(?:un|una|uno|due|tre|quattro)\b)|\s*,\s*|\s+poi\s+/),todo=[],ok=true;
+  segs.forEach(function(sg){
+    sg=sg.trim();if(!sg)return;var n=1,m=sg.match(/^(un|una|uno|due|tre|quattro)\s+(?:pizza\s+)?(.*)$/);
+    if(m){n=NUM[m[1]]||1;sg=m[2].trim()}
+    var res=searchRes(sg)||[];res=res.filter(function(x){return pool[String(x.id)]});
+    if(res.length&&(res.length===1||hhExactTop(sg,res[0])))todo.push({p:res[0],n:n,q:sg});else ok=false});
+  if(!todo.length)return false;
+  var placed=[],free=H.slots.filter(function(i){return !i}).length;
+  if(!free)return false;
+  todo.forEach(function(it){for(var k=0;k<it.n;k++){
+    var ix=H.slots[H.act]?H.slots.indexOf(null):H.act;if(ix<0)return;
+    H.slots[ix]=String(it.p.id);H.act=ix;placed.push(it.p);
+    var nx=H.slots.indexOf(null);if(nx>=0)H.act=nx}});
+  if(!placed.length)return false;
+  hhPruneH();VQ=null;
+  try{placed.forEach(function(px){var po=offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': toccalo ⚙️ e scegli Senza')})}catch(_){}
+  hhRedraw();if(!ok)toast('Ho messo '+placed.length+(placed.length===1?' gusto':' gusti')+': controlla gli altri');
+  return true}
 function hhRedraw(){var y=window.scrollY;$('list').innerHTML=hhView();hhStk();window.scrollTo(0,y)}
 function hhPrep(ix){
   var f=H.slots.filter(Boolean),p=prod(f[0]);

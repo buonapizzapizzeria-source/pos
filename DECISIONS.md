@@ -429,3 +429,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 ## D428 — إخفاء Prosciutto crudo وPancetta من الإضافات (DB فقط، بدون بيلد)
 - اتنفّذ `sql/extras_hide_01.sql` على `extras_config` id=2 بعد موافقة المالك: اتشالوا من قوائم Salumi في altro/pizza/panino/piadina (5547 → 5379 حرف). الكاشير والأونلاين بيقروا من نفس الجدول.
 - Rollback: `sql/extras_hide_01_rollback.sql` (استرجاع حرفي للنسخة القديمة). يظهر بعد Refresh/إعادة فتح الصفحات.
+
+## D429 — b38.367: صوت «Metà e metà» أونلاين زي الكاشير
+- `hhVoicePlace` في order.html: بعد انتهاء الميكروفون في شاشة metà metà، لو النتيجة وحيدة أو مطابقة للوصفة (`hhExactTop`) تتحط في الجزء النشط (`H.act`) وبعدها في أول جزء فاضي؛ «una X e una Y» و«due X» بيملوا أكتر من جزء. لو مش مضبوطة بتفضل قايمة البحث للاختيار باللمس. تنبيه ⛔ للناقص زي التاتش. مفيش كتابة DB (تعلّم محلي بس).
+- فكرة مؤجلة: شاشة الزبون (claude/IDEAS_BACKLOG.md).
+- Rollback: Revert للـPR. sw v654 / sw-order v390.
