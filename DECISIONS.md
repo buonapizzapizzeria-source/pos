@@ -439,3 +439,8 @@ DB (اتنفّذ بموافقة المستخدم): `alter table public.orders ad
 - SQL `sql/online_hh_swap_01.sql` اتنفّذ بموافقة المالك: `create_online_order` بيقبل `sw:[{o,i}]` داخل كل جزء من `hh`؛ نفس شروط البيتزا العادية (o ناقص في الداتابيز، i مش ناقص، o في وصفة الجزء ومتشال Senza، i مضاف، ومرة واحدة لكل بديل). باقي الدالة زي ما هو، و`anon` من غير execute. Rollback: `sql/online_hh_swap_01_rollback.sql`.
 - الصفحة: `smOf` فيه `sw` لكل جزء، زر «Sostituisci gratis» في ⚙️ الجزء، الأسعار (`hhBase`/`hhPriceH`/`hhView`/`linePrice`) بتستعمل `xsumS`، و`hd[i].sw=swList(m)` بيتبعت للسيرفر. بديل واحد مجاني لكل ناقص؛ الإضافة التانية بسعرها.
 - sw v655 / sw-order v391.
+
+## D431 — b38.369: شاشة الزبون (Customer Display)
+- صفحة جديدة `display.html` (جذر المستودع، public mode، من غير كتابة) بتستقبل من الكاشير عن طريق Supabase Realtime **broadcast** على قناة `bp-cd-<كود>`؛ مفيش جدول ولا بيانات زبون محفوظة (أسطر وأسعار وإجمالي واسم أول فقط في شاشة التأكيد؛ لا تليفون ولا عنوان).
+- الكاشير: `src/js/386-bpcustomerdisplay.js` (طبقة مستقلة): بترسل بعد `renderCart` (hook `bpCartAfter`)، وبتراقب `#bpCf` (شاشة التأكيد قبل الحفظ، طبقة 70) فتعرضها للزبون بخط كبير، وبتلف `doSaveOrder` عشان تبعت «شكراً» بعد الحفظ. الإعدادات (لون/ثيم/حجم/خط/شعار/عرض التعديلات/رسالة الشكر/نصوص الراحة/ملاحظة ثابتة) في كارت «Schermo cliente» جوه ⚙️ وتتخزن محلياً `bp_cd_cfg`.
+- الربط بكود عشوائي 8 حروف (زرار «Nuovo codice» بيغيّره). sw v656 / sw-order v392. Rollback: Revert للـPR.
