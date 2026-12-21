@@ -3106,7 +3106,8 @@
   {
    "type": "script",
    "files": [
-    "js/386-bpcustomerdisplay.js"
+    "js/386-bpcustomerdisplay.js",
+    "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
    "tail": "</script>\n"
