@@ -677,7 +677,7 @@ function drawCustom(){
   if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza') h+='<div class="dgl">🥖 IMPASTO</div><div class="seg dg">'+[['n','Normale',0],['i','Integrale',2],['g','Senza Glutine',5],['l','Senza Lattosio',2]].map(function(d){return '<button type="button" data-do="'+d[0]+'" class="'+(doughOn(d[0])?'on':'')+'">'+d[1]+(d[2]?'<small>+'+euro(d[2])+'</small>':'')+'</button>'}).join('')+'</div>';
   if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Menu · Bibita + Patatine<small>aggiungi al piatto per soli +'+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   if(hm){var hg=hhGroup();h+='<div class="hsl-l mut">Stai personalizzando:</div><div class="hsl">'+hg.map(function(x){var m=S.sm[String(x.id)],n=m?Object.keys(m.rem).length+Object.keys(m.add).length:0;return '<button type="button" data-hs="'+esc(x.id)+'" class="'+(String(x.id)===S.cur?'on':'')+'">'+(FR[hg.length]||'')+' '+esc(x.name)+bdgH(n)+'</button>'}).join('')+'</div>'}
-  if(!S.hmode&&S.hn<=1){var ob=base.filter(isOff),cs=K==='pizza';if(ob.length)h+='<div class="offb'+(S.warn?' warn':'')+'">'+ob.map(function(o){var w=(S.sw||{})[o];if(w&&S.rem[o]&&S.add[w])return '<div>🔁 <b>'+esc(o)+'</b> → <b>'+esc(w)+'</b> · gratis <button type="button" data-swx="'+esc(o)+'">✕</button></div>';if(S.rem[o])return '<div>🚫 <b>'+esc(o)+'</b> esaurito · tolto <button type="button" data-swx="'+esc(o)+'">✕</button></div>';return '<div>⛔ <b>'+esc(o)+'</b> è esaurito: '+(S.warn?'<b>per continuare devi sostituirlo o toglierlo.</b> ':'')+(cs?'<button type="button" data-swo="'+esc(o)+'">Sostituisci gratis</button> ':'')+'<button type="button" data-swr="'+esc(o)+'">Togli</button></div>'}).join('')+'</div>'}
+  if(S.hmode||S.hn<=1){var ob=base.filter(isOff),cs=K==='pizza';if(ob.length)h+='<div class="offb'+(S.warn?' warn':'')+'">'+ob.map(function(o){var w=(S.sw||{})[o];if(w&&S.rem[o]&&S.add[w])return '<div>🔁 <b>'+esc(o)+'</b> → <b>'+esc(w)+'</b> · gratis <button type="button" data-swx="'+esc(o)+'">✕</button></div>';if(S.rem[o])return '<div>🚫 <b>'+esc(o)+'</b> esaurito · tolto <button type="button" data-swx="'+esc(o)+'">✕</button></div>';return '<div>⛔ <b>'+esc(o)+'</b> è esaurito: '+(S.warn?'<b>per continuare devi sostituirlo o toglierlo.</b> ':'')+(cs?'<button type="button" data-swo="'+esc(o)+'">Sostituisci gratis</button> ':'')+'<button type="button" data-swr="'+esc(o)+'">Togli</button></div>'}).join('')+'</div>'}
   /* schede */
   var remN=Object.keys(S.rem).length, noteN=nl.filter(function(x){return noteOn(cp,x[0])}).length;
   h+='<div class="pkt">';
@@ -689,7 +689,7 @@ function drawCustom(){
   if(S.tab==='__hh'){
     h+=hhTab();
   }else if(S.tab==='senza'){
-    h+=base.length?'<div class="pkg">'+base.map(function(i){return (K==='pizza'&&isOff(i)&&!S.hmode&&S.hn<=1)?tileH('rem','data-swo="'+esc(i)+'"',ico(i),i+' ⛔','<span class="pr">esaurito · sostituisci</span>',S.rem[i]):tileH('rem','data-r="'+esc(i)+'"',ico(i),i,'<span class="pr f">senza</span>',S.rem[i])}).join('')+'</div>':'<div class="pke mut">Nessun ingrediente base da togliere.</div>';
+    h+=base.length?'<div class="pkg">'+base.map(function(i){return (K==='pizza'&&isOff(i)&&(S.hmode||S.hn<=1))?tileH('rem','data-swo="'+esc(i)+'"',ico(i),i+' ⛔','<span class="pr">esaurito · sostituisci</span>',S.rem[i]):tileH('rem','data-r="'+esc(i)+'"',ico(i),i,'<span class="pr f">senza</span>',S.rem[i])}).join('')+'</div>':'<div class="pke mut">Nessun ingrediente base da togliere.</div>';
   }else if(S.tab==='__sw'){
     var cands=[],coff=[];secs.forEach(function(s2){s2[1].forEach(function(i){if(bn.indexOf(norm(i))>=0||cands.indexOf(i)>=0||coff.indexOf(i)>=0)return;if(isOff(i))coff.push(i);else cands.push(i)})});
     h+='<div class="pke">⛔ <b>'+esc(S.swo)+'</b> è esaurito. Scegli cosa mettere al suo posto: <b>gratis</b>.</div><div class="pkg">'+cands.map(function(i){return tileH('','data-swp="'+esc(i)+'"',ico(i),i,'<span class="pr f">gratis</span>',(S.sw||{})[S.swo]===i)}).join('')+coff.map(function(i){return tileH('','data-off="'+esc(i)+'"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false)}).join('')+'</div><button type="button" class="btn" data-swb="1" style="margin-top:8px">‹ Indietro</button>';
@@ -714,11 +714,11 @@ function hhGroup(){return [S.p].concat(S.hh.map(prod).filter(Boolean))}
 function hhPrice(x){return Number(S.size==='Maxi'?x.pm:x.pn)||0}
 function hhPayer(){var g=hhGroup(),b=g[0];g.forEach(function(x){if(hhPrice(x)>hhPrice(b))b=x});return b}
 function hhR(x){return Math.round(x*100)/100}
-function smOf(id){id=String(id);return S.sm[id]||(S.sm[id]={rem:{},add:{}})}
-function setCur(id){S.cur=String(id);var m=smOf(S.cur);S.rem=m.rem;S.add=m.add}
+function smOf(id){id=String(id);return S.sm[id]||(S.sm[id]={rem:{},add:{},sw:{}})}
+function setCur(id){S.cur=String(id);var m=smOf(S.cur);S.rem=m.rem;S.add=m.add;if(S.hmode){m.sw=m.sw||{};S.sw=m.sw}}
 function pruneSm(){var ids={};hhGroup().forEach(function(x){ids[String(x.id)]=1});Object.keys(S.sm).forEach(function(k){if(!ids[k])delete S.sm[k]})}
 /* prezzo unitario pizza a gusti = media dei prezzi + supplemento + extra di tutte le metà (stessa regola del POS) */
-function hhBase(){var g=hhGroup(),v=g.map(hhPrice),avg=v.reduce(function(a,b){return a+b},0)/v.length,ad=0;g.forEach(function(x){var m=S.sm[String(x.id)];if(m)ad+=xsum(Object.keys(m.add),xk(x))});return hhR(avg+(g.length>1?HH_SUP:0)+ad)}
+function hhBase(){var g=hhGroup(),v=g.map(hhPrice),avg=v.reduce(function(a,b){return a+b},0)/v.length,ad=0;g.forEach(function(x){var m=S.sm[String(x.id)];if(m)ad+=xsumS(Object.keys(m.add),xk(x),m.sw)});return hhR(avg+(g.length>1?HH_SUP:0)+ad)}
 function hhAdds(){var a=[];hhGroup().forEach(function(x){var m=S.sm[String(x.id)];if(m)a=a.concat(Object.keys(m.add))});return a}
 function hhMods(x){var m=S.sm[String(x.id)];if(!m)return '';var p=Object.keys(m.rem).map(function(k){return 'senza '+k}).concat(Object.keys(m.add).map(function(k){return '+'+k}));return p.length?' ('+p.join(', ')+')':''}
 function hhText(){var g=hhGroup(),f=FR[g.length]||'';return g.map(function(x){return f+' '+x.name+hhMods(x)}).join(' + ')}
@@ -804,7 +804,7 @@ $('sbox').onclick=function(e){
     }
     var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=[];ad=rsw.keep}
     if(S.hn<=1){var offl=offLeft(pp,rm);if(offl.length){S.warn=1;S.rs=true;S.tab='senza';drawCustom();toast('⛔ '+offl.join(', ')+' esaurito: sostituiscilo o toglilo per continuare');if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(_){}return}}
-    else{var oh=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh.push(n+' ('+x.name+')')})});if(oh.length){toast('⛔ Esaurito: '+oh.join(', ')+'. Toglilo con «Senza» o scegli un’altra pizza');return}}
+    else{var oh=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh.push(n+' ('+x.name+')')})});if(oh.length){toast('⛔ Esaurito: '+oh.join(', ')+'. Sostituiscilo gratis (⚙️ Senza/Extra) o scegli un’altra pizza');return}}
     var swm=null;if(!rsw&&S.hn<=1){var sc2={};Object.keys(S.sw||{}).forEach(function(o){if(S.rem[o]&&S.add[S.sw[o]])sc2[o]=S.sw[o]});if(Object.keys(swV(sc2)).length)swm=swV(sc2)}
     put(pp,S.size,S.qty,rm,ad,nt,nm,po,hd,swm);$('sov').classList.add('hide');syncSheet();toast((rsw?'✨ ':'✓ ')+(nm||pp.name)+(S.size==='Maxi'?' Maxi':S.size==='Baby'?' Baby':'')+' aggiunta');if(S.hmode){S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta')}return}
 };
@@ -825,7 +825,7 @@ function hhFill(){return H.slots.every(Boolean)}
 function hhPoolH(){return M.menu.filter(function(x){return hhOkP(x)&&hhP(x)>0}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'it')})}
 function hhPruneH(){var ids={};H.slots.forEach(function(i){if(i)ids[String(i)]=1});Object.keys(HSM).forEach(function(k){if(!ids[k])delete HSM[k]})}
 function hhPriceH(){var g=H.slots.filter(Boolean).map(prod).filter(Boolean);if(!g.length)return 0;var avg=g.reduce(function(s,x){return s+hhP(x)},0)/g.length,ad=0;
-  g.forEach(function(x){var m=HSM[String(x.id)];if(m)ad+=xsum(Object.keys(m.add),xk(x))});return hhR(avg+(g.length>1?HH_SUP:0)+ad+hhDgPrice())}
+  g.forEach(function(x){var m=HSM[String(x.id)];if(m)ad+=xsumS(Object.keys(m.add),xk(x),m.sw)});return hhR(avg+(g.length>1?HH_SUP:0)+ad+hhDgPrice())}
 function hhModsH(x){var m=HSM[String(x.id)];if(!m)return '';var p=Object.keys(m.rem).map(function(k){return 'senza '+k}).concat(Object.keys(m.add).map(function(k){return '+'+k}));return p.length?' ('+p.join(', ')+')':''}
 function hhTextH(){var f=FR[H.hn]||'';return H.slots.map(function(i){var x=i&&prod(i);return x?f+' '+x.name+hhModsH(x):f+' …'}).join(' + ')}
 function hhView(){
@@ -840,7 +840,7 @@ function hhView(){
   h+='<div class="hh-lbl">Gusti · tocca una parte, poi scegli la pizza</div><div class="hh-slots">'+H.slots.map(function(i,ix){
     var x=i&&prod(i),on=H.act===ix?' on':'';
     if(!x)return '<div class="hh-sc"><div class="hh-slot empty'+on+'" data-xslot="'+ix+'"><span class="hh-n">'+f+'</span><span class="hh-nm">Scegli il gusto '+(ix+1)+'</span><span class="hh-plus">+</span></div><div class="hh-ing">&nbsp;</div></div>';
-    var md=HSM[String(x.id)]||{rem:{},add:{}},ex=xsum(Object.keys(md.add),xk(x)),u=pic(x),rl=Object.keys(md.rem).map(norm);
+    var md=HSM[String(x.id)]||{rem:{},add:{}},ex=xsumS(Object.keys(md.add),xk(x),md.sw),u=pic(x),rl=Object.keys(md.rem).map(norm);
     var ig=ings(x).map(function(g){var n=norm(g);return rl.indexOf(n)>=0?'<span class="no">'+esc(g)+'</span>':isOff(g)?'<span class="of">⛔ '+esc(g)+' esaurito</span>':esc(g)});
     Object.keys(md.add).forEach(function(k){ig.push('<span class="ad">+ '+esc(k)+'</span>')});
     return '<div class="hh-sc"><div class="hh-slot filled'+on+'" data-xslot="'+ix+'"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'><span class="hh-n">'+f+'</span><span class="hh-nm">'+esc(x.name)+'</span><span class="hh-p">'+euro(hhP(x)+ex)+'</span><button type="button" class="hh-cu" data-xsm="'+ix+'">⚙️ Senza/Extra</button></div><div class="hh-ing">'+ig.join(', ')+'</div></div>';
@@ -877,7 +877,7 @@ function hhVoicePlace(t){
     var nx=H.slots.indexOf(null);if(nx>=0)H.act=nx}});
   if(!placed.length)return false;
   hhPruneH();VQ=null;
-  try{placed.forEach(function(px){var po=offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': toccalo ⚙️ e scegli Senza')})}catch(_){}
+  try{placed.forEach(function(px){var po=offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': tocca ⚙️ e scegli «Sostituisci gratis» o Senza')})}catch(_){}
   hhRedraw();if(!ok)toast('Ho messo '+placed.length+(placed.length===1?' gusto':' gusti')+': controlla gli altri');
   return true}
 function hhRedraw(){var y=window.scrollY;$('list').innerHTML=hhView();hhStk();window.scrollTo(0,y)}
@@ -902,7 +902,7 @@ function hhListClick(e){
     if(ix>=0){H.slots[ix]=null;H.act=ix;hhPruneH();hhRedraw();return}
     H.slots[H.act]=id;hhPruneH();
     if(VQ&&Date.now()-VQ.t<60000){sqLrnSet(VQ.q,id);VQ=null}
-    try{var px=prod(id),po=px&&offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': toccalo ⚙️ e scegli Senza')}catch(_){}
+    try{var px=prod(id),po=px&&offLeft(px,[]);if(po&&po.length)toast('⛔ '+po.join(', ')+' esaurito in '+px.name+': tocca ⚙️ e scegli «Sostituisci gratis» o Senza')}catch(_){}
     var nx=H.slots.indexOf(null);if(nx>=0)H.act=nx;
     hhRedraw();return}
   if((t=e.target.closest('[data-xq]'))){H.qty=Math.max(1,Math.min(20,H.qty+Number(t.getAttribute('data-xq'))));hhRedraw();return}
@@ -912,8 +912,8 @@ function hhListClick(e){
   if(e.target.closest('[data-xadd]')){
     if(!hhFill()){var mc=H.slots.filter(function(i){return !i}).length;toast('Scegli ancora '+mc+(mc===1?' gusto':' gusti'));return}
     hhPrep();
-    var oh2=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh2.push(n+' ('+x.name+')')})});if(oh2.length){toast('⛔ Esaurito: '+oh2.join(', ')+'. Toglilo con «Senza» o scegli un’altra pizza');return}
-    var nt=[],pp=hhPayer(),hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}}),nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';
+    var oh2=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh2.push(n+' ('+x.name+')')})});if(oh2.length){toast('⛔ Esaurito: '+oh2.join(', ')+'. Sostituiscilo gratis (⚙️ Senza/Extra) o scegli un’altra pizza');return}
+    var nt=[],pp=hhPayer(),hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add),sw:swList(m)}}),nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';
     nt.unshift(HHP+hhText());
     var dgn=hhDgNames();
     if(dgn.length){hd[0].add=hd[0].add.concat(dgn);nt.push('Impasto '+dgn.map(function(x){return x==='Mozzarella senza lattosio'?'senza lattosio':x.toLowerCase()}).join(' + ')+' su tutta la pizza')}
@@ -1300,7 +1300,7 @@ function linePrice(l){
   if(l.hhd){
     if(!parts.length||!parts.every(Boolean))return null;
     base=parts.reduce(function(a,x){return a+Number(mx?x.pm:x.pn)},0)/parts.length;
-    base=hhR(base+(parts.length>1?HH_SUP:0)+l.hhd.reduce(function(a,h,i){return a+xsum(h.add||[],xk(parts[i]))},0));
+    base=hhR(base+(parts.length>1?HH_SUP:0)+l.hhd.reduce(function(a,h,i){var so={};(h.sw||[]).forEach(function(w){so[w.o]=w.i});return a+xsumS(h.add||[],xk(parts[i]),so)},0));
   }else{ if(!p)return null; base=Number(mx?p.pm:p.pn)+xsumS(l.add,xk(p),l.sw) }
   return Number(base+(hasMenu(l.nt)?MENU_PRICE:0));
 }
