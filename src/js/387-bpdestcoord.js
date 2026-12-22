@@ -31,15 +31,21 @@
   try{ await save(id,ll); alert('✅ Posizione salvata: '+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+'\nIl cliente vedra\' questa destinazione.'); }catch(e){ alert('Errore salvataggio: '+(e.message||e)); }
  };
  /* b38.414: il punto trovato in automatico vale solo se il CAP coincide e non e' lontano dal locale (maps.maxKm, default 15) */
+ function shopLL(){
+  try{ var la=Number(TemplateConfig.get('restaurant.shopLat',0)||0), ln=Number(TemplateConfig.get('restaurant.shopLng',0)||0);
+   if(la&&ln) return [la,ln];
+   var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.ll) return c.ll; }catch(e){}
+  return null;
+ }
+ function kmFromShop(lat,lng){ var s=shopLL(); if(!s) return null; var k=Math.PI/180, dx=(lng-s[1])*k*Math.cos(s[0]*k), dy=(lat-s[0])*k; return 6371*Math.sqrt(dx*dx+dy*dy); }
  function plausible(f,a){
   var cap=(String(a).match(/\b\d{5}\b/)||[])[0], fc='';
   (f.context||[]).forEach(function(c){ if(/^postcode/.test(c.id||'')) fc=c.text; });
   if(cap&&fc&&cap!==fc) return false;
-  var s=null; try{ s=bpShopInfo(); }catch(e){}
-  if(!s||!s.ll) return true;
-  var k=Math.PI/180, dx=(f.center[0]-s.ll[1])*k*Math.cos(s.ll[0]*k), dy=(f.center[1]-s.ll[0])*k;
+  var km=kmFromShop(f.center[1],f.center[0]);
+  if(km===null) return true;
   var max=15; try{ max=Number(TemplateConfig.get('maps.maxKm',15))||15; }catch(e){}
-  return 6371*Math.sqrt(dx*dx+dy*dy)<=max;
+  return km<=max;
  }
  async function autoGeo(id){
   var o=findOrder(id); if(!o||!o.address||o.dest_lat!=null) return;
@@ -49,7 +55,7 @@
    var a=''; try{ a=normalizeDeliveryAddress(o.address); }catch(e){ a=String(o.address); }
    var city=''; try{ city=(window.TemplateConfig&&TemplateConfig.get&&TemplateConfig.get('restaurant.city',''))||''; }catch(e){}
    var q=a+(/\d{5}|italia|italy/i.test(a)||!city?'':', '+city);
-   var px=''; try{ var s=bpShopInfo(); if(s&&s.ll) px='&proximity='+s.ll[1]+','+s.ll[0]; }catch(e){}
+   var px=''; var sl=shopLL(); if(sl) px='&proximity='+sl[1]+','+sl[0];
    var r=await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?access_token='+t+'&limit=5&country=it&language=it&types=address,poi'+px);
    var j=await r.json(), f=((j&&j.features)||[]).filter(function(x){ return x.center&&x.relevance>=0.7&&plausible(x,a); })[0];
    if(f&&valid([f.center[1],f.center[0]])) await save(id,[f.center[1],f.center[0]]);
@@ -69,6 +75,48 @@
   }catch(e){} }
   return res;
  });
+ /* b38.415: avviso mentre si scrive l'indirizzo se e' oltre maps.warnKm (default 4 km in linea d'aria dal locale) */
+ var wLast='', wT=0, wCache={};
+ async function findKm(txt){
+  if(txt in wCache) return wCache[txt];
+  var a=txt; try{ a=normalizeDeliveryAddress(txt); }catch(e){}
+  var city=''; try{ city=TemplateConfig.get('restaurant.city','')||''; }catch(e){}
+  var q=a+(/\d{5}|italia|italy|,/i.test(a)||!city?'':', '+city), cap=(q.match(/\b\d{5}\b/)||[])[0], sl=shopLL(), km=null;
+  var t=''; try{ t=TemplateConfig.get('maps.mapboxToken','')||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
+  try{
+   if(/^pk\./.test(t)){
+    var j=await (await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?access_token='+t+'&limit=5&country=it&language=it&types=address,poi'+(sl?'&proximity='+sl[1]+','+sl[0]:''))).json();
+    var f=((j&&j.features)||[]).filter(function(x){ var pc=''; (x.context||[]).forEach(function(c){ if(/^postcode/.test(c.id||'')) pc=c.text; }); return x.center&&x.relevance>=0.7&&!(cap&&pc&&cap!==pc); })[0];
+    if(f) km=kmFromShop(f.center[1],f.center[0]);
+   } else {
+    var n=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=it&q='+encodeURIComponent(q))).json();
+    var g=(n||[]).filter(function(x){ var pc=x.address&&x.address.postcode; return !(cap&&pc&&cap!==pc); })[0];
+    if(g) km=kmFromShop(Number(g.lat),Number(g.lon));
+   }
+   wCache[txt]=km;
+  }catch(e){}
+  return km;
+ }
+ function wShow(msg){
+  var box=document.getElementById('addressField'); if(!box) return;
+  var el=document.getElementById('bpFarWarn');
+  if(!msg){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='bpFarWarn'; el.setAttribute('role','alert'); el.style.cssText='margin-top:6px;padding:10px 12px;border-radius:10px;background:#fde2e1;border:2px solid #c62828;color:#8e0000;font-weight:900;font-size:15px'; box.appendChild(el); }
+  el.textContent=msg;
+ }
+ /* si controlla il valore (non l'evento): vale anche per voce, suggerimenti e cliente scelto */
+ setInterval(function(){
+  var i=document.getElementById('address'); if(!i||document.hidden) return;
+  var v=String(i.value||'').trim();
+  if(v!==wLast){ wLast=v; wT=Date.now(); wShow(''); return; }
+  if(!wT||Date.now()-wT<1200) return;
+  wT=0; if(v.length<8||!i.offsetParent||!shopLL()) return;
+  findKm(v).then(function(km){
+   if(String(i.value||'').trim()!==v||km===null) return;
+   var max=4; try{ max=Number(TemplateConfig.get('maps.warnKm',4))||4; }catch(e){}
+   if(km>max){ wShow('⚠️ Indirizzo lontano: '+km.toFixed(1).replace('.',',')+' km dal locale (oltre '+max+' km)'); try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){} }
+  });
+ },600);
  window.bpParseLL=parseLL;
  /* b38.399: quando il cliente tocca «Sono qui» la posizione arriva SUBITO al cassiere/autista (controllo ogni 3 s, solo con ordini In consegna e app visibile) */
  function bpAlert(who){
