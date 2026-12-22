@@ -630,3 +630,6 @@ tasto ⛔ «Non disturbare»: nessun suono, voce o vibrazione finché è acceso 
 
 ## b38.424 (2026-12-22)
 navigazione: un'unica destinazione (punto credibile o via + paese), punti sospetti scartati, distanza sulla scheda; Non disturbare con durate e orari.
+
+## b38.425 (2026-12-22)
+tasto «Aggiungi fino a 2 €» accanto al resto: finestra con bevande e piccole cose, un tocco e si chiude.
