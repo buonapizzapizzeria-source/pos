@@ -47,14 +47,23 @@
   var max=15; try{ max=Number(TemplateConfig.get('maps.maxKm',15))||15; }catch(e){}
   return km<=max;
  }
+ /* b38.416: prima Google (funzione «geocode», chiave sul server); se non c'e' o non trova, resta Mapbox */
+ var gCache={};
+ async function gGeo(q){
+  if(q in gCache) return gCache[q];
+  try{ var r=await sb.functions.invoke('geocode',{body:{q:q}}); if(r.error||!r.data) return null;
+   var d=r.data, ll=(d.lat!=null&&d.lng!=null)?[Number(d.lat),Number(d.lng)]:null; gCache[q]=ll; return ll; }catch(e){ return null; }
+ }
  async function autoGeo(id){
   var o=findOrder(id); if(!o||!o.address||o.dest_lat!=null) return;
   var t=''; try{ t=(window.TemplateConfig&&TemplateConfig.get('maps.mapboxToken',''))||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
-  if(!/^pk\./.test(t)) return;
   try{
    var a=''; try{ a=normalizeDeliveryAddress(o.address); }catch(e){ a=String(o.address); }
    var city=''; try{ city=(window.TemplateConfig&&TemplateConfig.get&&TemplateConfig.get('restaurant.city',''))||''; }catch(e){}
    var q=a+(/\d{5}|italia|italy/i.test(a)||!city?'':', '+city);
+   var g=await gGeo(q);
+   if(g&&valid(g)&&plausible({center:[g[1],g[0]]},a)){ await save(id,g); return; }
+   if(!/^pk\./.test(t)) return;
    var px=''; var sl=shopLL(); if(sl) px='&proximity='+sl[1]+','+sl[0];
    var r=await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?access_token='+t+'&limit=5&country=it&language=it&types=address,poi'+px);
    var j=await r.json(), f=((j&&j.features)||[]).filter(function(x){ return x.center&&x.relevance>=0.7&&plausible(x,a); })[0];
@@ -84,7 +93,9 @@
   var q=a+(/\d{5}|italia|italy|,/i.test(a)||!city?'':', '+city), cap=(q.match(/\b\d{5}\b/)||[])[0], sl=shopLL(), km=null;
   var t=''; try{ t=TemplateConfig.get('maps.mapboxToken','')||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
   try{
-   if(/^pk\./.test(t)){
+   var gg=await gGeo(q);
+   if(gg){ km=kmFromShop(gg[0],gg[1]); }
+   else if(/^pk\./.test(t)){
     var j=await (await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?access_token='+t+'&limit=5&country=it&language=it&types=address,poi'+(sl?'&proximity='+sl[1]+','+sl[0]:''))).json();
     var f=((j&&j.features)||[]).filter(function(x){ var pc=''; (x.context||[]).forEach(function(c){ if(/^postcode/.test(c.id||'')) pc=c.text; }); return x.center&&x.relevance>=0.7&&!(cap&&pc&&cap!==pc); })[0];
     if(f) km=kmFromShop(f.center[1],f.center[0]);
