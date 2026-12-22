@@ -5,9 +5,14 @@
  function $(i){ return document.getElementById(i); }
  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
  /* nomi mostrati degli autisti (scelti dal gestore, salvati su questo dispositivo) */
- function dnMap(){ try{ return JSON.parse(localStorage.getItem('bp_drv_names')||'{}')||{}; }catch(e){ return {}; } }
+ function dnLocal(){ try{ return JSON.parse(localStorage.getItem('bp_drv_names')||'{}')||{}; }catch(e){ return {}; } }
+ function dnShared(){ try{ var t=window.TemplateConfig&&TemplateConfig.get('drivers.namesJson',''); var o=t?JSON.parse(t):{}; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+ /* b38.407: الأسماء مشتركة (shop_settings) + نسخة محلية قديمة كاحتياط؛ المشترك يكسب */
+ function dnMap(){ var l=dnLocal(), s=dnShared(), m={}, k; for(k in l) m[k]=l[k]; for(k in s) m[k]=s[k]; return m; }
  function dn(em){ var m=dnMap(), k=String(em||'').toLowerCase(); return (m[k]&&String(m[k]).trim())||String(em||'').split('@')[0]; }
- function dnSet(em,nm){ var m=dnMap(), k=String(em||'').toLowerCase(); nm=String(nm||'').trim().slice(0,24); if(nm) m[k]=nm; else delete m[k]; try{ localStorage.setItem('bp_drv_names',JSON.stringify(m)); }catch(e){} }
+ function dnSet(em,nm){ var m=dnMap(), k=String(em||'').toLowerCase(); nm=String(nm||'').trim().slice(0,24); if(nm) m[k]=nm; else delete m[k]; try{ localStorage.setItem('bp_drv_names',JSON.stringify(m)); }catch(e){} try{ if(window.TemplateConfig) TemplateConfig.set('drivers.namesJson',JSON.stringify(m)); }catch(e){} }
+ /* ترحيل لمرة: لو فيه أسماء محلية وما اتشاركتش، ارفعها */
+ setTimeout(function(){ try{ var l=dnLocal(); if(Object.keys(l).length&&!Object.keys(dnShared()).length&&window.TemplateConfig) TemplateConfig.set('drivers.namesJson',JSON.stringify(l)); }catch(e){} },6000);
  function role(){ try{ return BP_ROLE; }catch(e){ return ''; } }
  function cl(){ try{ return sb; }catch(e){ return null; } }
  function appOn(){ var a=$('app'); return !!a && !a.classList.contains('hidden'); }

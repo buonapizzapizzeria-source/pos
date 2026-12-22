@@ -27,7 +27,7 @@
   var LS_KEY = 'bp_tpl_config_v1';
   var REV_KEY = 'bp_tpl_tenant_rev';   // v4: آخر مراجعة اتفرضت من حزمة الفرع (وضع app بس)
   // أقسام تُزامن مع جدول shop_settings في Supabase
-  var SYNC = ['restaurant', 'locale', 'receipt', 'ops', 'ui', 'loyalty', 'engage', 'features', 'voice', 'maps'];
+  var SYNC = ['restaurant', 'locale', 'receipt', 'ops', 'ui', 'loyalty', 'engage', 'features', 'voice', 'maps', 'drivers'];
   // backend و secrets تبقى على الجهاز فقط ولا تُرسل إلى السحابة أبداً
   // b38.8: الكتابة في shop_settings بجلسة الموظف (setAuthProvider من index.html)، مش بالمفتاح العام.
   //        لو مفيش جلسة: الإعدادات بتتحفظ على الجهاز وبتتعلّم «مستنية رفع» وبتترفع أول ما الموظف يدخل.
@@ -39,6 +39,7 @@
   var DEFAULTS = {
     v: 1,
     setupDone: false,
+    drivers: { namesJson: '' },   // b38.407: أسماء السواقين المشتركة {email: اسم} كـJSON نصي — بتتزامن مع shop_settings لكل الأجهزة
     maps: { mapboxToken: '' },   // b38.390: توكن Mapbox العام (pk.) — بيتزامن مع shop_settings ويوصل لكل الأجهزة وصفحة الزبون
     restaurant: {
       name: '', logoUrl: '', address: '', phone: '',
