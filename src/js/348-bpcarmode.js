@@ -53,7 +53,7 @@
   var a = []; try{ a = (orders || []).filter(function(o){ return isDeliv(o) && o.address && OKST[stOf(o)]; }); }catch(e){}
   return a.map(function(o){ var m = minOf(o); return {o:o, m:m.m, t:m.t}; }).sort(function(x, y){ return x.m - y.m; });
  }
- function mapsUrl(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }
+ function mapsUrl(o){ var q = o.address; try{ q = bpNavDest(o).q || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }
  function eur2(n){ try{ return euro(n); }catch(e){ return '€' + Number(n || 0).toFixed(2); } }
  /* b38.323: riepilogo breve per il cliente: quanti pezzi + importo da preparare (o gia' pagato) */
  function msgCh(){ return ls('bp_car_msg_ch') === 'sms' ? 'sms' : 'wa'; }
@@ -129,7 +129,7 @@
    '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" data-a="honk">📣 ' + (lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
  /* b38.208 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
- function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
+ function addrQ(o){ var q = o.address; try{ q = bpNavDest(o).q || q; }catch(e){} return String(q || '').trim(); }
  function routeUrl(dl){
   var a = dl.map(addrQ).filter(Boolean).slice(0, 10); if(a.length < 2) return '';
   var dest = a.pop();

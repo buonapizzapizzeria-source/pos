@@ -30,7 +30,7 @@
   var k=''; try{ k=(localStorage.getItem('bp_gmaps_key')||'').trim(); }catch(e){}
   if(!k){ noKey=true; return null; }
   if(window.bpGq&&!window.bpGq.take('geocoding')) return null;
-  var la=+T('restaurant.lat',0), ln=+T('restaurant.lng',0);
+  var la=+T('restaurant.shopLat',0)||+T('restaurant.lat',0), ln=+T('restaurant.shopLng',0)||+T('restaurant.lng',0);
   var u='https://maps.googleapis.com/maps/api/geocode/json?address='+encodeURIComponent(q)+'&components=country:IT&language=it&region=it'
    +((la||ln)?'&bounds='+(la-0.08)+','+(ln-0.12)+'|'+(la+0.08)+','+(ln+0.12):'')+'&key='+encodeURIComponent(k);
   var j=JSON.parse((await bpFetchT(u)).bpText); var r=j.results&&j.results[0]; if(!r) return null;

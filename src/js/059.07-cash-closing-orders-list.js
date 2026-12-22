@@ -445,15 +445,53 @@ async function doSaveCategory(){
 }
 
 /* ================= MAPPA CONSEGNE MULTI-STOP (GOOGLE MAPS) ================= */
+/* b38.424: il paese si riconosce solo DOPO il civico o la virgola: «Via Lodi 5» o «Via Tavazzano» sono vie, non paesi */
+function bpAddrTown(raw){
+ var a=String(raw||'').toLowerCase().trim(); if(!a) return '';
+ var towns=((bpTenantGeo().knownCities)||[]).map(function(c){return String(c).toLowerCase();});
+ if(TPL_CITY) towns.unshift(TPL_CITY.toLowerCase());
+ towns.sort(function(x,y){return y.length-x.length;});
+ var tail='', ci=a.indexOf(',');
+ if(ci>=0) tail=a.slice(ci+1);
+ else { var m=a.match(/^.*\d+\s*(?:\/\s*[a-z0-9]+|bis|[a-z](?![a-zà-ù]))?/); if(m) tail=a.slice(m[0].length); }
+ for(var i=0;i<towns.length;i++){
+  var re=new RegExp('(^|[^a-zà-ù])'+towns[i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-zà-ù])');
+  if(re.test(tail)) return towns[i];
+  if(ci<0 && !tail && a.slice(-towns[i].length-1)===' '+towns[i] && !/(^|\s)(via|viale|v\.|piazza|piazzale|corso|vicolo|largo|strada)\s+$/.test(a.slice(0,a.length-towns[i].length))) return towns[i];
+ }
+ return '';
+}
 function normalizeDeliveryAddress(rawAddr){
  let a = String(rawAddr||'').trim();
  if(!a) return '';
  let lower = a.toLowerCase();
- let knownCities = ((bpTenantGeo().knownCities) || []).map(c => String(c).toLowerCase()).concat(TPL_CITY ? [TPL_CITY.toLowerCase()] : []);
- let hasCity = knownCities.some(c => lower.includes(c));
+ let hasCity = !!bpAddrTown(a) || /\b\d{5}\b/.test(a);
  if(!hasCity) return TPL_ADDR_SUFFIX ? `${a}, ${TPL_ADDR_SUFFIX}` : (lower.includes('italia') ? a : `${a}, Italia`);
  if(!lower.includes('italia')) return `${a}, Italia`;
  return a;
+}
+/* distanza massima credibile dal locale: stretta per il paese del locale, larga se l'indirizzo nomina un altro paese */
+function bpPinMaxKm(addr){
+ var t=bpAddrTown(addr), cap=(String(addr||'').match(/\b\d{5}\b/)||[])[0];
+ var other=(t && t!==String(TPL_CITY||'').toLowerCase()) || (cap && cap!==String(TPL_CFG.get('restaurant.postalCode','')||cap));
+ /* paese del locale: 2,5 km (il paese vicino dista circa 3 km) */
+ return other ? (Number(TPL_CFG.get('maps.maxKm',15))||15) : Math.min(Number(TPL_CFG.get('maps.warnKm',4))||4, 2.5);
+}
+function bpKmShop(lat,lng){
+ var la=Number(TPL_CFG.get('restaurant.shopLat',0))||0, ln=Number(TPL_CFG.get('restaurant.shopLng',0))||0;
+ if(!la||!ln) return null;
+ var k=Math.PI/180, dx=(lng-ln)*k*Math.cos(la*k), dy=(lat-la)*k; return 6371*Math.sqrt(dx*dx+dy*dy);
+}
+/* UNICA destinazione per tutti i tasti di navigazione: punto salvato se credibile, altrimenti via ufficiale + paese */
+function bpNavDest(o){
+ var addr=String((o&&o.address)||'').trim(), km=null, bad=false;
+ if(o&&o.dest_lat!=null&&o.dest_lng!=null){
+  km=bpKmShop(Number(o.dest_lat),Number(o.dest_lng));
+  if(km===null||km<=bpPinMaxKm(addr)) return {q:o.dest_lat+','+o.dest_lng, pin:true, km:km, bad:false};
+  bad=true;
+ }
+ var a=addr; try{ if(window.__bpGeoTest) a=window.__bpGeoTest.canon(addr); }catch(e){}
+ return {q:normalizeDeliveryAddress(a), pin:false, km:km, bad:bad};
 }
 
 function toggleOrderInRoute(orderId){
@@ -526,12 +564,12 @@ function renderRouteBuilder(){
  <div class="rs-mini"><div class="rs-info" data-rs-toggle>
  <div class="rs-line"><span class="pill ${u.badgeClass}">${esc(u.badgeText)}</span>${bpGiroPay(o, true)}</div>
  <div class="rs-ad1">📍 ${esc(o.address||'—')}</div></div>
- ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${o.dest_lat!=null&&o.dest_lng!=null?(o.dest_lat+','+o.dest_lng):encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}<button type="button" class="rs-q rs-qdone" data-done aria-label="Consegnato · تم التسليم" title="Consegnato · تم التسليم" style="border:0;background:#16a34a;color:#fff;font-weight:900;padding:0">✅</button>
+ ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(bpNavDest(o).q)}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}<button type="button" class="rs-q rs-qdone" data-done aria-label="Consegnato · تم التسليم" title="Consegnato · تم التسليم" style="border:0;background:#16a34a;color:#fff;font-weight:900;padding:0">✅</button>
  </div>
  ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []), k = window.bpBag && bpBag.ok(o.id), nt = window.bpBag ? bpBag.note(o) : ''; return (g.length ? '<div class="rs-go' + (k ? ' bag-ok' : '') + '" data-bag="' + esc(o.id) + '">🛍️ <span dir="ltr" style="unicode-bidi:isolate">' + g.map(esc).join(' + ') + '</span><b class="rs-gk">' + (k ? '✅' : '☐') + '</b></div>' : '') + (nt ? '<div class="rs-note" data-rs-toggle>📝 ' + esc(nt) + '</div>' : ''); }catch(e){ return ''; } })()}
  ${window.bpDelBar && (o.status==='In consegna' || String(o.order_type||'').toLowerCase().indexOf('consegna')>=0) ? bpDelBar(o, {nodone:1}) : ''}
  <div class="rs-more">
- <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}</div>
+ <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bpNavDest(o).q)}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}</div>
  <div class="route-stop-controls">
  <button type="button" title="Sposta su" ${idx===0?'disabled':''} data-up>⬆️</button>
  <button type="button" title="Sposta giù" ${idx===selectedRouteOrderIds.length-1?'disabled':''} data-down>⬇️</button>
@@ -570,7 +608,7 @@ function openGoogleMapsMultiRoute(){
  let stops = selectedRouteOrderIds
  .map(id => orders.find(x=>x.id===id))
  .filter(Boolean)
- .map(o => normalizeDeliveryAddress(o.address))
+ .map(o => o.address ? bpNavDest(o).q : '')
  .filter(Boolean);
 
  if(!stops.length){
@@ -903,7 +941,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  ? (bpCardGroupedItems(items) || `<div class="order-items-box">${items.map(i=>renderOrderItemLineWithIcons(i)).join('')}</div>`)
  : `<div class="muted" style="margin:6px 0">Nessun articolo caricato · clicca Ricevuta</div>`;
  let phoneHtml=o.phone?`<a href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a>`:'';
- let addrHtml=o.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank">📍 ${esc(o.address)}</a>`:'';
+ let addrHtml=o.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bpNavDest(o).q)}" target="_blank">📍 ${esc(o.address)}</a>`:'';
  let contactLine=[phoneHtml,addrHtml].filter(Boolean).join(' · ');
  let noteHtml=parsedNotes.cleanNotes?`<div class="order-note">📝 ${esc(parsedNotes.cleanNotes)}</div>`:'';
 

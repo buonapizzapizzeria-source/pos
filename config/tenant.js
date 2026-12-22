@@ -119,6 +119,7 @@
     knownCities: ["lodi", "tavazzano", "salerano", "borgo san giovanni", "pieve fissiraga", "cornegliano", "casalmaiocco", "sordio", "melegnano", "mulazzano", "cervignano", "zelo", "senna"]
   },
   streetDb: [
+  { official: "Via Vittorio Fregoni", aliases: ["fregoni", "frigoni", "vittorio fregoni", "vittorio frigoni", "v fregoni"] },
   { official: "Via Martiri di Cefalonia", aliases: ["cefalonia", "cifalonia", "de cefalonia", "martiri cefalonia", "martiri di cefalonia"] },
   { official: "Via SS. Naborre e Felice", aliases: ["naborre", "san naborre", "felice", "naborre e felice", "ss naborre", "santi naborre", "santenavour", "santa navour", "sant naborre", "sant naporre", "naporre", "santenavour e felici", "naborre e felici"] },
   { official: "Via Libertà", aliases: ["liberta", "libertà", "via liberta"] },

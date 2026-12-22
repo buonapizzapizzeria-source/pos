@@ -73,7 +73,7 @@ const GOOGLE_REVIEW_URL = TPL_CFG.get('restaurant.reviewUrl', '');
 const TPL_CITY = String(TPL_CFG.get('restaurant.city', '') || '').trim();
 const TPL_ADDR_SUFFIX = TPL_CFG.get('restaurant.addressSuffix', '') || '';
 const TPL_CITY_RE = new RegExp(TPL_CITY ? TPL_CITY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') : '(?!)', 'i');
-const TPL_CENTER = { lat: Number(TPL_CFG.get('restaurant.lat', 0)) || 0, lng: Number(TPL_CFG.get('restaurant.lng', 0)) || 0 };
+const TPL_CENTER = { lat: Number(TPL_CFG.get('restaurant.shopLat', 0)) || Number(TPL_CFG.get('restaurant.lat', 0)) || 0, lng: Number(TPL_CFG.get('restaurant.shopLng', 0)) || Number(TPL_CFG.get('restaurant.lng', 0)) || 0 };
 
 const COMMON_INGREDIENTS = [
  'Pomodoro','Mozzarella','Mozzarella di Bufala','Salame piccante','Prosciutto cotto','Prosciutto crudo',

@@ -63,7 +63,7 @@
  function isDel(o){return /consegna|domicilio/i.test(String(o.order_type||''))}
  /* i comandi sulla scheda chiusa non la aprono */
  function ctl(x,fn){x.setAttribute('data-noar','1');x.addEventListener('click',function(e){e.stopPropagation();if(fn){e.preventDefault();fn(e)}});return x}
- function goMaps(o){var a=String(o.address||'');try{a=normalizeDeliveryAddress(o.address)}catch(e){}if(o.dest_lat!=null&&o.dest_lng!=null)a=o.dest_lat+','+o.dest_lng;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a)+'&travelmode=driving&dir_action=navigate'}
+ function goMaps(o){var a=String(o.address||'');try{a=bpNavDest(o).q}catch(e){}return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a)+'&travelmode=driving&dir_action=navigate'}
  function paint(card){
   var S=isStor(card),id=bpOrderKey(card),o=id&&find(id,S);
   var sum=card.querySelector(':scope>.ocf-sum'),bar=card.querySelector(':scope>.ocf-bar');
@@ -73,7 +73,7 @@
   if(!bar){bar=document.createElement('button');bar.type='button';bar.className='ocf-bar';bar.setAttribute('data-noar','1');card.appendChild(bar)}
   var lab='▲ '+L('Comprimi','طي الكارت')+' · #'+id;if(bar.textContent!==lab)bar.textContent=lab;
   var c=cfg(S),note='',bag=!!(window.bpBag&&bpBag.ok(o.id));try{note=window.bpBag?bpBag.note(o):''}catch(e){}
-  var sig=[o.customer_name,i.st,i.u.timeLabel,d.t,pay(o,p),pieces(o),o.total,o.order_type,o.source,bpTableNo(o),o.scheduled_at,fx,o.address,o.phone,o.notes,o.payment_method,note,bag,!!payOpen[id],JSON.stringify(c),!!doneArm[id]].join('|');
+  var sig=[o.dest_lat,o.dest_lng,o.customer_name,i.st,i.u.timeLabel,d.t,pay(o,p),pieces(o),o.total,o.order_type,o.source,bpTableNo(o),o.scheduled_at,fx,o.address,o.phone,o.notes,o.payment_method,note,bag,!!payOpen[id],JSON.stringify(c),!!doneArm[id]].join('|');
   if(sum.getAttribute('data-sig')!==sig){
    sum.setAttribute('data-sig',sig);sum.textContent='';
    var who=String(o.customer_name||'Cliente'),pm=who.match(/\s*(?:\(|·\s*🛵\s*)(Deliveroo|Glovo|Just Eat)\)?\s*$/i);if(pm){var w=who.slice(0,pm.index).split(/\s+/);who=w.length>1?w[0]+' '+w[1].charAt(0):w[0]}
@@ -94,6 +94,9 @@
     if(o.phone){tel=ctl(el_('a','ocf-q','📞'));tel.href='tel:'+o.phone;tel.setAttribute('aria-label','Chiama')}
     if(o.address){nav=ctl(el_('a','ocf-q','🧭'));nav.href=goMaps(o);nav.target='_blank';nav.rel='noopener';nav.setAttribute('aria-label','Naviga')}
     var la=line(ad,tel,nav);la.className+=' ocf-la';sum.appendChild(la);
+    /* quanto e' lontano il punto, PRIMA di partire */
+    if(o.address){var nd=null;try{nd=bpNavDest(o)}catch(e){}
+     if(nd&&nd.km!=null){var kt=nd.km.toFixed(1).replace('.',','),pn=span('ocf-pin'+(nd.bad?' bad':''),nd.bad?'⚠️ '+L('Punto sospetto a '+kt+' km: navigo con l’indirizzo','الدبوس مشكوك فيه ('+kt+' كم): الملاحة بالعنوان'):'📌 '+kt+' '+L('km dal locale','كم من المحل'));pn.setAttribute('data-noar','1');sum.appendChild(pn)}}
     if(o.address&&window.bpDelBar&&i.st!=='Completato'&&i.st!=='Annullato'){var bw=ctl(el_('div','ocf-bpd',''));bw.innerHTML=bpDelBar(o,{nodone:1});sum.appendChild(bw)}
    }
    if(c.note&&note){var nt=span('ocf-note','📝 '+note);nt.setAttribute('data-noar','1');sum.appendChild(nt)}

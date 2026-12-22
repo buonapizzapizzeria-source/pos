@@ -44,8 +44,7 @@
   if(cap&&fc&&cap!==fc) return false;
   var km=kmFromShop(f.center[1],f.center[0]);
   if(km===null) return true;
-  var max=15; try{ max=Number(TemplateConfig.get('maps.maxKm',15))||15; }catch(e){}
-  return km<=max;
+  return km<=bpPinMaxKm(a); /* b38.424: non piu' 15 km per tutti */
  }
  /* b38.416: prima Google (funzione «geocode», chiave sul server); se non c'e' o non trova, resta Mapbox */
  var gCache={};
@@ -58,7 +57,7 @@
   var o=findOrder(id); if(!o||!o.address||o.dest_lat!=null) return;
   var t=''; try{ t=(window.TemplateConfig&&TemplateConfig.get('maps.mapboxToken',''))||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
   try{
-   var a=''; try{ a=normalizeDeliveryAddress(o.address); }catch(e){ a=String(o.address); }
+   var a=''; try{ var raw=String(o.address); if(window.__bpGeoTest) raw=window.__bpGeoTest.canon(raw); a=normalizeDeliveryAddress(raw); }catch(e){ a=String(o.address); }
    var city=''; try{ city=(window.TemplateConfig&&TemplateConfig.get&&TemplateConfig.get('restaurant.city',''))||''; }catch(e){}
    var q=a+(/\d{5}|italia|italy/i.test(a)||!city?'':', '+city);
    var g=await gGeo(q);

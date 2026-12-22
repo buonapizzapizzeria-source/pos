@@ -251,8 +251,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v710';
-const BUILD = 'voice-v2026-12-22-b38.423'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v711';
+const BUILD = 'voice-v2026-12-22-b38.424'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
@@ -397,7 +397,13 @@ self.addEventListener('fetch', (e) => {
 // ---- Push notifiche nuovi ordini ----
 self.addEventListener('push', function(e){
   var d = {}; try{ d = e.data ? e.data.json() : {}; }catch(_){ d = {body: e.data && e.data.text()}; }
-  e.waitUntil(caches.open('bp-dnd').then(function(c){ return c.match('bp-dnd-flag'); }).catch(function(){ return null; }).then(function(dnd){
+  e.waitUntil(caches.open('bp-dnd').then(function(c){ return c.match('bp-dnd-flag'); }).then(function(r){ return r && r.json(); }).catch(function(){ return null; }).then(function(st){
+    var dnd = false;
+    if(st){
+      var mm = function(h){ var p = String(h || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+      var n = new Date(), m = n.getHours() * 60 + n.getMinutes(), a = mm(st.from), b = mm(st.to);
+      dnd = !!(st.on || st.until > Date.now() || (st.sched && Date.now() >= st.skip && a !== b && (a < b ? (m >= a && m < b) : (m >= a || m < b))));
+    }
     var o = { body: d.body || '', tag: d.tag || 'nuovo-ordine', renotify: true, requireInteraction: true,
       icon: 'apple-touch-icon.png', badge: 'apple-touch-icon.png', data: {url: d.url || './'} };
     if(dnd) o.silent = true; else o.vibrate = [300,150,300,150,300];  /* «Non disturbare»: la notifica arriva muta */
