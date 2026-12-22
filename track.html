@@ -416,7 +416,7 @@ function lmHere(){
   function ok(p){
     LM.hereBusy = 0;
     try{
-      LM.destGps = 1; BPH.armed = true; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null;
+      LM.destGps = 1; BPH.armed = true; LM.dest = [p.coords.latitude, p.coords.longitude]; LM.rtAt = 0; LM.rtPt = null; LM.rtLL = null; LM.viaMb = false;
       try{ if(LM.hm) LM.hm.setLatLng(LM.dest); else if(LM.map) LM.hm = L.marker(LM.dest, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
       try{ sb.rpc('set_order_dest', {p_token: token, p_lat: LM.dest[0], p_lng: LM.dest[1]}).then(function(){}, function(){}); }catch(e){}
       var hw = document.getElementById('lvHere'); if(hw) hw.classList.add('done');
@@ -483,11 +483,31 @@ function bpLive(onFrame){
    stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
  };
 }
+/* b38.412: la linea gialla parte sempre dal fattorino: si taglia il tratto gia' percorso; se esce dal percorso (> 40 m) si ricalcola subito */
+function lmRoutePos(pt){
+  var r = LM.rtLL; if(!r || r.length < 2 || !pt) return null;
+  var k = 111320, c = Math.cos(pt[0] * Math.PI / 180), best = null, i0 = Math.min(LM.rtI || 0, r.length - 2);
+  for(var i = i0; i < r.length - 1; i++){
+    var ax = (r[i][1] - pt[1]) * k * c, ay = (r[i][0] - pt[0]) * k, bx = (r[i+1][1] - pt[1]) * k * c, by = (r[i+1][0] - pt[0]) * k, dx = bx - ax, dy = by - ay, l2 = dx*dx + dy*dy;
+    var t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / l2)) : 0, d = Math.sqrt(Math.pow(ax + t*dx, 2) + Math.pow(ay + t*dy, 2));
+    if(!best || d < best.d) best = {d: d, i: i, p: [r[i][0] + t*(r[i+1][0] - r[i][0]), r[i][1] + t*(r[i+1][1] - r[i][1])]};
+  }
+  return best;
+}
+function lmTrim(pt){
+  if(!LM.line) return;
+  var q = lmRoutePos(pt); if(!q || q.d > 40) return;
+  LM.rtI = q.i;
+  var ll = [q.p].concat(LM.rtLL.slice(q.i + 1));
+  LM.line.setLatLngs(ll); if(LM.glow) LM.glow.setLatLngs(ll);
+  if(window.BPMap3D && BPMap3D.isOpen() && (!LM.cut || lmDist(LM.cut, q.p) > 3)){ LM.cut = q.p; BPMap3D.update({drivers: [{id: 'drv', name: '🛵 Fattorino', live: 1, ll: pt, heading: null}], dest: LM.dest || null, route: ll}); }
+}
 function lmStartLive(){
   if(LM.live) return;
   LM.live = bpLive(function(p, h){
     if(!LM.mk) return;
     LM.pos = p; LM.mk.setLatLng(p);
+    if(!LM.trimAt || Date.now() - LM.trimAt > 400){ LM.trimAt = Date.now(); lmTrim(p); }
     if(h != null && (LM.ha == null || Math.abs(((h - LM.ha + 540) % 360) - 180) > 4)){
       LM.ha = h; LM.ang = h;
       var me = LM.mk.getElement(), ro = me && me.querySelector('.lv-rot'), pn = me && me.querySelector('.lv-pin');
@@ -562,7 +582,7 @@ async function liveMap0(o){
   if(o.dest_ll && o.dest_ll.length === 2 && !LM.destGps){
     var dl = [Number(o.dest_ll[0]), Number(o.dest_ll[1])];
     if(!LM.dest || LM.dest[0] !== dl[0] || LM.dest[1] !== dl[1]){
-      LM.dest = dl; LM.destTxt = o.dest; LM.rtAt = 0; LM.rtPt = null;
+      LM.dest = dl; LM.destTxt = o.dest; LM.rtAt = 0; LM.rtPt = null; LM.rtLL = null; LM.viaMb = false;
       try{ if(LM.hm) LM.hm.setLatLng(dl); else LM.hm = L.marker(dl, {icon: L.divIcon({className: '', html: '<div class="lv-home"><b>🏠</b></div>', iconSize: [38, 38], iconAnchor: [4, 38]})}).addTo(LM.map); }catch(e){}
     }
   } else if(o.dest && LM.destTxt !== o.dest && !LM.destGps){
@@ -596,12 +616,15 @@ async function liveMap0(o){
   function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
   paint();
   /* percorso + minuti stimati (OSRM), al massimo ogni 25 s e solo se si è mosso */
-  if(LM.dest && Date.now() - (LM.rtAt || 0) > 8000 && (!LM.rtPt || lmDist(LM.rtPt, pt) > 25)){
+  var rq = LM.dest ? lmRoutePos(pt) : null, off = !!(rq && rq.d > 40);
+  /* con percorso Mapbox e fattorino sulla linea: niente ricalcolo per 30 s (evita che la linea salti su un altro percorso) */
+  var keepMb = !off && LM.viaMb && LM.rtPt && window.BP_MAPBOX_TOKEN && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) <= 30000;
+  if(LM.dest && !keepMb && Date.now() - (LM.rtAt || 0) > (off ? 4000 : 8000) && (off || !LM.rtPt || lmDist(LM.rtPt, pt) > 25)){
     LM.rtAt = Date.now(); LM.rtPt = pt;
     try{
       /* Mapbox Directions (traffico + sensi unici) al massimo ogni 30 s; altrimenti/errore -> OSRM */
       var rt = null, viaMb = false, mbt = window.BP_MAPBOX_TOKEN;
-      if(mbt && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) > 30000){
+      if(mbt && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) > (off ? 10000 : 30000)){
         LM.mbDirAt = Date.now();
         try{
           var md = await fetch('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson&access_token=' + encodeURIComponent(mbt));
@@ -615,14 +638,16 @@ async function liveMap0(o){
       }
       if(rt){
         var ll = rt.geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+        LM.rtLL = ll; LM.rtI = 0; LM.viaMb = viaMb;
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
         var shortT = rt.distance < 2500, raw = Math.max(rt.duration * (viaMb ? (shortT ? 1.25 : 1.1) : (shortT ? 1.7 : 1.3)), shortT ? rt.distance / 6.1 : 0), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
-        if(cur != null && nsec > cur) nsec = cur + Math.min(nsec - cur, 15); /* ما يطلعش فجأة: يزيد بالتدريج */
+        if(cur != null && nsec > cur && !off) nsec = cur + Math.min(nsec - cur, 45); /* ما يطلعش فجأة: يزيد بالتدريج؛ b38.412: لو غيّر الطريق ياخد الوقت الجديد على طول */
         try{ var crow = lmDist(pt, LM.dest); if(crow < 300) nsec = Math.min(nsec, 15 + crow / 3.5); }catch(e){} /* b38.411: قريب بالخط المستقيم = الوقت ما يعدّيش 15ث + المسافة/3.5م/ث (50م≈30ث، 150م≈1د) */
         LM.etaS = nsec; LM.etaT = Date.now(); lmEtaPaint(); var ee = document.getElementById('lvEta'); if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
+        lmTrim(LM.pos || pt); lm3dSend();
         if(!LM.free && !LM.fitted){ LM.fitted = 1; if(rt.distance > 2500) LM.map.setView(LM.pos || pt, 16, {animate: true}); else LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17}); }
       }
     }catch(e){}
