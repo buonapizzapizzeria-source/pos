@@ -77,18 +77,47 @@
  }
  /* b38.385: solo 3D (il 2D resta sotto come rete di sicurezza se il 3D non parte) */
  var a3dBusy=false, a3dBlock=0;
- function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent={free:'🗺️ Gratis → Mapbox',mapbox:'🛰️ Mapbox → Google',google:'📍 Google → Gratis'}[BPMap3D.providerName()]; }
+ function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent='📍 '+LL('La mia mappa: ','خريطتي: ')+cpName(BPMap3D.providerName())+' ⇄'; }
  /* b38.418: chiave Google e scelta della mappa che vede il cliente (salvate per tutto il locale) */
+ function LL(it,ar){ return window.bpL?window.bpL(it,ar):it; }
+ function cpName(v){ return v==='google'?LL('Google','جوجل'):v==='free'?LL('Gratis','المجانية'):'Mapbox'; }
+ function cpNow(){ var T=window.TemplateConfig; return T&&T.get?T.get('maps.customerProvider','')||'':''; }
+ function setTxt(id,t){ var e=$(id); if(!e) return; var sp=e.querySelector('span')||e; if(sp.textContent!==t) sp.textContent=t; }
+ function drLabels(){
+  setTxt('drRe',LL('Ricentra','رجّعني للنص')); setTxt('drCust',LL('Cliente vede: ','الزبون شايف: ')+cpName(cpNow()));
+  var m=$('drMap'); setTxt('drFull',m&&m.classList.contains('dr-full')?LL('Riduci','صغّر الخريطة'):LL('Schermo intero','كبّر على الشاشة'));
+  var th=$('drTheme'); if(th){ var l=thGet()==='light'; setTxt('drTheme',l?LL('Mappa scura','خريطة غامقة'):LL('Mappa chiara','خريطة فاتحة')); }
+  if($('drCustBox')) custPaint();
+ }
+ function custPaint(msg){
+  var box=$('drCustBox'); if(!box) return; var cur=cpNow();
+  var h='<b>'+LL('Che mappa vede il cliente?','الزبون يشوف أنهي خريطة؟')+'</b><div class="dr-cp">'+['google','','free'].map(function(v){ return '<button type="button" data-cp="'+v+'" class="'+(v===cur?'on':'')+'" aria-pressed="'+(v===cur)+'">'+(v===cur?'✅ ':'')+cpName(v)+'</button>'; }).join('')+'</div>'+
+   '<button type="button" class="dr-cpk" data-cpk>🔑 '+LL('Cambia la chiave Google','غيّر مفتاح جوجل')+'</button>'+(msg?'<small>'+msg+'</small>':'');
+  if(box.getAttribute('data-h')!==h){ box.setAttribute('data-h',h); box.innerHTML=h; }
+ }
+ function cpKey(){
+  var T=window.TemplateConfig, k=(prompt(LL('Incolla la chiave Google Maps (AIza…)','الصق مفتاح خرايط جوجل (اللي بيبدأ بـ AIza)'),'')||'').trim();
+  if(!k) return false;
+  if(!/^AIza[\w-]{20,}$/.test(k)){ alert(LL('Chiave non valida: deve iniziare con AIza','المفتاح مش مظبوط، لازم يبدأ بـ AIza')); return false; }
+  T.set('maps.googleMapsKey',k); return true;
+ }
+ function cpSave(){
+  var T=window.TemplateConfig; custPaint('⏳ '+LL('Salvo…','بيتحفظ…'));
+  Promise.resolve(T.push?T.push():{ok:false}).then(function(r){
+   custPaint(r&&r.ok?'✅ '+LL('Salvato per tutti','اتحفظ لكل الأجهزة'):'⚠️ '+LL('Salvato solo qui, non ancora online','اتحفظ على الجهاز ده بس، لسه ما اترفعش'));
+  });
+ }
  function custMap(){
   var T=window.TemplateConfig; if(!T||!T.set) return;
-  var k=(prompt('Chiave Google Maps (AIza…). Lascia vuoto per non cambiare.','')||'').trim();
-  if(k){ if(!/^AIza[\w-]{20,}$/.test(k)){ alert('Chiave non valida: deve iniziare con AIza'); return; } T.set('maps.googleMapsKey',k); }
-  var now={google:'Google',free:'gratis'}[T.get('maps.customerProvider','')]||'automatica';
-  var v=prompt('Mappa che vede il cliente (ora: '+now+')\n1 = automatica (Mapbox)\n2 = Google\n3 = gratis',''); if(v===null) return;
-  var p={'1':'','2':'google','3':'free'}[v.trim()]; if(p===undefined) return;
-  T.set('maps.customerProvider',p); alert('Salvato ✅');
+  var box=$('drCustBox'); if(box){ box.remove(); return; }
+  box=document.createElement('div'); box.id='drCustBox';
+  box.onclick=function(e){ var t=e.target.closest('button'); if(!t) return;
+   if(t.hasAttribute('data-cpk')){ if(cpKey()) cpSave(); return; }
+   var v=t.getAttribute('data-cp'); if(v==='google'&&!T.get('maps.googleMapsKey','')&&!cpKey()) return;
+   T.set('maps.customerProvider',v); drLabels(); cpSave(); };
+  $('drTools').insertAdjacentElement('afterend',box); custPaint();
  }
- function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); var s=$('drFull').querySelector('span'); if(s) s.textContent=on?'Riduci':'Schermo intero'; setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
+ function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); drLabels(); if(on&&$('drCustBox')) $('drCustBox').remove(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
  function auto3d(){
   if(a3dBusy||!lastList.length||Date.now()<a3dBlock||(window.BPMap3D&&BPMap3D.isOpen())) return;
   var mb=$('drMap'); if(!mb||mb.offsetParent===null) return;
@@ -96,7 +125,7 @@
   bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:mb,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng]}); })
    .then(function(){ send3d(); }).catch(function(e){ a3dBlock=Date.now()+30000; if(dg) dg.textContent='3D non disponibile: '+(e&&e.message||'errore'); }).then(function(){ a3dBusy=false; });
  }
- function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
+ function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=(l?'🌙':'☀️')+' <span></span>'; drLabels(); }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
  var tl=null, free=false, freeT=0, lastFit=0;
  function setFree(){ free=true; clearTimeout(freeT); }
@@ -419,9 +448,9 @@
   mb.style.display='block';
   if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); map.on('dragend',endFree); mb.addEventListener('wheel',function(){ setFree(); endFree(); },{passive:true}); mb.addEventListener('touchstart',setFree,{passive:true}); mb.addEventListener('touchend',function(e){ if(!e.touches.length) endFree(); },{passive:true}); mb.addEventListener('touchcancel',endFree,{passive:true});
-   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drCust">⚙️ <span>Mappa cliente</span></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drCust">👥 <span></span></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider({free:'mapbox',mapbox:'google',google:'free'}[BPMap3D.providerName()]); setTimeout(updProv,1500); }; $('drCust').onclick=custMap; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
-  var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
+  var tb2=$('drTools'); if(tb2) tb2.style.display='flex'; drLabels(); updProv();
   try{ var sz0=mb.clientWidth+'x'+mb.clientHeight; if(mb.__sz!==sz0){ mb.__sz=sz0; map.invalidateSize(); } }catch(e){}
   var seen={}, pts=[]; lastList=list;
   list.forEach(function(d){
