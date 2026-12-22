@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b418'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b419'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -99,8 +99,9 @@
  function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
  var tl=null, free=false, freeT=0, lastFit=0;
- function setFree(){ free=true; clearTimeout(freeT); freeT=setTimeout(recenter,12000); }
- function recenter(){ clearTimeout(freeT); free=false; if(!map) return; var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],Math.max(map.getZoom(),16),{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[50,50],maxZoom:17,duration:.8}); }
+ function setFree(){ free=true; clearTimeout(freeT); }
+ function endFree(){ clearTimeout(freeT); freeT=setTimeout(recenter,1500); } /* b38.419 */
+ function recenter(){ clearTimeout(freeT); free=false; if(!map) return; var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],map.getZoom(),{duration:.6}); else if(ps.length) map.flyToBounds(ps,{padding:[50,50],maxZoom:17,duration:.8}); }
  function follow(){
   if(!map||free) return; var ks=Object.keys(markers); if(!ks.length) return;
   var sz=map.getSize(), mx=sz.x*.28, my=sz.y*.28;
@@ -417,7 +418,7 @@
   if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
   if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
-   map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
+   map.on('dragstart',setFree); map.on('dragend',endFree); mb.addEventListener('wheel',function(){ setFree(); endFree(); },{passive:true}); mb.addEventListener('touchstart',setFree,{passive:true}); mb.addEventListener('touchend',function(e){ if(!e.touches.length) endFree(); },{passive:true}); mb.addEventListener('touchcancel',endFree,{passive:true});
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drCust">⚙️ <span>Mappa cliente</span></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider({free:'mapbox',mapbox:'google',google:'free'}[BPMap3D.providerName()]); setTimeout(updProv,1500); }; $('drCust').onclick=custMap; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
   var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
