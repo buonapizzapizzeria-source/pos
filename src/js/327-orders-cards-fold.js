@@ -93,9 +93,8 @@
     var tel=null,nav=null;
     if(o.phone){tel=ctl(el_('a','ocf-q','📞'));tel.href='tel:'+o.phone;tel.setAttribute('aria-label','Chiama')}
     if(o.address){nav=ctl(el_('a','ocf-q','🧭'));nav.href=goMaps(o);nav.target='_blank';nav.rel='noopener';nav.setAttribute('aria-label','Naviga')}
-    var pin=null;if(o.address){pin=ctl(el_('button','ocf-q',o.dest_lat!=null?'📌✅':'📌'));pin.type='button';pin.setAttribute('aria-label','Posizione esatta');pin.onclick=function(e){e.stopPropagation();if(window.bpPinDest)bpPinDest(o.id)}}
-    var hk=null;if(o.address&&o.status==='In consegna'){hk=ctl(el_('button','ocf-q','📣'));hk.type='button';hk.setAttribute('aria-label','Clacson al cliente');hk.onclick=function(e){e.stopPropagation();if(window.bpHonk)bpHonk(o.id,hk)}}
-    var la=line(ad,tel,nav,pin,hk);la.className+=' ocf-la';sum.appendChild(la);
+    var la=line(ad,tel,nav);la.className+=' ocf-la';sum.appendChild(la);
+    if(o.address&&window.bpDelBar&&i.st!=='Completato'&&i.st!=='Annullato'){var bw=ctl(el_('div','ocf-bpd',''));bw.innerHTML=bpDelBar(o,{nodone:1});sum.appendChild(bw)}
    }
    if(c.note&&note){var nt=span('ocf-note','📝 '+note);nt.setAttribute('data-noar','1');sum.appendChild(nt)}
    var l3=line();l3.className+=' ocf-l3';
