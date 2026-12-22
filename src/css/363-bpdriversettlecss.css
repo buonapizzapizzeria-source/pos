@@ -42,6 +42,7 @@
 #driversTab #drMap.dr-full{position:fixed!important;left:0;right:0;top:0;bottom:58px;height:auto!important;min-height:0!important;margin:0!important;border-radius:0!important;z-index:9000!important}
 #drTools.dr-full{position:fixed;left:0;right:0;bottom:0;margin:0!important;padding:8px 10px;background:#0e1017;z-index:9001;flex-wrap:nowrap}
 #drTools.dr-full #drDiag{display:none}
+#drTools.dr-full #drCust{display:none}
 body.dr-fs{overflow:hidden}
 #driversTab .dr-empty{padding:10px!important;font-size:14px}
 #driversTab .dr-h h2{font-size:18px!important}
