@@ -618,7 +618,7 @@ async function liveMap0(o){
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
-        var raw = Math.max(rt.duration * (viaMb ? 1.25 : 1.7), rt.distance / 6.1), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
+        var shortT = rt.distance < 2500, raw = Math.max(rt.duration * (viaMb ? (shortT ? 1.25 : 1.1) : (shortT ? 1.7 : 1.3)), shortT ? rt.distance / 6.1 : 0), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
         if(cur != null && nsec > cur) nsec = cur + Math.min(nsec - cur, 15); /* ما يطلعش فجأة: يزيد بالتدريج */
         LM.etaS = nsec; LM.etaT = Date.now(); lmEtaPaint(); var ee = document.getElementById('lvEta'); if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
