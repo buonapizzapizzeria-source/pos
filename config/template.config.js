@@ -41,7 +41,7 @@
     setupDone: false,
     learn: { prepJson: '' },     // b38.409: معادلة زمن التحضير المتعلَّمة {t,n,a,b} كـJSON — مشتركة لكل الأجهزة (بتتجدد أسبوعيًا من جهاز المدير)
     drivers: { namesJson: '' },   // b38.407: أسماء السواقين المشتركة {email: اسم} كـJSON نصي — بتتزامن مع shop_settings لكل الأجهزة
-    maps: { mapboxToken: '' },   // b38.390: توكن Mapbox العام (pk.) — بيتزامن مع shop_settings ويوصل لكل الأجهزة وصفحة الزبون
+    maps: { mapboxToken: '', googleMapsKey: '', customerProvider: '' },   // b38.390: توكن Mapbox العام (pk.) — بيتزامن مع shop_settings ويوصل لكل الأجهزة وصفحة الزبون
     restaurant: {
       name: '', logoUrl: '', address: '', phone: '',
       originAddress: '', reviewUrl: '', city: '', addressSuffix: '', homeQuery: '',
@@ -366,6 +366,7 @@
     if (!state) load();
     var p = { schema: 'pos-template', v: 4 };
     SYNC.forEach(function (s) { p[s] = clone(state[s]); });
+    if (p.maps) delete p.maps.googleMapsKey;   // b38.418: المفتاح ما بيطلعش في ملف التصدير
     return JSON.stringify(p, null, 2);
   }
 

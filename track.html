@@ -275,7 +275,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b413'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b418'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -528,6 +528,9 @@ window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
 async function liveMap(o){ if(LM.busy) return; LM.busy = true; try{ await liveMap0(o); }finally{ LM.busy = false; } }
 async function liveMap0(o){
   if(o && o.mb && /^pk\./.test(o.mb)){ try{ window.BP_MAPBOX_TOKEN = o.mb; }catch(e){} }
+  /* b38.418: chiave Google e scelta del locale; ?map=google nel link serve solo per provare */
+  if(o && o.gk){ window.BP_GMAPS_KEY = o.gk; var mq = (location.search.match(/[?&]map=(google|free|mapbox)\b/) || [])[1]; window.BP_MAP_FORCE = mq || o.mp || ''; }
+  var gOn = window.BP_MAP_FORCE === 'google' && !!window.BP_GMAPS_KEY;
   var d = o && o.status === 'In consegna' && o.live_on !== false && o.driver && o.driver.lat != null ? o.driver : null;
   if(!d){ lmHide(); return; }
   if(!LM.div){
@@ -630,12 +633,12 @@ async function liveMap0(o){
   var brg = (LM.hdgAt && Date.now() - LM.hdgAt < 20000) ? '&bearings=' + LM.hdg + ',60%3B' : '';
   var rq = LM.dest ? lmRoutePos(pt) : null, off = !!(rq && rq.d > 40);
   /* con percorso Mapbox e fattorino sulla linea: niente ricalcolo per 30 s (evita che la linea salti su un altro percorso) */
-  var keepMb = !off && LM.viaMb && LM.rtPt && window.BP_MAPBOX_TOKEN && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) <= 30000;
+  var keepMb = !gOn && !off && LM.viaMb && LM.rtPt && window.BP_MAPBOX_TOKEN && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) <= 30000;
   if(LM.dest && !keepMb && Date.now() - (LM.rtAt || 0) > (off ? 4000 : 8000) && (off || !LM.rtPt || lmDist(LM.rtPt, pt) > 25)){
     LM.rtAt = Date.now(); LM.rtPt = pt;
     try{
       /* Mapbox Directions (traffico + sensi unici) al massimo ogni 30 s; altrimenti/errore -> OSRM */
-      var rt = null, viaMb = false, mbt = window.BP_MAPBOX_TOKEN;
+      var rt = null, viaMb = false, mbt = gOn ? '' : window.BP_MAPBOX_TOKEN; /* su mappa Google niente percorsi Mapbox */
       if(mbt && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) > (off ? 10000 : 30000)){
         LM.mbDirAt = Date.now();
         try{

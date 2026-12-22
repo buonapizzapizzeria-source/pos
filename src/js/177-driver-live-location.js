@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b413'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b418'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -77,7 +77,17 @@
  }
  /* b38.385: solo 3D (il 2D resta sotto come rete di sicurezza se il 3D non parte) */
  var a3dBusy=false, a3dBlock=0;
- function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent=BPMap3D.providerName()==='mapbox'?'🛰️ Mapbox → Gratis':'🗺️ Gratis → Mapbox'; }
+ function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent={free:'🗺️ Gratis → Mapbox',mapbox:'🛰️ Mapbox → Google',google:'📍 Google → Gratis'}[BPMap3D.providerName()]; }
+ /* b38.418: chiave Google e scelta della mappa che vede il cliente (salvate per tutto il locale) */
+ function custMap(){
+  var T=window.TemplateConfig; if(!T||!T.set) return;
+  var k=(prompt('Chiave Google Maps (AIza…). Lascia vuoto per non cambiare.','')||'').trim();
+  if(k){ if(!/^AIza[\w-]{20,}$/.test(k)){ alert('Chiave non valida: deve iniziare con AIza'); return; } T.set('maps.googleMapsKey',k); }
+  var now={google:'Google',free:'gratis'}[T.get('maps.customerProvider','')]||'automatica';
+  var v=prompt('Mappa che vede il cliente (ora: '+now+')\n1 = automatica (Mapbox)\n2 = Google\n3 = gratis',''); if(v===null) return;
+  var p={'1':'','2':'google','3':'free'}[v.trim()]; if(p===undefined) return;
+  T.set('maps.customerProvider',p); alert('Salvato ✅');
+ }
  function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); var s=$('drFull').querySelector('span'); if(s) s.textContent=on?'Riduci':'Schermo intero'; setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
  function auto3d(){
   if(a3dBusy||!lastList.length||Date.now()<a3dBlock||(window.BPMap3D&&BPMap3D.isOpen())) return;
@@ -408,8 +418,8 @@
   mb.style.display='block';
   if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
-   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
-   $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider(BPMap3D.providerName()==='mapbox'?'free':'mapbox'); setTimeout(updProv,1500); }; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drCust">⚙️ <span>Mappa cliente</span></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
+   $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider({free:'mapbox',mapbox:'google',google:'free'}[BPMap3D.providerName()]); setTimeout(updProv,1500); }; $('drCust').onclick=custMap; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
   var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
   try{ var sz0=mb.clientWidth+'x'+mb.clientHeight; if(mb.__sz!==sz0){ mb.__sz=sz0; map.invalidateSize(); } }catch(e){}
   var seen={}, pts=[]; lastList=list;
