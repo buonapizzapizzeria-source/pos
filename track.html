@@ -620,6 +620,7 @@ async function liveMap0(o){
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
         var shortT = rt.distance < 2500, raw = Math.max(rt.duration * (viaMb ? (shortT ? 1.25 : 1.1) : (shortT ? 1.7 : 1.3)), shortT ? rt.distance / 6.1 : 0), cur = lmEtaRem(), nsec = rt.distance < 40 ? 20 : raw;
         if(cur != null && nsec > cur) nsec = cur + Math.min(nsec - cur, 15); /* ما يطلعش فجأة: يزيد بالتدريج */
+        try{ var crow = lmDist(pt, LM.dest); if(crow < 300) nsec = Math.min(nsec, 15 + crow / 3.5); }catch(e){} /* b38.411: قريب بالخط المستقيم = الوقت ما يعدّيش 15ث + المسافة/3.5م/ث (50م≈30ث، 150م≈1د) */
         LM.etaS = nsec; LM.etaT = Date.now(); lmEtaPaint(); var ee = document.getElementById('lvEta'); if(ee) ee.style.display = '';
         var bt = document.getElementById('lvBt'); if(bt) bt.textContent = (rt.distance < 1000 ? Math.round(rt.distance / 10) * 10 + ' m' : (rt.distance / 1000).toFixed(1) + ' km') + ' dalla tua porta';
         if(!LM.free && !LM.fitted){ LM.fitted = 1; if(rt.distance > 2500) LM.map.setView(LM.pos || pt, 16, {animate: true}); else LM.map.fitBounds(L.latLngBounds(ll).pad(.25), {animate: true, maxZoom: 17}); }
