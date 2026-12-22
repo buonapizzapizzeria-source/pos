@@ -9,7 +9,8 @@ html body :is(#openOrders,#allOrders) .order:not(.ocf-min)>.ocf-sum{display:none
 .ocf-l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .ocf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:15.5px}
 .ocf-arrow{flex:0 0 auto;width:30px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(127,127,127,.18);font-weight:900}
-.ocf-time{font-weight:900;font-size:15.5px}
+.ocf-time{font-weight:950;font-size:21px;line-height:1.25;padding:2px 10px;border-radius:10px;background:#ffd400;color:#101828;border:2px solid #101828;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ocf-l2:has(.ocf-due.late) .ocf-time{background:#d92d20;color:#fff;border-color:#7a0c06}
 .ocf-st{border-radius:999px;padding:0 8px;font-weight:900;font-size:12px;border:1.5px solid currentColor}
 .ocf-due{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .ocf-due.late{color:#d92d20}

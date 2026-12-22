@@ -49,3 +49,9 @@ body.dr-fs{overflow:hidden}
 #driversTab #drShareMe{width:100%;min-height:46px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800;font-size:15px}
 #driversTab #drMe.live #drShareMe{background:#ecfdf3;border-color:#12b76a;color:#067647}
 #driversTab #drMe small{display:block;margin-top:4px;color:#667085}
+#drCustBox{margin:8px 0;padding:12px;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;color:#101828;display:flex;flex-direction:column;gap:8px;text-align:center}
+#drCustBox .dr-cp{display:flex;gap:6px}
+#drCustBox .dr-cp button{flex:1;min-height:56px;font-size:16px;font-weight:900;border-radius:12px;border:2px solid #d0d5dd;background:#fff;color:#101828;padding:4px}
+#drCustBox .dr-cp button.on{background:#067647;border-color:#067647;color:#fff}
+#drCustBox .dr-cpk{align-self:center;min-height:36px;font-size:13px;background:none;border:0;color:#475467;text-decoration:underline}
+#drCustBox small{font-weight:800}
