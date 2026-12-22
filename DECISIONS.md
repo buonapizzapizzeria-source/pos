@@ -624,3 +624,6 @@ l ora sulle schede compresse: gialla, rossa se in ritardo (solo CSS).
 
 ## b38.422 (2026-12-22)
 nel messaggio WhatsApp compare «Già pagato» quando l ordine è segnato pagato.
+
+## b38.423 (2026-12-22)
+tasto ⛔ «Non disturbare»: nessun suono, voce o vibrazione finché è acceso (unisce la vecchia modalità silenziosa).
