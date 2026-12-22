@@ -350,9 +350,14 @@
   function frame(now){
    var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
    if(fx){
-    var tn=now<turnT, age=Math.min(tn?1:3,(now-fx.t)/1000), k=tn?(age<.4?1:Math.max(0,1-(age-.4)/.6)):(age<1.3?1:Math.max(0,1-(age-1.3)/1.7));
-    var vs=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(fx.ll[0]),2)), ld=(vs>1.2&&!tn)?.8:0, tg=[fx.ll[0]+vel[0]*(age+ld)*k, fx.ll[1]+vel[1]*(age+ld)*k], a=1-Math.exp(-dt/.3);
-    cur=[cur[0]+(tg[0]-cur[0])*a, cur[1]+(tg[1]-cur[1])*a];
+    var tn=now<turnT, age=Math.min(tn?1:8,(now-fx.t)/1000);
+    /* b38.414: la previsione non torna MAI indietro: se il dato tarda rallenta e si ferma li' */
+    var adv=tn?Math.min(age,.5):(age<2?age:2+1.2*(1-Math.exp(-(age-2)/1.2)));
+    var vs=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(fx.ll[0]),2)), ld=(vs>1.2&&!tn)?.4:0, tg=[fx.ll[0]+vel[0]*(adv+ld), fx.ll[1]+vel[1]*(adv+ld)], a=1-Math.exp(-dt/.35);
+    var nx=[cur[0]+(tg[0]-cur[0])*a, cur[1]+(tg[1]-cur[1])*a];
+    if(hd!=null){ var hr=hd*Math.PI/180, un=Math.cos(hr), ue=Math.sin(hr), c0=cs(cur[0]), back=(nx[0]-cur[0])*M*un+(nx[1]-cur[1])*M*c0*ue, lag=(tg[0]-cur[0])*M*un+(tg[1]-cur[1])*M*c0*ue;
+      if(back<0 && lag>-(vs<.7?25:45)){ nx=[nx[0]-back*un/M, nx[1]-back*ue/(M*c0)]; } } /* piccolo anticipo: aspetta, non retrocedere */
+    cur=nx;
     try{ onFrame(cur,hd); }catch(e){}
    }
    raf=requestAnimationFrame(frame);
