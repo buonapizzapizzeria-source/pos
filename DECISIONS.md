@@ -639,3 +639,6 @@ tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su O
 
 ## b38.427 (2026-12-22)
 «🥤 ▸ cambia» del menu apre una finestrella con le foto delle bibite fino a 2 €; tolto il tasto in basso.
+
+## b38.428 (2026-12-22)
+«Intendevi…?» con il nome via di Google; «Non disturbare» in alto a destra, piccolo.

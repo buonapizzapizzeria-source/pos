@@ -15,6 +15,6 @@ html body #soundToggleBtn{display:none!important}
 #bpDndSheet label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px}
 #bpDndSheet input[type=time]{min-height:44px;font-size:17px;text-align:center;border:1.5px solid #d0d5dd;border-radius:10px;width:100%;background:#fff;color:#101828}
 #bpDndSheet .dn-small{font-size:13px;color:#475467}
-html body #bpDndBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:9500;min-height:34px;width:auto;max-width:92vw;white-space:nowrap;margin:0;padding:6px 16px;border:2px solid #fff;border-radius:999px;background:#b42318;color:#fff;font-weight:900;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+html body #bpDndBar{position:fixed;right:8px;left:auto;transform:none;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;z-index:9500;min-height:34px!important;height:34px;width:auto!important;max-width:70vw;white-space:nowrap;margin:0!important;padding:0 11px!important;border:2px solid #fff;border-radius:999px;background:#b42318;color:#fff;font-weight:900;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:.95}
 html.bp-quiet body #bpQuietBtn{background:#d92d20!important;color:#fff!important}
 #bpQuietNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:99999;background:#101828;color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;max-width:90vw;text-align:center}
