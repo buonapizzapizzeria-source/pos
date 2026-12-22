@@ -60,10 +60,10 @@
   return b;
  }
  function paint(){
-  var t=cart.size?getGrandTotal():0,show=t>0&&el('payment').value==='Contanti';
+  var t=cart.size?getGrandTotal():0,show=t>0; /* b38.426: con qualsiasi pagamento */
   /* sotto i tagli del totale e anche nella finestra del resto */
   [['bpSmallBtn',el('bpRestoStrip')],['bpSmallBtn2',el('bpCashNote')]].forEach(function(x){
-   var b=button(x[0],x[1]);if(!b)return;var hide=!show||(x[0]==='bpSmallBtn'&&el('bpRestoStrip').hidden);
+   var b=button(x[0],x[1]);if(!b)return;var hide=!show;
    if(b.hidden!==hide)b.hidden=hide;var tx='🥤 '+T('Aggiungi fino a 2 €','زوّد حاجة لحد 2 €');if(b.textContent!==tx)b.textContent=tx;
   });
  }
