@@ -61,6 +61,9 @@ try{(function(){
    if(s.status) info.push('Stato: *'+normStatus(o.status)+'*');
    if(s.time){ var t=timeOf(o); if(t) info.push('Orario: *'+t+'*') }
    if(s.total) info.push('Totale: *'+fmt(o.total)+'*');
+   /* gia' pagato: il cliente lo legge sempre, anche se «Totale» e' spento */
+   var pd=false; try{ pd=!!splitTimeAndNotes(o.notes).paid && normStatus(o.status)!=='Annullato' }catch(e){}
+   if(pd){ var ot=String(o.order_type||'').toLowerCase(); info.push('✅ *Già pagato*: non devi pagare nulla'+(/consegna|domicilio/.test(ot)?' alla consegna':/asporto|ritiro/.test(ot)?' al ritiro':'')) }
    if(info.length) L.push(info.map(function(b){return '• '+b}).join('\n'));
    if(s.items&&S.items&&S.items.length) L.push(S.items.map(function(it){return '• '+itemLine(it)}).join('\n'));
   }
