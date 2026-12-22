@@ -2,7 +2,7 @@
 /* Google Maps: suggerimenti via (locali con tolleranza errori + Google), controllo indirizzo (comune + max 3 km), ottimizzazione giro. Chiave in localStorage 'bp_gmaps_key' */
 (function(){
  if(window.__bpGeo) return; window.__bpGeo = 1;
- var LS = 'bp_gmaps_key', CK = 'bp_geo_cache_v3', SK = 'bp_streets_ok', MAXKM = 3, RADIUS = 5, PLACES_KM = 3, C = {lat: TPL_CENTER.lat, lng: TPL_CENTER.lng};
+ var LS = 'bp_gmaps_key', CK = 'bp_geo_cache_v3', SK = 'bp_streets_ok', MAXKM = Number(TPL_CFG.get('maps.warnKm', 4)) || 4, RADIUS = 5, PLACES_KM = 3, C = {lat: TPL_CENTER.lat, lng: TPL_CENTER.lng};
  var HOME_Q = TPL_CFG.get('restaurant.homeQuery', '') || PIZZERIA_ORIGIN;
  /* Alias -> nome ufficiale: generati dal dizionario LODI_VECCHIO_STREETS_DB */
  var DB = (typeof LODI_VECCHIO_STREETS_DB !== 'undefined') ? LODI_VECCHIO_STREETS_DB : [];

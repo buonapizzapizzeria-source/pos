@@ -116,14 +116,17 @@
   el.textContent=msg;
  }
  /* si controlla il valore (non l'evento): vale anche per voce, suggerimenti e cliente scelto */
+ /* b38.417: un solo avviso: se il controllo Google (115-bpgeo) mostra gia' la distanza, il nostro sparisce */
+ function oldShows(){ var s=document.getElementById('bpGeoStatus'); return !!(s&&s.style.display!=='none'&&/km dalla pizzeria/.test(s.textContent||'')); }
  setInterval(function(){
   var i=document.getElementById('address'); if(!i||document.hidden) return;
+  if(oldShows()) wShow('');
   var v=String(i.value||'').trim();
   if(v!==wLast){ wLast=v; wT=Date.now(); wShow(''); return; }
   if(!wT||Date.now()-wT<1200) return;
   wT=0; if(v.length<8||!i.offsetParent||!shopLL()) return;
   findKm(v).then(function(km){
-   if(String(i.value||'').trim()!==v||km===null) return;
+   if(String(i.value||'').trim()!==v||km===null||oldShows()) return;
    var max=4; try{ max=Number(TemplateConfig.get('maps.warnKm',4))||4; }catch(e){}
    if(km>max){ wShow('⚠️ Indirizzo lontano: '+km.toFixed(1).replace('.',',')+' km dal locale (oltre '+max+' km)'); try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){} }
   });
