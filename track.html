@@ -275,7 +275,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b403'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b413'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -616,6 +616,10 @@ async function liveMap0(o){
   function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
   paint();
   /* percorso + minuti stimati (OSRM), al massimo ogni 25 s e solo se si è mosso */
+  /* b38.413: direzione di marcia (dagli ultimi punti, >12 m): il percorso si calcola in avanti, senza "torna indietro" */
+  if(!LM.hdgPt) LM.hdgPt = pt;
+  else if(lmDist(LM.hdgPt, pt) > 12){ LM.hdg = Math.round((Math.atan2((pt[1] - LM.hdgPt[1]) * Math.cos(pt[0] * Math.PI / 180), pt[0] - LM.hdgPt[0]) * 180 / Math.PI + 360) % 360); LM.hdgAt = Date.now(); LM.hdgPt = pt; }
+  var brg = (LM.hdgAt && Date.now() - LM.hdgAt < 20000) ? '&bearings=' + LM.hdg + ',60%3B' : '';
   var rq = LM.dest ? lmRoutePos(pt) : null, off = !!(rq && rq.d > 40);
   /* con percorso Mapbox e fattorino sulla linea: niente ricalcolo per 30 s (evita che la linea salti su un altro percorso) */
   var keepMb = !off && LM.viaMb && LM.rtPt && window.BP_MAPBOX_TOKEN && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) <= 30000;
@@ -627,13 +631,13 @@ async function liveMap0(o){
       if(mbt && !LM.noMbDir && Date.now() - (LM.mbDirAt || 0) > (off ? 10000 : 30000)){
         LM.mbDirAt = Date.now();
         try{
-          var md = await fetch('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson&access_token=' + encodeURIComponent(mbt));
+          var md = await fetch('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson&access_token=' + encodeURIComponent(mbt) + brg);
           if(md.status === 401 || md.status === 403 || md.status === 429) LM.noMbDir = true;
           var mj = await md.json(); if(mj && mj.routes && mj.routes[0]){ rt = mj.routes[0]; viaMb = true; window.__bpMapBumpC('dir'); }
         }catch(e){}
       }
       if(!rt){
-        var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson');
+        var rr2 = await fetch('https://router.project-osrm.org/route/v1/driving/' + pt[1] + ',' + pt[0] + ';' + LM.dest[1] + ',' + LM.dest[0] + '?overview=full&geometries=geojson' + brg);
         var rj = await rr2.json(); rt = rj && rj.routes && rj.routes[0];
       }
       if(rt){
