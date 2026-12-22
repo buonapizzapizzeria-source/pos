@@ -140,6 +140,35 @@
    if(km>max){ wShow('⚠️ Indirizzo lontano: '+km.toFixed(1).replace('.',',')+' km dal locale (oltre '+max+' km)'); try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){} }
   });
  },600);
+ /* b38.428: «Intendevi…?»: il nome della via come lo conosce Google; un tocco e si corregge */
+ var sLast='', sT=0;
+ function key(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+ function sHide(){ var e=document.getElementById('bpDidYouMean'); if(e) e.remove(); }
+ async function suggest(v){
+  var sl=shopLL(); if(!sl) return;
+  var city=''; try{ city=TemplateConfig.get('restaurant.city','')||''; }catch(e){}
+  var q=v+(/\d{5}|,/.test(v)||bpAddrTown(v)||!city?'':', '+city);
+  var d; try{ var r=await sb.functions.invoke('geocode',{body:{q:q,near:sl}}); d=r&&!r.error&&r.data; }catch(e){ return; }
+  var i=document.getElementById('address'), box=document.getElementById('addressField');
+  if(!d||!d.route||!i||!box||String(i.value||'').trim()!==v) return;
+  var km=kmFromShop(Number(d.lat),Number(d.lng)); if(km===null||km>bpPinMaxKm(v)) return;
+  if((' '+key(v)+' ').indexOf(' '+key(d.route)+' ')>=0) return;
+  var civ=(v.split(',')[0].match(/\b\d+\s*(?:\/\s*[a-z0-9]+|bis|[a-z](?![a-zà-ù]))?/i)||[])[0]||'';
+  var full=d.route+(civ?' '+civ.trim():'')+(d.town?', '+d.town:'');
+  sHide();
+  var b=document.createElement('button'); b.type='button'; b.id='bpDidYouMean'; b.setAttribute('data-noar','1');
+  b.style.cssText='display:block;width:100%;margin:6px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1a73e8;background:#e8f0fe;color:#174ea6;font-weight:900;font-size:15px;text-align:start';
+  b.textContent='🔎 '+(window.bpL?bpL('Intendevi','قصدك'):'Intendevi')+': '+full+(window.bpL?bpL('?','؟'):'?');
+  b.onclick=function(e){ e.preventDefault(); sLast=full; i.value=full; sHide(); i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); };
+  box.appendChild(b);
+ }
+ setInterval(function(){
+  var i=document.getElementById('address'); if(!i||document.hidden||typeof sb==='undefined'||!sb) return;
+  var v=String(i.value||'').trim();
+  if(v!==sLast){ sLast=v; sT=Date.now(); sHide(); return; }
+  if(!sT||Date.now()-sT<1300) return;
+  sT=0; if(v.length<6||!i.offsetParent) return; suggest(v);
+ },500);
  window.bpParseLL=parseLL;
  /* b38.399: quando il cliente tocca «Sono qui» la posizione arriva SUBITO al cassiere/autista (controllo ogni 3 s, solo con ordini In consegna e app visibile) */
  function bpAlert(who){
