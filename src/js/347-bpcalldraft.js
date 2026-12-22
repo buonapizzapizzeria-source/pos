@@ -276,7 +276,7 @@
  var PL_WEEK = 7 * 86400000;
  async function plLearn(){
   try{
-   if(!(window.BP_ROLE === 'manager' || (typeof BP_ROLE !== 'undefined' && BP_ROLE === 'manager'))) return; /* التعلّم من جهاز المدير بس */
+   if(!mgr()) return; /* b38.411: المدير أو الكاشير (التابلت) — أول جهاز يفتح بعد أسبوع يحسب ويشارك */
    var j0 = plShared(); if(!j0){ try{ j0 = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); }catch(e){} }
    if(j0 && Date.now() - (j0.t || 0) < PL_WEEK) return; /* مرة في الأسبوع */
    if(typeof sb === 'undefined' || !sb) return;
