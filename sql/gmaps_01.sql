@@ -1,4 +1,4 @@
--- gmaps_01 (لسه ما اتنفّذش): 'gk' = مفتاح خرائط جوجل (مفتاح متصفح مقيّد بالموقع) و'mp' = خريطة الزبون المختارة. الرجوع: gmaps_01_rollback.sql
+-- gmaps_01 (اتنفّذ 2026-12-22): 'gk' = مفتاح خرائط جوجل (مفتاح متصفح مقيّد بالموقع) و'mp' = خريطة الزبون المختارة. الرجوع: gmaps_01_rollback.sql
 CREATE OR REPLACE FUNCTION public.get_order_tracking(p_token text)
  RETURNS json
  LANGUAGE sql

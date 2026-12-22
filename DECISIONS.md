@@ -610,4 +610,4 @@ b38.400 خلّت الكلاكس يعيد المحاولة كل poll لو الص�
 
 ## b38.418 (2026-12-22)
 خريطة جوجل كاختيار تالت.
-- Google Maps = خيار تالت (2D، الشمال فوق) في map3d.js. المفتاح في shop_settings `maps.googleMapsKey` (مش في الريبو ولا في التصدير) واختيار الزبون `maps.customerProvider`. على خريطة جوجل المسار من OSRM بس (مش Mapbox) وعليه "Routing provided by OSRM". صفحة الزبون محتاجة `sql/gmaps_01.sql` (رجوع: gmaps_01_rollback.sql) — لسه ما اتنفّذش. ما اتجرّبش بمفتاح حقيقي.
+- Google Maps = خيار تالت (2D، الشمال فوق) في map3d.js. المفتاح في shop_settings `maps.googleMapsKey` (مش في الريبو ولا في التصدير) واختيار الزبون `maps.customerProvider`. على خريطة جوجل المسار من OSRM بس (مش Mapbox) وعليه "Routing provided by OSRM". صفحة الزبون محتاجة `sql/gmaps_01.sql` (رجوع: gmaps_01_rollback.sql) — اتنفّذ على المحل 2026-12-22. ما اتجرّبش بمفتاح حقيقي.
