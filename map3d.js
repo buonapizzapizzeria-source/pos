@@ -106,11 +106,18 @@
   remove:function(){ if(this.ov) this.ov.setMap(null); this.ov=null; }
  };
  var GL={Map:GMap,Marker:GMarker};
- function setFree(){ S.free=true; clearTimeout(S.ft); S.ft=setTimeout(function(){ S.free=false; },3500); }
+ /* b38.419: segue sempre con lo zoom scelto; mentre hai le dita sulla mappa non si muove, poi torna da sola dopo 1,5 s */
+ function hold(){ S.free=true; clearTimeout(S.ft); }
+ function release(){ clearTimeout(S.ft); S.ft=setTimeout(recenter,1500); }
+ function setFree(){ hold(); if(!S.touch) release(); }
+ function touches(root){
+  var on=function(e){ S.touch=e.touches.length; hold(); }, off=function(e){ S.touch=e.touches.length; if(!S.touch) release(); };
+  root.addEventListener('touchstart',on,{passive:true,capture:true}); root.addEventListener('touchend',off,{passive:true,capture:true}); root.addEventListener('touchcancel',off,{passive:true,capture:true});
+  root.addEventListener('wheel',setFree,{passive:true,capture:true});
+ }
  function recenter(){
-  clearTimeout(S.ft); S.free=false; if(!S.map||!S.last) return;
-  var d=S.last.drivers&&S.last.drivers[0]; if(!d) return;
-  S.map.easeTo({center:[d.ll[1],d.ll[0]],zoom:17.6,pitch:52,bearing:S.ang||0,duration:900});
+  clearTimeout(S.ft); S.free=false; if(!S.map||!S.at) return;
+  S.map.easeTo({center:S.at,pitch:52,bearing:S.ang||0,duration:600});
  }
  function pinEl(){
   var e=document.createElement('div'); e.className='b3-pin'; e.innerHTML='<svg viewBox="0 0 56 88" width="56" height="88" style="overflow:visible"><defs><linearGradient id="b3bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".5" stop-color="#f1b73c"/><stop offset="1" stop-color="#a86b0e"/></linearGradient><linearGradient id="b3bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a55"/><stop offset="1" stop-color="#b3150a"/></linearGradient><radialGradient id="b3hm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f4d37a"/><stop offset="1" stop-color="#8a5a10"/></radialGradient><linearGradient id="b3bw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient><filter id="b3gl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M28 12 L-14 -52 L70 -52Z" fill="url(#b3bw)" opacity=".85"/><circle class="b3-ring" cx="28" cy="46" r="34" fill="none" stroke="#f6c65b" stroke-width="2"/><ellipse cx="31" cy="50" rx="19" ry="38" fill="#000" opacity=".38" filter="url(#b3gl)"/><rect x="22" y="60" width="12" height="25" rx="6" fill="#14161c" stroke="#3b3f4c" stroke-width="1"/><rect x="23" y="4" width="10" height="20" rx="5" fill="#14161c" stroke="#3b3f4c" stroke-width="1"/><path d="M17 26 Q28 20 39 26 L42 48 Q43 62 38 66 L18 66 Q13 62 14 48Z" fill="url(#b3bm)" stroke="#6b430a" stroke-width="1.2"/><path d="M20 28 Q28 24 36 28" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><rect x="9" y="28" width="38" height="4" rx="2" fill="#dfe3ea" stroke="#7b8190" stroke-width=".8"/><rect x="16" y="54" width="24" height="20" rx="4" fill="url(#b3bx)" stroke="#6e0d05" stroke-width="1"/><rect x="19" y="57" width="18" height="3" rx="1.5" fill="#fff" opacity=".55"/><ellipse cx="28" cy="49" rx="11" ry="6.5" fill="#1b1e27"/><circle cx="28" cy="40" r="8" fill="url(#b3hm)" stroke="#5a3a08" stroke-width="1"/><path d="M22.5 38.5 Q28 35 33.5 38.5 L33 41 Q28 39 23 41Z" fill="#1b1e27" opacity=".9"/><circle cx="28" cy="9" r="4" fill="#fff" filter="url(#b3gl)"/><circle cx="28" cy="9" r="2.4" fill="#fffbe0"/><circle cx="28" cy="84" r="4" fill="#ff2d2d" filter="url(#b3gl)"/><circle cx="28" cy="84" r="2" fill="#ff7a7a"/></svg>'; return e;
@@ -137,7 +144,7 @@
 
  function teardown(){
   try{ clearTimeout(S.ft); Object.keys(S.mk).forEach(function(k){ S.mk[k].remove(); S.lb[k].remove(); }); if(S.map) S.map.remove(); if(S.root&&S.root.parentNode) S.root.parentNode.removeChild(S.root); }catch(e){}
-  S.map=null; S.root=null; S.mk={}; S.lb={}; S.shop=null; S.dest=null; S.free=false; S.hs=null;
+  S.map=null; S.root=null; S.mk={}; S.lb={}; S.shop=null; S.dest=null; S.free=false; S.hs=null; S.at=null; S.touch=0;
  }
  function reopen(){
   var o=S.opts,last=S.last; if(!o) return;
@@ -176,7 +183,7 @@
    addSwitch(root,o);
    S.cam=false; root.style.opacity='0'; root.style.transition='opacity .35s';
    var show=function(){ try{ root.style.opacity='1'; }catch(e){} }; mm.once('idle',function(){ if(S.cam) show(); }); setTimeout(show,4000);
-   mm.on('dragstart',setFree);
+   mm.on('dragstart',setFree); touches(root); S.touch=0;
    mm.on('error',function(e){ S.err=String(e&&e.error&&e.error.message||''); });
    if(o.shop&&o.shop.ll){
     var el=document.createElement('div'); el.className='b3-shop';
@@ -205,12 +212,13 @@
   if(st.dest&&!S.dest){ var he=document.createElement('div'); he.className='b3-home'; he.innerHTML='<b>🏠</b>'; S.dest=new (G()).Marker({element:he,anchor:'bottom'}).setLngLat([st.dest[1],st.dest[0]]).addTo(mm); }
   if(st.route) route(st);
   var d0=(st.drivers||[])[0];
+  if(d0&&(!d0.live||!S.at)) S.at=[d0.ll[1],d0.ll[0]];
   if(d0&&!S.free&&!d0.live&&S.map.loaded!==undefined) mm.easeTo({center:[d0.ll[1],d0.ll[0]],bearing:S.ang,duration:2800,easing:function(x){return x;},pitch:52,zoom:Math.max(mm.getZoom(),17.6)});
  }
  /* un fotogramma (60/s) con la posizione gia' interpolata: marker + camera si muovono insieme, senza easeTo che riparte a ogni dato */
  function frame(d){
   var mm=S.map, m=S.mk[d.id]; if(!mm||!m) return;
-  var to=[d.ll[1],d.ll[0]]; m.setLngLat(to); if(S.lb[d.id]) S.lb[d.id].setLngLat(to);
+  var to=[d.ll[1],d.ll[0]]; S.at=to; m.setLngLat(to); if(S.lb[d.id]) S.lb[d.id].setLngLat(to);
   var h=(d.heading==null||isNaN(d.heading))?null:Number(d.heading);
   if(h!=null){ var p=S.hs==null?h:S.hs; while(h-p>180) h-=360; while(h-p<-180) h+=360; S.hs=p+(h-p)*0.06; S.ang=S.hs; try{ m.setRotation(S.hs); }catch(e){} }
   if(!S.cam){ try{ mm.jumpTo({center:to,zoom:17.6,pitch:52,bearing:S.ang||0}); S.cam=true; }catch(e){} }
@@ -218,7 +226,7 @@
  }
  function close(){
   try{ clearTimeout(S.ft); Object.keys(S.mk).forEach(function(k){ S.mk[k].remove(); S.lb[k].remove(); }); if(S.map) S.map.remove(); if(S.root&&S.root.parentNode) S.root.parentNode.removeChild(S.root); }catch(e){}
-  var cb=S.opts&&S.opts.onClose; S.map=null; S.root=null; S.mk={}; S.lb={}; S.shop=null; S.dest=null; S.free=false; if(cb) try{ cb(); }catch(e){}
+  var cb=S.opts&&S.opts.onClose; S.map=null; S.root=null; S.mk={}; S.lb={}; S.shop=null; S.dest=null; S.free=false; S.at=null; S.touch=0; if(cb) try{ cb(); }catch(e){}
  }
  var css=document.createElement('style');
  css.textContent='#bp3d.b3-root,.maplibregl-map.b3-root,.mapboxgl-map.b3-root{position:absolute!important;inset:0;width:100%;height:100%;z-index:1000;background:#0f131a;border-radius:inherit;overflow:hidden}'
