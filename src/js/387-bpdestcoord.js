@@ -62,6 +62,7 @@
    var q=a+(/\d{5}|italia|italy/i.test(a)||!city?'':', '+city);
    var g=await gGeo(q);
    if(g&&valid(g)&&plausible({center:[g[1],g[0]]},a)){ await save(id,g); return; }
+   var near=await osmNear(q,a); if(near){ await save(id,near); return; }
    if(!/^pk\./.test(t)) return;
    var px=''; var sl=shopLL(); if(sl) px='&proximity='+sl[1]+','+sl[0];
    var r=await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?access_token='+t+'&limit=5&country=it&language=it&types=address,poi'+px);
@@ -85,9 +86,17 @@
  });
  /* b38.415: avviso mentre si scrive l'indirizzo se e' oltre maps.warnKm (default 4 km in linea d'aria dal locale) */
  var wLast='', wT=0, wCache={};
+ /* b38.426: se il punto trovato e' troppo lontano (es. «f. Alchieri» finito a Lodi), si ricontrolla su OpenStreetMap */
+ var oCache={};
+ async function osmNear(q,a){
+  if(q in oCache) return oCache[q];
+  try{ var n=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=it&q='+encodeURIComponent(q))).json();
+   var h=(n||[]).map(function(x){ return [Number(x.lat),Number(x.lon)]; }).filter(function(ll){ var k=valid(ll)?kmFromShop(ll[0],ll[1]):null; return k!==null&&k<=bpPinMaxKm(a); })[0];
+   return (oCache[q]=h||null); }catch(e){ return null; }
+ }
  async function findKm(txt){
   if(txt in wCache) return wCache[txt];
-  var a=txt; try{ a=normalizeDeliveryAddress(txt); }catch(e){}
+  var a=txt; try{ a=normalizeDeliveryAddress(window.__bpGeoTest?window.__bpGeoTest.canon(txt):txt); }catch(e){}
   var city=''; try{ city=TemplateConfig.get('restaurant.city','')||''; }catch(e){}
   var q=a+(/\d{5}|italia|italy|,/i.test(a)||!city?'':', '+city), cap=(q.match(/\b\d{5}\b/)||[])[0], sl=shopLL(), km=null;
   var t=''; try{ t=TemplateConfig.get('maps.mapboxToken','')||localStorage.getItem('bp_mapbox_token')||''; }catch(e){}
@@ -103,6 +112,7 @@
     var g=(n||[]).filter(function(x){ var pc=x.address&&x.address.postcode; return !(cap&&pc&&cap!==pc); })[0];
     if(g) km=kmFromShop(Number(g.lat),Number(g.lon));
    }
+   if(km!==null&&km>bpPinMaxKm(a)){ var near=await osmNear(q,a); if(near) km=kmFromShop(near[0],near[1]); }
    wCache[txt]=km;
   }catch(e){}
   return km;
