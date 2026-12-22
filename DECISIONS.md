@@ -624,3 +624,4 @@ l ora sulle schede compresse: gialla, rossa se in ritardo (solo CSS).
 
 ## b38.422 (2026-12-22)
 nel messaggio WhatsApp compare «Già pagato» quando l ordine è segnato pagato.
+- Il link di tracking si apre nella finestra del messaggio con le scelte salvate; nuove scelte «Pagato» e «Link tracking».

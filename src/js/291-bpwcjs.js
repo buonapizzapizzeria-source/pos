@@ -50,6 +50,9 @@ try{(function(){
   return q+'× '+nm+sz;
  }
 
+ function trackOf(o){ try{ var u=o?trackingUrl(o):''; return u&&!isPrivateUrl(u)?u:'' }catch(e){ return '' } }
+ function paidOf(o){ try{ return !!(o&&splitTimeAndNotes(o.notes).paid) }catch(e){ return false } }
+
  /* ---------- testo del messaggio ---------- */
  function build(S){
   var n=String(S.name||'').trim().split(' ')[0]; if(n==='Cliente') n='';
@@ -63,10 +66,11 @@ try{(function(){
    if(s.total) info.push('Totale: *'+fmt(o.total)+'*');
    /* gia' pagato: il cliente lo legge sempre, anche se «Totale» e' spento */
    var pd=false; try{ pd=!!splitTimeAndNotes(o.notes).paid && normStatus(o.status)!=='Annullato' }catch(e){}
-   if(pd){ var ot=String(o.order_type||'').toLowerCase(); info.push('✅ *Già pagato*: non devi pagare nulla'+(/consegna|domicilio/.test(ot)?' alla consegna':/asporto|ritiro/.test(ot)?' al ritiro':'')) }
+   if(pd&&s.paid!==false){ var ot=String(o.order_type||'').toLowerCase(); info.push('✅ *Già pagato*: non devi pagare nulla'+(/consegna|domicilio/.test(ot)?' alla consegna':/asporto|ritiro/.test(ot)?' al ritiro':'')) }
    if(info.length) L.push(info.map(function(b){return '• '+b}).join('\n'));
    if(s.items&&S.items&&S.items.length) L.push(S.items.map(function(it){return '• '+itemLine(it)}).join('\n'));
   }
+  if(s.track){ var tu=trackOf(o); if(tu) L.push('📍 Segui il tuo ordine qui: '+tu+(/consegna|domicilio/i.test(String(o.order_type||''))?'\n\nApri il link e tocca «Sono qui»: così il fattorino trova la tua porta esatta.':'')) }
   if(s.link){ var lk=onlineLink(); if(lk) L.push('🌐 Ordina online: '+lk) }
   if(s.offers&&M.offerText) L.push(M.offerText);
   L.push(''+bpBrandName()+' 🍕');
@@ -75,13 +79,14 @@ try{(function(){
 
  /* ---------- schermata di scelta ---------- */
  var sheet=null,S=null,dirty=false;
- var CHIPS=[['order','🔢 N° ordine'],['items','🍕 Prodotti'],['time','⏰ Orario'],['total','💶 Totale'],['status','📌 Stato'],['link','🌐 Link online'],['offers','🎁 Offerte']];
+ var CHIPS=[['order','🔢 N° ordine'],['items','🍕 Prodotti'],['time','⏰ Orario'],['total','💶 Totale'],['paid',null],['status','📌 Stato'],['track',null],['link','🌐 Link online'],['offers','🎁 Offerte']];
  function close(){ if(sheet){sheet.remove();sheet=null} S=null }
  function chipsHtml(){
   var hasO=!!S.o,lk=!!onlineLink(),M=MC();
   return CHIPS.map(function(c){
    var k=c[0],dis=(!hasO&&(k==='order'||k==='items'||k==='time'||k==='total'||k==='status'))||(k==='link'&&!lk)||(k==='offers'&&!M.offerText);
-   var lbl=c[1]+(k==='link'&&!lk?' (spento)':'');
+   if(k==='paid') dis=!paidOf(S.o); if(k==='track') dis=!trackOf(S.o);
+   var lbl=(c[1]||(k==='paid'?bpL('✅ Pagato','✅ مدفوع'):bpL('📍 Link tracking','📍 لينك التتبع')))+(k==='link'&&!lk?' (spento)':'');
    return '<button type="button" class="bpwc-chip'+(S.sel[k]&&!dis?' on':'')+(dis?' dis':'')+'" data-k="'+k+'"'+(dis?' disabled':'')+'>'+lbl+'</button>';
   }).join('');
  }
@@ -124,12 +129,14 @@ try{(function(){
  function open(opts){
   close();
   var list=msgOrders(opts.phone,opts.orderId),o=null;
+  if(opts.order&&!list.some(function(x){return String(x.id)===String(opts.order.id)})) list.unshift(opts.order);
   if(opts.orderId!=null){ list.forEach(function(x){ if(String(x.id)===String(opts.orderId)) o=x }) }
   if(!o) o=list[0]||null;
   var M=MC(),nm=opts.name||(o&&o.customer_name)||'';
   S={phone:opts.phone,name:nm,list:list,o:o,items:null,preset:null,mins:10,
-   sel:{order:!!M.order,items:!!M.items,total:!!M.total,time:!!M.time,status:!!M.status,link:!!M.link,offers:!!M.offers}};
+   sel:{order:!!M.order,items:!!M.items,total:!!M.total,time:!!M.time,status:!!M.status,link:!!M.link,offers:!!M.offers,paid:true,track:false}};
   var sv=savedSel(); Object.keys(S.sel).forEach(function(k){ if(typeof sv[k]==='boolean') S.sel[k]=sv[k] });
+  if(opts.track) S.sel.track=true;
   if(opts.presetKey){ S.preset=(M.presets||[]).filter(function(p){return p.on&&p.k===opts.presetKey})[0]||null }
   dirty=false;
   sheet=document.createElement('div'); sheet.id='bpWc';
@@ -144,7 +151,7 @@ try{(function(){
    if(e.target===sheet){close();return}
    var c=e.target.closest('.bpwc-chip'); 
    if(c&&!c.disabled){
-    if(c.hasAttribute('data-k')){ var k=c.getAttribute('data-k'); S.sel[k]=!S.sel[k]; saveSel(S.sel); paint(); if(k==='items') loadItems(); return }
+    if(c.hasAttribute('data-k')){ var k=c.getAttribute('data-k'); S.sel[k]=!S.sel[k]; var sv0=savedSel(); sv0[k]=S.sel[k]; saveSel(sv0); paint(); if(k==='items') loadItems(); return }
     if(c.hasAttribute('data-p')){ var P=(MC().presets||[]).filter(function(p){return p.on})[+c.getAttribute('data-p')]; S.preset=(S.preset&&P&&S.preset.k===P.k)?null:P; paint(); return }
     if(c.hasAttribute('data-o')){ pick(S.list[+c.getAttribute('data-o')]); return }
    }
@@ -158,6 +165,7 @@ try{(function(){
   sheet.querySelector('#bpwcT').addEventListener('input',function(){dirty=true});
   sheet.querySelector('#bpwcM').addEventListener('input',function(e){S.mins=Math.max(1,Math.min(120,parseInt(e.target.value,10)||10)); paint()});
   paint(); loadItems();
+  var cur=S.o; if(cur&&!cur.track_token&&client()) client().from('orders').select('track_token').eq('id',cur.id).maybeSingle().then(function(r){ if(r&&r.data&&r.data.track_token){ cur.track_token=r.data.track_token; if(S&&S.o===cur) paint(true) } },function(){});
  }
  window.bpWaCompose=open;
 
