@@ -72,7 +72,7 @@
  /* b38.272: combo: «Senza Patatine/Bibita» tolgono le righe; «+ Sprite/Fanta/Coca Zero» cambiano la lattina */
  var cn = String(it.product_name || '');
  if(l.g === 'fries' && /senza\s+patatine/i.test(cn)) return;
- if(l.g === 'drink'){ if(/senza\s+bibita/i.test(cn)) return; var dm = /\+\s*(coca zero|sprite|fanta)/i.exec(cn); if(dm){ var dre = new RegExp('^' + dm[1], 'i'), dv = invList().filter(function(x){ return dre.test(String(x.name || '').trim()); })[0]; if(dv){ map[dv.id] = (map[dv.id] || 0) + num(l.a) * q * lf; return; } } }
+ if(l.g === 'drink'){ if(/senza\s+bibita/i.test(cn)) return; var dn = window.bpMenuDrink ? bpMenuDrink(cn) : ''; if(dn && !/^coca$/i.test(dn)){ var dv = drinkStock(dn); if(dv) map[dv.id] = (map[dv.id] || 0) + num(l.a) * q * lf; return; } }
  /* b38.270: varianti scritte nel nome (+ Integrale / + Senza glutine / + Mozzarella senza lattosio) scalano il loro articolo al posto di quello normale */
  var nm = String(inv.name || ''), isD = l.sw === 'dough' || /^impasto pizza$/i.test(nm), isM = l.sw === 'moz' || /^mozzarella$/i.test(nm), rep = null, raw = 0;
  if(isD && /\+\s*senza glutine/i.test(it.product_name)){ rep = invByName(/^senza glutine$/i); raw = 1; }
@@ -84,13 +84,15 @@
  });
  /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
  var cn2 = String(it.product_name || '');
- if(!gD && /\+\s*bibita/i.test(cn2)){ var dm2 = /\+\s*(coca zero|sprite|fanta)/i.exec(cn2), dre2 = new RegExp('^' + (dm2 ? dm2[1] : 'coca lattina'), 'i'), dv2 = invList().filter(function(x){ return dre2.test(String(x.name || '').trim()); })[0] || invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
+ if(!gD && /\+\s*bibita/i.test(cn2)){ var dn2 = window.bpMenuDrink ? bpMenuDrink(cn2) : '', dv2 = (dn2 && !/^coca$/i.test(dn2)) ? drinkStock(dn2) : invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
  if(!gF && /\+\s*patatine/i.test(cn2) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
+ /* b38.427: articolo di magazzino della bibita scelta (nome senza spazi/parentesi); se non c'e' non si scala altro */
+ function drinkStock(n){ var k = function(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9\u00e0-\u00f9]/g, ''); }, w = k(n); return invList().filter(function(x){ return k(x.name).indexOf(w) === 0; })[0]; }
  function contentSig(rows, ord){
- var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)|\+\s*(?:coca zero|sprite|fanta)/gi) || []).join('').toLowerCase().replace(/\s+/g, '')); }).sort().join(';');
+ var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)/gi) || []).join('') + (window.bpMenuDrink && bpMenuDrink(it.product_name) ? '+' + bpMenuDrink(it.product_name) : '')).toLowerCase().replace(/\s+/g, ''); }).sort().join(';');
  var h = 5381; for(var i = 0; i < a.length; i++){ h = ((h << 5) + h + a.charCodeAt(i)) | 0; }
  return 'c' + (h >>> 0).toString(36) + a.length;
  }

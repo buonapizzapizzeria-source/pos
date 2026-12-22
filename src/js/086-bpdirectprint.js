@@ -459,7 +459,7 @@
  else if(m.charAt(0) === '+'){
  var n = m.replace(/^\+\s*/, '').trim();
  if(mk === 'flag' && /^(bibita|patatine)$/i.test(n)) return;
- if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ R.drink = bpDrinkOf(['+ ' + n]).drink; return; } /* b38.333: riga a parte */
+ if(mk && new RegExp('^(' + BP_DRINKS + ')$', 'i').test(n)){ R.drink = bpDrinkOf(['+ ' + n]).drink; return; } /* b38.333: riga a parte */
  (ns[ingNorm(n)] ? R.notes : R.add).push(n);
  } else R.other.push(m);
  });

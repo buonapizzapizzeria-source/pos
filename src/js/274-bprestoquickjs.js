@@ -32,41 +32,36 @@
  setInterval(function(){ try{paint();}catch(e){console.warn('[resto]',e);} },400);
 })();
 
-/* b38.425: dal resto, un tocco sulle cose piccole (fino a 2 €): si aggiunge e la finestra si chiude */
+/* b38.427: «🥤 X ▸ cambia» del menu = finestrella con le foto delle bibite fino a 2 € */
 (function(){
  var MAX=2;
  function T(it,ar){return window.bpL?bpL(it,ar):it}
+ /* nome salvato sull'ordine: le 4 storiche restano corte, le altre col nome del listino */
+ function val(n){var m=/^(coca zero|coca|fanta|sprite)\b(?!.*grande)/i.exec(String(n).trim());
+  return m?m[1].replace(/\b\w/g,function(c){return c.toUpperCase()}):String(n).replace(/[(),+]/g,' ').replace(/\s+/g,' ').trim()}
  function list(){
-  var rank=function(p){return /bevand/i.test(p.category||'')?0:/snack|dolc/i.test(p.category||'')?1:2};
-  return getActiveMenu().filter(function(p){var v=Number(p.price_normal);return v>0&&v<=MAX+0.001})
-   .sort(function(a,b){return rank(a)-rank(b)||Number(a.price_normal)-Number(b.price_normal)||String(a.name).localeCompare(String(b.name),'it')});
+  var seen={},out=[];
+  getActiveMenu().forEach(function(p){var v=Number(p.price_normal);if(!/bevand|bibit|drink/i.test(p.category||'')||!(v>0&&v<=MAX+0.001))return;var k=val(p.name);if(!seen[k]){seen[k]=1;out.push({v:k,p:p})}});
+  var r=function(x){var i=['Coca','Coca Zero','Fanta','Sprite'].indexOf(x.v);return i<0?9:i};
+  out.sort(function(a,b){return r(a)-r(b)||a.v.localeCompare(b.v,'it')});
+  if(!out.length)['Coca','Coca Zero','Fanta','Sprite'].forEach(function(n){out.push({v:n,p:{name:n}})});
+  return out;
  }
- function close(){var w=el('bpSmall');if(w)w.remove()}
- function open(){
+ function close(){var w=el('bpDrinkPick');if(w)w.remove()}
+ window.bpDrinkPick=function(cur,done){
   close();
-  var l=list(),w=document.createElement('div');w.id='bpSmall';w.className='no-print';w.setAttribute('data-noar','1');w.dir=T('ltr','rtl');
-  w.innerHTML='<div class="sm-box"><div class="sm-h"><b>🥤 '+T('Fino a 2 €','لحد 2 €')+'</b><button type="button" class="sm-x" aria-label="chiudi">✕</button></div><div class="sm-g"></div></div>';
-  var g=w.querySelector('.sm-g');
-  l.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='sm-i';var n=document.createElement('span');n.textContent=p.name;var pr=document.createElement('b');pr.textContent=euro(p.price_normal);b.appendChild(n);b.appendChild(pr);
-   b.onclick=function(){close();try{ssCartAdd(p,'Normale',1,[],[]);renderCart();bpFlash('✅ '+p.name)}catch(e){console.warn('[small]',e)}};g.appendChild(b)});
-  if(!l.length)g.textContent=T('Nessun prodotto fino a 2 €','مفيش حاجة بـ 2 € أو أقل');
-  w.onclick=function(e){if(e.target===w||e.target.closest('.sm-x'))close()};
-  document.body.appendChild(w);
- }
- window.bpSmallItems=open;
- function button(id,after){
-  var b=el(id);
-  if(!b&&after){b=document.createElement('button');b.type='button';b.id=id;b.className='bp-smallbtn no-print';b.setAttribute('data-noar','1');b.onclick=function(e){e.preventDefault();open()};after.parentNode.insertBefore(b,after.nextSibling)}
-  return b;
- }
- function paint(){
-  var t=cart.size?getGrandTotal():0,show=t>0; /* b38.426: con qualsiasi pagamento */
-  /* sotto i tagli del totale e anche nella finestra del resto */
-  [['bpSmallBtn',el('bpRestoStrip')],['bpSmallBtn2',el('bpCashNote')]].forEach(function(x){
-   var b=button(x[0],x[1]);if(!b)return;var hide=!show;
-   if(b.hidden!==hide)b.hidden=hide;var tx='🥤 '+T('Aggiungi fino a 2 €','زوّد حاجة لحد 2 €');if(b.textContent!==tx)b.textContent=tx;
+  var w=document.createElement('div');w.id='bpDrinkPick';w.className='no-print';w.setAttribute('data-noar','1');w.dir=T('ltr','rtl');
+  w.innerHTML='<div class="dp-box" role="dialog"><div class="dp-h"><b>'+T('Scegli la bibita','اختار المشروب')+'</b><button type="button" class="dp-x" aria-label="chiudi">✕</button></div><div class="dp-g"></div></div>';
+  var g=w.querySelector('.dp-g');
+  list().forEach(function(x){
+   var b=document.createElement('button');b.type='button';b.className='dp-i'+(x.v===(cur||'Coca')?' on':'');
+   var ph='';try{ph=window.bpPhotoSrc?bpPhotoSrc(x.p):''}catch(e){}
+   var f=document.createElement('span');f.className='dp-f';
+   if(ph){var im=document.createElement('img');im.alt='';im.src=ph;im.onerror=function(){f.textContent='🥤'};f.appendChild(im)}else f.textContent='🥤';
+   var n=document.createElement('span');n.className='dp-n';n.textContent=String(x.p.name).replace(/\s*lattina\s*33\s*cl/i,'').replace(/\s+/g,' ');
+   b.appendChild(f);b.appendChild(n);b.onclick=function(){close();done(x.v)};g.appendChild(b);
   });
- }
- setInterval(function(){try{paint()}catch(e){console.warn('[small]',e)}},400);
+  w.onclick=function(e){if(e.target===w||e.target.closest('.dp-x'))close()};
+  document.body.appendChild(w);
+ };
 })();
-
