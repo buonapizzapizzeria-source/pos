@@ -2,7 +2,7 @@
 /* Google Maps: suggerimenti via (locali con tolleranza errori + Google), controllo indirizzo (comune + max 3 km), ottimizzazione giro. Chiave in localStorage 'bp_gmaps_key' */
 (function(){
  if(window.__bpGeo) return; window.__bpGeo = 1;
- var LS = 'bp_gmaps_key', CK = 'bp_geo_cache_v3', SK = 'bp_streets_ok', MAXKM = Number(TPL_CFG.get('maps.warnKm', 4)) || 4, RADIUS = 5, PLACES_KM = 3, C = {lat: TPL_CENTER.lat, lng: TPL_CENTER.lng};
+ var LS = 'bp_gmaps_key', CK = 'bp_geo_cache_v4', SK = 'bp_streets_ok', MAXKM = Number(TPL_CFG.get('maps.warnKm', 4)) || 4, RADIUS = 5, PLACES_KM = 3, C = {lat: TPL_CENTER.lat, lng: TPL_CENTER.lng};
  var HOME_Q = TPL_CFG.get('restaurant.homeQuery', '') || PIZZERIA_ORIGIN;
  /* Alias -> nome ufficiale: generati dal dizionario LODI_VECCHIO_STREETS_DB */
  var DB = (typeof LODI_VECCHIO_STREETS_DB !== 'undefined') ? LODI_VECCHIO_STREETS_DB : [];
@@ -137,7 +137,16 @@ function matchIn(q, names, aliases){
  }
  function localMatches(v){ return matchIn(v, streetNames(), ALIASES); }
  /* sostituisce nome dialettale/errato con quello ufficiale PRIMA di interrogare Google */
- function canon(v){
+ /* b38.420: «via + numero» senza paese -> si aggiunge il paese del locale. Se dopo il numero c'e' gia' un altro paese, o una virgola/CAP, non si tocca */
+ function addCity(v){
+  var t = String(v || '').trim();
+  if(!TPL_CITY || t.indexOf(',') >= 0 || /\b\d{5}\b/.test(t) || TPL_CITY_RE.test(t)) return v;
+  if(!/[a-zà-ù]{3,}.*\s\d{1,4}(\s*\/\s*[a-z0-9]{1,3}|\s?[a-z]|\s?bis)?$/i.test(t)) return v;
+  return t + ', ' + TPL_CITY;
+ }
+ function canon(v){ return addCity(canon0(v)); }
+ document.addEventListener('focusout', function(e){ var i = e.target; if(!i || i.id !== 'address') return; setTimeout(function(){ if(document.activeElement === i) return; var t = $('type'); if(t && !/consegn/i.test(t.value)) return; var n = addCity(i.value); if(n !== i.value) i.value = n; }, 350); }, true);
+ function canon0(v){
   v = String(v || ''); var ci = v.indexOf(','), rest = ci >= 0 ? v.slice(ci) : '';
   var sp = splitCivic(ci >= 0 ? v.slice(0, ci) : v), kn = nz(sp.name), tw = kn.split(' ')[0], hasType = !!TYPE[tw], qc = core(kn);
   if(qc.length < 3) return v;
