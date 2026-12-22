@@ -636,3 +636,6 @@ tasto «Aggiungi fino a 2 €» accanto al resto: finestra con bevande e piccole
 
 ## b38.426 (2026-12-22)
 tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su OpenStreetMap; Via Felice Alchieri.
+
+## b38.427 (2026-12-22)
+«🥤 ▸ cambia» del menu apre una finestrella con le foto delle bibite fino a 2 €; tolto il tasto in basso.

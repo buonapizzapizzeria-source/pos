@@ -148,7 +148,8 @@ function bpMenuByName(){
 }
 function splitPMR(raw){ var r = raw; try{ if(window.bpON) r = window.bpON(raw); }catch(e){} return splitProductAndMods(r); }
 /* b38.333: bibita del menu diversa da Coca («+ Sprite/Fanta/Coca Zero» nel nome: lo legge anche il magazzino) = riga piccola a parte, non tra i extra/note */
-window.bpDrinkOf = function(mods){ var d = '', r = []; (mods || []).forEach(function(m){ var x = /^\+\s*(coca zero|fanta|sprite)$/i.exec(String(m).trim()); if(x) d = x[1].toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }); else r.push(m); }); return {drink: d, mods: r}; };
+window.BP_DRINKS = 'coca zero|fanta|sprite|(?:acqua|t[e\u00e8]|birra|succo|aranciata|chinotto|gassosa|lemonsoda|pepsi|red bull)(?![a-z\u00e0-\u00f9])[^+(),]*';
+window.bpDrinkOf = function(mods){ var d = '', r = []; (mods || []).forEach(function(m){ var x = new RegExp('^\\+\\s*(' + BP_DRINKS + ')$', 'i').exec(String(m).trim()); if(x) d = x[1].trim().replace(/\b\w/g, function(c){ return c.toUpperCase(); }); else r.push(m); }); return {drink: d, mods: r}; };
 
 /* v72: scontrino — ingredienti originali + senza + extra + note */
 function bpRcNoteSet(){
@@ -169,7 +170,7 @@ function bpRcMenuKind(parsed){
  try{ var low = nm.toLowerCase(), p = allMenu.find(function(x){ return String(x.name).toLowerCase() === low; }); if(p && /^\s*men[uù]/i.test(String(p.category || ""))) return "prod"; }catch(e){}
  return "";
 }
-window.bpMenuDrink = function(n){ var m = /\+\s*(coca zero|sprite|fanta)\b/i.exec(String(n || '')); return m ? m[1].replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : ''; };
+window.bpMenuDrink = function(n){ var m = new RegExp('\\+\\s*(' + BP_DRINKS + ')(?=\\s*[,)+]|\\s*$)', 'i').exec(String(n || '')); return m ? m[1].replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : ''; };
 function bpRcModsHtml(parsed, isService, noBase){
   var settings = loadSettings();
   var ingMode = settings && settings.ui && settings.ui.ingredientsMode ? settings.ui.ingredientsMode : 'clean';
@@ -180,7 +181,7 @@ function bpRcModsHtml(parsed, isService, noBase){
  parsed.mods.forEach(function(m){
  if(/^\+?\s*solo\b/i.test(m)){ solo = true; return; }
  if(/^senza\b/i.test(m)) rem.push(m.replace(/^senza\s+/i, "").trim());
- else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ drinkL = bpDrinkOf(['+ ' + n]).drink; return; } (ns[ingNorm(n)] ? notes : add).push(n); }
+ else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && new RegExp('^(' + BP_DRINKS + ')$', 'i').test(n)){ drinkL = bpDrinkOf(['+ ' + n]).drink; return; } (ns[ingNorm(n)] ? notes : add).push(n); }
  else other.push(m);
  });
  if(!solo && !isService){ try{ solo = bpSoloOf(parsed); }catch(e){ bpWarn(e); } }

@@ -11,13 +11,15 @@ html body .panel.order .bp-cardresto button.sug{border:2px dashed #16794b!import
 html body .panel.order .bp-cardresto{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))}
 html body .panel.order .bp-cardresto button b{font-size:19px!important}
 html body .panel.order .bp-cardresto button small{font-size:13px!important}
-html body button.bp-smallbtn{display:block;width:100%!important;min-height:48px!important;margin:6px 0!important;border-radius:14px!important;border:2px dashed #067647!important;background:#ecfdf3!important;color:#065f38!important;font-weight:900;font-size:16px}
-html body button.bp-smallbtn[hidden]{display:none!important}
-#bpSmall{position:fixed;inset:0;z-index:100000;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center}
-#bpSmall .sm-box{background:#fff;color:#101828;width:100%;max-width:460px;max-height:78vh;overflow:auto;border-radius:20px 20px 0 0;padding:12px 10px calc(14px + env(safe-area-inset-bottom,0px))}
-#bpSmall .sm-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:18px}
-html body #bpSmall button.sm-x{width:48px!important;min-height:44px!important;margin:0!important;border-radius:12px;background:#eef0f3;color:#101828;border:0;font-size:20px}
-#bpSmall .sm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-html body #bpSmall button.sm-i{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto!important;min-height:72px!important;margin:0!important;padding:4px!important;border-radius:14px!important;border:2px solid #d0d5dd!important;background:#fff!important;color:#101828!important;box-shadow:none!important;font-size:13px;line-height:1.2;text-align:center}
-#bpSmall .sm-i b{color:#067647;font-size:15px}
+#bpDrinkPick{position:fixed;inset:0;z-index:100000;background:rgba(10,14,25,.6);display:flex;align-items:center;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#bpDrinkPick .dp-box{background:#fff;color:#101828;width:100%;max-width:380px;max-height:92vh;overflow:auto;border-radius:24px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:dpin .16s ease-out}
+@keyframes dpin{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+#bpDrinkPick .dp-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:17px}
+html body #bpDrinkPick button.dp-x{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:0;border-radius:50%!important;background:#eef0f3!important;color:#101828!important;font-size:18px}
+#bpDrinkPick .dp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #bpDrinkPick button.dp-i{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:4px!important;border:2px solid #e4e7ec!important;border-radius:16px!important;background:#fff!important;color:#101828!important;box-shadow:0 2px 6px rgba(16,24,40,.08)!important}
+html body #bpDrinkPick button.dp-i.on{border-color:#067647!important;box-shadow:0 0 0 3px rgba(6,118,71,.25)!important}
+#bpDrinkPick .dp-f{display:flex;align-items:center;justify-content:center;height:128px;border-radius:12px;overflow:hidden;background:#fff;font-size:46px}
+#bpDrinkPick .dp-f img{width:100%;height:100%;object-fit:cover;object-position:18% 50%;display:block}
+#bpDrinkPick .dp-n{font-size:12.5px;font-weight:900;line-height:1.15;text-align:center;min-height:29px}
 
