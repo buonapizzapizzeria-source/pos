@@ -285,7 +285,7 @@ try{
  var o = orders.find(function(x){ return x.id === id; });
  if(!o) return;
  var p = splitTimeAndNotes(o.notes);
- var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(normalizeDeliveryAddress(o.address));
+ var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(bpNavDest(o).q);
  lines.push(
  "\n*" + (idx+1) + ") #" + o.id + " - " + (o.customer_name||"Cliente") + " (⏰ " + p.time + ")*" +
  "\n📍 " + (o.address||"") +

@@ -5,6 +5,18 @@
   var KEY = 'bp_quiet';
   function load(){ try{ return localStorage.getItem(KEY) === '1'; }catch(e){ return false; } }
   var quiet = load();
+  /* b38.424 · come sul telefono: a mano, per un tempo, fino a fine turno o a orari fissi */
+  var SK = 'bp_dnd', st = {on: quiet, until: 0, sched: false, from: '23:00', to: '10:00', skip: 0, end1: '15:00', end2: '22:00'};
+  try{ var sv = JSON.parse(localStorage.getItem(SK) || 'null'); if(sv) Object.keys(st).forEach(function(k){ if(typeof sv[k] === typeof st[k]) st[k] = sv[k]; }); }catch(e){}
+  function mins(h){ var m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 0; }
+  function inWin(d){ var n = d.getHours() * 60 + d.getMinutes(), a = mins(st.from), b = mins(st.to); return a === b ? false : a < b ? (n >= a && n < b) : (n >= a || n < b); }
+  function nextAt(h){ var d = new Date(), m = mins(h); d.setHours(Math.floor(m / 60), m % 60, 0, 0); if(d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime(); }
+  function active(){ return !!(st.on || st.until > Date.now() || (st.sched && Date.now() >= st.skip && inWin(new Date()))); }
+  function keep(){ try{ localStorage.setItem(SK, JSON.stringify(st)); }catch(e){} }
+  function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  /* fino a quando resta muto: '' = finche' lo spegni */
+  function ends(){ if(st.on) return ''; var t = st.until > Date.now() ? hm(st.until) : ''; if(st.sched && Date.now() >= st.skip && inWin(new Date())){ var w = nextAt(st.to); if(w > st.until) t = hm(w); } return t; }
+  quiet = active();
   var T0 = Date.now(), CALM_MS = 60000; /* primo minuto dopo l'apertura: niente popup di benvenuto / arretrati */
   function calm(){ return quiet || (Date.now() - T0 < CALM_MS); }
   window.bpIsQuiet = function(){ return quiet; };
@@ -49,7 +61,7 @@
   }catch(e){}
   try{ if(navigator.vibrate){ var vib = navigator.vibrate.bind(navigator); navigator.vibrate = function(p){ return quiet ? true : vib(p); }; } }catch(e){}
   /* le notifiche con l'app in sottofondo le mostra sw.js: gli lasciamo un segno */
-  function flag(){ try{ if(window.caches) caches.open('bp-dnd').then(function(c){ return quiet ? c.put('bp-dnd-flag', new Response('1')) : c.delete('bp-dnd-flag'); }).catch(function(){}); }catch(e){} }
+  function flag(){ try{ if(window.caches) caches.open('bp-dnd').then(function(c){ return c.put('bp-dnd-flag', new Response(JSON.stringify(st))); }).catch(function(){}); }catch(e){} }
   function apply(){
     gains.forEach(function(g){ try{ g.gain.value = quiet ? 0 : 1; }catch(e){} });
     media.concat([].slice.call(document.querySelectorAll('audio,video'))).forEach(function(el){ if(!el.srcObject) hush(el); });
@@ -117,28 +129,60 @@
   function bar(){
     var p = document.getElementById('bpDndBar');
     if(!quiet){ if(p) p.remove(); return; }
-    if(!p){ p = document.createElement('button'); p.type = 'button'; p.id = 'bpDndBar'; p.className = 'no-print'; p.setAttribute('data-noar','1'); p.onclick = function(){ set(false); }; document.body.appendChild(p); }
-    var t = T('⛔ Non disturbare · tocca per spegnere', '⛔ عدم الإزعاج · دوس تقفله'); if(p.textContent !== t) p.textContent = t;
+    if(!p){ p = document.createElement('button'); p.type = 'button'; p.id = 'bpDndBar'; p.className = 'no-print'; p.setAttribute('data-noar','1'); p.onclick = function(){ panel(); }; document.body.appendChild(p); }
+    var e = ends(), t = '⛔ ' + T('Non disturbare', 'عدم الإزعاج') + (e ? ' · ' + T('fino alle ', 'لحد ') + e : ''); if(p.textContent !== t) p.textContent = t;
   }
-  function set(v){
-    quiet = !!v; try{ localStorage.setItem(KEY, quiet ? '1' : '0'); }catch(e){}
-    if(quiet){ try{ var st = document.getElementById('auStack'); if(st) st.innerHTML = ''; var lt = document.getElementById('liveOrderToast'); }catch(e){} }
-    apply(); sync(); bar();
-    flash(quiet ? T('⛔ Non disturbare: nessun suono né vibrazione', '⛔ مفيش أي صوت ولا هزّة') : T('🔔 Suoni di nuovo attivi', '🔔 الصوت رجع'));
+  function refresh(){
+    var q = active();
+    if(q !== quiet){
+      quiet = q;
+      if(quiet){ try{ var au = document.getElementById('auStack'); if(au) au.innerHTML = ''; }catch(e){} }
+      apply(); flash(quiet ? T('⛔ Non disturbare: nessun suono né vibrazione', '⛔ مفيش أي صوت ولا هزّة') : T('🔔 Suoni di nuovo attivi', '🔔 الصوت رجع'));
+    }
+    try{ localStorage.setItem(KEY, quiet ? '1' : '0'); }catch(e){}
+    sync(); bar();
+  }
+  function off(){ st.on = false; st.until = 0; if(st.sched && inWin(new Date())) st.skip = nextAt(st.to); keep(); flag(); refresh(); }
+  function start(until){ st.on = !until; st.until = until || 0; keep(); flag(); refresh(); }
+  function panel(){
+    var old = document.getElementById('bpDndSheet'); if(old){ old.remove(); return; }
+    var w = document.createElement('div'); w.id = 'bpDndSheet'; w.className = 'no-print'; w.setAttribute('data-noar', '1');
+    w.dir = T('ltr', 'rtl');
+    var e = ends();
+    function time(k){ return '<input type="time" data-t="' + k + '" value="' + st[k] + '">'; }
+    w.innerHTML = '<div class="dn-box"><b class="dn-h">⛔ ' + T('Non disturbare', 'عدم الإزعاج') + '</b>'
+      + '<div class="dn-now">' + (quiet ? T('Attivo', 'شغال') + (e ? ' · ' + T('fino alle ', 'لحد ') + e : '') : T('Spento', 'مقفول')) + '</div>'
+      + (quiet ? '<button type="button" class="dn-off" data-d="off">🔔 ' + T('Spegni ora', 'اقفله دلوقتي') + '</button>' : '')
+      + '<div class="dn-g"><button type="button" data-d="30">' + T('30 minuti', 'نص ساعة') + '</button><button type="button" data-d="60">' + T('1 ora', 'ساعة') + '</button><button type="button" data-d="shift">' + T('Fine turno', 'لآخر الشيفت') + '</button><button type="button" data-d="on">' + T('Finché lo spengo', 'لحد ما أقفله') + '</button></div>'
+      + '<div class="dn-s"><button type="button" data-d="sched" class="' + (st.sched ? 'on' : '') + '">' + (st.sched ? '✅ ' : '⚪ ') + T('Ogni giorno a orario', 'كل يوم بمواعيد') + '</button>'
+      + '<label>' + T('dalle', 'من') + time('from') + '</label><label>' + T('alle', 'لحد') + time('to') + '</label></div>'
+      + '<div class="dn-s dn-small"><span>' + T('Fine turno', 'آخر الشيفت') + '</span><label>' + T('pranzo', 'الضهر') + time('end1') + '</label><label>' + T('sera', 'بالليل') + time('end2') + '</label></div>'
+      + '<button type="button" class="dn-x" data-d="x">' + T('Chiudi', 'تمام') + '</button></div>';
+    w.onclick = function(ev){
+      if(ev.target === w){ w.remove(); return; }
+      var b = ev.target.closest('[data-d]'); if(!b) return;
+      var d = b.getAttribute('data-d');
+      if(d === 'sched'){ st.sched = !st.sched; st.skip = 0; keep(); flag(); refresh(); w.remove(); panel(); return; }
+      if(d === 'off') off(); else if(d === 'on') start(0); else if(d === '30' || d === '60') start(Date.now() + d * 60000);
+      else if(d === 'shift') start(Math.min(nextAt(st.end1), nextAt(st.end2)));
+      w.remove();
+    };
+    w.onchange = function(ev){ var k = ev.target.getAttribute && ev.target.getAttribute('data-t'); if(!k || !ev.target.value) return; st[k] = ev.target.value; st.skip = 0; keep(); flag(); refresh(); };
+    document.body.appendChild(w);
   }
   function mount(){
     if(document.getElementById('bpQuietBtn')) return true;
     var host = document.getElementById('bpHdrR') || document.querySelector('header');
     if(!host) return false;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'bpQuietBtn'; b.className = 'secondary bp-theme-btn';
-    b.onclick = function(){ set(!quiet); };
+    b.onclick = function(){ panel(); };
     var ref = document.getElementById('bpLangBtn') || document.getElementById('bpThemeBtn');
     if(ref && ref.parentNode === host) host.insertBefore(b, ref); else host.appendChild(b);
     sync(); return true;
   }
   sync();
   if(document.body) bar();
-  setInterval(function(){ bar(); sync(); }, 3000);
+  setInterval(refresh, 3000);
   function __bpFin(){ try{ mount(); }catch(e){} try{ window.__bpHdrSafe && window.__bpHdrSafe(); }catch(e){} try{ window.__bpHc && window.__bpHc(); }catch(e){} try{ if(localStorage.getItem('bp_grid_early') !== '0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} } /* b38.163: آخر بناء للشبكة عند الجاهزية (لو الـHTML هو هو مش بيتبدّل) */ /* b38.156: آخر تركيب = نحسب أعمدة الشريط */
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bpFin); else __bpFin();
   var n = 0, iv = setInterval(function(){ if(mount() || ++n > 40) clearInterval(iv); }, 500);

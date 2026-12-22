@@ -913,7 +913,7 @@ function bigItem(d, qty, name, price){
   d.rule('=');
   /* QR Google Maps per il fattorino */
   if(isCons && o.address && bpReceiptQrOn()){
-   try{ d.p('Naviga:', {a: 'c', f: 'B'}); d.qrCode('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address)), 6); d.blank(1); }catch(e){}
+   try{ d.p('Naviga:', {a: 'c', f: 'B'}); d.qrCode('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q), 6); d.blank(1); }catch(e){}
   }
   return d;
  }
@@ -1223,7 +1223,7 @@ try{
    if(cashRaw){ var m = String(cashRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN; if(g > tot) l2 += ' - Paga ' + money(g) + ' -> RESTO ' + eur(Math.round((g - tot) * 100) / 100); else l2 += ' - Cassa: ' + cashRaw; }
    B.push({k: 'center', s: l2, sz: 'l'});
   }
-  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address))});
+  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q)});
   try{ if(bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); if(fp.hours) B.push({k: 'center', s: fp.hours, sz: 's'}); } }catch(e){}
   return B;
  }
@@ -1286,7 +1286,7 @@ try{
    B.push({k: 'center', s: l2, sz: 'l'});
   }
   B.push({k: 'total', l: 'TOTALE', r: eur(tot)});
-  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address))});
+  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q)});
   try{ if(bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); } }catch(e){}
   return B;
  }

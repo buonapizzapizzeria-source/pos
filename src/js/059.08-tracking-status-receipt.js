@@ -558,7 +558,7 @@ function buildCompactReceiptHtml(o, items){
   h += '</div>';
  }
  if(isCons && o.address && bpReceiptQrOn()){
-  var qr = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(o.address));
+  var qr = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q);
   h += '<div style="' + C + 'padding:2px 0 4px"><div style="font-size:12px;font-weight:800">Naviga</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&margin=0&data=' + encodeURIComponent(qr) + '" alt="QR Maps" onerror="this.style.display=\'none\'" style="width:110px;height:110px"></div>';
  }
  return h + '</div>';

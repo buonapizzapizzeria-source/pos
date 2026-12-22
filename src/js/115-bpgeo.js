@@ -522,6 +522,7 @@ function matchIn(q, names, aliases){
  /* Apri su Google Maps: giro completo con l'ordine attuale (dopo l'ottimizzazione), partenza e ritorno dal locale */
  window.openGoogleMapsMultiRoute = function(){
   var stops = selectedRouteOrderIds.map(function(id){ return orders.find(function(x){ return x.id === id; }); }).filter(function(o){ return o && o.address; }).map(function(o){
+   var nd = null; try{ nd = bpNavDest(o); }catch(e){} if(nd && nd.pin) return nd.q;
    var q = normAddr(canon(o.address)), c = cache[q.toLowerCase()];
    return (c && c[0] && c[0].street) ? short(c[0].formatted) : q;
   });
