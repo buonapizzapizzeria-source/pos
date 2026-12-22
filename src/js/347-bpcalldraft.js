@@ -270,28 +270,32 @@
  /* b38.408 «Piano learning»: تعلّم زمن التحضير الفعلي من order_events (Nuovo→Pronto) × عدد البيتزا (آخر 30 يوم)
     انحدار بسيط: دقايق = a + b × بيتزا. محلي على الجهاز، بيتجدّد كل ساعة، ومن غير تغيير DB. */
  var PL_KEY = 'bp_prep_learn';
- function plGet(){ try{ var j = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); return (j && j.n >= 25) ? j : null; }catch(e){ return null; } }
+ function plShared(){ try{ var t = window.TemplateConfig && TemplateConfig.get('learn.prepJson', ''); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
+ function plGet(){ try{ var j = plShared() || JSON.parse(localStorage.getItem(PL_KEY) || 'null'); return (j && j.n >= 25 && j.a != null) ? j : null; }catch(e){ return null; } }
+ function plSave(o){ try{ localStorage.setItem(PL_KEY, JSON.stringify(o)); }catch(e){} try{ if(o.a != null && window.TemplateConfig) TemplateConfig.set('learn.prepJson', JSON.stringify(o)); }catch(e){} }
+ var PL_WEEK = 7 * 86400000;
  async function plLearn(){
   try{
-   var j0 = null; try{ j0 = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); }catch(e){}
-   if(j0 && Date.now() - (j0.t || 0) < 3600000) return;
+   if(!(window.BP_ROLE === 'manager' || (typeof BP_ROLE !== 'undefined' && BP_ROLE === 'manager'))) return; /* التعلّم من جهاز المدير بس */
+   var j0 = plShared(); if(!j0){ try{ j0 = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); }catch(e){} }
+   if(j0 && Date.now() - (j0.t || 0) < PL_WEEK) return; /* مرة في الأسبوع */
    if(typeof sb === 'undefined' || !sb) return;
    var since = new Date(Date.now() - 30 * 86400000).toISOString();
    var ev = await sb.from('order_events').select('order_id,to_status,at').in('to_status', ['Nuovo', 'Pronto']).gte('at', since).limit(4000);
    if(ev.error || !ev.data) return;
    var st = {}; ev.data.forEach(function(e){ var o = st[e.order_id] || (st[e.order_id] = {}); var t = new Date(e.at).getTime(); if(e.to_status === 'Nuovo'){ if(!o.n || t < o.n) o.n = t; } else if(!o.p || t < o.p) o.p = t; });
    var ids = Object.keys(st).filter(function(k){ var o = st[k]; return o.n && o.p && o.p > o.n && (o.p - o.n) / 60000 <= 60 && (o.p - o.n) / 60000 >= 2; });
-   if(ids.length < 25){ localStorage.setItem(PL_KEY, JSON.stringify({t: Date.now(), n: ids.length})); return; }
+   if(ids.length < 25){ try{ localStorage.setItem(PL_KEY, JSON.stringify({t: Date.now() - PL_WEEK + 86400000, n: ids.length})); }catch(e){} return; }
    var qty = {}; for(var i = 0; i < ids.length; i += 150){
     var it = await sb.from('order_items').select('order_id,product_name,quantity').in('order_id', ids.slice(i, i + 150)); if(it.error || !it.data) return;
     it.data.forEach(function(r){ try{ var nm = r.product_name || ''; if(bpIsSvc(nm) || bpStation3(nm) !== 'pizza') return; qty[r.order_id] = (qty[r.order_id] || 0) + (Number(r.quantity) || 1); }catch(e){} });
    }
    var xs = [], ys = []; ids.forEach(function(k){ if(qty[k]){ xs.push(qty[k]); ys.push((st[k].p - st[k].n) / 60000); } });
-   if(xs.length < 25){ localStorage.setItem(PL_KEY, JSON.stringify({t: Date.now(), n: xs.length})); return; }
+   if(xs.length < 25){ try{ localStorage.setItem(PL_KEY, JSON.stringify({t: Date.now() - PL_WEEK + 86400000, n: xs.length})); }catch(e){} return; }
    var n = xs.length, mx = xs.reduce(function(a, b){ return a + b; }, 0) / n, my = ys.reduce(function(a, b){ return a + b; }, 0) / n, sxx = 0, sxy = 0;
    for(var q = 0; q < n; q++){ sxx += (xs[q] - mx) * (xs[q] - mx); sxy += (xs[q] - mx) * (ys[q] - my); }
    var bb = sxx ? sxy / sxx : 2.5, aa = my - bb * mx; bb = Math.min(5, Math.max(1, bb)); aa = Math.min(10, Math.max(2, aa));
-   localStorage.setItem(PL_KEY, JSON.stringify({t: Date.now(), n: n, a: Math.round(aa * 10) / 10, b: Math.round(bb * 10) / 10}));
+   plSave({t: Date.now(), n: n, a: Math.round(aa * 10) / 10, b: Math.round(bb * 10) / 10});
   }catch(e){ console.warn('[piano-learn]', e); }
  }
  window.bpPrepLearn = {run: plLearn, get: plGet};
