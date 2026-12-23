@@ -29,7 +29,7 @@
   var ck=String(q).toLowerCase(); if(geo[ck]) return geo[ck];
   var k=''; try{ k=(localStorage.getItem('bp_gmaps_key')||'').trim(); }catch(e){}
   if(!k){ noKey=true; return null; }
-  var viaP=function(){ return window.bpGeoPlaces(q,k,(la||ln)?{rectangle:{low:{latitude:la-0.08,longitude:ln-0.12},high:{latitude:la+0.08,longitude:ln+0.12}}}:null); }, ref=window.bpGeoRef&&window.bpGeoRef.on();
+  var viaP=async function(){ if(window.bpAddrInfo){ var d=await window.bpAddrInfo(q); if(d) return d.found?[{geometry:{location:{lat:Number(d.lat),lng:Number(d.lng)}}}]:[]; } return window.bpGeoPlaces(q,k,(la||ln)?{rectangle:{low:{latitude:la-0.08,longitude:ln-0.12},high:{latitude:la+0.08,longitude:ln+0.12}}}:null); }, ref=window.bpGeoRef&&window.bpGeoRef.on();
   if(!ref&&window.bpGq&&!window.bpGq.take('geocoding')) return null;
   var la=+T('restaurant.shopLat',0)||+T('restaurant.lat',0), ln=+T('restaurant.shopLng',0)||+T('restaurant.lng',0);
   var u='https://maps.googleapis.com/maps/api/geocode/json?address='+encodeURIComponent(q)+'&components=country:IT&language=it&region=it'
@@ -62,7 +62,7 @@
    var items=[]; unknown=[]; noKey=false;
    var os=open();
    for(var i=0;i<os.length;i++){
-    var o=os[i], p=null; try{ p=await geocode(o.address); }catch(e){}
+    var o=os[i], p=Number(o.dest_lat)&&Number(o.dest_lng)?{lat:Number(o.dest_lat),lng:Number(o.dest_lng)}:null; if(!p) try{ p=await geocode(o.address); }catch(e){}
     if(p) items.push({id:o.id,tot:+o.total||0,name:o.customer_name||'',addr:o.address,t:minutesOf(o),lat:p.lat,lng:p.lng}); else unknown.push(o);
    }
    groups=buildGroups(items,cfg);
