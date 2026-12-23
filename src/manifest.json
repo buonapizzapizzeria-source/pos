@@ -3031,7 +3031,8 @@
     "css/395-bprcdesigncss.css",
     "css/396-bpsethubcss.css",
     "css/397-bpcartxcss.css",
-    "css/398-bpclientecss.css"
+    "css/398-bpclientecss.css",
+    "css/400-bpbancocss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3124,6 +3125,7 @@
     "js/397-bpcartx.js",
     "js/398-bpcliente.js",
     "js/399-bpmotion.js",
+    "js/400-bpbanco.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
