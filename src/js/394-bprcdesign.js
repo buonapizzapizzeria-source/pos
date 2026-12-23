@@ -184,6 +184,7 @@
    if(o.ic){ var cx = pad + em / 2, cy = vp + asc / 2 + 1, R = em / 2 - 2; c.lineWidth = Math.max(3.5, em / 7.5);
     if(o.ic === 'no'){ c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.beginPath(); c.moveTo(cx - R * .68, cy - R * .68); c.lineTo(cx + R * .68, cy + R * .68); c.stroke(); }
     else if(o.ic === 'plus'){ var th = em / 3.4; c.fillRect(cx - R, cy - th / 2, R * 2, th); c.fillRect(cx - th / 2, cy - R, th, R * 2); }
+    else if(o.ic === 'box'){ c.lineWidth = 3; c.strokeRect(cx - R * .86, cy - R * .86, R * 1.72, R * 1.72); }
     else if(o.ic === 'solo'){ c.fillRect(cx - R, cy - R * .55, R * 2, R * .4); c.fillRect(cx - R, cy + R * .2, R * 2, R * .4); }
     else { c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.fillRect(cx - 2.5, cy - R * .6, 5, R * .75); c.fillRect(cx - 2.5, cy + R * .35, 5, 5); } }
    if(o.qty){ var qw = MW(o.qty) + 16, X2 = pad + (o.ic ? em + 9 : 0); if(o.qInv){ c.fillStyle = inv ? '#fff' : '#000'; c.fillRect(X2 - 3, vp, qw, asc + dsc); } wr(o.qty, X2 + 5, y0, o.qInv ? (inv ? '#000' : '#fff') : ink); }
@@ -293,7 +294,7 @@
    telefono: function(st, a){ line(st, String(a[0].s).replace(/^Tel\./, st.t == null ? 'Tel.' : st.t).trim()); },
    borsa: function(st, a){
     if(st.t) line(asg({}, st, {a: 'c', px: 0, z: 3}), st.t);
-    a[0].arr.forEach(function(it){ if(img(asg({}, st, {a: 'l', n: 0, x: 0, u: 0}), '[  ] ' + (it.n ? it.n + ' ' : '') + it.lab, '', {soft: 1})) return;
+    a[0].arr.forEach(function(it, ix){ var g0 = ix ? 1 : 0; if(g0 && drawn(st) && !dropped('borsa', x.lvl || 0)) d.gap(7); if(img(asg({}, st, {a: 'l', n: 0, x: 0, u: 0}), (it.n ? it.n + ' ' : '') + it.lab, '', {soft: 1, ic: 'box'})) return; /* b38.449: caselle vere, staccate tra loro */
      var o = sz({z: st.z, w: 3}), num = it.n ? ' ' + it.n + ' ' : '', lim = Math.max(6, wOf(o) - 5 - num.length); lh(o.h || 1);
      DP.wrapText(d.c(q(it.lab)), lim, lim, 0).forEach(function(t, k){ d.st(o); if(!k){ d.put('[ ] ', true); if(num){ rv(1); d.put(num, true); rv(0); } d.put(' ' + t); } else d.put(rep(' ', 5 + num.length) + t); }); });
     rule('-'); },

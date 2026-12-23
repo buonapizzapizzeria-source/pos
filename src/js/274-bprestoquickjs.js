@@ -49,6 +49,7 @@
  }
  function close(){var w=el('bpDrinkPick');if(w)w.remove()}
  /* b38.445: foto e nome della bibita scelta (Nuovo e carrello) */
+ window.bpDrinkIs=function(v){v=String(v||'').toLowerCase();return list().some(function(x){return String(x.v).toLowerCase()===v})};
  window.bpDrinkInfo=function(v){v=v||'Coca';var h=list().filter(function(x){return x.v===v})[0],s='';try{s=h&&window.bpPhotoSrc?bpPhotoSrc(h.p)||'':''}catch(e){}return {v:v,src:s}};
  /* cambia la bibita di UNA o di tutte le unita' della riga: la riga con un'altra bibita ha la sua chiave (…~dfanta) e non si fonde con quella alla Coca */
  window.bpSetDrink=function(key,v,all){

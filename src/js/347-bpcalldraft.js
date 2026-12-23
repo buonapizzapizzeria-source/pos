@@ -538,7 +538,7 @@
   /* b38.244 · تابلت أفقي: مش على الحافة. باينين بالكامل في الصف العلوي الفاضي، ولمسة واحدة */
  var LAND = '(orientation:landscape) and (min-width:1100px)';
  var lst = document.createElement('style');
- lst.textContent = '@media ' + LAND + '{#bpCdPill,#bpCdPill.parked,#bpCtPill,#bpCtPill.parked,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{left:auto!important;bottom:auto!important;top:calc(2px + env(safe-area-inset-top))!important;height:42px!important;min-height:42px!important;margin:0!important;border-radius:12px!important;transform:none!important;opacity:1!important}' +
+ lst.textContent = '@media ' + LAND + '{#bpCdPill,#bpCdPill.parked,#bpCtPill,#bpCtPill.parked,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{left:auto!important;bottom:auto!important;top:calc(2px + env(safe-area-inset-top))!important;height:36px!important;min-height:36px!important;margin:0!important;border-radius:12px!important;transform:none!important;opacity:1!important}' +
   '#bpCdPill#bpCdPill,#bpCtPill#bpCtPill{padding:0 6px!important;font-size:13px!important;line-height:1.15!important;overflow:hidden;animation:none!important}' +
   '#bpCdPill#bpCdPill{width:150px!important;right:8px!important}#bpCtPill#bpCtPill{width:200px!important;right:164px!important}' +
   '#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{width:56px!important;font-size:22px!important}#bpCarBtn{right:372px!important}#bpShopVoiceBtn{right:434px!important}#bpShiftBtn{right:496px!important}}';
