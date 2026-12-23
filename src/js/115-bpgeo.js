@@ -67,6 +67,7 @@
   var l = String(m).toLowerCase();
   if(m === 'nokey') return bi('🗺️ Manca la chiave Google Maps.', '🗺️ مفتاح Google Maps غير موجود.');
   if(l.indexOf('key is invalid') >= 0 || l.indexOf('api key not valid') >= 0) return bi('🔑 Chiave Google Maps non valida. Chiedi al responsabile di correggere la chiave.', '🔑 مفتاح Google Maps غير صحيح. اضغط 🔑 والصق المفتاح الصحيح.');
+  if(l.indexOf('places') >= 0 && (l.indexOf('not enabled') >= 0 || l.indexOf('has not been used') >= 0 || l.indexOf('blocked') >= 0)) return bi('⚙️ In Google Cloud abilita «Places API (New)» per questa chiave. Le restrizioni sul sito possono restare.', '⚙️ في Google Cloud فعّل «Places API (New)» للمفتاح ده. تقييد الموقع يفضل زي ما هو.');
   if(l.indexOf('referer') >= 0) return bi('🔒 La chiave ha restrizioni sul sito (referrer). In Google Cloud: Restrizioni applicazioni → Nessuna.', '🔒 المفتاح مقيّد بعنوان الموقع. في Google Cloud اختر: Restrizioni delle applicazioni ← Nessuna.');
   if(l.indexOf('not authorized') >= 0 || l.indexOf('not enabled') >= 0 || l.indexOf('has not been used') >= 0 || l.indexOf('api project') >= 0) return bi('⚙️ Geocoding API non abilitata per questa chiave/progetto.', '⚙️ خدمة Geocoding API غير مفعّلة لهذا المفتاح أو المشروع.');
   if(l.indexOf('billing') >= 0) return bi('💳 Fatturazione non attiva nel progetto Google Cloud.', '💳 الفوترة (Billing) غير مفعّلة في مشروع Google Cloud.');
@@ -180,6 +181,18 @@ function matchIn(q, names, aliases){
   return {formatted: r.formatted_address, lat: r.geometry.location.lat, lng: r.geometry.location.lng, comune: com, num: num, route: route,
    street: t.indexOf('route') >= 0 || t.indexOf('street_address') >= 0 || t.indexOf('premise') >= 0 || t.indexOf('subpremise') >= 0 || t.indexOf('intersection') >= 0, partial: !!r.partial_match};
  }
+ /* b38.455: il vecchio Geocoding rifiuta SEMPRE le chiavi limitate al sito. Places (New) le accetta: stessa risposta, stesso formato.
+    Una volta visto il rifiuto si va diretti (per 30 giorni), senza sprecare una richiesta ogni volta. */
+ var RK = 'bp_geo_ref';
+ function refKey(){ try{ return Number(localStorage.getItem(RK) || 0) > Date.now(); }catch(e){ return false; } }
+ window.bpGeoPlaces = async function(q, k, box){
+  if(!window.bpGq.take('places')) throw new Error(window.bpGq.MSG);
+  var r = await bpFetchT('https://places.googleapis.com/v1/places:searchText', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': k, 'X-Goog-FieldMask': 'places.formattedAddress,places.location,places.addressComponents,places.types'}, body: JSON.stringify(Object.assign({textQuery: q, languageCode: 'it', regionCode: 'IT', pageSize: 5}, box ? {locationBias: box} : {}))});
+  var j = {}; try{ j = JSON.parse(r.bpText); }catch(e){}
+  if(!r.ok) throw new Error('Places: ' + (j.error && j.error.message || 'HTTP ' + r.status));
+  return (j.places || []).filter(function(p){ return p.location; }).map(function(p){ return {formatted_address: p.formattedAddress, types: p.types || [], geometry: {location: {lat: p.location.latitude, lng: p.location.longitude}}, address_components: (p.addressComponents || []).map(function(c){ return {long_name: c.longText, short_name: c.shortText, types: c.types || []}; })}; });
+ };
+ window.bpGeoRef = {on: refKey, seen: function(m){ if(!/referer|referrer/i.test(String(m))) return false; try{ localStorage.setItem(RK, String(Date.now() + 2592e6)); }catch(e){} return true; }};
  async function geocode(addr, rawQuery){
   if(!rawQuery) addr = canon(addr);
   var q = rawQuery ? addr : normAddr(addr), ck = q.toLowerCase();
@@ -187,15 +200,18 @@ function matchIn(q, names, aliases){
   var k = key(); if(!k) throw new Error('nokey');
   var loc = !rawQuery && TPL_CITY_RE.test(q);
   async function call(comp){
+   var viaP = async function(){ return (await window.bpGeoPlaces(q, k, areaBox())).map(parseRes).map(function(r){ if(r.num && r.route) r.street = true; return r; }).slice(0, 5); };
+   if(refKey()) return viaP();
    var u = 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(q) + '&components=' + encodeURIComponent(comp) + '&language=it&region=it'
     + (C.lat || C.lng ? '&bounds=' + (C.lat - 0.08) + ',' + (C.lng - 0.12) + '|' + (C.lat + 0.08) + ',' + (C.lng + 0.12) : '') + '&key=' + encodeURIComponent(k);
    if(!window.bpGq.take('geocoding')) throw new Error(window.bpGq.MSG); /* contatore + circuit breaker */
    var j = JSON.parse((await bpFetchT(u)).bpText);
+   if(j.status === 'REQUEST_DENIED' && window.bpGeoRef.seen(j.error_message)) return viaP();
    if(j.status !== 'OK' && j.status !== 'ZERO_RESULTS') throw new Error(j.status + (j.error_message ? ': ' + j.error_message : ''));
    return (j.results || []).map(parseRes).slice(0, 5);
   }
   var res = await call(loc && TPL_CITY ? 'locality:' + TPL_CITY + '|country:IT' : 'country:IT');
-  if(!res.length && loc) res = await call('country:IT');
+  if(!res.length && loc && !refKey()) res = await call('country:IT');
   if(loc && home) res = res.filter(function(r){ return hav(home, r) <= RADIUS; }); /* mai risultati fuori dal raggio (es. Brescia) */
   cache[ck] = res; try{ localStorage.setItem(CK, JSON.stringify(cache)); }catch(e){}
   learn(res);

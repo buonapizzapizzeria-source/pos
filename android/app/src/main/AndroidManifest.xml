@@ -14,6 +14,9 @@
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
   <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
@@ -24,6 +27,7 @@
     <package android:name="com.google.android.apps.maps"/>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
+    <intent><action android:name="android.speech.RecognitionService"/></intent>
   </queries>
   <application android:label="@string/app_name" android:icon="@drawable/ic_launcher_app" android:roundIcon="@drawable/ic_launcher_app"
       android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
@@ -32,6 +36,8 @@
         android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name=".OvenActivity" android:exported="false" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:showOnLockScreen="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
+    <receiver android:name=".Oven" android:exported="false"/>
     <service android:name=".TrackService" android:exported="false" android:foregroundServiceType="location" android:stopWithTask="false"/>
     <service android:name=".AlertService" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="false">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Avvisi dei nuovi ordini del ristorante con lo schermo spento"/>

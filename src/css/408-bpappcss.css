@@ -1,0 +1,21 @@
+/* b38.455 · schermata «App» */
+#bpAp{position:fixed;inset:0;z-index:2147481000;background:rgba(30,18,10,.5);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#bpAp .ap-b{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;background:#fffaf2;color:#2b2119;border-radius:26px 26px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:apIn .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes apIn{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){#bpAp{align-items:center}#bpAp .ap-b{border-radius:26px}}
+#bpAp button{font:800 15px/1.15 inherit;font-family:inherit;border:0;border-radius:14px;min-height:46px;min-width:46px;padding:0 16px;margin:0;width:auto;background:#a93226;color:#fff;cursor:pointer}
+#bpAp button:active{transform:scale(.96)}
+#bpAp .ap-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}#bpAp .ap-h b{font-size:21px}#bpAp .ap-h small{flex:1;color:#7d6b5a}#bpAp .ap-h button{background:#efe4d2;color:#2b2119;padding:0}
+#bpAp .ap-k{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#f3e6d0;color:#2b2119}#bpAp .ap-k.on{background:#1f6b45;color:#fff}
+#bpAp .ap-k i{font-style:normal;font-size:32px}#bpAp .ap-k span,#bpAp .ap-r span{flex:1;min-width:0}#bpAp .ap-k b{display:block;font-size:18px}#bpAp .ap-k small,#bpAp .ap-r small{display:block;font-size:13px;opacity:.82;line-height:1.35}#bpAp .ap-k.on button{background:#fff;color:#1f6b45}
+#bpAp .ap-n{font-size:14px;line-height:1.5;background:#fff3cf;color:#4a3608;border-radius:14px;padding:10px 12px;margin:8px 0}#bpAp .ap-n p{display:flex;gap:8px;margin:8px 0 0}#bpAp .ap-n p button{flex:1;background:#fff;color:#4a3608;font-size:14px;padding:0 8px}
+#bpAp h4{margin:16px 2px 6px;font-size:14px;color:#7d6b5a}
+#bpAp .ap-r{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #efe2cd}#bpAp .ap-r i{font-style:normal;font-size:23px;width:30px;text-align:center}#bpAp .ap-r b{font-size:16px}#bpAp .ap-r em{font-style:normal;font-weight:900;font-size:20px;color:#1f7a4d;width:46px;text-align:center}
+#bpAp .ap-g{display:flex;gap:8px}#bpAp .ap-g button{flex:1;min-height:74px;background:#f3e6d0;color:#2b2119;font-size:14px;padding:6px}#bpAp .ap-g i{display:block;font-style:normal;font-size:25px;margin-bottom:4px}
+#bpAp .ap-o{min-height:22px;margin:10px 2px 0;font-size:16px;font-weight:700}
+#bpApF{position:fixed;z-index:2147481010;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#2b2119;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+#bpApF.ko{background:#a93226}#bpApF span{flex:1;min-width:0}#bpApF b{display:block;font-size:15px}#bpApF small{display:block;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bpApF button{font:800 15px system-ui,sans-serif;border:0;border-radius:12px;min-height:46px;padding:0 14px;margin:0;width:auto;background:#fff;color:#2b2119}
+#bpAppBtn::before{content:'📱'}#bpAppBtn.lk::before{content:'🔒'}
+#userBar #bpAppBtn{--t1:#caa56a;--t2:#8a5a1e;--tc:#fff}html.pos64:not(.bp-shut) header #userBar #bpAppBtn::after{content:"App"}
+html.bp-dark #bpAp .ap-b{background:#241a12;color:#f6ead8}html.bp-dark #bpAp .ap-r{border-color:#3b2c1f}html.bp-dark #bpAp .ap-k:not(.on),html.bp-dark #bpAp .ap-g button{background:#3b2c1f;color:#f6ead8}html.bp-dark #bpAp h4,html.bp-dark #bpAp .ap-h small{color:#c9b59b}

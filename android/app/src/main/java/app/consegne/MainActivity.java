@@ -52,7 +52,8 @@ import java.util.Set;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5, RQ_ALERT = 6;
+  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5, RQ_ALERT = 6, RQ_MIC = 7, RQ_OVEN = 8;
+  static volatile boolean front = false;
   private static WeakReference<MainActivity> self = new WeakReference<>(null);
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Uri start = Uri.parse(BuildConfig.START_URL);
@@ -68,6 +69,12 @@ public class MainActivity extends Activity {
   private ValueCallback<Uri[]> fileCb;
   private Uri photo;
   private String btAsk;
+  private Speech speech;
+  private JSONObject micAsk;
+  private WebView paper;
+  private View full;
+  private WebChromeClient.CustomViewCallback fullCb;
+  private boolean keep = false;
 
   /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
   static class Page extends WebView {
@@ -79,6 +86,7 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     self = new WeakReference<>(this);
     root = new FrameLayout(this); setContentView(root);
+    speech = new Speech(this, (id, k, j) -> js("window.__bpSr&&__bpSr(" + id + ",'" + k + "'," + j + ")"));
     tts = new TextToSpeech(this, s -> { ttsOk = s == TextToSpeech.SUCCESS; if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); });
     tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
       @Override public void onStart(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'start')"); }
@@ -97,7 +105,7 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setGeolocationEnabled(true);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     s.setSupportMultipleWindows(true); s.setJavaScriptCanOpenWindowsAutomatically(true); s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " BPApp/" + BuildConfig.VERSION_NAME);
+    s.setUserAgentString(s.getUserAgentString() + " BPApp/" + BuildConfig.VERSION_NAME + (Speech.available(this) ? " BPSr/1" : ""));
     /* ponte: solo per le pagine del gestionale, mai per altri siti */
     Set<String> only = Collections.singleton(origin);
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
@@ -110,7 +118,7 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         if (!r.isForMainFrame()) return false;
         if (inside(r.getUrl())) return false;
-        Links.open(MainActivity.this, r.getUrl().toString()); return true;
+        link(r.getUrl().toString()); return true;
       }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; offline(true); } }
       @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap f) { failed = false; if (inside(Uri.parse(u)) && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(Tts.JS, null); }
@@ -121,10 +129,12 @@ public class MainActivity extends Activity {
       @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean gesture, Message out) {
         WebView t = new WebView(MainActivity.this);
         t.setWebViewClient(new WebViewClient() {
-          @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { Links.open(MainActivity.this, r.getUrl().toString()); x.post(x::destroy); return true; }
+          @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { link(r.getUrl().toString()); x.post(x::destroy); return true; }
         });
         ((WebView.WebViewTransport) out.obj).setWebView(t); out.sendToTarget(); return true;
       }
+      @Override public void onShowCustomView(View v, CustomViewCallback c) { if (full != null) { c.onCustomViewHidden(); return; } full = v; fullCb = c; root.addView(v, new FrameLayout.LayoutParams(-1, -1)); bars(); }
+      @Override public void onHideCustomView() { if (full == null) return; root.removeView(full); full = null; fullCb = null; bars(); }
       @Override public void onPermissionRequest(PermissionRequest r) { h.post(() -> webPerm(r)); }
       @Override public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c) {
         if (!same(o)) { c.invoke(o, false, false); return; }
@@ -133,7 +143,7 @@ public class MainActivity extends Activity {
       }
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) { return choose(cb, p); }
     });
-    web.setDownloadListener((u, ua, cd, mt, len) -> { if (u.startsWith("https:")) Links.open(this, u); else Toast.makeText(this, "Per scaricare file usa Chrome · نزّل الملفات من كروم", Toast.LENGTH_LONG).show(); });
+    web.setDownloadListener((u, ua, cd, mt, len) -> { if (u.startsWith("https:")) link(u); else if (u.startsWith("blob:")) js("window.__bpDl&&__bpDl(" + JSONObject.quote(u) + "," + JSONObject.quote(android.webkit.URLUtil.guessFileName(u, cd, mt)) + ")"); else Toast.makeText(this, "Per scaricare file usa Chrome · نزّل الملفات من كروم", Toast.LENGTH_LONG).show(); });
     web.loadUrl(BuildConfig.START_URL);
   }
 
@@ -158,9 +168,126 @@ public class MainActivity extends Activity {
         case "print": { String id = String.valueOf(o.optInt("id")); Printer.print(getApplicationContext(), o, (ok, m) -> prn(id, ok, m)); break; }
         case "btlist": btAsk = String.valueOf(o.optInt("id")); if (Printer.btOk(this)) btList(); else requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, RQ_BT); break;
         case "hush": if (tts != null) tts.stop(); break;
+        case "sr": switch (o.optString("do")) { case "stop": speech.stop(o.optInt("id")); break; case "abort": speech.abort(o.optInt("id")); break; default: listen(o); } break;
+        case "keep": keep = o.optBoolean("on"); awake(); break;
+        case "oven": oven(o); break;
+        case "ovenev": ovenEvents(); break;
+        case "file": file(o); break;
+        case "openfile": openFile(o); break;
+        case "share": Intent s = Files.shareIntent(this, o); out(Intent.createChooser(s, null)); break;
+        case "paper": paper(o); break;
+        case "kiosk": TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) kioskOn(); else if (o.optBoolean("pin")) kioskOff(this::newPin); else kioskOff(null); break;
+        case "info": info(); break;
+        case "ask": ask(o.optString("what")); break;
         default: break;
       }
     } catch (Exception ignored) { }
+  }
+
+  /* ---------- dettatura ---------- */
+  private void listen(JSONObject o) {
+    if (!granted(Manifest.permission.RECORD_AUDIO)) { micAsk = o; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RQ_MIC); return; }
+    speech.start(o);
+  }
+
+  /* ---------- sveglia del forno ---------- */
+  static void ovenEvents() { MainActivity a = self.get(); if (a != null && a.web != null) a.h.post(() -> { if (a.web != null) a.web.evaluateJavascript("!!window.__bpOven", r -> { if ("true".equals(r)) a.js("__bpOven(" + Oven.events(a.getApplicationContext()) + ")"); }); }); }
+  private void oven(JSONObject o) {
+    org.json.JSONArray l = o.optJSONArray("list"); if (l == null) return;
+    if (l.length() > 0 && Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RQ_OVEN);
+    Oven.sync(getApplicationContext(), l, o.optString("lang", "it"));
+  }
+
+  /* ---------- file e stampa ---------- */
+  private void file(JSONObject o) {
+    String id = String.valueOf(o.optInt("id"));
+    new Thread(() -> {
+      try { Uri u = Files.save(this, o); js("window.__bpFile&&__bpFile(" + id + ",true," + JSONObject.quote(u.toString()) + ")"); }
+      catch (Exception | OutOfMemoryError e) { js("window.__bpFile&&__bpFile(" + id + ",false," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
+    }).start();
+  }
+  private void openFile(JSONObject o) {
+    Uri u = Uri.parse(o.optString("uri")); if (!"content".equals(u.getScheme()) || !("media".equals(u.getAuthority()) || (getPackageName() + ".files").equals(u.getAuthority()))) return;
+    String m = getContentResolver().getType(u); Intent i = new Intent(o.optBoolean("share") ? Intent.ACTION_SEND : Intent.ACTION_VIEW).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    if (o.optBoolean("share")) { i.setType(m).putExtra(Intent.EXTRA_STREAM, u); i = Intent.createChooser(i, null); } else i.setDataAndType(u, m);
+    try { out(i); } catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, TrackService.tr("Nessuna app apre questo file: usa «Condividi»", "مفيش تطبيق يفتح الملف ده: استخدم «ابعت»"), Toast.LENGTH_LONG).show(); }
+  }
+  /** Stampa di Android (A4, PDF): la pagina intera o il foglio preparato dal gestionale. */
+  private void paper(JSONObject o) {
+    String name = o.optString("title", "Stampa"), html = o.optString("html"); if (html.isEmpty()) { sheet(web, name); return; }
+    paper = new WebView(this); paper.getSettings().setAllowFileAccess(false); paper.getSettings().setAllowContentAccess(false); /* JavaScript spento: e' solo un foglio */
+    paper.setWebViewClient(new WebViewClient() { private boolean done; @Override public void onPageFinished(WebView v, String u) { if (!done) { done = true; v.postDelayed(() -> sheet(v, name), 300); } } });
+    paper.loadDataWithBaseURL(origin + base, html, "text/html", "UTF-8", null);
+  }
+  private void sheet(WebView v, String name) { ((android.print.PrintManager) getSystemService(PRINT_SERVICE)).print(name, v.createPrintDocumentAdapter(name), new android.print.PrintAttributes.Builder().build()); }
+
+  /* ---------- schermo fisso sul gestionale ---------- */
+  private android.content.SharedPreferences sp() { return getSharedPreferences("app", MODE_PRIVATE); }
+  private boolean kiosk() { return sp().getBoolean("kiosk", false); }
+  private boolean pinned() { return ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getLockTaskModeState() != android.app.ActivityManager.LOCK_TASK_MODE_NONE; }
+  private void awake() { if (keep || kiosk() || TrackService.running) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
+  @SuppressWarnings("deprecation")
+  private void bars() { getWindow().getDecorView().setSystemUiVisibility(kiosk() || full != null ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE : View.SYSTEM_UI_FLAG_VISIBLE); }
+  private static String hash(String salt, String pin) {
+    try {
+      javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+      return android.util.Base64.encodeToString(f.generateSecret(new javax.crypto.spec.PBEKeySpec(pin.toCharArray(), salt.getBytes(java.nio.charset.StandardCharsets.UTF_8), 60000, 256)).getEncoded(), android.util.Base64.NO_WRAP);
+    } catch (Exception e) { throw new IllegalStateException(e); }
+  }
+  private interface Pin { void got(String p); }
+  private void askPin(String title, String msg, Pin k) {
+    android.widget.EditText e = new android.widget.EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD); e.setTextSize(28); e.setGravity(Gravity.CENTER); e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(8)});
+    AlertDialog d = new AlertDialog.Builder(this).setTitle(title).setMessage(msg).setView(e).setPositiveButton("OK", (x, w) -> k.got(e.getText().toString().trim())).setNegativeButton(TrackService.tr("Annulla", "إلغاء"), null).setOnDismissListener(x -> bars()).create();
+    d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE); d.show(); e.requestFocus();
+  }
+  private void kioskOn() {
+    if (sp().contains("pin")) kioskSet(true); else newPin();
+  }
+  private void newPin() {
+    askPin(TrackService.tr("Scegli un PIN", "اختار رقم سري"), TrackService.tr("Da 4 a 8 cifre. Serve per togliere il blocco: ricordalo.", "من 4 لـ8 أرقام. هتحتاجه عشان تفك القفل، افتكره."), a -> {
+      if (a.length() < 4) { Toast.makeText(this, TrackService.tr("Almeno 4 cifre", "4 أرقام على الأقل"), Toast.LENGTH_LONG).show(); return; }
+      askPin(TrackService.tr("Ripeti il PIN", "اكتبه تاني"), "", b -> {
+        if (!a.equals(b)) { Toast.makeText(this, TrackService.tr("I due PIN sono diversi", "الرقمين مش زي بعض"), Toast.LENGTH_LONG).show(); return; }
+        String salt = java.util.UUID.randomUUID().toString(); sp().edit().putString("salt", salt).putString("pin", hash(salt, a)).apply(); kioskSet(true);
+      });
+    });
+  }
+  private void kioskOff(Runnable then) {
+    if (then == null && !kiosk()) return; long wait = sp().getLong("wait", 0) - System.currentTimeMillis();
+    if (wait > 0 && wait <= 60_000) { Toast.makeText(this, TrackService.tr("Troppi tentativi: aspetta ", "محاولات كتير: استنى ") + (wait / 1000 + 1) + "s", Toast.LENGTH_LONG).show(); return; }
+    askPin(then == null ? TrackService.tr("PIN per sbloccare", "الرقم السري لفك القفل") : TrackService.tr("PIN attuale", "الرقم السري الحالي"), "", p -> {
+      if (java.security.MessageDigest.isEqual(hash(sp().getString("salt", ""), p).getBytes(), sp().getString("pin", "").getBytes())) { sp().edit().remove("bad").remove("wait").apply(); if (then == null) kioskSet(false); else { sp().edit().remove("pin").apply(); then.run(); } return; }
+      int bad = sp().getInt("bad", 0) + 1; sp().edit().putInt("bad", bad >= 5 ? 0 : bad).putLong("wait", bad >= 5 ? System.currentTimeMillis() + 60_000 : 0).apply();
+      Toast.makeText(this, TrackService.tr("PIN sbagliato", "الرقم غلط"), Toast.LENGTH_LONG).show();
+    });
+  }
+  private void kioskSet(boolean on) { sp().edit().putBoolean("kiosk", on).apply(); try { if (on) startLockTask(); else if (pinned()) stopLockTask(); } catch (RuntimeException ignored) { } bars(); awake(); info(); }
+  /** Maps, WhatsApp, telefono: con lo schermo fisso si esce un momento, al ritorno si blocca di nuovo. */
+  private void out(Intent i) { step(); startActivity(i); }
+  private void link(String u) { step(); Links.open(this, u); }
+  private void step() { if (kiosk() && pinned()) try { stopLockTask(); } catch (RuntimeException ignored) { } }
+
+  /* ---------- stato dell'app per la schermata «App» ---------- */
+  private void info() {
+    try {
+      PowerManager p = (PowerManager) getSystemService(POWER_SERVICE); android.app.NotificationManager m = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+      js("window.__bpAppInfo&&__bpAppInfo(" + new JSONObject().put("v", BuildConfig.VERSION_NAME).put("mic", granted(Manifest.permission.RECORD_AUDIO)).put("sr", Speech.available(this)).put("notif", m.areNotificationsEnabled())
+          .put("exact", Oven.exact(this)).put("full", Oven.full(this)).put("batt", p.isIgnoringBatteryOptimizations(getPackageName())).put("cam", granted(Manifest.permission.CAMERA)).put("kiosk", kiosk()).put("pinned", pinned()) + ")");
+    } catch (Exception ignored) { }
+  }
+  private void ask(String w) {
+    Uri pkg = Uri.parse("package:" + getPackageName()); String perm = "mic".equals(w) ? Manifest.permission.RECORD_AUDIO : "cam".equals(w) ? Manifest.permission.CAMERA : "notif".equals(w) && Build.VERSION.SDK_INT >= 33 ? Manifest.permission.POST_NOTIFICATIONS : null;
+    try {
+      if (perm != null && !granted(perm) && (!sp().getBoolean("a_" + w, false) || shouldShowRequestPermissionRationale(perm))) { sp().edit().putBoolean("a_" + w, true).apply(); requestPermissions(new String[]{perm}, 0); return; }
+      switch (w) {
+        case "batt": out(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)); break;
+        case "notif": out(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); break;
+        case "full": if (Build.VERSION.SDK_INT >= 34) out(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg)); break;
+        case "exact": if (Build.VERSION.SDK_INT >= 31) out(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg)); break;
+        case "pin": out(new Intent(Settings.ACTION_SECURITY_SETTINGS)); break;
+        default: out(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
+      }
+    } catch (RuntimeException e) { out(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)); }
   }
 
   private void prn(String id, boolean ok, String m) { js("window.__bpPrn&&__bpPrn(" + id + "," + ok + "," + JSONObject.quote(m) + ")"); }
@@ -211,8 +338,8 @@ public class MainActivity extends Activity {
   }
 
   private void endTrack() {
-    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (TrackService.running) startService(new Intent(this, TrackService.class).setAction("stop"));
+    if (!keep && !kiosk()) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   }
 
   @SuppressLint("BatteryLife")
@@ -265,6 +392,8 @@ public class MainActivity extends Activity {
       else { alerts(false, "denied");
         if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
     }
+    else if (rq == RQ_MIC && micAsk != null) { JSONObject o = micAsk; micAsk = null; if (ok) speech.start(o); else { String i = String.valueOf(o.optInt("id")); js("window.__bpSr&&(__bpSr(" + i + ",'error','not-allowed'),__bpSr(" + i + ",'end',null))"); } }
+    else if (rq == 0) info();
     else if (rq == RQ_BT) btList();
     else if (rq == RQ_GEO && geoAsk != null) { geoAsk.invoke(origin, ok, false); geoAsk = null; }
   }
@@ -305,8 +434,14 @@ public class MainActivity extends Activity {
     err = l; root.addView(l, new FrameLayout.LayoutParams(-1, -1));
   }
 
-  @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
+  @Override public void onBackPressed() {
+    if (full != null) { if (fullCb != null) fullCb.onCustomViewHidden(); return; }
+    if (web != null && web.canGoBack()) web.goBack(); else if (!kiosk()) moveTaskToBack(true);
+  }
+  @Override protected void onResume() { super.onResume(); front = true; Oven.hush(getApplicationContext()); ovenEvents(); js("window.__bpAppFront&&__bpAppFront()"); awake(); bars(); info(); }
+  @Override protected void onPause() { front = false; super.onPause(); }
+  @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) bars(); }
   @Override protected void onStop() { super.onStop(); if (web != null && !TrackService.running && !AlertService.running) web.onPause(); }
-  @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
-  @Override protected void onDestroy() { if (tts != null) tts.shutdown(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
+  @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); if (kiosk()) h.postDelayed(() -> { if (front && kiosk() && !pinned()) try { startLockTask(); } catch (RuntimeException ignored) { } }, 600); }
+  @Override protected void onDestroy() { speech.stopNow(); if (tts != null) tts.shutdown(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 }

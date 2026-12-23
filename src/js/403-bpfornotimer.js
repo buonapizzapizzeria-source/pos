@@ -22,8 +22,10 @@
  function speak(t){ try{ var ar = false; try{ ar = bpLettura.cfg.lang === 'ar'; }catch(e){} var i = inf(t.k), u = new SpeechSynthesisUtterance(ar ? 'طلّع ' + (t.nm || i[3]) + ' من الفرن! بسرعة!' : 'Attenzione! Togli ' + (t.nm || i[2]) + ' dal forno!'); u.lang = ar ? 'ar-EG' : 'it-IT'; u.volume = 1; speechSynthesis.cancel(); ((window.__bpRaw || {}).speak || speechSynthesis.speak.bind(speechSynthesis))(u); }catch(e){} }
 
  /* ---------- شغل ---------- */
- function keep(){ sv(KEY, T); lock(); loop(); strip(); draw(); }
- function start(k, nm){ var m = def(k), t = {id: Date.now() + '' + Math.floor(Math.random() * 99), k: k, nm: nm || '', min: m, end: Date.now() + m * 6e4}; T.push(t); T.sort(function(a, b){ return a.end - b.end; }); vib(20); ctx(); plan(t); try{ if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){} keep(); }
+ function app(){ if(window.bpApp && bpApp.v >= 103) bpApp.send({t: 'oven', lang: L('it', 'ar'), list: T.map(function(t){ return {id: t.id, end: t.end, name: name(t), icon: inf(t.k)[1]}; })}); } /* b38.455: l'app suona anche con lo schermo bloccato */
+ window.__bpOven = function(ev){ var c = 0; ev.forEach(function(e){ var t = T.filter(function(x){ return x.id === e.id; })[0]; if(!t) return; c = 1; if(!e.end){ unplan(t.id); T = T.filter(function(x){ return x !== t; }); } else { t.end = e.end; t.rung = 0; plan(t); } }); if(c){ T.sort(function(a, b){ return a.end - b.end; }); vib(0); try{ speechSynthesis.cancel(); }catch(e){} keep(); ring(); } else app(); };
+ function keep(){ sv(KEY, T); app(); lock(); loop(); strip(); draw(); }
+ function start(k, nm, sec){ var m = sec ? sec / 60 : def(k), t = {id: Date.now() + '' + Math.floor(Math.random() * 99), k: k, nm: nm || '', min: m, end: Date.now() + m * 6e4}; T.push(t); T.sort(function(a, b){ return a.end - b.end; }); vib(20); ctx(); plan(t); try{ if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){} keep(); }
  function mod(i, m){ var t = T.filter(function(x){ return x.id === i; })[0]; if(!t) return; t.end = Math.max(Date.now() + 5000, Math.max(t.end, Date.now()) + m * 6e4); t.rung = 0; T.sort(function(a, b){ return a.end - b.end; }); plan(t); vib(10); keep(); ring(); }
  function done(i){ unplan(i); T = T.filter(function(x){ return x.id !== i; }); vib(0); vib(15); try{ speechSynthesis.cancel(); }catch(e){} keep(); ring(); }
  function lock(){ if(T.length && !wake && !D.hidden) try{ navigator.wakeLock.request('screen').then(function(w){ wake = w; w.addEventListener('release', function(){ wake = null; }); if(!T.length) w.release(); }).catch(function(){}); }catch(e){} else if(!T.length && wake){ try{ wake.release(); }catch(e){} wake = null; } }
@@ -53,5 +55,6 @@
  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.ft-s')) open(); });
  window.__bpBack && window.__bpBack.push(function(){ if(!pan) return false; close(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  T = js(KEY, []).filter(function(t){ return t && t.end && Date.now() - t.end < 36e5; }); if(T.length){ loop(); D.addEventListener('pointerdown', function f(){ D.removeEventListener('pointerdown', f, true); ctx(); T.forEach(function(t){ if(!t.rung) plan(t); }); }, true); setTimeout(ring, 1500); }
+ if(window.bpApp && bpApp.v >= 103) bpApp.send({t: 'ovenev'});
  window.bpForno = {open: open, close: close, start: start, strip: strip, count: function(){ return T.length; }, list: function(){ return T; }};
 })();
