@@ -28,7 +28,7 @@
  /* ---------- microfono flottante su ogni campo di testo ---------- */
  var btn = null, cur = null, rec = null, base = '', num = false, hideT = 0;
  function eligible(e){
-  if(!e || !e.tagName) return false;
+  if(!e || !e.tagName || e.__vm) return false;
   if(e.tagName === 'INPUT'){ var ty = (e.getAttribute('type') || 'text').toLowerCase(); if(['text', 'search', 'tel', 'email', 'url'].indexOf(ty) < 0) return false; }
   else if(e.tagName !== 'TEXTAREA') return false;
   if(e.readOnly || e.disabled || e.hasAttribute('data-nomic') || e.getAttribute('data-mic') || e.classList.contains('has-mic')) return false;

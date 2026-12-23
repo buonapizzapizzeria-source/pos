@@ -254,8 +254,9 @@ function bpAfterSet(id, kind, v, inp){
 }
 function attachMic(id, kind, inline){
  var inp = el(id); if(!inp || inp.getAttribute("data-bpmic")) return;
+ if(!inline && !inp.closest(".field") && inp.type !== "password") return; /* b38.439: ci pensa il microfono dentro il campo (405) */
  if(inp.getAttribute("data-mic")){ var ff = inp.closest(".field") || inp.parentNode; ff.querySelectorAll(".mic-btn").forEach(function(x){ x.remove(); }); inp.classList.remove("has-mic"); }
- inp.setAttribute("data-bpmic", "1"); kind = ((typeof BP_KIND !== "undefined" && BP_KIND) ? BP_KIND[id] : 0) || kind || "text";
+ if(window.bpMicAll) bpMicAll.off(inp); inp.setAttribute("data-bpmic", "1"); kind = ((typeof BP_KIND !== "undefined" && BP_KIND) ? BP_KIND[id] : 0) || kind || "text";
  var b = document.createElement("button"); b.type = "button"; b.className = "mic-btn" + (inline ? " inline" : ""); b.textContent = "🎤"; b.title = "Dettatura vocale · إملاء صوتي (اضغط مطولاً لتغيير اللغة)";
  var x = document.createElement("button"); x.type = "button"; x.className = "mic-btn clr" + (inline ? " inline" : ""); x.textContent = "✖"; x.title = "Cancella · مسح";
  if(inline){ inp.parentNode.insertBefore(b, inp.nextSibling); inp.parentNode.insertBefore(x, b.nextSibling); }

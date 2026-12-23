@@ -134,7 +134,7 @@
  }
  function sett(){
   var g = bk.querySelector('.bk-st'); if(!gear){ if(g) g.remove(); return; } if(!g){ g = D.createElement('div'); g.className = 'bk-st'; bk.appendChild(g); } function b(k, v, t, on){ return '<button type="button" data-b="' + k + '" data-v="' + v + '" class="' + (on ? 'on' : '') + '">' + t + '</button>'; } var th = ls('bp_bk_th') || 'light';
-  g.innerHTML = '<div><h3>⚙️ ' + L('La mia schermata', 'شاشتي') + '</h3><label>' + L('Colori', 'الألوان') + '</label><p>' + b('th', 'light', '☀️ ' + L('Chiaro', 'فاتح'), th === 'light') + b('th', 'dark', '🌙 ' + L('Scuro', 'غامق'), th === 'dark') + '</p><label>' + L('Grandezza', 'الحجم') + '</label><p>' + b('fs', '-.1', 'A−') + '<u>' + Math.round(k0() * 100) + '%</u>' + b('fs', '.1', 'A+') + '</p><label>' + L('Ingredienti sulle schede', 'المكونات على الكروت') + '</label><p>' + b('ing', '1', L('Mostra', 'باينة'), ls('bp_bk_ing') === '1') + b('ing', '0', L('Solo quando apro', 'لما أفتح بس'), ls('bp_bk_ing') !== '1') + '</p><label>' + L('Voce: nuovo ordine e apertura', 'الصوت: أوردر جديد وفتح الأوردر') + '</label><p>' + b('vo', '', ls('bp_bk_voice') === '1' ? '🔊 ' + L('Accesa', 'شغال') : '🔇 ' + L('Spenta', 'مقفول'), ls('bp_bk_voice') === '1') + b('lg', '', L('🇪🇬 عربي', '🇮🇹 Italiano')) + '</p><p>' + b('full', '', '⛶ ' + L('Schermo intero', 'ملء الشاشة')) + b('old', '', '↩ ' + L('Schermata di prima', 'الشاشة القديمة')) + (solo() ? b('out', '', '🚪 ' + L('Esci', 'خروج')) : '') + '</p><button type="button" class="cl" data-b="gear">' + L('Fatto', 'تمام') + '</button></div>';
+  g.innerHTML = '<div><h3>⚙️ ' + L('La mia schermata', 'شاشتي') + '</h3><label>' + L('Colori', 'الألوان') + '</label><p>' + b('th', 'light', '☀️ ' + L('Chiaro', 'فاتح'), th === 'light') + b('th', 'dark', '🌙 ' + L('Scuro', 'غامق'), th === 'dark') + '</p><label>' + L('Grandezza', 'الحجم') + '</label><p>' + b('fs', '-.1', 'A−') + '<u>' + Math.round(k0() * 100) + '%</u>' + b('fs', '.1', 'A+') + '</p><label>' + L('Ingredienti sulle schede', 'المكونات على الكروت') + '</label><p>' + b('ing', '1', L('Mostra', 'باينة'), ls('bp_bk_ing') === '1') + b('ing', '0', L('Solo quando apro', 'لما أفتح بس'), ls('bp_bk_ing') !== '1') + '</p><label>' + L('Voce: nuovo ordine e apertura', 'الصوت: أوردر جديد وفتح الأوردر') + '</label><p>' + b('vo', '', ls('bp_bk_voice') === '1' ? '🔊 ' + L('Accesa', 'شغال') : '🔇 ' + L('Spenta', 'مقفول'), ls('bp_bk_voice') === '1') + b('lg', '', L('🇪🇬 عربي', '🇮🇹 Italiano')) + '</p><p>' + b('full', '', '⛶ ' + L('Schermo intero', 'ملء الشاشة')) + (solo() ? b('out', '', '🚪 ' + L('Esci', 'خروج')) : '') + '</p><button type="button" class="cl" data-b="gear">' + L('Fatto', 'تمام') + '</button></div>';
  }
 
  /* ---------- الصوت ---------- */
@@ -188,11 +188,17 @@
  function kitchen(){ var k = id('kitchenTab'), a = id('app'); return !!k && !k.classList.contains('hidden') && !!a && !a.classList.contains('hidden'); } function id(i){ return D.getElementById(i); }
  window.__bpBack && window.__bpBack.push(function(){ if(!bk) return false; if(dlg){ dlg.remove(); dlg = null; } else if(gear){ gear = false; sett(); } else if(foc){ foc = null; bk.querySelector('.bk-fo').remove(); } else if(sel){ sel = ''; paint(); } else if(!solo()){ close(); return true; } try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  addEventListener('resize', function(){ if(bk){ clearTimeout(hold); hold = setTimeout(paint, 180); } });
- function old(){ return ls('bp_bk_old') === '1'; }
+ function old(){ return false; }
  /* تاب Cucina يفتح الشاشة الجديدة؛ القديمة ترجع من ⚙️، والرجوع للجديدة بزرار أخضر */
  setInterval(function(){
   try{ var k = kitchen(); if(!k){ shutK = false; var t = D.querySelector('.tabs [data-tab].active,.tabs [data-tab].on'); if(t) prevTab = t.getAttribute('data-tab'); } else if(!old() && !bk && !shutK && P() && solo() !== 'pizza' && window.BP_ROLE !== 'driver') open('cucina');
    var want = old() && (k || id('bpPZ') || id('bpZen')), b = id('bpBkNew'); if(want && !b){ b = D.createElement('button'); b.type = 'button'; b.id = 'bpBkNew'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '✨ ' + L('Torna alla schermata nuova', 'ارجع للشاشة الجديدة'); b.onclick = function(){ ls('bp_bk_old', '0'); b.remove(); try{ bpCloseZen(); }catch(e){} open(kitchen() && !id('bpPZ') ? 'cucina' : 'pizza'); }; D.body.appendChild(b); } else if(!want && b) b.remove(); }catch(e){}
  }, 400);
+ /* b38.439: ingresso diretto, le schermate di prima non si aprono piu' */
+ H.classList.add('bp-bk-new');
+ function direct(){ var o = window.bpOpenPizzaioloScreen; if(typeof o !== 'function' || o.__bk) return; var w = function(){ if(!P() || window.BP_ROLE === 'driver') return o.apply(this, arguments); if(!H.classList.contains('bp-solo-k')) open('pizza'); }; w.__bk = 1; window.bpOpenPizzaioloScreen = w; }
+ direct(); setInterval(direct, 1500);
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(140, function(t, next){ var r = next(t); if(t === 'kitchen' && !bk && P() && solo() !== 'pizza' && window.BP_ROLE !== 'driver' && kitchen()) open('cucina'); return r; });
+ window.bpOpenKitchenScreen = function(){ open('cucina'); };
  window.bpBanco = {open: open, close: close, isOpen: function(){ return !!bk; }, want: function(){ return !old(); }, pzGone: function(){}, list: list, paint: paint, openO: openO};
 })();

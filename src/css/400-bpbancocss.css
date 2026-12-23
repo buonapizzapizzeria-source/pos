@@ -41,3 +41,4 @@ html body #bpBkNew{position:fixed;left:50%;bottom:calc(150px + env(safe-area-ins
 @media(max-width:620px){.bk-fl .bk-ck{width:46px;height:46px}}
 .bk-r span,.bk-id,.bk-c,.bk-i,.bk-pr span{unicode-bidi:isolate;direction:ltr}[dir=rtl] .bk-r span{display:inline-block}
 html body #bpBk .bk-ib.ck{position:relative}html body #bpBk .bk-ib.todo::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:11px;height:11px;border-radius:50%;background:#e0261a;border:2px solid var(--so)}html body #bpBk .bk-cb{display:block;margin:22px auto 0!important;height:60px!important;padding:0 24px!important;border-radius:19px!important;background:#1f6b43!important;color:#fff!important;font-size:18px!important;font-weight:850!important}
+html.bp-bk-new :is(#bpPZ,#bpZen){visibility:hidden!important}html.bp-bk-new #kitchenTab{visibility:hidden}html.bp-bk-new :is(.zn-open,.pz-open,#bp35KdsBtn){display:none!important}

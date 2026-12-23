@@ -2,7 +2,7 @@
    نفس الخانات والاقتراحات والمايكات الأصلية (143 / 115 / 116 / 260)؛ هنا التقسيم والتأكيد والإملاء الكامل بس. الرجوع: localStorage.bp_cli_ui='0'. */
 (function(){
  'use strict';
- if(window.bpCliente) return; try{ if(localStorage.getItem('bp_cli_ui') === '0') return; }catch(e){}
+ if(window.bpCliente) return;
  function id(i){ return document.getElementById(i); }
  function L(it, ar){ return window.bpL ? bpL(it, ar) : it; }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -127,6 +127,7 @@
  });
  document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target && e.target.id === 'clNum'){ e.preventDefault(); var b = document.querySelector('#clCiv .go'); if(b) b.click(); } });
  document.addEventListener('input', function(e){ if(e.target && /^(customer|phone|address|type)$/.test(e.target.id)) setTimeout(paint, 0); });
- setInterval(function(){ if(!document.hidden && shown()) paint(); }, 450);
- window.bpCliente = {on: shown, paint: paint, parse: parse, verdict: verdict, apply: apply};
+ setInterval(function(){ if(document.hidden) return; if(shown()) paint(); else if(!ui || !ui.isConnected) build(); }, 450);
+ (function w(){ var e = id('p64Win'); if(!e){ setTimeout(w, 700); return; } try{ new MutationObserver(function(){ if(shown()) paint(); }).observe(e, {attributes: true, attributeFilter: ['data-open']}); }catch(x){} })();
+ window.bpCliente = {split: split, civics: civics, on: shown, paint: paint, parse: parse, verdict: verdict, apply: apply};
 })();
