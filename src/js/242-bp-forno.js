@@ -160,6 +160,7 @@ function map_list(map, s){
   return e.list.map(function(x){ var d = H.dest(x.o), tg = H.targetMs(x.o); return '#' + E(x.o.id) + ' ×' + x.u + ' · ' + d.ico + ' ' + E(d.lab) + ' · ' + E(tg.lab); }).join('<br>');
 }
 function openPanel(){
+  if(window.bpOrari && bpOrari.want()){ bpOrari.open(false); return; } /* b38.436 */
   if(window.BP_ROLE==='driver'){ try{ bpFlash(window.bpL?window.bpL('Non hai il permesso di aprire questa schermata.','مالكش صلاحية الدخول على الشاشة دي.'):'Non hai il permesso di aprire questa schermata.', true); }catch(e){} return; } /* b38.184 */
   if(ov || !hasDoc) return;
   ov = document.createElement('div'); ov.id = 'bpOven'; ov.className = 'no-print';
@@ -183,6 +184,6 @@ function mount(){
   });
 }
 function current(){ var now = Date.now(), m = load(dayStart(now)); return {n: booked(m, slotOf(now)), cap: cap(), queue: m.__queue || 0}; }
-window.__ov = {open: openPanel, close: closePanel, current: current, view: view, load: load, cap: cap};
+window.__ov = {ovenMs: ovenMs, slotOf: slotOf, firstFree: firstFree, setTime: setTime, setAsap: setAsap, selTime: selTime, selDay: selDay, cartPizzas: cartPizzas, editingId: editingId, isDom: isDom, open: openPanel, close: closePanel, current: current, view: view, load: load, cap: cap};
 if(hasDoc){ setInterval(function(){ try{ refresh(); mount(); }catch(e){} }, 1500); document.addEventListener('click', function(){ setTimeout(function(){ try{ refresh(); }catch(e){} }, 120); }, true); }
 })();
