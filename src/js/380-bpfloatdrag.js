@@ -5,7 +5,7 @@
    الطبقات القديمة ما اتلمستش: ده فوقها. */
 (function(){
  if(window.__bpFd) return; window.__bpFd = 1;
- var KEY = 'bp_fd_v1', IDS = ['bpCallDot', 'bpCdPill', 'bpCtPill', 'bpShiftBtn', 'bpShopVoiceBtn', 'bpCarBtn', 'bpQk', 'bpCtr'], FREE = {bpQk: 1, bpCtr: 1}, OBST = IDS.concat(['bpLtFab', 'bpGuideFab']);
+ var KEY = 'bp_fd_v1', IDS = ['bpCallDot', 'bpCdPill', 'bpCtPill', 'bpShiftBtn', 'bpShopVoiceBtn', 'bpCarBtn', 'bpQk', 'bpCtr'], FREE = {bpQk: 1, bpCtr: 1, bpCarBtn: 1}, OBST = IDS.concat(['bpLtFab', 'bpGuideFab']);
  var LAND = '(orientation:landscape) and (min-width:1100px)', SEL = '#' + IDS.join(',#');
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
  function K(){ var m = ''; try{ m = localStorage.getItem('bp_drv_me') || ''; }catch(e){} return m ? KEY + ':' + m : KEY; } /* b38.431: ogni account ricorda le sue posizioni */
@@ -26,9 +26,9 @@
   'html body #bpCdPill[data-fd="L"],html body #bpCtPill[data-fd="L"]{border-radius:0 999px 999px 0!important}' +
   'html body #bpCdPill[data-fd="R"],html body #bpCtPill[data-fd="R"]{border-radius:999px 0 0 999px!important}' +
   'html body #bpCallDot[data-fd="L"],html body #bpCallDot[data-fd="R"]{--fdv:26px}' +
-  'html body #bpQk[data-fd="L"],html body #bpQk[data-fd="R"],html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"]{--fdv:20px;opacity:.92}html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"]{--fdv:27px;opacity:1}' +
+  'html body #bpQk[data-fd="L"],html body #bpQk[data-fd="R"],html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"]{--fdv:20px;opacity:.92}html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"],html body #bpCarBtn[data-fd="L"],html body #bpCarBtn[data-fd="R"]{--fdv:30px;opacity:1}html body #bpCtr[data-fd]:not(.on),html body #bpCarBtn[data-fd]{width:56px!important;height:56px!important;min-height:56px!important;max-height:56px!important;border-radius:50%!important}html body #bpCarBtn[data-fd="L"]{text-align:end;padding-inline:4px}' +
   'html body #bpCtr.on[data-fd]{transform:none!important}' +
-  '#bpQk[data-fd="L"]::after,#bpQk[data-fd="R"]::after,#bpCtr[data-fd="L"]::after,#bpCtr[data-fd="R"]::after{content:"";position:absolute;inset:-8px -20px}' +
+  '#bpQk[data-fd="L"]::after,#bpQk[data-fd="R"]::after,#bpCtr[data-fd="L"]::after,#bpCtr[data-fd="R"]::after,#bpCarBtn[data-fd="L"]::after,#bpCarBtn[data-fd="R"]::after{content:"";position:absolute;inset:-6px -14px}' +
   sel('.bpFdDrag') + '{transform:scale(1.1)!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important;opacity:.95!important;transition:none!important;animation:none!important}';
  document.head.appendChild(css);
 
@@ -45,6 +45,8 @@
   else if(m === 'L'){ S(el, 'left', '0px'); S(el, 'right', 'auto'); }
   else { S(el, 'left', 'auto'); S(el, 'right', '0px'); }
  }
+ /* b38.451: una volta sola: 🎧 e 🚗 ripartono dal posto nuovo, ben visibili; ai bordi vanno solo se ce li metti tu */
+ try{ if(ls('bp_fd_451') !== '1'){ for(var zi = localStorage.length - 1; zi >= 0; zi--){ var zk = localStorage.key(zi); if(zk && zk.indexOf(KEY) === 0){ var zo = rd(zk); delete zo.bpCtr; delete zo.bpCarBtn; ls(zk, JSON.stringify(zo)); } } ls('bp_fd_451', '1'); } }catch(e){}
  function apply(el){
   var p = all()[el.id], H = document.documentElement.classList;
   if(el.id === 'bpCtr' && H.contains('bp-cx-on') && !H.contains('bp-cx-w')){ /* b38.434: في السلة دايماً مطوي على الحرف، بين الصف اللي فوق والرصيف */
@@ -97,7 +99,7 @@
  document.addEventListener('pointerdown', function(e){
   var el = e.target && e.target.closest ? e.target.closest(SEL) : null; if(!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if(D) cancel();
-  D = {el: el, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, imm: el.id === 'bpCallDot'};
+  D = {el: el, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, imm: el.id === 'bpCallDot' || !!FREE[el.id]};
   if(!D.imm){ D.t = setTimeout(begin, 450); }
   bind();
  }, true);
