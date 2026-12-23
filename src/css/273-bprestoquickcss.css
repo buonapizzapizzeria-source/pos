@@ -22,4 +22,7 @@ html body #bpDrinkPick button.dp-i.on{border-color:#067647!important;box-shadow:
 #bpDrinkPick .dp-f{display:flex;align-items:center;justify-content:center;height:128px;border-radius:12px;overflow:hidden;background:#fff;font-size:46px}
 #bpDrinkPick .dp-f img{width:100%;height:100%;object-fit:cover;object-position:18% 50%;display:block}
 #bpDrinkPick .dp-n{font-size:12.5px;font-weight:900;line-height:1.15;text-align:center;min-height:29px}
-
+#bpDrinkPick .dp-s{margin:0 4px 8px;font-size:15px;font-weight:700;color:#475467}
+#bpDrinkPick .dp-q{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;padding:4px;border-radius:16px;background:#eef0f3}
+html body #bpDrinkPick .dp-q button:not(#_){height:44px!important;min-height:44px!important;margin:0!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#344054!important;font-size:16px!important;font-weight:800!important;box-shadow:none!important}
+html body #bpDrinkPick .dp-q button.on:not(#_){background:#1f6b43!important;color:#fff!important}

@@ -99,7 +99,7 @@
    if(old){ /* mantiene nota e Menu +3 della riga modificata */
     var nk=null;cart.forEach(function(v,k){if(!nk&&String(v.menu_id)===String(S.p.id)&&v.size===(S.size==='Maxi'&&S.p.price_maxi?'Maxi':'Normale')&&JSON.stringify(v.removedIngs)===JSON.stringify(Array.from(S.rem))&&JSON.stringify(v.addedIngs)===JSON.stringify(Array.from(S.add)))nk=k;});
     var ne=nk&&cart.get(nk);
-    if(ne){if(old.itemNote&&!ne.itemNote)ne.itemNote=old.itemNote;if(old.menu&&!ne.menu&&typeof window.bpToggleMenu==='function'){try{window.bpToggleMenu(nk);}catch(e2){}}}
+    if(ne){if(old.itemNote&&!ne.itemNote)ne.itemNote=old.itemNote;if(old.menu&&!ne.menu&&typeof window.bpToggleMenu==='function'){try{window.bpToggleMenu(nk);}catch(e2){}}if(old.drink&&window.bpSetDrink&&bpMenuLike(ne)){try{bpSetDrink(cart.has(nk)?nk:nk+'~m',old.drink,true);}catch(e3){}}}
    }
    renderCart();
   }catch(er){console.warn(er);}

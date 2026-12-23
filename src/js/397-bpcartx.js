@@ -76,6 +76,7 @@
    var md = document.createElement('div'); md.className = 'cx-md'; if(it.qty > 1) md.innerHTML = '<span class="cx-u">' + it.qty + ' × ' + eu(it.price).replace(' €', '') + '</span>';
    [].slice.call(A.children).forEach(function(c){ if(/^(STRONG)$/.test(c.tagName) || c.classList.contains('muted') || c.classList.contains('cart-mods') || c.classList.contains('p-ing-badges') || c === pill) return; md.appendChild(c); });
    var ac = A.querySelector('.cart-mods'); A.insertBefore(md, ac || null);
+   if(window.bpMenuLike && bpMenuLike(it)){ var dk = document.createElement('button'), di = bpDrinkInfo(it.drink); dk.type = 'button'; dk.className = 'cx-dk' + (it.drink && it.drink !== 'Coca' ? ' ch' : ''); dk.setAttribute('data-noar', '1'); dk.innerHTML = (di.src ? '<img alt="" src="' + esc(di.src) + '">' : '<u>🥤</u>') + '<bdi>' + esc(di.v) + '</bdi><i>' + L('cambia', 'كامبيا') + '</i>'; A.insertBefore(dk, ac || null); }
    if(!first && known[k] == null) r.classList.add('cx-new'); else if(!first && known[k] !== it.qty) r.classList.add('cx-hop');
   });
   K.forEach(function(e){ now[e[0]] = e[1].qty; }); known = now; addBox(box); setTimeout(paint, 0);
@@ -170,6 +171,7 @@
   if(held && Date.now() - held < 380){ held = 0; e.stopPropagation(); e.preventDefault(); return; } /* رفع الصباع بعد الدوسة الطويلة مش دوسة */
   if(!live() || !e.target.closest) return; var b = e.target.closest('[data-cxq]'), r;
   if(b && sheet){ r = sheet.__r; var a = b.getAttribute('data-cxq'); shut(); if(!r.isConnected) return; buzz(8); if(a === 'ed') edit(r); else if(a === 'menu') click($('.b62menu', r)); else if(a === 'split') split(r); else if(a === 'num') numpad(r.__k); else { try{ bpCpDel(r); }catch(x){ cart.delete(r.__k); renderCart(); } } e.stopPropagation(); return; }
+  if((b = e.target.closest('#cart .cx-dk'))){ e.stopPropagation(); e.preventDefault(); buzz(8); bpDrinkAsk(b.closest('.cx-row').__k); return; }
   if((b = e.target.closest('#cart>.cx-row>.cx-ph'))){ e.stopPropagation(); quick(b.parentNode); return; }
   if((b = e.target.closest('#cart .qty strong'))){ e.stopPropagation(); numpad(b.closest('.cx-row').__k); }
  }, true);

@@ -48,10 +48,22 @@
   return out;
  }
  function close(){var w=el('bpDrinkPick');if(w)w.remove()}
- window.bpDrinkPick=function(cur,done){
-  close();
+ /* b38.445: foto e nome della bibita scelta (Nuovo e carrello) */
+ window.bpDrinkInfo=function(v){v=v||'Coca';var h=list().filter(function(x){return x.v===v})[0],s='';try{s=h&&window.bpPhotoSrc?bpPhotoSrc(h.p)||'':''}catch(e){}return {v:v,src:s}};
+ /* cambia la bibita di UNA o di tutte le unita' della riga: la riga con un'altra bibita ha la sua chiave (…~dfanta) e non si fonde con quella alla Coca */
+ window.bpSetDrink=function(key,v,all){
+  var it=cart.get(key);if(!it)return key;v=v==='Coca'?'':String(v||'');if((it.drink||'')===v)return key;
+  var m=/~m$/.test(key),b=String(key).replace(/~m$/,'').replace(/~d[a-z0-9]+$/,''),k2=b+(v?'~d'+v.toLowerCase().replace(/[^a-z0-9]/g,''):'')+(m?'~m':''),one=!all&&it.qty>1,ex=k2!==key?cart.get(k2):null,E=Array.from(cart.entries());
+  var n=one?JSON.parse(JSON.stringify(it)):it;if(one){it.qty--;n.qty=1}n.drink=v;
+  if(ex){ex.qty+=n.qty;if(!one)cart.delete(key)}
+  else{cart.clear();E.forEach(function(e){if(e[0]!==key){cart.set(e[0],e[1]);return}if(one)cart.set(key,it);cart.set(k2,n)})}
+  renderCart();return k2;
+ };
+ window.bpDrinkAsk=function(key,after){var it=cart.get(key);if(!it||!window.bpMenuLike||!bpMenuLike(it))return;bpDrinkPick(it.drink||'Coca',function(v,all){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}var k=bpSetDrink(key,v,all);if(after)after(k)},{qty:it.qty,name:(it.menu?'Menu ':'')+it.name})};
+ window.bpDrinkPick=function(cur,done,o){
+  close();o=o||{};var all=false;
   var w=document.createElement('div');w.id='bpDrinkPick';w.className='no-print';w.setAttribute('data-noar','1');w.dir=T('ltr','rtl');
-  w.innerHTML='<div class="dp-box" role="dialog"><div class="dp-h"><b>'+T('Scegli la bibita','اختار المشروب')+'</b><button type="button" class="dp-x" aria-label="chiudi">✕</button></div><div class="dp-g"></div></div>';
+  w.innerHTML='<div class="dp-box" role="dialog"><div class="dp-h"><b>'+T('Scegli la bibita','اختار المشروب')+'</b><button type="button" class="dp-x" aria-label="chiudi">✕</button></div>'+(o.name?'<p class="dp-s">'+String(o.name).replace(/[<>&]/g,'')+'</p>':'')+(o.qty>1?'<div class="dp-q"><button type="button" class="on" data-al="0">'+T('Solo 1','واحدة بس')+'</button><button type="button" data-al="1">'+T('Tutte ','كلهم ')+o.qty+'</button></div>':'')+'<div class="dp-g"></div></div>';
   var g=w.querySelector('.dp-g');
   list().forEach(function(x){
    var b=document.createElement('button');b.type='button';b.className='dp-i'+(x.v===(cur||'Coca')?' on':'');
@@ -59,9 +71,9 @@
    var f=document.createElement('span');f.className='dp-f';
    if(ph){var im=document.createElement('img');im.alt='';im.src=ph;im.onerror=function(){f.textContent='🥤'};f.appendChild(im)}else f.textContent='🥤';
    var n=document.createElement('span');n.className='dp-n';n.textContent=String(x.p.name).replace(/\s*lattina\s*33\s*cl/i,'').replace(/\s+/g,' ');
-   b.appendChild(f);b.appendChild(n);b.onclick=function(){close();done(x.v)};g.appendChild(b);
+   b.appendChild(f);b.appendChild(n);b.onclick=function(){close();done(x.v,all||!(o.qty>1))};g.appendChild(b);
   });
-  w.onclick=function(e){if(e.target===w||e.target.closest('.dp-x'))close()};
+  w.onclick=function(e){var q=e.target.closest('[data-al]');if(q){all=q.getAttribute('data-al')==='1';[].forEach.call(w.querySelectorAll('[data-al]'),function(b){b.className=b===q?'on':''});return}if(e.target===w||e.target.closest('.dp-x'))close()};
   document.body.appendChild(w);
  };
 })();
