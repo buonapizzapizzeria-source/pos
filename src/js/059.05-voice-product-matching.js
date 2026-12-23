@@ -642,6 +642,7 @@ function gemShowReview(parsed, rows, menu){
 /* Scrive davvero i campi e il carrello (logica della vecchia applyExtractedOrderObject) */
 function gemCommitOrder(parsed, finalRows, skipped, learned){
  let infoLog = [];
+ window.__bpSaid = {t: Date.now(), type: parsed.orderType || '', pay: parsed.paymentMethod || ''}; /* b38.454 */
  if(parsed.customerName){ el('customer').value = String(parsed.customerName).trim(); }
  if(parsed.phone){
  let ph = String(parsed.phone).replace(/[^\d+]/g, '');
