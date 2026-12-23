@@ -99,7 +99,7 @@ try{(function(){
    + '<label class="bp388-row">Gratis da € · مجاني من<input id="bp388Free" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label></div>'
    + '<p class="bp388-note">Consegna = 0 spegne la regola automatica. Fuori paese restano le regole attuali.</p>'
    + '<label class="bp388-chk"><input id="bp388Print" type="checkbox"><span>Stampa la ricevuta da sola quando salvo un ordine nuovo · طباعة تلقائية عند الحفظ<small id="bp388PrintNote" class="bp388-note" style="display:block"></small></span></label>'
-   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · مثل Ibrido 2 + السنسة والإضافات بخط القلم</option><option value="ibrido2">Ibrido 2 · قريب من الكلاسيكو (علامات كبيرة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
+   + '<label class="bp388-row"><b>STILE RICEVUTA PREDEFINITO · شكل الإيصال الافتراضي</b><select id="bp388RcStyle" style="font-weight:900"><option value="compact">Compatto (nuovo) · المدمج الجديد</option><option value="ibrido1">Ibrido 1 · مثل Ibrido 2 + السنسة والإضافات بخط القلم</option><option value="ibrido2">Ibrido 2 · قريب من الكلاسيكو (علامات كبيرة)</option><option value="legacy">Classico (emergenza) · القديم الأصلي</option><option value="omar">OMAR · foglio pizzaiolo + foglio rider · شكل عمر</option></select><small class="bp388-note" style="display:block">Classico = torna subito al vecchio codice (ricevuta + comanda) · الكلاسيك = رجوع فوري للقديم 100%</small></label>'
    + '<label class="bp388-chk"><input id="bp388Qr" type="checkbox"><span>QR mappa nella ricevuta di consegna · QR الخريطة في إيصال التوصيل<small class="bp388-note" style="display:block">Spegnilo per stampare più veloce · اقفله لو عايز طباعة أسرع</small></span></label>'
    + '<div id="bp388DefSt" class="bp388-st" style="display:none"></div>'
    + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bp388SyncNow" style="min-height:44px;font-weight:900">☁️ Invia ora a tutti i dispositivi · ارفع الآن</button></div>';
@@ -118,7 +118,7 @@ try{(function(){
   $('bp388Free').value = Number(cfg('ops.localFreeFrom', 0)) || 0;
   $('bp388Print').checked = cfg('ops.printOnSave', false) === true;
   if($('bp388Qr')) $('bp388Qr').checked = cfg('ops.receiptQr', true) !== false;
-  if($('bp388RcStyle')) $('bp388RcStyle').value = (function(v){ return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : 'compact'; })(cfg('ops.receiptStyle', 'compact'));
+  if($('bp388RcStyle')) $('bp388RcStyle').value = (function(v){ return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom' || v === 'omar') ? v : 'compact'; })(cfg('ops.receiptStyle', 'compact'));
   var n = $('bp388PrintNote'), ap = false, view = false;
   try{ ap = localStorage.getItem('bp_auto_print') === '1'; }catch(e){}
   try{ view = window.DeviceRole && DeviceRole.get && DeviceRole.get() === 'view'; }catch(e){}
@@ -137,7 +137,7 @@ try{(function(){
   $('bp388Free').onchange = function(){ var v = Number(String(this.value).replace(',', '.')); if(!(v >= 0 && v <= 200)){ say('bp388DefSt', 'err', '⚠️ Valore tra 0 e 200'); return; } setc('ops.localFreeFrom', v); say('bp388DefSt', 'ok', '✅ Consegna gratis da € ' + v.toFixed(2).replace('.', ',')); try{ renderCart(); }catch(e){} };
   $('bp388Print').onchange = function(){ setc('ops.printOnSave', !!this.checked); say('bp388DefSt', 'ok', this.checked ? '✅ Stampa al salvataggio accesa' : '✅ Stampa al salvataggio spenta'); fillDef(); };
   if($('bp388Qr')) $('bp388Qr').onchange = function(){ var ok = setc('ops.receiptQr', !!this.checked); say('bp388DefSt', ok ? 'ok' : 'err', ok ? (this.checked ? '✅ QR mappa acceso' : '✅ QR mappa spento') : '❌ Non salvato'); };
-  if($('bp388RcStyle')) $('bp388RcStyle').onchange = function(){ var v = (this.value === 'legacy' || this.value === 'ibrido1' || this.value === 'ibrido2' || this.value === 'custom') ? this.value : 'compact'; var ok = setc('ops.receiptStyle', v); var nm = {legacy: 'classica', compact: 'compatta', ibrido1: 'Ibrido 1 (testo)', ibrido2: 'Ibrido 2 (penna)', custom: 'disegnata da me'}[v]; say('bp388DefSt', ok ? 'ok' : 'err', ok ? '✅ Ricevuta predefinita: ' + nm + ' (subito attiva)' : '❌ Non salvato'); };
+  if($('bp388RcStyle')) $('bp388RcStyle').onchange = function(){ var v = (this.value === 'legacy' || this.value === 'ibrido1' || this.value === 'ibrido2' || this.value === 'custom' || this.value === 'omar') ? this.value : 'compact'; var ok = setc('ops.receiptStyle', v); var nm = {legacy: 'classica', compact: 'compatta', ibrido1: 'Ibrido 1 (testo)', ibrido2: 'Ibrido 2 (penna)', custom: 'disegnata da me', omar: 'OMAR'}[v]; say('bp388DefSt', ok ? 'ok' : 'err', ok ? '✅ Ricevuta predefinita: ' + nm + ' (subito attiva)' : '❌ Non salvato'); };
   $('bp388SyncNow').onclick = function(){
    var b = this; b.disabled = true; SYNC.state = 'idle'; paintSync();
    staffToken().then(function(t){

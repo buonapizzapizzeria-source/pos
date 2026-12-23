@@ -155,7 +155,7 @@ try{(function(){
   +'<div class="rv-tools"><b>'+L('Clienti','العملاء')+'</b><button type="button" data-a="all">'+L('Tutti','الكل')+'</button><button type="button" data-a="none">'+L('Nessuno','لا أحد')+'</button></div>'
   +(S.err?'<div class="rv-warn">'+esc(S.err)+'</div>':'')+(!S.loading&&!S.rows.length&&!S.err?'<p class="rv-note">'+L('Nessun cliente con questi filtri.','لا يوجد عملاء بهذه الفلاتر.')+'</p>':'')
   +S.rows.map(function(g){var tag=g.voted?'<span class="rv-tag g">⭐ '+L('ha votato','قيّم')+'</span>':g.sent?'<span class="rv-tag">✓ '+L('inviato','أُرسل')+'</span>':'';
-   return '<div class="rv-row'+(S.sel[g.k]?' on':'')+'"><label><input type="checkbox" data-k="'+esc(g.k)+'"'+(S.sel[g.k]?' checked':'')+'><span class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</span><span class="t"><b>'+esc(g.name||g.phone)+'</b><small>#'+esc(g.o.id)+(g.n>1?' +'+(g.n-1):'')+' · '+esc(g.o.order_type||'')+' · '+hhmm(g.o.created_at)+'</small></span>'+tag+'</label><button type="button" class="rv-one" data-a="one" data-k2="'+esc(g.k)+'" title="'+L('Invia solo a questo cliente','أرسل لهذا العميل فقط')+'">📲</button></div>'}).join('')
+   return '<div class="rv-row'+(S.sel[g.k]?' on':'')+'"><label><input type="checkbox" data-k="'+esc(g.k)+'"'+(S.sel[g.k]?' checked':'')+'><span class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</span><span class="t"><b>'+esc(g.name||g.phone)+'</b><small>'+bpOrd(g.o.id)+(g.n>1?' +'+(g.n-1):'')+' · '+esc(g.o.order_type||'')+' · '+hhmm(g.o.created_at)+'</small></span>'+tag+'</label><button type="button" class="rv-one" data-a="one" data-k2="'+esc(g.k)+'" title="'+L('Invia solo a questo cliente','أرسل لهذا العميل فقط')+'">📲</button></div>'}).join('')
   +'</div>'
   +'<div class="rv-card"><div class="rv-st"><i>2</i><b>'+L('Messaggio','الرسالة')+'</b></div>'
   +'<div class="rv-styles">'+PRESETS.map(function(p){return '<button type="button" class="rv-sty'+(cfg.msg===p.t?' on':'')+'" data-p="'+p.k+'"><b>'+L(p.it,p.ar)+'</b><small>'+L(p.d_it||'',p.d_ar||'')+'</small></button>'}).join('')+'</div>'
@@ -172,7 +172,7 @@ try{(function(){
   if(!g){S.view='done';paint();return}
   var txt=compose(g,S.msg);
   box.innerHTML='<div class="rv-h"><b>📣 '+L('Invio','الإرسال')+' '+(S.qi+1)+'/'+tot+'</b><button type="button" class="rv-x" data-a="close">✕</button></div>'
-  +'<div class="rv-b"><div class="rv-bar"><i style="width:'+Math.round(S.qi/tot*100)+'%"></i></div><div class="rv-q"><div class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</div><h2 style="margin:4px 0">'+esc(g.name||g.phone)+'</h2><div class="rv-note">'+esc(g.phone)+' · #'+esc(g.o.id)+'</div></div>'
+  +'<div class="rv-b"><div class="rv-bar"><i style="width:'+Math.round(S.qi/tot*100)+'%"></i></div><div class="rv-q"><div class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</div><h2 style="margin:4px 0">'+esc(g.name||g.phone)+'</h2><div class="rv-note">'+esc(g.phone)+' · '+bpOrd(g.o.id)+'</div></div>'
   +bubble(txt)
   +(!S.awaiting&&/rate\.html/.test(txt)?'<div class="rv-note">💡 '+L('In WhatsApp aspetta 2 secondi finché sotto il testo compare la scheda con la foto, poi premi Invia.','في واتساب استنى ثانيتين لحد ما يظهر الكارت بالصورة تحت النص، وبعدين اضغط إرسال.')+'</div>':'')
   +(S.awaiting?'<div class="rv-ok"><span>'+L('Hai premuto Invia in WhatsApp? Torna qui e vai avanti.','هل ضغطت «إرسال» في واتساب؟ ارجع إلى هنا وتابع.')+'</span></div>':'')+'</div>'

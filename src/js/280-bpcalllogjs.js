@@ -211,8 +211,8 @@ try{(function(){
   else if(x.st==='done'&&!x.lk)chip='<span class="cl-chip ok">✓ '+L('Gestita','تمت')+'</span>';
   var more='';
   if(OPEN[id]){
-   if(x.lk){var o=x.lk.o;more+='<div>🧾 #'+o.id+' · '+esc(sts(o.status))+' · '+money(o.total)+'</div><div class="cl-xb">'+btn('det','', '👁 '+L('Apri ordine','افتح الطلب'))+'<button type="button" class="bpwc-pb" data-pb="'+esc(r.phone)+'|'+o.id+'">⚠️ '+L('Problema','مشكلة')+'</button></div>'}
-   cm.slice(0,3).forEach(function(c){var dd=new Date(c.created_at);more+='<div>⚠️ '+dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' · '+esc(reasonName(c.reason_id))+(c.order_id?' · #'+c.order_id:'')+(c.status==='resolved'?' ✓':'')+'</div>'});
+   if(x.lk){var o=x.lk.o;more+='<div>🧾 '+bpOrd(o.id)+' · '+esc(sts(o.status))+' · '+money(o.total)+'</div><div class="cl-xb">'+btn('det','', '👁 '+L('Apri ordine','افتح الطلب'))+'<button type="button" class="bpwc-pb" data-pb="'+esc(r.phone)+'|'+o.id+'">⚠️ '+L('Problema','مشكلة')+'</button></div>'}
+   cm.slice(0,3).forEach(function(c){var dd=new Date(c.created_at);more+='<div>⚠️ '+dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' · '+esc(reasonName(c.reason_id))+(c.order_id?' · '+bpOrd(c.order_id):'')+(c.status==='resolved'?' ✓':'')+'</div>'});
    more+='<div class="cl-xb">'+btn('cmp','', '⚠️ '+L('Registra reclamo','سجّل شكوى'))+'</div>';
   }
   var acts=btn('new','cl-new'+(x.st==='todo'||x.st==='callback'?' go':''),x.st==='todo'||x.st==='callback'?'＋ '+L('Ordine','طلب'):'🧾 '+L('Nuovo ordine','طلب جديد'));

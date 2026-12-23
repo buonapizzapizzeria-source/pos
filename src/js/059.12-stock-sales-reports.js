@@ -543,7 +543,7 @@
  ((p.mods && p.mods.length) ? ' <span class="muted">' + esc(p.mods.join(', ')) + '</span>' : '') + '</div>';
  }).join('') || '<div class="muted">—</div>';
  html += '<button type="button" class="secondary btn-sm" data-bpc="back" style="margin-top:12px">← Torna agli ordini</button>' +
- '<div class="bpc-ord" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>#' + esc(oo.id) + ' · ' + esc(fmtDate(oo.created_at)) + '</strong><b style="color:var(--green)">' + euro(oo.total) + '</b></div>' +
+ '<div class="bpc-ord" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + bpOrd(oo.id) + ' · ' + esc(fmtDate(oo.created_at)) + '</strong><b style="color:var(--green)">' + euro(oo.total) + '</b></div>' +
  '<div class="muted">' + esc(oo.order_type || '') + ' · ' + esc(oo.payment_method || '') + '</div><div style="margin-top:6px;font-size:14px">' + lines + '</div></div>' +
  '<button type="button" class="green bpc-act" data-bpc="copy">📋 Copia nel carrello (con i dati del cliente)</button>' +
  '<button type="button" class="orange bpc-act" data-bpc="copy-send">⚡ Copia e invia subito in cucina</button>' +

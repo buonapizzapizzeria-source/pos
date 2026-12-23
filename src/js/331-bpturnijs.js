@@ -126,7 +126,7 @@
  function byKind(list){return ['card','cash','due'].map(function(k){var a=list.filter(function(x){return kind(x)===k});return a.length?line(L(KINDS[k][0],KINDS[k][1])+' ('+a.length+')',eur(sum(a))):''}).join('')}
  function oRow(x){
   var when=(x.day!==bizDay()?dm(x.day)+' ':'')+(x.time||'');
-  return '<div class="tn-o'+(x.evening&&!x.future?' eve':'')+'"><div><span>'+(x.evening&&!x.future?'🌙 ':'')+'<b>#'+x.id+'</b> '+E(x.name||'—')+'</span><div>'+badge(x)+'</div><small>'+(when?'⏰ '+E(when)+' · ':'')+E(x.type)+' · '+E(x.status)+(x.online?' · '+L('online da confermare','أونلاين بانتظار التأكيد'):'')+'</small></div><b>'+eur(x.total)+'</b></div>';
+  return '<div class="tn-o'+(x.evening&&!x.future?' eve':'')+'"><div><span>'+(x.evening&&!x.future?'🌙 ':'')+'<b>'+bpOrd(x.id)+'</b> '+E(x.name||'—')+'</span><div>'+badge(x)+'</div><small>'+(when?'⏰ '+E(when)+' · ':'')+E(x.type)+' · '+E(x.status)+(x.online?' · '+L('online da confermare','أونلاين بانتظار التأكيد'):'')+'</small></div><b>'+eur(x.total)+'</b></div>';
  }
  function pendHtml(list,total){
   var now=list.filter(function(x){return !x.future}),fut=list.filter(function(x){return x.future});
