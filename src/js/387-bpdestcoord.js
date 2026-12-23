@@ -144,7 +144,18 @@
  var sLast='', sT=0;
  function key(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
  function sHide(){ var e=document.getElementById('bpDidYouMean'); if(e) e.remove(); }
+ /* b38.434: una sola domanda a Google per indirizzo, condivisa tra «Intendevi» e il pannello Cliente. null = nessuna risposta */
+ var iC={};
+ function sameSt(v,r){ var k=' '+key(v)+' '; return k.indexOf(' '+key(r)+' ')>=0||key(r).split(' ').filter(function(w){ return w.length>1; }).every(function(w){ return k.indexOf(' '+w+' ')>=0; }); } /* «Felice Alchieri» = «Alchieri Felice» */
+ window.bpAddrInfo=async function(v){
+  v=String(v||'').trim(); if(v in iC) return iC[v]; var sl=shopLL(), city=''; try{ city=TemplateConfig.get('restaurant.city','')||''; }catch(e){}
+  var q=v+(/\d{5}|,/.test(v)||bpAddrTown(v)||!city?'':', '+city), d=null;
+  try{ var r=await sb.functions.invoke('geocode',{body:sl?{q:q,near:sl}:{q:q}}); if(!r||r.error||!r.data) return null; d=r.data; }catch(e){ return null; }
+  var o={found:d.lat!=null, route:d.route||'', num:d.num||'', town:d.town||'', lat:d.lat, lng:d.lng, km:d.lat!=null?kmFromShop(Number(d.lat),Number(d.lng)):null, max:sl?bpPinMaxKm(v):99};
+  o.same=!!o.route&&sameSt(v,o.route); return iC[v]=o;
+ };
  async function suggest(v){
+  if(window.bpCliente&&window.bpCliente.on()) return; /* il pannello nuovo mostra lui la correzione */
   var sl=shopLL(); if(!sl) return;
   var city=''; try{ city=TemplateConfig.get('restaurant.city','')||''; }catch(e){}
   var q=v+(/\d{5}|,/.test(v)||bpAddrTown(v)||!city?'':', '+city);
@@ -152,7 +163,7 @@
   var i=document.getElementById('address'), box=document.getElementById('addressField');
   if(!d||!d.route||!i||!box||String(i.value||'').trim()!==v) return;
   var km=kmFromShop(Number(d.lat),Number(d.lng)); if(km===null||km>bpPinMaxKm(v)) return;
-  if((' '+key(v)+' ').indexOf(' '+key(d.route)+' ')>=0) return;
+  if(sameSt(v,d.route)) return;
   var civ=(v.split(',')[0].match(/\b\d+\s*(?:\/\s*[a-z0-9]+|bis|[a-z](?![a-zà-ù]))?/i)||[])[0]||'';
   var full=d.route+(civ?' '+civ.trim():'')+(d.town?', '+d.town:'');
   sHide();

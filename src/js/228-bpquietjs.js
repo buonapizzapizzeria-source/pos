@@ -130,10 +130,8 @@
     var p = document.getElementById('bpDndBar');
     if(!quiet){ if(p) p.remove(); return; }
     if(!p){ p = document.createElement('button'); p.type = 'button'; p.id = 'bpDndBar'; p.className = 'no-print'; p.setAttribute('data-noar','1'); p.onclick = function(){ panel(); }; document.body.appendChild(p); }
-    var e = ends(), now = Date.now();
-    if(!p.dataset.since) p.dataset.since = now; /* b38.428: per intero solo per 3 secondi, poi piccola */
-    var t = (now - Number(p.dataset.since) < 3000) ? '⛔ ' + T('Non disturbare', 'عدم الإزعاج') + (e ? ' · ' + T('fino alle ', 'لحد ') + e : '') : '⛔' + (e ? ' ' + e : ''); if(p.textContent !== t) p.textContent = t;
-    if(t.length > 8 && !p.dataset.t){ p.dataset.t = 1; setTimeout(function(){ bar(); }, 3100); }
+    var e = ends();
+    var t = T('Non disturbare', 'عدم الإزعاج') + (e ? ' · ' + T('fino alle ', 'لحد ') + e : ''); if(p.title !== t){ p.title = t; p.setAttribute('aria-label', t); } /* b38.434: solo un puntino rosso */
   }
   function refresh(){
     var q = active();

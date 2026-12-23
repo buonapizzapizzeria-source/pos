@@ -46,7 +46,10 @@
   else { S(el, 'left', 'auto'); S(el, 'right', '0px'); }
  }
  function apply(el){
-  var p = all()[el.id];
+  var p = all()[el.id], H = document.documentElement.classList;
+  if(el.id === 'bpCtr' && H.contains('bp-cx-on') && !H.contains('bp-cx-w')){ /* b38.434: في السلة دايماً مطوي على الحرف، بين الصف اللي فوق والرصيف */
+   var m0 = p ? (p.m === 'F' ? (p.x > .5 ? 'R' : 'L') : p.m) : 'R', H0 = window.innerHeight, y0 = Math.max(H0 * .2, Math.min(H0 * .74, p ? p.y * H0 : H0 * .6)); if(!el.classList.contains('bpEdgeOut') || !el.hasAttribute('data-fd')) place(el, m0, 0, y0); return;
+  }
   if(!p){ if(el.__fdSet) clear(el); return; }
   var vw = window.innerWidth, vh = window.innerHeight, w = el.offsetWidth || 56, h = el.offsetHeight || 56;
   place(el, p.m, (vw - w) * (p.x || 0), (vh - h) * (p.y || 0));
