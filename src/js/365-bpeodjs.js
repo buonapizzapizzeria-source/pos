@@ -60,6 +60,9 @@
    S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left == null ? Math.max(0, Math.round(Number(d.stock) || 0)) : sv.left, est: false}
     : {start: pl ? pl.left : Math.max(0, Math.round((Number(d.stock) || 0) + sold)), knead: 0, left: Math.max(0, Math.round(Number(d.stock) || 0)), est: !pl};
   });
+  try{ /* b38.437: l'impasto scritto dal pizzaiolo oggi (gia' sommato al magazzino) */
+   var pzd = window.bpCheck ? await bpCheck.doughFor(S.day) : {}; Object.keys(pzd).forEach(function(k){ var v = S.vals[k]; if(!v || v.knead) return; v.knead = pzd[k]; if(v.est) v.start = Math.max(0, r1(num(v.start) - pzd[k])); });
+  }catch(e){ console.warn('[eod] pizzaiolo', e); }
   try{ var dr = JSON.parse(localStorage.getItem('bp_eod_draft_' + S.day) || 'null'); if(dr && dr.v) Object.keys(dr.v).forEach(function(k){ if(S.vals[k] && dr.v[k]){ ['start', 'knead', 'left'].forEach(function(f){ if(dr.v[k][f] !== undefined && dr.v[k][f] !== null) S.vals[k][f] = dr.v[k][f]; }); if(dr.v[k].est === false) S.vals[k].est = false; } }); }catch(e){} /* b38.276: bozza automatica: i numeri scritti non si perdono se esci o ricarichi */
   S.loaded = true;
  }

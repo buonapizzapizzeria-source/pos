@@ -360,7 +360,11 @@ const GEM_SCHEMA = {
   type: 'OBJECT',
   properties: {
     ordine_presente: { type: 'BOOLEAN' },
-    tipo:      { type: 'STRING', enum: ['consegna', 'ritiro'] },
+    tipo:      { type: 'STRING', enum: ['consegna', 'ritiro', 'tavolo'] }, /* b38.437: campi chiesti dal prompt ma assenti dallo schema = Google non li restituiva mai */
+    tavolo:    { type: 'INTEGER', nullable: true },
+    trascrizione: { type: 'STRING' },
+    telefono_piattaforma: { type: 'STRING' },
+    codice_verifica: { type: 'STRING' },
     orario:    { type: 'STRING', nullable: true },
     cliente:   { type: 'STRING' },
     telefono:  { type: 'STRING' },
@@ -382,6 +386,9 @@ const GEM_SCHEMA = {
           formato:   { type: 'STRING', enum: ['Normale', 'Maxi', 'Baby'] },
           is_menu:   { type: 'BOOLEAN' },
           modifiche: { type: 'STRING' },
+          nel_menu:  { type: 'BOOLEAN' },
+          detto:     { type: 'STRING' },
+          dubbio:    { type: 'BOOLEAN' },
           gusti: {
             type: 'ARRAY',
             items: {
@@ -549,7 +556,7 @@ function gemNormalizeOrder(o){
       quantity: Math.max(parseInt(r.quantita, 10) || 1, 1),
       size, menu: isMenu,
       removed: mods.rem, added: mods.add,
-      rawText: str(r.nome), confidence: 'high'
+      rawText: str(r.detto) || str(r.nome), confidence: r.dubbio === true ? 'low' : 'high'
     };
   }).filter(it => it.name);
 
@@ -682,7 +689,7 @@ function gemBuildPrompt(type){
  let menuText = '', extras = '';
  try{ menuText = gemBuildMenuText(); }catch(e){}
  try{ extras = (getAllKnownIngredients() || []).slice(0, 60).join(', '); }catch(e){}
- return `Sei un assistente AI specializzato nella gestione comande e cassa per una pizzeria italiana ("${bpBrandFull()}").
+ const __P = `Sei un assistente AI specializzato nella gestione comande e cassa per una pizzeria italiana ("${bpBrandFull()}").
 Il tuo compito è analizzare la trascrizione audio di una telefonata (o un messaggio/foto d'ordine) ed estrarre i dati esatti dell'ordine in un formato JSON strutturato.
 Il cliente parla italiano (a volte arabo o misto): se un nome proprio è in arabo, traslitteralo in lettere latine.
 
@@ -691,6 +698,11 @@ ${menuText || '(menu non disponibile)'}
 
 ### INGREDIENTI / EXTRA COMUNI (usa questi nomi per le modifiche quando possibile):
 ${extras || '(non disponibili)'}
+
+### COMPLETEZZA (b38.437):
+- Leggi/ascolta fino alla FINE e riporta OGNI prodotto, quantita', bibita, salsa e modifica. Una riga con un dubbio e' sempre meglio di una riga mancante.
+- Se non sei sicuro di un prodotto scegli la voce del menu piu' vicina, metti \`dubbio\`: true e in \`detto\` le parole originali. Se sei sicuro ometti \`dubbio\` e \`detto\`.
+- Compila tutti i dati detti anche solo una volta (nome, via, civico, telefono, orario, pagamento). Se un dato manca davvero lascialo vuoto: lo completa il gestionale.
 
 ### CONTROLLO PRELIMINARE OBBLIGATORIO (fallo PRIMA di estrarre qualsiasi dato):
 Ascolta/leggi TUTTO il contenuto e decidi: il cliente sta ordinando davvero almeno un prodotto del locale (pizza, panino, piadina, bevanda, dolce, fritto, menu...)?
@@ -794,6 +806,20 @@ Restituisci ESCLUSIVAMENTE un oggetto JSON valido con la seguente struttura:
     }
   ]
 }`;
+ return gemTrimPrompt(__P, type);
+}
+/* b38.437: ogni tipo riceve solo le regole che gli servono (meno testo = risposta piu' rapida) */
+function gemTrimPrompt(p, type){
+ try{
+  const a = p.indexOf('### ORDINI DA PIATTAFORME'), b = p.indexOf('### REGOLE SPECIFICHE PER CHIAMATE'), c = p.indexOf('### FORMATO JSON DI RISPOSTA');
+  if(a < 0 || b < a || c < b) return p;
+  const plat = type === 'image' || /deliveroo|glovo|just\s*-?\s*eat/i.test(String(__gemSrcText || ''));
+  let calls = p.slice(b, c);
+  if(type !== 'audio') calls = calls.split('\n').filter(l => !/^- (CHIAMATE|Se nella chiamata|b38\.5|`trascrizione`)/.test(l)).join('\n');
+  let mid = p.slice(a, b);
+  if(!plat){ const k = mid.split('\n').filter(l => /^- IMPASTO/.test(l)).join('\n'); mid = k ? k + '\n\n' : ''; }
+  return p.slice(0, a) + mid + calls + p.slice(c);
+ }catch(e){ return p; }
 }
 
 /* v51: se il primo modello e' lento parte un secondo in parallelo; vince la prima risposta valida */
@@ -853,6 +879,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  }
  if(type === 'text' && !String(payloadObj.text || '').trim()) throw new Error('Testo vuoto.');
 
+ __gemSrcText = type === 'text' ? String(payloadObj.text || '') : ''; /* b38.437: serve gia' al prompt */
  __gemSys = gemBuildPrompt(type);
  let parts = [{ text: type === 'text' ? 'Estrai i dati dell\'ordine dal testo seguente.' : 'Estrai i dati dell\'ordine da questo contenuto (audio, foto o messaggio).' }];
  if(type === 'image' || type === 'audio'){
@@ -867,7 +894,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  let parsed = null, lastError = '', lastKind = '', __gemDetail = '';
  const started = [];
  if(!__tick) __tick = setInterval(() => setVoiceMsg(`${__lbl} · ${Math.round((Date.now() - __t0) / 1000)}s`, ''), 1000);
- const hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 15000 : 9000, m => {
+ const hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 9000 : (type === 'image' ? 6500 : 4000), m => { /* b38.437: il secondo modello parte prima */
  started.push(m);
  __lbl = `⏳ ${modeLabel} con ` + started.map(x => `<strong>${esc(x)}</strong>`).join(' + ');
  setVoiceMsg(__lbl + '...', '');

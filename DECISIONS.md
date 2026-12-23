@@ -666,3 +666,6 @@ Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri s
 
 ## b38.436 (2026-12-22)
 شاشة المواعيد والفرن الجديدة (401-bporari).
+
+## b38.437 (2026-12-22)
+عجين النهاردة وتشيك الصبح والليل (402-bpcheck) + إصلاح خانات رد جيميناي.
