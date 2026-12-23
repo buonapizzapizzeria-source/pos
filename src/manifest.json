@@ -40,6 +40,14 @@
   {
    "type": "script",
    "files": [
+    "js/002e-bpappbase.js"
+   ],
+   "open": "<script id=\"bpAppBaseJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
     "js/002c-write-guard.js"
    ],
    "open": "<script id=\"bpWriteJs\">",
@@ -3038,8 +3046,9 @@
     "css/403-bpfornotimercss.css",
     "css/404-bpsmartcss.css",
     "css/405-bpmicallcss.css",
-   "css/406-bpnuovocss.css",
-   "css/407-bpbozzecss.css"
+    "css/406-bpnuovocss.css",
+    "css/407-bpbozzecss.css",
+    "css/408-bpappcss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3140,6 +3149,7 @@
     "js/405-bpmicall.js",
     "js/406-bpnuovo.js",
     "js/407-bpbozze.js",
+    "js/408-bpapp.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
