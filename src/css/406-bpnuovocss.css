@@ -36,6 +36,11 @@ html body #bpNv .nv-t.off:not(#_){background:#e9dfc9!important}#bpNv .nv-t.off i
 #bpNv .nv-az{width:38px;flex:none;display:flex;flex-direction:column;gap:3px}
 html body #bpNv .nv-az button:not(#_){flex:1;padding:0!important;border-radius:10px!important;font-weight:800!important;font-size:14px!important;background:#e9dfc9!important;color:#6d5a3a!important}html body #bpNv .nv-az button.on:not(#_){background:var(--d)!important;color:var(--c)!important}
 #bpNv .nv-f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none;height:54px}#bpNv .nv-f .nv-t .i{width:31px}#bpNv .nv-f .nv-t small{display:none}#bpNv .nv-f .nv-t b{font-size:14.5px!important}
+/* bibita del menu */
+#bpNv .nv-dk:empty{display:none}#bpNv .nv-dk{flex:none;grid-column:1/-1}
+html body #bpNv .nv-dkb:not(#_){display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 6px!important;border-radius:14px!important;background:var(--c)!important;color:var(--k)!important;font-size:18px!important}
+html body #bpNv .nv-dkb.ch:not(#_){background:#ffd27a!important}
+#bpNv .nv-dkb img{width:40px;height:40px;border-radius:10px;object-fit:cover;object-position:18% 50%}#bpNv .nv-dkb u{font-size:24px;text-decoration:none}#bpNv .nv-dkb b{flex:1;text-align:start;font-weight:800}#bpNv .nv-dkb i{font-style:normal;font-weight:800;font-size:15.5px;background:var(--r);color:#fff;border-radius:10px;padding:8px 14px}
 /* in mano */
 #bpNv .nv-hand0{background:var(--d);color:var(--c);display:flex;flex-direction:column;gap:9px;padding:13px;box-sizing:border-box;min-width:0}
 #bpNv .nv-hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex:none}#bpNv .nv-hd h2{margin:0;font:800 23px/1.08 NvC,'Roboto Condensed',system-ui,sans-serif!important;color:var(--c)}#bpNv .nv-hd h2.s{font-size:19px!important}#bpNv .nv-hd strong{font-weight:900!important;font-size:22px!important;line-height:1.1;color:#ffd27a;white-space:nowrap}
