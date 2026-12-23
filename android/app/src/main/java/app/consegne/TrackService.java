@@ -60,6 +60,7 @@ public class TrackService extends Service {
   private PowerManager.WakeLock wake;
   private long lastAsk = 0, lastOk = 0;
   private boolean problem = false;
+  private Location sent;
 
   static String tr(String it, String ar) { return "it".equals(lang) ? it : ar; }
 
@@ -93,6 +94,9 @@ public class TrackService extends Service {
   private void got(Location l) {
     if (l == null || !running) return;
     if (l.hasAccuracy() && l.getAccuracy() > 100 && System.currentTimeMillis() - lastOk < 10_000) return;
+    /* fermo = un invio ogni 8 s invece di 1 al secondo: la rete del telefono riposa */
+    if (sent != null && sent.distanceTo(l) < 4 && l.getSpeed() < .6f && System.currentTimeMillis() - lastOk < 8_000) return;
+    sent = l;
     if (pending.getAndSet(l) == null) net.execute(this::flush); /* sempre e solo l'ultima: niente coda se la rete e' lenta */
   }
 
