@@ -138,7 +138,7 @@
   var GP = [0, 7, 18, 34, 60, 100];
   function sp(st){ gap(GP[st.s || 0]); }
   function rv(on){ d.raw([0x1D, 0x42, on ? 1 : 0]); }
-  function sz(st, z){ z = z || st.z; var o = asg({}, [null, {f: 'B'}, {}, {h: 2}, {w: 2, h: 2}, {w: 3, h: 3}][z]); if(st.w == null || st.w >= 2) o.b = 1; return o; }
+  function sz(st, z){ z = z || st.z; var o = asg({}, [null, {f: 'B'}, {}, {h: 2}, {w: 2, h: 2}, {w: 3, h: 3}][z]); if(st.w == null || st.w >= 2 || (st.w === 0 && st.f === 'permanent-marker')) o.b = 1; return o; }
   function wOf(o){ return Math.max(6, Math.floor((o.f === 'B' ? Math.floor(cols * 4 / 3) : cols) / (o.w || 1))); }
   function rule(ch){ lh(1); d.st({}); d.put(rep(d.c(String(ch || '-').slice(0, 1)) || '-', cols)); }
   function cs(st, s){ s = String(s == null ? '' : s); return st.c === 1 ? s.toUpperCase() : (st.c === 2 ? s.toLowerCase() : (st.c === 3 ? s.toLowerCase().replace(/(^|[\s('\-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }) : s)); }
@@ -398,6 +398,17 @@
  var G = {tit: ['shop', 'titolo', 'tipo', 'ora', 'sezione', 'prima', 'dopo', 'cliente', 'totale'], nomi: ['nomeP', 'gusti', 'fornoI'], mod: ['senza', 'extra', 'nota', 'note', 'ingr'], cli: ['nome', 'indirizzo', 'telefono', 'footer']};
  var PRE = [
   ['classico', 'Classico', 'كلاسيك', function(D){ return D; }],
+  /* b38.443: scritto a mano. Senza/extra col pennarello, nomi a penna, orario e totale grandi. Con RawBT (16 KB) restano a mano prima i senza e le note */
+  ['mano', 'Scritto a mano', 'بخط الإيد', function(D){
+   var H = 'patrick-hand', M = 'permanent-marker', B = 'caveat-brush', F = function(ks, o, only){ ['r', 'k'].forEach(function(k){ if(only && only !== k) return; ks.forEach(function(q1){ D[k].st[q1] = asg({}, D[k].st[q1], o); }); }); };
+   F(['shop'], {f: B, px: 54, a: 'c', c: 3, w: 1, s: 0, e: 0}); F(['titolo'], {f: M, px: 36, a: 'c', n: 0, w: 0, u: 4, s: 0, t: 'Cucina'});
+   F(['tipo'], {f: M, px: 46, n: 1, a: 'l', j: 1, w: 0, s: 1}); F(['ora'], {f: M, px: 64, a: 'r', w: 0, t: '', s: 1}); F(['numero'], {f: H, px: 34, a: 'l', w: 2, s: 1}); F(['allergia'], {z: 4, s: 1});
+   F(['sezione'], {f: H, px: 34, n: 0, x: 5, w: 2, a: 'l', s: 2}); F(['nomeP'], {f: H, px: 46, w: 2, a: 'l', c: 3, s: 2}); F(['qta'], {n: 1}); F(['gusti'], {f: H, px: 42, w: 2, s: 0}); F(['formato'], {f: M, px: 46, n: 1, x: 0, w: 0, s: 1});
+   F(['senza'], {f: M, z: 4, px: 44, n: 1, w: 0, s: 1, u: 0}); F(['extra'], {f: M, z: 4, px: 44, n: 0, w: 0, s: 1, u: 0}); F(['nota'], {f: B, z: 4, px: 46, w: 2, u: 4, n: 0, s: 1}); F(['note'], {f: B, z: 4, px: 44, w: 2, x: 3, n: 0, s: 1});
+   F(['prima', 'dopo'], {f: M, px: 36, n: 1, w: 0, s: 2}); F(['fornoI'], {f: H, px: 42, w: 2}); F(['cliente'], {on: 0});
+   F(['nome'], {f: B, px: 58, w: 2, s: 2}, 'r'); F(['indirizzo'], {f: H, px: 42, w: 2, s: 0}); F(['telefono'], {f: H, px: 38, w: 2, s: 0, t: ''}); F(['borsa'], {f: H, px: 40, w: 2});
+   F(['pagamento'], {f: B, px: 40, w: 2, a: 'c', s: 1}); F(['totale'], {f: M, px: 58, n: 0, x: 3, w: 0, s: 1, t: 'Totale'}); F(['footer'], {f: B, px: 34, w: 1, t: 'Grazie {nome}!', s: 1}); F(['riga'], {on: 1, t: '.'});
+   D.g.d = 1; return D; }],
   ['penna', 'A penna', 'بخط القلم', function(D){ return setF(setF(D, ['senza', 'extra', 'nota', 'note'], 'patrick-hand', {k: 'b', w: 2, z: 4, px: 42}), ['note'], 'patrick-hand', {k: 'x', w: 2, z: 4, px: 42}); }],
   ['moderno', 'Moderno', 'مودرن', function(D){ setF(D, G.tit, 'bebas-neue'); setF(D, ['senza', 'extra', 'nota'], 'roboto-condensed', {k: 'b'}); setF(D, ['tipo', 'cliente'], '', {k: 'b'}); D.r.st.shop = {f: 'bebas-neue', z: 5}; return D; }],
   ['trattoria', 'Trattoria', 'تراتوريا', function(D){ setF(D, ['shop'], 'lobster', {z: 5, c: 3}); setF(D, ['footer'], 'lobster', {z: 3, t: 'Grazie {nome}!'}); setF(D, ['sezione', 'cliente', 'prima', 'dopo'], 'lobster', {k: 'u', z: 3}); setF(D, ['senza', 'extra', 'nota'], 'kalam', {k: 'b'}); setF(D, ['riga'], '', {on: 0}); return D; }],

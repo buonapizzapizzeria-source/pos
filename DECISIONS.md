@@ -684,3 +684,6 @@ Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri s
 
 ## b38.442 (2026-12-22)
 Nuovo: شغل أقل والشاشة ساكنة.
+
+## b38.443 (2026-12-22)
+قالب طباعة «بخط الإيد»، وصور المكونات والإيد بجودة عالية.
