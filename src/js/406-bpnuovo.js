@@ -88,7 +88,7 @@
  function plain(p){ var h = ''; cart.forEach(function(v, k){ if(!h && v.menu_id != null && String(v.menu_id) === String(p.id) && v.size === 'Normale' && !v.menu && !v.drink && !v.itemNote && !(v.removedIngs || []).length && !(v.addedIngs || []).length) h = k; }); return h; }
 
  function tap(p){
-  if(!p) return; var now = Date.now(), fast = now - S.lastTap < 1100; S.lastTap = now;
+  if(!p) return; S.done = false; var now = Date.now(), fast = now - S.lastTap < 1100; S.lastTap = now;
   if(off(p)){ buzz([60, 40, 60]); try{ bpFlash('⛔ ' + p.name + L(' esaurito', ' خلصان')); }catch(e){} return; }
   buzz(12);
   if(S.need && pzOk(p)){
@@ -187,7 +187,7 @@
  function b(cls, at, tx, on){ return '<button type="button" class="' + cls + (on ? ' on' : '') + '" ' + at + ' aria-pressed="' + !!on + '">' + tx + '</button>'; }
  function chip(x, on, at, ex){ return '<button type="button" class="nv-c ' + (ex ? 'e' : 'd') + (on ? ' on' : '') + (ingOff(x) ? ' so' : '') + '" ' + at + '="' + esc(x) + '" aria-pressed="' + !!on + '">' + icon(x, 36) + '<span>' + esc(x.replace(/^mozzarella di bufala$/i, 'Bufala').replace(/^salame piccante$/i, 'S. piccante').replace(/^prosciutto cotto$/i, 'Cotto').replace(/^pomodoro fresco$/i, 'Pom. fresco').replace(/^salsa /i, 'S. ')) + '</span></button>'; }
  function hand(o){
-  var it = cart.get(S.key); if(!it){ S.key = Array.from(cart.keys()).pop() || ''; it = cart.get(S.key); if(it) o = {still: true}; }
+  var it = S.done ? null : cart.get(S.key); if(!it && !S.done){ S.key = Array.from(cart.keys()).pop() || ''; it = cart.get(S.key); if(it) o = {still: true}; }
   var s = it ? (S.pend ? cp(S.pend) : spec(S.key)) : null, box = $1('.nv-hand0'); box.classList.toggle('none', !it); root.classList.toggle('empty', !it);
   if(!it){ put('.nv-hd', '<h2>' + L('Tocca un prodotto', 'دوس على أي صنف') + '</h2>'); put('.nv-opt', ''); put('.nv-big', ''); put('.nv-dk', ''); put('.nv-sz', ''); scene && (scene.id = null); drawScene(null, {}); put('.nv-q3', ''); return; }
   if(!s){ put('.nv-hd', '<h2>' + bd(it.name) + '</h2><strong>' + eu(it.price * it.qty) + '</strong>'); put('.nv-opt', '<p class="nv-none">' + L('Questa riga si modifica dal carrello', 'السطر ده بيتعدل من السلة') + '</p>'); put('.nv-big', ''); put('.nv-dk', ''); put('.nv-sz', ''); drawScene(null, {}); qtyBtn(it); return; }
@@ -211,7 +211,16 @@
   put('.nv-dk', dl ? '<button type="button" class="nv-dkb' + (it.drink && it.drink !== 'Coca' ? ' ch' : '') + '" data-dk="1">' + (di.src ? '<img alt="" src="' + esc(di.src) + '">' : '<u>🥤</u>') + '<b>' + bd(di.v) + '</b><i>' + L('Cambia', 'كامبيا') + '</i></button>' : '');
  }
  function qtyBtn(it){ put('.nv-q3', '<button type="button" data-q="-1" aria-label="' + L('Uno in meno', 'شيل واحدة') + '">−</button><b>' + it.qty + '</b><button type="button" data-q="1" aria-label="' + L('Uno in più', 'زوّد واحدة') + '">+</button>'); }
- function bar(){ var n = 0; cart.forEach(function(v){ n += Number(v.qty || 0); }); var t = 0; try{ t = cart.size ? getGrandTotal() : 0; }catch(e){} put('.nv-cart', '<span>' + L('Ordine', 'الأوردر') + ' · ' + n + ' ' + L('pz', 'قطعة') + '</span><b>' + eu(t) + '</b>'); $1('.nv-cart').disabled = !n; }
+ /* b38.447: «Fatto»: il piatto vola nell'ordine, il pannello si chiude e si continua */
+ function done(){
+  var it = cart.get(S.key); if(!it || S.need) return; var st = $1('.nv-stw'), a = st && st.getBoundingClientRect(), im = scene && scene.el.querySelector('.nv-ph img'), p = byId(it.menu_id), src = (im && im.src) || (p && photo(p)) || '', nm = it.name;
+  buzz([14, 40, 22]); S.done = true; S.key = ''; S.side = 0; S.note = false; S.all = false; draw({still: true});
+  var c = $1('.nv-cart'), z = c.getBoundingClientRect(), land = function(){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); var t = $1('.nv-in'); t.textContent = '✓ ' + nm; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); };
+  if(!src || !a || !a.width || low() || !D.body.animate) return land();
+  var f = D.createElement('img'), w = 104, x0 = a.left + a.width / 2 - w / 2, y0 = a.top + a.height / 2 - w / 2, x1 = z.left + z.width / 2 - w / 2, y1 = z.top + z.height / 2 - w / 2; f.src = src; f.alt = ''; f.className = 'nv-fly no-print'; f.style.cssText = 'left:0;top:0;width:' + w + 'px;height:' + w + 'px'; D.body.appendChild(f);
+  var an = f.animate([{transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1.15)', opacity: 1}, {transform: 'translate(' + ((x0 + x1) / 2) + 'px,' + (Math.min(y0, y1) - 46) + 'px) scale(.85)', opacity: 1, offset: .45}, {transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.2)', opacity: .5}], {duration: 400, easing: 'cubic-bezier(.45,.05,.55,1)'}); an.onfinish = function(){ f.remove(); land(); }; setTimeout(function(){ f.remove(); }, 900);
+ }
+ function bar(){ var n = 0; cart.forEach(function(v){ n += Number(v.qty || 0); }); var t = 0; try{ t = cart.size ? getGrandTotal() : 0; }catch(e){} put('.nv-cart', '<span><i class="nv-bk">🛒 </i><i class="nv-lo">' + L('Ordine', 'الأوردر') + ' · </i>' + n + '<i class="nv-lo"> ' + L('pz', 'قطعة') + '</i></span><b>' + eu(t) + '</b>'); $1('.nv-cart').disabled = !n; }
  function draw(o){ if(!ensure()) return; try{ root.dir = L('ltr', 'rtl'); wall(); hand(o || {}); bar(); if(S.open === null){ var f0 = null; try{ f0 = localStorage.getItem('bp_nv_open'); }catch(e){} S.open = f0 ? f0 === '1' : innerWidth >= 600; } root.classList.toggle('fold', !S.open); }catch(e){ try{ console.warn('[nuovo]', e); }catch(_){} } }
 
  /* ---------- struttura ---------- */
@@ -220,7 +229,7 @@
  function ensure(){
   var P = D.querySelector('#newTab>.grid>section.panel:first-child'); if(!P) return false; if(root && root.parentNode === P) return true;
   root = D.createElement('div'); root.id = 'bpNv'; root.setAttribute('data-noar', '1');
-  root.innerHTML = '<div class="nv-w"><div class="nv-top"><label class="nv-sr">' + sv('s') + '<input class="nv-q" type="search" data-nomic="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + L('Cerca: ma, diav, coca…', 'دوّر: مارج، دياف، كوكا…') + '"></label><button type="button" class="nv-mic" data-act="mic">' + sv('mic') + '<span>' + L('Parla', 'اتكلم') + '</span></button><button type="button" class="nv-sm" data-act="smart">' + sv('a') + '<span>Smart</span></button><button type="button" class="nv-mo" data-act="more" aria-label="' + L('Altro', 'المزيد') + '">' + sv('d') + '</button></div><div class="nv-vo" hidden></div><div class="nv-cats"></div><div class="nv-m"><div class="nv-g"></div><div class="nv-az"></div></div><div class="nv-f"></div></div><section class="nv-hand0" aria-label="' + L('In mano', 'في إيدك') + '"><div class="nv-hd"></div><div class="nv-stw"><div class="nv-stage"></div><div class="nv-q3"></div></div><button type="button" class="nv-fold" data-act="fold" aria-label="' + L('Apri o chiudi', 'افتح أو اقفل') + '"></button><div class="nv-row"><div class="nv-sz"></div><div class="nv-big"></div></div><div class="nv-dk"></div><div class="nv-opt"></div><button type="button" class="nv-cart" data-act="cart"></button></section><div class="nv-pop" hidden></div>';
+  root.innerHTML = '<div class="nv-w"><div class="nv-top"><label class="nv-sr">' + sv('s') + '<input class="nv-q" type="search" data-nomic="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + L('Cerca: ma, diav, coca…', 'دوّر: مارج، دياف، كوكا…') + '"></label><button type="button" class="nv-mic" data-act="mic">' + sv('mic') + '<span>' + L('Parla', 'اتكلم') + '</span></button><button type="button" class="nv-sm" data-act="smart">' + sv('a') + '<span>Smart</span></button><button type="button" class="nv-mo" data-act="more" aria-label="' + L('Altro', 'المزيد') + '">' + sv('d') + '</button></div><div class="nv-vo" hidden></div><div class="nv-cats"></div><div class="nv-m"><div class="nv-g"></div><div class="nv-az"></div></div><div class="nv-f"></div></div><section class="nv-hand0" aria-label="' + L('In mano', 'في إيدك') + '"><div class="nv-hd"></div><div class="nv-stw"><div class="nv-stage"></div><div class="nv-q3"></div></div><button type="button" class="nv-fold" data-act="fold" aria-label="' + L('Apri o chiudi', 'افتح أو اقفل') + '"></button><div class="nv-row"><div class="nv-sz"></div><div class="nv-big"></div></div><div class="nv-dk"></div><div class="nv-opt"></div><button type="button" class="nv-cart" data-act="cart"></button><button type="button" class="nv-ok" data-act="ok">✓ ' + L('Fatto', 'تمام') + '</button><span class="nv-in" aria-live="polite"></span></section><div class="nv-pop" hidden></div>';
   P.insertBefore(root, P.firstChild); root.addEventListener('click', click); root.addEventListener('input', input); root.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.classList.contains('nv-q')){ var p = S.q && search(S.q)[0]; if(p) tap(p); } if(e.key === 'Enter' && e.target.dataset.note) e.target.blur(); }); root.addEventListener('focusout', function(e){ if(e.target.dataset && e.target.dataset.note){ var v = e.target.value.trim(); S.note = false; edit(function(s){ s.note = v; }); } });
   scene = null; return true;
  }
@@ -246,6 +255,7 @@
   if(d.dk) return bpDrinkAsk(S.key, function(k){ var it = cart.get(k); if(it) S.key = k; draw({still: true}); });
   if(d.nota){ S.note = true; hand({}); var i = $1('[data-note]'); if(i) i.focus(); return; }
   if(d.old){ pop(false); return old(d.old); }
+  if(d.act === 'ok') return done();
   if(d.act === 'mic'){ buzz(12); return old('bpmMic'); } if(d.act === 'smart') return old('p64Voice'); if(d.act === 'cart') return old('p64CartBar'); if(d.act === 'fold'){ S.open = !S.open; try{ localStorage.setItem('bp_nv_open', S.open ? '1' : '0'); }catch(e){} root.classList.toggle('fold', !S.open); return; }
   if(d.ur){ pop(false); var ub = D.querySelector('#bpUR [data-' + d.ur + ']'); if(ub) ub.click(); return; }
   if(d.act === 'more') return pop($1('.nv-pop').hidden); if(d.act === 'x') return pop(false);
@@ -267,11 +277,14 @@
  function start(){
   if(!D.querySelector('#newTab>.grid>section.panel:first-child') || typeof cart === 'undefined' || !D.getElementById('bpMenu')) return setTimeout(start, 120);
   H.classList.add('bp-nv');
-  bpCartAfter(function(){ if(busy){ cs = csig(); return; } /* b38.445: le nostre modifiche non spostano «in mano» */ if(!cart.has(S.key)){ S.key = ''; S.need = 0; S.pend = null; } var k = Array.from(cart.keys()), c = csig(); if(c !== cs){ var nk = k.filter(function(x){ return (cs + ';').indexOf(';' + x + '|') < 0; }); if(nk.length) S.key = nk[nk.length - 1]; cs = c; } setTimeout(function(){ if(root) draw({still: true}); }, 0); });
+  bpCartAfter(function(){ if(busy){ cs = csig(); return; } /* b38.445: le nostre modifiche non spostano «in mano» */ if(!cart.has(S.key)){ S.key = ''; S.need = 0; S.pend = null; } var k = Array.from(cart.keys()), c = csig(); if(c !== cs){ var nk = k.filter(function(x){ return (cs + ';').indexOf(';' + x + '|') < 0; }); if(nk.length){ S.key = nk[nk.length - 1]; S.done = false; } cs = c; } setTimeout(function(){ if(root) draw({still: true}); }, 0); });
   setInterval(function(){ if(!vis()) return; voice(); if(++vt % 5) return; var mo = root && $1('.nv-mo'), hn = String(held() || ''); if(mo && (mo.getAttribute('data-n') || '') !== hn) mo.setAttribute('data-n', hn); var s = stamp(); if(s !== last){ last = s; KN.t = 0; FC.t = 0; if(root && root.dir !== L('ltr', 'rtl')){ root.remove(); root = null; } draw({still: true}); } }, 200);
+  /* trascinare giu' il pannello = Fatto (telefono) */
+  var tY = null, tX = 0; D.addEventListener('touchstart', function(e){ var t = e.target; tY = null; if(wide() || !root || !t.closest || !t.closest('#bpNv .nv-hand0') || t.closest('.nv-ch,.nv-opt')) return; tY = e.touches[0].clientY; tX = e.touches[0].clientX; }, {passive: true});
+  D.addEventListener('touchend', function(e){ if(tY == null) return; var c = e.changedTouches[0], dy = c.clientY - tY; if(dy > 70 && Math.abs(c.clientX - tX) < dy * .7) done(); tY = null; }, {passive: true});
   addEventListener('resize', function(){ setTimeout(function(){ last = ''; draw({still: true}); }, 80); });
   /* toccare una riga del carrello (tablet) = la prende «in mano» */
-  window.addEventListener('click', function(e){ if(!wide()) return; var r = e.target.closest && e.target.closest('#cart .cx-row'); if(!r || !r.__k || e.target.closest('button,input,select,.qty')) return; if(!cart.has(r.__k) || !spec(r.__k) || e.target.closest('img,.cx-ph,[data-cx]')) return; e.stopPropagation(); e.preventDefault(); S.key = r.__k; S.side = 0; S.need = 0; S.pend = null; S.all = false; buzz(8); draw({still: true}); }, true);
+  window.addEventListener('click', function(e){ if(!wide()) return; var r = e.target.closest && e.target.closest('#cart .cx-row'); if(!r || !r.__k || e.target.closest('button,input,select,.qty')) return; if(!cart.has(r.__k) || !spec(r.__k) || e.target.closest('img,.cx-ph,[data-cx]')) return; e.stopPropagation(); e.preventDefault(); S.key = r.__k; S.done = false; S.side = 0; S.need = 0; S.pend = null; S.all = false; buzz(8); draw({still: true}); }, true);
   draw({still: true}); setTimeout(function(){ ['pasta.jpg', 'salsa.webp', 'mozz.webp', 'crosta.webp', 'macchia.webp', 'mano.webp', 'mestolo.webp', 'pezzi.webp', 'ingr.webp', 'bianca.webp', 'crostab.webp'].forEach(function(f){ var i = new Image(); i.src = 'img/nv/' + f; if(i.decode) i.decode().catch(function(){}); }); }, 1500);
  }
  window.bpNuovo = {state: S, spec: spec, draw: draw, tap: tap};
