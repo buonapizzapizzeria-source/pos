@@ -383,7 +383,7 @@ function showApp(user){
  try{ if(window.__bpRtCh && window.__bpRtSb) window.__bpRtSb.removeChannel(window.__bpRtCh); }catch(e){ bpWarn(e); }
  window.__bpRtSb = sb; window.__bpRtCh = sb.channel('orders-live'); return window.__bpRtCh;
  })()
- .on('postgres_changes',{event:'*',schema:'public',table:'orders'},(payload)=>{
+ .on('postgres_changes',{event:'*',schema:'public',table:'orders'},(payload)=>{ if(window.__bpWake) __bpWake();
  if(payload.eventType === 'INSERT' && payload.new && !knownOrderIds.has(payload.new.id)){ knownOrderIds.add(payload.new.id);
  var __vis = true; try{ if(window.BP_ROLE !== 'manager'){ var __l=[payload.new]; if(window.BP_ROLE==='driver') __l=__l.filter(function(o){ return /consegna|domicilio/i.test(String(o.order_type||'')); }); if(window.bpAccFilter) __l=window.bpAccFilter(__l); __vis = __l.length>0; } }catch(e){}
  if(__vis) triggerNewOrderNotification(payload.new);

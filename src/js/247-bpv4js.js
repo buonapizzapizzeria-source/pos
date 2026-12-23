@@ -202,7 +202,7 @@
   }
   function apply(){ var c = cols(); if(c) c.style.zoom = String(st.z); label(); }
   function fit(){
-    var c = cols(); if(!visible(c)) return;
+    var c = cols(); if(!visible(c)) return; var sg = function(){ var q = c.getBoundingClientRect(); return [q.height, q.top + window.scrollY, window.innerWidth, window.innerHeight, c.style.zoom].map(function(v){ return Math.round(v) || v; }).join(); }; if(sg() === fit.s) return; /* b38.460: niente e' cambiato = niente ricalcolo */
     var reserve = window.innerWidth < 900 ? 92 : 20, z = MAX;
     c.style.zoom = String(z);
     var top = c.getBoundingClientRect().top + window.scrollY;
@@ -210,7 +210,7 @@
       c.style.zoom = String(z);
       if(top + c.getBoundingClientRect().height <= window.innerHeight - reserve) break;
     }
-    st.z = Math.round(Math.min(MAX, Math.max(MIN, z)) * 100) / 100; apply(); save();
+    st.z = Math.round(Math.min(MAX, Math.max(MIN, z)) * 100) / 100; apply(); save(); fit.s = sg();
   }
   function later(){ clearTimeout(deb); deb = setTimeout(function(){ if(st.auto) fit(); }, 250); }
   function step(d){ st.auto = false; st.z = Math.round(Math.min(MAX, Math.max(MIN, st.z + d)) * 100) / 100; apply(); save(); }
