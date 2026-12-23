@@ -1,0 +1,427 @@
+/* ===== b38.432 · «مصمّم الوصل»: محرك التصميم الشخصي (ops.receiptStyle = 'custom') =====
+   نفس كتل Ibrido (ibrBuildReceipt2 / ibrBuildKitchen في 086)، وهنا بس الترتيب والشكل والخط. أي غلطة = 086 يطبع Ibrido 1.
+   التصميم: TemplateConfig ops.receiptDesign = [JSON]. الخطوط الإضافية صور صغيرة سطر بسطر جوه نفس الميزانية، ولو الأوردر طويل ترجع نص الطابعة. */
+(function(){
+ 'use strict';
+ if(window.bpRcDesign) return;
+ var DP = window.bpDirectPrint; if(!DP) return;
+ function rep(c, n){ n = Math.max(0, n | 0); return new Array(n + 1).join(c); }
+ function asg(){ return Object.assign.apply(Object, arguments); }
+ function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+ /* ---------- خطوط: كل خط ملف في fonts/ يتحمّل لما يتطلب بس، ويتحفظ على الجهاز (Cache API) ويشتغل من غير نت. تطبيق أندرويد: موجودين جواه ---------- */
+ var FONTS = [{id: 'std', n: 'Stampante', g: 'std'}], FX = {std: FONTS[0]}, READY = {}, WAIT = {}, NORM = {};
+ 'pen:patrick-hand|Patrick Hand,caveat|Caveat,caveat-brush|Caveat Brush,kalam|Kalam,architects-daughter|Architects Daughter,shadows-into-light|Shadows Into Light,shadows-into-light-two|Shadows Two,gochi-hand|Gochi Hand,permanent-marker|Permanent Marker,indie-flower|Indie Flower,covered-by-your-grace|Covered By Your Grace,rock-salt|Rock Salt,reenie-beanie|Reenie Beanie,nothing-you-could-do|Nothing You Could Do,homemade-apple|Homemade Apple,just-another-hand|Just Another Hand,gloria-hallelujah|Gloria Hallelujah,handlee|Handlee,neucha|Neucha,nanum-pen-script|Nanum Pen,sriracha|Sriracha,mali|Mali,short-stack|Short Stack,coming-soon|Coming Soon,schoolbell|Schoolbell,walter-turncoat|Walter Turncoat,amatic-sc|Amatic SC,la-belle-aurore|La Belle Aurore,pangolin|Pangolin,gaegu|Gaegu,mansalva|Mansalva,sedgwick-ave|Sedgwick Ave,playpen-sans|Playpen Sans,grape-nuts|Grape Nuts,nanum-brush-script|Nanum Brush,zeyada|Zeyada,delius|Delius,dekko|Dekko;tit:bebas-neue|Bebas Neue,oswald|Oswald,roboto-condensed|Roboto Condensed,anton|Anton,archivo-black|Archivo Black,staatliches|Staatliches,righteous|Righteous,fjalla-one|Fjalla One,bungee|Bungee,black-ops-one|Black Ops One,alfa-slab-one|Alfa Slab One;ele:playfair-display|Playfair Display,lobster|Lobster,pacifico|Pacifico,dancing-script|Dancing Script,great-vibes|Great Vibes,satisfy|Satisfy,cinzel|Cinzel,courgette|Courgette,abril-fatface|Abril Fatface;mac:roboto-mono|Roboto Mono,courier-prime|Courier Prime,special-elite|Special Elite,inter|Inter;ar:ar-cairo|Cairo · القاهرة,ar-aref-ruqaa|Aref Ruqaa · رقعة,ar-marhey|Marhey · مرحي,ar-lemonada|Lemonada · ليمونادة,ar-reem-kufi|Reem Kufi · كوفي,ar-amiri|Amiri · أميري'.split(';').forEach(function(l){ var i = l.indexOf(':'), g = l.slice(0, i); l.slice(i + 1).split(',').forEach(function(x){ x = x.split('|'); FONTS.push(FX[x[0]] = {id: x[0], n: x[1], g: g}); }); });
+ function fam(id){ if(id === 'patrick-hand' && !READY[id] && DP.penFam()) return DP.penFam(); return READY[id] ? 'BPRc-' + id : ''; }
+ function bytes(id){
+  var u = 'fonts/' + id + '.woff2', net = function(c){ return fetch(u).then(function(r){ if(!r.ok) throw new Error('font ' + r.status); if(c) c.put(u, r.clone()).catch(function(){}); return r.arrayBuffer(); }); };
+  if(!window.caches) return net(); return caches.open('bprcfonts-v1').then(function(c){ return c.match(u).then(function(r){ return r ? r.arrayBuffer() : net(c); }); }, function(){ return net(); });
+ }
+ function load(id){
+  if(!FX[id] || id === 'std' || READY[id] || !window.FontFace) return Promise.resolve();
+  return WAIT[id] || (WAIT[id] = bytes(id).then(function(b){ return new FontFace('BPRc-' + id, b).load(); }).then(function(f){ document.fonts.add(f); READY[id] = 1; }).catch(function(){ WAIT[id] = null; }));
+ }
+ /* الخطوط أحجامها الحقيقية مختلفة: نقيس الحروف ونوحّد الحجم اللي بيتشاف */
+ function norm1(c, f){ if(NORM[f]) return NORM[f]; c.font = '100px ' + f; var X = c.measureText('x').actualBoundingBoxAscent || 50, H = c.measureText('H').actualBoundingBoxAscent || 70; return NORM[f] = Math.max(.7, Math.min(2.2, 62 / (X * .5 + H * .5))); }
+ function need(D){ var u = {}, any = false; ['r', 'k'].forEach(function(k){ var st = (D && D[k] && D[k].st) || {}; Object.keys(st).forEach(function(q){ var e = st[q]; if(e.f && e.f !== 'std') u[e.f] = 1; if(drawn(e)) any = true; }); }); if(any) u['roboto-mono'] = 1; u[(D && D.g && D.g.ar) || 'ar-cairo'] = 1; return Object.keys(u); }
+ function loadFor(D){ return Promise.all(need(D).map(load)); }
+ /* محتاج رسم (صورة) ولا الطابعة تقدر عليه بخطها */
+ function drawn(e){ return !!((e.f && e.f !== 'std') || e.i || e.px || e.ls || (e.sx && e.sx !== 100) || e.n > 1 || e.u > 1 || e.x > 1 || (e.w != null && e.w !== 1 && e.w !== 3)); }
+
+ /* ---------- أجزاء الوصل ----------
+    z 1..5 حجم سريع · px حجم حر · a l/c/r · f خط · w سماكة 0..4 · i ميل 0..3 · u خط تحت 0..4 · n خلفية 0 عادي 1 نيرو 2 رمادي 3 مفرّغ · x إطار 0..5
+    c حروف 0 زي ما هي 1 كبيرة 2 صغيرة 3 أول حرف · ls مسافة بين الحروف -2..12 · sx عرض الحرف 60..170 · s مسافة قبل 0..5 · e مسافة بعد 0..5 · j جنب اللي بعده · t كلمة تتغيّر
+    k في التعريفات اختصار: n عادي، b عريض، i نيرو، u خط تحت، x إطار */
+ var KK = {n: {w: 1, n: 0, u: 0, x: 0}, b: {w: 3, n: 0, u: 0, x: 0}, i: {w: 3, n: 1, u: 0, x: 0}, u: {w: 3, n: 0, u: 1, x: 0}, x: {w: 3, n: 0, u: 0, x: 1}};
+ function ex(e){ if(!e || !e.k) return e || {}; var o = asg({}, KK[e.k], e); delete o.k; return o; }
+ var PARTS = {
+  logo: {it: 'Logo', ar: 'اللوجو', ic: '🖼️', d: {on: 0, z: 2, a: 'c', s: 0}, only: 'z'},
+  shop: {it: 'Nome del locale', ar: 'اسم المحل', ic: '🏪', d: {z: 4, a: 'c', k: 'b', s: 0}, txt: 1},
+  shopinfo: {it: 'Indirizzo e telefono locale', ar: 'عنوان وتليفون المحل', ic: '📇', d: {on: 0, z: 1, a: 'c', k: 'n', s: 0}},
+  nofisc: {it: 'Documento non fiscale', ar: 'جملة «غير ضريبي»', ic: '📄', lock: 1, d: {z: 1, a: 'c', k: 'n', s: 0, t: 'DOCUMENTO NON FISCALE - uso interno'}, txt: 1},
+  titolo: {it: 'Titolo comanda', ar: 'عنوان ورقة المطبخ', ic: '👨‍🍳', d: {z: 3, a: 'c', k: 'i', s: 1, t: 'COMANDA CUCINA'}, txt: 1},
+  prio: {it: 'Priorità cliente', ar: 'أولوية / انتباه', ic: '⭐', lock: 1, d: {z: 3, a: 'c', k: 'i', s: 1}},
+  online: {it: 'Ordine online', ar: 'أوردر أونلاين', ic: '🌐', lock: 1, d: {z: 3, a: 'c', k: 'b', s: 0, t: '>>> ONLINE <<<'}, txt: 1},
+  tipo: {it: 'Tipo: consegna / asporto', ar: 'النوع: توصيل / استلام', ic: '🛵', d: {z: 3, a: 'c', k: 'i', s: 1}},
+  ora: {it: 'Orario', ar: 'الميعاد', ic: '⏰', d: {z: 5, a: 'c', k: 'b', s: 1, t: 'ORE'}, txt: 1},
+  numero: {it: "Numero d'ordine", ar: 'رقم الأوردر', ic: '#️⃣', d: {z: 4, a: 'l', k: 'b', s: 1}},
+  data: {it: 'Data e ora registrazione', ar: 'تاريخ التسجيل', ic: '📅', d: {on: 0, z: 1, a: 'c', k: 'n', s: 0, t: 'Registrato'}, txt: 1},
+  copia: {it: 'Avviso COPIA', ar: 'علامة «نسخة»', ic: '📑', lock: 1, d: {z: 3, a: 'c', k: 'b', s: 0, t: '*** COPIA ***'}, txt: 1},
+  promo: {it: 'Promozioni', ar: 'العروض', ic: '🎁', d: {z: 2, a: 'c', k: 'b', s: 0}},
+  allergia: {it: 'Allergie', ar: 'الحساسية', ic: '⚠️', lock: 1, min: 3, max: 4, d: {z: 3, a: 'c', k: 'b', s: 1}, noFont: 1},
+  note: {it: "Note dell'ordine", ar: 'ملاحظات الأوردر', ic: '📝', lock: 1, min: 2, d: {z: 3, a: 'l', k: 'x', s: 1, t: 'NOTE'}, txt: 1},
+  prima: {it: 'Prima del forno', ar: 'قبل الفرن', ic: '🔥', d: {z: 4, a: 'l', k: 'i', s: 2, t: 'PRIMA FORNO'}, txt: 1, max: 4},
+  prodotti: {it: 'Prodotti', ar: 'الأصناف', ic: '🍕', lock: 1, group: 1, d: {s: 0}},
+  dopo: {it: 'Dopo il forno', ar: 'بعد الفرن', ic: '🌿', d: {z: 4, a: 'l', k: 'i', s: 2, t: 'DOPO FORNO'}, txt: 1, max: 4},
+  cliente: {it: 'Titolo «Cliente»', ar: 'عنوان «الزبون»', ic: '👤', d: {z: 3, a: 'l', k: 'i', s: 2, t: 'CLIENTE'}, txt: 1, max: 4},
+  nome: {it: 'Nome cliente', ar: 'اسم الزبون', ic: '🙂', d: {z: 4, a: 'l', k: 'b', s: 0}},
+  indirizzo: {it: 'Indirizzo', ar: 'العنوان', ic: '📍', d: {z: 3, a: 'l', k: 'b', s: 0}},
+  telefono: {it: 'Telefono', ar: 'التليفون', ic: '📞', d: {z: 3, a: 'l', k: 'b', s: 0, t: 'Tel.'}, txt: 1},
+  borsa: {it: 'Controllo borsa', ar: 'مراجعة الشنطة', ic: '🛍️', d: {z: 4, a: 'l', k: 'i', s: 1, t: 'CONTROLLO BORSA'}, txt: 1, min: 2, max: 4},
+  supplementi: {it: 'Consegna, extra, sconti', ar: 'التوصيل والخصومات', ic: '➕', d: {z: 2, a: 'l', k: 'b', s: 0}},
+  pagamento: {it: 'Pagamento e resto', ar: 'الدفع والباقي', ic: '💶', d: {z: 3, a: 'c', k: 'b', s: 1}},
+  pezzi: {it: 'Totale pezzi', ar: 'عدد القطع', ic: '🔢', d: {on: 0, z: 2, a: 'l', k: 'b', s: 0, t: 'Totale articoli'}, txt: 1},
+  totale: {it: 'Totale', ar: 'الإجمالي', ic: '💰', d: {z: 4, a: 'l', k: 'i', s: 1, t: 'TOTALE'}, txt: 1},
+  qr: {it: 'QR mappa', ar: 'QR الخريطة', ic: '🔳', d: {z: 3, a: 'c', k: 'n', s: 1, t: 'Naviga:'}, txt: 1, only: 'zst'},
+  footer: {it: 'Saluto finale', ar: 'الشكر في الآخر', ic: '🙏', d: {z: 1, a: 'c', k: 'n', s: 1}, txt: 1},
+  /* جوه الأصناف */
+  sezione: {sub: 1, it: 'Titolo categoria (PIZZE…)', ar: 'عنوان القسم (PIZZE…)', ic: '🏷️', d: {z: 4, a: 'l', k: 'i', s: 2}, max: 4},
+  formato: {sub: 1, it: 'Formato MAXI / BABY', ar: 'الحجم MAXI / BABY', ic: '📏', lock: 1, d: {z: 5, a: 'c', k: 'i', s: 1}},
+  nomeP: {sub: 1, it: 'Nome del prodotto', ar: 'اسم الصنف', ic: '🍕', lock: 1, min: 2, max: 4, d: {z: 4, a: 'l', k: 'b', s: 1}, noBox: 1, noAl: 1},
+  qta: {sub: 1, it: 'Quantità', ar: 'الكمية', ic: '✖️', lock: 1, d: {k: 'i'}, only: 'k'},
+  gusti: {sub: 1, it: 'Gusti (1/2, 1/3…)', ar: 'نص ونص / تلات', ic: '➗', lock: 1, min: 2, max: 4, d: {z: 4, a: 'l', k: 'b', s: 0}, noAl: 1},
+  ingr: {sub: 1, it: 'Ingredienti della ricetta', ar: 'مكوّنات الصنف', ic: '🍅', d: {on: 0, z: 1, a: 'l', k: 'n', s: 0}, noAl: 1},
+  senza: {sub: 1, it: 'SENZA', ar: 'من غير (SENZA)', ic: '🚫', lock: 1, min: 2, max: 4, d: {z: 3, a: 'l', k: 'i', s: 1, t: 'SENZA'}, txt: 1, noAl: 1},
+  extra: {sub: 1, it: 'EXTRA', ar: 'إضافات (EXTRA)', ic: '➕', lock: 1, min: 2, max: 4, d: {z: 3, a: 'l', k: 'b', s: 1, t: ''}, txt: 1, noAl: 1},
+  nota: {sub: 1, it: 'Note del prodotto', ar: 'ملاحظة الصنف', ic: '❗', lock: 1, min: 2, max: 4, d: {z: 3, a: 'l', k: 'u', s: 1}, noAl: 1},
+  prezzo: {sub: 1, it: 'Prezzo', ar: 'السعر', ic: '💶', d: {}, only: ''},
+  unit: {sub: 1, it: 'Prezzo unitario (2 x 6,00)', ar: 'سعر الواحدة', ic: '🧮', d: {z: 1, a: 'l', k: 'n', s: 0}, noAl: 1},
+  fornoI: {sub: 1, it: 'Ingredienti forno', ar: 'مكوّنات الفرن', ic: '🧀', lock: 1, min: 2, max: 4, d: {z: 4, a: 'l', k: 'b', s: 0}, noAl: 1},
+  riga: {sub: 1, it: 'Riga tra i prodotti', ar: 'خط بين الأصناف', ic: '➖', d: {t: '.'}, only: 'l'}
+ };
+ var ORD = {
+  r: ['prio', 'logo', 'shop', 'shopinfo', 'nofisc', 'online', 'tipo', 'ora', 'numero', 'data', 'copia', 'allergia', 'note', 'prima', 'prodotti', 'dopo', 'cliente', 'nome', 'indirizzo', 'telefono', 'x0', 'borsa', 'supplementi', 'pezzi', 'pagamento', 'totale', 'qr', 'footer'],
+  k: ['prio', 'titolo', 'online', 'tipo', 'ora', 'numero', 'nome', 'promo', 'allergia', 'note', 'prima', 'prodotti', 'dopo', 'pezzi']
+ };
+ var SUBS = {r: ['sezione', 'formato', 'qta', 'nomeP', 'prezzo', 'unit', 'gusti', 'ingr', 'senza', 'extra', 'nota', 'fornoI', 'riga'], k: ['sezione', 'formato', 'qta', 'nomeP', 'gusti', 'ingr', 'senza', 'extra', 'nota', 'fornoI', 'riga']};
+ var KD = {nome: {on: 0, z: 3, a: 'c'}, pezzi: {on: 1, a: 'r', t: 'TOT'}};
+ var XD = {text: {on: 1, z: 2, a: 'c', k: 'n', s: 0}, line: {on: 1, s: 0}, space: {on: 1, z: 2, s: 0}, qr: {on: 1, z: 3, a: 'c', s: 1}};
+ function base(name){ return {v: 1, n: name || '', g: {d: 1}, r: {o: ORD.r.slice(), st: {}, x: {x0: {ty: 'line', t: '-'}}}, k: {o: ORD.k.slice(), st: {}, x: {}}}; }
+ /* تنظيف: ترتيب كامل من غير تكرار، والأجزاء الجديدة تدخل في مكانها الأصلي، والمقفول يفضل ظاهر */
+ function norm(D){
+  var B = base(D && D.n); if(!D || typeof D !== 'object') return B;
+  B.g.d = [0, 1, 2].indexOf(D.g && D.g.d) >= 0 ? D.g.d : 1; if(D.g && FX[D.g.ar] && FX[D.g.ar].g === 'ar') B.g.ar = D.g.ar;
+  ['r', 'k'].forEach(function(k){
+   var s = D[k]; if(!s || typeof s !== 'object') return;
+   var x = {}; Object.keys(s.x || {}).slice(0, 24).forEach(function(i){ var e = s.x[i]; if(/^x\d{1,3}$/.test(i) && e && XD[e.ty]) x[i] = {ty: e.ty, t: String(e.t == null ? '' : e.t).slice(0, 300), l: String(e.l || '').slice(0, 60)}; });
+   var o = [], seen = {}; (Array.isArray(s.o) ? s.o : []).forEach(function(i){ if(!seen[i] && (ORD[k].indexOf(i) >= 0 && i !== 'x0' || x[i])){ seen[i] = 1; o.push(i); } });
+   ORD[k].forEach(function(i, p){ if(i === 'x0' || seen[i]) return; var at = -1, q; for(q = p - 1; q >= 0 && at < 0; q--) at = o.indexOf(ORD[k][q]); o.splice(at + 1, 0, i); });
+   var st = {}; Object.keys(s.st || {}).forEach(function(i){
+    var e = s.st[i], P = PARTS[i] || (x[i] && {}), c = {}; if(!P || !e) return;
+    if(e.on != null && !P.lock) c.on = e.on ? 1 : 0;
+    if(e.z != null){ var z = Math.round(Number(e.z)); if(z >= 1 && z <= 5) c.z = Math.max(P.min || 1, Math.min(P.max || 5, z)); }
+    e = ex(e); if(/^[lcr]$/.test(e.a)) c.a = e.a; if(FX[e.f] && !P.noFont) c.f = e.f;
+    [['w', 0, 4], ['i', 0, 3], ['u', 0, 4], ['n', 0, 3], ['x', 0, 5], ['c', 0, 3], ['ls', -2, 12], ['sx', 60, 170], ['s', 0, 5], ['e', 0, 5], ['j', 0, 1]].forEach(function(r){ if(e[r[0]] == null || P.noFont && 'iuxn'.indexOf(r[0]) >= 0) return; var v = Math.round(Number(e[r[0]])); if(v >= r[1] && v <= r[2]) c[r[0]] = v; });
+    if(e.px && !P.noFont){ var px = Math.round(Number(e.px)); if(px >= 14 && px <= 130) c.px = Math.max([0, 0, 22, 28, 40][P.min || 1] || 0, px); }
+    if(e.t != null) c.t = String(e.t).slice(0, 200);
+    if(Object.keys(c).length) st[i] = c;
+   });
+   B[k] = {o: o, st: st, x: x};
+  });
+  return B;
+ }
+ function defOf(kind, key, D){ var X = D && D[kind].x[key]; if(X) return asg({f: 'std'}, ex(asg({k: 'n'}, XD[X.ty]))); var P = PARTS[key]; return asg({on: 1, f: 'std', a: 'l'}, ex(asg({k: 'b'}, P ? P.d : {}, kind === 'k' ? KD[key] : null))); }
+ function sty(D, kind, key){ return asg(defOf(kind, key, D), D[kind].st[key]); }
+
+ /* ---------- قراءة وحفظ ---------- */
+ var TC = window.TemplateConfig, cRaw = null, cVal = null;
+ function saved(){
+  var a = null; try{ a = TC.get('ops.receiptDesign', []); }catch(e){} var raw = Array.isArray(a) && a[0] || '';
+  if(raw !== cRaw){ cRaw = raw; cVal = null; if(raw) try{ cVal = norm(JSON.parse(raw)); loadFor(cVal); }catch(e){ cVal = null; } }
+  return cVal;
+ }
+ var draftOn = null; /* أثناء المعاينة بس */
+
+ /* ---------- الرسم ---------- */
+ function q(s){ return String(s == null ? '' : s).replace(/[`~]/g, "'"); }
+ var AR = /[\u0600-\u06FF]/, PX = [0, 22, 28, 38, 50, 76];
+ var LV = [[], ['nomeP', 'ingr', 'gusti', 'fornoI', 'borsa', 'unit', 'supplementi', 'pagamento', 'pezzi'], ['nome', 'indirizzo', 'telefono', 'footer', 'nofisc', 'shopinfo', 'data', 'numero'], ['sezione', 'prima', 'dopo', 'cliente', 'totale', 'formato'], ['titolo', 'tipo', 'ora'], ['shop', 'extra', 'promo', 'online', 'copia', 'prio'], ['note']];
+ function dropped(k, l){ for(var i = 1; i <= l && i < LV.length; i++) if(LV[i].indexOf(k) >= 0) return true; return l > 4 && /^x\d/.test(k || ''); }
+ var JOIN = ['shop', 'nofisc', 'online', 'tipo', 'ora', 'numero', 'data', 'copia', 'promo', 'nome', 'telefono', 'titolo', 'indirizzo'];
+ function draw(d, B, D, kind, x){
+  var cols = d.cols, dots = Math.min(Number(DP.cfg.dots) || 576, d.cols * (d.cols === 42 ? 13 : 12)), dens = D.g.d, curLs = -1, ST = {}, free = x.cap > 20000;
+  d.bpLvl = x.lvl || 0; var M = d.bpMarks = [], S = function(k){ return ST[k] || (ST[k] = asg(sty(D, kind, k), {_k: k})); };
+  function mark(k){ var l = M[M.length - 1]; if(!l || l.k !== k) M.push({k: k, at: d.buf.length}); }
+  function ls(n){ if(n !== curLs){ d.raw([0x1B, 0x33, n]); curLs = n; } }
+  function lh(h){ ls(h >= 3 ? [74, 76, 86][dens] : (h === 2 ? [49, 52, 62][dens] : [27, 32, 42][dens])); }
+  function gap(n){ n = Math.round(n * [.4, 1, 1.7][dens]); if(n > 0) d.gap(n); }
+  var GP = [0, 7, 18, 34, 60, 100];
+  function sp(st){ gap(GP[st.s || 0]); }
+  function rv(on){ d.raw([0x1D, 0x42, on ? 1 : 0]); }
+  function sz(st, z){ z = z || st.z; var o = asg({}, [null, {f: 'B'}, {}, {h: 2}, {w: 2, h: 2}, {w: 3, h: 3}][z]); if(st.w == null || st.w >= 2) o.b = 1; return o; }
+  function wOf(o){ return Math.max(6, Math.floor((o.f === 'B' ? Math.floor(cols * 4 / 3) : cols) / (o.w || 1))); }
+  function rule(ch){ lh(1); d.st({}); d.put(rep(d.c(String(ch || '-').slice(0, 1)) || '-', cols)); }
+  function cs(st, s){ s = String(s == null ? '' : s); return st.c === 1 ? s.toUpperCase() : (st.c === 2 ? s.toLowerCase() : (st.c === 3 ? s.toLowerCase().replace(/(^|[\s('\-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }) : s)); }
+  /* نص الطابعة: s يسار/وسط، r على اليمين */
+  function text(st, s, r, z){
+   z = z || st.z; var lead = (String(s || '').match(/^ */) || [''])[0]; s = d.c(s); r = r ? d.c(r) : ''; if(!s && !r) return;
+   var o = sz(st, z); while(r && z > 2 && s.length + r.length + 3 > wOf(o)){ z = z > 3 ? 3 : 2; o = sz(st, z); }
+   var w = wOf(o); lh(o.h || 1);
+   if(st.x){ rule('='); lh(o.h || 1); }
+   if(st.n === 1){
+    if(r) d.bar(s, r, asg(o, {pad: 1}));
+    else if(st.a === 'c') d.bar(s, '', asg(o, {c: 1}));
+    else DP.wrapText(s, w - 2, w - 2, 0).forEach(function(t){ d.bar(st.a === 'r' ? '' : t, st.a === 'r' ? t : '', asg({}, o, {pad: 1})); });
+   } else { if(st.u) o.u = 1; if(r) d.lr(s, r, o, 2); else d.p(lead + s, asg(o, {a: st.a}), lead.length); }
+   if(st.x) rule('=');
+  }
+  /* مربع مرسوم بكل التحكمات. يرجّع canvas أو null */
+  function cell(st, s, r, o, maxW){
+   var ar = AR.test(s + (r || '')), id = ar ? (D.g.ar || 'ar-cairo') : (st.f === 'std' ? 'roboto-mono' : st.f), f = fam(id); if(!f){ load(id); if(!ar) return null; f = 'Tahoma,sans-serif'; }
+   var cv = document.createElement('canvas'), c = cv.getContext('2d'), z = o.z || st.z || 2, small = dots < 400 ? .86 : 1, base = (o.z || !st.px) ? PX[z] : st.px, px = Math.max(12, Math.round(base * small * norm1(c, f) * .92)), sx = (st.sx || 100) / 100, font;
+   s = q(s).replace(/\s+/g, ' ').trim(); r = r ? q(r).trim() : '';
+   var set = function(){ font = px + 'px ' + f; c.font = font; try{ c.letterSpacing = ar ? '0px' : (st.ls || 0) + 'px'; }catch(e){} }, MW = function(t){ return c.measureText(t).width * sx; }; set();
+   var inv = st.n === 1, bx = st.x || 0, w = st.w == null ? 1 : st.w, pad = inv || st.n === 2 || bx ? Math.max(8, Math.round(base * .22)) : 3, L, mw, ind, rw, em = Math.round(base * .74), tries = 0;
+   for(;;){
+    ind = pad + (o.ic ? em + 9 : 0) + (o.qty ? MW(o.qty) + 26 : 0) + (o.ind || 0); rw = r ? MW(r) + 16 : 0; L = []; var cur = '', lim = maxW - ind - pad - 4;
+    s.split(' ').forEach(function(t1){ var t = cur ? cur + ' ' + t1 : t1; if(!cur || MW(t) <= lim - (L.length ? 0 : rw)) cur = t; else { L.push(cur); cur = t1; } }); if(cur || !L.length) L.push(cur);
+    mw = 0; L.forEach(function(t, i){ mw = Math.max(mw, MW(t) + (i ? 0 : rw)); }); if(mw <= lim + 2 || tries++ > 6) break; px = Math.max(11, Math.floor(px * Math.max(.6, lim / mw))); set();
+   }
+   var sk = [0, .12, .22, .36][st.i || 0], asc = 0, dsc = 0; L.concat(r ? [r] : [], o.qty ? [o.qty] : []).forEach(function(t){ var m = c.measureText(t); asc = Math.max(asc, m.actualBoundingBoxAscent || px); dsc = Math.max(dsc, m.actualBoundingBoxDescent || 0); });
+   var lw = [0, .4, 1, 1.9, 3.4][w] * px / 42; asc = Math.ceil(asc + lw); dsc = Math.ceil(Math.max(dsc, st.u ? px * .2 : 0) + lw); if(o.ic) asc = Math.max(asc, em);
+   var LH = asc + dsc + Math.round([1, 3, 7][dens] + px * .05), vp = inv || st.n === 2 ? Math.round(base * .12) + 3 : (bx ? 9 : 1), full = !!r || ((inv || st.n === 2 || bx) && !o.hug), W = full ? maxW : Math.min(maxW, Math.ceil(ind + mw + pad + 4 + (sk ? asc * sk : 0))), HH = Math.ceil(L.length * LH + vp * 2);
+   cv.width = W; cv.height = HH; c = cv.getContext('2d', {willReadFrequently: true}); set(); c.fillStyle = inv ? '#000' : '#fff'; c.fillRect(0, 0, W, HH);
+   if(st.n === 2){ c.fillStyle = '#000'; for(var gy = 0; gy < HH; gy += 2) for(var gx = (gy / 2 % 2) * 2; gx < W; gx += 4) c.fillRect(gx, gy, 1, 1); }
+   if(bx){ c.strokeStyle = inv ? '#fff' : '#000'; var B1 = function(k, t){ c.lineWidth = t; c.beginPath(); if(bx === 3 && c.roundRect) c.roundRect(k, k, W - 2 * k, HH - 2 * k, 14); else c.rect(k, k, W - 2 * k, HH - 2 * k); c.stroke(); };
+    if(bx === 1 || bx === 3) B1(2, 3); else if(bx === 2){ B1(1.5, 2); B1(6, 1.6); } else if(bx === 4){ c.setLineDash([10, 7]); B1(2, 3); c.setLineDash([]); } else { c.fillStyle = c.strokeStyle; c.fillRect(0, 0, W, 3); c.fillRect(0, HH - 3, W, 3); } }
+   var ink = inv ? '#fff' : '#000'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+   var wr = function(t, X, Y, col){ c.save(); c.setTransform(sx, 0, -sk, 1, X, Y); if(ar) c.direction = 'rtl'; c.textAlign = ar ? 'right' : 'left'; var X0 = ar ? c.measureText(t).width : 0;
+    if(st.n === 2){ c.strokeStyle = '#fff'; c.lineWidth = 7; c.strokeText(t, X0, 0); }
+    if(st.n === 3){ c.strokeStyle = '#000'; c.lineWidth = Math.max(2.4, lw + 2); c.strokeText(t, X0, 0); c.fillStyle = '#fff'; c.fillText(t, X0, 0); }
+    else { c.fillStyle = c.strokeStyle = col || ink; c.fillText(t, X0, 0); if(lw){ c.lineWidth = lw; c.strokeText(t, X0, 0); } } c.restore(); };
+   c.fillStyle = c.strokeStyle = ink; var y0 = vp + asc;
+   if(o.ic){ var cx = pad + em / 2, cy = vp + asc / 2 + 1, R = em / 2 - 2; c.lineWidth = Math.max(3.5, em / 7.5);
+    if(o.ic === 'no'){ c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.beginPath(); c.moveTo(cx - R * .68, cy - R * .68); c.lineTo(cx + R * .68, cy + R * .68); c.stroke(); }
+    else if(o.ic === 'plus'){ var th = em / 3.4; c.fillRect(cx - R, cy - th / 2, R * 2, th); c.fillRect(cx - th / 2, cy - R, th, R * 2); }
+    else if(o.ic === 'solo'){ c.fillRect(cx - R, cy - R * .55, R * 2, R * .4); c.fillRect(cx - R, cy + R * .2, R * 2, R * .4); }
+    else { c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.fillRect(cx - 2.5, cy - R * .6, 5, R * .75); c.fillRect(cx - 2.5, cy + R * .35, 5, 5); } }
+   if(o.qty){ var qw = MW(o.qty) + 16, X2 = pad + (o.ic ? em + 9 : 0); if(o.qInv){ c.fillStyle = inv ? '#fff' : '#000'; c.fillRect(X2 - 3, vp, qw, asc + dsc); } wr(o.qty, X2 + 5, y0, o.qInv ? (inv ? '#000' : '#fff') : ink); }
+   L.forEach(function(t, i){
+    var tw = MW(t), X = ind, Y = y0 + LH * i, av = full ? W : W - (sk ? asc * sk : 0); if(!r && !o.ic && !o.qty){ if(st.a === 'c') X = (av - tw) / 2; else if(st.a === 'r' || ar && st.a !== 'l') X = av - pad - tw; }
+    wr(t, X, Y);
+    if(st.u && st.n !== 2){ c.fillStyle = c.strokeStyle = ink; var uy = Y + Math.max(4, px * .1), tk = Math.max(2, px / 18); if(st.u === 1) c.fillRect(X, uy, tw, tk); else if(st.u === 2){ c.fillRect(X, uy, tw, 2); c.fillRect(X, uy + 4, tw, 2); } else if(st.u === 3){ for(var ux = X; ux < X + tw; ux += 8) c.fillRect(ux, uy, 4, tk + 1); } else { c.lineWidth = 2; c.beginPath(); for(ux = 0; ux <= tw; ux += 2) c[ux ? 'lineTo' : 'moveTo'](X + ux, uy + 2 + Math.sin(ux / 4) * 2.4); c.stroke(); } }
+   });
+   if(r) wr(r, W - pad - MW(r) - 2, y0);
+   cv.L = L; cv.ar = ar; return cv;
+  }
+  /* canvas → GS v 0. من غير حد (التطبيق/USB) = دقة كاملة؛ RawBT = نص الارتفاع والطابعة تضاعفه */
+  function emit(cv, a, over){
+   var W0 = cv.width, W = Math.ceil(W0 / 8) * 8, HH = cv.height, p = cv.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, W0, HH).data, bpr = W >> 3, half = !free && HH >= 26 && !cv.fine, n = half ? Math.ceil(HH / 2) : HH, out = [], top = -1, bot = 0, y, b, k, v;
+   var row = function(yy, bb){ v = 0; if(yy < HH) for(k = 0; k < 8; k++){ var X = bb * 8 + k; if(X < W0 && p[(yy * W0 + X) * 4] < (cv.thin ? 90 : 140)) v |= 128 >> k; } return v; };
+   for(y = 0; y < n; y++){ var any = 0; for(b = 0; b < bpr; b++){ var q1 = half ? (cv.inv ? row(y * 2, b) & row(Math.min(HH - 1, y * 2 + 1), b) : row(y * 2, b) | row(y * 2 + 1, b)) : row(y, b); out.push(q1); any |= q1; } if(any){ if(top < 0) top = y; bot = y; } }
+   if(top < 0) return true; out = out.slice(top * bpr, (bot + 1) * bpr); n = bot - top + 1;
+   if(!over && (d._penB || 0) + out.length > x.cap + 1200){ d._penFail = true; return false; }
+   d._penB = (d._penB || 0) + out.length; ls([4, 7, 12][dens]); d.st({a: a});
+   for(y = 0; y < n; y += 240){ var hh = Math.min(240, n - y); d.raw([0x1D, 0x76, 0x30, half ? 2 : 0, bpr & 255, bpr >> 8, hh & 255, hh >> 8].concat(out.slice(y * bpr, (y + hh) * bpr))); }
+   d.raw([0x0A]); return true;
+  }
+  /* false = ارجع لنص الطابعة */
+  function img(st, s, r, o){
+   o = o || {}; var ar = AR.test(s + (r || '')); if(!ar && !drawn(st)) return false;
+   if(!ar && x.lvl && dropped(st._k, x.lvl)) return false; if(!ar && (x.cap <= 0 || (d._penB || 0) > x.cap)){ d._penFail = true; return false; }
+   var cv = cell(st, s, r, o, dots); if(!cv) return false; /* الخط لسه بيتحمّل: نص الطابعة المرة دي */
+   cv.inv = st.n === 1; cv.fine = st.n === 2; cv.thin = st.w === 0;
+   if(!emit(cv, cv.width >= dots - 8 || o.ic || o.qty ? 'l' : st.a, ar)) return false;
+   cv.L.forEach(function(t, i){ d.pv.push((o.qty && !i ? o.qty + ' ' : '') + t + (r && !i ? '  ' + r : '')); }); return true;
+  }
+  function line(st, s, r, o){ s = q(cs(st, s)); if(!s && !r) return; if(!img(st, s, r, o)) text(st, s, r, o && o.z); }
+
+  var o1 = x.o || {}, vars = {};
+  try{ vars = {nome: o1.customer_name || '', totale: Number(o1.total || 0).toFixed(2).replace('.', ','), numero: ''}; }catch(e){}
+  function fill(t){ return String(t || '').replace(/\{(nome|numero|totale|ora|data)\}/g, function(_, k){ return vars[k] || ''; }).replace(/\s+([!.,])/g, '$1'); }
+  var Z = {}; B.forEach(function(b){ (Z[b.z] = Z[b.z] || []).push(b); });
+  if(Z.numero) vars.numero = Z.numero[0].id; if(Z.ora) vars.ora = String(Z.ora[0].s).replace(/^ORE\s+/, ''); if(Z.data) vars.data = String(Z.data[0].s).replace(/^\S+\s/, '').slice(0, 10);
+
+  function forno(b, key){
+   var st = S(key), fi = S('fornoI'); mark(key); sp(st); line(st, st.t || b.head, String(b.n)); gap(3);
+   b.G.forEach(function(g){
+    mark('fornoI'); var bg = d.c(q(g.big)), sm = d.c(q(g.small)), o = sz(fi), w = o.w || 1;
+    if(!drawn(fi) && bg.length * w + 1 + sm.length <= cols){ lh(o.h || 1); d.st(o); d.put(bg, true); d.st({f: 'B'}); d.put(' ' + sm); }
+    else { line(fi, g.big); lh(1); d.p('  ' + sm, {f: 'B'}); }
+   });
+   mark(key); rule('-');
+  }
+  function item(b){
+   var st = S('nomeP'), Q = S('qta'), pr = S('prezzo').on ? String(b.price || '').trim() : '', nm = q(b.name).toUpperCase(), desc = q(b.desc || ''), menu = /^MENU\b/.test(desc); if(menu) desc = desc.replace(/^MENU\s*/, '');
+   mark('nomeP'); sp(st);
+   var qi = Q.n === 1, qs = b.qty + (qi ? '' : 'x'); nm = st.c ? cs(st, b.name) : nm;
+   if(img(asg({}, st, {a: 'l'}), q(nm) + (desc ? ' ' + desc : ''), pr, {qty: qs, qInv: qi, soft: 1})){}
+   else {
+    var o = sz(st), w = o.w || 1, qo = asg({}, o, {b: Q.w > 1 ? 1 : 0}), W2 = Math.floor(cols / w), bd = qi ? ' ' + b.qty + ' ' : qs, ind = bd.length + 1, LL = DP.wrapText(d.c(nm), Math.max(6, W2 - ind), Math.max(6, W2 - ind), 0), done = false; desc = d.c(desc); lh(o.h || 1);
+    LL.forEach(function(t, i){
+     if(!i){ d.st(qo); if(qi) rv(1); d.put(bd, true); if(qi) rv(0); d.st(o); d.put(' ', true); } else { d.st(o); d.put(rep(' ', ind), true); }
+     var used = (ind + t.length) * w; if(i < LL.length - 1){ d.put(t); return; }
+     if(used + (desc ? 1 + desc.length : 0) + (pr ? pr.length + 1 : 0) <= cols){ d.put(t, true); d.st({b: 1}); d.put((desc ? ' ' + desc : '') + (pr ? rep(' ', cols - used - (desc ? 1 + desc.length : 0) - pr.length) + pr : '')); done = true; }
+     else { d.put(t); if(desc){ d.st({b: 1}); var dl = rep(' ', ind * w) + desc, ok = pr && dl.length + pr.length < cols; d.put(ok ? dl + rep(' ', cols - dl.length - pr.length) + pr : dl); done = !!ok; } }
+    });
+    if(!done && pr){ lh(1); d.st({a: 'r', b: 1}); d.put(pr); }
+   }
+   if(menu){ gap(3); lh(2); d.st({b: 1, w: 2, h: 2}); d.put('   ', true); rv(1); d.put(' MENU ', true); rv(0); d.put(''); }
+   var ig = S('ingr'); if(ig.on && b.ing && b.ing.length){ mark('ingr'); sp(ig); line(ig, '    ' + b.ing.join(', '), '', {soft: 1, ind: 40}); }
+  }
+  function sign(b){
+   var key = b.tag === 'SENZA' || b.tag === 'SOLO' ? 'senza' : (b.tag === 'EXTRA' ? 'extra' : 'nota'), st = S(key), body = String(b.s), up;
+   if(b.tag === 'SENZA') body = body.replace(/^SENZA\s+/, ''); var lab = b.tag === 'SENZA' ? (st.t || 'SENZA') : (b.tag === 'EXTRA' ? st.t : '');
+   if(b.dng) st = asg({}, st, {z: Math.max(4, st.z)});
+   mark(key); sp(st);
+   if(img(asg({}, st, {a: 'l'}), cs(st, (lab ? lab.charAt(0) + lab.slice(1).toLowerCase() + ' ' : '') + body), '', {hug: 1, ic: {SENZA: 'no', EXTRA: 'plus', SOLO: 'solo'}[b.tag] || 'bang'})) return;
+   up = d.c(q((lab ? lab + ' ' : '') + body).toUpperCase());
+   var o = sz(st), w = o.w || 1, W = Math.floor(cols / w), mk = b.mk, inn = w > 1 ? 1 : 4, avail = Math.max(6, W - inn - mk.length - 3 - (b.dng ? 2 : 0)), LL = DP.wrapText(up, avail, avail, 0), inv = st.n === 1, und = st.u > 0; o.b = 1; lh(o.h || 1);
+   LL.forEach(function(t, i){
+    d.st(o); d.put(rep(' ', inn), true); if(inv) rv(1);
+    DP.putMarks(d, ' ' + (i ? rep(' ', mk.length) : mk) + ' ' + (b.dng && mk !== '`' ? (i ? '  ' : '` ') : ''), true);
+    if(und) d.st(asg({}, o, {u: 1})); d.put(t, true); if(und) d.st(o); if(inv){ d.put(' ', true); rv(0); } d.put('');
+   });
+  }
+  function product(b){
+   if(b.z === 'dopo') return forno(b, 'dopo');
+   switch(b.k){
+    case 'sec': mark('sezione'); sp(S('sezione')); if(S('sezione').on) line(S('sezione'), b.title, String(b.n)); gap(3); break;
+    case 'item': item(b); break;
+    case 'size': mark('formato'); sp(S('formato')); line(S('formato'), b.s); break;
+    case 'gusto': mark('gusti'); sp(S('gusti')); line(S('gusti'), b.s, '', {soft: 1}); break;
+    case 'sign': sign(b); break;
+    case 'sub': if(b.big){ mark('nomeP'); line(asg({}, S('nomeP'), {a: 'l'}), b.s, '', {soft: 1}); } else if(S('unit').on){ mark('unit'); line(S('unit'), '   ' + b.s); } break;
+    case 'big': mark('nomeP'); gap(4); line(asg({}, S('nomeP'), {a: 'l'}), b.s); break;
+    case 'dot': if(S('riga').on){ mark('riga'); deco(S('riga').t || '.'); } break;
+    case 'lr': mark('supplementi'); text({z: 2, w: 3, a: 'l'}, q(b.l), b.r); break;
+    default: if(b.s) text({z: 2, w: 3, a: 'c'}, q(b.s));
+   }
+  }
+  var H = {
+   logo: function(st){ var L = null; try{ L = window.bpShop.logoRaster([0, 110, 170, 220, 260, 300][st.z] * (dots < 400 ? .7 : 1) | 0); }catch(e){} if(!L) return; d.st({a: st.a}); L.bands.forEach(function(b){ d.raw(Array.from(b)); }); d.pv.push('[ LOGO ]'); },
+   shop: function(st, a){ line(st, st.t || a[0].s); },
+   ora: function(st, a){ var s = String(a[0].s), h = /^ORE\s/.test(s); line(st, h ? ((st.t == null ? 'ORE' : st.t) + ' ' + s.replace(/^ORE\s+/, '')).trim() : s, '', {z: h ? 0 : (st.px ? 0 : Math.min(4, st.z))}); },
+   numero: function(st, a){ var b = a[0]; if(!b.right || st.a !== 'l'){ line(st, b.id + (b.right ? '  ' + b.right : '')); return; } if(drawn(st) || st.n) return line(st, b.id, b.right);
+    var o = sz(st), L = d.c(b.id), R = d.c(b.right), w = o.w || 1; if(L.length * w + R.length + 1 > cols || o.f){ return text(st, L, R); } lh(o.h || 1); if(st.x) rule('='); d.st(o); d.put(L, true); d.st({b: 1, h: Math.min(2, o.h || 1)}); d.put(rep(' ', cols - L.length * w - R.length) + R); if(st.x) rule('='); },
+   data: function(st, a){ line(st, String(a[0].s).replace(/^\S+/, st.t == null ? 'Registrato' : st.t).trim()); },
+   allergia: function(st, a){ var o = sz(st), t = '` ' + d.c(q(a[0].s).toUpperCase()) + ' `', w = wOf(o); o.b = 1; lh(o.h || 1); if(t.length > w) DP.wrapText(d.c(q(a[0].s).toUpperCase()), w - 4, w - 4, 0).forEach(function(l){ lineMk('` ' + l + ' `', o, w); }); else lineMk(t, o, w); },
+   note: function(st, a){ var s = (a[0].lines || [])[0]; s = s ? s.s : ''; var x1 = st.x === 1 && !drawn(st); if(x1){ rule('='); } if(st.t) text({z: Math.min(3, Math.max(2, st.z)), w: 3, n: x1 ? 1 : 0, a: st.a}, st.t); line(asg({}, st, x1 ? {x: 0} : null), s, ''); if(x1) rule('='); },
+   prima: function(st, a){ forno(a[0], 'prima'); }, dopo: function(st, a){ forno(a[0], 'dopo'); },
+   cliente: function(st, a){ var b = a[0]; if(b.k === 'cbar') line(st, st.t || 'CLIENTE', st.a === 'l' ? b.r : ''); },
+   telefono: function(st, a){ line(st, String(a[0].s).replace(/^Tel\./, st.t == null ? 'Tel.' : st.t).trim()); },
+   borsa: function(st, a){
+    if(st.t) line(asg({}, st, {a: 'c', px: 0, z: 3}), st.t);
+    a[0].arr.forEach(function(it){ if(img(asg({}, st, {a: 'l', n: 0, x: 0, u: 0}), '[  ] ' + (it.n ? it.n + ' ' : '') + it.lab, '', {soft: 1})) return;
+     var o = sz({z: st.z, w: 3}), num = it.n ? ' ' + it.n + ' ' : '', lim = Math.max(6, wOf(o) - 5 - num.length); lh(o.h || 1);
+     DP.wrapText(d.c(q(it.lab)), lim, lim, 0).forEach(function(t, k){ d.st(o); if(!k){ d.put('[ ] ', true); if(num){ rv(1); d.put(num, true); rv(0); } d.put(' ' + t); } else d.put(rep(' ', 5 + num.length) + t); }); });
+    rule('-'); },
+   supplementi: function(st, a){ a.forEach(function(b){ line(st, b.l, b.r); }); },
+   pagamento: function(st, a){ var b = a[0], L = b.lines ? b.lines.map(function(l){ return l.s; }) : [b.s]; L.forEach(function(s, i){ line(st, s, '', {z: i ? Math.max(2, Math.min(3, st.z - 1)) : (s === 'PAGATO' && !st.px ? Math.min(5, st.z + 1) : 0)}); }); },
+   pezzi: function(st, a){ var b = a[0]; if(kind === 'k') line(st, (st.t || 'TOT') + ' ' + String(b.s).replace(/^TOT\s*/, '')); else line(st, st.t || b.l, b.r); },
+   totale: function(st, a){ if(st.a === 'l') line(st, st.t || 'TOTALE', a[0].r); else line(st, (st.t || 'TOTALE') + '  ' + a[0].r); },
+   qr: function(st, a){ qr(st, a[0].url, st.t); },
+   footer: function(st, a){ if(st.t) line(st, fill(st.t)); else a.forEach(function(b){ line(st, b.s); }); }
+  };
+  function qr(st, url, t){ if(t) text({z: 2, w: 1, a: st.a}, t); var n = [0, 3, 4, 6, 7, 9][st.z] || 6; if(dots < 400) n = Math.min(6, n); try{ d.qrCode(url, n); }catch(e){} d.st({}); gap(8); }
+  function lineMk(t, o, w){ d.st(o); d.put(rep(' ', Math.floor((w - t.length) / 2)), true); DP.putMarks(d, t); }
+
+  DP.defMarks(d);
+  var O = D[kind].o, inl = O[O.indexOf('prodotti') + 1] === 'dopo';
+  /* كلام الجزء في سطر واحد (للي ينفع يتحط جنب جاره) */
+  function one(key){ var X = D[kind].x[key], st = S(key), a = Z[key]; if(!st.on) return ''; if(X) return X.ty === 'text' ? fill(X.t).replace(/\n/g, ' ') : ''; if(!a || !a.length || JOIN.indexOf(key) < 0) return ''; var b = a[0], s = String(b.s || b.id || b.l || '');
+   if(key === 'ora') return /^ORE\s/.test(s) ? ((st.t == null ? 'ORE' : st.t) + s.slice(3)).trim() : s; if(key === 'telefono') return s.replace(/^Tel\./, st.t == null ? 'Tel.' : st.t).trim(); if(key === 'data') return s.replace(/^\S+/, st.t).trim(); return key === 'shop' && st.t ? st.t : s; }
+  function pair(k1, k2){
+   var a = one(k1), b = one(k2); if(x.lvl > 3 || !a || !b || x.cap <= 0) return false; var s1 = S(k1), s2 = S(k2), c1 = cell(asg({}, s1), cs(s1, a), '', {hug: 1}, dots * .64 | 0); if(!c1) return false;
+   var c2 = cell(asg({}, s2), cs(s2, b), '', {hug: 1}, dots - c1.width - 12); if(!c2) return false;
+   var cv = document.createElement('canvas'), h = Math.max(c1.height, c2.height), c; cv.width = dots; cv.height = h; c = cv.getContext('2d', {willReadFrequently: true}); c.fillStyle = '#fff'; c.fillRect(0, 0, dots, h); c.drawImage(c1, 0, (h - c1.height) >> 1); c.drawImage(c2, dots - c2.width, (h - c2.height) >> 1); cv.fine = s1.n === 2 || s2.n === 2;
+   mark(k1); sp(s1); M.push({k: k2, at: d.buf.length, half: 1}); if(!emit(cv, 'l')) return false; d.pv.push(a + '   ' + b); if(s2.e) gap(GP[s2.e]); return true;
+  }
+  /* خطوط فاصلة: حرف طابعة، أو مرسومة (d1..d8) */
+  function deco(t, st){
+   if(!/^d\d$/.test(t) || x.cap <= 0) return rule(/^d\d$/.test(t) ? '-' : t);
+   var cv = document.createElement('canvas'), c, W = dots, i, H1 = 18; cv.width = W; cv.height = H1; c = cv.getContext('2d', {willReadFrequently: true}); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H1); c.fillStyle = c.strokeStyle = '#000'; c.lineWidth = 2.5; cv.fine = 1;
+   if(t === 'd1') c.fillRect(0, 8, W, 2); else if(t === 'd2') c.fillRect(0, 6, W, 6); else if(t === 'd3'){ c.fillRect(0, 5, W, 2); c.fillRect(0, 11, W, 2); }
+   else if(t === 'd4'){ c.beginPath(); for(i = 0; i <= W; i += 2) c[i ? 'lineTo' : 'moveTo'](i, 9 + Math.sin(i / 9) * 5.5); c.stroke(); }
+   else if(t === 'd5'){ c.beginPath(); for(i = 0; i <= W; i += 12) c[i ? 'lineTo' : 'moveTo'](i, (i / 12) % 2 ? 3 : 15); c.stroke(); }
+   else if(t === 'd6'){ for(i = 8; i < W; i += 18){ c.beginPath(); c.arc(i, 9, 3.4, 0, 7); c.fill(); } }
+   else if(t === 'd7'){ for(i = 0; i < W; i += 26) c.fillRect(i, 7, 16, 4); }
+   else { c.fillRect(0, 8, W / 2 - 34, 2); c.fillRect(W / 2 + 34, 8, W / 2 - 34, 2); [-18, 0, 18].forEach(function(k){ c.save(); c.translate(W / 2 + k, 9); c.rotate(Math.PI / 4); c.fillRect(-4.5, -4.5, 9, 9); c.restore(); }); }
+   if(!emit(cv, 'l')) rule('-');
+  }
+  var skip = '';
+  O.forEach(function(key, oi){
+   if(skip === key){ skip = ''; return; }
+   var X = D[kind].x[key], st = S(key); if(!st.on) return;
+   if(st.j && O[oi + 1] && pair(key, O[oi + 1])){ skip = O[oi + 1]; return; }
+   if(X){
+    mark(key); sp(st);
+    if(X.ty === 'line') deco(X.t || '-', st); else if(X.ty === 'space') d.gap([0, 12, 28, 50, 80, 120][st.z]);
+    else if(X.ty === 'qr'){ if(X.t) qr(st, X.t, X.l); } else String(fill(X.t)).split('\n').forEach(function(t){ line(st, t); });
+    return;
+   }
+   if(key === 'prodotti'){ B.forEach(function(b){ if(b.z === 'prodotti' || (b.z === 'dopo' && inl && S('dopo').on)) product(b); }); return; }
+   if(key === 'dopo' && inl) return;
+   var a = Z[key]; if(!a || !a.length) return;
+   if(key !== 'prima' && key !== 'dopo'){ mark(key); sp(st); }
+   if(H[key]) H[key](st, a);
+   else a.forEach(function(b){ line(st, PARTS[key] && PARTS[key].txt && st.t ? st.t : (b.s || b.l || ''), ''); });
+   if(st.e) gap(GP[st.e]);
+  });
+  ls(40); d.raw([0x1B, 0x32]); M.push({k: '', at: d.buf.length});
+ }
+
+ /* ---------- معاينة حقيقية: قارئ ESC/POS يرسم نفس البايتات اللي رايحة للطابعة ---------- */
+ var RT = null;
+ function tbl(cp){ if(RT && RT.cp === cp) return RT; RT = {cp: cp}; 'àèéìòùÀÈÉÌÒÙáíóúñÑçÇäöüÄÖÜßâêîôû€°£'.split('').forEach(function(c){ try{ var b = window.encodeEscPosText(c, cp); if(b.length === 1) RT[b[0]] = c; }catch(e){} }); return RT; }
+ function raster(buf, dots, marks){
+  var cv = raster.c || (raster.c = document.createElement('canvas')), MH = 9000, x, i = 0, y = 6, T = tbl(DP.cfg.cp), U = {}, uOn = 0, L = [], s0 = {a: 0, b: 0, w: 1, h: 1, r: 0, f: 0, u: 0}, s = asg({}, s0), lsp = 30, csp = 0, qrs = 6, ys = [], mi = 0;
+  cv.width = dots; cv.height = MH; x = cv.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, dots, MH);
+  var F = {0: ['bold 20px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', '20px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', 12, 24, 19], 1: ['bold 15px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', '15px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', 9, 17, 13]}, mw = {};
+  function flush(feed){
+   var W = 0, h = 0; L.forEach(function(g){ W += g.cw; h = Math.max(h, g.ch); }); var X = s.a === 1 ? Math.max(0, (dots - W) / 2) : (s.a === 2 ? Math.max(0, dots - W) : 0);
+   L.forEach(function(g){
+    var ty = y + h - g.ch; x.fillStyle = g.r ? '#000' : '#fff'; if(g.r) x.fillRect(X, ty, g.cw, g.ch); x.fillStyle = g.r ? '#fff' : '#000';
+    if(g.g){ for(var c = 0; c < 12; c++) for(var b = 0; b < 24; b++) if(g.g[c * 3 + (b >> 3)] & (128 >> (b & 7))) x.fillRect(X + c * g.w, ty + b * g.h, g.w, g.h); }
+    else if(g.c !== ' '){ var f = F[g.f], fn = f[g.b ? 0 : 1]; x.font = fn; var m = mw[fn] || (mw[fn] = x.measureText('M').width); x.setTransform(f[2] / m * g.w, 0, 0, g.h, X, ty + f[4] * g.h); x.fillText(g.c, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); }
+    if(g.u) x.fillRect(X, ty + g.ch - 2, g.cw, 2);
+    X += g.cw;
+   });
+   if(feed) y += Math.max(h, lsp); else y += h; L = [];
+  }
+  while(i < buf.length && y < MH - 400){
+   while(marks && mi < marks.length && i >= marks[mi].at){ ys.push({k: marks[mi].k, y: y}); mi++; }
+   var c = buf[i], n = buf[i + 1], v = buf[i + 2];
+   if(c === 0x1B){
+    if(n === 0x40){ s = asg({}, s0); lsp = 30; csp = 0; i += 2; } else if(n === 0x61){ s.a = v; i += 3; } else if(n === 0x45){ s.b = v; i += 3; } else if(n === 0x4D){ s.f = v & 1; i += 3; } else if(n === 0x2D){ s.u = v; i += 3; }
+    else if(n === 0x20){ csp = v; i += 3; } else if(n === 0x4A){ if(L.length) flush(0); y += v; i += 3; } else if(n === 0x33){ lsp = v; i += 3; } else if(n === 0x32){ lsp = 30; i += 2; } else if(n === 0x64){ y += v * lsp; i += 3; } else if(n === 0x25){ uOn = v; i += 3; }
+    else if(n === 0x26){ var c1 = buf[i + 3], c2 = buf[i + 4], p = i + 5; for(; c1 <= c2; c1++){ var nx = buf[p]; U[c1] = buf.slice(p + 1, p + 1 + nx * 3); p += 1 + nx * 3; } i = p; }
+    else i += 3;
+   } else if(c === 0x1C) i += 2;
+   else if(c === 0x1D){
+    if(n === 0x21){ s.w = (v >> 4) + 1; s.h = (v & 15) + 1; i += 3; } else if(n === 0x42){ s.r = v; i += 3; }
+    else if(n === 0x56){ y += 10; i += 4; }
+    else if(n === 0x76){ var m2 = buf[i + 3], bw = buf[i + 4] + buf[i + 5] * 256, bh = buf[i + 6] + buf[i + 7] * 256, o = i + 8, vs = m2 & 2 ? 2 : 1, hs = m2 & 1 ? 2 : 1, X0 = s.a === 1 ? (dots - bw * 8 * hs) >> 1 : (s.a === 2 ? dots - bw * 8 * hs : 0); x.fillStyle = '#000';
+     for(var ry = 0; ry < bh; ry++){ var run = -1, bx; for(bx = 0; bx <= bw * 8; bx++){ var on = bx < bw * 8 && (buf[o + ry * bw + (bx >> 3)] & (128 >> (bx & 7))); if(on && run < 0) run = bx; else if(!on && run >= 0){ x.fillRect(X0 + run * hs, y + ry * vs, (bx - run) * hs, vs); run = -1; } } }
+     y += bh * vs; i = o + bw * bh; }
+    else if(n === 0x28){ var pl = buf[i + 3] + buf[i + 4] * 256, fnn = buf[i + 6]; if(fnn === 67) qrs = buf[i + 7]; if(fnn === 81){ var N = 33, w = N * qrs, X1 = s.a === 1 ? (dots - w) >> 1 : (s.a === 2 ? dots - w : 0), a, b2; x.fillStyle = '#000'; for(a = 0; a < N; a++) for(b2 = 0; b2 < N; b2++){ var fr = function(p, q2){ var u = a - p, z = b2 - q2; if(u < 0 || z < 0 || u > 6 || z > 6) return null; return u === 0 || z === 0 || u === 6 || z === 6 || (u > 1 && u < 5 && z > 1 && z < 5); }, k3 = fr(0, 0); if(k3 === null) k3 = fr(0, N - 7); if(k3 === null) k3 = fr(N - 7, 0); if(k3 === null) k3 = ((a * 7 + b2 * 13 + a * b2) % 5) < 2; if(k3) x.fillRect(X1 + b2 * qrs, y + a * qrs, qrs, qrs); } y += w; } i += 5 + pl; }
+    else i += 3;
+   } else if(c === 0x0A){ flush(1); i++; }
+   else { var ff = F[s.f], ch = c < 128 ? String.fromCharCode(c) : (T[c] || '?'), cw = (ff[2] + csp) * s.w, tot = L.reduce(function(q3, g){ return q3 + g.cw; }, 0); if(tot + cw > dots + 1) flush(1); L.push({c: ch, g: uOn && U[c] ? U[c] : null, cw: cw, ch: ff[3] * s.h, w: s.w, h: s.h, r: s.r, b: s.b, f: s.f, u: s.u}); i++; }
+  }
+  while(marks && mi < marks.length){ ys.push({k: marks[mi].k, y: y}); mi++; }
+  y += 14; return {src: cv, w: dots, h: Math.min(MH, y), ys: ys};
+ }
+
+ /* ---------- modelli pronti ---------- */
+ function setF(D, keys, f, more){ ['r', 'k'].forEach(function(k){ keys.forEach(function(q1){ if(ORD[k].indexOf(q1) >= 0 || SUBS[k].indexOf(q1) >= 0) D[k].st[q1] = asg({}, D[k].st[q1], f ? {f: f} : null, ex(more)); }); }); return D; }
+ var G = {tit: ['shop', 'titolo', 'tipo', 'ora', 'sezione', 'prima', 'dopo', 'cliente', 'totale'], nomi: ['nomeP', 'gusti', 'fornoI'], mod: ['senza', 'extra', 'nota', 'note', 'ingr'], cli: ['nome', 'indirizzo', 'telefono', 'footer']};
+ var PRE = [
+  ['classico', 'Classico', 'كلاسيك', function(D){ return D; }],
+  ['penna', 'A penna', 'بخط القلم', function(D){ return setF(setF(D, ['senza', 'extra', 'nota', 'note'], 'patrick-hand', {k: 'b', w: 2, z: 4, px: 42}), ['note'], 'patrick-hand', {k: 'x', w: 2, z: 4, px: 42}); }],
+  ['moderno', 'Moderno', 'مودرن', function(D){ setF(D, G.tit, 'bebas-neue'); setF(D, ['senza', 'extra', 'nota'], 'roboto-condensed', {k: 'b'}); setF(D, ['tipo', 'cliente'], '', {k: 'b'}); D.r.st.shop = {f: 'bebas-neue', z: 5}; return D; }],
+  ['trattoria', 'Trattoria', 'تراتوريا', function(D){ setF(D, ['shop'], 'lobster', {z: 5, c: 3}); setF(D, ['footer'], 'lobster', {z: 3, t: 'Grazie {nome}!'}); setF(D, ['sezione', 'cliente', 'prima', 'dopo'], 'lobster', {k: 'u', z: 3}); setF(D, ['senza', 'extra', 'nota'], 'kalam', {k: 'b'}); setF(D, ['riga'], '', {on: 0}); return D; }],
+  ['elegante', 'Elegante', 'شيك', function(D){ setF(D, ['shop'], 'playfair-display', {z: 5}); setF(D, ['tipo', 'sezione', 'cliente', 'prima', 'dopo'], 'playfair-display', {k: 'u', z: 3}); setF(D, ['totale'], 'playfair-display', {k: 'x', z: 4}); setF(D, ['nomeP'], '', {z: 3}); setF(D, ['qta'], '', {k: 'b'}); setF(D, ['riga'], '', {on: 0}); D.g.d = 2; return D; }],
+  ['grande', 'Molto grande', 'كبير وواضح', function(D){ setF(D, ['senza', 'extra', 'nota', 'indirizzo', 'telefono', 'pagamento', 'note', 'tipo'], '', {z: 4}); D.g.d = 2; return D; }],
+  ['risparmio', 'Risparmia carta', 'توفير ورق', function(D){ setF(D, ['shop', 'ora', 'tipo'], '', {z: 3}); setF(D, ['nomeP', 'sezione', 'nome', 'totale', 'prima', 'dopo', 'fornoI', 'borsa', 'gusti', 'formato'], '', {z: 3}); setF(D, ['senza', 'extra', 'nota', 'telefono', 'indirizzo'], '', {z: 2}); setF(D, ['footer', 'qr', 'unit', 'riga'], '', {on: 0}); D.g.d = 0; return D; }],
+  ['macchina', 'Macchina da scrivere', 'آلة كاتبة', function(D){ setF(D, ['shop', 'tipo', 'sezione', 'cliente', 'totale', 'prima', 'dopo'], 'special-elite', {k: 'x', z: 3}); D.r.st.shop = ex({f: 'special-elite', z: 4, k: 'b'}); setF(D, ['senza', 'extra', 'nota'], 'special-elite', {k: 'u'}); return D; }]
+ ];
+ function preset(id){ var p = PRE.filter(function(x){ return x[0] === id; })[0] || PRE[0]; var D = norm(p[3](base(p[1]))); return D; }
+
+ window.bpRcDesign = {
+  active: function(){ return draftOn || saved() || base(''); }, saved: saved, draw: draw, raster: raster, norm: norm, base: base, preset: preset, sty: sty, defOf: defOf, drawn: drawn, ex: ex, JOIN: JOIN, load: load, loadFor: loadFor, fam: fam,
+  FONTS: FONTS, FX: FX, PARTS: PARTS, ORD: ORD, SUBS: SUBS, PRE: PRE, G: G, setF: setF, XD: XD, clone: clone,
+  /* يبني الوصل ويرجع صورته: {rc|kt, h, ys, bytes, plain} */
+  preview: function(D, kind, o, items){
+   var me = window.bpRcDesign, strict = window.__bpRcStrict, ck = DP.cfg.kitchen, role = null, r;
+   draftOn = D; me.forced = 1; window.__bpRcStrict = 1;
+   try{ role = localStorage.getItem('bp_print_role'); if(role) localStorage.removeItem('bp_print_role'); DP.cfg.kitchen = 1; r = DP.orderDoc(o, items, false); }
+   finally{ draftOn = null; me.forced = 0; window.__bpRcStrict = strict; DP.cfg.kitchen = ck; if(role) localStorage.setItem('bp_print_role', role); }
+   var lvl = (r.rc && r.rc.bpLvl) || (r.kt && r.kt.bpLvl) || 0, d = kind === 'k' ? r.kt : r.rc; if(!d) return null;
+   var R = raster(d.buf, Number(DP.cfg.dots) || 576, d.bpMarks || []), used = (d._penB || 0) > 0;
+   R.bytes = (r.rc ? r.rc.buf.length : 0) + (r.kt ? r.kt.buf.length : 0); R.wantImg = ['r', 'k'].some(function(k){ return Object.keys(D[k].st).some(function(q1){ return drawn(sty(D, k, q1)); }); }); R.used = used; R.lvl = lvl; R.doc = d; R.all = r; return R;
+  }
+ };
+ [400, 4000].forEach(function(ms){ setTimeout(function(){ try{ saved(); }catch(e){} }, ms); });
+ window.addEventListener('focus', function(){ try{ saved(); }catch(e){} });
+})();

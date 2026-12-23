@@ -27,7 +27,10 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -49,7 +52,7 @@ import java.util.Set;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4;
+  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5;
   private static WeakReference<MainActivity> self = new WeakReference<>(null);
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Uri start = Uri.parse(BuildConfig.START_URL);
@@ -64,6 +67,7 @@ public class MainActivity extends Activity {
   private GeolocationPermissions.Callback geoAsk;
   private ValueCallback<Uri[]> fileCb;
   private Uri photo;
+  private String btAsk;
 
   /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
   static class Page extends WebView {
@@ -100,7 +104,9 @@ public class MainActivity extends Activity {
       WebViewCompat.addWebMessageListener(web, "BPNative", only, (v, m, from, main, reply) -> { if (main && m.getData() != null) h.post(() -> onMsg(m.getData())); });
     else Toast.makeText(this, "Aggiorna «Android System WebView» dal Play Store · حدّث WebView من بلاي ستور", Toast.LENGTH_LONG).show();
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(web, Tts.JS, only);
+    ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() { @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return font(r); } });
     web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return font(r); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         if (!r.isForMainFrame()) return false;
         if (inside(r.getUrl())) return false;
@@ -147,10 +153,22 @@ public class MainActivity extends Activity {
         case "token": TrackService.token = o.optString("token"); TrackService.exp = o.optLong("exp"); break;
         case "next": TrackService.next = o; TrackService.lang = o.optString("lang", "it"); if (TrackService.running) TrackService.refresh(this, false); break;
         case "say": say(o); break;
+        case "print": { String id = String.valueOf(o.optInt("id")); Printer.print(getApplicationContext(), o, (ok, m) -> prn(id, ok, m)); break; }
+        case "btlist": btAsk = String.valueOf(o.optInt("id")); if (Printer.btOk(this)) btList(); else requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, RQ_BT); break;
         case "hush": if (tts != null) tts.stop(); break;
         default: break;
       }
     } catch (Exception ignored) { }
+  }
+
+  private void prn(String id, boolean ok, String m) { js("window.__bpPrn&&__bpPrn(" + id + "," + ok + "," + JSONObject.quote(m) + ")"); }
+  private void btList() { String id = btAsk; btAsk = null; if (id == null) return; try { prn(id, true, Printer.btList(this)); } catch (Exception e) { prn(id, false, String.valueOf(e.getMessage())); } }
+
+  /* ---------- font delle ricevute dentro l'app: subito pronti e senza rete ---------- */
+  private WebResourceResponse font(WebResourceRequest r) {
+    Uri u = r.getUrl(); if (!inside(u)) return null; String p = u.getPath().substring(base.length());
+    if (!p.matches("fonts/[a-z0-9-]+\\.woff2")) return null;
+    try { return new WebResourceResponse("font/woff2", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=31536000"), getAssets().open(p)); } catch (Exception e) { return null; }
   }
 
   private void take(JSONObject o) {
@@ -231,6 +249,7 @@ public class MainActivity extends Activity {
       else { toPage(false, "posizione non consentita");
         if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
     } else if (rq == RQ_WEB && webAsk != null) { if (ok) webAsk.grant(webAsk.getResources()); else webAsk.deny(); webAsk = null; }
+    else if (rq == RQ_BT) btList();
     else if (rq == RQ_GEO && geoAsk != null) { geoAsk.invoke(origin, ok, false); geoAsk = null; }
   }
 

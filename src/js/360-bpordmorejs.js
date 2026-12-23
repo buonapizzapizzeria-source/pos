@@ -7,7 +7,7 @@
  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
  if(ls('bp_ord_compact') === '0') root.classList.add('bp-ord-compact-off');
  if(ls('bp_ios_cv') === '0') root.classList.add('bp-ios-cv-old');
- if(ls(LS) === '1') root.classList.add('bp-om-open');
+ if(ls(LS) === '1' && !(window.matchMedia && matchMedia('(max-width:820px)').matches && ls('bp_ord_ui') !== '0')) root.classList.add('bp-om-open');
  function paint(b){
   var open = root.classList.contains('bp-om-open'), t = open ? '✕ Chiudi' : '⋯ Altro';
   if(b.textContent !== t) b.textContent = t;

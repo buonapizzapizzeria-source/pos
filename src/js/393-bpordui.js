@@ -46,6 +46,10 @@
  function click(b){ if(b) b.click(); }
  function setType(f){ click($('#bpfBar_ordini [data-f="' + f + '"]')); }
  function setSt(s){ try{ statusFilter = s; renderOrders(); }catch(e){} }
+ /* b38.432: حالة الفلتر والترتيب يفضلوا بعد الريفريش والتحديث */
+ var MK = 'bp_ou_state';
+ function keep(){ if(!live() || !keep.on) return; try{ localStorage.setItem(MK, JSON.stringify({st: stNow(), so: openOrdersSortMode})); }catch(e){} }
+ function restore(){ if(keep.on || !document.getElementById('sortTimeBtn')) return; keep.on = 1; try{ var s = JSON.parse(localStorage.getItem(MK) || 'null'); if(!s) return; if(s.so === 'created') setOpenOrdersSort('created'); if(ST.indexOf(s.st) > 0) setSt(s.st); }catch(e){} }
  function setSort(s){ if(grouped() !== (s === 'via')) click($('#bpfBar_ordini [data-grp]')); try{ setOpenOrdersSort(s === 'ins' ? 'created' : 'time'); }catch(e){} }
  function setQ(v){ var i = $('#bpfBar_ordini .bpf-street'); if(!i) return; i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); }
  /* الفلاتر المكررة القديمة لازم تفضل على «الكل» عشان أوردر ما يستخباش من غير ما يبان */
@@ -75,7 +79,7 @@
   return a;
  }
  function paint(){
-  if(!live()) return; var w = build(); if(!w) return; var t = T();
+  if(!live()) return; var w = build(); if(!w) return; restore(); keep(); var t = T();
   var ty = type(), urg = stNow() === 'Urgenti', act = active(), n = act.filter(function(x){ return x[2]; }).length;
   var i = $('#bpOuQ', w), ph = L('Cerca','دوّر'); if(i.placeholder !== ph) i.placeholder = ph; if(!i.title) i.title = 'Nome, via, telefono, numero'; if(document.activeElement !== i && i.value !== q()) i.value = q();
   set($('.ou-f', w), ic('tune') + '<span>' + L('Filtri','فلاتر') + '</span>' + (n ? '<em>' + n + '</em>' : ''));
@@ -125,6 +129,7 @@
  /* ---------- الزرار العايم الواحد ---------- */
  var hub = null, menu = null;
  var ITEMS = [
+  ['bpCtr', '🎧', function(b){ return b.classList.contains('on') ? L('Ferma la registrazione','اقفل التسجيل') : L('Registra il cliente','سجّل الزبون'); }],
   ['bpCarBtn', '🚗', function(){ return L('Modalità auto','وضع العربية'); }],
   ['bpShopVoiceBtn', '🔔', function(b){ return b.textContent === '🔔' ? L('Voce negozio: accesa','صوت المحل: شغال') : L('Voce negozio: spenta','صوت المحل: مقفول'); }],
   ['bpShiftBtn', '👥', function(){ return L('Chi lavora oggi','مين شغال النهاردة'); }],

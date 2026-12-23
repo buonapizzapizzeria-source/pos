@@ -602,8 +602,8 @@
 /* b38.376: dopo un Refresh si resta sulla stessa schermata (non si torna a «Nuovo») */
 (function(){
  if(window.__bpTabKeep) return; window.__bpTabKeep=1;
- var K='bp_last_tab', saved=null; try{ saved=sessionStorage.getItem(K); }catch(e){}
- if(typeof bpAddTabLayer==='function') bpAddTabLayer(5,function(name,next){ try{ if(name) sessionStorage.setItem(K,name); }catch(e){} return next(name); });
+ var K='bp_last_tab', saved=null; try{ saved=sessionStorage.getItem(K)||localStorage.getItem(K); }catch(e){}
+ if(typeof bpAddTabLayer==='function') bpAddTabLayer(5,function(name,next){ try{ if(name){ sessionStorage.setItem(K,name); localStorage.setItem(K,name); } }catch(e){} return next(name); });
  if(saved && saved!=='new'){
   var n=0, iv=setInterval(function(){ n++;
    var app=document.getElementById('app');

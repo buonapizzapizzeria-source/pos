@@ -651,3 +651,6 @@ lingua scritte/voce per ogni account (destra/sinistra, cliente spostato), sezion
 
 ## b38.431 (2026-12-22)
 Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri solo con consegne; pulsante unico e 🎧 spostabili (posizione per account).
+
+## b38.432 (2026-12-22)
+مصمّم الوصل + طباعة مباشرة من التطبيق (LAN/بلوتوث/USB) + 60 خط · إعدادات بقايمة أيقونات · الأزرار تفتكر مكانها وتتطوي على الحرف · 🎧 ما يختفيش.

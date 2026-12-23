@@ -9,7 +9,8 @@
  var LAND = '(orientation:landscape) and (min-width:1100px)', SEL = '#' + IDS.join(',#');
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
  function K(){ var m = ''; try{ m = localStorage.getItem('bp_drv_me') || ''; }catch(e){} return m ? KEY + ':' + m : KEY; } /* b38.431: ogni account ricorda le sue posizioni */
- function all(){ try{ return JSON.parse(ls(K()) || ls(KEY) || '{}') || {}; }catch(e){ return {}; } }
+ function rd(k){ try{ return JSON.parse(ls(k) || '{}') || {}; }catch(e){ return {}; } }
+ function all(){ var k = K(); return k === KEY ? rd(KEY) : Object.assign(rd(KEY), rd(k)); } /* b38.432: الجهاز الأول وفوقه مكان صاحب الحساب: المكان ما يضيعش قبل الدخول أو بعده */
  function land(){ try{ return matchMedia(LAND).matches; }catch(e){ return false; } }
  function vis(el){ return !!el && !el.hidden && el.offsetWidth > 0 && el.offsetHeight > 0; }
  function S(el, k, v){ el.style.setProperty(k, v, 'important'); }
@@ -25,6 +26,9 @@
   'html body #bpCdPill[data-fd="L"],html body #bpCtPill[data-fd="L"]{border-radius:0 999px 999px 0!important}' +
   'html body #bpCdPill[data-fd="R"],html body #bpCtPill[data-fd="R"]{border-radius:999px 0 0 999px!important}' +
   'html body #bpCallDot[data-fd="L"],html body #bpCallDot[data-fd="R"]{--fdv:26px}' +
+  'html body #bpQk[data-fd="L"],html body #bpQk[data-fd="R"],html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"]{--fdv:20px;opacity:.92}html body #bpCtr[data-fd="L"],html body #bpCtr[data-fd="R"]{--fdv:27px;opacity:1}' +
+  'html body #bpCtr.on[data-fd]{transform:none!important}' +
+  '#bpQk[data-fd="L"]::after,#bpQk[data-fd="R"]::after,#bpCtr[data-fd="L"]::after,#bpCtr[data-fd="R"]::after{content:"";position:absolute;inset:-8px -20px}' +
   sel('.bpFdDrag') + '{transform:scale(1.1)!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important;opacity:.95!important;transition:none!important;animation:none!important}';
  document.head.appendChild(css);
 
@@ -50,7 +54,7 @@
  function saveFor(el, m, fx, fy){
   var vw = window.innerWidth, vh = window.innerHeight, w = el.offsetWidth || 56, h = el.offsetHeight || 56, r = el.getBoundingClientRect();
   var x = m === 'R' ? vw - w : (m === 'L' ? 0 : fx), y = fy;
-  var o = all(); o[el.id] = {m: m, x: (vw - w) > 0 ? Math.max(0, Math.min(1, x / (vw - w))) : 0, y: (vh - h) > 0 ? Math.max(0, Math.min(1, y / (vh - h))) : 0}; ls(K(), JSON.stringify(o));
+  var o = all(); o[el.id] = {m: m, x: (vw - w) > 0 ? Math.max(0, Math.min(1, x / (vw - w))) : 0, y: (vh - h) > 0 ? Math.max(0, Math.min(1, y / (vh - h))) : 0}; ls(K(), JSON.stringify(o)); if(K() !== KEY){ var g = rd(KEY); g[el.id] = o[el.id]; ls(KEY, JSON.stringify(g)); }
  }
 
  /* ---------- السحب ---------- */
@@ -78,13 +82,15 @@
   if(!d.on) return;
   var el = d.el; el.classList.remove('bpFdDrag'); swallow = Date.now();
   var x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0, w = el.offsetWidth || 56, vw = window.innerWidth, m = 'F';
-  if(FREE[el.id]){ x = Math.max(8, Math.min(vw - w - 8, x)); y = Math.max(8, y); }
+  if(FREE[el.id] && (x <= 5 || x + w >= vw - 5)) m = x <= 5 ? 'L' : 'R'; /* b38.432: عند الحرف = يتطوي وتفضل حتة صغيرة */
+  else if(FREE[el.id]){ x = Math.max(8, Math.min(vw - w - 8, x)); y = Math.max(8, y); }
   else if(x < 20) m = 'L'; else if(x + w > vw - 20) m = 'R';
-  place(el, m, x, y); saveFor(el, m, x, y); untangle();
+  place(el, m, x, y); saveFor(el, m, x, y); untangle(); setTimeout(apart, 220);
  }
  function tm(e){ if(D && D.on){ try{ e.preventDefault(); }catch(_){} } }
  function bind(){ document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); document.addEventListener('touchmove', tm, {passive:false, capture:true}); }
  function unbind(){ document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); document.removeEventListener('touchmove', tm, {passive:false, capture:true}); }
+ document.addEventListener('dragstart', function(e){ if(D) e.preventDefault(); }, true);
  document.addEventListener('pointerdown', function(e){
   var el = e.target && e.target.closest ? e.target.closest(SEL) : null; if(!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if(D) cancel();
@@ -122,9 +128,16 @@
   }catch(e){ console.warn('[floatdrag]', e); }
   busy = false;
  }
+ /* b38.432: 🎧 و➕ ما يركبوش على بعض، و🎧 لازم يفضل يتداس: لو اتغطى أو طلع برّه يتحرك لوحده */
+ function apart(){
+  if(D) return; var q = document.getElementById('bpQk'), c = document.getElementById('bpCtr'); if(!vis(c)) return; var a = rectOf(c), vw = window.innerWidth, vh = window.innerHeight, w = a.r - a.l, h = a.b - a.t;
+  var b = vis(q) ? rectOf(q) : null, tk = c.getAttribute('data-fd');
+  if(b && a.l < b.r - 4 && a.r > b.l + 4 && a.t < b.b - 4 && a.b > b.t + 4){ var y = b.t - h - 12; if(y < 60) y = b.b + 12; if(y + h > vh - 70) y = Math.max(60, b.t - h - 12); place(c, tk || 'F', tk === 'R' ? vw - w : Math.max(0, a.l), y); saveFor(c, tk || 'F', Math.max(0, a.l), y); }
+  else if(a.b < 20 || a.t > vh - 20 || a.r < 12 || a.l > vw - 12){ place(c, 'F', vw - w - 12, vh * .55); saveFor(c, 'F', vw - w - 12, vh * .55); }
+ }
  function sweep(){
   IDS.forEach(function(id){ var el = document.getElementById(id); if(el && !D) apply(el); });
-  untangle();
+  untangle(); apart();
  }
  var tmr = 0; function soon(){ clearTimeout(tmr); tmr = setTimeout(sweep, 120); }
  try{ new MutationObserver(soon).observe(document.body, {childList: true}); }catch(e){}
@@ -132,5 +145,5 @@
  setInterval(sweep, 2000); setTimeout(sweep, 600);
  /* b38.431: un tocco e i pulsanti liberi passano all'altra mano */
  function flip(to){ var o = all(); Object.keys(FREE).forEach(function(id){ var el = document.getElementById(id); if(!vis(el)) return; var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight; place(el, 'F', to === 'L' ? 12 : vw - r.width - 12, r.top); saveFor(el, 'F', to === 'L' ? 12 : vw - r.width - 12, r.top); }); sweep(); }
- window.__bpFd = {reset: function(){ ls(K(), '{}'); sweep(); }, sweep: sweep, flip: flip};
+ window.__bpFd = {reset: function(){ ls(K(), '{}'); ls(KEY, '{}'); sweep(); }, sweep: sweep, flip: flip};
 })();

@@ -525,7 +525,7 @@
 
  /* b38.211 · الأزرار العايمة على الحافة: بتدخل جوّه وتسيب شريط صغير باين (الأخضر للمسودات)، وأول لمسة بتطلّعها من غير ما تنفّذ حاجة،
     واللمسة التانية بتنفّذ، وبترجع لوحدها بعد 4 ثواني. مكانها ثابت ومش بيتغيّر وقت الشغل. */
- var EDGE_SEL = '#bpCdPill,#bpCtPill,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn';
+ var EDGE_SEL = '#bpCdPill,#bpCtPill,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn', FREE_SEL = '#bpQk[data-fd="L"],#bpQk[data-fd="R"],#bpCtr[data-fd="L"]:not(.on),#bpCtr[data-fd="R"]:not(.on)';
  var est = document.createElement('style');
  est.textContent = '#bpCdPill,#bpCdPill.parked,#bpCtPill,#bpCtPill.parked{left:0!important;border-radius:0 999px 999px 0!important;transform:translateX(calc(-100% + 14px))!important;transition:transform .18s ease;animation:cdEdge 1.4s infinite alternate!important}' +
   '#bpCdPill.parked,#bpCtPill.parked{width:46px!important}' +
@@ -542,10 +542,10 @@
   '#bpCdPill#bpCdPill{width:150px!important;right:8px!important}#bpCtPill#bpCtPill{width:200px!important;right:164px!important}' +
   '#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn{width:56px!important;font-size:22px!important}#bpCarBtn{right:372px!important}#bpShopVoiceBtn{right:434px!important}#bpShiftBtn{right:496px!important}}';
  document.head.appendChild(lst);
- function edgeBtn(e){ try{ return e.target && e.target.closest ? e.target.closest(EDGE_SEL) : null; }catch(_){ return null; } }
+ function edgeBtn(e){ try{ return e.target && e.target.closest ? (e.target.closest(EDGE_SEL) || e.target.closest(FREE_SEL)) : null; }catch(_){ return null; } }
  function edgeArm(b){ clearTimeout(b.__et); b.__et = setTimeout(function(){ b.classList.remove('bpEdgeOut'); }, 4000); }
  document.addEventListener('pointerdown', function(e){
-  var b = edgeBtn(e); if(!b || (window.matchMedia && matchMedia(LAND).matches)) return;
+  var b = edgeBtn(e); if(!b || (!b.matches(FREE_SEL) && window.matchMedia && matchMedia(LAND).matches)) return;
   if(!b.classList.contains('bpEdgeOut')){ b.__tk = Date.now(); b.classList.add('bpEdgeOut'); }
   edgeArm(b);
  }, true);
