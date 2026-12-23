@@ -105,7 +105,7 @@
   if(!bk) return; var all = list(), top = bk.querySelector('.bk-top'), so = solo();
   bk.dir = L('ltr', 'rtl'); bk.setAttribute('data-th', ls('bp_bk_th') || 'light'); bk.className = 'no-print s-' + stn;
   top.innerHTML = (so ? '<b class="bk-ti">' + (stn === 'pizza' ? '🍕 ' + L('Pizzaiolo', 'البيتسايولو') : '🥙 ' + L('Kebab e fritti', 'كباب وفريتي')) + '</b>' : '<div class="bk-sg"><button type="button" data-b="st" data-v="pizza" class="' + (stn === 'pizza' ? 'on' : '') + '">🍕 <span>' + L('Pizze', 'بيتزا') + '</span></button><button type="button" data-b="st" data-v="cucina" class="' + (stn === 'cucina' ? 'on' : '') + '">🥙 <span>' + L(innerWidth < 620 ? 'Kebab' : 'Kebab e fritti', 'كباب وفريتي') + '</span></button></div>') +
-   '<b class="bk-clk">' + hm(Date.now()) + '</b><button type="button" class="bk-ib' + (ls('bp_bk_voice') === '1' ? ' on' : '') + '" data-b="vo" aria-label="' + L('Voce', 'الصوت') + '">' + (ls('bp_bk_voice') === '1' ? '🔊' : '🔇') + '</button>' + (window.bpCheck ? '<button type="button" class="bk-ib ck' + (bpCheck.pending(stn) ? ' todo' : '') + '" data-b="chk" aria-label="' + L('Impasto e controllo', 'العجين والتشيك') + '">📋</button>' : '') + (undo.length ? '<button type="button" class="bk-ib" data-b="un" aria-label="Annulla">↩️</button>' : '') + '<button type="button" class="bk-ib" data-b="gear" aria-label="⚙️">⚙️</button>' + (so ? '' : '<button type="button" class="bk-ib" data-b="x" aria-label="✕">✕</button>');
+   '<b class="bk-clk">' + hm(Date.now()) + '</b><button type="button" class="bk-ib' + (ls('bp_bk_voice') === '1' ? ' on' : '') + '" data-b="vo" aria-label="' + L('Voce', 'الصوت') + '">' + (ls('bp_bk_voice') === '1' ? '🔊' : '🔇') + '</button>' + (window.bpForno ? '<button type="button" class="bk-ib' + (bpForno.count() ? ' on' : '') + '" data-b="tmr" aria-label="' + L('Timer forno', 'مؤقت الفرن') + '">⏲️</button>' : '') + (window.bpCheck ? '<button type="button" class="bk-ib ck' + (bpCheck.pending(stn) ? ' todo' : '') + '" data-b="chk" aria-label="' + L('Impasto e controllo', 'العجين والتشيك') + '">📋</button>' : '') + (undo.length ? '<button type="button" class="bk-ib" data-b="un" aria-label="Annulla">↩️</button>' : '') + '<button type="button" class="bk-ib" data-b="gear" aria-label="⚙️">⚙️</button>' + (so ? '' : '<button type="button" class="bk-ib" data-b="x" aria-label="✕">✕</button>');
   var S = bk.querySelector('.bk-ts'), sl = S.scrollLeft; S.innerHTML = all.length ? strip(all) : ''; S.scrollLeft = sl; var a = sel ? all.filter(function(A){ return A.key === sel; }) : all;
   var tr = bk.querySelector('.bk-tr'); tr.innerHTML = a.length ? tray(a) : ''; tr.classList.toggle('big', !!sel);
   var B = bk.querySelector('.bk-bd'), G = B.querySelector('.bk-gr'), M = B.querySelector('.bk-ms'), sc = B.scrollTop; M.innerHTML = '';
@@ -114,7 +114,7 @@
    var ph = innerWidth < 620, mn = ph ? .95 : .9, n = a.length; function put(m){ G.__n = m; G.innerHTML = a.slice(0, m).map(card).join(''); M.innerHTML = a.slice(m).map(mini).join(''); return fit(B, G, 290, 2, mn, m < a.length ? M.offsetHeight + 4 : 0); }
    if(!put(n) && !sel && n > 2){ var lo = 1, hi = n - 1; while(lo < hi){ var mid = Math.ceil((lo + hi) / 2); if(put(mid)) lo = mid; else hi = mid - 1; } put(Math.max(lo, 1)); }
   }
-  B.scrollTop = sc; if(foc) focus(true); sett();
+  B.scrollTop = sc; if(foc) focus(true); sett(); try{ bpForno.strip(); }catch(e){}
  }
  function focus(re){
   var all = list(), ix = -1; all.forEach(function(A, k){ if(A.id === foc) ix = k; }); var F = bk.querySelector('.bk-fo'); if(ix < 0){ foc = null; if(F) F.remove(); return; } var A = all[ix], nw = !F;
@@ -168,7 +168,7 @@
   else if(a === 'vo'){ var on = ls('bp_bk_voice') !== '1'; ls('bp_bk_voice', on ? '1' : '0'); if(on) speak([{l: 'ar', t: 'الصوت اشتغل'}], [{l: 'it', t: 'Voce accesa'}]); else try{ bpLettura.stop(); }catch(x){} paint(); }
   else if(a === 'gear'){ gear = !gear; sett(); } else if(a === 'th'){ ls('bp_bk_th', v); paint(); } else if(a === 'fs'){ ls('bp_bk_fs', Math.max(.7, Math.min(1.6, k0() + Number(v))).toFixed(1)); paint(); } else if(a === 'ing'){ ls('bp_bk_ing', v); paint(); }
   else if(a === 'lg'){ try{ BPAR.toggle(); bpLettura.set('lang', BPAR.isOn() ? 'ar' : 'it'); }catch(x){} setTimeout(paint, 120); } else if(a === 'full'){ try{ D.fullscreenElement ? D.exitFullscreen() : H.requestFullscreen(); }catch(x){} } else if(a === 'out'){ close(true); try{ doLogout(); }catch(x){} }
-  else if(a === 'old'){ ls('bp_bk_old', '1'); close(true); if(stn === 'pizza'){ try{ bpOpenPizzaioloScreen(); }catch(x){} } } else if(a === 'chk') bpCheck.open(stn); else if(a === 'x') close(); else if(a === 'dgx'){ dlg.remove(); dlg = null; }
+  else if(a === 'old'){ ls('bp_bk_old', '1'); close(true); if(stn === 'pizza'){ try{ bpOpenPizzaioloScreen(); }catch(x){} } } else if(a === 'chk') bpCheck.open(stn); else if(a === 'tmr') bpForno.open(); else if(a === 'x') close(); else if(a === 'dgx'){ dlg.remove(); dlg = null; }
  }
  function go(d){ var a = list().map(function(x){ return x.id; }), i = a.indexOf(foc) + d; if(a[i]) openO(a[i]); }
  var X = null;
@@ -178,7 +178,7 @@
  function news(){ var m = {}, f = []; list().forEach(function(A){ m[A.id] = 1; if(seen && !seen[A.id]){ f.push(A.id); fresh[A.id] = Date.now(); } }); var first = !seen; seen = m; if(!first && f.length){ beep(); buzz([60, 60, 60]); if(ls('bp_bk_voice') === '1' && !dlg) say(f[0], true); } }
  function open(s){
   if(bk){ if(s && s !== stn && !solo()){ stn = s; sel = ''; seen = null; paint(); } return; } if(!P()) return; if(s) stn = s; if(solo()) stn = solo();
-  bk = D.createElement('div'); bk.id = 'bpBk'; bk.setAttribute('data-noar', '1'); bk.innerHTML = '<div class="bk-top"></div><div class="bk-ts"></div><div class="bk-tr"></div><div class="bk-bd"><div class="bk-gr"></div><div class="bk-ms"></div></div>'; D.body.appendChild(bk); H.classList.add('bp-bk-on'); bk.addEventListener('click', onClick); swipe(bk); seen = null; sel = ''; foc = null; gear = false; paint(); news(); sig = signature();
+  bk = D.createElement('div'); bk.id = 'bpBk'; bk.setAttribute('data-noar', '1'); bk.innerHTML = '<div class="bk-top"></div><div class="bk-tm"></div><div class="bk-ts"></div><div class="bk-tr"></div><div class="bk-bd"><div class="bk-gr"></div><div class="bk-ms"></div></div>'; D.body.appendChild(bk); H.classList.add('bp-bk-on'); bk.addEventListener('click', onClick); swipe(bk); seen = null; sel = ''; foc = null; gear = false; paint(); news(); sig = signature();
   tick = setInterval(function(){ if(D.hidden) return; var c = bk.querySelector('.bk-clk'); if(c){ var t = hm(Date.now()); if(c.textContent !== t) c.textContent = t; } var s2 = signature(); if(s2 !== sig && !(dlg && dlg.querySelector('.go'))){ sig = s2; news(); paint(); } }, 1000);
   try{ history.pushState({rd: 1}, ''); }catch(e){} lock();
  }

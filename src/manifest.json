@@ -3034,7 +3034,8 @@
     "css/398-bpclientecss.css",
     "css/400-bpbancocss.css",
     "css/401-bporaricss.css",
-    "css/402-bpcheckcss.css"
+    "css/402-bpcheckcss.css",
+    "css/403-bpfornotimercss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3130,6 +3131,7 @@
     "js/400-bpbanco.js",
     "js/401-bporari.js",
     "js/402-bpcheck.js",
+    "js/403-bpfornotimer.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",

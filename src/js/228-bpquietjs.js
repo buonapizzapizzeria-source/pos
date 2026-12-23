@@ -24,9 +24,10 @@
 
   /* b38.423 · Non disturbare: nessun suono, voce o vibrazione da questo programma finche' e' acceso (senza orari) */
   var gains = [], media = [];
+  var RAW = window.__bpRaw = {}; /* b38.438: solo per il timer del forno, che deve suonare sempre */
   var AN = window.AudioNode;
   if(AN && AN.prototype.connect){
-    var conn = AN.prototype.connect;
+    var conn = AN.prototype.connect; RAW.out = function(node, ctx){ return conn.call(node, ctx.destination); };
     AN.prototype.connect = function(dest){
       try{
         var c = this.context, Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -52,14 +53,14 @@
   }
   try{
     var ss = window.speechSynthesis;
-    if(ss){ var speak = ss.speak.bind(ss);
+    if(ss){ var speak = ss.speak.bind(ss); RAW.speak = speak;
       ss.speak = function(u){
         if(quiet){ setTimeout(function(){ try{ if(u && u.onend) u.onend({type:'end', utterance:u}); }catch(e){} }, 400); return; }
         return speak(u);
       };
     }
   }catch(e){}
-  try{ if(navigator.vibrate){ var vib = navigator.vibrate.bind(navigator); navigator.vibrate = function(p){ return quiet ? true : vib(p); }; } }catch(e){}
+  try{ if(navigator.vibrate){ var vib = navigator.vibrate.bind(navigator); RAW.vibrate = vib; navigator.vibrate = function(p){ return quiet ? true : vib(p); }; } }catch(e){}
   /* le notifiche con l'app in sottofondo le mostra sw.js: gli lasciamo un segno */
   function flag(){ try{ if(window.caches) caches.open('bp-dnd').then(function(c){ return c.put('bp-dnd-flag', new Response(JSON.stringify(st))); }).catch(function(){}); }catch(e){} }
   function apply(){
