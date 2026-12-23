@@ -165,13 +165,14 @@
   if(a === 'old'){ classicWanted = true; closeZen(); try{ if(window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); }catch(x){} return; }
  }
  try{ if(!ls('bp_pz_def2')){ ls('bp_pz_set', '0'); ls('bp_pz_def2', '1'); } }catch(e){}
- function cover(){ try{ var cl = document.getElementById('bpPZ'); if(!cl){ classicWanted = false; return; } if(!zen && !classicWanted && getComputedStyle(cl).display !== 'none' && !(window.BP_ROLE === 'driver')) openZen(); }catch(e){} }
+ function cover(){ try{ var cl = document.getElementById('bpPZ'); if(!cl){ classicWanted = false; if(window.bpBanco) bpBanco.pzGone(); return; } if(!zen && window.bpBanco && bpBanco.want('pizza')){ if(!bpBanco.isOpen() && getComputedStyle(cl).display !== 'none' && window.BP_ROLE !== 'driver') bpBanco.open('pizza'); return; } if(!zen && !classicWanted && getComputedStyle(cl).display !== 'none' && !(window.BP_ROLE === 'driver')) openZen(); }catch(e){} }
  setInterval(cover, 250);
  function lgLab(){ try{ return (window.BPAR && BPAR.isOn()) ? '🇮🇹 Italiano' : '🇪🇬 عربي'; }catch(e){ return '🇪🇬 عربي'; } }
  function lgDo(){ try{ if(window.BPAR) BPAR.toggle(); }catch(e){} setTimeout(function(){ sig = ''; if(zen) paint(); [].forEach.call(document.querySelectorAll('.zn-lgb'), function(b){ b.textContent = lgLab(); }); }, 80); }
  function mkLg(cls){ var b = document.createElement('button'); b.type = 'button'; b.className = cls + ' zn-lgb'; b.setAttribute('data-noar', '1'); b.textContent = lgLab(); b.onclick = function(ev){ ev.stopPropagation(); lgDo(); }; return b; }
  function openZen(){
   if(zen || !document.body) return;
+  if(window.bpBanco && bpBanco.want('pizza')){ bpBanco.open('pizza'); return; } /* b38.435: la schermata nuova; questa resta in ⚙️ */
   try{ if(window.BP_ROLE === 'driver') return; }catch(e){}
   zen = document.createElement('div'); zen.id = ID; zen.className = 'no-print';
   document.body.appendChild(zen); document.documentElement.classList.add('bp-zen-on');
