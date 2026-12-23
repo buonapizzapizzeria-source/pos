@@ -259,7 +259,8 @@
   if(!list.length || (ls(SND) === '0' && ls('bp_ct_vib') === '0') || Date.now() < +(ls(MUTE) || 0)) return;
   var fresh = list.filter(function(r){ return !seen[r.id]; });
   list.forEach(function(r){ seen[r.id] = 1; });
-  if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
+  var fst = firstLoad; if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
+  if(fresh.length && !fst && window.bpAppPush) try{ var fr = fresh[fresh.length - 1], fd = fr.draft || {}; bpAppPush({id: 'cd' + fr.id, title: window.bpL ? bpL('📞 Nuova bozza da chiamata', '📞 مسودة مكالمة جديدة') : '📞 Nuova bozza da chiamata', text: [fd.customer || fr.caller_label || fr.phone || '', (fd.items || []).map(function(i){ return (i.qty || 1) + ' ' + i.name; }).slice(0, 4).join(', ')].filter(Boolean).join(' · ')}); }catch(e){} /* b38.446 */
   if(fresh.length){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 3); return; }
   if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 2); }
  }

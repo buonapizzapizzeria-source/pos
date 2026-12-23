@@ -52,7 +52,7 @@ import java.util.Set;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5;
+  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5, RQ_ALERT = 6;
   private static WeakReference<MainActivity> self = new WeakReference<>(null);
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Uri start = Uri.parse(BuildConfig.START_URL);
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
   /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
   static class Page extends WebView {
     Page(Context c) { super(c); }
-    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(TrackService.running ? View.VISIBLE : v); }
+    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(TrackService.running || AlertService.running ? View.VISIBLE : v); }
   }
 
   @Override protected void onCreate(Bundle b) {
@@ -152,6 +152,8 @@ public class MainActivity extends Activity {
         case "track": if (o.optBoolean("on")) { take(o); beginTrack(); } else endTrack(); break;
         case "token": TrackService.token = o.optString("token"); TrackService.exp = o.optLong("exp"); break;
         case "next": TrackService.next = o; TrackService.lang = o.optString("lang", "it"); if (TrackService.running) TrackService.refresh(this, false); break;
+        case "alerts": AlertService.lang = TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) beginAlerts(); else { if (AlertService.running) startService(new Intent(this, AlertService.class).setAction("stop")); alerts(false, ""); } break;
+        case "notify": if (!AlertService.show(getApplicationContext(), o)) alerts(false, "blocked"); break;
         case "say": say(o); break;
         case "print": { String id = String.valueOf(o.optInt("id")); Printer.print(getApplicationContext(), o, (ok, m) -> prn(id, ok, m)); break; }
         case "btlist": btAsk = String.valueOf(o.optInt("id")); if (Printer.btOk(this)) btList(); else requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, RQ_BT); break;
@@ -199,6 +201,15 @@ public class MainActivity extends Activity {
     battery();
   }
 
+  static void alerts(boolean on, String msg) { MainActivity a = self.get(); if (a != null) a.js("window.__bpAppAlerts&&__bpAppAlerts(" + on + "," + JSONObject.quote(msg) + ")"); }
+  /* ---------- avvisi ordini ---------- */
+  private void beginAlerts() {
+    android.app.NotificationManager m = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RQ_ALERT); return; }
+    if (!m.areNotificationsEnabled()) { alerts(false, "blocked"); return; }
+    try { startForegroundService(new Intent(this, AlertService.class)); battery(); } catch (RuntimeException e) { alerts(false, e.getClass().getSimpleName()); }
+  }
+
   private void endTrack() {
     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (TrackService.running) startService(new Intent(this, TrackService.class).setAction("stop"));
@@ -209,7 +220,7 @@ public class MainActivity extends Activity {
     PowerManager p = (PowerManager) getSystemService(POWER_SERVICE);
     if (battAsked || p.isIgnoringBatteryOptimizations(getPackageName())) return; battAsked = true;
     new AlertDialog.Builder(this).setTitle(TrackService.tr("Ultimo passo", "آخر خطوة"))
-        .setMessage(TrackService.tr("Tocca «Consenti» nella prossima schermata: così il telefono non chiude l'app mentre guidi.", "في الشاشة الجاية دوس «Consenti / سماح»، عشان الموبايل ما يقفلش التطبيق وإنت سايق."))
+        .setMessage(TrackService.tr("Tocca «Consenti» nella prossima schermata: così il telefono non chiude l'app quando lo schermo è spento.", "في الشاشة الجاية دوس «Consenti / سماح»، عشان الموبايل ما يقفلش التطبيق والشاشة مقفولة."))
         .setPositiveButton("OK", (d, w) -> { try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { } }).show();
   }
 
@@ -249,6 +260,11 @@ public class MainActivity extends Activity {
       else { toPage(false, "posizione non consentita");
         if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
     } else if (rq == RQ_WEB && webAsk != null) { if (ok) webAsk.grant(webAsk.getResources()); else webAsk.deny(); webAsk = null; }
+    else if (rq == RQ_ALERT) {
+      if (granted(Manifest.permission.POST_NOTIFICATIONS)) beginAlerts();
+      else { alerts(false, "denied");
+        if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
+    }
     else if (rq == RQ_BT) btList();
     else if (rq == RQ_GEO && geoAsk != null) { geoAsk.invoke(origin, ok, false); geoAsk = null; }
   }
@@ -290,7 +306,7 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
-  @Override protected void onStop() { super.onStop(); if (web != null && !TrackService.running) web.onPause(); }
+  @Override protected void onStop() { super.onStop(); if (web != null && !TrackService.running && !AlertService.running) web.onPause(); }
   @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
   @Override protected void onDestroy() { if (tts != null) tts.shutdown(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 }
