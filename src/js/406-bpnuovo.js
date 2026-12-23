@@ -1,0 +1,257 @@
+/* ===== b38.441 · Nuovo: la schermata ordine nuova =====
+   Una regola sola: l'ultima cosa toccata e' «in mano», ogni pulsante vale per lei. Il prodotto entra nel carrello al primo tocco.
+   Aggiunge e modifica con le stesse funzioni di sempre (ssCartAdd, bpSsAddItem, bpHalfAdd): stesse chiavi, nomi, prezzi, stampa e cucina.
+   La griglia vecchia (#bpMenu) resta nel documento, nascosta: voce, Smart e gli altri strumenti la usano ancora. */
+(function(){
+ 'use strict';
+ if(window.bpNuovo) return;
+ var D = document, H = D.documentElement, HP = [[0.0,346.12,-93.87],[0.03,294.63,-42.38],[0.07,252.97,-0.72],[0.1,221.78,30.47],[0.13,202.08,50.17],[0.17,197.46,57.94],[0.2,203.12,67.94],[0.23,204.4,79.4],[0.27,198.45,90.33],[0.3,186.03,97.96],[0.33,170.94,101.37],[0.37,156.34,102.14],[0.4,142.35,102.1],[0.43,127.58,101.06],[0.47,112.64,97.01],[0.5,101.07,88.71],[0.53,96.36,77.49],[0.57,98.61,66.18],[0.6,104.63,56.46],[0.63,111.56,47.78],[0.67,119.66,39.15],[0.7,131.14,31.42],[0.73,146.47,27.31],[0.77,162.78,28.8],[0.8,176.29,35.13],[0.83,185.78,43.58],[0.87,192.62,49.51],[0.9,211.87,30.27],[0.93,248.29,-6.16],[0.97,298.73,-56.6],[1.0,361.66,-119.53]], CX = 150.5, CY = 85;
+ function id(i){ return D.getElementById(i); }
+ function L(a, b){ return window.bpL ? bpL(a, b) : a; }
+ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+ function eu(n){ return Number(n || 0).toFixed(2).replace('.', ',') + ' €'; }
+ function buzz(p){ try{ if(localStorage.getItem('bp_cart_buzz') !== '0' && navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+ function nz(s){ return ingNorm(s); }
+ function wide(){ return H.classList.contains('bp-cx-w'); }
+ function bd(s){ return '<bdi>' + esc(s) + '</bdi>'; }
+ function low(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('bp_nv_anim') === '0'; }catch(e){ return false; } }
+ var S = {cat: '', q: '', az: '', key: '', side: 0, need: 0, got: [], all: false, note: false, more: false, open: null, lastTap: 0}, SP = new Map(), root = null, scene = null, busy = false;
+
+ /* ---------- menu ---------- */
+ function menu(){ try{ return getActiveMenu() || []; }catch(e){ return []; } }
+ function byId(i){ return menu().filter(function(p){ return String(p.id) === String(i); })[0] || (allMenu || []).filter(function(p){ return String(p.id) === String(i); })[0] || null; }
+ function kind(p){ var c = String(p.category || ''), n = String(p.name || ''); if(/^men[uù]\b/i.test(c) || /^men[uù]\b/i.test(n)) return 'menu'; if(/nutella|primo amore|baklava|dolc/i.test(c + ' ' + n)) return 'dolce'; if(/bibit|bevand|drink|birr/i.test(c)) return 'bibita'; if(/fritt|snack|contorn/i.test(c)) return 'fritto'; if(/bustin|sals/i.test(c)) return 'altro'; if(/calzon/i.test(c + ' ' + n)) return 'calzone'; var k = ''; try{ k = getProductKind(p); }catch(e){} return k === 'pizza' ? 'pizza' : 'panino'; }
+ function pzOk(p){ return !!p && /pizz/i.test(String(p.category || p.name || '')) && kind(p) === 'pizza'; }
+ function round(p){ return pzOk(p) && !/focacc/i.test(p.name); }
+ function maxi(p){ return p.price_maxi != null && Number(p.price_maxi) > 0; }
+ function base(p){ try{ return ingUnique(parseIngredients(p.description || '')); }catch(e){ return []; } }
+ function cats(){ var c = []; menu().forEach(function(p){ var k = p.category || 'Menu'; if(c.indexOf(k) < 0) c.push(k); }); return c.sort(function(a, b){ return window.bpCatCmp ? window.bpCatCmp(a, b) : a.localeCompare(b, 'it'); }); }
+ function off(p){ try{ return !!(window.bpProdIsOff && window.bpProdIsOff(p.name)); }catch(e){ return false; } }
+ function ingOff(x){ try{ return !!(window.bpIngIsOff && window.bpIngIsOff(x)); }catch(e){ return false; } }
+ function top(){ try{ if(window.bpTopList) return window.bpTopList(); }catch(e){} return menu().slice(0, 30); }
+ function photo(p){ try{ return (window.bpPhotoSrc && window.bpPhotoSrc(p)) || ''; }catch(e){ return ''; } }
+
+ /* ---------- immagini degli ingredienti ---------- */
+ var P1 = 'salame piccante|prosciutto cotto|speck|bresaola|salsiccia|wurstel|kebab|pollo|tonno|acciughe|funghi|porcini|carciofi|olive|capperi|cipolla|peperoni|melanzane|zucchine|asparagi'.split('|'), P2 = 'rucola|spinaci|friarielli|trevisana|insalata|pomodorini|peperoncino|basilico|aglio|noci|gorgonzola|grana|brie|scamorza|bufala|patatine|gamberetti|salmone|uova|frutti di mare'.split('|'), PC = {}, KC = null;
+ P1.forEach(function(n, i){ PC[n] = [i % 5, i / 5 | 0]; }); P2.forEach(function(n, i){ PC[n] = [5 + i % 5, i / 5 | 0]; });
+ var SZ = {'salame piccante': 33, 'prosciutto cotto': 43, speck: 40, bresaola: 40, salsiccia: 25, wurstel: 24, kebab: 33, pollo: 35, tonno: 27, acciughe: 35, funghi: 29, porcini: 30, carciofi: 28, olive: 18, capperi: 11, cipolla: 30, peperoni: 32, melanzane: 36, zucchine: 29, asparagi: 32, rucola: 31, spinaci: 29, friarielli: 30, trevisana: 30, insalata: 32, pomodorini: 23, peperoncino: 15, basilico: 14, aglio: 15, noci: 20, gorgonzola: 22, grana: 27, brie: 31, scamorza: 34, bufala: 35, patatine: 34, gamberetti: 28, salmone: 35, uova: 62, 'frutti di mare': 27};
+ var RX = [[/pomodorin|cilieg|pomodoro fresc|pomodori/, 'pomodorini'], [/crudo/, 'speck'], [/salame|salamin|diavol|'nduja|nduja/, 'salame piccante'], [/prosciutt|\bcotto\b/, 'prosciutto cotto'], [/^carne|kebab|kebap/, 'kebab'], [/porcin/, 'porcini'], [/fung|champign/, 'funghi'], [/trevis|radicc/, 'trevisana'], [/origano|basilic/, 'basilico'], [/friariel|broccol/, 'friarielli'], [/bufala/, 'bufala'], [/insalat|lattug/, 'insalata'], [/cozz|vongol|frutti di mare/, 'frutti di mare'], [/gamber/, 'gamberetti'], [/patat/, 'patatine'], [/\buov/, 'uova'], [/grana|parmig|scagl/, 'grana'], [/gorgonz|\bzola\b/, 'gorgonzola'], [/pancett/, 'speck'], [/\bnoc[ie]\b/, 'noci'], [/zucch/, 'zucchine'], [/melanz/, 'melanzane'], [/peperonc/, 'peperoncino'], [/peperon/, 'peperoni'], [/scamorz|provol/, 'scamorza'], [/acciug|alici/, 'acciughe'], [/cippol|cipoll/, 'cipolla'], [/w[uü]rst/, 'wurstel']];
+ function sauce(x){ return /^(pom|pomodoro|salsa di pomodoro|passata)$/.test(nz(x)); }
+ function mozz(x){ return /^(mozz|mozzarella|fior di latte|mozzarella senza lattosio)$/.test(nz(x)); }
+ function piece(x){ var n = nz(x), i; if(PC[n]) return n; if(/salsa|senza|integral|cotta|tagliat/.test(n)) return ''; for(i = 0; i < RX.length; i++) if(RX[i][0].test(n)) return RX[i][1]; for(i in PC) if(n.indexOf(i) === 0) return i; return ''; }
+ function icPos(x){ var n = nz(x), m = null; if(/trevis|radicc/.test(n)) m = [12, 0]; else if(/falaf/.test(n)) m = [12, 1]; else if(/burger|hamburg/.test(n)) m = [12, 2]; else if(/^olio$|olio d/.test(n)) m = [12, 3]; else if(/^panna/.test(n)) m = [12, 4]; else if(/glutin/.test(n)) m = [13, 0]; else if(/^carne/.test(n)) m = [1, 3]; else { var k = null; try{ k = window.bpRealIngKey && window.bpRealIngKey(x); }catch(e){} if(k){ k = k.split('-'); m = [({M: 0, V: 4, T: 8})[k[0]] + Number(k[2]), Number(k[1])]; } } return m; }
+ function icon(x, s){ var p = icPos(x); return p ? '<span class="nv-ic" style="width:' + s + 'px;height:' + s + 'px;background-position:' + (p[0] / 13 * 100).toFixed(3) + '% ' + (p[1] / 4 * 100) + '%"></span>' : '<span class="nv-ic no" style="height:' + s + 'px;width:' + s + 'px"></span>'; }
+
+ /* ---------- impasti ---------- */
+ var DG = [['i', /integrale/i, 'Integrale'], ['g', /glutin|gluten/i, 'Senza glutine'], ['l', /lattosio|lactose/i, 'Mozzarella senza lattosio']], KN = {t: 0, l: []};
+ function known(){ var n = Date.now(); if(n - KN.t > 4000){ try{ KN.l = ingUnique(getAllKnownIngredients()); }catch(e){} KN.t = n; } return KN.l; }
+ function dgName(d){ var k = known().filter(function(x){ return d[1].test(x) && (d[0] !== 'l' || !/integrale|glutin/i.test(x)); }); return k[0] || d[2]; }
+ function isDg(x){ return DG.some(function(d){ return d[1].test(x); }); }
+
+ /* ---------- «in mano»: lettura e scrittura della riga del carrello ---------- */
+ function cp(s){ return {parts: s.parts.map(function(x){ return {p: x.p, rem: x.rem.slice(), add: x.add.slice()}; }), size: s.size, menu: s.menu, qty: s.qty, note: s.note, from: s.from || null}; }
+ function sig(it){ return [it.name, it.size, (it.removedIngs || []).join(), (it.addedIngs || []).join(), it.menu ? 1 : 0].join('|'); }
+ function spec(key){
+  var it = cart.get(key); if(!it) return null; var m = SP.get(key), s;
+  if(m && m.sig === sig(it)){ s = cp(m.s); s.qty = it.qty; s.note = it.itemNote || ''; return s; }
+  if(it.menu_id != null){ var p = byId(it.menu_id); if(p) return {parts: [{p: p, rem: (it.removedIngs || []).slice(), add: (it.addedIngs || []).slice()}], size: it.size || 'Normale', menu: !!it.menu, qty: it.qty, note: it.itemNote || '', from: null}; }
+  try{ var g = window.bpGustiInfo ? window.bpGustiInfo(it.name) : (typeof bpGustiInfo === 'function' ? bpGustiInfo(it.name) : null);
+   if(g && g.parts && g.parts.length > 1){ var l = menu(), ok = true, ps = g.parts.map(function(nm, i){ var p = l.filter(function(x){ return nz(x.name) === nz(nm); })[0]; if(!p) ok = false; var r = [], a = []; ((g.mods && g.mods[i]) || []).forEach(function(t){ if(/^senza\s+/i.test(t) && !/^senza (glutine|lattosio)$/i.test(t)) r.push(t.replace(/^senza\s+/i, '').trim()); else a.push(t.replace(/^\+\s*/, '').trim()); }); return {p: p, rem: r, add: a}; }); if(ok) return {parts: ps, size: it.size || 'Normale', menu: !!it.menu, qty: it.qty, note: it.itemNote || '', from: null}; } }catch(e){}
+  return null;
+ }
+ /* costruisce la riga con le funzioni di sempre su un carrello vuoto, poi rimette tutto com'era */
+ function build(s){
+  var keep = Array.from(cart.entries()), np = window.__noPref, e = null; window.__noPref = 1;
+  try{
+   cart.clear(); var x = s.parts[0], baby = s.size === 'Baby';
+   if(s.parts.length > 1) window.bpHalfAdd(s.parts, 1, baby ? 'Normale' : s.size);
+   else if(baby) bpSsAddItem({p: x.p, size: 'Normale', qty: 1, rem: x.rem, add: x.add, baby: true}); else ssCartAdd(x.p, s.size, 1, x.rem, x.add, false);
+   e = Array.from(cart.entries())[0] || null;
+  }catch(er){ try{ console.warn('[nuovo]', er); }catch(_){} }
+  finally{ cart.clear(); keep.forEach(function(k){ cart.set(k[0], k[1]); }); window.__noPref = np; }
+  if(!e) return null; var k = e[0], it = e[1];
+  if(s.parts.length > 1 && baby){ it.size = 'Baby'; k += '~baby'; }
+  if(s.menu && !baby && it.size === 'Normale' && s.parts.every(function(y){ return pzOk(y.p); })){ var M = Number(window.bpMenuPrice || 3); it.menu = true; it.basePrice = Math.round((it.basePrice + M) * 100) / 100; it.price = Math.round((it.basePrice + (it.extraPrice || 0)) * 100) / 100; k += '~m'; }
+  if(s.note){ it.itemNote = s.note; k += '~n' + nz(s.note).replace(/[^a-z0-9]/g, ''); }
+  it.qty = s.qty; return [k, it];
+ }
+ function remember(k, s){ var it = cart.get(k); if(!it) return; var c = cp(s); if(s.parts.length === 1 && String(it.menu_id) !== String(s.parts[0].p.id)){ var p = byId(it.menu_id); if(p) c.parts = [{p: p, rem: (it.removedIngs || []).slice(), add: (it.addedIngs || []).slice()}]; } SP.set(k, {s: c, sig: sig(it)}); if(SP.size > 80) SP.delete(SP.keys().next().value); }
+ function commit(key, s){
+  var e = build(s); if(!e) return key; var k = e[0], it = e[1], old = cart.get(key);
+  if(k === key){ cart.set(k, it); }
+  else { var all = Array.from(cart.entries()), ex = cart.get(k); if(ex && k !== key){ it.qty += ex.qty; } cart.clear(); all.forEach(function(a){ if(a[0] === key) cart.set(k, it); else if(a[0] !== k) cart.set(a[0], a[1]); }); if(!old) cart.set(k, it); }
+  S.key = k; remember(k, s); busy = true; try{ renderCart(); }finally{ busy = false; } return k;
+ }
+ function edit(f, o){ var s = spec(S.key); if(!s) return; var r = f(s); if(r === false) return; buzz(8); commit(S.key, s); draw(o || {}); }
+ function plain(p){ var h = ''; cart.forEach(function(v, k){ if(!h && v.menu_id != null && String(v.menu_id) === String(p.id) && v.size === 'Normale' && !v.menu && !v.itemNote && !(v.removedIngs || []).length && !(v.addedIngs || []).length) h = k; }); return h; }
+
+ function tap(p){
+  if(!p) return; var now = Date.now(), fast = now - S.lastTap < 1100; S.lastTap = now;
+  if(off(p)){ buzz([60, 40, 60]); try{ bpFlash('⛔ ' + p.name + L(' esaurito', ' خلصان')); }catch(e){} return; }
+  buzz(12);
+  if(S.need && pzOk(p)){
+   var s = spec(S.key); if(s && s.parts.length < S.need){ s.parts.push({p: p, rem: [], add: s.parts[0].add.filter(isDg)}); s.menu = false;
+    if(s.size === 'Maxi' && !s.parts.every(function(x){ return maxi(x.p); })) s.size = 'Normale';
+    if(s.parts.length < S.need){ S.got = s.parts; SP.set(S.key, {s: cp(s), sig: sig(cart.get(S.key))}); S.pend = cp(s); draw({}); return; }
+    S.need = 0; S.pend = null; S.side = s.parts.length - 1; S.q = ''; commit(S.key, s); draw({fresh: true, fast: fast}); return; }
+  }
+  S.need = 0; S.pend = null; S.side = 0; S.all = false; S.note = false; var ex = plain(p);
+  if(ex){ cart.get(ex).qty++; S.key = ex; busy = true; try{ renderCart(); }finally{ busy = false; } clearQ(); draw({}); return; }
+  var bf = new Set(cart.keys()); try{ ssCartAdd(p, 'Normale', 1, [], [], false); }catch(e){ return; } var k = ''; cart.forEach(function(v, q){ if(!bf.has(q)) k = q; });
+  S.key = k || S.key; if(k) remember(k, {parts: [{p: p, rem: [], add: []}], size: 'Normale', menu: false, qty: 1, note: ''});
+  busy = true; try{ renderCart(); }finally{ busy = false; } if(!cart.has(S.key)) S.key = Array.from(cart.keys()).pop() || ''; clearQ(); draw({fresh: true, fast: fast});
+ }
+ function clearQ(){ if(S.q){ S.q = ''; var i = $1('.nv-q'); if(i) i.value = ''; } }
+ function $1(s){ return root ? root.querySelector(s) : null; }
+
+ /* ---------- scena: la pizza si prepara ---------- */
+ var PTS = (function(){ var a = 20261, r = function(){ a = (a * 16807) % 2147483647; return a / 2147483647; }, O = [], i, k; for(i = 0; i < 60; i++){ var b = null, bd = -1; for(k = 0; k < 160; k++){ var q = Math.sqrt(r()) * .86, t = r() * 6.2832, x = q * Math.cos(t), y = q * Math.sin(t), d = 9; O.forEach(function(p, j){ var e = Math.hypot(p[0] - x, p[1] - y); d = Math.min(d, j % 6 === i % 6 ? e * .5 : e); }); d = Math.min(d, (.98 - q) * 2.2); if(d > bd){ bd = d; b = [x, y, r(), r()]; } } O.push(b); } return O; })();
+ function near(x, y){ var b = HP[10], bd = 1e9; HP.forEach(function(p){ if(p[0] < .16 || p[0] > .86) return; var d = Math.hypot(p[1] - x, (p[2] + 17 - y) * 1.4); if(d < bd){ bd = d; b = p; } }); return b; }
+ function sector(n, i){ if(n < 2) return ''; if(n === 2) return 'clip-path:inset(0 ' + (i ? 0 : 298 - CX + .4) + 'px 0 ' + (i ? CX + .4 : 0) + 'px);'; var a0 = -90 + i * 360 / n, a1 = a0 + 360 / n, p = [CX + 'px ' + CY + 'px'], a; for(a = a0; a <= a1 + .1; a += 15) p.push((CX + 320 * Math.cos(a * Math.PI / 180)).toFixed(0) + 'px ' + (CY + 230 * Math.sin(a * Math.PI / 180)).toFixed(0) + 'px'); return 'clip-path:polygon(' + p.join(',') + ');'; }
+ function inSec(n, i, x, y, m){ if(n < 2) return true; if(n === 2) return i ? x > CX + m : x < CX - m; var a = (Math.atan2((y - CY) * 1.4, x - CX) * 180 / Math.PI + 450) % 360, w = 360 / n, r = Math.hypot(x - CX, (y - CY) * 1.4) || 1, g = Math.asin(Math.min(.99, m / r)) * 180 / Math.PI; return a > i * w + g && a < (i + 1) * w - g; }
+ function spot(x, y, t, d, on, cls, R, i){ var pc = piece(t), sz = pc ? SZ[pc] : 26, p = near(x, y), st = 'left:' + (x - sz / 2).toFixed(1) + 'px;top:' + (y - sz / 2).toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px;--r:' + (pc === 'uova' ? 0 : Math.round(R * 360)) + 'deg;'; if(d != null) st += '--x:' + ((p[1] - x) * .55).toFixed(1) + 'px;--y:' + (p[2] - y - 2).toFixed(1) + 'px;animation:nvD .2s ' + (d + p[0] * .85).toFixed(2) + 's cubic-bezier(.45,.05,.85,.6) backwards;';
+  if(pc) st += 'background-position:' + (PC[pc][0] / 9 * 100).toFixed(3) + '% ' + (PC[pc][1] / 3 * 100).toFixed(3) + '%'; else { var c = icPos(t); if(!c) return ''; st += 'background-position:' + (c[0] / 13 * 100).toFixed(3) + '% ' + (c[1] / 4 * 100) + '%'; }
+  return '<i class="nv-p ' + (pc ? 'nv-pz' : 'nv-ic') + (on ? '' : ' out') + '" data-k="' + cls + '" style="' + st + '"></i>'; }
+ function lot(n, i, t, cls, mode, d, on){ /* mode: numero di classi di punti */
+  var pc = piece(t), sz = pc ? SZ[pc] : 26, h = '', used = []; if(pc === 'uova') return spot(n < 2 ? CX : CX + (i ? 40 : -40), n > 2 ? CY - 20 : CY, t, d, on, cls, 0);
+  PTS.forEach(function(p, j){ if(mode.indexOf(j % 6) < 0) return; var x = CX + p[0] * 85, y = CY + p[1] * 60; if(!inSec(n, i, x, y, sz * .42)) return; if(used.some(function(o){ return Math.hypot(o[0] - x, (o[1] - y) * 1.25) < sz * .8; })) return; used.push([x, y]); h += spot(x, y, t, d, on, cls, p[3]); }); return h; }
+ function key(i, x){ return i + ':' + nz(x).replace(/[^a-z0-9]/g, ''); }
+ function drawScene(s, o){
+  var box = $1('.nv-stage'); if(!box) return; var round0 = s && s.parts.every(function(x){ return round(x.p); }), id0 = s ? s.parts.map(function(x){ return x.p.id; }).join('+') : '', anim = !!o.fresh && !low() && !(o.fast), n = s ? s.parts.length : 0;
+  if(!scene || scene.id !== id0 || scene.el.parentNode !== box || o.fresh){
+   var h = ''; scene = {id: id0, adds: {}};
+   if(!s) h = '<div class="nv-empty">' + L('Tocca un prodotto', 'دوس على أي صنف') + '</div>';
+   else if(round0){
+    var B = s.parts.map(function(x){ return base(x.p); }), red = B.map(function(b){ return b.some(sauce); }), mz = B.map(function(b){ return b.some(mozz); }), aR = red.indexOf(true) >= 0, aM = mz.indexOf(true) >= 0, T1 = aR ? .62 : 0, T2 = T1 + (aM ? .44 : 0), tops = B.some(function(b){ return b.some(function(x){ return !sauce(x) && !mozz(x) && (piece(x) || icPos(x)); }); }), TB = T2 + (tops ? .72 : .1);
+    h = '<div class="nv-pan"><div class="nv-l nvl-pasta"></div>';
+    B.forEach(function(b, i){ var c = sector(n, i); if(red[i]) h += '<div class="nv-l nvl-salsa' + (anim ? ' nv-sp' : '') + '" data-l="s' + i + '" style="' + c + '"></div>'; if(mz[i]) h += '<div class="nv-l nvl-' + (red[i] ? 'mozz' : 'bianca') + (anim ? ' nv-cm' : '') + '" data-l="m' + i + '" style="' + c + (anim ? 'animation-delay:' + (T1 + .1) + 's' : '') + '"></div>'; });
+    h += '<div class="nv-l nvl-crosta"' + (anim ? ' style="animation:nvO .5s ' + TB + 's ease-in-out backwards"' : '') + '></div>';
+    B.forEach(function(b, i){ var T = b.filter(function(x){ return !sauce(x) && !mozz(x) && (piece(x) || icPos(x)); }); T.forEach(function(x, k){ h += lot(n, i, x, key(i, x), T.length <= 1 ? [0, 3] : T.length <= 3 ? [k, k + 3] : [k % 6], anim ? T2 : null, true); }); });
+    h += '</div>'; if(n > 1){ for(var z = 0; z < n; z++) h += '<button type="button" class="nv-sec" data-side="' + z + '" aria-label="' + esc(s.parts[z].p.name) + '" style="' + sector(n, z) + '"></button>'; }
+    h += '<div class="nv-hands">' + (anim ? (aR ? '<span class="nv-hand b" style="animation:nvM .76s linear both"></span>' : '') + (aM ? '<span class="nv-hand a" style="animation:nvH .66s ' + T1 + 's linear both"></span>' : '') + (tops ? '<span class="nv-hand a" style="animation:nvH .85s ' + T2 + 's linear both"></span>' : '') : '') + '</div>';
+   } else { var u = photo(s.parts[0].p); h = '<div class="nv-ph">' + (u ? '<img alt="" src="' + esc(u) + '">' : '') + '</div><div class="nv-pan nv-over"></div><div class="nv-hands"></div>'; }
+   box.innerHTML = '<div class="nv-sc">' + h + '</div>'; scene.el = box.firstChild; var me = scene; if(anim) setTimeout(function(){ if(scene === me){ var hh = me.el.querySelector('.nv-hands'); if(hh) hh.innerHTML = ''; } }, 2600);
+  }
+  if(!s) return; var pan = scene.el.querySelector('.nv-pan'), A = {}, dn = s.parts[0].add;
+  scene.el.className = 'nv-sc nv-s' + s.size + (dn.some(function(x){ return DG[0][1].test(x); }) ? ' nv-int' : '') + (dn.some(function(x){ return DG[1][1].test(x); }) ? ' nv-sg' : '');
+  [].forEach.call(scene.el.querySelectorAll('.nv-sec'), function(b, i){ b.classList.toggle('on', i === S.side); });
+  s.parts.forEach(function(x, i){
+   var r = {}; x.rem.forEach(function(y){ r[key(i, y)] = 1; }); var bs = base(x.p);
+   var ls = pan && pan.querySelector('[data-l="s' + i + '"]'), lm = pan && pan.querySelector('[data-l="m' + i + '"]'); if(ls) ls.classList.toggle('out', bs.some(function(y){ return sauce(y) && r[key(i, y)]; })); if(lm) lm.classList.toggle('out', bs.some(function(y){ return mozz(y) && r[key(i, y)]; }));
+   if(pan) bs.forEach(function(y){ var k = key(i, y); [].forEach.call(pan.querySelectorAll('[data-k="' + k + '"]'), function(e){ e.classList.toggle('out', !!r[k]); }); });
+   x.add.forEach(function(y, k){ if(isDg(y)) return; var kk = 'x' + key(i, y); A[kk] = 1; if(scene.adds[kk]) return; scene.adds[kk] = 1; var an = !o.fresh && !o.still && !low(), h = round0 ? lot(n, i, y, kk, [(5 - k % 6 + 6) % 6], an ? .04 : null, true) : [0, 6, 12, 18].map(function(j){ var p = PTS[j + k % 6]; return spot(CX + p[0] * 78, 100 + p[1] * 42, y, an ? .04 : null, true, kk, p[3]); }).join('');
+    if(h && pan){ pan.insertAdjacentHTML('beforeend', h); if(an){ var hh = scene.el.querySelector('.nv-hands'); hh.innerHTML = '<span class="nv-hand a" style="animation:nvH .78s linear both"></span>'; } } });
+  });
+  Object.keys(scene.adds).forEach(function(k){ if(A[k]) return; delete scene.adds[k]; [].forEach.call(pan.querySelectorAll('[data-k="' + k + '"]'), function(e){ e.classList.add('out'); setTimeout(function(){ e.remove(); }, 260); }); });
+ }
+
+ /* ---------- disegno ---------- */
+ function put(sel, h){ var e = $1(sel); if(e && e.__h !== h){ e.__h = h; e.innerHTML = h; } }
+ var AZ = null;
+ function groups(list){ var m = {}; list.forEach(function(p){ var c = nz(p.name).charAt(0).toUpperCase(); m[c] = (m[c] || 0) + 1; }); var ks = Object.keys(m).filter(function(c){ return /[A-Z]/.test(c); }).sort(), o = [], cap = Math.max(4, Math.ceil(list.length / 12)), g = '', c = 0; ks.forEach(function(k){ if(g && c + m[k] > cap){ o.push(g); g = ''; c = 0; } g += k; c += m[k]; }); if(g) o.push(g); return o; }
+ function search(q){ var n = nz(q), l = menu(), a = [], b = [], c = []; l.forEach(function(p){ var x = nz(p.name); if(x.split(' ').some(function(w){ return w.indexOf(n) === 0; }) || x.indexOf(n) === 0) a.push(p); else if(x.indexOf(n) > 0) b.push(p); else { try{ if(arMatchProduct(p, q)) c.push(p); }catch(e){} } }); return a.concat(b, c).slice(0, 60); }
+ function qtyMap(){ var m = {}; cart.forEach(function(v, k){ var ps = v.menu_id != null ? [v.menu_id] : ((SP.get(k) || {s: {parts: []}}).s.parts.map(function(x){ return x.p.id; })); ps.forEach(function(i){ m[i] = (m[i] || 0) + v.qty; }); }); return m; }
+ function tile(p, m, on, sm){ var of = off(p), miss = !of && base(p).filter(ingOff)[0], u = photo(p); return '<button type="button" class="nv-t' + (of ? ' off' : '') + (on ? ' on' : '') + '" data-p="' + esc(p.id) + '"><span class="i">' + (u ? '<img alt="" decoding="async" loading="lazy" src="' + esc(u) + '">' : '') + '</span><span class="x"><b' + (p.name.length > 22 ? ' class="s"' : /\S{9,}/.test(p.name) ? ' class="w"' : '') + '>' + esc(sm || p.name) + '</b><small' + (of || miss ? ' class="r"' : '') + '>' + (of ? L('Esaurito', 'خلصان') : miss ? L('no ', 'مفيش ') + esc(miss) : eu(p.price_normal)) + '</small></span>' + (m[p.id] ? '<em>' + m[p.id] + '</em>' : '') + '</button>'; }
+ function wall(){
+  var cs = cats(), m = qtyMap(), it = cart.get(S.key), ids = it ? (it.menu_id != null ? [String(it.menu_id)] : ((SP.get(S.key) || {s: {parts: []}}).s.parts.map(function(x){ return String(x.p.id); }))) : [];
+  if(cs.length && (!S.cat || (S.cat !== '*' && cs.indexOf(S.cat) < 0))) S.cat = cs.filter(function(c){ return /pizz/i.test(c); })[0] || '*';
+  put('.nv-cats', [['*', L('Top', 'الأكتر')]].concat(cs.map(function(c){ return [c, window.bpCN ? window.bpCN(c) : c]; })).map(function(c){ return '<button type="button" data-c="' + esc(c[0]) + '" class="' + (!S.q && S.cat === c[0] ? 'on' : '') + '">' + bd(c[1]) + '</button>'; }).join(''));
+  var l = S.q ? search(S.q) : S.cat === '*' ? top() : menu().filter(function(p){ return (p.category || 'Menu') === S.cat; }), big = !S.q && S.cat !== '*' && l.length > 24;
+  if(big) l = l.slice().sort(function(a, b){ return a.name.localeCompare(b.name, 'it'); }); AZ = big && wide() ? groups(l) : []; if(S.az && AZ.indexOf(S.az) < 0) S.az = ''; if(S.az) l = l.filter(function(p){ return S.az.indexOf(nz(p.name).charAt(0).toUpperCase()) >= 0; });
+  put('.nv-az', AZ.map(function(g){ return '<button type="button" data-az="' + g + '" class="' + (S.az === g ? 'on' : '') + '">' + (g.length > 2 ? g.charAt(0) + '-' + g.charAt(g.length - 1) : g.split('').join('·')) + '</button>'; }).join('')); var az = $1('.nv-az'); az.style.display = AZ.length ? '' : 'none';
+  var long = l.length && l.filter(function(p){ return p.name.length > 17; }).length > l.length * .3; $1('.nv-g').classList.toggle('lg', !!long);
+  put('.nv-g', l.map(function(p){ return tile(p, m, ids.indexOf(String(p.id)) >= 0); }).join('') || '<div class="nv-none">' + L('Niente con «', 'مفيش حاجة بـ«') + esc(S.q) + '»</div>');
+  var f = fast(); put('.nv-f', f.map(function(p){ return tile(p, m, false, short(p.name)); }).join(''));
+ }
+ function short(n){ return n.replace(/\s*(lattina|bottiglia|bottigl\w*)/i, '').replace(/\s*\d+([.,]\d+)?\s*(cl|l|lt|ml)\b/i, '').replace(/\s+(fritte|naturale)$/i, '').trim() || n; }
+ var FC = {t: 0, l: []};
+ function fast(){ if(Date.now() - FC.t < 60000 && FC.l.length && FC.l.every(function(p){ return byId(p.id); })) return FC.l; var l = menu().filter(function(p){ var k = kind(p); return k === 'bibita' || k === 'fritto'; }), t = top(), W = [/^coca(?!.*(zero|grande|1[.,]5))/i, /patatine/i, /coca.*zero/i, /fanta/i, /acqua.*nat|^acqua/i, /birra/i, /sprite/i], sc = function(p){ var i = t.map(function(x){ return x.id; }).indexOf(p.id), w = W.map(function(r){ return r.test(p.name); }).indexOf(true); return (w >= 0 ? w : 20) + (i >= 0 ? i / 100 : .9); }, seen = {}; l = l.sort(function(a, b){ return sc(a) - sc(b); }).filter(function(p){ var s = nz(short(p.name)); if(seen[s]) return false; seen[s] = 1; return true; }); FC = {t: Date.now(), l: l.slice(0, wide() ? 6 : 6)}; return FC.l; }
+ var PR = [/^mozzarella di bufala$|^bufala$/, /^funghi$/, /^salame piccante$/, /^patatine$/, /^cipolla$/, /^wurstel$/, /^prosciutto cotto$|^prosciutto$/, /^olive$/, /^rucola$/, /^grana$/, /^tonno$/, /^gorgonzola$/, /^peperoni$/, /^salsiccia$/, /^uova$/, /^speck$/], PK = [/^patatine$/, /^mozzarella$/, /^salsa bianca$/, /^salsa piccante$/, /^maionese$/, /^ketchup$/, /^kebab$/, /yogurt/, /barbecue|bbq/, /^olive$/, /^funghi$/, /^peperoni$/, /^cipolla$/, /^insalata$/];
+ function learn(x){ try{ var j = JSON.parse(localStorage.getItem('bp_nv_x') || '{}'), n = nz(x); j[n] = Math.min(999, (j[n] || 0) + 1); localStorage.setItem('bp_nv_x', JSON.stringify(j)); }catch(e){} }
+ function extras(x, all){ var bs = {}, j = {}; base(x.p).forEach(function(y){ bs[nz(y)] = 1; var q = piece(y); if(q) bs['#' + q] = 1; }); try{ j = JSON.parse(localStorage.getItem('bp_nv_x') || '{}'); }catch(e){} var R = pzOk(x.p) || kind(x.p) === 'calzone' ? PR : PK, sc = function(y){ var n = nz(y), i = R.map(function(r){ return r.test(n); }).indexOf(true); return (i < 0 ? 40 : i) - Math.min(12, (j[n] || 0) / 4); }, l = known().filter(function(y){ return !bs[nz(y)] && !bs['#' + piece(y)] && !isDg(y) && !/cotta|tagliat|forno/i.test(y); }), seen = {}; l = l.filter(function(y){ var k = piece(y) || nz(y); if(!all && seen[k]) return false; seen[k] = 1; return true; }).map(function(y, i){ return [sc(y), i, y]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(a){ return a[2]; }); if(all) return l; var n = 7, sh = l.slice(0, n); x.add.filter(function(a){ return !isDg(a); }).forEach(function(a){ if(!sh.some(function(y){ return nz(y) === nz(a); })) sh = [a].concat(sh).slice(0, Math.max(n, x.add.length)); }); return sh; }
+ function twin(p, back){ if(back) return menu().filter(function(q){ if(kind(q) === 'menu') return false; var t = null; try{ t = window.bpMenuTwin(menu(), q); }catch(e){} return t && String(t.id) === String(p.id); })[0] || null; if(kind(p) !== 'panino') return null; try{ return window.bpMenuTwin(menu(), p); }catch(e){ return null; } }
+ function b(cls, at, tx, on){ return '<button type="button" class="' + cls + (on ? ' on' : '') + '" ' + at + ' aria-pressed="' + !!on + '">' + tx + '</button>'; }
+ function chip(x, on, at, ex){ return '<button type="button" class="nv-c ' + (ex ? 'e' : 'd') + (on ? ' on' : '') + (ingOff(x) ? ' so' : '') + '" ' + at + '="' + esc(x) + '" aria-pressed="' + !!on + '">' + icon(x, 36) + '<span>' + esc(x.replace(/^mozzarella di bufala$/i, 'Bufala').replace(/^salame piccante$/i, 'S. piccante').replace(/^prosciutto cotto$/i, 'Cotto').replace(/^salsa /i, 'S. ')) + '</span></button>'; }
+ function hand(o){
+  var it = cart.get(S.key); if(!it){ S.key = Array.from(cart.keys()).pop() || ''; it = cart.get(S.key); if(it) o = {still: true}; }
+  var s = it ? (S.pend ? cp(S.pend) : spec(S.key)) : null, box = $1('.nv-hand0'); box.classList.toggle('none', !it); root.classList.toggle('empty', !it);
+  if(!it){ put('.nv-hd', '<h2>' + L('Tocca un prodotto', 'دوس على أي صنف') + '</h2>'); put('.nv-opt', ''); put('.nv-big', ''); put('.nv-sz', ''); scene && (scene.id = null); drawScene(null, {}); put('.nv-q3', ''); return; }
+  if(!s){ put('.nv-hd', '<h2>' + bd(it.name) + '</h2><strong>' + eu(it.price * it.qty) + '</strong>'); put('.nv-opt', '<p class="nv-none">' + L('Questa riga si modifica dal carrello', 'السطر ده بيتعدل من السلة') + '</p>'); put('.nv-big', ''); put('.nv-sz', ''); drawScene(null, {}); qtyBtn(it); return; }
+  var n = s.parts.length; if(S.side >= n) S.side = 0; var x = s.parts[S.side], pz = s.parts.every(function(y){ return pzOk(y.p); }), k0 = kind(x.p), bs = base(x.p), fr = {2: '½ ', 3: '⅓ ', 4: '¼ '}[n] || '';
+  put('.nv-hd', '<h2' + (n > 1 ? ' class="s"' : '') + '>' + s.parts.map(function(y){ return bd(fr + y.p.name); }).join(' + ') + '</h2><strong>' + eu(it.price * it.qty) + '</strong>'); qtyBtn(it); drawScene(s, o);
+  var h = '', hz = '';
+  if(S.need){ h += '<div class="nv-ask"><b>' + L('Tocca il gusto ', 'دوس على الطعم ') + (s.parts.length + 1) + L(' di ', ' من ') + S.need + '</b><div>' + [2, 3, 4].map(function(z){ return b('nv-sg', 'data-need="' + z + '"', {2: '½', 3: '⅓', 4: '¼'}[z], S.need === z); }).join('') + '</div></div>'; }
+  if(pz){ var mx = s.parts.every(function(y){ return maxi(y.p); }); hz = '<div class="nv-r3">' + ['Normale', 'Maxi', 'Baby'].map(function(z){ return '<button type="button" class="nv-sg' + (s.size === z ? ' on' : '') + '" data-size="' + z + '" aria-pressed="' + (s.size === z) + '"' + (z === 'Maxi' && !mx ? ' disabled' : '') + '>' + z + '</button>'; }).join('') + '</div>'; }
+  if(pz || k0 === 'calzone') h += '<div class="nv-r3">' + DG.map(function(d){ return b('nv-sg', 'data-dg="' + d[0] + '"', {i: 'Integrale', g: 'Senza glutine', l: 'Senza lattosio'}[d[0]], s.parts[0].add.some(function(y){ return d[1].test(y); })); }).join('') + '</div>';
+  if(bs.length && k0 !== 'bibita'){
+   if(!S.all) h += '<div class="nv-lb"><span>' + L('Dentro: tocca = senza', 'جوّاها: دوسة = من غير') + '</span>' + (n > 1 ? '<span>' + L('solo ', 'بس ') + bd(fr + x.p.name) + '</span>' : '') + '</div><div class="nv-ch">' + bs.map(function(y){ var nn = nz(y); return chip(y, !x.rem.some(function(r){ return nz(r) === nn; }), 'data-in', false); }).join('') + '</div>';
+   var ex = extras(x, S.all); h += '<div class="nv-lb"><span>' + L('Extra: tocca = aggiungi', 'زيادة: دوسة = ضيف') + '</span>' + (S.all ? '<button type="button" class="nv-lk" data-all="0">' + L('Chiudi', 'اقفل') + '</button>' : '') + '</div><div class="nv-ch' + (S.all ? ' all' : '') + '">' + ex.map(function(y){ var nn = nz(y); return chip(y, x.add.some(function(r){ return nz(r) === nn; }), 'data-ex', true); }).join('') + (S.all ? '' : '<button type="button" class="nv-c m" data-all="1"><span>' + L('Tutti…', 'الكل…') + '</span></button><button type="button" class="nv-c m nv-pn" data-nota="1"><span>' + L('Nota', 'ملاحظة') + '</span></button>') + '</div>';
+  }
+  h += S.note ? '<label class="nv-nt"><input data-note="1" maxlength="90" placeholder="' + L('Nota per la cucina', 'ملاحظة للمطبخ') + '" value="' + esc(s.note) + '"></label>' : '<button type="button" class="nv-lk nb" data-nota="1">' + (s.note ? '✎ ' + esc(s.note) : L('+ Nota', '+ ملاحظة')) + '</button>';
+  put('.nv-sz', hz); put('.nv-opt', h); var tw = k0 === 'panino' ? twin(x.p) : null, isM = k0 === 'menu' ? twin(x.p, true) : null, meat = bs.some(function(y){ return /carne|kebab|falafel|pollo/i.test(y); }), M = Number(window.bpMenuPrice || 3), g = '';
+  if(pz && round(x.p)) g += b('nv-b h', 'data-half="1"', n > 1 ? '½ ✕<span class="l"> ' + L('Togli metà', 'شيل النص') + '</span>' : '½<span class="l"> ' + L('Metà e metà', 'نص ونص') + '</span>', n > 1 || S.need); else if(meat && k0 !== 'pizza') g += b('nv-b h', 'data-solo="1"', L('Solo carne', 'لحمة بس'));
+  if(pz) g += '<button type="button" class="nv-b m' + (s.menu ? ' on' : '') + '" data-menu="1"' + (s.size !== 'Normale' ? ' disabled' : '') + '>' + (s.menu ? 'Menu ✓' : '<span class="l">' + L('Fai ', 'خليها ') + '</span>Menu<span class="l"> +' + String(M).replace('.', ',') + ' €</span>') + '</button>'; else if(tw) g += b('nv-b m', 'data-menu="t"', L('Fai Menu', 'خليها Menu') + ' ' + eu(tw.price_normal)); else if(isM) g += b('nv-b m', 'data-menu="b"', 'Menu ✓', true);
+  put('.nv-big', g);
+ }
+ function qtyBtn(it){ put('.nv-q3', '<button type="button" data-q="-1" aria-label="' + L('Uno in meno', 'شيل واحدة') + '">−</button><b>' + it.qty + '</b><button type="button" data-q="1" aria-label="' + L('Uno in più', 'زوّد واحدة') + '">+</button>'); }
+ function bar(){ var n = 0; cart.forEach(function(v){ n += Number(v.qty || 0); }); var t = 0; try{ t = cart.size ? getGrandTotal() : 0; }catch(e){} put('.nv-cart', '<span>' + L('Ordine', 'الأوردر') + ' · ' + n + ' ' + L('pz', 'قطعة') + '</span><b>' + eu(t) + '</b>'); $1('.nv-cart').disabled = !n; }
+ function draw(o){ if(!ensure()) return; try{ root.dir = L('ltr', 'rtl'); wall(); hand(o || {}); bar(); if(S.open === null){ var f0 = null; try{ f0 = localStorage.getItem('bp_nv_open'); }catch(e){} S.open = f0 ? f0 === '1' : innerWidth >= 600; } root.classList.toggle('fold', !S.open); }catch(e){ try{ console.warn('[nuovo]', e); }catch(_){} } }
+
+ /* ---------- struttura ---------- */
+ var ICN = {mic: '<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4"/>', s: '<path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.500 16.500L21 21"/>', d: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', a: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 16l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>'};
+ function sv(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">' + ICN[k] + '</svg>'; }
+ function ensure(){
+  var P = D.querySelector('#newTab>.grid>section.panel:first-child'); if(!P) return false; if(root && root.parentNode === P) return true;
+  root = D.createElement('div'); root.id = 'bpNv'; root.setAttribute('data-noar', '1');
+  root.innerHTML = '<div class="nv-w"><div class="nv-top"><label class="nv-sr">' + sv('s') + '<input class="nv-q" type="search" data-nomic="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + L('Cerca: ma, diav, coca…', 'دوّر: مارج، دياف، كوكا…') + '"></label><button type="button" class="nv-mic" data-act="mic">' + sv('mic') + '<span>' + L('Parla', 'اتكلم') + '</span></button><button type="button" class="nv-sm" data-act="smart">' + sv('a') + '<span>Smart</span></button><button type="button" class="nv-mo" data-act="more" aria-label="' + L('Altro', 'المزيد') + '">' + sv('d') + '</button></div><div class="nv-vo" hidden></div><div class="nv-cats"></div><div class="nv-m"><div class="nv-g"></div><div class="nv-az"></div></div><div class="nv-f"></div></div><section class="nv-hand0" aria-label="' + L('In mano', 'في إيدك') + '"><div class="nv-hd"></div><div class="nv-stw"><div class="nv-stage"></div><div class="nv-q3"></div></div><button type="button" class="nv-fold" data-act="fold" aria-label="' + L('Apri o chiudi', 'افتح أو اقفل') + '"></button><div class="nv-row"><div class="nv-sz"></div><div class="nv-big"></div></div><div class="nv-opt"></div><button type="button" class="nv-cart" data-act="cart"></button></section><div class="nv-pop" hidden></div>';
+  P.insertBefore(root, P.firstChild); root.addEventListener('click', click); root.addEventListener('input', input); root.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.classList.contains('nv-q')){ var p = S.q && search(S.q)[0]; if(p) tap(p); } if(e.key === 'Enter' && e.target.dataset.note) e.target.blur(); }); root.addEventListener('focusout', function(e){ if(e.target.dataset && e.target.dataset.note){ var v = e.target.value.trim(); S.note = false; edit(function(s){ s.note = v; }); } });
+  scene = null; return true;
+ }
+ function input(e){ if(e.target.classList.contains('nv-q')){ S.q = e.target.value.trim(); S.az = ''; wall(); $1('.nv-g').scrollTop = 0; } }
+ function old(i){ var e = id(i); if(e) e.click(); }
+ function flip(l, x){ var n = nz(x), h = l.filter(function(y){ return nz(y) !== n; }); if(h.length === l.length) h.push(x); return h; }
+ function click(e){
+  var t = e.target.closest('button'); if(!t || !root.contains(t)) return; e.stopPropagation(); var d = t.dataset;
+  if(d.p != null) return tap(byId(d.p));
+  if(d.c != null){ S.cat = d.c; S.az = ''; clearQ(); S.q = ''; buzz(6); wall(); $1('.nv-g').scrollTop = 0; return; }
+  if(d.az){ S.az = S.az === d.az ? '' : d.az; buzz(6); wall(); $1('.nv-g').scrollTop = 0; return; }
+  if(d.q){ var it = cart.get(S.key); if(!it) return; buzz(8); it.qty += Number(d.q); if(it.qty < 1){ cart.delete(S.key); S.key = ''; S.need = 0; S.pend = null; } busy = true; try{ renderCart(); }finally{ busy = false; } return draw({still: true}); }
+  if(d.side){ S.side = Number(d.side); buzz(6); return hand({}); }
+  if(d.size) return edit(function(s){ s.size = d.size; if(d.size !== 'Normale') s.menu = false; });
+  if(d.dg) return edit(function(s){ var g = DG.filter(function(x){ return x[0] === d.dg; })[0], on = s.parts[0].add.some(function(y){ return g[1].test(y); }); s.parts.forEach(function(x){ x.add = x.add.filter(function(y){ return !g[1].test(y) && !(!on && d.dg !== 'l' && (DG[0][1].test(y) || DG[1][1].test(y))); }); if(!on) x.add.push(dgName(g)); }); });
+  if(d['in'] != null) return edit(function(s){ var x = s.parts[S.side]; x.rem = flip(x.rem, d['in']); });
+  if(d.ex != null) return edit(function(s){ var x = s.parts[S.side], n = x.add.length; x.add = flip(x.add, d.ex); if(x.add.length > n) learn(d.ex); });
+  if(d.all){ S.all = d.all === '1'; return hand({}); }
+  if(d.need){ S.need = Number(d.need); if(S.pend && S.pend.parts.length >= S.need) S.pend.parts.length = S.need - 1; return hand({}); }
+  if(d.half){ if(S.need){ S.need = 0; S.pend = null; return draw({}); } var s0 = spec(S.key); if(s0 && s0.parts.length > 1) return edit(function(s){ s.parts = [s.parts[S.side]]; S.side = 0; }, {still: true}); S.need = 2; S.pend = null; if(!S.cat || !/pizz/i.test(S.cat)){ S.cat = cats().filter(function(c){ return /pizz/i.test(c); })[0] || S.cat; } clearQ(); S.q = ''; return draw({}); }
+  if(d.solo) return edit(function(s){ var x = s.parts[0]; x.rem = base(x.p).filter(function(y){ return !/carne|kebab|falafel|pollo|burger/i.test(y); }); });
+  if(d.menu) return edit(function(s){ var x = s.parts[0]; if(d.menu === '1'){ s.menu = !s.menu; return; } var q = twin(x.p, d.menu === 'b'); if(!q) return false; x.p = q; var B = base(q).map(nz); x.rem = x.rem.filter(function(y){ return !B.length || B.indexOf(nz(y)) >= 0; }); }, {still: true});
+  if(d.nota){ S.note = true; hand({}); var i = $1('[data-note]'); if(i) i.focus(); return; }
+  if(d.old){ pop(false); return old(d.old); }
+  if(d.act === 'mic'){ buzz(12); return old('bpmMic'); } if(d.act === 'smart') return old('p64Voice'); if(d.act === 'cart') return old('p64CartBar'); if(d.act === 'fold'){ S.open = !S.open; try{ localStorage.setItem('bp_nv_open', S.open ? '1' : '0'); }catch(e){} root.classList.toggle('fold', !S.open); return; }
+  if(d.act === 'more') return pop($1('.nv-pop').hidden); if(d.act === 'x') return pop(false);
+ }
+ function pop(on){ var p = $1('.nv-pop'); p.hidden = !on; if(!on) return; var A = [['bpIngBtn', 'Esauriti', 'الخلصان'], ['bpmLogBtn', 'Chiamate', 'المكالمات'], ['bpQlBtn', 'Ordine veloce', 'أوردر سريع'], ['bpmPbBtn', 'Dopo forno', 'بعد الفرن'], ['bpmPreFoBtn', 'Prima forno', 'قبل الفرن'], ['bpmLang', 'Lingua voce', 'لغة الصوت'], ['bpCtr', 'Modo cliente', 'وضع الزبون'], ['bpVsBtn', 'Opzioni voce', 'خيارات الصوت']]; p.innerHTML = A.filter(function(a){ return id(a[0]); }).map(function(a){ return '<button type="button" data-old="' + a[0] + '">' + L(a[1], a[2]) + '</button>'; }).join('') + '<button type="button" class="x" data-act="x">' + L('Chiudi', 'اقفل') + '</button>'; }
+ D.addEventListener('click', function(e){ var p = root && $1('.nv-pop'); if(p && !p.hidden && !root.contains(e.target)) p.hidden = true; }, true);
+
+ /* ---------- voce: il microfono e' quello di sempre, qui si vede il testo ---------- */
+ var vt = 0; function voice(){ var m = id('bpmMic'), on = !!m && m.classList.contains('on'), q = id('bpmQ'), v = $1('.nv-vo'); if(!v) return; var b0 = $1('.nv-mic'); b0.classList.toggle('on', on); if(on){ var tx = (q && q.value || '').trim(), h = '<i></i><i></i><i></i><i></i><i></i><b>' + (tx ? esc(tx) : L('Ti ascolto…', 'سامعك…')) + '</b>'; if(v.__h !== h){ if(v.querySelector('b') && v.__h) v.querySelector('b').textContent = tx || L('Ti ascolto…', 'سامعك…'); else v.innerHTML = h; v.__h = h; } } else v.__h = ''; v.hidden = !on; }
+
+ /* ---------- agganci ---------- */
+ function vis(){ var t = id('newTab'); return !!t && !t.classList.contains('hidden') && !!root && root.getClientRects().length > 0; }
+ function stamp(){ var o = ''; try{ o = (allMenu || []).length + '|' + (allMenu || []).map(function(p){ return p.id + (p.active === false ? 'x' : '') + p.price_normal + (off(p) ? 'o' : '') + p.name; }).join(); }catch(e){} return o + L('i', 'a') + wide(); }
+ var last = '', cs = '';
+ function csig(){ var o = ''; cart.forEach(function(v, k){ o += k + v.qty + v.price + (v.menu ? 'm' : '') + ';'; }); return o; }
+ function start(){
+  if(!D.querySelector('#newTab>.grid>section.panel:first-child') || typeof cart === 'undefined' || !D.getElementById('bpMenu')) return setTimeout(start, 120);
+  H.classList.add('bp-nv');
+  bpCartAfter(function(){ if(busy) return; if(!cart.has(S.key)){ S.key = ''; S.need = 0; S.pend = null; } var k = Array.from(cart.keys()), c = csig(); if(c !== cs){ var nk = k.filter(function(x){ return cs.indexOf(x) < 0; }); if(nk.length) S.key = nk[nk.length - 1]; cs = c; } setTimeout(function(){ if(root) draw({still: true}); }, 0); });
+  setInterval(function(){ if(!vis()) return; voice(); if(++vt % 5) return; var s = stamp(); if(s !== last){ last = s; KN.t = 0; FC.t = 0; if(root && root.dir !== L('ltr', 'rtl')){ root.remove(); root = null; } draw({still: true}); } }, 200);
+  addEventListener('resize', function(){ setTimeout(function(){ last = ''; draw({still: true}); }, 80); });
+  /* toccare una riga del carrello (tablet) = la prende «in mano» */
+  window.addEventListener('click', function(e){ if(!wide()) return; var r = e.target.closest && e.target.closest('#cart .cx-row'); if(!r || !r.__k || e.target.closest('button,input,select,.qty')) return; if(!cart.has(r.__k) || !spec(r.__k) || e.target.closest('img,.cx-ph,[data-cx]')) return; e.stopPropagation(); e.preventDefault(); S.key = r.__k; S.side = 0; S.need = 0; S.pend = null; S.all = false; buzz(8); draw({still: true}); }, true);
+  draw({still: true}); setTimeout(function(){ ['pasta.jpg', 'salsa.webp', 'mozz.webp', 'crosta.webp', 'macchia.webp', 'mano.webp', 'mestolo.webp', 'pezzi.webp', 'ingr.webp', 'bianca.webp'].forEach(function(f){ var i = new Image(); i.src = 'img/nv/' + f; if(i.decode) i.decode().catch(function(){}); }); }, 1500);
+ }
+ window.bpNuovo = {state: S, spec: spec, draw: draw, tap: tap};
+ start();
+})();
