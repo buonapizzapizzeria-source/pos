@@ -642,3 +642,6 @@ tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su O
 
 ## b38.428 (2026-12-22)
 «Intendevi…?» con il nome via di Google; «Non disturbare» in alto a destra, piccolo.
+
+## b38.429 (2026-12-22)
+marker che cammina sulla strada del percorso, invio posizione immediato, mappa che gira + bussola (anche Google vettoriale), eta' dell'ultima posizione.

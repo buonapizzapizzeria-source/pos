@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b419'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b429'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -205,7 +205,7 @@
  function kalman(c){
   var acc=Math.max(5,c.accuracy||20), ts=Date.now();
   if(!KF||ts-KF.t>20000){ KF={lat:c.latitude,lng:c.longitude,v:acc*acc,t:ts}; return KF; }
-  var dt=Math.max(.2,(ts-KF.t)/1000), q=(c.speed!=null&&c.speed>1.5)?4:1;
+  var dt=Math.max(.2,(ts-KF.t)/1000), r=mdist([KF.lat,KF.lng],[c.latitude,c.longitude]), q=(c.speed!=null?c.speed>1.5:r>acc*1.3)?Math.max(8,(c.speed||r/dt)*1.2):1; /* b38.429: in marcia segue da vicino, da fermo filtra */
   KF.v+=dt*q*q; var k=KF.v/(KF.v+acc*acc);
   KF.lat+=k*(c.latitude-KF.lat); KF.lng+=k*(c.longitude-KF.lng); KF.v=(1-k)*KF.v; KF.t=ts; return KF;
  }
@@ -222,13 +222,24 @@
   }catch(e){ snapLast={ok:false,fl:lat,fg:lng}; snapAt=Date.now()-15000; }
   snapBusy=false; return snapLast.ok?snapLast:null;
  }
+ /* b38.429: si invia SUBITO; la correzione verso la strada (ultimo scarto noto, max 25 m) arriva da una richiesta fatta in sottofondo */
+ var pushT=0;
+ function snapNow(lat,lng){
+  if(Date.now()-snapAt>2500) snapRoad(lat,lng).catch(function(){});
+  var q=snapLast; if(!q||!q.ok||Date.now()-snapAt>12000||mdist([q.fl,q.fg],[lat,lng])>60||mdist([q.fl,q.fg],[q.lat,q.lng])>25) return null;
+  return {lat:lat+q.lat-q.fl,lng:lng+q.lng-q.fg};
+ }
  async function push(pos,active){
+  if(active&&pushT&&Date.now()-pushT<6000) return false; /* un invio alla volta: niente posizioni che arrivano in disordine */
+  var my=pushT=Date.now(); try{ return await push0(pos,active); }finally{ if(pushT===my) pushT=0; }
+ }
+ async function push0(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
   var row={email:em,active:!!active,updated_at:new Date().toISOString()};
   if(pos&&pos.coords){
    var cc=pos.coords, la=cc.latitude, ln=cc.longitude;
    try{ if(!(cc.accuracy>80&&KF)){ var f=kalman(cc); la=f.lat; ln=f.lng; } else { la=KF.lat; ln=KF.lng; } }catch(e){}
-   try{ var sn=await snapRoad(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
+   try{ var sn=snapNow(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
    var hd=cc.heading; if(hdLast&&mdist(hdLast,[la,ln])>6){ hd=Math.atan2((ln-hdLast[1])*Math.cos(la*Math.PI/180),la-hdLast[0])*180/Math.PI; if(hd<0) hd+=360; hdLast=[la,ln]; } else if(!hdLast) hdLast=[la,ln];
    row.lat=la; row.lng=ln; row.accuracy=cc.accuracy; row.heading=hd; row.speed=cc.speed; }
   try{
@@ -244,7 +255,7 @@
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   watchId=navigator.geolocation.watchPosition(function(pos){
    lastPos=pos;
-   if(Date.now()-lastSent<1800) return;
+   if(Date.now()-lastSent<900) return;
    push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
    if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
@@ -380,16 +391,45 @@
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
- /* b38.382: motore di movimento v2 (stile navigatore): il marker INSEGUE un punto previsto con una molla morbida.
-    - predizione con velocita'/direzione (niente attesa fissa e niente soste tra un dato e l'altro)
-    - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
-    - direzione filtrata, teletrasporto solo se il salto e' enorme */
+ /* b38.429: motore di movimento v3: con setRoute() il marker cammina LUNGO la strada del percorso (curve comprese);
+    se il fattorino esce dal percorso torna al movimento libero sulla posizione vera, finche' non arriva il percorso nuovo */
  function bpLive(onFrame){
   var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0, rawP=null, segH=null, turnT=0;
+  var rt=null, cum=null, on=false, s=0, sf=0, v=0, peak=0, miss=0, ofs=[0,0], rawL=null;
   function cs(lat){ return Math.cos(lat*Math.PI/180); }
+  /* punto del percorso piu' vicino a p, solo tra i metri a..b */
+  function proj(p,a,b){
+   if(!rt) return null; var c=cs(p[0]), best=null;
+   for(var i=0;i<rt.length-1;i++){
+    if(cum[i+1]<a||cum[i]>b) continue;
+    var ax=(rt[i][1]-p[1])*M*c, ay=(rt[i][0]-p[0])*M, dx=(rt[i+1][1]-rt[i][1])*M*c, dy=(rt[i+1][0]-rt[i][0])*M, l2=dx*dx+dy*dy;
+    var t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0, d=Math.sqrt(Math.pow(ax+t*dx,2)+Math.pow(ay+t*dy,2));
+    if(!best||d<best.d-.5) best={d:d,s:cum[i]+t*(cum[i+1]-cum[i])};
+   }
+   return best;
+  }
+  function at(x){
+   var n=rt.length, L=cum[n-1]; x=Math.max(0,Math.min(L,x)); var lo=0, hi=n-1;
+   while(hi-lo>1){ var m=(lo+hi)>>1; if(cum[m]<=x) lo=m; else hi=m; }
+   var g=cum[hi]-cum[lo], t=g?(x-cum[lo])/g:0; return [rt[lo][0]+t*(rt[hi][0]-rt[lo][0]), rt[lo][1]+t*(rt[hi][1]-rt[lo][1])];
+  }
+  function brg(a,b){ var e=(b[1]-a[1])*cs(a[0]), n=b[0]-a[0]; if(Math.abs(e)+Math.abs(n)<1e-7) return null; return (Math.atan2(e,n)*180/Math.PI+360)%360; }
+  function tang(x){ return brg(at(x-3),at(x+7)); }
+  function enter(q){
+   on=true; miss=0; sf=q.s; peak=q.s; v=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(cur[0]),2));
+   var c=proj(cur,q.s-150,q.s+150); s=c?c.s:q.s; var p=at(s); ofs=[cur[0]-p[0],cur[1]-p[1]];
+  }
   function frame(now){
    var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
-   if(fx){
+   if(fx&&on){
+    /* se il dato tarda: avanza ancora un po', rallenta dolcemente e si ferma */
+    var ag=(now-fx.t)/1000, ad=ag<2.5?ag:2.5+2*(1-Math.exp(-(ag-2.5)/2)), g=Math.min(cum[cum.length-1],sf+v*(ad+(v>1.2?.4:0)))-s;
+    if(g>0) s+=Math.min(g*(1-Math.exp(-dt/.45)), Math.max(25,3*v,g/2)*dt);
+    else if(g<-45){ var p0=at(s); s+=g; var p1=at(s); ofs=[ofs[0]+p0[0]-p1[0],ofs[1]+p0[1]-p1[1]]; }
+    var k=Math.exp(-dt/.5); ofs=[ofs[0]*k,ofs[1]*k];
+    var p=at(s), h=tang(s); if(h!=null) hd=h; cur=[p[0]+ofs[0],p[1]+ofs[1]];
+    try{ onFrame(cur,hd); }catch(e){}
+   } else if(fx){
     var tn=now<turnT, age=Math.min(tn?1:8,(now-fx.t)/1000);
     /* b38.414: la previsione non torna MAI indietro: se il dato tarda rallenta e si ferma li' */
     var adv=tn?Math.min(age,.5):(age<2?age:2+1.2*(1-Math.exp(-(age-2)/1.2)));
@@ -402,12 +442,41 @@
    }
    raf=requestAnimationFrame(frame);
   }
+  /* dato ricevuto: true se gestito lungo il percorso */
+  function road(ll,now,ts,gap){
+   if(!rt) return false;
+   if(!on){ var q0=proj(ll,-1,1e9); if(!q0||q0.d>25) return false; enter(q0); fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; return true; }
+   var q=proj(ll,sf-80,sf+Math.max(250,gap*45)), ok=q&&q.d<=35&&peak-q.s<35;
+   if(!ok){
+    miss++;
+    if(miss<2&&q&&q.d<60&&peak-q.s<60) return true; /* un solo dato sballato: si ignora */
+    on=false; miss=0; var c=cs(ll[0]), sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c;
+    vel=[0,0]; if(sn*sn+se*se>9){ vel=[sn/gap/M,se/gap/(M*c)]; hd=(Math.atan2(se,sn)*180/Math.PI+360)%360; }
+    fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null;
+    if(Math.sqrt(Math.pow((ll[0]-cur[0])*M,2)+Math.pow((ll[1]-cur[1])*M*c,2))>150) cur=ll.slice();
+    return true;
+   }
+   miss=0;
+   if(Math.abs(q.s-sf)>600){ sf=s=q.s; v=0; ofs=[0,0]; }
+   else { var pr=sf+v*gap, r=q.s-pr, still=v<.7&&Math.abs(r)<4; sf=pr+(still?.15:.6)*r; v=Math.max(0,Math.min(40,v+(still?.05:.35)*r/gap)); if(v<.5) v*=.4; }
+   peak=Math.max(peak,q.s); var tv=tang(sf), th=(tv==null?0:tv)*Math.PI/180; vel=[v*Math.cos(th)/M, v*Math.sin(th)/(M*cs(ll[0]))];
+   fx={ll:at(sf),t:now,ts:ts}; rawP=ll.slice(); return true;
+  }
   return {
-   push:function(ll,at){
-    var now=performance.now(), ts=at?new Date(at).getTime():0;
-    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
-    if(ts&&fx.ts&&ts===fx.ts) return;
-    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
+   onRoad:function(){ return on; },
+   setRoute:function(ll){
+    if(!ll||ll.length<2){ on=false; rt=cum=null; return; }
+    var a=[ll[0]], c=[0]; for(var i=1;i<ll.length;i++){ var k=a[a.length-1], d=Math.sqrt(Math.pow((ll[i][0]-k[0])*M,2)+Math.pow((ll[i][1]-k[1])*M*cs(k[0]),2)); if(d<.05) continue; a.push(ll[i]); c.push(c[c.length-1]+d); }
+    if(a.length<2) return;
+    rt=a; cum=c; on=false;
+    if(fx&&cur){ var ov=v, q=proj(rawL||fx.ll,-1,1e9); if(q&&q.d<=25){ enter(q); if(ov>v) v=ov; } }
+   },
+   push:function(ll,atT){
+    var now=performance.now(), ts=atT?new Date(atT).getTime():0;
+    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); rawL=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+    if(ts&&fx.ts&&ts<=fx.ts) return;
+    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000, gapR=Math.max(.3,gap); gap=Math.max(.3,Math.min(6,gap)); rawL=ll.slice();
+    if(road(ll,now,ts,gapR)) return;
     var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
     var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
     var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
@@ -427,11 +496,11 @@
     if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
     if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
    },
-   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
+   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; on=false; rt=cum=null; rawL=null; v=0; }
   };
  }
  function applyHd(mk,p,h){
-  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<4) return; }
+  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<1.5) return; }
   mk._ha=h; var r=h*Math.PI/180, q=[p[0]+Math.cos(r)*8/111320, p[1]+Math.sin(r)*8/(111320*Math.cos(p[0]*Math.PI/180))]; heading(mk,p,q,null);
  }
  function startLive(mk,email){
@@ -441,6 +510,24 @@
    if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.frame({id:email,name:dn(email),ll:p,heading:mk._ang});
   });
   return mk._live;
+ }
+ /* b38.429: percorso del fattorino (solo per far camminare il marker sulla strada, non si disegna): verso la prossima consegna del suo giro */
+ function nextStop(em,n){
+  var l=[]; try{ l=(orders||[]).filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null&&normStatus(o.status)==='In consegna'&&(String(o.route_driver||'').toLowerCase()===String(em).toLowerCase()||(!o.route_driver&&n===1)); }); }catch(e){}
+  l.sort(function(a,b){ return (a.route_pos==null?999:+a.route_pos)-(b.route_pos==null?999:+b.route_pos); });
+  return l[0]?[Number(l[0].dest_lat),Number(l[0].dest_lng)]:null;
+ }
+ async function roadFor(mk,d,n){
+  var to=nextStop(d.email,n), k=to?to.join(','):''; if(!to||!mk._live) return;
+  if(mk._rk===k&&mk._live.onRoad()) return;
+  if(mk._rBusy||Date.now()-(mk._rAt||0)<8000||mdist([d.lat,d.lng],to)<25) return;
+  mk._rBusy=1; mk._rAt=Date.now();
+  try{
+   var b=mk._ang!=null&&d.speed>1.5?'&bearings='+Math.round((mk._ang%360+360)%360)+',60%3B':'';
+   var j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+d.lng+','+d.lat+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson'+b)).json(), r=j&&j.routes&&j.routes[0];
+   if(r&&mk._live){ mk._live.setRoute(r.geometry.coordinates.map(function(c){ return [c[1],c[0]]; })); mk._rk=k; }
+  }catch(e){}
+  mk._rBusy=0;
  }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
@@ -459,6 +546,7 @@
    else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
+  list.forEach(function(d){ roadFor(markers[d.email],d,list.length); });
   send3d(list); auto3d(); updProv();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
