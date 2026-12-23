@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+def b = new Properties(); rootProject.file('brand.properties').withReader('UTF-8') { b.load(it) }
+def icons = layout.buildDirectory.dir('generated/brandRes')
+android {
+  namespace 'app.consegne'
+  compileSdk 35
+  defaultConfig {
+    applicationId b.applicationId
+    minSdk 26
+    targetSdk 34
+    versionCode b.versionCode as int
+    versionName b.versionName
+    resValue 'string', 'app_name', b.appName
+    resValue 'color', 'brand', b.themeColor
+    buildConfigField 'String', 'START_URL', "\"${b.startUrl}\""
+  }
+  buildFeatures { buildConfig true }
+  signingConfigs {
+    // la chiave NON sta nel repository: arriva da variabili d'ambiente
+    if (System.getenv('KEYSTORE_FILE')) rel { storeFile file(System.getenv('KEYSTORE_FILE')); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS') ?: 'app'; keyPassword System.getenv('KEYSTORE_PASSWORD') }
+  }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.findByName('rel') ?: signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  sourceSets.main.res.srcDirs += icons.get().asFile
+  lint { abortOnError true; checkReleaseBuilds false }
+}
+// icona dell'app = icone del locale nella cartella principale del progetto
+def brandIcons = tasks.register('brandIcons', Copy) {
+  from(rootProject.file('../icon-maskable-512.png')) { rename { 'ic_brand.png' } }
+  into icons.map { it.dir('drawable-nodpi') }
+}
+tasks.named('preBuild') { dependsOn brandIcons }
+dependencies {
+  implementation 'androidx.webkit:webkit:1.12.1'
+  implementation 'androidx.core:core:1.13.1'
+  implementation 'com.google.android.gms:play-services-location:21.3.0'
+}

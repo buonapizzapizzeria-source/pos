@@ -26,7 +26,7 @@
  window.bpDelCard = function(o){
   var x = X(); if(!x) return ''; var T = x.T, tel = String(o.phone || '').replace(/[^\d+]/g, ''), tot = '';
   try{ tot = euro(o.total); }catch(e){ tot = '€' + Number(o.total || 0).toFixed(2); }
-  var pay = ''; try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; }catch(e){}
+  var pay = ''; try{ pay = typeof bpGiroPay === 'function' ? bpGiroPay(o, true) : ''; if(x.lang() !== 'it') pay = pay.replace('PAGATO IN APP', 'مدفوع في التطبيق').replace('GIÀ PAGATO', 'مدفوع خلاص').replace('PORTA POS', 'خد معاك الـ POS').replace('Da pagare (credito)', 'على الحساب').replace('INCASSA', 'حصّل كاش'); }catch(e){}
   return '<div class="bpd-card" data-bpd-o="' + esc(o.id) + '"><div class="bpd-t"><b dir="auto">' + esc(o.customer_name || o.phone || T('cust')) + ' <small>#' + esc(o.id) + '</small></b><span>' + esc(tot) + '</span></div>'
    + '<div class="bpd-a">📍 ' + esc(o.address || '—') + ' ' + pay + '</div>' + window.bpDelBag(o)
    + '<div class="bpd-q">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a href="' + esc(x.mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a></div>' + window.bpDelBar(o) + '</div>';

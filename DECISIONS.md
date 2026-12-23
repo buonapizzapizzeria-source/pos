@@ -645,3 +645,6 @@ tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su O
 
 ## b38.429 (2026-12-22)
 marker che cammina sulla strada del percorso, invio posizione immediato, mappa che gira + bussola (anche Google vettoriale), eta' dell'ultima posizione.
+
+## b38.430 (2026-12-22)
+lingua scritte/voce per ogni account (destra/sinistra, cliente spostato), sezione «Le mie consegne» in Autisti anche per il gestore, ponte per l'app Android.

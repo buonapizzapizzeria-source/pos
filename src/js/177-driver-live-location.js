@@ -266,6 +266,8 @@
   if(sharing) return;
   if(!navigator.geolocation){ setMsg('GPS non disponibile su questo dispositivo'); return; }
   sharing=true; try{ localStorage.setItem(LKEY,'1'); }catch(e){}
+  /* b38.430: dentro l'app Android la posizione la manda il servizio nativo, anche con Google Maps davanti */
+  if(window.BPNative){ getWake(); paint(); setMsg('Attivazione GPS…'); bpNativeTrack(true).then(function(ok){ if(!ok) setMsg('⚠️ App: accedi di nuovo e riprova'); }); return; }
   watchGps();
   /* se l'autista sta fermo il GPS non scatta: rinvio periodico dell'ultima posizione */
   hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>5000) push(lastPos,true); },3000);
@@ -275,6 +277,7 @@
  function stop(silent){
   if(!sharing && !silent) return;
   sharing=false; try{ localStorage.removeItem(LKEY); }catch(e){}
+  if(window.BPNative){ bpNativeTrack(false); relWake(); paint(); setTimeout(function(){ if(!sharing) push(null,false); },1500); if(!silent) setMsg(''); return; }
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   if(hb){ clearInterval(hb); hb=null; }
   relWake(); lastPos=null; paint();
@@ -291,8 +294,10 @@
   box.appendChild(msgEl); box.appendChild(btnEl); document.body.appendChild(box); paint();
  }
  var hiddenAt=0;
+ window.__bpAppLoc=function(ok,msg){ if(sharing) setMsg(ok?'📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠️ '+(msg||'Offline: riprovo…')); };
+ window.bpDrvShare={on:function(){ return sharing; },start:start,stop:function(){ stop(); }};
  function resumeShare(){
-  if(!sharing) return;
+  if(!sharing||window.BPNative) return;
   var away = hiddenAt ? Date.now()-hiddenAt : 0; hiddenAt=0;
   getWake(); watchGps();
   try{
@@ -329,7 +334,8 @@
    else { if(box) box.classList.remove('on'); if(sharing) stop(true); return; }
    if(!resumed){ resumed=true;
     var was=''; try{ was=localStorage.getItem(LKEY)||''; }catch(e){}
-    if(was==='1' && navigator.permissions && navigator.permissions.query){
+    if(was==='1' && window.BPNative) start();
+    else if(was==='1' && navigator.permissions && navigator.permissions.query){
      navigator.permissions.query({name:'geolocation'}).then(function(p){ if(p.state==='granted') start(); }).catch(function(){});
     }
    }
@@ -341,7 +347,8 @@
   try{
    var r=role(); if((r!=='driver' && r!=='manager') || !appOn() || sharing) return;
    var go=function(){ if(!sharing) start(); };
-   if(navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(function(p){ if(p.state!=='denied') go(); }).catch(go);
+   if(window.BPNative) go();
+   else if(navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(function(p){ if(p.state!=='denied') go(); }).catch(go);
    else go();
   }catch(e){}
  };
@@ -513,7 +520,7 @@
  }
  /* b38.429: percorso del fattorino (solo per far camminare il marker sulla strada, non si disegna): verso la prossima consegna del suo giro */
  function nextStop(em,n){
-  var l=[]; try{ l=(orders||[]).filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null&&normStatus(o.status)==='In consegna'&&(String(o.route_driver||'').toLowerCase()===String(em).toLowerCase()||(!o.route_driver&&n===1)); }); }catch(e){}
+  var l=[]; try{ l=(orders||[]).filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null&&normStatus(o.status)==='In consegna'&&((window.bpDrvOwner?bpDrvOwner(o):String(o.route_driver||'').toLowerCase())===String(em).toLowerCase()||(!o.route_driver&&n===1)); }); }catch(e){}
   l.sort(function(a,b){ return (a.route_pos==null?999:+a.route_pos)-(b.route_pos==null?999:+b.route_pos); });
   return l[0]?[Number(l[0].dest_lat),Number(l[0].dest_lng)]:null;
  }
