@@ -14,7 +14,7 @@
   if(['area', 'text', 'search', 'tel', 'email', 'url', 'number'].indexOf(type(e)) < 0 || e.readOnly || e.disabled || e.hasAttribute('data-nomic') || e.hasAttribute('data-bpmic') || e.hasAttribute('data-mic')) return false;
   if(/pass|\bpin|key|token|secret|otp|apikey|iban|card/i.test([e.id, e.name, e.getAttribute('autocomplete'), e.placeholder].join(' '))) return false;
   /* ha gia' il suo microfono accanto */
-  var p = e.parentNode, n = 0; while(p && p !== D.body && n++ < 3){ if(p.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea').length > 1) break; if([].some.call(p.querySelectorAll('button,[role=button]'), function(b){ return b.id !== 'bpFMic' && b.className !== 'mic61' && (/🎤|🎙/.test(b.textContent) || /(^|[\s-])mic/i.test(b.className + ' ' + b.id)); })) return false; p = p.parentNode; }
+  var p = e.parentNode, n = 0; while(p && p !== D.body && n++ < 3){ if(p.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select').length > 1) break; if([].some.call(p.querySelectorAll('button,[role=button]'), function(b){ return b.id !== 'bpFMic' && b.className !== 'mic61' && (/🎤|🎙/.test(b.textContent) || /(^|[\s-])mic/i.test(b.className + ' ' + b.id)); })) return false; p = p.parentNode; }
   return true;
  }
  function lum(c){ var m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); return m ? (m[1] * 299 + m[2] * 587 + m[3] * 114) / 1000 : 0; }
