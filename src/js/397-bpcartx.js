@@ -117,7 +117,7 @@
   ['vou', '🎟️', 'Codice sconto', 'كود خصم', function(){ click($('#p64Bar [data-bpcp=vou]')); }, '#p64Bar [data-bpcp=vou]'], ['rep', '🔁', 'Ripeti un ordine', 'كرّر أوردر', function(){ click($('#p64Bar [data-bpcp=rep]')); }, '#p64Bar [data-bpcp=rep]'],
   ['plan', '🗓️', 'Piano orari', 'خطة المواعيد', function(){ click(id('bpPlanBtn')); }, '#bpPlanBtn'], ['show', '🔄', 'Mostra al cliente', 'وريها للزبون', function(){ showCust(); }, ''],
   ['solo', '🧍', 'Da solo', 'لوحدي', function(){ click($('#bpSoloBar [data-t]')); }, '#bpSoloBar [data-t]'], ['view', '🎛️', 'Vista carrello', 'شكل السلة', function(){ click(id('bpcpGear')); }, '#bpcpGear'],
-  ['clr', '🧹', 'Pulisci cliente', 'امسح بيانات الزبون', function(){ try{ clearCustomerFields(); }catch(e){} }, ''], ['old', '↩️', 'Carrello classico', 'السلة القديمة', function(){ try{ localStorage.setItem('bp_cart_ui', '0'); }catch(e){} mode(); try{ renderCart(); }catch(e){} }, '']
+  ['clr', '🧹', 'Pulisci cliente', 'امسح بيانات الزبون', function(){ try{ clearCustomerFields(); }catch(e){} }, ''], ['old', '↩️', 'Carrello vecchio', 'السلة القديمة', function(){ try{ localStorage.setItem('bp_cart_ui', '0'); }catch(e){} mode(); try{ renderCart(); }catch(e){} }, '']
  ];
  function more(){
   var ed = editing(); open(L('Altre azioni', 'حاجات تانية'), '<div class="cx-grid">' + ACT.filter(function(a){ return (!a[5] || $(a[5])) && (a[0] !== 'vou' || (id('bpCartVou') || {}).innerHTML); }).map(function(a){ var o = a[5] && $(a[5]), on = o && (o.classList.contains('dot') || (a[0] === 'solo' && o.classList.contains('on'))); return '<button type="button" data-cxg="' + a[0] + '" class="' + (on ? 'on' : '') + '"><i>' + a[1] + '</i><b>' + L(a[2], a[3]) + '</b></button>'; }).join('') + '</div><div class="cx-end">' + (ed ? '<button type="button" data-cxg="undoedit">✖ ' + L('Annulla modifica', 'إلغاء التعديل') + '</button>' : '') + '<button type="button" class="red" data-cxg="empty"' + (count() ? '' : ' disabled') + '>🗑️ ' + L('Svuota il carrello', 'فضّي السلة') + '</button></div>');
@@ -200,7 +200,7 @@
  /* ---------- تشغيل ---------- */
  function mode(){
   var can = mq.matches || mw.matches, on = can && !off(), was = H.classList.contains('bp-cx') + '' + wide(); H.classList.toggle('bp-cx', on); H.classList.toggle('bp-cx-w', on && mw.matches); if(!on){ shut(); shutShow(); var a = id('cxAdd'); if(a) a.remove(); }
-  var nb = id('cxNew'), pb = id('p64Bar'); if(on && nb) nb.remove(); else if(!on && can && pb && !nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'cxNew'; nb.innerHTML = '<span>✨</span><b>' + L('Carrello nuovo', 'السلة الجديدة') + '</b>'; nb.onclick = function(e){ e.stopPropagation(); try{ localStorage.removeItem('bp_cart_ui'); }catch(x){} mode(); }; pb.insertBefore(nb, pb.firstChild); }
+  var nb = id('cxNew'), pn = $('#newTab>.grid>section.panel:nth-child(2)'); if(nb && (on || !can)) nb.remove(); else if(!on && can && pn && !nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'cxNew'; nb.className = 'no-print'; nb.setAttribute('data-noar', '1'); nb.innerHTML = '<span>✨</span><b>' + L('Torna al carrello nuovo', 'ارجع للسلة الجديدة') + '</b><i>›</i>'; nb.onclick = function(e){ e.stopPropagation(); try{ localStorage.removeItem('bp_cart_ui'); }catch(x){} buzz(12); mode(); }; pn.insertBefore(nb, pn.firstChild); }
   if(on + '' + wide() !== was) try{ if(cart.size) renderCart(); }catch(e){} tick();
  }
  var lastL = null;
