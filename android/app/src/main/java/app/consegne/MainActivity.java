@@ -1,0 +1,277 @@
+package app.consegne;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
+import android.os.PowerManager;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import java.io.File;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4;
+  private static WeakReference<MainActivity> self = new WeakReference<>(null);
+  private final Handler h = new Handler(Looper.getMainLooper());
+  private final Uri start = Uri.parse(BuildConfig.START_URL);
+  private final String origin = start.getScheme() + "://" + start.getAuthority();
+  private final String base = start.getPath() == null ? "/" : start.getPath().substring(0, start.getPath().lastIndexOf('/') + 1);
+  private FrameLayout root;
+  private Page web;
+  private View err;
+  private TextToSpeech tts;
+  private boolean ttsOk = false, failed = false, battAsked = false;
+  private PermissionRequest webAsk;
+  private GeolocationPermissions.Callback geoAsk;
+  private ValueCallback<Uri[]> fileCb;
+  private Uri photo;
+
+  /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
+  static class Page extends WebView {
+    Page(Context c) { super(c); }
+    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(TrackService.running ? View.VISIBLE : v); }
+  }
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    self = new WeakReference<>(this);
+    root = new FrameLayout(this); setContentView(root);
+    tts = new TextToSpeech(this, s -> { ttsOk = s == TextToSpeech.SUCCESS; if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); });
+    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+      @Override public void onStart(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'start')"); }
+      @Override public void onDone(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'end')"); }
+      @Override public void onError(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); }
+    });
+    page();
+  }
+
+  @SuppressLint("SetJavaScriptEnabled")
+  private void page() {
+    if (web != null) { root.removeView(web); web.destroy(); }
+    web = new Page(this); web.setBackgroundColor(getColor(R.color.brand));
+    root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setGeolocationEnabled(true);
+    s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    s.setSupportMultipleWindows(true); s.setJavaScriptCanOpenWindowsAutomatically(true); s.setTextZoom(100);
+    s.setUserAgentString(s.getUserAgentString() + " BPApp/" + BuildConfig.VERSION_NAME);
+    /* ponte: solo per le pagine del gestionale, mai per altri siti */
+    Set<String> only = Collections.singleton(origin);
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+      WebViewCompat.addWebMessageListener(web, "BPNative", only, (v, m, from, main, reply) -> { if (main && m.getData() != null) h.post(() -> onMsg(m.getData())); });
+    else Toast.makeText(this, "Aggiorna «Android System WebView» dal Play Store · حدّث WebView من بلاي ستور", Toast.LENGTH_LONG).show();
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(web, Tts.JS, only);
+    web.setWebViewClient(new WebViewClient() {
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+        if (!r.isForMainFrame()) return false;
+        if (inside(r.getUrl())) return false;
+        Links.open(MainActivity.this, r.getUrl().toString()); return true;
+      }
+      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; offline(true); } }
+      @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap f) { failed = false; if (inside(Uri.parse(u)) && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(Tts.JS, null); }
+      @Override public void onPageFinished(WebView v, String u) { if (!failed) offline(false); if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); }
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { h.post(MainActivity.this::page); return true; }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean gesture, Message out) {
+        WebView t = new WebView(MainActivity.this);
+        t.setWebViewClient(new WebViewClient() {
+          @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { Links.open(MainActivity.this, r.getUrl().toString()); x.post(x::destroy); return true; }
+        });
+        ((WebView.WebViewTransport) out.obj).setWebView(t); out.sendToTarget(); return true;
+      }
+      @Override public void onPermissionRequest(PermissionRequest r) { h.post(() -> webPerm(r)); }
+      @Override public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c) {
+        if (!same(o)) { c.invoke(o, false, false); return; }
+        if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) c.invoke(o, true, false);
+        else { geoAsk = c; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RQ_GEO); }
+      }
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) { return choose(cb, p); }
+    });
+    web.setDownloadListener((u, ua, cd, mt, len) -> { if (u.startsWith("https:")) Links.open(this, u); else Toast.makeText(this, "Per scaricare file usa Chrome · نزّل الملفات من كروم", Toast.LENGTH_LONG).show(); });
+    web.loadUrl(BuildConfig.START_URL);
+  }
+
+  private boolean same(String o) { return o != null && (o.equals(origin) || o.equals(origin + "/")); }
+  private boolean inside(Uri u) { return start.getScheme().equals(u.getScheme()) && start.getHost().equalsIgnoreCase(u.getHost()) && u.getPath() != null && u.getPath().startsWith(base); }
+  private boolean granted(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+  private void js(String s) { h.post(() -> { if (web != null) web.evaluateJavascript(s, null); }); }
+  static void toPage(boolean ok, String msg) { MainActivity a = self.get(); if (a != null) a.js("window.__bpAppLoc&&__bpAppLoc(" + ok + "," + JSONObject.quote(msg) + ")"); }
+  static void askToken() { MainActivity a = self.get(); if (a != null) a.js("window.__bpAppToken&&__bpAppToken()"); }
+
+  /* ---------- messaggi dal gestionale ---------- */
+  private void onMsg(String raw) {
+    try {
+      JSONObject o = new JSONObject(raw);
+      switch (o.optString("t")) {
+        case "track": if (o.optBoolean("on")) { take(o); beginTrack(); } else endTrack(); break;
+        case "token": TrackService.token = o.optString("token"); TrackService.exp = o.optLong("exp"); break;
+        case "next": TrackService.next = o; TrackService.lang = o.optString("lang", "it"); if (TrackService.running) TrackService.refresh(this, false); break;
+        case "say": say(o); break;
+        case "hush": if (tts != null) tts.stop(); break;
+        default: break;
+      }
+    } catch (Exception ignored) { }
+  }
+
+  private void take(JSONObject o) {
+    String u = o.optString("url");
+    TrackService.url = u.startsWith("https://") ? u : ""; TrackService.key = o.optString("key"); TrackService.email = o.optString("email");
+    TrackService.token = o.optString("token"); TrackService.exp = o.optLong("exp"); TrackService.lang = o.optString("lang", "it");
+  }
+
+  private void beginTrack() {
+    if (TrackService.url.isEmpty() || TrackService.token.isEmpty()) { toPage(false, "accesso non valido"); return; }
+    if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
+      new AlertDialog.Builder(this).setTitle(TrackService.tr("La tua posizione", "مكانك وإنت بتوصّل"))
+          .setMessage(TrackService.tr("Serve per mostrare al cliente dove sei, solo durante le consegne. Continua anche con Google Maps aperto e si ferma da sola alla fine.", "عشان الزبون يشوفك جاي، وقت التوصيل بس. بيفضل شغال وإنت فاتح جوجل مابس، وبيقف لوحده لما تخلّص."))
+          .setPositiveButton(TrackService.tr("Va bene", "تمام"), (d, w) -> {
+            List<String> p = new ArrayList<>(); p.add(Manifest.permission.ACCESS_FINE_LOCATION); p.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+            if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS);
+            requestPermissions(p.toArray(new String[0]), RQ_TRACK);
+          }).setNegativeButton(TrackService.tr("Non ora", "مش دلوقتي"), (d, w) -> toPage(false, "posizione non consentita")).show();
+      return;
+    }
+    android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+    if (Build.VERSION.SDK_INT >= 28 && !lm.isLocationEnabled()) {
+      toPage(false, TrackService.tr("Accendi il GPS del telefono", "افتح الـ GPS من الموبايل"));
+      startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); return;
+    }
+    startForegroundService(new Intent(this, TrackService.class));
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    battery();
+  }
+
+  private void endTrack() {
+    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    if (TrackService.running) startService(new Intent(this, TrackService.class).setAction("stop"));
+  }
+
+  @SuppressLint("BatteryLife")
+  private void battery() {
+    PowerManager p = (PowerManager) getSystemService(POWER_SERVICE);
+    if (battAsked || p.isIgnoringBatteryOptimizations(getPackageName())) return; battAsked = true;
+    new AlertDialog.Builder(this).setTitle(TrackService.tr("Ultimo passo", "آخر خطوة"))
+        .setMessage(TrackService.tr("Tocca «Consenti» nella prossima schermata: così il telefono non chiude l'app mentre guidi.", "في الشاشة الجاية دوس «Consenti / سماح»، عشان الموبايل ما يقفلش التطبيق وإنت سايق."))
+        .setPositiveButton("OK", (d, w) -> { try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { } }).show();
+  }
+
+  /* ---------- voce (la WebView di Android non ha speechSynthesis) ---------- */
+  private String voices() {
+    StringBuilder b = new StringBuilder("[");
+    for (String l : new String[]{"it-IT", "ar-EG", "ar-SA", "ar"}) { try { if (tts.isLanguageAvailable(Locale.forLanguageTag(l)) >= TextToSpeech.LANG_AVAILABLE) b.append(b.length() > 1 ? "," : "").append('"').append(l).append('"'); } catch (Exception ignored) { } }
+    return b.append("]").toString();
+  }
+  private void say(JSONObject o) {
+    String id = String.valueOf(o.optInt("id"));
+    if (!ttsOk) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); return; }
+    Locale l = Locale.forLanguageTag(o.optString("lang", "it-IT"));
+    if (tts.setLanguage(l) < TextToSpeech.LANG_AVAILABLE) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); return; }
+    tts.setSpeechRate((float) Math.max(.5, Math.min(2, o.optDouble("rate", 1))));
+    Bundle p = new Bundle(); p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (float) Math.max(0, Math.min(1, o.optDouble("vol", 1))));
+    tts.speak(o.optString("text"), TextToSpeech.QUEUE_ADD, p, id);
+  }
+
+  /* ---------- permessi, foto, file ---------- */
+  private void webPerm(PermissionRequest r) {
+    if (!same(r.getOrigin().toString())) { r.deny(); return; }
+    List<String> need = new ArrayList<>();
+    for (String x : r.getResources()) {
+      if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) need.add(Manifest.permission.RECORD_AUDIO);
+      else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) need.add(Manifest.permission.CAMERA);
+      else { r.deny(); return; }
+    }
+    boolean all = true; for (String n : need) all &= granted(n);
+    if (all) r.grant(r.getResources()); else { webAsk = r; requestPermissions(need.toArray(new String[0]), RQ_WEB); }
+  }
+
+  @Override public void onRequestPermissionsResult(int rq, String[] p, int[] g) {
+    boolean ok = g.length > 0; for (int i = 0; i < g.length; i++) if (!Manifest.permission.POST_NOTIFICATIONS.equals(p[i]) && !Manifest.permission.ACCESS_COARSE_LOCATION.equals(p[i])) ok &= g[i] == PackageManager.PERMISSION_GRANTED;
+    if (rq == RQ_TRACK) {
+      if (ok) beginTrack();
+      else { toPage(false, "posizione non consentita");
+        if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
+    } else if (rq == RQ_WEB && webAsk != null) { if (ok) webAsk.grant(webAsk.getResources()); else webAsk.deny(); webAsk = null; }
+    else if (rq == RQ_GEO && geoAsk != null) { geoAsk.invoke(origin, ok, false); geoAsk = null; }
+  }
+
+  private boolean choose(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams p) {
+    if (fileCb != null) fileCb.onReceiveValue(null); fileCb = cb; photo = null;
+    Intent pick = p.createIntent(); if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+    Intent all = Intent.createChooser(pick, null);
+    boolean img = false; for (String t : p.getAcceptTypes()) img |= t.startsWith("image") || t.startsWith(".jp") || t.startsWith(".png");
+    if (img && granted(Manifest.permission.CAMERA)) try {
+      File d = new File(getCacheDir(), "foto"); d.mkdirs();
+      photo = FileProvider.getUriForFile(this, getPackageName() + ".files", new File(d, "f" + System.currentTimeMillis() + ".jpg"));
+      Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, photo).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      if (p.isCaptureEnabled()) all = cam; else all.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+    } catch (Exception e) { photo = null; }
+    else if (img) requestPermissions(new String[]{Manifest.permission.CAMERA}, 0); /* dalla prossima volta c'e' anche la fotocamera */
+    try { startActivityForResult(all, RQ_FILE); return true; } catch (Exception e) { fileCb = null; return false; }
+  }
+
+  @Override protected void onActivityResult(int rq, int res, Intent d) {
+    if (rq != RQ_FILE || fileCb == null) return;
+    Uri[] r = null;
+    if (res == RESULT_OK) {
+      if (d != null && d.getClipData() != null) { r = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < r.length; i++) r[i] = d.getClipData().getItemAt(i).getUri(); }
+      else if (d != null && d.getData() != null) r = new Uri[]{d.getData()};
+      else if (photo != null) r = new Uri[]{photo};
+    }
+    fileCb.onReceiveValue(r); fileCb = null;
+  }
+
+  /* ---------- senza rete ---------- */
+  private void offline(boolean on) {
+    if (!on) { if (err != null) { root.removeView(err); err = null; } return; }
+    if (err != null) return;
+    LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(getColor(R.color.brand)); l.setPadding(60, 60, 60, 60);
+    TextView t = new TextView(this); t.setText("📡\n\nNessuna connessione\nمفيش نت"); t.setTextSize(22); t.setTextColor(0xFFFFFFFF); t.setGravity(Gravity.CENTER); l.addView(t);
+    Button b = new Button(this); b.setText("Riprova · جرّب تاني"); b.setOnClickListener(v -> web.loadUrl(BuildConfig.START_URL)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = 60; l.addView(b, lp);
+    err = l; root.addView(l, new FrameLayout.LayoutParams(-1, -1));
+  }
+
+  @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
+  @Override protected void onStop() { super.onStop(); if (web != null && !TrackService.running) web.onPause(); }
+  @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
+  @Override protected void onDestroy() { if (tts != null) tts.shutdown(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
+}

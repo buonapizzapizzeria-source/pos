@@ -14,7 +14,7 @@
  function canCar(){ var r = role(), app = $('app'); return !!app && !app.classList.contains('hidden') && (r === 'manager' || r === 'driver'); }
  /* b38.208 · لغة الشاشة: عربي/إيطالي (السواق الافتراضي إيطالي، المدير عربي). الصوت إيطالي دايمًا. */
  var LNG = 'bp_car_lang';
- function lang(){ var v = ls(LNG); return v === 'it' || v === 'ar' ? v : (role() === 'driver' ? 'it' : 'ar'); }
+ function lang(){ if(window.bpDrv) return bpDrv.opt('screen'); var v = ls(LNG); return v === 'it' || v === 'ar' ? v : (role() === 'driver' ? 'it' : 'ar'); }
  var TX = {
   title:['🚗 وضع العربية', '🚗 Modalità auto'], on:['🔊 الصوت شغال', '🔊 Voce attiva'], off:['🔇 الصوت مقفول', '🔇 Voce spenta'],
   note:['اللمس وانت واقف بس. وانت ماشي: سماع بس.', 'Tocca solo da fermo. Mentre guidi: solo ascolto.'],
@@ -160,7 +160,7 @@
   var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
   m.__B = B; m.__D = dl;
   var on = ls(SPK) !== '0';
-  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><button type="button" class="cm-x" data-a="x" aria-label="Chiudi">✕</button></div><div class="cm-tools"><button type="button" data-a="ch">' + (msgCh() === 'wa' ? '💬 WhatsApp' : '✉️ SMS') + '</button><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button><button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button></div>' +
+  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><button type="button" class="cm-x" data-a="x" aria-label="Chiudi">✕</button></div><div class="cm-tools"><button type="button" data-a="ch">' + (msgCh() === 'wa' ? '💬 WhatsApp' : '✉️ SMS') + '</button><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button><button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button>' + (window.bpDrv ? '<button type="button" data-a="lopt" aria-label="Lingua e avvisi">⚙️</button>' : '') + '</div>' +
    '<div class="cm-note">' + T('note') + '</div><div class="cm-l">' +
    (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
    (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
@@ -186,9 +186,10 @@
   if(a === 'x') return close();
   if(a === 'spk'){ ls(SPK, ls(SPK) === '0' ? '1' : '0'); if(ls(SPK) === '0'){ try{ speechSynthesis.cancel(); }catch(_){} } lastSig = ''; return render(); }
   if(a === 'ch'){ ls('bp_car_msg_ch', msgCh() === 'wa' ? 'sms' : 'wa'); lastSig = ''; return render(); }
-  if(a === 'lng'){ ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
+  if(a === 'lopt'){ window.bpDrv && bpDrv.sheet(); return; }
+  if(a === 'lng'){ if(window.bpDrv) bpDrv.set('screen', lang() === 'it' ? 'ar' : 'it'); else ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
   if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
-  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0), true); return; }
+  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0){ var o0 = d0.o; if(window.bpDrv && bpDrv.opt('voice') === 'ar') bpDrv.speak('', 'التوصيلة الجاية: ' + (o0.customer_name || 'زبون') + '، ' + o0.address + (d0.t !== 'subito' ? '، الساعة ' + d0.t : '، دلوقتي')); else say(nextText(d0), true); } return; }
   var c = el.closest('.cm-c'); if(!c) return;
   var A = api(), B = (m.__B || {})[c.getAttribute('data-d')];
   if(a === 'dsay' && B) return say(draftText(B));
