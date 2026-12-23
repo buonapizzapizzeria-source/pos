@@ -672,3 +672,6 @@ Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri s
 
 ## b38.438 (2026-12-22)
 مؤقت الفرن بالمنبه العالي (403-bpfornotimer).
+
+## b38.439 (2026-12-22)
+الأوردر الذكي الجديد بالأسئلة، ميكروفون في كل خانة كتابة، والشاشات الجديدة بتفتح على طول.
