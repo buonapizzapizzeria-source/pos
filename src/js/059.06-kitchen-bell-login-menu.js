@@ -165,6 +165,7 @@ function triggerNewOrderNotification(ord){
  try{ if(navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
  var __app = el('app');
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
+ try{ if(window.bpAppNotify) bpAppNotify(ord); }catch(e){ bpWarn(e); }
  if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
  playOrderChime(false);
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;

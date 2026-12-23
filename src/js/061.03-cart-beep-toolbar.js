@@ -180,9 +180,32 @@ try{
  function u8(b64){ var p='='.repeat((4-b64.length%4)%4); var s=atob((b64+p).replace(/-/g,'+').replace(/_/g,'/')); var a=new Uint8Array(s.length); for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i); return a; }
  function label(on){ var b=document.getElementById('pushBtn'); if(b){ b.textContent = on ? '📲 Notifiche ON' : '📲 Notifiche'; b.classList.toggle('on', !!on); } }
  async function getSub(){ var reg = await navigator.serviceWorker.ready; return {reg:reg, sub: await reg.pushManager.getSubscription()}; }
+ /* b38.446: dentro l'app Android (window.BPNative) gli avvisi li mostra l'app stessa, dalla versione 1.2 */
+ var AK = 'bp_app_alerts';
+ function LL(i, a){ return window.bpL ? bpL(i, a) : i; }
+ function appV(){ var m = navigator.userAgent.match(/BPApp\/(\d+)\.(\d+)/); return window.BPNative && m ? Number(m[1]) * 100 + Number(m[2]) : 0; }
+ function send(o){ try{ window.BPNative.postMessage(JSON.stringify(o)); return true; }catch(e){ return false; } }
+ function appOn(){ try{ return localStorage.getItem(AK) === '1'; }catch(e){ return false; } }
+ var asked = false;
+ window.__bpAppAlerts = function(on, msg){
+ var was = appOn(); try{ localStorage.setItem(AK, on ? '1' : '0'); }catch(e){} label(on);
+ if(on && asked){ asked = false; setTimeout(function(){ send({t: 'notify', id: 'prova', online: true, title: LL('✅ Avvisi attivi', '✅ الإشعارات اشتغلت'), text: LL('I nuovi ordini arrivano così, anche con lo schermo spento', 'الأوردر الجديد هييجي كده، حتى والشاشة مقفولة')}); }, 700); }
+ if(!on && (msg === 'denied' || msg === 'blocked')){ asked = false; alert(LL('Le notifiche sono bloccate dal telefono: Impostazioni › App › questa app › Notifiche › Attiva.', 'الموبايل مانع الإشعارات: الإعدادات ← التطبيقات ← التطبيق ده ← الإشعارات ← شغّلها.')); }
+ else if(!on && msg && was) try{ bpWarn(msg); }catch(e){}
+ };
+ window.bpAppPush = function(o){ if(appV() >= 102 && appOn()) send(Object.assign({t: 'notify', online: true}, o)); };
+ window.bpAppNotify = function(ord){
+ if(appV() < 102 || !appOn() || !ord) return; var onl = String(ord.source || '').toLowerCase() === 'online';
+ send({t: 'notify', id: String(ord.id), online: onl, title: onl ? LL('🌐 Ordine online #', '🌐 أوردر أونلاين #') + (ord.order_number || ord.id) : LL('🔔 Nuovo ordine #', '🔔 أوردر جديد #') + ord.id, text: [ord.customer_name || LL('Cliente', 'زبون'), ord.order_type || '', euro(ord.total != null ? ord.total : ord.total_amount || 0)].filter(Boolean).join(' · ')});
+ };
+ if(window.BPNative) (function start(n){ var a = document.getElementById('app'); if(a && !a.classList.contains('hidden')){ if(appV() >= 102 && appOn()) send({t: 'alerts', on: true, lang: LL('it', 'ar')}); label(appV() >= 102 && appOn()); return; } if(n < 600) setTimeout(function(){ start(n + 1); }, 1000); })(0);
  window.bpTogglePush = async function(){
  try{
- if(!('serviceWorker' in navigator) || !('PushManager' in window)){ alert('Questo browser non supporta le notifiche. Su iPhone: aggiungi la pagina alla schermata Home (iOS 16.4+).'); return; }
+ if(window.BPNative){
+ if(appV() < 102){ alert(LL("Le notifiche dentro l'app arrivano con la versione 1.2 dell'app. Intanto, sullo stesso telefono, apri il gestionale da Chrome e attivale lì.", 'الإشعارات جوه التطبيق محتاجة نسخة التطبيق 1.2. لحد ما تسطّبها، افتح البرنامج من Chrome على نفس الموبايل وشغّلها من هناك.')); return; }
+ asked = !appOn(); send({t: 'alerts', on: asked, lang: LL('it', 'ar')}); return;
+ }
+ if(!('serviceWorker' in navigator) || !('PushManager' in window)){ alert(/iphone|ipad/i.test(navigator.userAgent) ? LL('Su iPhone aggiungi prima la pagina alla schermata Home (iOS 16.4 o successivo).', 'على الآيفون ضيف الصفحة للشاشة الرئيسية الأول (iOS 16.4 أو أحدث).') : LL('Questo browser non supporta le notifiche: apri il gestionale con Chrome.', 'المتصفح ده مفيهوش إشعارات: افتح البرنامج من Chrome.')); return; }
  var g = await getSub();
  if(g.sub){
  await sb.from('push_subscriptions').delete().eq('endpoint', g.sub.endpoint);
