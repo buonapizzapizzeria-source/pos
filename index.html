@@ -14028,7 +14028,11 @@ const GEM_SCHEMA = {
   type: 'OBJECT',
   properties: {
     ordine_presente: { type: 'BOOLEAN' },
-    tipo:      { type: 'STRING', enum: ['consegna', 'ritiro'] },
+    tipo:      { type: 'STRING', enum: ['consegna', 'ritiro', 'tavolo'] }, /* b38.437: campi chiesti dal prompt ma assenti dallo schema = Google non li restituiva mai */
+    tavolo:    { type: 'INTEGER', nullable: true },
+    trascrizione: { type: 'STRING' },
+    telefono_piattaforma: { type: 'STRING' },
+    codice_verifica: { type: 'STRING' },
     orario:    { type: 'STRING', nullable: true },
     cliente:   { type: 'STRING' },
     telefono:  { type: 'STRING' },
@@ -14050,6 +14054,9 @@ const GEM_SCHEMA = {
           formato:   { type: 'STRING', enum: ['Normale', 'Maxi', 'Baby'] },
           is_menu:   { type: 'BOOLEAN' },
           modifiche: { type: 'STRING' },
+          nel_menu:  { type: 'BOOLEAN' },
+          detto:     { type: 'STRING' },
+          dubbio:    { type: 'BOOLEAN' },
           gusti: {
             type: 'ARRAY',
             items: {
@@ -14217,7 +14224,7 @@ function gemNormalizeOrder(o){
       quantity: Math.max(parseInt(r.quantita, 10) || 1, 1),
       size, menu: isMenu,
       removed: mods.rem, added: mods.add,
-      rawText: str(r.nome), confidence: 'high'
+      rawText: str(r.detto) || str(r.nome), confidence: r.dubbio === true ? 'low' : 'high'
     };
   }).filter(it => it.name);
 
@@ -14350,7 +14357,7 @@ function gemBuildPrompt(type){
  let menuText = '', extras = '';
  try{ menuText = gemBuildMenuText(); }catch(e){}
  try{ extras = (getAllKnownIngredients() || []).slice(0, 60).join(', '); }catch(e){}
- return `Sei un assistente AI specializzato nella gestione comande e cassa per una pizzeria italiana ("${bpBrandFull()}").
+ const __P = `Sei un assistente AI specializzato nella gestione comande e cassa per una pizzeria italiana ("${bpBrandFull()}").
 Il tuo compito è analizzare la trascrizione audio di una telefonata (o un messaggio/foto d'ordine) ed estrarre i dati esatti dell'ordine in un formato JSON strutturato.
 Il cliente parla italiano (a volte arabo o misto): se un nome proprio è in arabo, traslitteralo in lettere latine.
 
@@ -14359,6 +14366,11 @@ ${menuText || '(menu non disponibile)'}
 
 ### INGREDIENTI / EXTRA COMUNI (usa questi nomi per le modifiche quando possibile):
 ${extras || '(non disponibili)'}
+
+### COMPLETEZZA (b38.437):
+- Leggi/ascolta fino alla FINE e riporta OGNI prodotto, quantita', bibita, salsa e modifica. Una riga con un dubbio e' sempre meglio di una riga mancante.
+- Se non sei sicuro di un prodotto scegli la voce del menu piu' vicina, metti \`dubbio\`: true e in \`detto\` le parole originali. Se sei sicuro ometti \`dubbio\` e \`detto\`.
+- Compila tutti i dati detti anche solo una volta (nome, via, civico, telefono, orario, pagamento). Se un dato manca davvero lascialo vuoto: lo completa il gestionale.
 
 ### CONTROLLO PRELIMINARE OBBLIGATORIO (fallo PRIMA di estrarre qualsiasi dato):
 Ascolta/leggi TUTTO il contenuto e decidi: il cliente sta ordinando davvero almeno un prodotto del locale (pizza, panino, piadina, bevanda, dolce, fritto, menu...)?
@@ -14462,6 +14474,20 @@ Restituisci ESCLUSIVAMENTE un oggetto JSON valido con la seguente struttura:
     }
   ]
 }`;
+ return gemTrimPrompt(__P, type);
+}
+/* b38.437: ogni tipo riceve solo le regole che gli servono (meno testo = risposta piu' rapida) */
+function gemTrimPrompt(p, type){
+ try{
+  const a = p.indexOf('### ORDINI DA PIATTAFORME'), b = p.indexOf('### REGOLE SPECIFICHE PER CHIAMATE'), c = p.indexOf('### FORMATO JSON DI RISPOSTA');
+  if(a < 0 || b < a || c < b) return p;
+  const plat = type === 'image' || /deliveroo|glovo|just\s*-?\s*eat/i.test(String(__gemSrcText || ''));
+  let calls = p.slice(b, c);
+  if(type !== 'audio') calls = calls.split('\n').filter(l => !/^- (CHIAMATE|Se nella chiamata|b38\.5|`trascrizione`)/.test(l)).join('\n');
+  let mid = p.slice(a, b);
+  if(!plat){ const k = mid.split('\n').filter(l => /^- IMPASTO/.test(l)).join('\n'); mid = k ? k + '\n\n' : ''; }
+  return p.slice(0, a) + mid + calls + p.slice(c);
+ }catch(e){ return p; }
 }
 
 /* v51: se il primo modello e' lento parte un secondo in parallelo; vince la prima risposta valida */
@@ -14521,6 +14547,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  }
  if(type === 'text' && !String(payloadObj.text || '').trim()) throw new Error('Testo vuoto.');
 
+ __gemSrcText = type === 'text' ? String(payloadObj.text || '') : ''; /* b38.437: serve gia' al prompt */
  __gemSys = gemBuildPrompt(type);
  let parts = [{ text: type === 'text' ? 'Estrai i dati dell\'ordine dal testo seguente.' : 'Estrai i dati dell\'ordine da questo contenuto (audio, foto o messaggio).' }];
  if(type === 'image' || type === 'audio'){
@@ -14535,7 +14562,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  let parsed = null, lastError = '', lastKind = '', __gemDetail = '';
  const started = [];
  if(!__tick) __tick = setInterval(() => setVoiceMsg(`${__lbl} · ${Math.round((Date.now() - __t0) / 1000)}s`, ''), 1000);
- const hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 15000 : 9000, m => {
+ const hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 9000 : (type === 'image' ? 6500 : 4000), m => { /* b38.437: il secondo modello parte prima */
  started.push(m);
  __lbl = `⏳ ${modeLabel} con ` + started.map(x => `<strong>${esc(x)}</strong>`).join(' + ');
  setVoiceMsg(__lbl + '...', '');
@@ -62423,6 +62450,9 @@ try{(function(){
    S.vals[k] = sv ? {start: sv.start, knead: sv.knead, left: sv.left == null ? Math.max(0, Math.round(Number(d.stock) || 0)) : sv.left, est: false}
     : {start: pl ? pl.left : Math.max(0, Math.round((Number(d.stock) || 0) + sold)), knead: 0, left: Math.max(0, Math.round(Number(d.stock) || 0)), est: !pl};
   });
+  try{ /* b38.437: l'impasto scritto dal pizzaiolo oggi (gia' sommato al magazzino) */
+   var pzd = window.bpCheck ? await bpCheck.doughFor(S.day) : {}; Object.keys(pzd).forEach(function(k){ var v = S.vals[k]; if(!v || v.knead) return; v.knead = pzd[k]; if(v.est) v.start = Math.max(0, r1(num(v.start) - pzd[k])); });
+  }catch(e){ console.warn('[eod] pizzaiolo', e); }
   try{ var dr = JSON.parse(localStorage.getItem('bp_eod_draft_' + S.day) || 'null'); if(dr && dr.v) Object.keys(dr.v).forEach(function(k){ if(S.vals[k] && dr.v[k]){ ['start', 'knead', 'left'].forEach(function(f){ if(dr.v[k][f] !== undefined && dr.v[k][f] !== null) S.vals[k][f] = dr.v[k][f]; }); if(dr.v[k].est === false) S.vals[k].est = false; } }); }catch(e){} /* b38.276: bozza automatica: i numeri scritti non si perdono se esci o ricarichi */
   S.loaded = true;
  }
@@ -63870,6 +63900,7 @@ html body #bpBkNew{position:fixed;left:50%;bottom:calc(150px + env(safe-area-ins
 .bk-fl .bk-l>span>b,.bk-fl .bk-c{overflow-wrap:normal}
 @media(max-width:620px){.bk-fl .bk-ck{width:46px;height:46px}}
 .bk-r span,.bk-id,.bk-c,.bk-i,.bk-pr span{unicode-bidi:isolate;direction:ltr}[dir=rtl] .bk-r span{display:inline-block}
+html body #bpBk .bk-ib.ck{position:relative}html body #bpBk .bk-ib.todo::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:11px;height:11px;border-radius:50%;background:#e0261a;border:2px solid var(--so)}html body #bpBk .bk-cb{display:block;margin:22px auto 0!important;height:60px!important;padding:0 24px!important;border-radius:19px!important;background:#1f6b43!important;color:#fff!important;font-size:18px!important;font-weight:850!important}
 /* b38.436 · Orari e forno */
 #bpOr{position:fixed;inset:0;z-index:2147482400;background:rgba(25,14,5,0);display:flex;align-items:flex-end;justify-content:center;transition:background .18s;font-family:system-ui,Roboto,sans-serif;color:#22160c}#bpOr.in{background:rgba(25,14,5,.52)}
 .bp-or-on #bpCtr,.bp-or-on #bpQk,.bp-or-on #bpDndBar{display:none!important}
@@ -63892,6 +63923,26 @@ html body #bpOr .or-f input{width:100%!important;height:58px!important;min-heigh
 @media(min-width:1000px) and (orientation:landscape){#bpOr .or-box{width:min(1080px,95vw)}.or-b{display:grid;grid-template-columns:300px minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px}.or-hero,.or-alt,.or-mo{grid-column:1}.or-alt{flex-wrap:wrap}.or-alt>span{width:100%}.or-g{grid-column:2;grid-row:1/9;margin-top:0}.or-lg{grid-column:1;flex-wrap:wrap}}
 html body #bpOrNew{display:block;width:calc(100% - 24px)!important;margin:8px 12px!important;height:48px!important;border:0!important;border-radius:16px!important;background:#1f6b43!important;color:#fff!important;font-size:16px!important;font-weight:850!important}
 @media(max-width:480px){html body #bpOr .or-f .ok{font-size:18px!important}}
+/* b38.437 · Impasto e controllo */
+#bpCk{position:fixed;inset:0;z-index:2147482600;background:#f4ecdb;color:#22160c;display:flex;flex-direction:column;font-family:system-ui,Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);animation:ckIn .2s cubic-bezier(.2,.9,.3,1)}@keyframes ckIn{from{opacity:.2;transform:translateY(24px)}}
+html body #bpCk button{width:auto;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;font-family:inherit;color:#22160c!important;background:#f1e7d1!important;letter-spacing:0;text-shadow:none;padding:0 10px!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ck-h{display:flex;align-items:center;gap:10px;padding:9px 12px 7px}.ck-h b{font-size:21px;font-weight:900;flex:1}html body #bpCk .ck-h button{width:46px;height:46px;border-radius:15px!important;background:#fffdf7!important;font-size:24px!important;font-weight:700!important;padding:0!important}[dir=rtl] .ck-h button:first-child{transform:scaleX(-1)}.ck-sy{font-size:13px;font-weight:700;color:#1f6b43}
+.ck-t{display:flex;gap:7px;padding:0 12px 9px}html body #bpCk .ck-t button{flex:1;height:56px;border-radius:17px!important;background:#fffdf7!important;font-size:15px!important;font-weight:850!important;display:flex;align-items:center;justify-content:center;gap:7px}.ck-t i{font-style:normal;font-size:20px}html body #bpCk .ck-t .on{background:#a93226!important;color:#fff!important}
+.ck-b{flex:1;min-height:0;overflow-y:auto;padding:2px 12px 24px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box}.ck-tip{margin:4px 2px 10px;font-size:18px;font-weight:800}.ck-no{padding:26px 0;text-align:center;font-size:18px;font-weight:750;color:#6d5a3a}
+.ck-d{background:#fffdf7;border-radius:22px;padding:13px 13px 11px;margin-bottom:9px}.ck-dh{display:flex;align-items:center;gap:10px;margin-bottom:9px}.ck-dh i{font-style:normal;font-size:27px}.ck-dh b{flex:1;font-size:22px;font-weight:900}.ck-dh span{font-size:15px;font-weight:700;color:#6d5a3a}.ck-dh u{text-decoration:none;font-size:23px;font-weight:900;color:#1f6b43}.ck-d small{display:block;margin-top:7px;font-size:14px;font-weight:650;color:#6d5a3a}
+.ck-st{display:flex;align-items:center;gap:6px}html body #bpCk .ck-st button{width:46px;height:46px;border-radius:14px!important;font-size:24px!important;font-weight:800!important;padding:0!important}html body #bpCk .ck-st input{width:64px!important;height:46px!important;min-height:0!important;margin:0!important;padding:0!important;text-align:center;border:2px solid #dccba4!important;border-radius:14px!important;background:#fff!important;font-size:21px!important;font-weight:900!important;color:#22160c!important}.ck-st.big{gap:7px}html body #bpCk .ck-st.big button{flex:1;height:60px;border-radius:18px!important}html body #bpCk .ck-st.big button:first-child,html body #bpCk .ck-st.big button:last-child{font-size:18px!important;background:#e9dcbf!important}html body #bpCk .ck-st.big input{flex:1.5;height:60px!important;font-size:32px!important}
+html body #bpCk .ck-go{display:block;width:100%;height:62px;border-radius:20px!important;background:#1f6b43!important;color:#fff!important;font-size:19px!important;font-weight:900!important;margin:12px 0 0!important}html body #bpCk .ck-go:disabled{opacity:.45}
+.ck-sg{display:flex;gap:5px;background:#e9dcbf;border-radius:18px;padding:5px;margin-bottom:10px}html body #bpCk .ck-sg button{flex:1;height:44px;border-radius:14px!important;background:transparent!important;font-size:16.5px!important;font-weight:850!important}html body #bpCk .ck-sg .on{background:#2a1d12!important;color:#fff!important}
+.ck-y{background:#e6e4f6;border-radius:19px;padding:11px 13px;margin-bottom:10px}.ck-y b{font-size:16px}.ck-y div{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.ck-y span{background:#fff;border-radius:10px;padding:5px 9px;font-size:15px;font-weight:750}
+.ck-pg{position:relative;height:26px;border-radius:13px;background:#e9dcbf;overflow:hidden;margin-bottom:10px}.ck-pg i{position:absolute;inset:0;background:#8cc7a2;transform-origin:left;transition:transform .25s}[dir=rtl] .ck-pg i{transform-origin:right}.ck-pg b{position:relative;display:block;text-align:center;font-size:15px;line-height:26px;font-weight:850}
+.ck-c{background:#fffdf7;border-radius:22px;margin-bottom:9px;overflow:hidden}.ck-ch{display:flex;align-items:center;gap:9px;padding:9px 12px;min-height:46px;cursor:pointer}.ck-ch i{font-style:normal;font-size:24px}.ck-ch b{flex:1;font-size:18.5px;font-weight:900}.ck-ch span{font-size:14.5px;font-weight:750;color:#6d5a3a}.ck-ch em{font-style:normal;background:#c0261a;color:#fff;border-radius:9px;padding:1px 7px}.ck-ch u{text-decoration:none;width:34px;height:34px;border-radius:50%;background:#1f6b43;color:#fff;text-align:center;line-height:34px;font-weight:900}html body #bpCk .ck-ch button{height:42px;border-radius:13px!important;background:#dcefe2!important;color:#0f4a2b!important;font-size:14.5px!important;font-weight:850!important}
+.ck-i{border-top:1.5px solid #efe5cf;padding:7px 12px}.ck-r{display:flex;align-items:center;gap:6px}.ck-r>b{flex:1;min-width:0;font-size:17px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}.ck-r small{display:block;font-size:12.5px;font-weight:700;color:#a85a10}html body #bpCk .ck-r button{height:46px;min-width:52px!important;border-radius:14px!important;font-size:14.5px!important;font-weight:850!important}html body #bpCk .ck-r .k{font-size:21px!important}html body #bpCk .ok .k{background:#1f6b43!important;color:#fff!important}html body #bpCk .low .l{background:#e08a1e!important;color:#fff!important}html body #bpCk .out .o{background:#c0261a!important;color:#fff!important}.ck-i.low{background:#fff6e6}.ck-i.out{background:#fdece9}
+.ck-q{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:15px;font-weight:750;animation:ckIn .2s}.ck-q>span:first-child{flex:1}html body #bpCk .ck-p{height:40px;border-radius:13px!important;margin-top:7px!important;font-size:14.5px!important;font-weight:800!important}html body #bpCk .ck-p.on{background:#2456c9!important;color:#fff!important}
+.ck-add{display:flex;gap:7px;margin-top:4px}html body #bpCk .ck-add input{flex:1;height:52px!important;min-height:0!important;margin:0!important;border:2px dashed #cdbb94!important;border-radius:17px!important;background:transparent!important;padding:0 13px!important;font-size:16.5px!important;color:#22160c!important}html body #bpCk .ck-add button{width:56px;border-radius:17px!important;font-size:26px!important;background:#2a1d12!important;color:#fff!important}
+.ck-b h4{margin:14px 2px 6px;font-size:18px;font-weight:900}.ck-b ul,#bpCkCard ul{list-style:none;margin:0;padding:0;background:#fffdf7;border-radius:19px;overflow:hidden}.ck-b li,#bpCkCard li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:17px;border-bottom:1.5px solid #efe5cf;border-inline-start:7px solid #cdbb94}.ck-b li b,#bpCkCard li b{font-weight:800}.ck-b li span,#bpCkCard li span{font-weight:900;white-space:nowrap}li.out{border-inline-start-color:#c0261a!important}li.low{border-inline-start-color:#e08a1e!important}
+html body #bpCk textarea{width:100%!important;box-sizing:border-box;margin:13px 0 0!important;border:2px solid #dccba4!important;border-radius:17px!important;background:#fff!important;padding:11px 13px!important;font-size:16.5px!important;color:#22160c!important}
+#bpCkCard{background:#f4ecdb;border-radius:22px;padding:13px;margin:0 0 12px;color:#22160c}#bpCkCard h3{margin:0 0 6px;font-size:18px;font-weight:900}#bpCkCard p{margin:4px 0;font-size:15.5px}#bpCkCard>div{display:flex;gap:7px;margin-top:9px}html body #bpCkCard button{flex:1;height:48px;min-height:0!important;margin:0!important;border:0!important;border-radius:15px!important;background:#1f6b43!important;color:#fff!important;font-size:14.5px!important;font-weight:850!important;padding:0 6px!important}
+.ck-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){html body #bpCk .ck-t button{flex-direction:column;gap:1px;height:62px;font-size:14px!important;padding:0 2px!important;white-space:nowrap}.ck-t i{font-size:19px}}
 </style>
 <script id="bpUnifiedCustJs">/* ===== b38.306 · Personalizza UNIFICATA =====
    Una sola schermata (⚙️) per pizze, panini/kebab e piadine: foto → ingredienti → SOLO CARNE → opzioni rapide a foto grande → extra.
@@ -66633,11 +66684,11 @@ try{(function(){
   if(!bk) return; var all = list(), top = bk.querySelector('.bk-top'), so = solo();
   bk.dir = L('ltr', 'rtl'); bk.setAttribute('data-th', ls('bp_bk_th') || 'light'); bk.className = 'no-print s-' + stn;
   top.innerHTML = (so ? '<b class="bk-ti">' + (stn === 'pizza' ? '🍕 ' + L('Pizzaiolo', 'البيتسايولو') : '🥙 ' + L('Kebab e fritti', 'كباب وفريتي')) + '</b>' : '<div class="bk-sg"><button type="button" data-b="st" data-v="pizza" class="' + (stn === 'pizza' ? 'on' : '') + '">🍕 <span>' + L('Pizze', 'بيتزا') + '</span></button><button type="button" data-b="st" data-v="cucina" class="' + (stn === 'cucina' ? 'on' : '') + '">🥙 <span>' + L(innerWidth < 620 ? 'Kebab' : 'Kebab e fritti', 'كباب وفريتي') + '</span></button></div>') +
-   '<b class="bk-clk">' + hm(Date.now()) + '</b><button type="button" class="bk-ib' + (ls('bp_bk_voice') === '1' ? ' on' : '') + '" data-b="vo" aria-label="' + L('Voce', 'الصوت') + '">' + (ls('bp_bk_voice') === '1' ? '🔊' : '🔇') + '</button>' + (undo.length ? '<button type="button" class="bk-ib" data-b="un" aria-label="Annulla">↩️</button>' : '') + '<button type="button" class="bk-ib" data-b="gear" aria-label="⚙️">⚙️</button>' + (so ? '' : '<button type="button" class="bk-ib" data-b="x" aria-label="✕">✕</button>');
+   '<b class="bk-clk">' + hm(Date.now()) + '</b><button type="button" class="bk-ib' + (ls('bp_bk_voice') === '1' ? ' on' : '') + '" data-b="vo" aria-label="' + L('Voce', 'الصوت') + '">' + (ls('bp_bk_voice') === '1' ? '🔊' : '🔇') + '</button>' + (window.bpCheck ? '<button type="button" class="bk-ib ck' + (bpCheck.pending(stn) ? ' todo' : '') + '" data-b="chk" aria-label="' + L('Impasto e controllo', 'العجين والتشيك') + '">📋</button>' : '') + (undo.length ? '<button type="button" class="bk-ib" data-b="un" aria-label="Annulla">↩️</button>' : '') + '<button type="button" class="bk-ib" data-b="gear" aria-label="⚙️">⚙️</button>' + (so ? '' : '<button type="button" class="bk-ib" data-b="x" aria-label="✕">✕</button>');
   var S = bk.querySelector('.bk-ts'), sl = S.scrollLeft; S.innerHTML = all.length ? strip(all) : ''; S.scrollLeft = sl; var a = sel ? all.filter(function(A){ return A.key === sel; }) : all;
   var tr = bk.querySelector('.bk-tr'); tr.innerHTML = a.length ? tray(a) : ''; tr.classList.toggle('big', !!sel);
   var B = bk.querySelector('.bk-bd'), G = B.querySelector('.bk-gr'), M = B.querySelector('.bk-ms'), sc = B.scrollTop; M.innerHTML = '';
-  if(!a.length){ G.innerHTML = '<div class="bk-em"><i>' + (stn === 'pizza' ? '🍕' : '🥙') + '</i><b>' + L('Tutto fatto!', 'كله خلص!') + '</b><small>' + L('I nuovi ordini arrivano qui da soli', 'الأوردرات الجديدة هتظهر هنا لوحدها') + '</small></div>'; G.style.columnCount = '1'; }
+  if(!a.length){ G.innerHTML = '<div class="bk-em"><i>' + (stn === 'pizza' ? '🍕' : '🥙') + '</i><b>' + L('Tutto fatto!', 'كله خلص!') + '</b><small>' + L('I nuovi ordini arrivano qui da soli', 'الأوردرات الجديدة هتظهر هنا لوحدها') + '</small>' + (window.bpCheck ? '<button type="button" class="bk-cb" data-b="chk">📋 ' + (stn === 'pizza' ? L('Impasto e controllo della roba', 'العجين وتشيك الحاجة') : L('Controllo della roba', 'تشيك الحاجة')) + '</button>' : '') + '</div>'; G.style.columnCount = '1'; }
   else {
    var ph = innerWidth < 620, mn = ph ? .95 : .9, n = a.length; function put(m){ G.__n = m; G.innerHTML = a.slice(0, m).map(card).join(''); M.innerHTML = a.slice(m).map(mini).join(''); return fit(B, G, 290, 2, mn, m < a.length ? M.offsetHeight + 4 : 0); }
    if(!put(n) && !sel && n > 2){ var lo = 1, hi = n - 1; while(lo < hi){ var mid = Math.ceil((lo + hi) / 2); if(put(mid)) lo = mid; else hi = mid - 1; } put(Math.max(lo, 1)); }
@@ -66696,7 +66747,7 @@ try{(function(){
   else if(a === 'vo'){ var on = ls('bp_bk_voice') !== '1'; ls('bp_bk_voice', on ? '1' : '0'); if(on) speak([{l: 'ar', t: 'الصوت اشتغل'}], [{l: 'it', t: 'Voce accesa'}]); else try{ bpLettura.stop(); }catch(x){} paint(); }
   else if(a === 'gear'){ gear = !gear; sett(); } else if(a === 'th'){ ls('bp_bk_th', v); paint(); } else if(a === 'fs'){ ls('bp_bk_fs', Math.max(.7, Math.min(1.6, k0() + Number(v))).toFixed(1)); paint(); } else if(a === 'ing'){ ls('bp_bk_ing', v); paint(); }
   else if(a === 'lg'){ try{ BPAR.toggle(); bpLettura.set('lang', BPAR.isOn() ? 'ar' : 'it'); }catch(x){} setTimeout(paint, 120); } else if(a === 'full'){ try{ D.fullscreenElement ? D.exitFullscreen() : H.requestFullscreen(); }catch(x){} } else if(a === 'out'){ close(true); try{ doLogout(); }catch(x){} }
-  else if(a === 'old'){ ls('bp_bk_old', '1'); close(true); if(stn === 'pizza'){ try{ bpOpenPizzaioloScreen(); }catch(x){} } } else if(a === 'x') close(); else if(a === 'dgx'){ dlg.remove(); dlg = null; }
+  else if(a === 'old'){ ls('bp_bk_old', '1'); close(true); if(stn === 'pizza'){ try{ bpOpenPizzaioloScreen(); }catch(x){} } } else if(a === 'chk') bpCheck.open(stn); else if(a === 'x') close(); else if(a === 'dgx'){ dlg.remove(); dlg = null; }
  }
  function go(d){ var a = list().map(function(x){ return x.id; }), i = a.indexOf(foc) + d; if(a[i]) openO(a[i]); }
  var X = null;
@@ -66804,6 +66855,124 @@ try{(function(){
  function wrap(){ var o = window.openTimePicker; if(typeof o !== 'function' || o.__or) return; var w = function(){ if(want() && O() && Z()){ open(true); return; } var r = o.apply(this, arguments); try{ var h = id('pkRoot'), b = id('bpOrNew'); if(h && !b){ b = D.createElement('button'); b.type = 'button'; b.id = 'bpOrNew'; b.textContent = '✨ ' + L('Torna alla schermata nuova', 'ارجع للشاشة الجديدة'); b.onclick = function(){ ls('bp_or_old', '0'); b.remove(); pkClose(); open(true); }; var t = id('pkTop'); t.parentNode.insertBefore(b, t); } }catch(e){} return r; }; w.__or = 1; window.openTimePicker = w; try{ openTimePicker = w; }catch(e){} }
  wrap(); setTimeout(wrap, 1500); setInterval(function(){ var b = id('bpOrNew'), r = id('pkRoot'); if(b && r && !r.classList.contains('pk-tm')) b.remove(); }, 1500);
  window.bpOrari = {open: open, close: close, want: want};
+})();
+/* ===== b38.437 · «Roba»: العجين بتاع النهاردة + تشيك الصبح والليل من شاشة المحطة =====
+   البيتسايولو والكباب يكتبوا شغلهم من تليفونهم؛ المدير يشوف التقرير والناقص في Acquisti.
+   التخزين: bp36_data بمفتاح prt_chk_<يوم>_<محطة> (سياسة prt_% الموجودة بتسمح لكل العاملين، من غير أي تغيير في القاعدة). */
+(function(){
+ 'use strict';
+ if(window.bpCheck) return;
+ var D = document, box = null, stn = 'pizza', tab = 'dough', shift = 'm', DOC = {}, day = '', busy = false, dirty = false, tm = 0, openCat = {}, dk = {}, base = {};
+ function L(a, b){ return window.bpL ? bpL(a, b) : a; }
+ function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+ function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+ function pad(n){ return (n < 10 ? '0' : '') + n; } function r1(n){ return Math.round((Number(n) || 0) * 10) / 10; }
+ function cfg(){ try{ return bp36.cfg() || {}; }catch(e){ return {}; } }
+ function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+ function work(){ var d = new Date(), n = Number(cfg().nightEnd); d.setHours(d.getHours() - (n >= 1 && n <= 12 ? n : 6)); return ymd(d); }
+ function add(s, n){ var p = s.split('-'); return ymd(new Date(+p[0], p[1] - 1, +p[2] + n, 12)); }
+ function me(){ try{ return String(window.BP_EMAIL || '').split('@')[0] || String(window.BP_ROLE || ''); }catch(e){ return ''; } }
+ function mgr(){ return window.BP_ROLE === 'manager'; }
+ function inv(){ try{ return bpInvApi.list() || []; }catch(e){ return []; } }
+ function n0(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+ function key(d, s){ return 'prt_chk_' + d + '_' + s; }
+ function toast(m, bad){ try{ ssToast(m, bad); }catch(e){ try{ bpFlash(m, bad); }catch(x){} } }
+
+ /* ---------- الأقسام ---------- */
+ var CAT = {
+  form: ['🧀', 'Formaggi', 'الجبن', 'p'], sal: ['🥓', 'Salumi', 'السلومي', 'p'], pes: ['🐟', 'Pesce', 'السمك', 'p'], ver: ['🥬', 'Verdure', 'الخضار', 'pc'], sas: ['🥫', 'Salse e olio', 'الصلصات والزيت', 'pc'], imp: ['🌾', 'Farina e pane', 'الدقيق والعيش', 'pc'],
+  car: ['🥙', 'Kebab e carne', 'الكباب واللحمة', 'c'], fri: ['🍟', 'Fritti', 'المقليات', 'c'], sca: ['📦', 'Scatole e box', 'الكراتين والبوكسات', 'pc'], bib: ['🥤', 'Bibite e dolci', 'المشروبات والحلو', 'c'], alt: ['🧂', 'Altro', 'حاجات تانية', 'p']};
+ var ORD = {pizza: ['ver', 'form', 'sal', 'pes', 'sas', 'imp', 'sca', 'alt'], cucina: ['car', 'ver', 'sas', 'fri', 'imp', 'sca', 'bib']};
+ function cat(n){ n = n0(n); return /scatol|carton|vaschett|\bbox\b|allumini|sacchett|tovagl|posate|busta|bustin/.test(n) ? 'sca' : /anelli|crocchett|falafel|nugget|tender|mozzarelline|calamar|stick|al peperone|patatin|verdure miste|panzerott/.test(n) ? 'fri' : /kebab|burger$|pollo|carne|agnello/.test(n) ? 'car' : /acqua|coca|fanta|sprite|birra|^te |monster|red bull|baklava|chips|nutella|pepsi|succo/.test(n) ? 'bib' : /farina|impasto|pane|piadin|integrale|glutine|lievito|semola/.test(n) ? 'imp' : /olio|salsa|ketchup|maionese|pesto|aceto|senape|panna/.test(n) ? 'sas' : /mozz|brie|cheddar|emmental|fontina|gorgonz|grana|ricotta|scamorza|parmig|formagg|stracch|provol/.test(n) ? 'form' : /salame|prosciutt|speck|bresaola|wurstel|salsiccia|pancetta|crudo|cotto|mortad|nduja/.test(n) ? 'sal' : /acciug|gamber|salmon|tonno|frutti di mare|cozze|vongol|polpo/.test(n) ? 'pes' : /cipoll|insalat|pomod|fungh|melanz|zucchin|peperon|rucola|asparag|carciof|spinac|trevis|friariell|oliv|capper|aglio|basilico|mais|patate|prezzem|limon/.test(n) ? 'ver' : 'alt'; }
+ var MUST = {pizza: [['Pomodoro fresco', 'kg', 'ver'], ['Basilico', 'pz', 'ver'], ['Lievito', 'pz', 'imp'], ['Carta scontrini', 'pz', 'sca']], cucina: [['Pomodoro fresco', 'kg', 'ver'], ['Piadine', 'pz', 'imp'], ['Pane kebab', 'pz', 'imp'], ['Tovaglioli', 'pz', 'sca'], ['Sacchetti', 'pz', 'sca']]};
+ function items(s){
+  var seen = {}, out = [], cs = ORD[s]; inv().forEach(function(i){ var n = String(i.name || '').trim(), k = n0(n); if(!n || k === 'iva' || seen[k] || /^impasto (pizza|integrale)/.test(k) || k === 'senza glutine') return; var c = cat(n); if(s === 'cucina' && c === 'ver' && !/insalat|pomodor|cipoll|patate|limon|prezzem|peperon/.test(k)) return; if(s === 'cucina' && c === 'sas' && /pesto|panna|olio di oliva/.test(k)) return; if(s === 'pizza' && c === 'imp' && /pane burger|impasto pane/.test(k)) return; if(cs.indexOf(c) < 0) return; seen[k] = 1; out.push({k: 'i' + i.id, n: n, u: i.unit || 'pz', s: Number(i.stock) || 0, m: Number(i.min_alert) || 0, c: c, inv: i.id}); });
+  MUST[s].concat((DOC.extra || []).map(function(x){ return [x.n, x.u, x.c]; })).forEach(function(x){ var k = n0(x[0]); if(seen[k]) return; seen[k] = 1; out.push({k: 'x' + k.replace(/\s+/g, '-'), n: x[0], u: x[1], c: x[2], s: null, m: 0}); }); return out;
+ }
+ function doughs(){ var o = inv().filter(function(i){ return /^impasto\b/i.test(String(i.name || '')) || /^senza glutine$/i.test(String(i.name || '').trim()); }), r = function(n){ n = n0(n); return /pizza/.test(n) ? 0 : /integral/.test(n) ? 1 : /glutine/.test(n) ? 2 : 3; }; return o.sort(function(a, b){ return r(a.name) - r(b.name); }); }
+ function dn(i){ var n = n0(i.name); return /pizza/.test(n) ? ['🍕', L('Pizza', 'بيتزا')] : /integral/.test(n) ? ['🌾', L('Integrale', 'إنتجرالي')] : /glutine/.test(n) ? ['🚫', L('Senza glutine', 'من غير جلوتين')] : /pane/.test(n) ? ['🥖', L('Pane', 'عيش')] : ['🫓', i.name]; }
+
+ /* ---------- حفظ وقراية ---------- */
+ async function get(d, s){ try{ var r = await sb.from('bp36_data').select('data').eq('key', key(d, s)).maybeSingle(); return (r && r.data && r.data.data) || null; }catch(e){ return null; } }
+ async function write(d, s, doc){ var r = await sb.from('bp36_data').upsert({key: key(d, s), data: doc, updated_at: new Date().toISOString()}); if(r && r.error) throw r.error; }
+ async function load(){ day = work(); busy = true; paint(); var loc = null; try{ loc = JSON.parse(localStorage.getItem('bp_chk_' + key(day, stn)) || 'null'); }catch(e){} try{ await bpInvApi.reload(); }catch(e){} var srv = await get(day, stn); DOC = loc && (!srv || (loc.t || 0) > (srv.t || 0)) ? loc : (srv || {}); DOC.y = DOC.y || null; var y = await get(add(day, -1), stn); YE = y; var cl = (cfg().closings || {})[day]; base = {}; dk = {}; doughs().forEach(function(i){ var k = String(i.id), v = DOC.dough && DOC.dough[k] ? Number(DOC.dough[k].n) || 0 : (cl && cl.dough && cl.dough[k] ? Number(cl.dough[k].knead) || 0 : 0); base[k] = dk[k] = v; }); busy = false; paint(); }
+ var YE = null;
+ function save(now){ DOC.t = Date.now(); DOC.by = me(); try{ localStorage.setItem('bp_chk_' + key(day, stn), JSON.stringify(DOC)); }catch(e){} dirty = true; clearTimeout(tm); tm = setTimeout(push, now ? 0 : 1500); }
+ async function push(){ if(!dirty) return; var d = day, s = stn, doc = JSON.parse(JSON.stringify(DOC)); dirty = false; try{ await write(d, s, doc); at = 0; state('ok'); }catch(e){ console.warn('[check]', e); dirty = true; state('off'); clearTimeout(tm); tm = setTimeout(push, 15000); } }
+ function state(x){ var e = box && box.querySelector('.ck-sy'); if(e) e.textContent = x === 'ok' ? '✓ ' + L('salvato', 'اتحفظ') : '📵 ' + L('salvo appena torna la rete', 'هيتحفظ لما النت يرجع'); }
+ async function saveDough(){
+  var ch = doughs().filter(function(i){ var k = String(i.id); return dk[k] !== base[k]; }), b = box.querySelector('[data-k=sdough]'); if(!ch.length) return; b.disabled = true; b.textContent = '…';
+  try{ DOC.dough = DOC.dough || {}; for(var j = 0; j < ch.length; j++){ var i = ch[j], k = String(i.id); var okA = true; try{ okA = await bpInvApi.adjust(i.id, dk[k] - base[k]); }catch(er){ okA = false; console.warn('[check] stock', er); } base[k] = dk[k]; DOC.dough[k] = {n: dk[k], nm: i.name, by: me(), at: Date.now()}; if(okA === false) DOC.dough[k].noStock = 1; } save(true); try{ await bpInvApi.reload(); }catch(e){} buzz([12, 40, 18]); toast('🫓 ' + L('Impasto di oggi salvato', 'عجين النهاردة اتحفظ')); }catch(e){ console.warn('[check] dough', e); alert(L('Non salvato, riprova: ', 'ما اتحفظش، جرّب تاني: ') + (e && e.message || e)); } paint();
+ }
+ function st(sh){ return (DOC[sh || shift] = DOC[sh || shift] || {st: {}}).st; }
+ function need(i){ var q = i.s == null ? 1 : Math.max(1, Math.ceil((i.m || 1) * 1.5 - i.s)); return /kg|l$|litri/i.test(i.u) ? q : Math.max(q, 1); }
+ function mark(k, v){ var i = items(stn).filter(function(x){ return x.k === k; })[0], S = st(), o = S[k]; if(!i) return; buzz(8); if(o && o.v === v) delete S[k]; else S[k] = {v: v, n: i.n, u: i.u, inv: i.inv, q: v === 'ok' ? 0 : (o && o.q) || need(i)}; save(); paint(); }
+ /* بكرة محتاج كام: متوسط نفس اليوم من الأسبوع في آخر قفلات، +10%، ناقص الموجود */
+ function tomorrow(i){ var C = cfg().closings || {}, k = String(i.id), t = add(day || work(), 1), wd = new Date(t + 'T12:00').getDay(), a = [], s = []; Object.keys(C).sort().forEach(function(d){ var x = C[d] && C[d].dough && C[d].dough[k]; if(!x || typeof x.sold !== 'number') return; a.push(x.sold); if(new Date(d + 'T12:00').getDay() === wd) s.push(x.sold); }); a = s.length >= 2 ? s.slice(-6) : a.slice(-7); if(!a.length) return null; var w = Math.ceil(a.reduce(function(p, q){ return p + q; }, 0) / a.length * 1.1); return {want: w, have: Math.max(0, Math.floor(Number(i.stock) || 0)), make: Math.max(0, w - Math.max(0, Math.floor(Number(i.stock) || 0)))}; }
+
+ /* ---------- الشاشة ---------- */
+ function stepper(id, v, big){ return '<div class="ck-st' + (big ? ' big' : '') + '">' + (big ? '<button type="button" data-k="q" data-i="' + id + '" data-v="-10">−10</button>' : '') + '<button type="button" data-k="q" data-i="' + id + '" data-v="-1">−</button><input inputmode="decimal" data-nomic data-i="' + id + '" value="' + r1(v) + '"><button type="button" data-k="q" data-i="' + id + '" data-v="1">+</button>' + (big ? '<button type="button" data-k="q" data-i="' + id + '" data-v="10">+10</button>' : '') + '</div>'; }
+ function doughH(){
+  var ds = doughs(), ch = ds.some(function(i){ return dk[String(i.id)] !== base[String(i.id)]; }); if(!ds.length) return '<p class="ck-no">' + L('Nessun impasto in magazzino', 'مفيش عجين متسجل في المخزن') + '</p>';
+  return '<p class="ck-tip">' + L('Quanti panetti hai fatto oggi?', 'عجنت كام بالينة النهاردة؟') + '</p>' + ds.map(function(i){ var k = String(i.id), x = dn(i), t = tomorrow(i), have = Number(i.stock) || 0, d = dk[k] - base[k], gl = /glutine/i.test(i.name); return '<div class="ck-d"><div class="ck-dh"><i>' + x[0] + '</i><b>' + E(x[1]) + '</b><span>' + L('ne hai ', 'عندك ') + '<u>' + r1(have + d) + '</u></span></div>' + stepper('d' + k, dk[k], true) + '<small>' + (gl ? L('Arrivati / fatti oggi', 'وصل أو اتعمل النهاردة') : L('Impastati oggi', 'اتعجن النهاردة')) + (t ? ' · ' + L('domani servono ', 'بكرة محتاج ') + t.want : '') + '</small></div>'; }).join('') + '<button type="button" class="ck-go" data-k="sdough"' + (ch ? '' : ' disabled') + '>' + (ch ? '✓ ' + L('Salva l’impasto di oggi', 'احفظ عجين النهاردة') : (DOC.dough ? '✓ ' + L('Salvato', 'محفوظ') : L('Scrivi i numeri', 'اكتب الأرقام'))) + '</button>';
+ }
+ function yest(){ var a = YE && YE.e, p = []; if(shift !== 'm' || !a) return ''; Object.keys(a.st || {}).forEach(function(k){ var x = a.st[k]; if(x.v === 'out' || x.v === 'low') p.push('<span class="' + x.v + '">' + (x.v === 'out' ? '🔴' : '🟡') + ' ' + E(x.n) + '</span>'); if(x.p) p.push('<span class="pr">🔪 ' + E(x.n) + '</span>'); }); if(a.note) p.push('<span>📝 ' + E(a.note) + '</span>'); return p.length ? '<div class="ck-y"><b>🌙 ' + L('Da ieri sera', 'من امبارح بالليل') + '</b><div>' + p.join('') + '</div></div>' : ''; }
+ function checkH(){
+  var its = items(stn), S = st(), done = its.filter(function(i){ return S[i.k] && S[i.k].v; }).length, pc = its.length ? Math.round(done * 100 / its.length) : 0;
+  return '<div class="ck-sg"><button type="button" data-k="sh" data-v="m" class="' + (shift === 'm' ? 'on' : '') + '">☀️ ' + L('Mattina', 'الصبح') + '</button><button type="button" data-k="sh" data-v="e" class="' + (shift === 'e' ? 'on' : '') + '">🌙 ' + L('Sera', 'بالليل') + '</button></div>' + yest() + '<div class="ck-pg"><i style="transform:scaleX(' + pc / 100 + ')"></i><b>' + done + ' / ' + its.length + '</b></div>' +
+   ORD[stn].map(function(c){ var a = its.filter(function(i){ return i.c === c; }); if(!a.length) return ''; var d = a.filter(function(i){ return S[i.k] && S[i.k].v; }).length, bad = a.filter(function(i){ return S[i.k] && /out|low/.test(S[i.k].v); }).length, op = openCat[c] === undefined ? (d < a.length && !ORD[stn].slice(0, ORD[stn].indexOf(c)).some(function(z){ return its.some(function(i){ return i.c === z && !(S[i.k] && S[i.k].v); }); })) : openCat[c], C = CAT[c];
+    return '<section class="ck-c' + (d === a.length ? ' full' : '') + '"><div class="ck-ch" data-k="cat" data-v="' + c + '"><i>' + C[0] + '</i><b>' + L(C[1], C[2]) + '</b><span>' + (bad ? '<em>' + bad + '</em> ' : '') + d + '/' + a.length + '</span>' + (d < a.length ? '<button type="button" data-k="all" data-v="' + c + '">✓ ' + L('Tutto c’è', 'كله موجود') + '</button>' : '<u>✓</u>') + '</div>' + (op ? a.map(function(i){ var o = S[i.k] || {}, lo = i.s != null && i.s <= i.m; return '<div class="ck-i ' + (o.v || '') + '"><div class="ck-r"><b>' + E(i.n) + (lo && !o.v ? ' <small>⚠️ ' + r1(i.s) + ' ' + E(i.u) + '</small>' : '') + '</b><button type="button" class="k" data-k="m" data-i="' + i.k + '" data-v="ok" aria-label="' + L('C’è', 'موجود') + '">✓</button><button type="button" class="l" data-k="m" data-i="' + i.k + '" data-v="low">' + L('Poco', 'قليل') + '</button><button type="button" class="o" data-k="m" data-i="' + i.k + '" data-v="out">' + L('Finito', 'خلص') + '</button></div>' + (/low|out/.test(o.v || '') ? '<div class="ck-q"><span>' + L('Da comprare', 'نشتري') + '</span>' + stepper(i.k, o.q) + '<span>' + E(i.u) + '</span></div>' : '') + (shift === 'e' && o.v && o.v !== 'out' ? '<button type="button" class="ck-p' + (o.p ? ' on' : '') + '" data-k="prep" data-i="' + i.k + '">🔪 ' + L('Da preparare domani', 'يتجهّز بكرة') + '</button>' : '') + '</div>'; }).join('') : '') + '</section>'; }).join('') +
+   '<div class="ck-add"><input data-new maxlength="40" placeholder="' + L('Manca qualcos’altro? scrivi qui', 'ناقص حاجة تانية؟ اكتبها') + '"><button type="button" data-k="new">+</button></div><button type="button" class="ck-go" data-k="tab" data-v="rep">' + L('Vedi il riepilogo', 'شوف التقرير') + ' ›</button>';
+ }
+ function sums(doc, sh){ var o = {out: [], low: [], prep: []}, a = doc && doc[sh]; if(a) Object.keys(a.st || {}).forEach(function(k){ var x = a.st[k]; if(x.v === 'out') o.out.push(x); if(x.v === 'low') o.low.push(x); if(x.p) o.prep.push(x); }); return o; }
+ function li(a, c){ return a.map(function(x){ return '<li class="' + c + '"><b>' + E(x.n) + '</b><span>' + r1(x.q) + ' ' + E(x.u || '') + '</span></li>'; }).join(''); }
+ function buyOf(doc){ var e = doc && doc.e && Object.keys(doc.e.st || {}).length ? 'e' : 'm', s = sums(doc, e); return s.out.concat(s.low); }
+ function repH(){
+  var s = sums(DOC, shift), ds = doughs(), tom = ds.map(function(i){ return {i: i, t: tomorrow(i)}; }).filter(function(x){ return x.t; }), made = ds.filter(function(i){ return base[String(i.id)]; }), a = DOC[shift] || {};
+  return '<div class="ck-sg"><button type="button" data-k="sh" data-v="m" class="' + (shift === 'm' ? 'on' : '') + '">☀️ ' + L('Mattina', 'الصبح') + '</button><button type="button" data-k="sh" data-v="e" class="' + (shift === 'e' ? 'on' : '') + '">🌙 ' + L('Sera', 'بالليل') + '</button></div>' +
+   (made.length ? '<h4>🫓 ' + L('Impastato oggi', 'اتعجن النهاردة') + '</h4><ul>' + made.map(function(i){ return '<li><b>' + E(dn(i)[1]) + '</b><span>' + r1(base[String(i.id)]) + '</span></li>'; }).join('') + '</ul>' : '') +
+   (s.out.length + s.low.length ? '<h4>🛒 ' + L('Da comprare', 'نشتري') + '</h4><ul>' + li(s.out, 'out') + li(s.low, 'low') + '</ul>' : '<p class="ck-no">✅ ' + L('Non manca niente', 'مفيش حاجة ناقصة') + '</p>') +
+   (s.prep.length ? '<h4>🔪 ' + L('Da preparare domani', 'يتجهّز بكرة') + '</h4><ul>' + s.prep.map(function(x){ return '<li><b>' + E(x.n) + '</b></li>'; }).join('') + '</ul>' : '') +
+   (stn === 'pizza' && tom.length ? '<h4>🌙 ' + L('Impasto per domani', 'العجين بتاع بكرة') + '</h4><ul>' + tom.map(function(x){ return '<li><b>' + E(dn(x.i)[1]) + '</b><span>' + (x.t.make ? L('fai ', 'اعجن ') + x.t.make : '✓ ' + L('basta', 'يكفي')) + ' <small>(' + x.t.have + '/' + x.t.want + ')</small></span></li>'; }).join('') + '</ul>' : '') +
+   '<textarea data-note rows="2" placeholder="' + L('Nota per il turno dopo…', 'ملاحظة للي بعدك…') + '">' + E(a.note || '') + '</textarea><button type="button" class="ck-go" data-k="done">' + (a.done ? '✓ ' + L('Mandato alle ', 'اتبعت الساعة ') + new Date(a.done).toTimeString().slice(0, 5) : '📤 ' + L('Finito: manda al responsabile', 'خلصت: ابعت للمدير')) + '</button>';
+ }
+ function paint(){
+  if(!box) return; var bd = box.querySelector('.ck-b'), y = bd ? bd.scrollTop : 0, solo = /bp-solo-(pz|k)\b/.test(D.documentElement.className); box.dir = L('ltr', 'rtl');
+  box.innerHTML = '<div class="ck-h"><button type="button" data-k="x" aria-label="✕">‹</button><b>' + (stn === 'pizza' ? '🍕 ' + L('La roba di oggi', 'حاجة النهاردة') : '🥙 ' + L('Kebab e fritti', 'كباب وفريتي')) + '</b><span class="ck-sy">' + (DOC.t ? '✓' : '') + '</span>' + (solo ? '' : '<button type="button" data-k="stn">' + (stn === 'pizza' ? '🥙' : '🍕') + '</button>') + '</div><div class="ck-t">' + [['dough', '🫓', L('Impasto', 'العجين')], ['check', '📋', L('Controllo', 'التشيك')], ['rep', '📄', L('Riepilogo', 'التقرير')]].filter(function(t){ return stn === 'pizza' || t[0] !== 'dough'; }).map(function(t){ return '<button type="button" data-k="tab" data-v="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '"><i>' + t[1] + '</i>' + t[2] + '</button>'; }).join('') + '</div><div class="ck-b">' + (busy ? '<p class="ck-no">…</p>' : tab === 'dough' ? doughH() : tab === 'check' ? checkH() : repH()) + '</div>';
+  box.querySelector('.ck-b').scrollTop = y;
+ }
+ function setQ(id, v){ v = Math.max(0, r1(v)); if(id.charAt(0) === 'd' && dk[id.slice(1)] !== undefined){ dk[id.slice(1)] = v; return true; } var o = st()[id]; if(o){ o.q = v; save(); } return false; }
+ function onClick(e){
+  var b = e.target.closest('[data-k]'); if(!b) return; e.stopPropagation(); var a = b.getAttribute('data-k'), v = b.getAttribute('data-v'), i = b.getAttribute('data-i');
+  if(a === 'x'){ close(); return; } if(a === 'tab'){ tab = v; buzz(6); paint(); box.querySelector('.ck-b').scrollTop = 0; } else if(a === 'sh'){ shift = v; openCat = {}; paint(); } else if(a === 'stn'){ push(); stn = stn === 'pizza' ? 'cucina' : 'pizza'; tab = 'check'; openCat = {}; DOC = {}; load(); }
+  else if(a === 'q'){ var cur = i.charAt(0) === 'd' && dk[i.slice(1)] !== undefined ? dk[i.slice(1)] : (st()[i] || {}).q || 0; setQ(i, cur + Number(v)); buzz(6); paint(); } else if(a === 'm') mark(i, v); else if(a === 'prep'){ var o = st()[i]; if(o){ o.p = !o.p; save(); paint(); } }
+  else if(a === 'cat'){ var op = !!b.parentNode.querySelector('.ck-i'); openCat[v] = !op; paint(); } else if(a === 'all'){ items(stn).forEach(function(x){ if(x.c === v && !(st()[x.k] && st()[x.k].v)) st()[x.k] = {v: 'ok', n: x.n, u: x.u, inv: x.inv, q: 0}; }); buzz([10, 30, 10]); openCat[v] = false; save(); paint(); }
+  else if(a === 'new'){ var t = box.querySelector('[data-new]').value.trim(); if(!t) return; DOC.extra = (DOC.extra || []).concat({n: t, u: 'pz', c: cat(t)}); var it = items(stn).filter(function(x){ return n0(x.n) === n0(t); })[0]; if(it) st()[it.k] = {v: 'out', n: it.n, u: it.u, inv: it.inv, q: 1}; if(it) openCat[it.c] = true; save(); paint(); }
+  else if(a === 'sdough') saveDough(); else if(a === 'done'){ st(); DOC[shift].done = Date.now(); DOC[shift].by = me(); save(true); buzz([12, 40, 18]); toast('📤 ' + L('Mandato al responsabile', 'اتبعت للمدير')); paint(); }
+ }
+ function open(s, t){
+  if(box || typeof sb === 'undefined' || !sb) return; stn = s === 'cucina' ? 'cucina' : 'pizza'; shift = new Date().getHours() >= 16 || new Date().getHours() < 6 ? 'e' : 'm'; tab = t || (stn === 'pizza' && shift === 'm' ? 'dough' : 'check'); openCat = {}; DOC = {};
+  box = D.createElement('div'); box.id = 'bpCk'; box.className = 'no-print'; box.setAttribute('data-noar', '1'); D.body.appendChild(box); box.addEventListener('click', onClick);
+  box.addEventListener('change', function(e){ var x = e.target; if(x.matches('[data-note]')){ st(); DOC[shift].note = x.value.trim().slice(0, 300); save(); } else if(x.getAttribute('data-i')){ setQ(x.getAttribute('data-i'), parseFloat(String(x.value).replace(',', '.')) || 0); paint(); } });
+  box.addEventListener('focusin', function(e){ if(e.target.tagName === 'INPUT' && e.target.getAttribute('data-i')) e.target.select(); }); try{ history.pushState({rd: 1}, ''); }catch(e){} load();
+ }
+ function close(){ if(!box) return; push(); box.remove(); box = null; try{ bpBanco.paint(); }catch(e){} }
+ window.__bpBack && window.__bpBack.push(function(){ if(!box) return false; close(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
+
+ /* ---------- المدير: الناقص في Acquisti + تنبيه لما التشيك يخلص ---------- */
+ var REP = [], at = 0;
+ async function reps(){ if(!mgr() || typeof sb === 'undefined' || !sb || Date.now() - at < 60000) return; at = Date.now(); try{ var d = work(), r = await sb.from('bp36_data').select('key,data').in('key', [key(d, 'pizza'), key(d, 'cucina'), key(add(d, -1), 'pizza'), key(add(d, -1), 'cucina')]); REP = (r.data || []).map(function(x){ var m = /^prt_chk_(\d{4}-\d\d-\d\d)_(\w+)$/.exec(x.key); return m && {d: m[1], s: m[2], doc: x.data || {}}; }).filter(Boolean).sort(function(a, b){ return a.d < b.d ? 1 : -1; }); var seen = {}; try{ seen = JSON.parse(localStorage.getItem('bp_chk_seen') || '{}'); }catch(e){} REP.forEach(function(x){ ['m', 'e'].forEach(function(h){ var a = x.doc[h], id = x.d + x.s + h; if(a && a.done && seen[id] !== a.done && Date.now() - a.done < 6 * 36e5){ seen[id] = a.done; var s = sums(x.doc, h); toast('📋 ' + (x.s === 'pizza' ? 'Pizzaiolo' : 'Kebab') + ' ' + (h === 'm' ? '☀️' : '🌙') + ' · ' + (s.out.length + s.low.length) + ' ' + L('cose da comprare', 'حاجة ناقصة')); } }); }); localStorage.setItem('bp_chk_seen', JSON.stringify(seen)); }catch(e){} }
+ function shop(){ var m = {}, d0 = REP[0] && REP[0].d; ['pizza', 'cucina'].forEach(function(s){ var r = REP.filter(function(x){ return x.s === s; })[0]; if(r) buyOf(r.doc).forEach(function(x){ var k = n0(x.n); if(!m[k] || (m[k].q || 0) < (x.q || 0)) m[k] = x; }); }); return Object.keys(m).map(function(k){ return m[k]; }); }
+ function card(){
+  var t = D.getElementById('purchasesTab'); if(!mgr() || !t || t.classList.contains('hidden')) return; reps(); var a = shop(), c = D.getElementById('bpCkCard'); if(!REP.length){ if(c) c.remove(); return; }
+  var h = '<h3>📋 ' + L('Dal controllo di pizzaiolo e cucina', 'من تشيك البيتسايولو والمطبخ') + '</h3>' + REP.filter(function(x){ return x.d === REP[0].d; }).map(function(x){ var dg = x.doc.dough || {}, k = Object.keys(dg).filter(function(z){ return dg[z].n; }); return '<p>' + (x.s === 'pizza' ? '🍕' : '🥙') + ' ' + ['m', 'e'].map(function(z){ return x.doc[z] ? (z === 'm' ? '☀️' : '🌙') + (x.doc[z].done ? ' ✓' : ' …') : ''; }).join(' ') + (k.length ? ' · 🫓 ' + k.map(function(z){ return E(String(dg[z].nm).replace(/^impasto /i, '')) + ' <b>' + r1(dg[z].n) + '</b>'; }).join(', ') : '') + '</p>'; }).join('') + (a.length ? '<ul>' + li(a.filter(function(x){ return x.v === 'out'; }), 'out') + li(a.filter(function(x){ return x.v !== 'out'; }), 'low') + '</ul><div><button type="button" data-ck="wa">📲 WhatsApp</button><button type="button" data-ck="buy">🧾 ' + L('Registra acquisto', 'سجّل الشراء') + '</button><button type="button" data-ck="see">👁 ' + L('Apri', 'افتح') + '</button></div>' : '<p>✅ ' + L('Non manca niente', 'مفيش حاجة ناقصة') + '</p><div><button type="button" data-ck="see">👁 ' + L('Apri', 'افتح') + '</button></div>');
+  if(!c){ c = D.createElement('div'); c.id = 'bpCkCard'; c.setAttribute('data-noar', '1'); } if(c.parentNode !== t || t.firstChild !== c) t.insertBefore(c, t.firstChild); if(c.__h !== h){ c.__h = h; c.innerHTML = h; c.dir = L('ltr', 'rtl'); }
+ }
+ D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ck]'); if(!b) return; var k = b.getAttribute('data-ck'), a = shop(); if(k === 'see'){ open('pizza', 'rep'); return; } if(k === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent('🛒 *Da comprare*\n' + a.map(function(x){ return (x.v === 'out' ? '🔴 ' : '🟡 ') + x.n + ' — ' + r1(x.q) + ' ' + (x.u || ''); }).join('\n')), '_blank'); if(k === 'buy') try{ bp36.fillScan({lines: a.map(function(x){ return {n: x.n, q: x.q, u: String(x.u || 'pz').toLowerCase(), p: '', inv: x.inv || null, invq: x.q}; })}); }catch(er){ console.warn('[check]', er); } });
+ setInterval(function(){ if(!D.hidden) card(); }, 1200); setInterval(function(){ if(!D.hidden) reps(); }, 90000); setTimeout(reps, 9000);
+ /* للقفلة المسائية: العجين اللي البيتسايولو كتبه */
+ async function doughFor(d){ var x = await get(d, 'pizza'), o = {}; if(x && x.dough) Object.keys(x.dough).forEach(function(k){ o[k] = Number(x.dough[k].n) || 0; }); return o; }
+ window.bpCheck = {open: open, close: close, doughFor: doughFor, pending: function(s){ var d = work(), h = new Date().getHours(), sh = h >= 16 || h < 6 ? 'e' : 'm'; try{ var x = JSON.parse(localStorage.getItem('bp_chk_' + key(d, s)) || 'null'); return !(x && x[sh] && x[sh].done); }catch(e){ return true; } }, items: items, tomorrow: tomorrow};
 })();
 /* ===== b38.389: coordinate ESATTE della destinazione (orders.dest_lat/dest_lng) =====
    - 📌 sulla scheda: incolla le coordinate (o il link lungo) di Google Maps -> il cliente vede la STESSA posizione
