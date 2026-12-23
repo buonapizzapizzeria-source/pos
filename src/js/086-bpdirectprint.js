@@ -1710,9 +1710,10 @@ try{
  }
  function appLines(u, K){
   K = K || Number(cfg.lineK) || 0; if(!K) try{ K = Number(window.TemplateConfig.get('ops.printerLineK', 1)) || 1; }catch(e){ K = 1; }
-  var o = [], i = 0, n, c, l, f = 0, def = [0x1B, 0x26, 3, 0x7C, 0x7C, 12].concat(eurG()), sc = function(v){ return Math.min(255, Math.round(v * K)); }, cp = function(m){ while(m-- > 0 && i < u.length) o.push(u[i++]); };
+  var o = [], i = 0, n, c, l, f = 0, im = 0, def = [0x1B, 0x26, 3, 0x7C, 0x7C, 12].concat(eurG()), sc = function(v){ return Math.min(255, Math.round(v * K)); }, cp = function(m){ while(m-- > 0 && i < u.length) o.push(u[i++]); };
   while(i < u.length){
    c = u[i]; n = u[i + 1];
+   if(im && c >= 0x20){ im = 0; if(K > 1) o.push(0x1B, 0x4A, 16); } else if(c === 0x0A || c === 0x1B && n === 0x4A) im = 0; /* b38.449: testo subito sotto un'immagine: un filo d'aria */
    if(c === 0x1B){
     if(n === 0x40){ cp(2); f = 0; if(cfg.cp === 'cp858') Array.prototype.push.apply(o, def); }
     else if(n === 0x33 || n === 0x4A){ o.push(c, n, sc(u[i + 2])); i += 3; }
@@ -1720,7 +1721,7 @@ try{
     else if(n === 0x26){ l = 5; for(var q = u[i + 3]; q <= u[i + 4]; q++) l += 1 + u[i + l] * u[i + 2]; cp(l); }
     else { if(n === 0x4D) f = u[i + 2] & 1; cp(3); }
    } else if(c === 0x1D){
-    if(n === 0x76) cp(8 + (u[i + 4] + u[i + 5] * 256) * (u[i + 6] + u[i + 7] * 256)); else if(n === 0x28) cp(5 + u[i + 3] + u[i + 4] * 256); else cp(n === 0x56 && u[i + 2] > 1 ? 4 : 3);
+    if(n === 0x76){ im = 1; cp(8 + (u[i + 4] + u[i + 5] * 256) * (u[i + 6] + u[i + 7] * 256)); } else if(n === 0x28) cp(5 + u[i + 3] + u[i + 4] * 256); else cp(n === 0x56 && u[i + 2] > 1 ? 4 : 3);
    } else if(c === 0x1C) cp(2);
    else if(c === 0xD5 && cfg.cp === 'cp858'){ if(f) o.push(0x45); else o.push(0x1B, 0x25, 1, 0x7C, 0x1B, 0x25, 0); i++; }
    else cp(1);

@@ -105,6 +105,7 @@ html body #bpNv .nv-b:not(#_){height:56px;padding:0 6px!important;border-radius:
  html body #bpNv .nv-fold:not(#_){display:block;position:absolute;inset-inline-end:14px;width:44px;height:44px;margin-top:-4px!important;border-radius:14px!important;padding:0!important;background:var(--d2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffdf7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/22px no-repeat!important}#bpNv.fold .nv-fold{rotate:180deg}
  #bpNv.fold .nv-opt{display:none}html body #bpNv.empty .nv-fold:not(#_):not(#_){display:none}
  #bpNv.fold:has(.nv-ask) .nv-opt{display:flex}#bpNv.fold:has(.nv-ask) .nv-opt>:not(.nv-ask){display:none}
+ html body #bpNv.pick .nv-hand0>:not(.nv-opt):not(#_):not(#_):not(#_){display:none!important}#bpNv.pick .nv-opt{display:flex}#bpNv.pick .nv-opt>:not(.nv-ask){display:none!important}#bpNv.pick .nv-ask{animation:nvRe .22s ease-out}
  #bpNv.empty .nv-stw,#bpNv.empty .nv-opt,#bpNv.empty .nv-row,#bpNv.empty .nv-hd{display:none}
 }
 @media (min-width:600px) and (orientation:portrait){#bpNv .nv-hand0{grid-template-columns:298px minmax(0,1fr);max-height:none}#bpNv .nv-stw{width:298px;height:186px}#bpNv .nv-stage{transform:none;clip-path:none;border-radius:20px}#bpNv .nv-hd h2,#bpNv .nv-hd h2.s{font-size:26px!important}#bpNv .nv-hd strong{font-size:25px!important}#bpNv .nv-q3{left:310px}#bpNv[dir=rtl] .nv-q3{right:310px}html body #bpNv .nv-q3 button:not(#_){width:60px;height:54px}#bpNv .nv-opt{max-height:none}#bpNv .nv-ch{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;margin:0;padding:0}#bpNv .nv-top span,#bpNv .nv-big .l{display:inline}html body #bpNv .nv-sg:not(#_),html body #bpNv .nv-b:not(#_){height:50px;font-size:17px!important}#bpNv .nv-ch+.nv-lk.nb{display:block}}
@@ -112,6 +113,20 @@ html body #bpNv .nv-b:not(#_){height:56px;padding:0 6px!important;border-radius:
 html body #bpNv .nv-c.nv-pn:not(#_){display:none}@media not all and (min-width:600px){html body #bpNv .nv-c.nv-pn:not(#_){display:flex}#bpNv .nv-sz{flex:3.5}html body #bpNv .nv-row .nv-sg:not(#_){font-size:13.5px!important;padding:0 1px!important}#bpNv .nv-sz .nv-r3{grid-template-columns:1.35fr 1fr 1fr}}
 html.bp-cx-w body #newTab #cart>.cx-row>.cx-a>strong:not(#_):not(#_):not(#_){font-size:17px!important;overflow-wrap:break-word!important}
 html.bp-cx-w body #newTab #cart>.cx-row>.cx-a>.pill:not(#_):not(#_):not(#_){grid-area:ph!important;justify-self:start!important;align-self:start!important;z-index:2;margin:3px!important;position:relative}
+
+/* b38.449: come l'ultima volta */
+#bpNv .nv-re{flex:none;display:flex;gap:6px;align-items:stretch;animation:nvRe .26s cubic-bezier(.2,.8,.3,1)}#bpNv .nv-re[hidden]{display:none}@keyframes nvRe{from{transform:translateY(-8px);opacity:0}}
+html body #bpNv .nv-re .nv-rb:not(#_){flex:1 1 0;min-width:0;min-height:54px;display:flex;align-items:center;gap:10px;padding:5px 12px!important;border-radius:16px!important;background:#1f6b45!important;color:#fffdf6!important;text-align:start;box-shadow:none!important}
+#bpNv .nv-rb>i{font-style:normal;font-size:20px;line-height:1}#bpNv .nv-rb>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+#bpNv .nv-rb b{font-size:15.5px;font-weight:800;line-height:1.15}#bpNv .nv-rb span small{font-size:13.5px;font-weight:600;line-height:1.2;color:#dcefe2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bpNv .nv-rb em{font-style:normal;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;direction:ltr}#bpNv .nv-rb em small{font-size:12.5px;font-weight:600;color:#dcefe2}
+html body #bpNv .nv-re .nv-rb.ok:not(#_){background:#e2efe4!important;color:#17452c!important}#bpNv .nv-rb.ok span small{color:#2c5a40;white-space:normal}
+html body #bpNv .nv-re .nv-rx:not(#_){flex:none;min-width:48px;padding:0 12px!important;border-radius:16px!important;background:#e9dfc9!important;color:var(--k)!important;font-weight:800!important;font-size:15.5px!important}
+/* b38.449: scelta dei gusti: si vede cosa c'e' e cosa manca */
+#bpNv .nv-ask{flex-wrap:wrap}#bpNv .nv-ask .nv-sl{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#bpNv .nv-ask .nv-sl.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bpNv .nv-sl span{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 7px;border-radius:11px;border:2px dashed rgba(33,20,10,.5);font-weight:800;font-size:15.5px;line-height:1.1;overflow-wrap:anywhere}#bpNv .nv-sl span.on{background:#21140a;color:#fffdf6;border:0;gap:5px}#bpNv .nv-sl span.nx{background:#fff3dc;border-style:solid;border-color:#21140a}
+#bpNv .nv-ask>b{flex:1 1 0}html body #bpNv .nv-ask .nv-no:not(#_){background:#fff3dc!important;color:#21140a!important}
+#bpNv[dir=rtl] .nv-rb:not(.ok) span small,#bpNv[dir=rtl] .nv-hd h2.s{direction:ltr;text-align:right}
 /* b38.441 · Nuovo: la pizza si prepara davanti a te (strati, pezzi, mano) */
 @property --nva{syntax:'<angle>';inherits:false;initial-value:470deg}
 @property --nvb{syntax:'<number>';inherits:false;initial-value:1}
