@@ -3029,7 +3029,8 @@
     "css/376-bpunifiedcss.css",
     "css/393-bporduicss.css",
     "css/395-bprcdesigncss.css",
-    "css/396-bpsethubcss.css"
+    "css/396-bpsethubcss.css",
+    "css/397-bpcartxcss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3119,6 +3120,7 @@
     "js/394-bprcdesign.js",
     "js/395-bprcdesignui.js",
     "js/396-bpsethub.js",
+    "js/397-bpcartx.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
