@@ -156,6 +156,7 @@
   setTimeout(function(){ undo={k:k,v:v,i:i}; cart.delete(k); renderCart(); toast('🗑️ '+(v.name||'Articolo')+' eliminato'); },170);
   return true;
  }
+ window.bpCpDel=function(r){ if(!delRow(r)) throw 0; };
  var sx=0, sy=0, row=null, dx=0, lock=0;
  document.addEventListener('touchstart',function(e){
   if(!H.classList.contains('bpcp')||CFG.del==='btn') return;
