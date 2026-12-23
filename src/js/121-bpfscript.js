@@ -112,7 +112,7 @@
     var addr = o && o.address ? o.address : '';
     if(!addr){ var a = card.querySelector('a[href*="maps"]'); if(a) addr = a.textContent.replace(/^\s*📍\s*/,''); }
     card.setAttribute('data-bpf-v', streetKey(addr));
-    card.setAttribute('data-bpf-a', strip(addr).toLowerCase());
+    card.setAttribute('data-bpf-a', strip(addr+(o?' '+(o.customer_name||'')+' '+String(o.phone||o.customer_phone||'').replace(/\D/g,'')+' #'+id:'')).toLowerCase()); /* b38.431: anche nome, telefono e numero */
     counts.all++; counts[t]++;
    });
    var q = c.street ? strip(S.via).toLowerCase().trim() : '';

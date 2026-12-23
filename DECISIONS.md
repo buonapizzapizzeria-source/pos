@@ -648,3 +648,6 @@ marker che cammina sulla strada del percorso, invio posizione immediato, mappa c
 
 ## b38.430 (2026-12-22)
 lingua scritte/voce per ogni account (destra/sinistra, cliente spostato), sezione «Le mie consegne» in Autisti anche per il gestore, ponte per l'app Android.
+
+## b38.431 (2026-12-22)
+Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri solo con consegne; pulsante unico e 🎧 spostabili (posizione per account).

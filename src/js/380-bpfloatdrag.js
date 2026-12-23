@@ -5,10 +5,11 @@
    الطبقات القديمة ما اتلمستش: ده فوقها. */
 (function(){
  if(window.__bpFd) return; window.__bpFd = 1;
- var KEY = 'bp_fd_v1', IDS = ['bpCallDot', 'bpCdPill', 'bpCtPill', 'bpShiftBtn', 'bpShopVoiceBtn', 'bpCarBtn'], OBST = IDS.concat(['bpLtFab', 'bpGuideFab']);
+ var KEY = 'bp_fd_v1', IDS = ['bpCallDot', 'bpCdPill', 'bpCtPill', 'bpShiftBtn', 'bpShopVoiceBtn', 'bpCarBtn', 'bpQk', 'bpCtr'], FREE = {bpQk: 1, bpCtr: 1}, OBST = IDS.concat(['bpLtFab', 'bpGuideFab']);
  var LAND = '(orientation:landscape) and (min-width:1100px)', SEL = '#' + IDS.join(',#');
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
- function all(){ try{ return JSON.parse(ls(KEY) || '{}') || {}; }catch(e){ return {}; } }
+ function K(){ var m = ''; try{ m = localStorage.getItem('bp_drv_me') || ''; }catch(e){} return m ? KEY + ':' + m : KEY; } /* b38.431: ogni account ricorda le sue posizioni */
+ function all(){ try{ return JSON.parse(ls(K()) || ls(KEY) || '{}') || {}; }catch(e){ return {}; } }
  function land(){ try{ return matchMedia(LAND).matches; }catch(e){ return false; } }
  function vis(el){ return !!el && !el.hidden && el.offsetWidth > 0 && el.offsetHeight > 0; }
  function S(el, k, v){ el.style.setProperty(k, v, 'important'); }
@@ -49,7 +50,7 @@
  function saveFor(el, m, fx, fy){
   var vw = window.innerWidth, vh = window.innerHeight, w = el.offsetWidth || 56, h = el.offsetHeight || 56, r = el.getBoundingClientRect();
   var x = m === 'R' ? vw - w : (m === 'L' ? 0 : fx), y = fy;
-  var o = all(); o[el.id] = {m: m, x: (vw - w) > 0 ? Math.max(0, Math.min(1, x / (vw - w))) : 0, y: (vh - h) > 0 ? Math.max(0, Math.min(1, y / (vh - h))) : 0}; ls(KEY, JSON.stringify(o));
+  var o = all(); o[el.id] = {m: m, x: (vw - w) > 0 ? Math.max(0, Math.min(1, x / (vw - w))) : 0, y: (vh - h) > 0 ? Math.max(0, Math.min(1, y / (vh - h))) : 0}; ls(K(), JSON.stringify(o));
  }
 
  /* ---------- السحب ---------- */
@@ -77,7 +78,8 @@
   if(!d.on) return;
   var el = d.el; el.classList.remove('bpFdDrag'); swallow = Date.now();
   var x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0, w = el.offsetWidth || 56, vw = window.innerWidth, m = 'F';
-  if(x < 20) m = 'L'; else if(x + w > vw - 20) m = 'R';
+  if(FREE[el.id]){ x = Math.max(8, Math.min(vw - w - 8, x)); y = Math.max(8, y); }
+  else if(x < 20) m = 'L'; else if(x + w > vw - 20) m = 'R';
   place(el, m, x, y); saveFor(el, m, x, y); untangle();
  }
  function tm(e){ if(D && D.on){ try{ e.preventDefault(); }catch(_){} } }
@@ -128,5 +130,7 @@
  try{ new MutationObserver(soon).observe(document.body, {childList: true}); }catch(e){}
  window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon);
  setInterval(sweep, 2000); setTimeout(sweep, 600);
- window.__bpFd = {reset: function(){ ls(KEY, '{}'); sweep(); }, sweep: sweep};
+ /* b38.431: un tocco e i pulsanti liberi passano all'altra mano */
+ function flip(to){ var o = all(); Object.keys(FREE).forEach(function(id){ var el = document.getElementById(id); if(!vis(el)) return; var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight; place(el, 'F', to === 'L' ? 12 : vw - r.width - 12, r.top); saveFor(el, 'F', to === 'L' ? 12 : vw - r.width - 12, r.top); }); sweep(); }
+ window.__bpFd = {reset: function(){ ls(K(), '{}'); sweep(); }, sweep: sweep, flip: flip};
 })();

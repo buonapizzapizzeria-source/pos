@@ -3026,7 +3026,8 @@
   {
    "type": "style",
    "files": [
-    "css/376-bpunifiedcss.css"
+    "css/376-bpunifiedcss.css",
+    "css/393-bporduicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3112,6 +3113,7 @@
     "js/390-bpmapusage.js",
     "js/391-bpside.js",
     "js/392-bpdelivery.js",
+    "js/393-bpordui.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
