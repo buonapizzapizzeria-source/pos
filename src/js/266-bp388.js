@@ -118,7 +118,7 @@ try{(function(){
   $('bp388Free').value = Number(cfg('ops.localFreeFrom', 0)) || 0;
   $('bp388Print').checked = cfg('ops.printOnSave', false) === true;
   if($('bp388Qr')) $('bp388Qr').checked = cfg('ops.receiptQr', true) !== false;
-  if($('bp388RcStyle')) $('bp388RcStyle').value = (function(v){ return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2') ? v : 'compact'; })(cfg('ops.receiptStyle', 'compact'));
+  if($('bp388RcStyle')) $('bp388RcStyle').value = (function(v){ return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : 'compact'; })(cfg('ops.receiptStyle', 'compact'));
   var n = $('bp388PrintNote'), ap = false, view = false;
   try{ ap = localStorage.getItem('bp_auto_print') === '1'; }catch(e){}
   try{ view = window.DeviceRole && DeviceRole.get && DeviceRole.get() === 'view'; }catch(e){}
@@ -137,7 +137,7 @@ try{(function(){
   $('bp388Free').onchange = function(){ var v = Number(String(this.value).replace(',', '.')); if(!(v >= 0 && v <= 200)){ say('bp388DefSt', 'err', '⚠️ Valore tra 0 e 200'); return; } setc('ops.localFreeFrom', v); say('bp388DefSt', 'ok', '✅ Consegna gratis da € ' + v.toFixed(2).replace('.', ',')); try{ renderCart(); }catch(e){} };
   $('bp388Print').onchange = function(){ setc('ops.printOnSave', !!this.checked); say('bp388DefSt', 'ok', this.checked ? '✅ Stampa al salvataggio accesa' : '✅ Stampa al salvataggio spenta'); fillDef(); };
   if($('bp388Qr')) $('bp388Qr').onchange = function(){ var ok = setc('ops.receiptQr', !!this.checked); say('bp388DefSt', ok ? 'ok' : 'err', ok ? (this.checked ? '✅ QR mappa acceso' : '✅ QR mappa spento') : '❌ Non salvato'); };
-  if($('bp388RcStyle')) $('bp388RcStyle').onchange = function(){ var v = (this.value === 'legacy' || this.value === 'ibrido1' || this.value === 'ibrido2') ? this.value : 'compact'; var ok = setc('ops.receiptStyle', v); var nm = {legacy: 'classica', compact: 'compatta', ibrido1: 'Ibrido 1 (testo)', ibrido2: 'Ibrido 2 (penna)'}[v]; say('bp388DefSt', ok ? 'ok' : 'err', ok ? '✅ Ricevuta predefinita: ' + nm + ' (subito attiva)' : '❌ Non salvato'); };
+  if($('bp388RcStyle')) $('bp388RcStyle').onchange = function(){ var v = (this.value === 'legacy' || this.value === 'ibrido1' || this.value === 'ibrido2' || this.value === 'custom') ? this.value : 'compact'; var ok = setc('ops.receiptStyle', v); var nm = {legacy: 'classica', compact: 'compatta', ibrido1: 'Ibrido 1 (testo)', ibrido2: 'Ibrido 2 (penna)', custom: 'disegnata da me'}[v]; say('bp388DefSt', ok ? 'ok' : 'err', ok ? '✅ Ricevuta predefinita: ' + nm + ' (subito attiva)' : '❌ Non salvato'); };
   $('bp388SyncNow').onclick = function(){
    var b = this; b.disabled = true; SYNC.state = 'idle'; paintSync();
    staffToken().then(function(t){

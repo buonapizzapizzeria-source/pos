@@ -769,7 +769,7 @@
  }
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
- function receiptStyle(){ try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2') ? v : 'compact'; }catch(e){ return 'compact'; } }
+ function receiptStyle(){ if(window.bpRcDesign && window.bpRcDesign.forced) return 'custom'; try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : 'compact'; }catch(e){ return 'compact'; } }
 function bigItem(d, qty, name, price){
   var cols = d.cols, W = Math.floor(cols / 2), pr = String(price).trim();
   var L = wrapText(qty + 'x ' + d.c(String(name)).toUpperCase(), W, W, 3), k, done = false;
@@ -1104,11 +1104,14 @@ try{
  function ibrMarksAscii(){ try{ return localStorage.getItem('bp_marks') === 'ascii'; }catch(e){ return false; } }
  function ibrDefMarks(d){ if(ibrMarksAscii()) return; d.raw([0x1B, 0x26, 3, 0x60, 0x60, 12].concat(IBR_G_D)); d.raw([0x1B, 0x26, 3, 0x7E, 0x7E, 12].concat(IBR_G_N)); }
  function ibrPutMarks(d, str, nolf){ var asc = ibrMarksAscii(); String(str).split(/([`~])/).forEach(function(q){ if(q === '`' || q === '~'){ if(asc) d.put(q === '`' ? '/!\\' : '(/)', true); else { d.raw([0x1B, 0x25, 1]); d.put(q, true); d.raw([0x1B, 0x25, 0]); } } else if(q) d.put(q, true); }); if(!nolf) d.put(''); }
+ var DSG = null; /* b38.432: disegno personalizzato attivo (bpRcDesign); null = stili di sempre */
+ function ZB(){ var B = [], pu = Array.prototype.push; B.z = ''; B.push = function(b){ if(b && typeof b === 'object') b.z = B.z; return pu.call(B, b); }; return B; } /* ogni blocco ricorda di quale parte della ricevuta fa parte */
  var IBR1 = false; /* b38.63: Ibrido 1 = layout di Ibrido 2 + righe Senza / Extra / Note a penna (immagine piccola) */
  var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
  function ibrStyle(){ return receiptStyle(); }
  function PEN_DISABLED_NOW(){ return !PEN.ready; }
  var PEN_LIGHT = false; /* b38.106 */
+ var PEN_LVL = 0; /* b38.432: disegno personalizzato troppo pesante per RawBT = si toglie il font a un gruppo per volta (prima i nomi dei piatti, per ultimi SENZA e note) */
  var PEN_CAP = 7000; /* b38.74: budget byte dei righe a penna per documento; orderDoc lo abbassa se ricevuta + comanda superano ~15 KB (oltre 16 KB l'invio viene spezzato e la stampante sgorbia) */
  function ibrPenOff(){ try{ return localStorage.getItem('bp_ibr1_pen') === '0'; }catch(e){ return false; } } /* emergenza: localStorage.bp_ibr1_pen='0' = Ibrido 1 senza penna (uguale a Ibrido 2) */
  var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
@@ -1143,7 +1146,7 @@ try{
   var sp = IBR2 ? ibrSplitName(hd) : {base: hd, desc: ''};
   var desc = sp.desc, szTag = IBR2 && (inf.tag === 'MAXI' || inf.tag === 'BABY' || /INTEGRALE$/.test(inf.tag)) ? inf.tag : '';
   if(szTag){ B.push({k: 'size', s: szTag}); desc = String(desc || '').replace(new RegExp('\\b' + szTag + '\\b'), '').trim(); } /* b38.109: formato in una barra grande sopra il nome */
-  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total)});
+  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total), ing: DSG ? (inf.gusti ? inf.gusti.parts.map(function(pt){ return pt.ing; }).filter(Boolean) : inf.base) : null});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
   ibrMods(B, inf, o2.noFry);
   return inf;
@@ -1234,79 +1237,85 @@ try{
   else B.push({k: 'time', s: (t0 || 'PRIMA POSSIBILE').toUpperCase(), w: 2, h: 2});
  }
  function ibrBuildReceipt2(o, items){
-  var B = [], pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+  var B = ZB(), pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
   var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0, cashRaw = pn.cashInfo, notes = pn.cleanNotes || '';
   if(tblNo && notes) notes = String(notes).replace(/(?:\u{1F37D}️?\s*)?\btavolo\s*(?:n[°o.]?\s*)?\d{1,3}\b[\s·,;\-–]*/giu, '').trim();
   var custRaw = String(o.customer_name || '').trim();
   var custIsTable = !!tblNo && /^(?:\u{1F37D}️?\s*)?tavolo\s*(?:n[°o.]?\s*)?\d{1,3}$/iu.test(custRaw);
   var regHM = ''; try{ regHM = fmtHM(o.created_at); }catch(e){}
   var tl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'ASPORTO'));
+  B.z = 'prio';
   try{ if(window.bpCc && window.bpCc.isPrio(o)) B.push({k: 'bar', l: '* PRIORITA / ATTENZIONE *', c: 1}); }catch(e){}
-  try{ if(window.bpShop.popt('logo')) B.push({k: 'logo'}); }catch(e){}
-  try{ if(window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); B.push({k: 'center', s: String(c0.name || bpBrandName()).toUpperCase(), sz: 'l'}); } }catch(e){}
-  B.push({k: 'center', s: 'DOCUMENTO NON FISCALE - uso interno', sz: 's'});
-  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
-  B.push({k: 'bar', l: tl + ibrEvent(o), c: 1, sz: 'l'});
-  ibrTimeBlock(B, pn);
+  try{ if(DSG || window.bpShop.popt('logo')) B.z = 'logo', B.push({k: 'logo'}); }catch(e){}
+  try{ if(DSG || window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); B.z = 'shop'; B.push({k: 'center', s: String(c0.name || bpBrandName()).toUpperCase(), sz: 'l'}); if(DSG){ B.z = 'shopinfo'; if(c0.address) B.push({k: 'center', s: c0.address}); if(c0.phone) B.push({k: 'center', s: 'Tel. ' + c0.phone}); } } }catch(e){}
+  B.z = 'nofisc'; B.push({k: 'center', s: 'DOCUMENTO NON FISCALE - uso interno', sz: 's'});
+  B.z = 'online'; try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
+  B.z = 'tipo'; B.push({k: 'bar', l: tl + ibrEvent(o), c: 1, sz: 'l'});
+  B.z = 'ora'; ibrTimeBlock(B, pn);
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
-  B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
-  try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
-  try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
-  if(notes) B.push({k: 'box', head: 'NOTE', lines: [{s: notes, sz: 'l'}]});
+  B.z = 'numero'; B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
+  if(DSG){ B.z = 'data'; B.push({k: 'center', s: 'Registrato ' + fmtWhen(o.created_at)}); }
+  B.z = 'copia'; try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
+  B.z = 'allergia'; try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
+  B.z = 'note'; if(notes) B.push({k: 'box', head: 'NOTE', lines: [{s: notes, sz: 'l'}]});
   var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
   var PRE = [], POST = []; try{ PRE = window.bpPreFo ? bpPreFo.groups(food) : []; }catch(e){} try{ POST = window.bpPB ? bpPB.groups(food) : []; }catch(e){}
   var groups = window.bpCompactGroups(items), hasPz = groups.some(function(g){ return g.title === 'PIZZE'; });
-  ibrFornoBox(B, 'PRIMA FORNO', PRE);
+  B.z = 'prima'; ibrFornoBox(B, 'PRIMA FORNO', PRE); B.z = 'prodotti';
   groups.forEach(function(g){
    if(g.title) B.push({k: 'sec', title: g.title, n: g.n});
    g.arr.forEach(function(i, k){ if(k) B.push({k: 'dot'}); ibrItem(B, i); });
-   if(g.title === 'PIZZE') ibrFornoBox(B, 'DOPO FORNO', POST);
+   if(g.title === 'PIZZE'){ B.z = 'dopo'; ibrFornoBox(B, 'DOPO FORNO', POST); B.z = 'prodotti'; }
   });
-  if(!hasPz) ibrFornoBox(B, 'DOPO FORNO', POST);
+  if(!hasPz){ B.z = 'dopo'; ibrFornoBox(B, 'DOPO FORNO', POST); } B.z = 'prodotti';
   if(!items.length) B.push({k: 'center', s: 'Nessun prodotto registrato.', sz: 'm'});
   var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
-  var CL = [];
+  if(DSG){ B.z = 'nome'; if(!custIsTable && custRaw) B.push({k: 'center', s: custRaw}); B.z = 'indirizzo'; if(o.address) B.push({k: 'center', s: o.address}); B.z = 'telefono'; if(o.phone) B.push({k: 'center', s: 'Tel. ' + o.phone}); }
+  B.z = 'cliente'; var CL = [];
   if(!custIsTable && custRaw) CL.push({s: custRaw, sz: 'xl'});
   if(o.address) CL.push({s: o.address, sz: 'l'});
   if(o.phone) CL.push({s: 'Tel. ' + o.phone, sz: 'l'});
   var clLab = isCons ? 'CONSEGNA' : (/tavolo/i.test(String(o.order_type || '')) || tblNo ? '' : 'RITIRO');
   if(clLab && CL.length){ B.push({k: 'cbar', l: 'CLIENTE', r: clLab}); B.push({k: 'lines', lines: CL}); }
-  B.push({k: 'rule', ch: '-'});
+  B.z = 'sep'; B.push({k: 'rule', ch: '-'}); B.z = 'borsa';
   try{ if(!tblNo){ var bg = bpGoSummary(items); if(bg.length) B.push({k: 'borsa', arr: bg.map(function(it){ var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/); return m ? {n: m[1], lab: m[2]} : {n: '', lab: String(it)}; })}); } }catch(e){}
   var SV = bpSvcSplit(items);
-  if(SV.deliv) B.push({k: 'lr', l: 'Consegna:', r: '+ ' + eur(SV.deliv), sz: 'm'});
+  B.z = 'supplementi'; if(SV.deliv) B.push({k: 'lr', l: 'Consegna:', r: '+ ' + eur(SV.deliv), sz: 'm'});
   SV.extra.forEach(function(x){ B.push({k: 'lr', l: 'Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '+ ' + eur(x.v), sz: 'm'}); });
   SV.disc.forEach(function(x){ B.push({k: 'lr', l: 'Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '- ' + eur(x.v), sz: 'm'}); });
   var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
-  if(paid) B.push({k: 'center', s: 'PAGATO', sz: 'xxl'});
+  B.z = 'pagamento'; if(paid) B.push({k: 'center', s: 'PAGATO', sz: 'xxl'});
   else if(posDue) B.push({k: 'box', lines: [{s: 'PAGA CON POS', sz: 'xl', c: 1}].concat(isCons ? [{s: '*** PORTA IL POS ***', sz: 'm', c: 1}] : [])});
   else {
    var l2 = pay;
    if(cashRaw){ var m = String(cashRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/), g = m ? parseFloat(m[1]) : NaN; if(g > tot) l2 += ' - Paga ' + money(g) + ' -> RESTO ' + eur(Math.round((g - tot) * 100) / 100); else l2 += ' - Cassa: ' + cashRaw; }
    B.push({k: 'center', s: l2, sz: 'l'});
   }
-  B.push({k: 'total', l: 'TOTALE', r: eur(tot)});
-  if(isCons && o.address && bpReceiptQrOn()) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q)});
-  try{ if(bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); } }catch(e){}
+  if(DSG){ B.z = 'pezzi'; B.push({k: 'lr', l: 'Totale articoli', r: qtyOf(food) + ' pz'}); }
+  B.z = 'totale'; B.push({k: 'total', l: 'TOTALE', r: eur(tot)});
+  B.z = 'qr'; if(isCons && o.address && (DSG || bpReceiptQrOn())) B.push({k: 'qr', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(bpNavDest(o).q)});
+  B.z = 'footer'; try{ if(DSG || bpPOpt('footer')){ var fp = bpShopFooterParts(); B.push({k: 'center', s: fp.thanks, sz: 's'}); if(DSG && fp.hours) B.push({k: 'center', s: fp.hours, sz: 's'}); } }catch(e){}
   return B;
  }
  function ibrBuildKitchen(o, items){
-  var B = [], pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
+  var B = ZB(), pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
   var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
   var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
   var KS = bpKitchenSplit(food), FP = {total: 0}; try{ FP = bpFriedPlan(items); }catch(e){}
-  try{ if(window.bpCc && window.bpCc.isPrio(o)) B.push({k: 'bar', l: '* PRIORITA / ATTENZIONE *', c: 1}); }catch(e){}
-  B.push({k: 'bar', l: 'COMANDA CUCINA', c: 1, sz: 'l'});
-  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
+  B.z = 'prio'; try{ if(window.bpCc && window.bpCc.isPrio(o)) B.push({k: 'bar', l: '* PRIORITA / ATTENZIONE *', c: 1}); }catch(e){}
+  B.z = 'titolo'; B.push({k: 'bar', l: 'COMANDA CUCINA', c: 1, sz: 'l'});
+  B.z = 'online'; try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
   var tm = pn.time ? String(pn.time) : '', tt = tm ? (/^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase()) : '';
   var kl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'));
-  if(IBR2){ B.push({k: 'bar', l: kl + ibrEvent(o), c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
+  B.z = 'tipo'; if(IBR2){ B.push({k: 'bar', l: kl + ibrEvent(o), c: 1, sz: 'l'}); B.z = 'ora'; ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
-  if(IBR2) B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''}); else B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
-  try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
-  try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
-  if(pn.cleanNotes) B.push({k: 'box', head: 'NOTE', lines: [{s: pn.cleanNotes, sz: 'l'}]});
-  try{ ibrFornoBox(B, 'PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []); }catch(e){}
+  B.z = 'numero'; if(IBR2) B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''}); else B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
+  if(DSG && o.customer_name){ B.z = 'nome'; B.push({k: 'center', s: String(o.customer_name).trim()}); }
+  B.z = 'promo'; try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
+  B.z = 'allergia'; try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
+  B.z = 'note'; if(pn.cleanNotes) B.push({k: 'box', head: 'NOTE', lines: [{s: pn.cleanNotes, sz: 'l'}]});
+  B.z = 'prima'; try{ ibrFornoBox(B, 'PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []); }catch(e){}
+  B.z = 'prodotti';
   var sec = function(title, arr){
    if(!arr.length) return;
    B.push({k: 'sec', title: title, n: qtyOf(arr)});
@@ -1322,8 +1331,8 @@ try{
    });
   }
   sec('DOLCI', KS.dolce);
-  try{ ibrFornoBox(B, 'DOPO FORNO', window.bpPB ? bpPB.groups(food) : []); }catch(e){}
-  B.push({k: 'right', s: 'TOT ' + (qtyOf(KS.panino) + qtyOf(KS.kebabPz) + qtyOf(KS.dolce) + (FP.total || 0)) + ' pz'});
+  B.z = 'dopo'; try{ ibrFornoBox(B, 'DOPO FORNO', window.bpPB ? bpPB.groups(food) : []); }catch(e){}
+  B.z = 'pezzi'; B.push({k: 'right', s: 'TOT ' + (qtyOf(KS.panino) + qtyOf(KS.kebabPz) + qtyOf(KS.dolce) + (FP.total || 0)) + ' pz'});
   return B;
  }
  /* ---- disegnatore 1: testo ESC/POS ---- */
@@ -1485,17 +1494,21 @@ try{
  }
  /* instrada ricevuta/comanda verso Ibrido 1 o 2 (entrambi testo ESC/POS); true = gestito, false = si passa al Compatto */
  function ibrDispatch(d, o, items, kind){
-  var s = ibrStyle(); if(s !== 'ibrido1' && s !== 'ibrido2') return false;
+  var s = ibrStyle(), cu = null;
+  if(s === 'custom'){ try{ cu = window.bpRcDesign && window.bpRcDesign.active(kind); }catch(e){} if(!cu) s = 'ibrido1'; }
+  if(s !== 'ibrido1' && s !== 'ibrido2' && s !== 'custom') return false;
   var mk = {b: d.buf.length, p: d.pv.length}, ns0 = cfg.ns;
-  cfg.ns = 'std'; d.dd = true; IBR2 = true; IBR1 = (s === 'ibrido1' && !ibrPenOff()); /* b38.63: Ibrido 1 = Ibrido 2 + penna */
+  cfg.ns = 'std'; d.dd = true; IBR2 = true; DSG = cu;  IBR1 = (s === 'ibrido1' && !ibrPenOff()); /* b38.63: Ibrido 1 = Ibrido 2 + penna */
   try{
    var B = kind === 'k' ? ibrBuildKitchen(o, items) : ibrBuildReceipt(o, items);
+   if(cu){ try{ d.dd = false; window.bpRcDesign.draw(d, B, cu, kind, {o: o, cap: PEN_CAP, lvl: PEN_LVL}); return true; }catch(e){ try{ bpWarn(e); }catch(e2){} if(window.__bpRcStrict) throw e; d.buf.length = mk.b; d.pv.length = mk.p; d.dd = true; d._k = null; d._penB = 0; d._penFail = false; DSG = null; IBR1 = !ibrPenOff(); B = kind === 'k' ? ibrBuildKitchen(o, items) : ibrBuildReceipt(o, items); } } /* b38.432: disegno in errore = si stampa Ibrido 1, mai niente */
    ibrEsc(d, B);
    return true;
   }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; return false; }
-  finally{ cfg.ns = ns0; IBR2 = false; IBR1 = false; }
+  finally{ cfg.ns = ns0; IBR2 = false; IBR1 = false; DSG = null; }
  }
  function newDoc(){ return new Doc({cols: Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
+ function bigCap(){ return cfg.transport === 'app' || cfg.transport === 'usb' ? 150000 : 0; }
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
@@ -1504,14 +1517,14 @@ try{
  var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;
  var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot;
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries.unshift([big, false, 0]); /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
  for(ti = 0; ti < tries.length; ti++){
-  PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; rc = null; kt = null; tot = 0;
+  PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; PEN_LVL = tries[ti][2] || 0; rc = null; kt = null; tot = 0;
   try{
    if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); try{ if(window.bpSala) window.bpSala.escFoot(d, o); }catch(e){} if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
    if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
-  }finally{ PEN_CAP = 7000; PEN_LIGHT = false; }
-  if(tot <= 15800 && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
+  }finally{ PEN_CAP = 7000; PEN_LIGHT = false; PEN_LVL = 0; }
+  if(tot <= (ti === 0 && big ? big + 40000 : 15800) && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
  }
  var docs = [rc, kt].filter(Boolean);
  return {
@@ -1554,7 +1567,7 @@ try{
  '00001101-0000-1000-8000-00805f9b34fb', '0000fe59-0000-1000-8000-00805f9b34fb', '6e400001-b5a0-f393-e0a9-e50e24dcca9e', '0000180a-0000-1000-8000-00805f9b34fb'];
  function isConn(){
  if(!C) return false;
- if(C.type === 'rawbt') return true;
+ if(C.type === 'rawbt' || C.type === 'app') return true;
  if(C.type === 'usb') return !!(C.dev && C.dev.opened);
  if(C.type === 'ble') return !!(C.dev && C.dev.gatt && C.dev.gatt.connected && C.ch);
  if(C.type === 'serial') return !!(C.port && C.port.writable);
@@ -1607,6 +1620,7 @@ try{
  }
  /* riconnessione silenziosa (dispositivo gia' autorizzato in precedenza) */
  async function ensureConn(){
+ if(cfg.transport === 'app'){ if(!appCan()) return false; if(!C || C.type !== 'app') C = {type: 'app', name: appName()}; return true; }
  if(cfg.transport === 'rawbt'){ if(!C || C.type !== 'rawbt') C = {type: 'rawbt', name: 'RawBT (testo)'}; return true; }
  if(isConn()) return true;
  var t = cfg.transport;
@@ -1639,6 +1653,15 @@ try{
  C = null; cfg.transport = ''; save(); paint();
  }
  var _wifiSock = null;
+ /* ---------- b38.432: stampa diretta dall'app Android (LAN 9100, Bluetooth, USB), senza RawBT ---------- */
+ var appWait = {}, appN = 0;
+ function appCan(){ try{ var m = navigator.userAgent.match(/BPApp\/(\d+)\.(\d+)/); return !!window.BPNative && !!m && (Number(m[1]) > 1 || Number(m[2]) >= 1); }catch(e){ return false; } }
+ function appCfg(){ var a = cfg.app || {}; if(!a.ip){ try{ a.ip = window.TemplateConfig.get('ops.printerIp', '') || ''; }catch(e){} } return {kind: a.kind || 'lan', ip: a.ip || '', port: Number(a.port) || 9100, addr: a.addr || '', name: a.name || ''}; }
+ function appName(){ var a = appCfg(); return a.kind === 'lan' ? a.ip : (a.kind === 'bt' ? (a.name || 'Bluetooth') : 'USB'); }
+ window.__bpPrn = function(id, ok, msg){ var w = appWait[id]; if(!w) return; delete appWait[id]; clearTimeout(w.t); ok ? w.ok(msg) : w.ko(new Error(msg || 'errore stampante')); };
+ function appAsk(o, ms){ return new Promise(function(ok, ko){ if(!appCan()) return ko(new Error("serve l'app 1.1 o successiva")); var id = ++appN; appWait[id] = {ok: ok, ko: ko, t: setTimeout(function(){ window.__bpPrn(id, false, 'la stampante non risponde'); }, ms || 45000)}; o.id = id; window.BPNative.postMessage(JSON.stringify(o)); }); }
+ function appPrint(u8, a){ a = a || appCfg(); var s = '', i; for(i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return appAsk({t: 'print', kind: a.kind, ip: a.ip, port: a.port, addr: a.addr, data: btoa(s)}); }
+ function appSet(a){ cfg.app = a; cfg.transport = 'app'; save(); C = {type: 'app', name: appName()}; setEnabled(true); paint(); }
  async function openWifi(ip, port, secure){
  port = port || 9100;
  if(secure === undefined) secure = location.protocol === 'https:';
@@ -1678,6 +1701,7 @@ try{
  }
  window._wifiTrySecure = location.protocol === 'https:';
  async function doSend(u8){
+ if(cfg.transport === 'app'){ await ensureConn(); await appPrint(u8); paint(); return; }
  if(cfg.transport === 'rawbt'){ /* RawBT TESTO: prima WebSocket in background, poi intent come fallback */
  await window.bpRawbtDeliver(u8);
  return;
@@ -1712,7 +1736,7 @@ try{
  }
  function bpPathInfo(u8){
  var t = C ? C.type : '';
- var nm = {usb: 'USB', ble: 'BLE', serial: 'Serial', wifi: 'Relay-WiFi-WS'}[t] || (cfg.transport || 'direct');
+ var nm = {app: 'App', usb: 'USB', ble: 'BLE', serial: 'Serial', wifi: 'Relay-WiFi-WS'}[t] || (cfg.transport || 'direct');
  var sz = t === 'ble' ? (Number(cfg.bleChunk) || 100) : (t === 'wifi' ? 512 : 4096);
  return {path: nm, chunks: Math.max(1, Math.ceil(u8.length / sz))};
  }
@@ -1765,8 +1789,8 @@ try{
  });
  }).catch(function(e){
  console.warn('[bp-direct]', e);
- toast('Stampa diretta non riuscita: ' + (e && e.message ? e.message : e) + ' - uso il metodo precedente', true);
- try{ (window.__bpBrowserPrint || bpPrintReceiptWindowBase)(format); }catch(x){}
+ toast('Stampa diretta non riuscita: ' + (e && e.message ? e.message : e) + ' ' + (cfg.transport === 'app' ? '- controlla che la stampante sia accesa e sulla stessa rete, poi ristampa' : '- uso il metodo precedente'), true);
+ if(cfg.transport !== 'app') try{ (window.__bpBrowserPrint || bpPrintReceiptWindowBase)(format); }catch(x){}
  }).then(function(){ try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} });
  return chain; /* b38.43: la coda aspetta la fine */
  });
@@ -1781,8 +1805,8 @@ try{
  }
  function statusText(){
  if(cfg.transport === 'rawbt') return 'Attiva: RawBT (solo testo)';
- if(isConn()) return 'Collegata: ' + C.name + ' (' + (C.type === 'usb' ? 'USB' : C.type === 'ble' ? 'Bluetooth' : C.type === 'serial' ? 'Seriale' : 'WiFi') + ')';
- return cfg.transport ? 'Non collegata (ultimo collegamento: ' + ({usb: 'USB', ble: 'Bluetooth', serial: 'Seriale', wifi: 'WiFi'}[cfg.transport]) + ')' : 'Nessuna stampante collegata';
+ if(isConn()) return 'Collegata: ' + C.name + ' (' + (C.type === 'usb' ? 'USB' : C.type === 'ble' ? 'Bluetooth' : C.type === 'serial' ? 'Seriale' : C.type === 'app' ? 'App' : 'WiFi') + ')';
+ return cfg.transport ? 'Non collegata (ultimo collegamento: ' + ({app: 'App', usb: 'USB', ble: 'Bluetooth', serial: 'Seriale', wifi: 'WiFi'}[cfg.transport]) + ')' : 'Nessuna stampante collegata';
  }
  function sel(id, label, opts, val){
  return '<label class="dp-l">' + label + '<select id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
@@ -1884,7 +1908,7 @@ try{
  setTimeout(function(){ if(enabled()) ensureConn().then(paint); }, 1500);
  try{ if(navigator.usb) navigator.usb.addEventListener('disconnect', function(){ C = null; paint(); }); }catch(e){}
 
- window.bpDirectPrint = {Doc: Doc, receiptDoc: receiptDoc, kitchenDoc: kitchenDoc, orderDoc: orderDoc, zDoc: zDoc, testDoc: testDoc, cfg: cfg, wrapText: wrapText, cleanTxt: cleanTxt, itemInfo: itemInfo};
+ window.bpDirectPrint = {Doc: Doc, receiptDoc: receiptDoc, kitchenDoc: kitchenDoc, orderDoc: orderDoc, zDoc: zDoc, testDoc: testDoc, cfg: cfg, wrapText: wrapText, cleanTxt: cleanTxt, itemInfo: itemInfo, putMarks: ibrPutMarks, defMarks: ibrDefMarks, newDoc: newDoc, penFam: function(){ return PEN.ready ? PEN.fam : ''; }, sendBytes: function(b){ return send(b); }, app: {can: appCan, cfg: appCfg, set: appSet, ask: appAsk, print: appPrint}, connected: function(){ return enabled() && isConn(); }, limit: function(){ return bigCap() ? 0 : 15800; }, last: function(){ return lastShown; }};
  window.bpDirectPrint.active = function(){ return enabled(); };
  window.bpDirectPrint.printOrder = function(o, items, kitchenOnly){
  var p = chain.then(function(){ return window.bpCc ? window.bpCc.load(o) : null; }).then(function(){

@@ -5,8 +5,8 @@
 
  /* ---------- stato (persistito per sessione) ---------- */
  var S = {ordini:'all', storico:'all', cucina:'all', group:false, via:''};
- try{ var sv = JSON.parse(sessionStorage.getItem('bpf_state')||'null'); if(sv) for(var k in S) if(k in sv) S[k] = sv[k]; }catch(e){}
- function save(){ try{ sessionStorage.setItem('bpf_state', JSON.stringify(S)); }catch(e){} }
+ try{ var sv = JSON.parse(sessionStorage.getItem('bpf_state')||localStorage.getItem('bpf_state')||'null'); if(sv) for(var k in S) if(k in sv) S[k] = sv[k]; }catch(e){}
+ function save(){ try{ sessionStorage.setItem('bpf_state', JSON.stringify(S)); localStorage.setItem('bpf_state', JSON.stringify(Object.assign({}, S, {via: ''}))); }catch(e){} } /* b38.432: il filtro resta anche dopo aver chiuso l'app; il testo cercato no */
  function $(id){ return document.getElementById(id); }
 
  /* ---------- classificazione ---------- */

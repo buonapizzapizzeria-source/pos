@@ -10,14 +10,14 @@
  function role(){ try{ return document.body.getAttribute('data-role') || (typeof BP_ROLE !== 'undefined' ? BP_ROLE : ''); }catch(e){ return ''; } }
  function isMgr(){ var r = role(); return r === 'manager' || r === 'cashier'; }
  function gkey(){ try{ var k = (localStorage.getItem('bp_gemini_key') || '').trim(); return k.length > 20 && k !== 'proxy' ? k : ''; }catch(e){ return ''; } }
- var lastSig = '';
+ var lastSig = '', seen = false;
  function paint(){
   if(!btn) return;
-  var on = !!rec, show = isMgr();
+  var r0 = role(), on = !!rec, show = isMgr() || on || !!lastBlob || busy || (!r0 && seen); if(show && r0) seen = true; /* b38.432: ما يختفيش أبداً وسط الشغل */
   var s = on ? Math.floor((Date.now() - t0) / 1000) : 0;
   var html = busy ? '⏳' : (on ? '<b>' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) + '</b>' : (lastBlob ? '↻' : '🎧'));
   var cls = 'no-print' + (on ? ' on' : '') + (busy ? ' busy' : ''), sig = (show ? 1 : 0) + '|' + cls + '|' + html;
-  if(sig === lastSig) return; lastSig = sig;
+  if(sig === lastSig && btn.isConnected && btn.style.display === (show ? 'flex' : 'none')) return; lastSig = sig; if(!btn.isConnected) document.body.appendChild(btn);
   btn.style.display = show ? 'flex' : 'none'; btn.className = cls; btn.innerHTML = html;
   btn.title = on ? 'Ferma e crea la bozza · اقفل واعمل مسودة' : 'Registra il banco · سجّل الحوار';
  }
