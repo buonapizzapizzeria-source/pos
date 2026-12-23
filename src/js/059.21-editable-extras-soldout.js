@@ -353,8 +353,9 @@ function recog(){if(editingOrderId)return;var k=pk(el('phone').value);
  if(nm&&(!cu.value.trim()||cu.value===CU.name))cu.value=nm;
  if(ad&&(!adr.value.trim()||adr.value===CU.addr))adr.value=ad;
  CU.name=nm;CU.addr=ad;
- if(lo&&/^(Contanti|Carta|Altro)$/.test(lo.payment_method||''))setSel('payment',lo.payment_method);
- if(lo&&lo.order_type==='Asporto')setSel('type','Asporto');else if(ad)setSel('type','Consegna');
+ var sd=window.__bpSaid,fx=sd&&Date.now()-sd.t<15000;/* b38.454: quello che il cliente ha detto adesso vince sulle sue abitudini */
+ if(!(fx&&sd.pay)&&lo&&/^(Contanti|Carta|Altro)$/.test(lo.payment_method||''))setSel('payment',lo.payment_method);
+ if(fx&&sd.type){}else if(lo&&lo.order_type==='Asporto')setSel('type','Asporto');else if(ad)setSel('type','Consegna');
  S(hideAllAutoSuggest);S(checkAndShowLastOrderBanner);S(rdAccRefresh);toast('✅ Cliente riconosciuto · '+(nm||el('phone').value))}
 function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrderId&&CU.key)?custOrders(CU.key):[];
  if(!list.length){box.style.display='none';bpW.cls(document.body,'b52-cu',false);box.removeAttribute('data-s');return}

@@ -78,8 +78,8 @@
  }
  async function watch(id, durSec, bytes){
   var t1 = Date.now();
-  for(var i = 0; i < 40; i++){
-   await new Promise(function(r){ setTimeout(r, 3000); });
+  for(var i = 0; i < 70; i++){
+   await new Promise(function(r){ setTimeout(r, i < 30 ? 1000 : 3000); }); /* b38.454: primo mezzo minuto ogni secondo */
    try{
     var q = await sb.from('call_drafts').select('status,draft,transcript,confidence').eq('id', id).maybeSingle();
     var d = q && q.data; if(!d) continue;
