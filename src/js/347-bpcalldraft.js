@@ -526,7 +526,7 @@
 
  /* b38.211 · الأزرار العايمة على الحافة: بتدخل جوّه وتسيب شريط صغير باين (الأخضر للمسودات)، وأول لمسة بتطلّعها من غير ما تنفّذ حاجة،
     واللمسة التانية بتنفّذ، وبترجع لوحدها بعد 4 ثواني. مكانها ثابت ومش بيتغيّر وقت الشغل. */
- var EDGE_SEL = '#bpCdPill,#bpCtPill,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn', FREE_SEL = '#bpQk[data-fd="L"],#bpQk[data-fd="R"],#bpCtr[data-fd="L"]:not(.on),#bpCtr[data-fd="R"]:not(.on)';
+ var EDGE_SEL = '#bpCdPill,#bpCtPill,#bpShiftBtn,#bpShopVoiceBtn,#bpCarBtn', FREE_SEL = '#bpQk[data-fd="L"],#bpQk[data-fd="R"],#bpCtr[data-fd="L"]:not(.on),#bpCtr[data-fd="R"]:not(.on),#bpCarBtn[data-fd="L"],#bpCarBtn[data-fd="R"]';
  var est = document.createElement('style');
  est.textContent = '#bpCdPill,#bpCdPill.parked,#bpCtPill,#bpCtPill.parked{left:0!important;border-radius:0 999px 999px 0!important;transform:translateX(calc(-100% + 14px))!important;transition:transform .18s ease;animation:cdEdge 1.4s infinite alternate!important}' +
   '#bpCdPill.parked,#bpCtPill.parked{width:46px!important}' +

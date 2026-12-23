@@ -1,7 +1,13 @@
 /* b38.441 · Nuovo: struttura. La griglia vecchia resta nel documento ma non si vede mai (anche prima dello script). */
 html body #newTab>.grid>section.panel:first-child>:not(#bpNv):not(#_){position:absolute!important;left:-9999px!important;top:0!important;width:320px!important;height:300px!important;overflow:hidden!important;visibility:hidden!important;pointer-events:none!important}
 html body #newTab>#bpmCats:not(#_):not(#_),html body #bpSplit1:not(#_):not(#_),html body #bpQk:not(#_):not(#_){display:none!important}
-html body:has(#newTab:not(.hidden)) #bpCtr:not(#_):not(#_):not(.on):not([data-on]){display:none!important}
+/* b38.451: 🎧 e 🚗 visibili nella striscia in alto (non coprono nulla); si trascinano dove si vuole. Nel carrello del telefono solo mentre registra */
+html.bp-cx-on:not(.bp-cx-w) body #bpCtr:not(#_):not(#_):not(.on){display:none!important}
+html.bp-nv body:has(#newTab:not(.hidden)) #bpCtr:not([data-fd]):not(#_){left:6px!important;right:auto!important;bottom:auto!important;top:calc(1px + env(safe-area-inset-top))!important;width:54px;height:36px!important;min-height:0!important;max-height:36px!important;border-radius:12px!important;font-size:21px!important;z-index:2147480900}
+html.bp-nv body:has(#newTab:not(.hidden)) #bpCtr.on:not([data-fd]):not(#_){width:auto}
+html.bp-nv:not(.bp-cx-on) body:has(#newTab:not(.hidden)) #bpCarBtn:not([hidden]):not(#_):not(#_){display:block!important}
+@media not all and (orientation:landscape) and (min-width:1100px){html.bp-nv body:has(#newTab:not(.hidden)) #bpCarBtn:not([data-fd]):not(#_){left:auto!important;right:6px!important;bottom:auto!important;top:calc(1px + env(safe-area-inset-top))!important;width:54px!important;height:36px!important;min-height:0!important;border-radius:12px!important;transform:none!important;opacity:1!important;font-size:21px!important}}
+@media (orientation:landscape) and (min-width:1100px){html.bp-nv body:has(#newTab:not(.hidden)) #bpCtr:not([data-fd]):not(#_){left:calc(50% - 134px)!important;top:calc(2px + env(safe-area-inset-top))!important}}
 html body #newTab>.grid>section.panel:first-child:not(#_):not(#_){padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;border:0!important}
 @font-face{font-family:NvC;src:url(fonts/roboto-condensed.woff2) format('woff2');font-weight:100 900;font-display:block}
 #bpNv{--c:#fffdf7;--k:#2a1d12;--g:#1f6b43;--r:#a93226;--d:#22160c;--d2:#3b2a1b;font-family:system-ui,Roboto,sans-serif;color:var(--k);width:100%;height:100%;min-height:0;display:flex;flex-direction:column;position:relative;letter-spacing:0}
@@ -142,6 +148,9 @@ html body #bpNv .nv-pt .nv-sw:not(#_):not(#_){height:44px;border-radius:12px!imp
 html body #nvCat button:not(#_){margin:0!important;min-width:46px;width:auto;height:46px;border:0!important;border-radius:12px!important;background:#fffdf6!important;color:#21140a!important;font-size:18px!important;font-weight:800!important;padding:0 10px!important;box-shadow:none!important}html body #nvCat button:disabled:not(#_){opacity:.3}html body #nvCat [data-ok]:not(#_){background:#1f6b45!important;color:#fff!important;padding:0 20px!important}html body #nvCat .z:not(#_){background:#efe6d2!important;font-size:15.5px!important}
 #bpNv .nv-hand0{position:relative;z-index:2}
 @media (min-width:900px) and (orientation:landscape) and (min-height:561px) and (max-height:860px){#bpNv .nv-stw{height:146px}#bpNv .nv-stage{transform:scale(.785);transform-origin:50% 0}html body #bpNv .nv-seg button:not(#_){height:36px}}
+html.bp-nv body #bpCtr:not(.on):not(#_){background:#f6c65b;opacity:1!important;border-color:#fff}
+html body #bpCtr[data-fd="L"]:not(.on):not(.bpEdgeOut),html body #bpCtr[data-fd="R"]:not(.on):not(.bpEdgeOut),html body #bpCarBtn[data-fd="L"]:not(.bpEdgeOut),html body #bpCarBtn[data-fd="R"]:not(.bpEdgeOut){direction:ltr;font-size:20px!important;padding:0 2px!important}
+html body #bpCtr[data-fd="L"]:not(.on):not(.bpEdgeOut){justify-content:flex-end}html body #bpCtr[data-fd="R"]:not(.on):not(.bpEdgeOut){justify-content:flex-start}html body #bpCarBtn[data-fd="L"]:not(.bpEdgeOut){text-align:right!important}html body #bpCarBtn[data-fd="R"]:not(.bpEdgeOut){text-align:left!important}
 /* b38.441 · Nuovo: la pizza si prepara davanti a te (strati, pezzi, mano) */
 @property --nva{syntax:'<angle>';inherits:false;initial-value:470deg}
 @property --nvb{syntax:'<number>';inherits:false;initial-value:1}
