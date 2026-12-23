@@ -64,6 +64,11 @@
   size();
  }
  /* ---------- الأصناف ---------- */
+ /* b38.452: بيتزا بأكتر من طعم = كل طعم في سطره وتحته تعديلاته، بدل سطر طويل بأقواس */
+ function gus(nm){
+  var g = null; try{ g = bpGustiInfo(nm); }catch(e){} if(!g || !g.parts || g.parts.length < 2) return ''; var f = {2: '½', 3: '⅓', 4: '¼'}[g.parts.length] || '·';
+  return '<span class="cx-gs">' + g.parts.map(function(p, i){ var m = (g.mods && g.mods[i]) || []; return '<span class="g"><i>' + f + '</i><span><b><bdi>' + esc(p) + '</bdi></b>' + (m.length ? '<span class="m">' + m.map(function(t){ t = String(t).trim(); var c = /^senza\s/i.test(t) && !/^senza (glutine|lattosio)/i.test(t) ? 'r' : (/^\+/.test(t) ? 'a' : 'q'); return '<em class="' + c + '"><bdi>' + esc(t.replace(/^\+\s*/, '+ ').replace(/^senza/, 'Senza')) + '</bdi></em>'; }).join('') + '</span>' : '') + '</span></span>'; }).join('') + '</span>';
+ }
  function photo(it){ var p = null; try{ p = getActiveMenu().filter(function(x){ return String(x.id) === String(it.menu_id); })[0] || (typeof bpRcFindProd === 'function' ? bpRcFindProd(it.name) : null); return p && window.bpPhotoSrc ? bpPhotoSrc(p) || '' : ''; }catch(e){ return ''; } }
  function rows(){
   if(!H.classList.contains('bp-cx')) return; var box = id('cart'); if(!box) return; var R = $$(':scope>.cartrow', box), K = []; cart.forEach(function(v, k){ K.push([k, v]); }); if(R.length !== K.length) return;
@@ -72,6 +77,7 @@
    var i = r.hasAttribute('data-bpk') ? Number(r.getAttribute('data-bpk')) : R.indexOf(r), e = K[i]; if(!e || r.__cx) return; r.__cx = 1; var k = e[0], it = e[1], A = r.children[0]; r.__k = k; now[k] = it.qty; r.classList.add('cx-row');
    var src = photo(it), ph = document.createElement('span'); ph.className = 'cx-ph'; ph.innerHTML = src ? '<img alt="" loading="lazy" decoding="async" src="' + esc(src) + '">' : '<u>' + (/bev|drink|bibit/i.test(it.category || '') ? '🥤' : (/pizz/i.test(it.category || '') ? '🍕' : '🍽️')) + '</u>'; r.insertBefore(ph, A);
    var im = $('img', ph); if(im) im.onerror = function(){ ph.innerHTML = '<u>🍽️</u>'; };
+   var gh = gus(it.name), st0 = gh && A.querySelector(':scope>strong'); if(st0) st0.innerHTML = gh; $$('span', A).forEach(function(x){ var t0 = x.textContent; if(x.querySelector('button,img') || !/^\s*(🌿\s*)?(➕|\+)\s*/.test(t0)) return; var t = t0.replace(/^\s*(🌿\s*)?(➕|\+)\s*/, '').trim(), f = / fuori cottura$/i.test(t); try{ if(f || bpIsPrepNote(t) || /^doppi[oaei]?\s/i.test(t)){ x.textContent = t; x.style.setProperty('background', '#fdeec4', 'important'); x.style.setProperty('color', '#5c3d00', 'important'); } }catch(e){} });
    A.classList.add('cx-a'); var pill = A.querySelector(':scope>.pill'); if(pill && /^normale$/i.test(pill.textContent.trim())) pill.classList.add('cx-n');
    var md = document.createElement('div'); md.className = 'cx-md'; if(it.qty > 1) md.innerHTML = '<span class="cx-u">' + it.qty + ' × ' + eu(it.price).replace(' €', '') + '</span>';
    [].slice.call(A.children).forEach(function(c){ if(/^(STRONG)$/.test(c.tagName) || c.classList.contains('muted') || c.classList.contains('cart-mods') || c.classList.contains('p-ing-badges') || c === pill) return; md.appendChild(c); });
@@ -163,7 +169,7 @@
  /* دوسة على الصورة أو دوسة طويلة على الصف = اختيارات سريعة */
  function quick(r){
   var it = cart.get(r.__k); if(!it) return; var mb = $('.b62menu', r), n = it.qty > 1; buzz(14);
-  open(esc(it.name) + ' <small>' + it.qty + ' × ' + eu(it.price) + '</small>', '<div class="cx-qk"><button type="button" data-cxq="ed">✏️<b>' + L('Personalizza', 'خصّص') + '</b></button>' + (mb ? '<button type="button" data-cxq="menu">🍟<b>' + esc(mb.textContent.replace(/[^\wÀ-ÿ€+,. ]/g, '').replace(/\(.*$/, '').replace(/bibita.*$/, '').trim() || 'Menu') + '</b></button>' : '') + (n ? '<button type="button" data-cxq="split">✂️<b>' + L('Cambiane solo 1', 'غيّر واحدة بس') + '</b></button>' : '') + '<button type="button" data-cxq="num">🔢<b>' + L('Quanti?', 'كام واحدة؟') + '</b></button><button type="button" class="red" data-cxq="del">🗑️<b>' + L('Togli', 'شيلها') + '</b></button></div>'); sheet.__r = r;
+  open((gus(it.name) || esc(it.name)) + ' <small>' + it.qty + ' × ' + eu(it.price) + '</small>', '<div class="cx-qk"><button type="button" data-cxq="ed">✏️<b>' + L('Personalizza', 'خصّص') + '</b></button>' + (mb ? '<button type="button" data-cxq="menu">🍟<b>' + esc(mb.textContent.replace(/[^\wÀ-ÿ€+,. ]/g, '').replace(/\(.*$/, '').replace(/bibita.*$/, '').trim() || 'Menu') + '</b></button>' : '') + (n ? '<button type="button" data-cxq="split">✂️<b>' + L('Cambiane solo 1', 'غيّر واحدة بس') + '</b></button>' : '') + '<button type="button" data-cxq="num">🔢<b>' + L('Quanti?', 'كام واحدة؟') + '</b></button><button type="button" class="red" data-cxq="del">🗑️<b>' + L('Togli', 'شيلها') + '</b></button></div>'); sheet.__r = r;
  }
  function split(r){ var t = cart.get(r.__k); if(!t || t.qty < 2) return; t.qty--; var nk = 'sp-' + Date.now(), cp = JSON.parse(JSON.stringify(t)), E2 = []; cp.qty = 1; cart.forEach(function(v, k){ E2.push([k, v]); if(k === r.__k) E2.push([nk, cp]); }); cart.clear(); E2.forEach(function(x){ cart.set(x[0], x[1]); }); renderCart(); var nr = $$('#cart>.cx-row').filter(function(x){ return x.__k === nk; })[0]; if(nr) edit(nr); }
  function edit(r){ var s = $('.cx-a>strong', r); if(s) s.click(); }
