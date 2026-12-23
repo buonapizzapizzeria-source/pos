@@ -283,7 +283,7 @@ async function openFeedback(){
  function paint(){
  b.innerHTML='<p class="au-note">Media <b>'+avg.toFixed(1)+' ★</b> su '+d.length+' voti. I voti sotto 4 non vanno su Google: arrivano solo a te.</p>'+d.map(function(x){
  var low=x.rating<4&&!x.handled;
- return '<div class="au-sec" style="margin:8px 0;'+(low?'border-color:#d92d20;background:#fef3f2':'')+'"><div class="au-row"><b>'+'★'.repeat(x.rating)+'☆'.repeat(5-x.rating)+' · #'+esc(x.order_id)+'</b><span class="au-note">'+new Date(x.created_at).toLocaleDateString('it-IT')+'</span></div>'+
+ return '<div class="au-sec" style="margin:8px 0;'+(low?'border-color:#d92d20;background:#fef3f2':'')+'"><div class="au-row"><b>'+'★'.repeat(x.rating)+'☆'.repeat(5-x.rating)+' · '+bpOrd(x.order_id)+'</b><span class="au-note">'+new Date(x.created_at).toLocaleDateString('it-IT')+'</span></div>'+
  '<div>'+esc(x.customer_name||'')+' · '+esc(x.phone||'')+'</div>'+(x.comment?'<div style="margin-top:4px">“'+esc(x.comment)+'”</div>':'')+
  '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+(x.phone?'<button type="button" class="blue btn-sm" data-fw="'+x.id+'">💬 Scrivi al cliente</button>':'')+(x.handled?'<span class="au-note">✓ gestito</span>':'<button type="button" class="green btn-sm" data-fh="'+x.id+'">✓ Gestito</button>')+'</div></div>';
  }).join('');

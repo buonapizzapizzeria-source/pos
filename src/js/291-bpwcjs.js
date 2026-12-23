@@ -206,7 +206,7 @@ try{(function(){
  function problemForm(phone,name,orderId){
   closeQ(); var sel=null;
   qsheet=document.createElement('div'); qsheet.id='bpWq'; var mine=qsheet;
-  qsheet.innerHTML='<div class="bpwc-box"><div class="bpwc-h"><b>⚠️ Problema · '+esc(name||phone)+'</b><small>'+esc(phone)+(orderId?' · ordine #'+esc(orderId):'')+'</small></div>'
+  qsheet.innerHTML='<div class="bpwc-box"><div class="bpwc-h"><b>⚠️ Problema · '+esc(name||phone)+'</b><small>'+esc(phone)+(orderId?' · ordine '+bpOrd(orderId):'')+'</small></div>'
    +'<div class="bpwc-body"><div class="bpwc-row" id="bpwqK">'+KINDS.map(function(k){return '<button type="button" class="bpwc-chip" data-q="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'
    +'<div class="bpwc-lbl">Nota (facoltativa)</div><textarea id="bpwqN" rows="3" maxlength="200" placeholder="es. manca la coca, pizza sbagliata…"></textarea></div>'
    +'<div class="bpwc-f"><button type="button" class="go" id="bpwqS">💾 Salva</button><button type="button" class="x" id="bpwqX">Chiudi</button></div></div>';
@@ -299,11 +299,11 @@ try{(function(){
   h+='<div class="bpwp-r">📝 '+(note?esc(note):'<span class="bpwc-mute">nessuna nota</span>')+'</div>';
   if(c&&c.ordersCount) h+='<div class="bpwp-r">🔢 Ordini: <b>'+c.ordersCount+'</b></div>';
   var op=openProbs(phone);
-  if(op.length) h+='<div class="bpwc-lbl">⚠️ Problemi aperti</div>'+op.map(function(p){return '<div class="bpwp-r"><span>'+esc(kindLbl(p.kind))+(p.oid?' · #'+esc(p.oid):'')+(p.note?' · '+esc(p.note):'')+'</span> <button type="button" class="bpwp-rs" data-pr="'+esc(p.id)+'">✅ Risolto</button></div>'}).join('');
+  if(op.length) h+='<div class="bpwc-lbl">⚠️ Problemi aperti</div>'+op.map(function(p){return '<div class="bpwp-r"><span>'+esc(kindLbl(p.kind))+(p.oid?' · '+bpOrd(p.oid):'')+(p.note?' · '+esc(p.note):'')+'</span> <button type="button" class="bpwp-rs" data-pr="'+esc(p.id)+'">✅ Risolto</button></div>'}).join('');
   h+='<button type="button" class="bpwp-pb" data-pb="1">⚠️ Segnala un problema</button>';
   if(last){
    var dd=new Date(last.created_at),ds=isNaN(dd)?'':dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
-   h+='<div class="bpwc-lbl">Ultimo ordine · #'+last.id+(ds?' · '+ds:'')+' · '+fmt(last.total)+'</div>';
+   h+='<div class="bpwc-lbl">Ultimo ordine · '+bpOrd(last.id)+(ds?' · '+ds:'')+' · '+fmt(last.total)+'</div>';
    h+=items.length?items.map(function(x){return '<div class="bpwp-it">'+esc(itemLine(x))+'</div>'}).join(''):'<div class="bpwc-mute">Nessun prodotto</div>';
   }else h+='<div class="bpwc-mute">Nessun ordine registrato per questo numero.</div>';
   psheet.querySelector('#bpwpB').innerHTML=h;
@@ -358,7 +358,7 @@ try{(function(){
    var ph=decodeURIComponent(tel.getAttribute('href').slice(4)),k=key(ph),pr=r.querySelector('.bpwc-pr');
    var list=(!seenPr[k])?openProbs(ph):[]; seenPr[k]=1;
    if(!list.length){ if(pr) pr.remove(); return }
-   var h=list.map(function(p){return '<div><span>⚠️ '+esc(kindLbl(p.kind))+(p.oid?' · #'+esc(p.oid):'')+(p.note?' · '+esc(p.note):'')+'</span> <button type="button" data-pr="'+esc(p.id)+'">✅ Risolto</button></div>'}).join('');
+   var h=list.map(function(p){return '<div><span>⚠️ '+esc(kindLbl(p.kind))+(p.oid?' · '+bpOrd(p.oid):'')+(p.note?' · '+esc(p.note):'')+'</span> <button type="button" data-pr="'+esc(p.id)+'">✅ Risolto</button></div>'}).join('');
    if(!pr){ pr=document.createElement('div'); pr.className='bpwc-pr'; main.appendChild(pr) }
    if(pr.getAttribute('data-h')!==h){ pr.setAttribute('data-h',h); pr.innerHTML=h }
   });

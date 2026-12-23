@@ -40,7 +40,8 @@
   {
    "type": "script",
    "files": [
-    "js/002e-bpappbase.js"
+    "js/002e-bpappbase.js",
+    "js/002f-bpordlink.js"
    ],
    "open": "<script id=\"bpAppBaseJs\">",
    "tail": "</script>\n"

@@ -275,8 +275,8 @@ try{(function(){
   function item(c){
    var rs=reasons.filter(function(x){return x.id===c.reason_id})[0];
    return '<div class="cc-prev'+(String(c.order_id)===String(id)?' this':'')+'"><div><b>'+esc(rs?reasonLabel(rs):L('Motivo non più attivo','سبب لم يعد مفعلاً'))+'</b><span>'+esc(stLabel(c.status))+'</span></div>'
-    +'<small>'+date(c.created_at)+(c.order_id?' · #'+esc(c.order_id):'')+(String(c.order_id)===String(id)?' · '+L('questo ordine','الأوردر ده'):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.photo_url?' · 📷':'')+'</small>'
-    +(c.note?'<p>«'+esc(c.note)+'»</p>':'')+(c.comp_type?'<p>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → #'+esc(c.comp_order_id):'')+'</p>':'')+'</div>';
+    +'<small>'+date(c.created_at)+(c.order_id?' · '+bpOrd(c.order_id):'')+(String(c.order_id)===String(id)?' · '+L('questo ordine','الأوردر ده'):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.photo_url?' · 📷':'')+'</small>'
+    +(c.note?'<p>«'+esc(c.note)+'»</p>':'')+(c.comp_type?'<p>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → '+bpOrd(c.comp_order_id):'')+'</p>':'')+'</div>';
   }
   var body=!rows?'<p>'+L('Non letti: controlla la rete.','تعذّرت القراءة: تأكد من الإنترنت.')+'</p>':rows.length?rows.map(item).join(''):'<p>'+L('Nessun reclamo precedente.','لا توجد شكاوى سابقة.')+'</p>';
   m.querySelector('.in').innerHTML=head+body+'<button type="button" class="cc-ch go" data-cc="newfor" data-oid-cc="'+esc(id)+'">➕ Nuovo reclamo</button><button type="button" class="cc-ch no" data-cc="shut">✖ '+L('Chiudi','إغلاق')+'</button>';
@@ -424,7 +424,7 @@ try{(function(){
    if(!list.length){if(el)el.remove();return}
    if(!el){el=document.createElement('div');el.id='bpCcOnline';el.setAttribute('data-noar','1');document.body.appendChild(el)}
    var x=list[0],rs=reasons.filter(function(y){return y.id===x.reason_id})[0];
-   el.innerHTML='<b>🚨 '+L('Reclamo online','شكوى من الزبون')+(list.length>1?' ('+list.length+')':'')+'</b><div>#'+esc(x.order_id||'—')+(rs?' · '+esc(reasonLabel(rs)):'')+(x.note?' · «'+esc(x.note)+'»':'')+'</div><div class="bpcc-row"><button type="button" data-cc="onopen">'+L('Apri','فتح')+'</button><button type="button" data-cc="onseen">'+L('Visto','تمت الرؤية')+'</button></div>';
+   el.innerHTML='<b>🚨 '+L('Reclamo online','شكوى من الزبون')+(list.length>1?' ('+list.length+')':'')+'</b><div>'+(x.order_id?bpOrd(x.order_id):'#—')+(rs?' · '+esc(reasonLabel(rs)):'')+(x.note?' · «'+esc(x.note)+'»':'')+'</div><div class="bpcc-row"><button type="button" data-cc="onopen">'+L('Apri','فتح')+'</button><button type="button" data-cc="onseen">'+L('Visto','تمت الرؤية')+'</button></div>';
    el._ids=list.map(function(y){return y.id});
    if(list.some(function(y){return !rung[y.id]})){list.forEach(function(y){rung[y.id]=1});beep()}
   },function(){});
@@ -445,6 +445,7 @@ try{(function(){
  }
  function admClose(){var m=$('bpCcAdm');if(m)m.remove()}
  /* b38.128: dal reclamo apre l'ordine nello Storico (cerca il n° e lo evidenzia) */
+ window.bpGoStorico=function(id){goStor(id)};
  function goStor(id){
   id=String(id||'');if(!/^\d+$/.test(id))return;
   admClose();
@@ -474,7 +475,7 @@ try{(function(){
  function card(c){
   var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · <button type="button" class="cc-oid" data-cc="gostor" data-oid-cc="'+esc(c.order_id)+'" title="'+L('Apri nello Storico','افتح في السجل')+'">#'+esc(c.order_id)+' ↗</button>':'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
   if(c.note)h+='<div>«'+esc(c.note)+'»</div>';
-  if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → #'+c.comp_order_id:'')+'</div>';
+  if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → '+bpOrd(c.comp_order_id):'')+'</div>';
   if(window.bpCcPhoto)h+=window.bpCcPhoto.cardThumb(c);
   h+='<div class="bpcc-row">';
   if(window.bpCcPhoto)h+=window.bpCcPhoto.cardButtons(c);

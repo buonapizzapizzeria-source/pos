@@ -769,7 +769,7 @@
  }
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
- function receiptStyle(){ if(window.bpRcDesign && window.bpRcDesign.forced) return 'custom'; try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : 'compact'; }catch(e){ return 'compact'; } }
+ function receiptStyle(){ if(window.bpRcDesign && window.bpRcDesign.forced) return 'custom'; try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : v === 'omar' ? 'custom' : 'compact'; }catch(e){ return 'compact'; } }
 function bigItem(d, qty, name, price){
   var cols = d.cols, W = Math.floor(cols / 2), pr = String(price).trim();
   var L = wrapText(qty + 'x ' + d.c(String(name)).toUpperCase(), W, W, 3), k, done = false;
@@ -1510,16 +1510,16 @@ try{
  /* b38.447: a scelta (di norma spento) la carta intera come immagine; altrimenti righe di testo, veloci. 80 mm = 48 colonne piene */
  function appImg(){ return cfg.transport === 'app' && cfg.appImg === 1 && !!window.bpRcImage; }
  function newDoc(){ return new Doc({cols: appImg() && Number(cfg.cols || 42) === 42 && (Number(cfg.dots) || 576) === 576 ? 48 : Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
- function bigCap(){ return cfg.transport === 'app' || cfg.transport === 'usb' ? 150000 : 0; }
+ function bigCap(){ return cfg.transport === 'app' ? 900000 : cfg.transport === 'usb' ? 150000 : 0; }
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
  try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
- var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
+ var role = ''; try{ role = window.__bpRcRole || localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;
  var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries = [[big, false, 0], [60000, false, 2], [60000, false, 4]].concat(tries); /* b38.448: tutto a mano, riga per riga (provato sulla stampante del locale: veloce) */ /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(receiptStyle() === 'custom' && window.__bpRcFrom > 0) tries = tries.slice(window.__bpRcFrom); if(big) tries = [[big, false, 0], [60000, false, 2], [60000, false, 4]].concat(tries); /* b38.448: tutto a mano, riga per riga (provato sulla stampante del locale: veloce) */ /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
  for(ti = 0; ti < tries.length; ti++){
   PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; PEN_LVL = tries[ti][2] || 0; rc = null; kt = null; tot = 0;
   try{
