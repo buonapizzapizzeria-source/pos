@@ -275,7 +275,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b419'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b429'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -438,16 +438,45 @@ function lm3dSend(){
   BPMap3D.update({drivers: [{id: 'drv', name: '🛵 Fattorino', live: 1, ll: LM.cur, heading: LM.ang}], dest: LM.dest || null, route: LM.line ? LM.line.getLatLngs().map(function(p){ return [p.lat, p.lng]; }) : null});
 }
 function lmThemeApply(){ var l = lmThemeGet() === 'light'; try{ if(window.BPMap3D && BPMap3D.isOpen()) BPMap3D.theme(!l); var mm = LM.tl && LM.tl.getMaplibreMap && LM.tl.getMaplibreMap(); if(mm){ bpVecTheme(mm, !l); } else if(LM.tl && LM.tl.getContainer()) LM.tl.getContainer().classList.toggle('bp-dark', !l); }catch(e){} if(LM.th) LM.th.textContent = l ? '🌙 Mappa scura' : '☀️ Mappa chiara'; if(LM.div) LM.div.classList.toggle('lv-light', l); }
-/* b38.382: motore di movimento v2 (stile navigatore): il marker INSEGUE un punto previsto con una molla morbida.
-   - predizione con velocita'/direzione (niente attesa fissa e niente soste tra un dato e l'altro)
-   - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
-   - direzione filtrata, teletrasporto solo se il salto e' enorme */
+/* b38.429: motore di movimento v3: con setRoute() il marker cammina LUNGO la strada del percorso (curve comprese);
+   se il fattorino esce dal percorso torna al movimento libero sulla posizione vera, finche' non arriva il percorso nuovo */
 function bpLive(onFrame){
  var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0, rawP=null, segH=null, turnT=0;
+ var rt=null, cum=null, on=false, s=0, sf=0, v=0, peak=0, miss=0, ofs=[0,0], rawL=null;
  function cs(lat){ return Math.cos(lat*Math.PI/180); }
+ /* punto del percorso piu' vicino a p, solo tra i metri a..b */
+ function proj(p,a,b){
+  if(!rt) return null; var c=cs(p[0]), best=null;
+  for(var i=0;i<rt.length-1;i++){
+   if(cum[i+1]<a||cum[i]>b) continue;
+   var ax=(rt[i][1]-p[1])*M*c, ay=(rt[i][0]-p[0])*M, dx=(rt[i+1][1]-rt[i][1])*M*c, dy=(rt[i+1][0]-rt[i][0])*M, l2=dx*dx+dy*dy;
+   var t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0, d=Math.sqrt(Math.pow(ax+t*dx,2)+Math.pow(ay+t*dy,2));
+   if(!best||d<best.d-.5) best={d:d,s:cum[i]+t*(cum[i+1]-cum[i])};
+  }
+  return best;
+ }
+ function at(x){
+  var n=rt.length, L=cum[n-1]; x=Math.max(0,Math.min(L,x)); var lo=0, hi=n-1;
+  while(hi-lo>1){ var m=(lo+hi)>>1; if(cum[m]<=x) lo=m; else hi=m; }
+  var g=cum[hi]-cum[lo], t=g?(x-cum[lo])/g:0; return [rt[lo][0]+t*(rt[hi][0]-rt[lo][0]), rt[lo][1]+t*(rt[hi][1]-rt[lo][1])];
+ }
+ function brg(a,b){ var e=(b[1]-a[1])*cs(a[0]), n=b[0]-a[0]; if(Math.abs(e)+Math.abs(n)<1e-7) return null; return (Math.atan2(e,n)*180/Math.PI+360)%360; }
+ function tang(x){ return brg(at(x-3),at(x+7)); }
+ function enter(q){
+  on=true; miss=0; sf=q.s; peak=q.s; v=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(cur[0]),2));
+  var c=proj(cur,q.s-150,q.s+150); s=c?c.s:q.s; var p=at(s); ofs=[cur[0]-p[0],cur[1]-p[1]];
+ }
  function frame(now){
   var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
-  if(fx){
+  if(fx&&on){
+   /* se il dato tarda: avanza ancora un po', rallenta dolcemente e si ferma */
+   var ag=(now-fx.t)/1000, ad=ag<2.5?ag:2.5+2*(1-Math.exp(-(ag-2.5)/2)), g=Math.min(cum[cum.length-1],sf+v*(ad+(v>1.2?.4:0)))-s;
+   if(g>0) s+=Math.min(g*(1-Math.exp(-dt/.45)), Math.max(25,3*v,g/2)*dt);
+   else if(g<-45){ var p0=at(s); s+=g; var p1=at(s); ofs=[ofs[0]+p0[0]-p1[0],ofs[1]+p0[1]-p1[1]]; }
+   var k=Math.exp(-dt/.5); ofs=[ofs[0]*k,ofs[1]*k];
+   var p=at(s), h=tang(s); if(h!=null) hd=h; cur=[p[0]+ofs[0],p[1]+ofs[1]];
+   try{ onFrame(cur,hd); }catch(e){}
+  } else if(fx){
    var tn=now<turnT, age=Math.min(tn?1:8,(now-fx.t)/1000);
    /* b38.414: la previsione non torna MAI indietro: se il dato tarda rallenta e si ferma li' */
    var adv=tn?Math.min(age,.5):(age<2?age:2+1.2*(1-Math.exp(-(age-2)/1.2)));
@@ -460,32 +489,61 @@ function bpLive(onFrame){
   }
   raf=requestAnimationFrame(frame);
  }
+ /* dato ricevuto: true se gestito lungo il percorso */
+ function road(ll,now,ts,gap){
+  if(!rt) return false;
+  if(!on){ var q0=proj(ll,-1,1e9); if(!q0||q0.d>25) return false; enter(q0); fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; return true; }
+  var q=proj(ll,sf-80,sf+Math.max(250,gap*45)), ok=q&&q.d<=35&&peak-q.s<35;
+  if(!ok){
+   miss++;
+   if(miss<2&&q&&q.d<60&&peak-q.s<60) return true; /* un solo dato sballato: si ignora */
+   on=false; miss=0; var c=cs(ll[0]), sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c;
+   vel=[0,0]; if(sn*sn+se*se>9){ vel=[sn/gap/M,se/gap/(M*c)]; hd=(Math.atan2(se,sn)*180/Math.PI+360)%360; }
+   fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null;
+   if(Math.sqrt(Math.pow((ll[0]-cur[0])*M,2)+Math.pow((ll[1]-cur[1])*M*c,2))>150) cur=ll.slice();
+   return true;
+  }
+  miss=0;
+  if(Math.abs(q.s-sf)>600){ sf=s=q.s; v=0; ofs=[0,0]; }
+  else { var pr=sf+v*gap, r=q.s-pr, still=v<.7&&Math.abs(r)<4; sf=pr+(still?.15:.6)*r; v=Math.max(0,Math.min(40,v+(still?.05:.35)*r/gap)); if(v<.5) v*=.4; }
+  peak=Math.max(peak,q.s); var tv=tang(sf), th=(tv==null?0:tv)*Math.PI/180; vel=[v*Math.cos(th)/M, v*Math.sin(th)/(M*cs(ll[0]))];
+  fx={ll:at(sf),t:now,ts:ts}; rawP=ll.slice(); return true;
+ }
  return {
-  push:function(ll,at){
-    var now=performance.now(), ts=at?new Date(at).getTime():0;
-    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
-    if(ts&&fx.ts&&ts===fx.ts) return;
-    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
-    var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
-    var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
-    var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
-    if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; cur=ll.slice(); vel=[0,0]; return; }
-    /* curva: se la direzione del tratto cambia molto niente predizione in avanti (evita lo scatto indietro dopo la svolta) */
-    var sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c, sl=Math.sqrt(sn*sn+se*se), sh=(sl/gap>.8&&sl>1.2)?Math.atan2(se,sn)*180/Math.PI:null;
-    rawP=ll.slice();
-    if(sh!=null){ var dh=segH==null?0:sh-segH; while(dh>180) dh-=360; while(dh<-180) dh+=360; segH=sh;
-     if(Math.abs(dh)>28){ turnT=now+1800; fx={ll:ll,t:now,ts:ts}; vel=[sn/gap/M, se/gap/(M*c)]; if(hd==null||Math.abs(dh)>60) hd=(sh+360)%360; return; } }
-    /* filtro alfa-beta: confronta il fix con la posizione prevista e corregge solo in parte (rumore GPS) */
-    var sp0=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
-    if(hd!=null&&sp0>.8){ var h=hd*Math.PI/180, un=Math.cos(h), ue=Math.sin(h), al=dn*un+de*ue, cr=-dn*ue+de*un; cr*=.25; dn=al*un-cr*ue; de=al*ue+cr*un; }
-    var still=(sp0<.7&&dist<4), A=still?.15:.6, B=still?.05:.3;
-    fx={ll:[pr[0]+A*dn/M, pr[1]+A*de/(M*c)],t:now,ts:ts};
-    vel=[vel[0]+B*dn/gap/M, vel[1]+B*de/gap/(M*c)];
-    var sp=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
-    if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
-    if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
-   },
-   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
+  onRoad:function(){ return on; },
+  setRoute:function(ll){
+   if(!ll||ll.length<2){ on=false; rt=cum=null; return; }
+   var a=[ll[0]], c=[0]; for(var i=1;i<ll.length;i++){ var k=a[a.length-1], d=Math.sqrt(Math.pow((ll[i][0]-k[0])*M,2)+Math.pow((ll[i][1]-k[1])*M*cs(k[0]),2)); if(d<.05) continue; a.push(ll[i]); c.push(c[c.length-1]+d); }
+   if(a.length<2) return;
+   rt=a; cum=c; on=false;
+   if(fx&&cur){ var ov=v, q=proj(rawL||fx.ll,-1,1e9); if(q&&q.d<=25){ enter(q); if(ov>v) v=ov; } }
+  },
+  push:function(ll,atT){
+   var now=performance.now(), ts=atT?new Date(atT).getTime():0;
+   if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); rawL=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+   if(ts&&fx.ts&&ts<=fx.ts) return;
+   var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000, gapR=Math.max(.3,gap); gap=Math.max(.3,Math.min(6,gap)); rawL=ll.slice();
+   if(road(ll,now,ts,gapR)) return;
+   var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
+   var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
+   var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
+   if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; cur=ll.slice(); vel=[0,0]; return; }
+   /* curva: se la direzione del tratto cambia molto niente predizione in avanti (evita lo scatto indietro dopo la svolta) */
+   var sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c, sl=Math.sqrt(sn*sn+se*se), sh=(sl/gap>.8&&sl>1.2)?Math.atan2(se,sn)*180/Math.PI:null;
+   rawP=ll.slice();
+   if(sh!=null){ var dh=segH==null?0:sh-segH; while(dh>180) dh-=360; while(dh<-180) dh+=360; segH=sh;
+    if(Math.abs(dh)>28){ turnT=now+1800; fx={ll:ll,t:now,ts:ts}; vel=[sn/gap/M, se/gap/(M*c)]; if(hd==null||Math.abs(dh)>60) hd=(sh+360)%360; return; } }
+   /* filtro alfa-beta: confronta il fix con la posizione prevista e corregge solo in parte (rumore GPS) */
+   var sp0=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+   if(hd!=null&&sp0>.8){ var h=hd*Math.PI/180, un=Math.cos(h), ue=Math.sin(h), al=dn*un+de*ue, cr=-dn*ue+de*un; cr*=.25; dn=al*un-cr*ue; de=al*ue+cr*un; }
+   var still=(sp0<.7&&dist<4), A=still?.15:.6, B=still?.05:.3;
+   fx={ll:[pr[0]+A*dn/M, pr[1]+A*de/(M*c)],t:now,ts:ts};
+   vel=[vel[0]+B*dn/gap/M, vel[1]+B*de/gap/(M*c)];
+   var sp=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+   if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
+   if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
+  },
+  stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; on=false; rt=cum=null; rawL=null; v=0; }
  };
 }
 /* b38.412: la linea gialla parte sempre dal fattorino: si taglia il tratto gia' percorso; se esce dal percorso (> 40 m) si ricalcola subito */
@@ -507,13 +565,26 @@ function lmTrim(pt){
   LM.line.setLatLngs(ll); if(LM.glow) LM.glow.setLatLngs(ll);
   if(window.BPMap3D && BPMap3D.isOpen() && (!LM.cut || lmDist(LM.cut, q.p) > 3)){ LM.cut = q.p; BPMap3D.update({drivers: [{id: 'drv', name: '🛵 Fattorino', live: 1, ll: pt, heading: null}], dest: LM.dest || null, route: ll}); }
 }
+/* b38.429: eta' dell'ultima posizione contata sull'orologio di QUESTO telefono (quello del fattorino puo' essere sfasato) */
+function lmSeen(at){
+  if(LM.atK === at) return;
+  var first = LM.atK == null; LM.atK = at;
+  var a0 = Date.now() - new Date(at).getTime(); LM.atT = Date.now() - (first && a0 > 60000 && a0 < 180000 ? a0 : 0);
+}
+function lmAgePaint(){
+  var e = document.getElementById('lvSt'); if(!e || !LM.atT) return;
+  var a = Math.round((Date.now() - LM.atT) / 1000), old = a >= 15, t = old ? '📡 Ultima posizione ' + (a < 60 ? a + ' s' : Math.round(a / 60) + ' min') + ' fa' : (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · aggiornato ora';
+  if(e.textContent !== t) e.textContent = t;
+  if(LM.div) LM.div.classList.toggle('lv-old', old);
+}
+setInterval(lmAgePaint, 1000);
 function lmStartLive(){
   if(LM.live) return;
   LM.live = bpLive(function(p, h){
     if(!LM.mk) return;
     LM.pos = p; LM.mk.setLatLng(p);
     if(!LM.trimAt || Date.now() - LM.trimAt > 400){ LM.trimAt = Date.now(); lmTrim(p); }
-    if(h != null && (LM.ha == null || Math.abs(((h - LM.ha + 540) % 360) - 180) > 4)){
+    if(h != null && (LM.ha == null || Math.abs(((h - LM.ha + 540) % 360) - 180) > 1.5)){
       LM.ha = h; LM.ang = h;
       var me = LM.mk.getElement(), ro = me && me.querySelector('.lv-rot'), pn = me && me.querySelector('.lv-pin');
       if(ro) ro.style.transform = 'rotate(' + h + 'deg)';
@@ -522,6 +593,7 @@ function lmStartLive(){
     if(window.lmFollow) lmFollow();
     if(window.BPMap3D && BPMap3D.isOpen()) BPMap3D.frame({id: 'drv', name: '🛵 Fattorino', ll: p, heading: LM.ang});
   });
+  if(LM.rtLL) LM.live.setRoute(LM.rtLL);
 }
 function lmHide(){ if(LM.live){ LM.live.stop(); LM.live = null; } if(LM.raf){ cancelAnimationFrame(LM.raf); LM.raf = 0; } if(LM.div) LM.div.style.display = 'none'; }
 window.liveMap = liveMap; window.bpLM = LM; window.bpLmHide = lmHide;
@@ -541,6 +613,7 @@ async function liveMap0(o){
     + '#lvTools{display:flex;gap:10px;padding:10px 16px 0}#lvTools .lv-tb{flex:1;border:0;border-radius:12px;padding:11px 10px;background:#fffdf7;color:#2a1b00;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0005}#lvTools .lv-tb span{margin-left:4px}'
     + '.bp-dark{filter:invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.22) saturate(.7)}#lvMap{height:56vh;min-height:320px;background:#0e1017}#lvHere{padding:10px 16px 0;text-align:center}#lvHereBtn{width:100%;border:0;border-radius:18px;padding:22px 14px;background:linear-gradient(135deg,#ffd978,#e8901c);color:#2a1b00;font:900 21px/1.25 inherit;font-family:inherit;box-shadow:0 6px 22px #e8901c88;cursor:pointer;animation:lvPulse 1.6s ease-in-out infinite}@keyframes lvPulse{0%,100%{transform:scale(1);box-shadow:0 6px 22px #e8901c66}50%{transform:scale(1.035);box-shadow:0 8px 34px #ffd978cc}}#lvHere small{display:block;margin-top:8px;opacity:.9;font-size:15px;font-weight:700}#lvHere.done small{display:none}#lvHere.done #lvHereBtn{background:#2f7d4f;color:#fff;font-size:15px;padding:11px;animation:none;box-shadow:none}#bpLive.lv-fs{position:fixed;inset:0;z-index:9999;margin:0;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto}#bpLive.lv-fs .lv-mapw{flex:1;display:flex;min-height:50vh}#bpLive.lv-fs #lvMap{flex:1;height:auto}#bpLive .leaflet-container{background:#0e1017;font-family:inherit}#bpLive .leaflet-control-attribution{background:#0e1017aa;color:#9a9ca5;font-size:9px}#bpLive .leaflet-control-attribution a{color:#c9a85a}'
     + '#bpLive .lv-bot{padding:10px 16px 13px;font-size:12.5px;opacity:.8;display:flex;gap:8px;align-items:center}#bpLive .lv-live{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 0 #43d17a99;animation:lvp 1.6s infinite}'
+    + '#bpLive.lv-old .lv-live{background:#f0a030;animation:none}#bpLive.lv-old .lv-pin .lv-r,#bpLive.lv-old .b3-ring{display:none}'
     + '@keyframes lvp{70%{box-shadow:0 0 0 9px #43d17a00}100%{box-shadow:0 0 0 0 #43d17a00}}'
     + '.lv-pin .lv-rot{position:absolute;inset:0;transition:transform .8s cubic-bezier(.3,.7,.3,1);will-change:transform}.lv-pin .lv-rot svg{overflow:visible;display:block;filter:drop-shadow(0 4px 8px #000a)}.lv-pin.mv .lv-sc{animation:lvbob .5s ease-in-out infinite alternate}@keyframes lvbob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}'
     + '.lv-pin{position:relative;width:46px;height:46px}.lv-pin .lv-r{position:absolute;inset:0;border-radius:50%;background:#f6c65b55;animation:lvr 2s infinite}.lv-pin .lv-c{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(135deg,#f6c65b,#e39b2d);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px #000a;border:2px solid #fff}'
@@ -623,9 +696,8 @@ async function liveMap0(o){
     nr.style.display = (lv && !LM.nearX) ? 'block' : 'none';
   }
   lm3dSend();
-  var age = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 1000));
-  var stEl = document.getElementById('lvSt');
-  function paint(){ if(stEl) stEl.textContent = (LM.street ? '📍 ' + LM.street : '📍 In movimento') + ' · ' + (age < 60 ? 'aggiornato ora' : 'aggiornato ' + Math.round(age / 60) + ' min fa'); }
+  lmSeen(d.at);
+  function paint(){ lmAgePaint(); }
   paint();
   /* percorso + minuti stimati (OSRM), al massimo ogni 25 s e solo se si è mosso */
   /* b38.413: direzione di marcia (dagli ultimi punti, >12 m): il percorso si calcola in avanti, senza "torna indietro" */
@@ -655,6 +727,7 @@ async function liveMap0(o){
       if(rt){
         var ll = rt.geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
         LM.rtLL = ll; LM.rtI = 0; LM.viaMb = viaMb;
+        if(LM.live) LM.live.setRoute(ll);
         if(LM.line) LM.map.removeLayer(LM.line); if(LM.glow) LM.map.removeLayer(LM.glow);
         LM.glow = L.polyline(ll, {color: '#f6c65b', weight: 11, opacity: .18, lineCap: 'round'}).addTo(LM.map);
         LM.line = L.polyline(ll, {color: '#f6c65b', weight: 4, opacity: .95, lineCap: 'round', lineJoin: 'round'}).addTo(LM.map);
