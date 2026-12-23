@@ -161,10 +161,11 @@
    var cv = document.createElement('canvas'), c = cv.getContext('2d'), z = o.z || st.z || 2, small = dots < 400 ? .86 : 1, base = (o.z || !st.px) ? PX[z] : st.px, px = Math.max(12, Math.round(base * small * norm1(c, f) * .92)), sx = (st.sx || 100) / 100, font;
    s = q(s).replace(/\s+/g, ' ').trim(); r = r ? q(r).trim() : '';
    var set = function(){ font = px + 'px ' + f; c.font = font; try{ c.letterSpacing = ar ? '0px' : (st.ls || 0) + 'px'; }catch(e){} }, MW = function(t){ return c.measureText(t).width * sx; }; set();
-   var inv = st.n === 1, bx = st.x || 0, w = st.w == null ? 1 : st.w, pad = inv || st.n === 2 || bx ? Math.max(8, Math.round(base * .22)) : 3, L, mw, ind, rw, em = Math.round(base * .74), tries = 0;
+   var inv = st.n === 1, bx = st.x || 0, w = st.w == null ? 1 : st.w, pad = inv || st.n === 2 || bx ? Math.max(8, Math.round(base * .22)) : 3, L, mw, ind, rw, em = Math.round(base * .74), tries = 0, one = 0;
    for(;;){
     ind = pad + (o.ic ? em + 9 : 0) + (o.qty ? MW(o.qty) + 26 : 0) + (o.ind || 0); rw = r ? MW(r) + 16 : 0; L = []; var cur = '', lim = maxW - ind - pad - 4;
     s.split(' ').forEach(function(t1){ var t = cur ? cur + ' ' + t1 : t1; if(!cur || MW(t) <= lim - (L.length ? 0 : rw)) cur = t; else { L.push(cur); cur = t1; } }); if(cur || !L.length) L.push(cur);
+    if(L.length === 2 && !one){ one = 1; var tot = MW(s) + rw; if(tot > lim && tot * .84 <= lim){ px = Math.max(11, Math.floor(px * lim / tot * .99)); set(); continue; } } /* b38.448: per una parola in piu' si stringe un po' invece di andare a capo (es. RESTO € 7,00) */
     mw = 0; L.forEach(function(t, i){ mw = Math.max(mw, MW(t) + (i ? 0 : rw)); }); if(mw <= lim + 2 || tries++ > 6) break; px = Math.max(11, Math.floor(px * Math.max(.6, lim / mw))); set();
    }
    var sk = [0, .12, .22, .36][st.i || 0], asc = 0, dsc = 0; L.concat(r ? [r] : [], o.qty ? [o.qty] : []).forEach(function(t){ var m = c.measureText(t); asc = Math.max(asc, m.actualBoundingBoxAscent || px); dsc = Math.max(dsc, m.actualBoundingBoxDescent || 0); });

@@ -218,3 +218,36 @@
  }
  setInterval(place, 1500); place();
 })();
+
+/* b38.448: la finestra della ricevuta (Storico / Ordini) mostra il disegno scelto, uguale alla carta; si ferma alla vista di prima se lo stile non e' «Personalizzato» o se qualcosa non va */
+(function(){
+ var E = window.bpRcDesign, _sd = window.showDetails, seq = 0, cs;
+ if(!E || typeof _sd !== 'function') return;
+ cs = document.createElement('style');
+ cs.textContent = '#bpRcShot{display:none}@media screen{.bp-shot>#bpRcShot{display:block}.bp-shot>#receiptContainer:not(.bp-pv-off){display:none}}#bpRcShot canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 8px rgba(0,0,0,.28)}#bpRcShot canvas+canvas{margin-top:12px}';
+ document.head.appendChild(cs);
+ function rcEl(){ return document.getElementById('receiptContainer'); }
+ function off(){ seq++; var r = rcEl(); if(r && r.parentNode) r.parentNode.classList.remove('bp-shot'); }
+ function custom(){ try{ return window.TemplateConfig.get('ops.receiptStyle', '') === 'custom'; }catch(e){ return false; } }
+ async function shot(o, n){
+  var rc = rcEl(), D = E.active(), its, b, k, R, c, any = 0;
+  if(!rc || !D) return;
+  its = (typeof itemsByOrder !== 'undefined' && itemsByOrder.get(o.id)) || []; if(!its.length) return;
+  await E.loadFor(D); if(n !== seq) return;
+  b = document.getElementById('bpRcShot'); if(!b){ b = document.createElement('div'); b.id = 'bpRcShot'; b.className = 'no-print'; rc.parentNode.insertBefore(b, rc); }
+  b.textContent = '';
+  for(k of ['r', 'k']){
+   if(k === 'k' && !(typeof bpHasKitchenItems === 'function' && bpHasKitchenItems(its))) continue;
+   R = E.preview(D, k, o, its); if(!R) continue;
+   c = document.createElement('canvas'); c.width = R.w; c.height = R.h; c.getContext('2d').drawImage(R.src, 0, 0, R.w, R.h, 0, 0, R.w, R.h); b.appendChild(c); any = 1;
+  }
+  if(any && n === seq) rc.parentNode.classList.add('bp-shot');
+ }
+ window.showDetails = async function(o){
+  off(); var n = seq, v = await _sd.apply(this, arguments), m = document.getElementById('detailsModal');
+  if(n === seq && o && custom() && m && !m.classList.contains('hidden')) try{ await shot(o, n); }catch(e){ console.warn('[rc-shot]', e); off(); }
+  return v;
+ };
+ /* chiusura cassa, turni…: la loro stampa resta quella di sempre */
+ ['printCassaSummary', 'bpReportMode'].forEach(function(f){ var p = window[f]; if(typeof p === 'function') window[f] = function(){ off(); return p.apply(this, arguments); }; });
+})();

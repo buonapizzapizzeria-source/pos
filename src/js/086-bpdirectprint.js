@@ -1519,7 +1519,7 @@ try{
  var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;
  var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries = (cfg.transport === 'app' && cfg.appImg !== 1 ? [[60000, false, 2], [60000, false, 3], [60000, false, 4]] : [[big, false, 0]]).concat(tries); /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries = [[big, false, 0], [60000, false, 2], [60000, false, 4]].concat(tries); /* b38.448: tutto a mano, riga per riga (provato sulla stampante del locale: veloce) */ /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
  for(ti = 0; ti < tries.length; ti++){
   PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; PEN_LVL = tries[ti][2] || 0; rc = null; kt = null; tot = 0;
   try{
@@ -1843,16 +1843,17 @@ try{
  var m = document.getElementById('bpDpModal'); if(m) m.remove();
  m = document.createElement('div'); m.id = 'bpDpModal';
  var sup = {usb: !!navigator.usb, ble: !!navigator.bluetooth, serial: !!navigator.serial};
+ var viaApp = cfg.transport === 'app' && isConn(); /* b38.448: dall'app il collegamento e' gia' fatto: niente tasti che non servono */
  m.innerHTML = '<div class="dp-box"><h3>Stampante termica diretta</h3>' +
  '<div class="dp-sub">Stampa testo ESC/POS: direttamente (USB / Bluetooth / Seriale) oppure tramite l\u0027app RawBT in sola modalit\u00E0 testo (veloce, nitido, senza immagini).</div>' +
  '<div id="bpDpStatus" class="dp-st"></div>' +
- '<div class="dp-row">' +
+ '<div class="dp-row"' + (viaApp ? ' style="display:none"' : '') + '>' +
  '<button type="button" id="dpUsb"' + (sup.usb ? '' : ' disabled') + '>USB</button>' +
  '<button type="button" id="dpBle"' + (sup.ble ? '' : ' disabled') + '>Bluetooth</button>' +
  '<button type="button" id="dpSer"' + (sup.serial ? '' : ' disabled') + '>Seriale / COM</button>' +
  '<button type="button" id="dpWifi">WiFi (bridge WS)</button>' +
  '<button type="button" id="dpRaw" style="background:#16794b">RawBT (solo testo)</button></div>' +
- (sup.usb || sup.ble || sup.serial ? '' : '<div class="dp-err">Questo browser non supporta USB/Bluetooth/Seriale: usa Chrome o Edge (Android o PC) su una pagina HTTPS.</div>') +
+ (viaApp || sup.usb || sup.ble || sup.serial ? '' : '<div class="dp-err">Questo browser non supporta USB/Bluetooth/Seriale: usa Chrome o Edge (Android o PC) su una pagina HTTPS.</div>') +
  '<label class="dp-c"><input type="checkbox" id="dpOn"' + (enabled() ? ' checked' : '') + '> Usa la stampa diretta</label>' +
  '<div class="dp-grid">' +
  sel('dpCols', 'Larghezza', [[42, '80 mm - 42 colonne (consigliata)'], [48, '80 mm - 48 colonne'], [32, '58 mm - 32 colonne']], cfg.cols) +
