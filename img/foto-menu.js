@@ -30,3 +30,4 @@ window.bpRealIngKey=function(name){var n=nrm(name);if(!n)return null;if(n in cac
 window.bpRealIngImg=function(name){var k=window.bpRealIngKey(name),u=k&&P[k];return u?'<img class="ing-real" alt="" decoding="async" src="'+u+'">':null};
 })();
 if(window.__ph)window.__ph();
+;if(window.BP_PHOTOS)BP_PHOTOS['siciliana']='img/nv/siciliana.webp'; /* b38.453 */

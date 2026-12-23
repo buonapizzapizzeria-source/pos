@@ -750,6 +750,10 @@
  status: function(){ return remote; },
  /* b38.450: ordine e visibilita' delle categorie (pannello di Nuovo) */
  can: function(){ return isMgr(); },
+ /* b38.453: ordine e visibilita' dei prodotti di una categoria */
+ prodManual: function(c){ return prodMode(c) === 'manual'; },
+ prods: function(c){ var l = ((raw && raw.length) ? raw : allMenu).filter(function(p){ return p.active !== false && (p.category || 'Menu') === c; }); return sortInCat(l, c, salesFreq()).map(function(p){ return {p: p, off: !!(C.hideProd && C.hideProd[String(p.id)])}; }); },
+ setProds: function(c, ids, off){ if(!isMgr()) return false; if(ids){ C.prodMode[c] = 'manual'; C.prodOrder[c] = ids.map(String); } else { delete C.prodMode[c]; delete C.prodOrder[c]; } C.hideProd = C.hideProd || {}; ((raw && raw.length) ? raw : allMenu).forEach(function(p){ if((p.category || 'Menu') === c) delete C.hideProd[String(p.id)]; }); (off || []).forEach(function(i){ C.hideProd[String(i)] = 1; }); return saveCfg(); },
  manual: function(){ return C.catMode === 'manual'; },
  cats: function(){ var l = ((raw && raw.length) ? raw : allMenu).filter(function(p){ return p.active !== false; }); return orderedCats(l).map(function(c){ return {n: c, off: !!(C.hideCat && C.hideCat[c]), q: l.filter(function(p){ return (p.category || 'Menu') === c; }).length}; }); },
  setCats: function(list){ if(!isMgr()) return false; C.catMode = 'manual'; C.catOrder = list.map(function(x){ return x.n; }); C.hideCat = {}; list.forEach(function(x){ if(x.off) C.hideCat[x.n] = 1; }); catPos = null; return saveCfg(); },
