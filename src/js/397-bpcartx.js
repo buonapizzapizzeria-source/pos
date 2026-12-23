@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  if(window.bpCartX) return;
- var H = document.documentElement, mq = window.matchMedia('(max-width:700px) and (orientation:portrait)');
+ var H = document.documentElement, mq = window.matchMedia('(max-width:899px) and (orientation:portrait)'), mw = window.matchMedia('(min-width:900px) and (orientation:landscape) and (min-height:561px)');
  function off(){ try{ return localStorage.getItem('bp_cart_ui') === '0'; }catch(e){ return false; } }
  function $(s, r){ return (r || document).querySelector(s); }
  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
@@ -14,7 +14,8 @@
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
  function eu(n){ return Number(n || 0).toFixed(2).replace('.', ',') + ' €'; }
  function buzz(p){ try{ if(localStorage.getItem('bp_cart_buzz') !== '0' && navigator.vibrate) navigator.vibrate(p); }catch(e){} }
- function live(){ return H.classList.contains('bp-cx') && H.classList.contains('p64-ticket'); }
+ function wide(){ return H.classList.contains('bp-cx-w'); }
+ function live(){ if(!H.classList.contains('bp-cx')) return false; if(H.classList.contains('p64-ticket')) return true; var t = wide() && id('newTab'); return !!t && !t.classList.contains('hidden') && !!id('p64Foot') && id('p64Foot').getClientRects().length > 0; }
  function count(){ var n = 0; try{ cart.forEach(function(i){ n += Number(i.qty || 0); }); }catch(e){} return n; }
  function total(){ try{ return cart.size ? getGrandTotal() : 0; }catch(e){ return 0; } }
  function set(el, h){ if(el && el.__h !== h){ el.__h = h; el.innerHTML = h; } }
@@ -38,7 +39,7 @@
   var P = $('#newTab>.grid>section.panel:nth-child(2)'), foot = id('p64Foot'); if(!P || !foot || !id('p64Head')) return false;
   if(top && top.isConnected && dock.isConnected) return true;
   top = document.createElement('div'); top.id = 'cxTop'; top.className = 'no-print'; top.setAttribute('data-noar', '1'); P.insertBefore(top, P.firstChild);
-  top.innerHTML = '<button type="button" class="cx-back" data-cx="back">' + I.back + '</button><button type="button" class="cx-t" data-cx="type"></button><button type="button" class="cx-t" data-cx="pay"></button><button type="button" class="cx-t" data-cx="time"></button><button type="button" class="cx-t" data-cx="cust"></button><span class="cx-ctr"></span>';
+  top.innerHTML = '<button type="button" class="cx-back" data-cx="back">' + I.back + '</button><button type="button" class="cx-t" data-cx="type"></button><button type="button" class="cx-t" data-cx="pay"></button><button type="button" class="cx-t" data-cx="time"></button><button type="button" class="cx-t" data-cx="cust"></button>';
   dock = document.createElement('div'); dock.id = 'cxDock'; dock.className = 'no-print'; dock.setAttribute('data-noar', '1'); foot.appendChild(dock);
   dock.innerHTML = '<button type="button" class="cx-m" data-cx="more"></button><button type="button" class="cx-tot" data-cx="total"><small></small><b></b></button><button type="button" class="cx-s" data-cx="save"></button><button type="button" class="cx-p" data-cx="print"></button>';
   return true;
@@ -60,15 +61,8 @@
   set($('.cx-s', dock), I.save + '<span>' + (e0 ? L('Aggiorna', 'حدّث') : L('Salva', 'احفظ')) + '</span>'); set($('.cx-p', dock), I.print + '<span>' + L('Salva e<br>stampa', 'احفظ<br>واطبع') + '</span>');
   $('.cx-s', dock).disabled = !n || !!(sv && sv.disabled); $('.cx-p', dock).disabled = !n || !!(pr && pr.disabled); H.classList.toggle('bp-cx-edit', e0); H.classList.toggle('bp-cx-empty', !n);
   var om = id('orderMsg'); if(om) om.classList.toggle('cx-e', !om.textContent.trim());
-  size(); lift();
+  size();
  }
- /* 🎧 الأصلي بيقعد في مكانه الثابت في الصف اللي فوق (نفس الزرار، منقول بس)، و➕ بيستخبى لأن كل حاجته في السلة أو في باقي الشاشات */
- function lift(){
-  var c = id('bpCtr'), sl = $('.cx-ctr', top); if(!c || !sl) return; var on = live() && c.style.display !== 'none' && !c.classList.contains('bpFdDrag'); H.classList.toggle('bp-cx-ctr', on); if(!on){ lift0(); return; }
-  c.style.translate = ''; c.style.scale = ''; var r = c.getBoundingClientRect(), t = sl.getBoundingClientRect(); if(!r.width || !t.width) return; var k = Math.min(1, 44 / r.height), rtl = top.dir === 'rtl', dx = rtl ? t.left + r.width * k / 2 - (r.left + r.width / 2) : t.right - r.width * k / 2 - (r.left + r.width / 2);
-  c.style.scale = String(k); c.style.translate = Math.round(dx) + 'px ' + Math.round(t.top + t.height / 2 - (r.top + r.height / 2)) + 'px';
- }
-
  /* ---------- الأصناف ---------- */
  function photo(it){ var p = null; try{ p = getActiveMenu().filter(function(x){ return String(x.id) === String(it.menu_id); })[0] || (typeof bpRcFindProd === 'function' ? bpRcFindProd(it.name) : null); return p && window.bpPhotoSrc ? bpPhotoSrc(p) || '' : ''; }catch(e){ return ''; } }
  function rows(){
@@ -114,7 +108,7 @@
 
  /* ---------- شيتات ---------- */
  function shut(){ if(sheet){ var s = sheet; sheet = null; s.classList.remove('in'); setTimeout(function(){ s.remove(); }, 180); return true; } return false; }
- function open(title, html, cls){ if(sheet){ sheet.remove(); sheet = null; } sheet = document.createElement('div'); sheet.className = 'cx-sh no-print ' + (cls || ''); sheet.setAttribute('data-noar', '1'); sheet.dir = L('ltr', 'rtl'); sheet.innerHTML = '<div class="cx-shb" role="dialog" aria-modal="true"><div class="cx-grab"></div><h3>' + title + '</h3>' + html + '</div>'; document.body.appendChild(sheet); requestAnimationFrame(function(){ if(sheet) sheet.classList.add('in'); }); buzz(6); }
+ function open(title, html, cls){ if(sheet){ sheet.remove(); sheet = null; } sheet = document.createElement('div'); sheet.className = 'cx-sh no-print ' + (cls || ''); sheet.setAttribute('data-noar', '1'); sheet.dir = L('ltr', 'rtl'); sheet.innerHTML = '<div class="cx-shb" role="dialog" aria-modal="true"><div class="cx-grab"></div><h3>' + title + '</h3>' + html + '</div>'; if(wide()){ var pr = $('#newTab>.grid>section.panel:nth-child(2)').getBoundingClientRect(); sheet.style.setProperty('--sl', Math.round(pr.left) + 'px'); sheet.style.setProperty('--sw', Math.round(pr.width) + 'px'); sheet.style.setProperty('--sb', Math.round(innerHeight - pr.bottom) + 'px'); } document.body.appendChild(sheet); requestAnimationFrame(function(){ if(sheet) sheet.classList.add('in'); }); buzz(6); }
  function big(n, D){ return '<div class="cx-big">' + $$('button', seg(n)).map(function(b){ var v = b.getAttribute('data-v'), d = D[v] || [v, v, '#555']; return '<button type="button" data-cxs="' + n + '" data-v="' + esc(v) + '" style="--k:' + d[2] + '" class="' + (b.classList.contains('on') ? 'on' : '') + '">' + (I[v] || '') + '<b>' + esc(L(d[0], d[1])) + '</b></button>'; }).join('') + '</div>'; }
  function win(k){ click($('#p64Bar [data-w="' + k + '"]')); }
  var ACT = [
@@ -123,7 +117,7 @@
   ['vou', '🎟️', 'Codice sconto', 'كود خصم', function(){ click($('#p64Bar [data-bpcp=vou]')); }, '#p64Bar [data-bpcp=vou]'], ['rep', '🔁', 'Ripeti un ordine', 'كرّر أوردر', function(){ click($('#p64Bar [data-bpcp=rep]')); }, '#p64Bar [data-bpcp=rep]'],
   ['plan', '🗓️', 'Piano orari', 'خطة المواعيد', function(){ click(id('bpPlanBtn')); }, '#bpPlanBtn'], ['show', '🔄', 'Mostra al cliente', 'وريها للزبون', function(){ showCust(); }, ''],
   ['solo', '🧍', 'Da solo', 'لوحدي', function(){ click($('#bpSoloBar [data-t]')); }, '#bpSoloBar [data-t]'], ['view', '🎛️', 'Vista carrello', 'شكل السلة', function(){ click(id('bpcpGear')); }, '#bpcpGear'],
-  ['clr', '🧹', 'Pulisci cliente', 'امسح بيانات الزبون', function(){ try{ clearCustomerFields(); }catch(e){} }, ''], ['old', '↩️', 'Carrello classico', 'السلة القديمة', function(){ try{ localStorage.setItem('bp_cart_ui', '0'); }catch(e){} mode(); try{ renderCart(); }catch(e){} }, '']
+  ['clr', '🧹', 'Pulisci cliente', 'امسح بيانات الزبون', function(){ try{ clearCustomerFields(); }catch(e){} }, ''], ['old', '↩️', 'Carrello vecchio', 'السلة القديمة', function(){ try{ localStorage.setItem('bp_cart_ui', '0'); }catch(e){} mode(); try{ renderCart(); }catch(e){} }, '']
  ];
  function more(){
   var ed = editing(); open(L('Altre azioni', 'حاجات تانية'), '<div class="cx-grid">' + ACT.filter(function(a){ return (!a[5] || $(a[5])) && (a[0] !== 'vou' || (id('bpCartVou') || {}).innerHTML); }).map(function(a){ var o = a[5] && $(a[5]), on = o && (o.classList.contains('dot') || (a[0] === 'solo' && o.classList.contains('on'))); return '<button type="button" data-cxg="' + a[0] + '" class="' + (on ? 'on' : '') + '"><i>' + a[1] + '</i><b>' + L(a[2], a[3]) + '</b></button>'; }).join('') + '</div><div class="cx-end">' + (ed ? '<button type="button" data-cxg="undoedit">✖ ' + L('Annulla modifica', 'إلغاء التعديل') + '</button>' : '') + '<button type="button" class="red" data-cxg="empty"' + (count() ? '' : ' disabled') + '>🗑️ ' + L('Svuota il carrello', 'فضّي السلة') + '</button></div>');
@@ -149,7 +143,7 @@
    var k = b.getAttribute('data-cx');
    if(k === 'back') click(id('p64Back')); else if(k === 'type') open(L('Tipo di ordine', 'نوع الأوردر'), big('type', TY)); else if(k === 'pay') open(L('Come paga?', 'هيدفع إزاي؟'), big('payment', PY) + (total() ? '<div class="cx-end"><button type="button" data-cxg="cash">💶 ' + L('Calcola il resto', 'احسب الباقي') + '</button><button type="button" data-cxg="paid">✅ ' + L('Già pagato', 'مدفوع') + '</button></div>' : ''));
    else if(k === 'time') win('time'); else if(k === 'cust') win('cust'); else if(k === 'more') more(); else if(k === 'total') totals();
-   else if(k === 'save'){ buzz([12, 40, 18]); click(id('saveOrder')); } else if(k === 'print'){ buzz([12, 40, 18]); click(id('savePrintOrderBtn')); }
+   else if(k === 'save'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('saveOrder')); } else if(k === 'print'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('savePrintOrderBtn')); }
    return;
   }
   if((b = c.closest('[data-cxs]'))){ var n = b.getAttribute('data-cxs'), v = b.getAttribute('data-v'); click($$('button', seg(n)).filter(function(x){ return x.getAttribute('data-v') === v; })[0]); buzz(10); shut(); setTimeout(paint, 60); if(n === 'type' && v === 'Consegna' && !val('address')) setTimeout(function(){ if(!sheet && live() && !$('#p64Win[data-open]')) win('cust'); }, 260); return; }
@@ -205,17 +199,18 @@
 
  /* ---------- تشغيل ---------- */
  function mode(){
-  var on = mq.matches && !off(), was = H.classList.contains('bp-cx'); H.classList.toggle('bp-cx', on); if(!on){ shut(); shutShow(); var a = id('cxAdd'); if(a) a.remove(); }
-  var nb = id('cxNew'), pb = id('p64Bar'); if(on && nb) nb.remove(); else if(!on && mq.matches && pb && !nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'cxNew'; nb.innerHTML = '<span>✨</span><b>' + L('Carrello nuovo', 'السلة الجديدة') + '</b>'; nb.onclick = function(e){ e.stopPropagation(); try{ localStorage.removeItem('bp_cart_ui'); }catch(x){} mode(); }; pb.insertBefore(nb, pb.firstChild); }
-  if(on !== was) try{ if(cart.size) renderCart(); }catch(e){} tick();
+  var can = mq.matches || mw.matches, on = can && !off(), was = H.classList.contains('bp-cx') + '' + wide(); H.classList.toggle('bp-cx', on); H.classList.toggle('bp-cx-w', on && mw.matches); if(!on){ shut(); shutShow(); var a = id('cxAdd'); if(a) a.remove(); }
+  var nb = id('cxNew'), pn = $('#newTab>.grid>section.panel:nth-child(2)'); if(nb && (on || !can)) nb.remove(); else if(!on && can && pn && !nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'cxNew'; nb.className = 'no-print'; nb.setAttribute('data-noar', '1'); nb.innerHTML = '<span>✨</span><b>' + L('Torna al carrello nuovo', 'ارجع للسلة الجديدة') + '</b><i>›</i>'; nb.onclick = function(e){ e.stopPropagation(); try{ localStorage.removeItem('bp_cart_ui'); }catch(x){} buzz(12); mode(); }; pn.insertBefore(nb, pn.firstChild); }
+  if(on + '' + wide() !== was) try{ if(cart.size) renderCart(); }catch(e){} tick();
  }
  var lastL = null;
- function tick(){ var l = live(); if(l !== lastL){ lastL = l; H.classList.toggle('bp-cx-on', l); try{ window.dispatchEvent(new Event('resize')); }catch(e){} if(!l){ shut(); known = null; H.classList.remove('bp-cx-ctr'); lift0(); zoom(); } } if(l){ if(!id('cxAdd') && id('cart')){ if(cart.size) rows(); else addBox(id('cart')); } if(!id('cxBk') && id('p64Mid')){ var b = document.createElement('div'); b.id = 'cxBk'; id('p64Mid').insertBefore(b, id('p64Win')); } paint(); } }
- function lift0(){ var b = id('bpCtr'); if(b && b.style.translate){ b.style.translate = ''; b.style.scale = ''; } }
- try{ bpCartAfter(function(){ if(!H.classList.contains('bp-cx')) return; rows(); if(!cart.size && id('cart')) addBox(id('cart')); setTimeout(paint, 0); }); }catch(e){ console.error('[cartx]', e); }
+ function tick(){ var l = live(); if(l !== lastL){ lastL = l; H.classList.toggle('bp-cx-on', l); try{ __bpFd.sweep(); }catch(e){} try{ window.dispatchEvent(new Event('resize')); }catch(e){} if(!l){ shut(); known = null; zoom(); } } if(l){ if(!id('cxAdd') && id('cart')){ if(cart.size) rows(); else addBox(id('cart')); } if(!id('cxBk') && id('p64Mid')){ var b = document.createElement('div'); b.id = 'cxBk'; id('p64Mid').insertBefore(b, id('p64Win')); } paint(); } }
+ var saved = null;
+ function yes(t){ var y = document.createElement('div'); y.id = 'cxYes'; y.className = 'no-print'; y.setAttribute('data-noar', '1'); y.innerHTML = '<div><i></i><i></i><svg viewBox="0 0 52 52"><path d="M14 27l8 8 17-18"/></svg><b>' + eu(t) + '</b></div>'; document.body.appendChild(y); buzz([18, 60, 30]); setTimeout(function(){ y.remove(); }, 1150); }
+ try{ bpCartAfter(function(){ if(saved && !cart.size && Date.now() - saved[0] < 15000){ var v = saved[1]; saved = null; yes(v); } if(!H.classList.contains('bp-cx')) return; rows(); if(!cart.size && id('cart')) addBox(id('cart')); setTimeout(paint, 0); }); }catch(e){ console.error('[cartx]', e); }
  try{ new MutationObserver(function(){ setTimeout(tick, 0); }).observe(H, {attributes: true, attributeFilter: ['class']}); }catch(e){}
- (mq.addEventListener ? mq.addEventListener('change', mode) : mq.addListener(mode));
- setInterval(function(){ if(!document.hidden && live()) paint(); }, 900);
+ [mq, mw].forEach(function(m){ m.addEventListener ? m.addEventListener('change', mode) : m.addListener(mode); });
+ setInterval(function(){ if(!document.hidden && (live() || lastL)) tick(); }, 900);
  document.addEventListener('input', function(e){ if(live() && e.target.closest && e.target.closest('#p64Win')) setTimeout(paint, 60); });
  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mode); else mode(); setTimeout(mode, 3000);
  window.bpCartX = {paint: paint, mode: mode, show: showCust};
