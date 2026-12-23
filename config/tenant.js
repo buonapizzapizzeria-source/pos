@@ -51,6 +51,7 @@
       supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmZ2l6YXpzampnenlocWZuZ25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3ODI0ODEsImV4cCI6MjEwNzM1ODQ4MX0.Tp_bFfR-G55OaK5i3A0fi5gF6g7pc-a3LO_IDCpsuhE"
     },
     ops: {
+      printerLineK: 1.45,          // b38.447: طابعة المحل بتقدّم الورق أقل من المطلوب
       printerIp: '192.168.1.99',   // b38.432: الطابعة على شبكة المحل (تطبيق أندرويد)
       tables: 30,                 // الكاشير وorder.html نفس الرقم (enforce فوق)
       reservationDurationMin: 60,

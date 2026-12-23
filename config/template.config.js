@@ -34,6 +34,8 @@
   var PENDING_KEY = 'bp_tpl_sync_pending';
   var authProvider = null;
   // قوايم عناصرها objects (مش نصوص): المسار ← الحقول المسموحة وطولها
+  // b38.447: عناصر طويلة (JSON تصميم الوصل): كانت بتتقص على 120 حرف بعد إعادة الفتح فيرجع الشكل الكلاسيك
+  var LONG_LISTS = { 'ops.receiptDesign': 30000, 'ops.receiptSaved': 30000 };
   var OBJ_LISTS = { 'voice.custom': { id: 40, phrase: 200, kind: 20, value: 120, note: 200 } };
 
   var DEFAULTS = {
@@ -75,6 +77,7 @@
       receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'ibrido1' (هجين نص) · 'ibrido2' (هجين بخط القلم) · 'legacy' (القديم)
       receiptDesign: [],            // b38.432: تصميم الوصل الشخصي (receiptStyle: 'custom'): عنصر واحد = JSON من «مصمّم الوصل»
       receiptSaved: [],             // b38.432: تصميمات محفوظة بالاسم (كل عنصر JSON)
+      printerLineK: 0,              // 0 = عادي · b38.447: لو السطور بتطلع راكبة على بعض في الطباعة المباشرة: 1.6
       printerIp: '',                // b38.432: IP الطابعة على شبكة المحل (تطبيق أندرويد يطبع عليها مباشرة، منفذ 9100)
       printOnSave: false            // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد (على الجهاز اللي حفظ، ومش جهاز «متابعة»)
     },
@@ -153,7 +156,7 @@
       } else if (Array.isArray(tv)) {
         if (Array.isArray(sv)) {
           target[k] = sv.filter(function (x) { return typeof x === 'string'; })
-                        .slice(0, 500).map(function (x) { return x.slice(0, 120); });
+                        .slice(0, 500).map(function (x) { return x.slice(0, LONG_LISTS[path] || 120); });
         }
       } else if (typeof sv === typeof tv) {
         target[k] = sv;

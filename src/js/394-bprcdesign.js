@@ -354,43 +354,75 @@
  /* ---------- معاينة حقيقية: قارئ ESC/POS يرسم نفس البايتات اللي رايحة للطابعة ---------- */
  var RT = null;
  function tbl(cp){ if(RT && RT.cp === cp) return RT; RT = {cp: cp}; 'àèéìòùÀÈÉÌÒÙáíóúñÑçÇäöüÄÖÜßâêîôû€°£'.split('').forEach(function(c){ try{ var b = window.encodeEscPosText(c, cp); if(b.length === 1) RT[b[0]] = c; }catch(e){} }); return RT; }
- function raster(buf, dots, marks){
-  var cv = raster.c || (raster.c = document.createElement('canvas')), MH = 9000, x, i = 0, y = 6, T = tbl(DP.cfg.cp), U = {}, uOn = 0, L = [], s0 = {a: 0, b: 0, w: 1, h: 1, r: 0, f: 0, u: 0}, s = asg({}, s0), lsp = 30, csp = 0, qrs = 6, ys = [], mi = 0;
+ /* b38.447: QR vero (byte, correzione M, versioni 1-15) per l'anteprima e per la stampa come immagine */
+ function qrGen(txt){
+  var D8 = unescape(encodeURIComponent(txt)).split('').map(function(c){ return c.charCodeAt(0); }), EC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24], BL = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10], v, cap, raw, i, j, k;
+  function rawM(v){ var r = (16 * v + 128) * v + 64; if(v >= 2){ var a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if(v >= 7) r -= 36; } return r; }
+  for(v = 1; v < 16; v++){ raw = Math.floor(rawM(v) / 8); cap = raw - EC[v] * BL[v]; if(D8.length * 8 + 4 + (v < 10 ? 8 : 16) <= cap * 8) break; } if(v > 15) return null;
+  var B = [], put = function(x, n){ for(var q1 = n - 1; q1 >= 0; q1--) B.push((x >>> q1) & 1); }; put(4, 4); put(D8.length, v < 10 ? 8 : 16); D8.forEach(function(b){ put(b, 8); }); put(0, Math.min(4, cap * 8 - B.length)); while(B.length % 8) B.push(0);
+  var W = []; for(i = 0; i < B.length; i += 8) W.push(parseInt(B.slice(i, i + 8).join(''), 2)); for(i = 0; W.length < cap; i++) W.push(i % 2 ? 17 : 236);
+  var E = [], G1 = [], x = 1; for(i = 0; i < 255; i++){ E[i] = x; G1[x] = i; x <<= 1; if(x & 256) x ^= 285; } var mul = function(a, b){ return a && b ? E[(G1[a] + G1[b]) % 255] : 0; }, gen = [1]; for(i = 0; i < EC[v]; i++){ var g = gen.concat(0); for(j = 0; j < gen.length; j++) g[j + 1] ^= mul(gen[j], E[i]); gen = g; }
+  var nb = BL[v], sh = nb - raw % nb, sl = Math.floor(raw / nb) - EC[v], bl = [], p = 0; for(i = 0; i < nb; i++){ var d1 = W.slice(p, p + sl + (i < sh ? 0 : 1)); p += d1.length; var rm = d1.concat(new Array(EC[v]).fill(0)); for(j = 0; j < d1.length; j++){ var f = rm[j]; if(f) for(k = 0; k < gen.length; k++) rm[j + k] ^= mul(gen[k], f); } bl.push([d1, rm.slice(d1.length)]); }
+  var A = []; for(i = 0; i <= sl; i++) bl.forEach(function(b){ if(i < b[0].length) A.push(b[0][i]); }); for(i = 0; i < EC[v]; i++) bl.forEach(function(b){ A.push(b[1][i]); });
+  var N = v * 4 + 17, m = [], fx = []; for(i = 0; i < N; i++){ m.push(new Array(N).fill(0)); fx.push(new Array(N).fill(0)); } var set = function(c, r, b){ if(c >= 0 && r >= 0 && c < N && r < N){ m[r][c] = b ? 1 : 0; fx[r][c] = 1; } };
+  for(i = 0; i < N; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); } [[3, 3], [N - 4, 3], [3, N - 4]].forEach(function(q1){ for(var a = -4; a <= 4; a++) for(var b = -4; b <= 4; b++){ var z = Math.max(Math.abs(a), Math.abs(b)); set(q1[0] + a, q1[1] + b, z !== 2 && z !== 4); } });
+  if(v > 1){ var na = Math.floor(v / 7) + 2, st = Math.ceil((N - 13) / (na * 2 - 2)) * 2, po = [6]; for(i = N - 7; po.length < na; i -= st) po.splice(1, 0, i); po.forEach(function(a, ia){ po.forEach(function(b, ib){ if((ia === 0 && ib === 0) || (ia === 0 && ib === na - 1) || (ia === na - 1 && ib === 0)) return; for(var s = -2; s <= 2; s++) for(var t = -2; t <= 2; t++) set(a + s, b + t, Math.max(Math.abs(s), Math.abs(t)) !== 1); }); }); }
+  if(v >= 7){ var r7 = v; for(i = 0; i < 12; i++) r7 = (r7 << 1) ^ ((r7 >>> 11) * 0x1F25); var vb = (v << 12) | r7; for(i = 0; i < 18; i++){ var a7 = N - 11 + i % 3, b7 = Math.floor(i / 3); set(a7, b7, (vb >>> i) & 1); set(b7, a7, (vb >>> i) & 1); } }
+  var fmt = function(mk){ var d2 = mk, r2 = d2; for(i = 0; i < 10; i++) r2 = (r2 << 1) ^ ((r2 >>> 9) * 0x537); var z = ((d2 << 10) | r2) ^ 0x5412, bt = function(n){ return (z >>> n) & 1; }; for(i = 0; i <= 5; i++) set(8, i, bt(i)); set(8, 7, bt(6)); set(8, 8, bt(7)); set(7, 8, bt(8)); for(i = 9; i < 15; i++) set(14 - i, 8, bt(i)); for(i = 0; i < 8; i++) set(N - 1 - i, 8, bt(i)); for(i = 8; i < 15; i++) set(8, N - 15 + i, bt(i)); set(8, N - 8, 1); }; fmt(0);
+  var ix = 0; for(var R = N - 1; R >= 1; R -= 2){ if(R === 6) R = 5; for(k = 0; k < N; k++) for(j = 0; j < 2; j++){ var cx = R - j, cy = ((R + 1) & 2) === 0 ? N - 1 - k : k; if(!fx[cy][cx]){ m[cy][cx] = ix < A.length * 8 ? (A[ix >>> 3] >>> (7 - (ix & 7))) & 1 : 0; ix++; } } }
+  for(i = 0; i < N; i++) for(j = 0; j < N; j++) if(!fx[i][j] && (i + j) % 2 === 0) m[i][j] ^= 1; fmt(0); return m;
+ }
+ /* tutto il lavoro diventa UN'immagine uguale all'anteprima: distanze, euro e QR non dipendono piu' dalla stampante. Solo per la stampa diretta dall'app (nessun limite di peso) */
+ function toImage(u8){
+  var dots = Number(DP.cfg.dots) || 576, R = raster(Array.from(u8), dots, null, {mh: 15500}); if(R.over) return u8;
+  var x = R.src.getContext('2d', {willReadFrequently: true}), bpr = dots >> 3, out = [[0x1B, 0x40]], from = 0;
+  R.cuts.concat(R.cuts.length ? [] : [R.h]).forEach(function(to){
+   var H = to - from; if(H < 1) return; var p = x.getImageData(0, from, dots, H).data, b = new Uint8Array(H * bpr), last = -1, y, c, k;
+   for(y = 0; y < H; y++) for(c = 0; c < bpr; c++){ var v = 0; for(k = 0; k < 8; k++) if(p[(y * dots + c * 8 + k) * 4] < 140) v |= 128 >> k; if(v){ b[y * bpr + c] = v; last = y; } }
+   from = to; if(last < 0) return; last++;
+   for(y = 0; y < last; y += 200){ var h = Math.min(200, last - y); out.push([0x1D, 0x76, 0x30, 0, bpr & 255, bpr >> 8, h & 255, h >> 8], b.subarray(y * bpr, (y + h) * bpr)); }
+   out.push([0x1B, 0x32, 0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
+  });
+  var n = 0, r, o = 0; out.forEach(function(a){ n += a.length; }); r = new Uint8Array(n); out.forEach(function(a){ r.set(a, o); o += a.length; }); return r;
+ }
+ function raster(buf, dots, marks, opt){
+  var cv = raster.c || (raster.c = document.createElement('canvas')), MH = (opt && opt.mh) || 9000, cuts = [], qd = '', x, i = 0, y = 6, T = tbl(DP.cfg.cp), U = {}, uOn = 0, L = [], s0 = {a: 0, b: 0, w: 1, h: 1, r: 0, f: 0, u: 0}, s = asg({}, s0), lsp = 30, csp = 0, qrs = 6, ys = [], mi = 0;
   cv.width = dots; cv.height = MH; x = cv.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, dots, MH);
   var F = {0: ['bold 20px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', '20px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', 12, 24, 19], 1: ['bold 15px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', '15px "DejaVu Sans Mono","Roboto Mono",Menlo,Consolas,monospace', 9, 17, 13]}, mw = {};
   function flush(feed){
    var W = 0, h = 0; L.forEach(function(g){ W += g.cw; h = Math.max(h, g.ch); }); var X = s.a === 1 ? Math.max(0, (dots - W) / 2) : (s.a === 2 ? Math.max(0, dots - W) : 0);
+   var adv = opt && opt.sim ? Math.round(lsp * .564) + (h >= 48 ? 12 : 0) : 0, up = adv ? adv - h : 0; /* sim: come la stampante del locale (solo prove) */
    L.forEach(function(g){
-    var ty = y + h - g.ch; x.fillStyle = g.r ? '#000' : '#fff'; if(g.r) x.fillRect(X, ty, g.cw, g.ch); x.fillStyle = g.r ? '#fff' : '#000';
+    var ty = y + up + h - g.ch; x.fillStyle = g.r ? '#000' : '#fff'; if(g.r) x.fillRect(X, ty, g.cw, g.ch); x.fillStyle = g.r ? '#fff' : '#000';
     if(g.g){ for(var c = 0; c < 12; c++) for(var b = 0; b < 24; b++) if(g.g[c * 3 + (b >> 3)] & (128 >> (b & 7))) x.fillRect(X + c * g.w, ty + b * g.h, g.w, g.h); }
     else if(g.c !== ' '){ var f = F[g.f], fn = f[g.b ? 0 : 1]; x.font = fn; var m = mw[fn] || (mw[fn] = x.measureText('M').width); x.setTransform(f[2] / m * g.w, 0, 0, g.h, X, ty + f[4] * g.h); x.fillText(g.c, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); }
     if(g.u) x.fillRect(X, ty + g.ch - 2, g.cw, 2);
     X += g.cw;
    });
-   if(feed) y += Math.max(h, lsp); else y += h; L = [];
+   if(feed) y += opt && opt.sim ? adv : Math.max(h, lsp); else y += h; L = [];
   }
   while(i < buf.length && y < MH - 400){
    while(marks && mi < marks.length && i >= marks[mi].at){ ys.push({k: marks[mi].k, y: y}); mi++; }
    var c = buf[i], n = buf[i + 1], v = buf[i + 2];
    if(c === 0x1B){
     if(n === 0x40){ s = asg({}, s0); lsp = 30; csp = 0; i += 2; } else if(n === 0x61){ s.a = v; i += 3; } else if(n === 0x45){ s.b = v; i += 3; } else if(n === 0x4D){ s.f = v & 1; i += 3; } else if(n === 0x2D){ s.u = v; i += 3; }
-    else if(n === 0x20){ csp = v; i += 3; } else if(n === 0x4A){ if(L.length) flush(0); y += v; i += 3; } else if(n === 0x33){ lsp = v; i += 3; } else if(n === 0x32){ lsp = 30; i += 2; } else if(n === 0x64){ y += v * lsp; i += 3; } else if(n === 0x25){ uOn = v; i += 3; }
+    else if(n === 0x20){ csp = v; i += 3; } else if(n === 0x4A){ if(L.length) flush(0); y += opt && opt.sim ? Math.round(v * .564) : v; i += 3; } else if(n === 0x33){ lsp = v; i += 3; } else if(n === 0x32){ lsp = 30; i += 2; } else if(n === 0x64){ y += v * lsp; i += 3; } else if(n === 0x25){ uOn = v; i += 3; }
     else if(n === 0x26){ var c1 = buf[i + 3], c2 = buf[i + 4], p = i + 5; for(; c1 <= c2; c1++){ var nx = buf[p]; U[c1] = buf.slice(p + 1, p + 1 + nx * 3); p += 1 + nx * 3; } i = p; }
     else i += 3;
    } else if(c === 0x1C) i += 2;
    else if(c === 0x1D){
     if(n === 0x21){ s.w = (v >> 4) + 1; s.h = (v & 15) + 1; i += 3; } else if(n === 0x42){ s.r = v; i += 3; }
-    else if(n === 0x56){ y += 10; i += 4; }
+    else if(n === 0x56){ if(L.length) flush(1); cuts.push(y); y += 10; i += 4; }
     else if(n === 0x76){ var m2 = buf[i + 3], bw = buf[i + 4] + buf[i + 5] * 256, bh = buf[i + 6] + buf[i + 7] * 256, o = i + 8, vs = m2 & 2 ? 2 : 1, hs = m2 & 1 ? 2 : 1, X0 = s.a === 1 ? (dots - bw * 8 * hs) >> 1 : (s.a === 2 ? dots - bw * 8 * hs : 0); x.fillStyle = '#000';
      for(var ry = 0; ry < bh; ry++){ var run = -1, bx; for(bx = 0; bx <= bw * 8; bx++){ var on = bx < bw * 8 && (buf[o + ry * bw + (bx >> 3)] & (128 >> (bx & 7))); if(on && run < 0) run = bx; else if(!on && run >= 0){ x.fillRect(X0 + run * hs, y + ry * vs, (bx - run) * hs, vs); run = -1; } } }
      y += bh * vs; i = o + bw * bh; }
-    else if(n === 0x28){ var pl = buf[i + 3] + buf[i + 4] * 256, fnn = buf[i + 6]; if(fnn === 67) qrs = buf[i + 7]; if(fnn === 81){ var N = 33, w = N * qrs, X1 = s.a === 1 ? (dots - w) >> 1 : (s.a === 2 ? dots - w : 0), a, b2; x.fillStyle = '#000'; for(a = 0; a < N; a++) for(b2 = 0; b2 < N; b2++){ var fr = function(p, q2){ var u = a - p, z = b2 - q2; if(u < 0 || z < 0 || u > 6 || z > 6) return null; return u === 0 || z === 0 || u === 6 || z === 6 || (u > 1 && u < 5 && z > 1 && z < 5); }, k3 = fr(0, 0); if(k3 === null) k3 = fr(0, N - 7); if(k3 === null) k3 = fr(N - 7, 0); if(k3 === null) k3 = ((a * 7 + b2 * 13 + a * b2) % 5) < 2; if(k3) x.fillRect(X1 + b2 * qrs, y + a * qrs, qrs, qrs); } y += w; } i += 5 + pl; }
+    else if(n === 0x28){ var pl = buf[i + 3] + buf[i + 4] * 256, fnn = buf[i + 6]; if(fnn === 67) qrs = buf[i + 7]; if(fnn === 80) qd = String.fromCharCode.apply(null, buf.slice(i + 8, i + 5 + pl)); var Q = null; if(fnn === 81){ try{ Q = qrGen(qd); }catch(e){} } if(Q){ var N9 = Q.length, w9 = N9 * qrs, x9 = s.a === 1 ? (dots - w9) >> 1 : (s.a === 2 ? dots - w9 : 0), r9, c9; x.fillStyle = '#000'; y += qrs * 2; for(r9 = 0; r9 < N9; r9++) for(c9 = 0; c9 < N9; c9++) if(Q[r9][c9]) x.fillRect(x9 + c9 * qrs, y + r9 * qrs, qrs, qrs); y += w9 + qrs * 2; } else if(fnn === 81){ var N = 33, w = N * qrs, X1 = s.a === 1 ? (dots - w) >> 1 : (s.a === 2 ? dots - w : 0), a, b2; x.fillStyle = '#000'; for(a = 0; a < N; a++) for(b2 = 0; b2 < N; b2++){ var fr = function(p, q2){ var u = a - p, z = b2 - q2; if(u < 0 || z < 0 || u > 6 || z > 6) return null; return u === 0 || z === 0 || u === 6 || z === 6 || (u > 1 && u < 5 && z > 1 && z < 5); }, k3 = fr(0, 0); if(k3 === null) k3 = fr(0, N - 7); if(k3 === null) k3 = fr(N - 7, 0); if(k3 === null) k3 = ((a * 7 + b2 * 13 + a * b2) % 5) < 2; if(k3) x.fillRect(X1 + b2 * qrs, y + a * qrs, qrs, qrs); } y += w; } i += 5 + pl; }
     else i += 3;
    } else if(c === 0x0A){ flush(1); i++; }
    else { var ff = F[s.f], ch = c < 128 ? String.fromCharCode(c) : (T[c] || '?'), cw = (ff[2] + csp) * s.w, tot = L.reduce(function(q3, g){ return q3 + g.cw; }, 0); if(tot + cw > dots + 1) flush(1); L.push({c: ch, g: uOn && U[c] ? U[c] : null, cw: cw, ch: ff[3] * s.h, w: s.w, h: s.h, r: s.r, b: s.b, f: s.f, u: s.u}); i++; }
   }
   while(marks && mi < marks.length){ ys.push({k: marks[mi].k, y: y}); mi++; }
-  y += 14; return {src: cv, w: dots, h: Math.min(MH, y), ys: ys};
+  y += 14; return {src: cv, w: dots, h: Math.min(MH, y), ys: ys, cuts: cuts, over: i < buf.length};
  }
 
  /* ---------- modelli pronti ---------- */
@@ -407,7 +439,7 @@
    F(['senza'], {f: M, z: 4, px: 44, n: 1, w: 0, s: 1, u: 0}); F(['extra'], {f: M, z: 4, px: 44, n: 0, w: 0, s: 1, u: 0}); F(['nota'], {f: B, z: 4, px: 46, w: 2, u: 4, n: 0, s: 1}); F(['note'], {f: B, z: 4, px: 44, w: 2, x: 3, n: 0, s: 1});
    F(['prima', 'dopo'], {f: M, px: 36, n: 1, w: 0, s: 2}); F(['fornoI'], {f: H, px: 42, w: 2}); F(['cliente'], {on: 0});
    F(['nome'], {f: B, px: 58, w: 2, s: 2}, 'r'); F(['indirizzo'], {f: H, px: 42, w: 2, s: 0}); F(['telefono'], {f: H, px: 38, w: 2, s: 0, t: ''}); F(['borsa'], {f: H, px: 40, w: 2});
-   F(['pagamento'], {f: B, px: 40, w: 2, a: 'c', s: 1}); F(['totale'], {f: M, px: 58, n: 0, x: 3, w: 0, s: 1, t: 'Totale'}); F(['footer'], {f: B, px: 34, w: 1, t: 'Grazie {nome}!', s: 1}); F(['riga'], {on: 1, t: '.'});
+   F(['pagamento'], {f: B, px: 35, w: 2, a: 'c', s: 1}); F(['totale'], {f: M, px: 58, n: 0, x: 3, w: 0, s: 1, t: 'Totale'}); F(['footer'], {f: B, px: 34, w: 1, t: 'Grazie {nome}!', s: 1}); F(['riga'], {on: 1, t: '.'});
    D.g.d = 1; return D; }],
   ['penna', 'A penna', 'بخط القلم', function(D){ return setF(setF(D, ['senza', 'extra', 'nota', 'note'], 'patrick-hand', {k: 'b', w: 2, z: 4, px: 42}), ['note'], 'patrick-hand', {k: 'x', w: 2, z: 4, px: 42}); }],
   ['moderno', 'Moderno', 'مودرن', function(D){ setF(D, G.tit, 'bebas-neue'); setF(D, ['senza', 'extra', 'nota'], 'roboto-condensed', {k: 'b'}); setF(D, ['tipo', 'cliente'], '', {k: 'b'}); D.r.st.shop = {f: 'bebas-neue', z: 5}; return D; }],
@@ -419,7 +451,9 @@
  ];
  function preset(id){ var p = PRE.filter(function(x){ return x[0] === id; })[0] || PRE[0]; var D = norm(p[3](base(p[1]))); return D; }
 
+ window.bpRcImage = toImage;
  window.bpRcDesign = {
+  qrGen: qrGen, raster: raster,
   active: function(){ return draftOn || saved() || base(''); }, saved: saved, draw: draw, raster: raster, norm: norm, base: base, preset: preset, sty: sty, defOf: defOf, drawn: drawn, ex: ex, JOIN: JOIN, load: load, loadFor: loadFor, fam: fam,
   FONTS: FONTS, FX: FX, PARTS: PARTS, ORD: ORD, SUBS: SUBS, PRE: PRE, G: G, setF: setF, XD: XD, clone: clone,
   /* يبني الوصل ويرجع صورته: {rc|kt, h, ys, bytes, plain} */

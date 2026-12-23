@@ -1507,7 +1507,9 @@ try{
   }catch(e){ try{ bpWarn(e); }catch(e2){} d.buf.length = mk.b; d.pv.length = mk.p; d.dd = false; d._k = null; return false; }
   finally{ cfg.ns = ns0; IBR2 = false; IBR1 = false; DSG = null; }
  }
- function newDoc(){ return new Doc({cols: Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
+ /* b38.447: a scelta (di norma spento) la carta intera come immagine; altrimenti righe di testo, veloci. 80 mm = 48 colonne piene */
+ function appImg(){ return cfg.transport === 'app' && cfg.appImg === 1 && !!window.bpRcImage; }
+ function newDoc(){ return new Doc({cols: appImg() && Number(cfg.cols || 42) === 42 && (Number(cfg.dots) || 576) === 576 ? 48 : Number(cfg.cols) || 42, cp: cfg.cp, kanji: cfg.kanji, qr: cfg.qr}); }
  function bigCap(){ return cfg.transport === 'app' || cfg.transport === 'usb' ? 150000 : 0; }
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
@@ -1517,14 +1519,14 @@ try{
  var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;
  var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries.unshift([big, false, 0]); /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(big) tries = (cfg.transport === 'app' && cfg.appImg !== 1 ? [[60000, false, 2], [60000, false, 3], [60000, false, 4]] : [[big, false, 0]]).concat(tries); /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
  for(ti = 0; ti < tries.length; ti++){
   PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; PEN_LVL = tries[ti][2] || 0; rc = null; kt = null; tot = 0;
   try{
    if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); try{ if(window.bpSala) window.bpSala.escFoot(d, o); }catch(e){} if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
    if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
   }finally{ PEN_CAP = 7000; PEN_LIGHT = false; PEN_LVL = 0; }
-  if(tot <= (ti === 0 && big ? big + 40000 : 15800) && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
+  if(tot <= (tries[ti][0] >= 60000 ? big + 40000 : 15800) && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
  }
  var docs = [rc, kt].filter(Boolean);
  return {
@@ -1700,8 +1702,34 @@ try{
  cfg.wifiUrl = ip; cfg.wifiPort = port || 9100; cfg.transport = 'wifi'; save();
  }
  window._wifiTrySecure = location.protocol === 'https:';
+ /* b38.447: la stampante del locale avanza meno di quanto le si chiede (righe accavallate) e non ha il simbolo euro: si allargano gli avanzamenti (ops.printerLineK) e l'euro diventa un carattere disegnato. Resta tutto testo, stessa velocita' */
+ var EUR_G = null;
+ function eurG(){
+  if(EUR_G) return EUR_G; var c = document.createElement('canvas'), x, p, o = [], i, b, k, v; c.width = 12; c.height = 24; x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, 12, 24); x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.ellipse(8, 12, 5, 7.5, 0, .32 * Math.PI, 1.68 * Math.PI); x.stroke(); x.fillStyle = '#000'; x.fillRect(0, 9, 8, 2); x.fillRect(0, 13, 8, 2);
+  p = x.getImageData(0, 0, 12, 24).data; for(i = 0; i < 12; i++) for(b = 0; b < 3; b++){ v = 0; for(k = 0; k < 8; k++) if(p[((b * 8 + k) * 12 + i) * 4] < 150) v |= 128 >> k; o.push(v); } return (EUR_G = o);
+ }
+ function appLines(u, K){
+  K = K || Number(cfg.lineK) || 0; if(!K) try{ K = Number(window.TemplateConfig.get('ops.printerLineK', 1)) || 1; }catch(e){ K = 1; }
+  var o = [], i = 0, n, c, l, f = 0, def = [0x1B, 0x26, 3, 0x7C, 0x7C, 12].concat(eurG()), sc = function(v){ return Math.min(255, Math.round(v * K)); }, cp = function(m){ while(m-- > 0 && i < u.length) o.push(u[i++]); };
+  while(i < u.length){
+   c = u[i]; n = u[i + 1];
+   if(c === 0x1B){
+    if(n === 0x40){ cp(2); f = 0; if(cfg.cp === 'cp858') Array.prototype.push.apply(o, def); }
+    else if(n === 0x33 || n === 0x4A){ o.push(c, n, sc(u[i + 2])); i += 3; }
+    else if(n === 0x32) cp(2);
+    else if(n === 0x26){ l = 5; for(var q = u[i + 3]; q <= u[i + 4]; q++) l += 1 + u[i + l] * u[i + 2]; cp(l); }
+    else { if(n === 0x4D) f = u[i + 2] & 1; cp(3); }
+   } else if(c === 0x1D){
+    if(n === 0x76) cp(8 + (u[i + 4] + u[i + 5] * 256) * (u[i + 6] + u[i + 7] * 256)); else if(n === 0x28) cp(5 + u[i + 3] + u[i + 4] * 256); else cp(n === 0x56 && u[i + 2] > 1 ? 4 : 3);
+   } else if(c === 0x1C) cp(2);
+   else if(c === 0xD5 && cfg.cp === 'cp858'){ if(f) o.push(0x45); else o.push(0x1B, 0x25, 1, 0x7C, 0x1B, 0x25, 0); i++; }
+   else cp(1);
+  }
+  return Uint8Array.from(o);
+ }
+ window.bpRcLines = appLines;
  async function doSend(u8){
- if(cfg.transport === 'app'){ await ensureConn(); await appPrint(u8); paint(); return; }
+ if(cfg.transport === 'app'){ await ensureConn(); try{ u8 = appImg() ? window.bpRcImage(u8) : appLines(u8); }catch(e){ try{ bpWarn(e); }catch(x){} } await appPrint(u8); paint(); return; }
  if(cfg.transport === 'rawbt'){ /* RawBT TESTO: prima WebSocket in background, poi intent come fallback */
  await window.bpRawbtDeliver(u8);
  return;
