@@ -7,7 +7,7 @@ function get(){ try{ var a=JSON.parse(localStorage.getItem(K)||'[]'); return Arr
 function set(a){ try{ localStorage.setItem(K,JSON.stringify(a)); }catch(e){} }
 function base(a,b){ return ((typeof catRank==='function')?catRank(a)-catRank(b):0)||String(a).localeCompare(String(b),'it'); }
 window.bpCatCmp=function(a,b){
- var o=get(); if(!o.length) return base(a,b);
+ var o=get(); if(!o.length||(window.bpLayoutApi&&bpLayoutApi.manual&&bpLayoutApi.manual())) return base(a,b);/* b38.450: l'ordine condiviso vince su quello del dispositivo */
  var i=o.indexOf(a), j=o.indexOf(b);
  if(i>=0&&j>=0) return i-j; if(i>=0) return -1; if(j>=0) return 1; return base(a,b);
 };

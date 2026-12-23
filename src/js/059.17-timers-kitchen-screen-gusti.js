@@ -748,6 +748,12 @@
  function allSecs(){ return orderSecs(_ingSections('altro', ingUnique(getAllKnownIngredients()))); }
  window.bpLayoutApi = {
  status: function(){ return remote; },
+ /* b38.450: ordine e visibilita' delle categorie (pannello di Nuovo) */
+ can: function(){ return isMgr(); },
+ manual: function(){ return C.catMode === 'manual'; },
+ cats: function(){ var l = ((raw && raw.length) ? raw : allMenu).filter(function(p){ return p.active !== false; }); return orderedCats(l).map(function(c){ return {n: c, off: !!(C.hideCat && C.hideCat[c]), q: l.filter(function(p){ return (p.category || 'Menu') === c; }).length}; }); },
+ setCats: function(list){ if(!isMgr()) return false; C.catMode = 'manual'; C.catOrder = list.map(function(x){ return x.n; }); C.hideCat = {}; list.forEach(function(x){ if(x.off) C.hideCat[x.n] = 1; }); catPos = null; return saveCfg(); },
+ resetCats: function(){ if(!isMgr()) return false; C.catMode = 'default'; C.catOrder = []; C.hideCat = {}; catPos = null; return saveCfg(); },
  hideIng: function(name){ if(!isMgr()) return false; C.ingHide = C.ingHide || {}; C.ingHide[ingNorm(name)] = {n: name, t: Date.now()}; return saveCfg(); },
  restoreIng: function(k){ if(!isMgr()) return false; if(C.ingHide) delete C.ingHide[k]; return saveCfg(); },
  hiddenIng: function(){ var h = C.ingHide || {}; return Object.keys(h).map(function(k){ return {k: k, n: (h[k] && h[k].n) || k}; }); },
