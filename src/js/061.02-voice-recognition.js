@@ -331,14 +331,14 @@ try{
  };
  async function geminiTranscribe(b64, mime, lg){
  var k = key(); if(!k) throw new Error('Gemini API key mancante · ⚙️ AI');
- var good0 = ''; try{ good0 = localStorage.getItem('bp_gemini_model_ok') || ''; }catch(e){} var models = good0 ? [good0].concat(GEM_FALLBACK_MODELS.filter(function(x){ return x !== good0; })) : await getAvailableGeminiModels(k), mm = gemAudioMime(mime), last = '';
+ var models = await getAvailableGeminiModels(k), mm = gemAudioMime(mime), last = '';
  var prompt = 'Transcribe this audio exactly as spoken. Speaker language hint: ' + (lg.indexOf('ar') === 0 ? 'Egyptian Arabic (may include Italian food names)' : 'Italian (may include Arabic words)') + '. It is a pizzeria phone/counter order: pizza names, extras, quantities, street names, phone numbers. Keep each word in the language it was spoken; write Italian dish names in Latin letters; write numbers and phone numbers as digits. Output ONLY the transcript text, nothing else.';
- for(var i = 0; i < Math.min(2, models.length); i++){
+ for(var i = 0; i < Math.min(4, models.length); i++){
  try{
  var r = await gemFetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + encodeURIComponent(k),
- {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({contents: [{role: 'user', parts: [{text: prompt}, {inlineData: {mimeType: mm, data: b64}}]}], generationConfig: {maxOutputTokens: 2048, temperature: 0, thinkingConfig: {thinkingLevel: 'low'}}})}, 12000);
+ {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({contents: [{role: 'user', parts: [{text: prompt}, {inlineData: {mimeType: mm, data: b64}}]}], generationConfig: {maxOutputTokens: 2048, thinkingConfig: {thinkingLevel: 'low'}}})}, 12000);
  var d = await r.json();
- if(d && d.error){ last = String(d.error.message || d.error); if(/api key/i.test(last)) throw new Error(last); continue; }
+ if(d && d.error){ last = String(d.error.message || d.error); if(/api key/i.test(last)) throw new Error(last); try{ gemCool(models[i]); }catch(e){} continue; }
  var parts = (((d.candidates || [])[0] || {}).content || {}).parts || [], t = parts.map(function(p){ return p.text || ''; }).join(' ').trim();
  if(t){ try{ localStorage.setItem('bp_gemini_model_ok', models[i]); }catch(e){} return t.replace(/^["“”«»]+|["“”«»]+$/g, ''); }
  }catch(e){ last = e.message || String(e); if(/api key|chiave/i.test(last)) throw e; }

@@ -41,7 +41,7 @@
  }
  var PROMPT = 'Sei un assistente contabile di una pizzeria. Leggi questo scontrino o fattura di acquisto (la foto può essere ruotata). Rispondi SOLO con JSON: {"store":"nome negozio","date":"YYYY-MM-DD oppure vuoto","total":numero,"lines":[{"name":"nome leggibile dell\'articolo in italiano (espandi le abbreviazioni)","qty":numero (confezioni o pezzi; per articoli venduti a peso: i kg),"unit":"pz|kg|lt","line_total":importo in euro della riga già moltiplicato per la quantità,"pack_g":numero oppure null (grammi o ml di UNA confezione SOLO se scritti sullo scontrino, es. 160 per «tonno 160g»)}]}. Nelle righe con «Cad X Pz. N» sotto l’articolo: qty = N, line_total = il prezzo scritto a destra dell’articolo (NON ricalcolare). La data può essere GG-MM-AAAA. Include le righe di sconto con importo negativo. Ignora pagamento, resto, IVA, buoni pasto, dati fiscali. Decimali col punto.';
  function key(){ var k = ''; try{ k = (document.getElementById('geminiApiKey') || {}).value || ''; }catch(e){} return (k || ls('bp_gemini_key') || '').trim(); }
- function models(){ try{ if(typeof GEM_FALLBACK_MODELS !== 'undefined' && GEM_FALLBACK_MODELS.length) return GEM_FALLBACK_MODELS.slice(0, 3); }catch(e){} return ['gemini-flash-latest', 'gemini-2.5-flash']; }
+ function models(){ try{ if(typeof GEM_FALLBACK_MODELS !== 'undefined' && GEM_FALLBACK_MODELS.length) return GEM_FALLBACK_MODELS.slice(); }catch(e){} return ['gemini-flash-latest', 'gemini-3.5-flash-lite']; }
  function parse(txt){
   var s = String(txt || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
   try{ return JSON.parse(s); }catch(e){}
@@ -49,8 +49,8 @@
  }
  /* b38.294: سباق بين موديلات Gemini (الأول اللي يرجّع نتيجة صحيحة يكسب) بدل الجرّب واحد ورا التاني */
  function askOne(m, k, b64, sig){
-  var gc = {responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 3072};
-  if(/2\.5|flash-latest|flash-lite-latest/i.test(m) && !/pro/i.test(m)) gc.thinkingConfig = {thinkingBudget: 0};
+  var gc = {responseMimeType: 'application/json', maxOutputTokens: 4096};
+  gc.thinkingConfig = {thinkingLevel: /lite/.test(m) ? 'minimal' : 'low'}; /* b38.444 */
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(k), {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: sig,
    body: JSON.stringify({contents: [{role: 'user', parts: [{text: PROMPT}, {inlineData: {mimeType: 'image/jpeg', data: b64}}]}], generationConfig: gc})})
    .then(function(r){ return r.json().then(function(d){ return {r: r, d: d}; }); })
@@ -64,7 +64,7 @@
  }
  function ask(b64){
   var k = key(); if(!k) return Promise.reject(new Error('Manca la chiave Gemini: inseriscila in ⚙️ AI (o attiva il proxy) e riprova.'));
-  var base = models(), ms = base.concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']).filter(function(m, i, a){ return a.indexOf(m) === i; }).slice(0, 5);
+  var base = models(), ms = base.concat(['gemini-flash-latest', 'gemini-flash-lite-latest']).filter(function(m, i, a){ return a.indexOf(m) === i; }).slice(0, 5);
   var ac = new AbortController(), delays = [0, 0, 1200, 2500, 4000];
   return new Promise(function(res, rej){
    var left = ms.length, last = '', done = false, tm = [];
