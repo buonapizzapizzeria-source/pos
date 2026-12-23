@@ -669,3 +669,6 @@ Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri s
 
 ## b38.437 (2026-12-22)
 عجين النهاردة وتشيك الصبح والليل (402-bpcheck) + إصلاح خانات رد جيميناي.
+
+## b38.438 (2026-12-22)
+مؤقت الفرن بالمنبه العالي (403-bpfornotimer).
