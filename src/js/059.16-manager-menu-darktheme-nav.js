@@ -378,6 +378,7 @@
  var ORD_KEY = 'bp_tile_order_v1';
  function ordLoad(){ try{ var o = JSON.parse(localStorage.getItem(ORD_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
  function bpIsMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ window.bpTopList = topList;
  function applyOrder(list, key){
  return list; /* v81: الترتيب بقى من إعدادات المدير المتزامنة (sortMenu / C.prodOrder) */
  var arr = ordLoad()[key]; if(!arr || !arr.length) return list;

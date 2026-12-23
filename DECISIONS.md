@@ -678,3 +678,6 @@ Ordini su telefono: due righe + pannello Filtri, ricerca nome/via/numero, giri s
 
 ## b38.440 (2026-12-22)
 إصلاح: الأوردر الذكي كان بيفتح ويقفل لوحده.
+
+## b38.441 (2026-12-22)
+صفحة Nuovo الجديدة: صنف في الإيد، البيتزا بتتعمل قدامك، metà metà وsenza/extra من غير نوافذ.

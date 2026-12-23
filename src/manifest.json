@@ -3037,7 +3037,8 @@
     "css/402-bpcheckcss.css",
     "css/403-bpfornotimercss.css",
     "css/404-bpsmartcss.css",
-    "css/405-bpmicallcss.css"
+    "css/405-bpmicallcss.css",
+   "css/406-bpnuovocss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3136,6 +3137,7 @@
     "js/403-bpfornotimer.js",
     "js/404-bpsmart.js",
     "js/405-bpmicall.js",
+    "js/406-bpnuovo.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",
