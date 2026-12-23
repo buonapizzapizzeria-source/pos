@@ -200,7 +200,10 @@ function matchIn(q, names, aliases){
   var k = key(); if(!k) throw new Error('nokey');
   var loc = !rawQuery && TPL_CITY_RE.test(q);
   async function call(comp){
-   var viaP = async function(){ return (await window.bpGeoPlaces(q, k, areaBox())).map(parseRes).map(function(r){ if(r.num && r.route) r.street = true; return r; }).slice(0, 5); };
+   /* b38.457: chiave limitata al sito = prima il nostro server (funzione «geocode», chiave sua), poi Places */
+   var viaP = async function(){
+    if(window.bpAddrInfo){ var d = await window.bpAddrInfo(q); if(d) return d.found ? [{formatted: [d.route, d.num, d.town].filter(Boolean).join(', '), lat: Number(d.lat), lng: Number(d.lng), comune: d.town, num: !!d.num, route: d.route, street: !!d.route, partial: false, srv: true}] : []; }
+    return (await window.bpGeoPlaces(q, k, areaBox())).map(parseRes).map(function(r){ if(r.num && r.route) r.street = true; return r; }).slice(0, 5); };
    if(refKey()) return viaP();
    var u = 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(q) + '&components=' + encodeURIComponent(comp) + '&language=it&region=it'
     + (C.lat || C.lng ? '&bounds=' + (C.lat - 0.08) + ',' + (C.lng - 0.12) + '|' + (C.lat + 0.08) + ',' + (C.lng + 0.12) : '') + '&key=' + encodeURIComponent(k);
@@ -219,6 +222,8 @@ function matchIn(q, names, aliases){
  }
  async function ensureHome(){
   if(home) return home;
+  var sl = [Number(TemplateConfig.get('restaurant.shopLat', 0)), Number(TemplateConfig.get('restaurant.shopLng', 0))]; if(!sl[0] || !sl[1]) try{ sl = (JSON.parse(localStorage.getItem('bp_shop_ll') || 'null') || {}).ll || []; }catch(e){ sl = []; }
+  if(Number(sl[0]) && Number(sl[1])){ home = {lat: Number(sl[0]), lng: Number(sl[1])}; C = {lat: home.lat, lng: home.lng}; return home; }
   var r = await geocode(HOME_Q, true);
   home = r[0] ? {lat: r[0].lat, lng: r[0].lng} : {lat: C.lat, lng: C.lng}; C = {lat: home.lat, lng: home.lng};
   return home;
@@ -399,7 +404,7 @@ function matchIn(q, names, aliases){
    try{
     var r0 = list[0], tciv = String(splitCivic(v.split(',')[0]).civ || '').toLowerCase().replace(/[^a-z0-9]/g, ''), rciv = (String(r0.formatted || '').match(/,\s*(\d+\s*[a-z]?(?:\s*\/\s*\w+)?)\s*,/i) || ['', ''])[1].toLowerCase().replace(/[^a-z0-9]/g, '');
     var autoF = true; try{ if(typeof bpTplGet === 'function') autoF = bpTplGet('ops.addressAutoFormat', true) !== false; }catch(x){}
-    if(autoF && r0.num && TPL_CITY_RE.test(r0.comune || '') && document.activeElement !== inp && (!tciv || tciv === rciv)){
+    if(autoF && !r0.srv && r0.num && TPL_CITY_RE.test(r0.comune || '') && document.activeElement !== inp && (!tciv || tciv === rciv)){
      var nv = short(r0.formatted);
      if(nv && nv !== inp.value){ inp.value = nv; lastVal = nv; skipUntil = Date.now() + 600; try{ inp.dispatchEvent(new Event('change', {bubbles: true})); }catch(x){} }
     }
@@ -486,6 +491,19 @@ function matchIn(q, names, aliases){
   ord.forEach(function(x){ tu += Du[last][x + 1]; td += Di[last][x + 1]; last = x + 1; }); tu += Du[last][0]; td += Di[last][0];
   return {order: ord, km: td / 1000, min: tu / 60};
  }
+ /* C) senza Google: matrice Mapbox (token gia' in uso per la mappa) oppure OSRM; stesso calcolo in locale */
+ async function freeOpt(h, pts){
+  var co = [h].concat(pts).map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';'), t = '', U = [], err; try{ t = TemplateConfig.get('maps.mapboxToken', '') || localStorage.getItem('bp_mapbox_token') || ''; }catch(e){}
+  if(/^pk\./.test(t) && pts.length < 25) U.push('https://api.mapbox.com/directions-matrix/v1/mapbox/driving/' + co + '?annotations=duration,distance&access_token=' + encodeURIComponent(t));
+  U.push('https://router.project-osrm.org/table/v1/driving/' + co + '?annotations=duration,distance');
+  for(var u = 0; u < U.length; u++) try{
+   var r = await bpFetchT(U[u]), j = JSON.parse(r.bpText); if(!r.ok || j.code !== 'Ok' || !j.durations || !j.distances) throw new Error(j.message || j.code || 'HTTP ' + r.status);
+   var big = function(m){ return m.map(function(row){ return row.map(function(v){ return v == null ? 1e7 : v; }); }); }, Du = big(j.durations), Di = big(j.distances), ord = tspM(Du.map(function(row, a){ return row.map(function(v, b){ return v + Di[a][b] * 0.001; }); })), tu = 0, td = 0, last = 0;
+   ord.concat([-1]).forEach(function(x){ tu += Du[last][x + 1]; td += Di[last][x + 1]; last = x + 1; }); if(tu >= 1e7) throw new Error('nessuna strada');
+   return {order: ord, km: td / 1000, min: tu / 60};
+  }catch(e){ err = e; console.warn('[bp] matrice libera', e); }
+  throw err;
+ }
  function info(){
   var i = $('bpRouteInfo'); if(i) return i;
   var l = $('routeStopsList'); if(!l) return null;
@@ -502,25 +520,27 @@ function matchIn(q, names, aliases){
    var stops = ids.map(function(id){ return orders.find(function(o){ return o.id === id; }); }).filter(function(o){ return o && o.address; });
    var noAddr = ids.filter(function(id){ return !stops.some(function(o){ return o.id === id; }); });
    if(stops.length < 2){ say('warn', bi('Servono almeno 2 consegne con indirizzo per ottimizzare il giro.', 'يلزم توصيلتان على الأقل بعنوان لترتيب خط التوصيل.')); return; }
-   if(!key()){ say('warn', bi('🗺️ Chiave Google Maps mancante: chiedi al responsabile.', '🗺️ مفتاح Google Maps ناقص: اسأل المسؤول.')); return; }
    say('info', bi('⏳ Calcolo il giro più breve sulle strade reali…', '⏳ جارٍ حساب أقصر خط توصيل على الطرق الفعلية…'));
-   var h = await ensureHome(), pts = [], missing = [];
+   var h = await ensureHome(), pts = [], missing = [], ge = '';
    for(var i = 0; i < stops.length; i++){
-    var r; try{ r = await geocode(stops[i].address); }catch(eq){ var emq = String(eq && eq.message); if(emq === window.bpGq.MSG || /timeout|fetch|network|abort/i.test(emq)){ missing.push(stops[i]); continue; } throw eq; }
+    /* b38.457: il punto gia' salvato sull'ordine (lo stesso che vede il cliente) vince su tutto */
+    var sLa = Number(stops[i].dest_lat), sLn = Number(stops[i].dest_lng), nd0 = null; try{ nd0 = bpNavDest(stops[i]); }catch(e){} if((!nd0 || !nd0.bad) && sLa && sLn){ pts.push({lat: sLa, lng: sLn, o: stops[i]}); continue; }
+    var r; try{ r = await geocode(stops[i].address); }catch(eq){ ge = String(eq && eq.message || eq); console.warn('[bp] giro geocode', eq); missing.push(stops[i]); continue; }
     var g = r.filter(function(x){ return x.street; })[0] || r[0];
     if(g) pts.push({lat: g.lat, lng: g.lng, o: stops[i]}); else missing.push(stops[i]);
    }
-   if(pts.length < 2){ say('warn', window.bpGq.blocked() ? bi('🔒 ' + window.bpGq.MSG + ': non riesco a localizzare gli indirizzi non ancora in memoria.', '🔒 انتهت حصة جوجل اليوم: لا أستطيع تحديد العناوين غير المحفوظة مسبقاً.') : bi('Non riesco a localizzare abbastanza indirizzi su Google Maps.', 'لم أستطع تحديد عدد كافٍ من العناوين على Google Maps.')); return; }
-   var res, how, howAr, err1 = '';
-   try{ res = await routesOpt(h, pts); how = '🛣️ strade reali e sensi unici (Google Routes)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (Google Routes)'; }
+   if(pts.length < 2){ say('warn', window.bpGq.blocked() ? bi('🔒 ' + window.bpGq.MSG + ': non riesco a localizzare gli indirizzi non ancora in memoria.', '🔒 انتهت حصة جوجل اليوم: لا أستطيع تحديد العناوين غير المحفوظة مسبقاً.') : bi('Non trovo la posizione di: ' + missing.map(function(o){ return '#' + o.id; }).join(', ') + (ge ? ' (' + esc2(ge) + ')' : ''), 'مش لاقي مكان: ' + missing.map(function(o){ return '#' + o.id; }).join(', ') + (ge ? ' (' + esc2(ge) + ')' : ''))); return; }
+   var res, how, howAr, err1 = '', free = 0;
+   try{ if(!key()) throw new Error('nokey'); res = await routesOpt(h, pts); how = '🛣️ strade reali e sensi unici (Google Routes)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (Google Routes)'; }
    catch(e1){
     err1 = String(e1 && e1.message || e1); console.warn('[bp] computeRoutes', e1);
-    try{ res = await matrixOpt(h, pts); how = '🛣️ strade reali e sensi unici (matrice Google + tutte le combinazioni)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (مصفوفة Google)'; }
+    try{ if(!key()) throw new Error('nokey'); res = await matrixOpt(h, pts); how = '🛣️ strade reali e sensi unici (matrice Google + tutte le combinazioni)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (مصفوفة Google)'; }
     catch(e2){
      console.warn('[bp] computeRouteMatrix', e2);
+     try{ res = await freeOpt(h, pts); how = '🛣️ strade reali e sensi unici'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة'; free = 1; }catch(e3){
      var ord = tsp(h, pts), tot = 0, last = h; ord.forEach(function(ix){ tot += hav(last, pts[ix]); last = pts[ix]; }); tot += hav(last, h);
      res = {order: ord, km: tot * 1.3, min: tot * 1.3 / 30 * 60}; how = '⚠️ stima in linea d\'aria (Routes API non risponde: ' + esc2(err1) + ')'; howAr = '⚠️ تقدير بخط مستقيم (Routes API لا تستجيب: ' + esc2(err1) + ')';
-     err1 = '';
+     err1 = ''; }
     }
    }
    if(selectedRouteOrderIds.slice().sort().join(',') !== startKey){ say('info', bi('Il giro è cambiato durante il calcolo: tocca di nuovo «Ottimizza».', 'الخط اتغير أثناء الحساب: دوس «ترتيب» تاني.')); return; }
@@ -528,7 +548,7 @@ function matchIn(q, names, aliases){
    selectedRouteOrderIds = newIds;
    try{ renderOrders(); }catch(e){}
    say(how.indexOf('⚠️') === 0 ? 'warn' : 'ok', bi('⚡ Giro ottimizzato: <b>' + res.km.toFixed(1).replace('.', ',') + ' km</b> · circa <b>' + Math.round(res.min) + ' min</b> (andata e ritorno, senza soste) · ' + how, '⚡ تم ترتيب الجولة: <b>' + res.km.toFixed(1).replace('.', ',') + ' كم</b> · حوالي <b>' + Math.round(res.min) + ' دقيقة</b> (ذهاب وعودة بدون توقف) · ' + howAr)
-    + (err1 ? '<br><small style="opacity:.75">' + bpL('computeRoutes non disponibile (' + esc2(err1) + '): usata la matrice.', 'computeRoutes غير متاح، تم استخدام المصفوفة.') + '</small>' : '')
+    + (free ? '<br><small style="opacity:.75">' + bpL('Senza Google: ', 'من غير جوجل: ') + (err1 === 'nokey' ? bpL('su questo dispositivo manca la chiave', 'المفتاح مش محطوط على الجهاز ده') : esc2(err1)) + (/permission|blocked|not authorized|denied|has not been used|disabled/i.test(err1) ? bpL('. In Google Cloud abilita «Routes API» per la chiave.', '. في Google Cloud فعّل «Routes API» للمفتاح.') : '') + '</small>' : err1 ? '<br><small style="opacity:.75">' + bpL('computeRoutes non disponibile (' + esc2(err1) + '): usata la matrice.', 'computeRoutes غير متاح، تم استخدام المصفوفة.') + '</small>' : '')
     + (missing.length ? '<br>' + bpL('⚠️ Non localizzati (messi in fondo): ', '⚠️ غير محدَّدة (وُضعت في النهاية): ') + missing.map(function(o){ return '#' + o.id; }).join(', ') : '')
     + '<br><span style="opacity:.8">' + bpL('Ordinato per percorso, non per orario di consegna. Ora «Apri Giro su Google Maps» usa questo ordine.', 'الترتيب حسب المسار وليس حسب موعد التسليم. سيستخدم زر «افتح الجولة في خرائط Google» هذا الترتيب الآن.') + '</span>');
   }catch(e){ console.warn('[bp] ottimizza', e); var em = String(e && e.message || e), eb = errBi(em); say('warn', bi('⚠️ Ottimizzazione non riuscita: ' + esc2(em), '⚠️ تعذّر ترتيب خط التوصيل: ' + esc2(em)) + (eb.indexOf('Controllo non riuscito') < 0 ? '<br>' + eb : '')); }
