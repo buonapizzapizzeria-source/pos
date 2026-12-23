@@ -196,6 +196,7 @@ html body #bpNv .nv-hf .nv-cus:not(#_){min-height:50px;justify-content:center;pa
 #ssRoot.bp-nvc .menu78{display:none!important}
 @media not all and (min-width:900px) and (orientation:landscape) and (min-height:561px){#bpNv.fold:not(.pick):has(.nv-opt>.nv-cus) .nv-opt{display:flex}#bpNv.fold:not(.pick):has(.nv-opt>.nv-cus) .nv-opt>:not(.nv-cus):not(#_):not(#_){display:none!important}}
 html body #bpNv .nv-opt .nv-cus:not(#_):not(#_){height:auto!important;min-height:48px!important}
+#bpNv .nv-ti .nv-px{width:56px;height:52px;display:grid;place-items:center;font-size:32px;line-height:1;overflow:hidden;border-radius:12px;pointer-events:none}#bpNv .nv-ti .nv-px img,#bpNv .nv-ti .nv-px canvas{width:100%!important;height:100%!important;object-fit:contain}
 /* b38.441 · Nuovo: la pizza si prepara davanti a te (strati, pezzi, mano) */
 @property --nva{syntax:'<angle>';inherits:false;initial-value:470deg}
 @property --nvb{syntax:'<number>';inherits:false;initial-value:1}
