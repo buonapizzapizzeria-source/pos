@@ -235,7 +235,7 @@
  D.addEventListener('click', function(e){ var p = root && $1('.nv-pop'); if(p && !p.hidden && !root.contains(e.target)) p.hidden = true; }, true);
 
  /* ---------- voce: il microfono e' quello di sempre, qui si vede il testo ---------- */
- var vt = 0; function voice(){ var m = id('bpmMic'), on = !!m && m.classList.contains('on'), q = id('bpmQ'), v = $1('.nv-vo'); if(!v) return; var b0 = $1('.nv-mic'); b0.classList.toggle('on', on); if(on){ var tx = (q && q.value || '').trim(), h = '<i></i><i></i><i></i><i></i><i></i><b>' + (tx ? esc(tx) : L('Ti ascolto…', 'سامعك…')) + '</b>'; if(v.__h !== h){ if(v.querySelector('b') && v.__h) v.querySelector('b').textContent = tx || L('Ti ascolto…', 'سامعك…'); else v.innerHTML = h; v.__h = h; } } else v.__h = ''; v.hidden = !on; }
+ var vt = 0; function voice(){ var m = id('bpmMic'), on = !!m && m.classList.contains('on'), q = id('bpmQ'), v = $1('.nv-vo'); if(!v) return; var b0 = $1('.nv-mic'); if(b0.classList.contains('on') !== on) b0.classList.toggle('on', on); if(on){ var tx = (q && q.value || '').trim(), h = '<i></i><i></i><i></i><i></i><i></i><b>' + (tx ? esc(tx) : L('Ti ascolto…', 'سامعك…')) + '</b>'; if(v.__h !== h){ if(v.querySelector('b') && v.__h) v.querySelector('b').textContent = tx || L('Ti ascolto…', 'سامعك…'); else v.innerHTML = h; v.__h = h; } } else v.__h = ''; if(v.hidden === on) v.hidden = !on; }
 
  /* ---------- agganci ---------- */
  function vis(){ var t = id('newTab'); return !!t && !t.classList.contains('hidden') && !!root && root.getClientRects().length > 0; }
