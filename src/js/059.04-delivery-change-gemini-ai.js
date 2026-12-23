@@ -315,9 +315,12 @@ function blobToBase64(blob){
 /* v54: modelli FISSI (niente piu' scoperta dinamica, che pescava gemini-2.5-pro => errore "no longer available to new users").
    Principale: gemini-2.5-flash (veloce). Fallback automatico, solo se serve: gemini-3.1-pro-preview. */
 const GEM_PREFERRED_MODEL = 'gemini-3.8-flash'; /* v127: Google: «gemini-2.5-flash non è più disponibile ai nuovi utenti → usa gemini-3.8-flash» */
-const GEM_FALLBACK_MODEL = 'gemini-3.1-pro-preview';
+const GEM_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
 const GEM_LITE_MODEL = 'gemini-3.5-flash-lite'; /* v125: quota separata e più alta: se flash è in 429, lite risponde */
-const GEM_FALLBACK_MODELS = [GEM_PREFERRED_MODEL, 'gemini-flash-latest', GEM_LITE_MODEL, 'gemini-2.5-flash', GEM_FALLBACK_MODEL]; /* i 2.5 restano come ripiego per i vecchi progetti */
+/* b38.444: via i modelli che non rispondono piu' (2.5-flash chiuso, 3.1-pro senza quota). Quattro famiglie separate: se una e' piena si passa subito all'altra */
+const GEM_FALLBACK_MODELS = [GEM_PREFERRED_MODEL, GEM_LITE_MODEL, 'gemini-3.6-flash', GEM_FALLBACK_MODEL, 'gemini-flash-latest'];
+const __gemCool = {}; /* modello occupato: per un minuto va in fondo alla fila */
+function gemCool(m, ms){ __gemCool[m] = Date.now() + (ms || 60000); }
 try{ localStorage.removeItem('bp_gemini_models_v53'); var __okm = localStorage.getItem('bp_gemini_model_ok'); if(__okm && GEM_FALLBACK_MODELS.indexOf(__okm) < 0) localStorage.removeItem('bp_gemini_model_ok'); }catch(e){}
 const GEM_BAD_MODEL_RE = /image|tts|live|embedding|imagen|veo|audio|robotics|computer-use|omni|lyria|learnlm|gemma|aqa|customtools|-exp|exp-/i;
 const __gemDead = new Set();
@@ -335,13 +338,15 @@ function gemFetch(url, opts, timeoutMs){
  return Promise.race([fetch(url, Object.assign({}, opts, { signal: ctl.signal })), timeout]).finally(() => clearTimeout(timer));
 }
 
+function gemL(it, ar){ return window.bpL ? window.bpL(it, ar) : it; }
+function gemRetryLast(){ const p = window.__gemLast; if(!p || __gemBusy) return; analyzeMediaOrTextWithGemini(Object.assign({}, p), (el('geminiApiKey')?.value || localStorage.getItem('bp_gemini_key') || '')); }
+document.addEventListener('click', e => { if(e.target && e.target.closest && e.target.closest('.gem-re')) gemRetryLast(); }); /* anche nella copia del messaggio dentro «Ordine intelligente» */
 async function getAvailableGeminiModels(apiKey){
  /* v54: lista fissa [gemini-2.5-flash, gemini-3.1-pro-preview]. Nessuna chiamata a /models, nessun gemini-2.5-pro. */
  let list = GEM_FALLBACK_MODELS.filter(m => !__gemDead.has(m));
  if(!list.length){ __gemDead.clear(); list = GEM_FALLBACK_MODELS.slice(); }
- const good = localStorage.getItem('bp_gemini_model_ok');
- if(good && list.includes(good)) list = [good, ...list.filter(m => m !== good)]; // ultimo modello funzionante = primo tentativo
- return list;
+ const now = Date.now(), busy = m => (__gemCool[m] || 0) > now; /* b38.444: prima i modelli liberi, poi quelli appena risultati occupati */
+ return list.filter(m => !busy(m)).concat(list.filter(busy).sort((a, b) => __gemCool[a] - __gemCool[b]));
 }
 
 function gemAudioMime(m){
@@ -614,7 +619,7 @@ async function gemCallModel(model, apiKey, parts, timeoutMs){
  for(let attempt = 1; attempt <= 3; attempt++){
  let resp, data;
  try{
- const body = { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: GEM_TEMPERATURE, maxOutputTokens: 4096 } };
+ const body = { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096 } }; /* b38.444: temperature tolta, i modelli nuovi non la usano */
  if(__gemSys) body.systemInstruction = { parts: [{ text: __gemSys }] };
  if(schemaOn) body.generationConfig.responseSchema = GEM_SCHEMA;
  if(thinkOn) body.generationConfig.thinkingConfig = __thinkCfg; // v53: zero ragionamento = risposta immediata
@@ -624,7 +629,8 @@ async function gemCallModel(model, apiKey, parts, timeoutMs){
  }catch(e){
  lastMsg = e.message || 'Errore di rete';
  if(typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, kind: 'fatal', msg: 'Nessuna connessione internet.' };
- if(attempt < 3){ await waitMs(700 * attempt); continue; }
+ if(/^Timeout/.test(lastMsg)){ gemCool(model); return { ok: false, kind: 'next', msg: lastMsg }; } /* b38.444: niente seconda attesa sullo stesso modello lento */
+ if(attempt < 2){ await waitMs(500); continue; }
  return { ok: false, kind: 'next', msg: lastMsg };
  }
 
@@ -651,11 +657,11 @@ async function gemCallModel(model, apiKey, parts, timeoutMs){
  if(code === 429){
  const mm = det.match(/"retryDelay":"([\d.]+)s"/);
  const delay = mm ? Number(mm[1]) * 1000 : null;
- if(delay !== null && delay <= 8000 && attempt < 2){ await waitMs(delay + 300); continue; }
+ gemCool(model, Math.max(delay || 0, 60000)); /* b38.444: subito il prossimo modello */
  return { ok: false, kind: 'quota', msg: lastMsg };
  }
  if(code >= 500){
- if(attempt < 3){ await waitMs(1000 * attempt); continue; }
+ gemCool(model); /* b38.444: sovraccarico = subito il prossimo modello, senza ritentare qui */
  return { ok: false, kind: 'next', msg: lastMsg };
  }
  return { ok: false, kind: 'next', msg: lastMsg };
@@ -826,7 +832,7 @@ function gemTrimPrompt(p, type){
 function gemHasContent(p){ return !!(p && (p.noOrder || (Array.isArray(p.items) && p.items.length) || p.customerName || p.address || p.phone)); }
 function gemRunHedged(models, apiKey, parts, timeoutMs, hedgeMs, onStart){
  return new Promise(resolve => {
- let next = 0, inflight = 0, done = false, lastErr = '', lastKind = '', emptyRes = null, hedgeT = null, errs = [];
+ let next = 0, inflight = 0, done = false, lastErr = '', lastKind = '', emptyRes = null, hedgeT = null, errs = [], onlyQ = true;
  const finish = v => { if(done) return; done = true; clearTimeout(hedgeT); resolve(v); };
  const launch = () => {
  if(done || next >= models.length) return false;
@@ -840,7 +846,7 @@ function gemRunHedged(models, apiKey, parts, timeoutMs, hedgeMs, onStart){
  if(gemHasContent(r.parsed)){ finish({ parsed: r.parsed, model: m }); return; }
  emptyRes = r.parsed;
  }else{
- lastErr = r.msg; lastKind = r.kind; errs.push(((function(){ try{ return localStorage.getItem('bp_gemini_proxy') === '1' ? 'PROXY' : 'CHIAVE DIRETTA'; }catch(e){ return ''; } })()) + ' · ' + m + ': ' + String(r.msg || r.kind).slice(0, 160)); /* v125: errore reale di Google per ogni modello */
+ lastErr = r.msg; if(r.kind !== 'quota' && r.kind !== 'dead') onlyQ = false; lastKind = r.kind === 'fatal' ? 'fatal' : (onlyQ ? 'quota' : 'next'); errs.push(((function(){ try{ return localStorage.getItem('bp_gemini_proxy') === '1' ? 'PROXY' : 'CHIAVE DIRETTA'; }catch(e){ return ''; } })()) + ' · ' + m + ': ' + String(r.msg || r.kind).slice(0, 160)); /* v125: errore reale di Google per ogni modello */
  if(r.kind === 'fatal'){ finish({ error: { kind: 'fatal', msg: r.msg } }); return; }
  }
  if(!launch() && inflight === 0) finish(emptyRes ? { parsed: emptyRes } : { error: { kind: lastKind, msg: lastErr, detail: errs.join(' | ') } });
@@ -889,16 +895,21 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  }
 
  __gemSrcText = type === 'text' ? String(payloadObj.text || '') : '';
- const timeoutMs = type === 'audio' ? 60000 : 30000;
- const models = await getAvailableGeminiModels(apiKey);
+ const timeoutMs = type === 'audio' ? 60000 : (type === 'image' ? 25000 : 15000);
+ try{ window.__gemLast = type === 'text' ? null : Object.assign({}, payloadObj); }catch(e){}
  let parsed = null, lastError = '', lastKind = '', __gemDetail = '';
- const started = [];
  if(!__tick) __tick = setInterval(() => setVoiceMsg(`${__lbl} · ${Math.round((Date.now() - __t0) / 1000)}s`, ''), 1000);
- const hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 9000 : (type === 'image' ? 6500 : 4000), m => { /* b38.437: il secondo modello parte prima */
+ let hr = {};
+ for(let round = 0; round < 3; round++){ /* b38.444: se Google e' pieno, altri due giri da soli prima di dire di no */
+ const models = await getAvailableGeminiModels(apiKey), started = [];
+ hr = await gemRunHedged(models, apiKey, parts, timeoutMs, type === 'audio' ? 9000 : (type === 'image' ? 5000 : 3500), m => { /* b38.437: il secondo modello parte prima */
  started.push(m);
  __lbl = `⏳ ${modeLabel} con ` + started.map(x => `<strong>${esc(x)}</strong>`).join(' + ');
  setVoiceMsg(__lbl + '...', '');
  });
+ if(hr.parsed || !hr.error || hr.error.kind === 'fatal' || type === 'text' || Date.now() - __t0 > 45000) break;
+ if(round < 2){ __lbl = '⏳ ' + gemL('Google è occupato, riprovo da solo', 'جوجل زحمة، بحاول تاني لوحدي'); setVoiceMsg(__lbl + '...', ''); await waitMs(1500 * (round + 1)); }
+ }
  if(hr.parsed){
  parsed = hr.parsed;
  if(hr.model){ try{ localStorage.setItem('bp_gemini_model_ok', hr.model); }catch(e){ bpWarn(e); } }
@@ -910,6 +921,7 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  processSpokenOrder(el('voiceSmartInput').value.trim(), false);
  return;
  }
+ { const __e = new Error(lastKind === 'quota' ? gemL('Hai finito le letture gratuite di Google per ora.', 'خلصت قراءات جوجل المجانية دلوقتي.') : gemL('Google è molto occupato in questo momento.', 'جوجل زحمة جدًا دلوقتي.')); __e.gemBusy = lastKind !== 'fatal'; __e.gemDetail = (lastError || '') + (__gemDetail ? ' — ' + __gemDetail : ''); if(__e.gemBusy) throw __e; }
  if(lastKind === 'quota') throw new Error('Limite richieste Gemini raggiunto (quota). Riprova tra circa un minuto.' + (__gemDetail ? ' — Dettaglio Google: ' + __gemDetail : ''));
  throw new Error((lastError || 'Server AI momentaneamente occupato. Riprova.') + (__gemDetail ? ' — Dettaglio Google: ' + __gemDetail : ''));
  }
@@ -968,7 +980,11 @@ async function analyzeMediaOrTextWithGemini(payloadObj, apiKey){
  if(payloadObj && payloadObj.type === 'image'){
  el('orderImgStatus').textContent = '❌ Errore lettura foto: ' + e.message;
  }
- setVoiceMsg('❌ Errore AI: ' + esc(e.message), 'error');
+ if(e.gemBusy){ /* b38.444: messaggio corto, la foto resta, un tocco per riprovare; i dettagli tecnici stanno chiusi */
+ const __img = payloadObj && payloadObj.type === 'image', __re = !!window.__gemLast;
+ setVoiceMsg('⚠️ <b>' + esc(e.message) + '</b> ' + (__re ? (__img ? gemL('La foto è ancora qui.', 'الصورة لسه موجودة.') : gemL('L\'audio è ancora qui.', 'التسجيل لسه موجود.')) + '<br><button type="button" class="gem-re">🔁 ' + gemL('Riprova', 'جرّب تاني') + '</button>' : '') + '<details class="gem-dt"><summary>' + gemL('Dettagli', 'تفاصيل') + '</summary><small dir="ltr">' + esc(e.gemDetail || '') + '</small></details>', 'error');
+ if(__img) el('orderImgStatus').textContent = '⚠️ ' + e.message;
+ } else setVoiceMsg('❌ Errore AI: ' + esc(e.message), 'error');
  }finally{
  if(__tick) clearInterval(__tick);
  __gemBusy = false;

@@ -66,7 +66,7 @@ function modelList(){
   function add(m){ if(m && l.indexOf(m) < 0) l.push(m); }
   try{ add(localStorage.getItem('bp_gemini_model_ok')); }catch(e){}
   try{ if(typeof GEM_FALLBACK_MODELS !== 'undefined') GEM_FALLBACK_MODELS.forEach(add); }catch(e){}
-  if(!l.length){ add('gemini-2.5-flash'); add('gemini-3.1-pro-preview'); }
+  if(!l.length){ add('gemini-3.5-flash-lite'); add('gemini-3.8-flash'); }
   return l;
 }
 function withTimeout(p, ms){
@@ -85,16 +85,17 @@ async function gem(text, d){
       resp = await withTimeout(fetch('https://generativelanguage.googleapis.com/v1beta/models/' + ms[i] + ':generateContent?key=' + encodeURIComponent(k), {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({contents: [{role: 'user', parts: [{text: buildPrompt(text, d)}]}], generationConfig: {temperature: 0.2, maxOutputTokens: 2048}})
-      }), 20000);
+      }), 12000);
       data = await resp.json();
     }catch(e){
-      if(e && e.message === 'TIMEOUT') throw e;
+      if(e && e.message === 'TIMEOUT'){ if(i < ms.length - 1 && i < 2){ lastErr = 'TIMEOUT'; continue; } throw e; }
       throw new Error('NET');
     }
     if(data && data.error){
       var err = (typeof data.error === 'string') ? {message: data.error} : data.error;
       var code = Number(err.code || (resp && resp.status) || 0), m = String(err.message || '');
       if(code === 401 || (code === 400 && /api key not valid|API_KEY_INVALID/i.test(m))) throw new Error('BADKEY');
+      if((code === 429 || code >= 500) && i < ms.length - 1){ lastErr = code === 429 ? 'QUOTA' : m; continue; } /* b38.444: occupato = prossimo modello */
       if(code === 429) throw new Error('QUOTA');
       if(code === 404 || /no longer available|not found|not supported|deprecated/i.test(m)){ lastErr = m; continue; }
       throw new Error(m || ('Errore ' + code));
