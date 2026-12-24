@@ -709,7 +709,7 @@ function bpGiroPay(o, short){
  else if(k === 'due') x = ['#475467', '🕓 Da pagare (credito) · ' + t];
  else x = ['#b42318', '💶 INCASSA CONTANTI · ' + t];
  if(short) x[1] = x[1].replace(' · non incassare', '').replace(' · porta il POS', '').replace('PAGA CON POS', 'PORTA POS').replace('INCASSA CONTANTI', 'INCASSA');
- return '<span class="bp-giro-pay" style="display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:' + x[0] + ';color:#fff;font-weight:900;font-size:13px">' + x[1] + '</span>';
+ return '<span class="bp-giro-pay" style="display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:' + x[0] + ';color:#fff;font-weight:900;font-size:13px">' + x[1] + '</span>' + (k !== 'app' && !paid && k !== 'card' && k !== 'due' && window.bpResto && bpResto(o) ? ' <span class="bp-rt">· ' + bpRestoTx(o, bpRestoL()) + '</span>' : '');
 }
 function bpPaidBtnsSync(card, o){
  var paid = BP_PAID_RE.test(String(o.notes || '')), pos = bpPayKind(o.payment_method) === 'card';

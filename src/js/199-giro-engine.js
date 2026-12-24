@@ -108,7 +108,7 @@
   groups.forEach(function(g,i){
    var lo=Math.min.apply(null,g.map(function(x){return x.t;})), hi=Math.max.apply(null,g.map(function(x){return x.t;})), dep=cfg.dir==='late'?hi:lo;
    h+='<div style="margin-top:8px;padding:8px;border-radius:12px;background:#fff;border:1px solid #d6bbfb"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(bi('Giro','خط'))+' '+(i+1)+(g.length>1?' · '+g.length+' '+esc(bi('consegne','توصيلات')):' · '+esc(bi('da solo','بمفرده')))+' · '+esc(bi('esce alle','يخرج الساعة'))+' '+hhmm(dep)+' · '+money(g)+'</b>'
-    +(g.length>1?'<button data-g="'+i+'" style="padding:8px 12px;border-radius:10px;border:0;background:#7a5af8;color:#fff;font-weight:700">'+esc(bi('Crea giro','اعمل خط'))+'</button>':'')+'</div>';
+    +(g.length>1?'<button data-g="'+i+'" style="padding:8px 12px;border-radius:10px;border:0;background:#7a5af8;color:#fff;font-weight:700">'+esc(bi('Crea giro','اعمل خط'))+'</button>':'')+'</div>'+(window.bpRestoSum?bpRestoSum(g.map(function(x){ return (typeof orders!=='undefined'?orders:[]).find(function(q){return String(q.id)===String(x.id)}); }).filter(Boolean)):'');
    g.forEach(function(x){
     var mv=x.t>dep?' <span style="color:#b54708">⏩ '+esc(bi('anticipa da '+hhmm(x.t)+' a '+hhmm(dep),'قدّمه من '+hhmm(x.t)+' إلى '+hhmm(dep)))+'</span>':(x.t<dep?' <span style="color:#b54708">⏪ '+esc(bi('posticipa da '+hhmm(x.t)+' a '+hhmm(dep),'أخّره من '+hhmm(x.t)+' إلى '+hhmm(dep)))+'</span>':'');
     var late=(nowM-x.t)>=5&&(nowM-x.t)<180;

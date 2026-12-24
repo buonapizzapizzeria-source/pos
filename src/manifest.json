@@ -3057,7 +3057,8 @@
     "css/414-bpavvisicss.css",
     "css/415-bpinfornatacss.css",
     "css/417-bpauguricss.css",
-    "css/418-bppiccss.css"
+    "css/418-bppiccss.css",
+    "css/419-bpordinicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3168,6 +3169,7 @@
     "js/415-bpinfornata.js",
     "js/417-bpauguri.js",
     "js/418-bppic.js",
+    "js/419-bpordini.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

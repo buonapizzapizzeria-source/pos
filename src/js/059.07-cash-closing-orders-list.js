@@ -550,6 +550,8 @@ function renderRouteBuilder(){
 
  let listEl = el('routeStopsList');
  listEl.innerHTML = '';
+ let rsBox = el('routeRestoBox'); if(!rsBox){ rsBox = document.createElement('div'); rsBox.id = 'routeRestoBox'; listEl.parentNode.insertBefore(rsBox, listEl); }
+ rsBox.innerHTML = window.bpRestoSum ? bpRestoSum(selectedRouteOrderIds.map(id => orders.find(x => x.id === id)).filter(Boolean)) : ''; /* b38.472: الباقي اللي يتاخد مع الجيرو */
  selectedRouteOrderIds.forEach((id, idx)=>{
  let o = orders.find(x=>x.id===id);
  if(!o) return;

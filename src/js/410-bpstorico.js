@@ -162,8 +162,9 @@
    b += '<div class="tg">' + (ann ? [W1, call, rp, cu, pr, rc] : done ? [W1, rt, rc, vo, cu, rp, pr, call] : [W1, call, nav, vo, ed, pr, cu, rc, tr]).join('') + '</div>';
    if(!ph) b += '<p class="mu">' + L('Senza numero: WhatsApp, voto e scheda cliente non sono disponibili.', 'الأوردر من غير رقم تليفون، فمفيش واتساب ولا تقييم ولا ملف زبون.') + '</p>';
   }
+  if(S && W.bpOrdX) b += bpOrdX(o);
   b += '<div class="cd"><h4>' + L('Cosa ha ordinato', 'طلب إيه') + '<span>' + eur(o.total) + '</span></h4>' + (it.length ? it.map(function(i){ var p; try{ p = splitProductAndMods(clean(i.product_name)); }catch(e){ p = {baseName: i.product_name, mods: []}; } return '<div class="it"><b>' + (Number(i.quantity) || 1) + '×</b>' + pm(p.baseName) + '<span>' + bd(p.baseName) + (/^(maxi|baby)$/i.test(i.size || '') ? ' <em>' + esc(i.size) + '</em>' : '') + ((p.mods || []).length ? '<small>' + bd(p.mods.join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') : '<p class="mu">' + L('Nessun articolo caricato', 'الأصناف مش محمّلة') + '</p>') + (nt ? '<p class="nt">📝 ' + bd(nt) + '</p>' : '') + (o.address ? '<p class="nt">📍 ' + bd(o.address) + '</p>' : '') + '</div>';
-  b += (S && !ann ? line('pay', PI[payk(o)], pn(payk(o)) + (paid(o) ? ' · ' + L('pagato', 'مدفوع') : ''), L('Cambia il pagamento', 'غيّر طريقة الدفع')) : '');
+  b += (S && !ann ? line('pay', PI[payk(o)], pn(payk(o)) + (paid(o) ? ' · ' + L('pagato', 'مدفوع') : ''), k === 'd' && W.bpResto && !done && bpResto(o) ? bpRestoTx(o) : L('Cambia il pagamento', 'غيّر طريقة الدفع')) : '');
   if(RC[o.id] && S) b += line('recs', '⚠️', RC[o.id].status === 'open' ? L('Reclamo aperto su questo ordine', 'شكوى مفتوحة على الأوردر ده') : L('Reclamo già gestito', 'شكوى اتحلّت'), '', 'w');
   if(x.fb) b += line('rate', '⭐', '<span class="st">' + stars(x.fb.rating) + '</span>', x.fb.comment ? bd('“' + x.fb.comment + '”') : L('Voto del cliente', 'تقييم الزبون'));
   if(S && !o.online_pending) b += line('st', '🔄', L('Cambia stato', 'غيّر الحالة'), esc(stl(o)));
@@ -175,7 +176,7 @@
  function sub(o, t){ return '<div class="ti0"><b>' + t + '</b><small>#' + o.id + ' · ' + bd(o.customer_name || '') + '</small></div>'; }
  function payV(o){
   var p = paid(o), k = payk(o); return [sub(o, L('Pagamento', 'الدفع')), '<div class="big">' + eur(o.total) + '<small>' + PI[k] + ' ' + pn(k) + ' · ' + (p ? '✅ ' + L('pagato', 'مدفوع') : L('non segnato come pagato', 'مش متعلّم إنه اتدفع')) + '</small></div>' +
-   line('pd', p ? '↩️' : '✅', p ? L('Segna NON pagato', 'لسه ما دفعش') : L('Segna pagato', 'اتدفع'), '') + (!p && (k === 'cash' || k === 'card') ? line('pc', k === 'card' ? '💵' : '💳', k === 'card' ? L('Passa a contanti', 'حوّله نقدي') : L('Passa a carta', 'حوّله بطاقة'), '') : '')];
+   line('pd', p ? '↩️' : '✅', p ? L('Segna NON pagato', 'لسه ما دفعش') : L('Segna pagato', 'اتدفع'), '') + (!p && (k === 'cash' || k === 'card') ? line('pc', k === 'card' ? '💵' : '💳', k === 'card' ? L('Passa a contanti', 'حوّله نقدي') : L('Passa a carta', 'حوّله بطاقة'), '') : '') + (!p && k === 'cash' && W.bpResto && st(o) !== 'Completato' && st(o) !== 'Annullato' ? '<h4 class="hh4">' + L('Con quanto paga?', 'هيدفع بكام؟') + '</h4><p class="mu bp-rt">💶 ' + bpRestoTx(o) + '</p><div class="tg c5">' + [0, 10, 20, 50, 100, 200].filter(function(v){ return !v || v > Number(o.total); }).slice(0, 5).map(function(v){ var z = bpResto(o), on = z && z.sure && (v ? z.from === v : !z.give); return '<button type="button" class="ti' + (on ? ' g' : '') + '" data-os-a="cash" data-v="' + v + '"><b style="font-size:18px">' + (v || L('Giusti', 'مظبوط')) + '</b><small>' + (v ? L('resto ', 'باقي ') + eur(v - o.total) : '') + '</small></button>'; }).join('') + '</div>' : '')];
  }
  function stV(o){ var s = st(o), l = []; try{ l = ALL_STATUSES; }catch(e){} return [sub(o, L('Stato dell’ordine', 'حالة الأوردر')), l.map(function(x){ var b = {lab: x, ico: '•'}; try{ b = bpStLabel(o, x); }catch(e){} if(b.hide && x !== s) return ''; return '<button type="button" class="li' + (x === s ? ' on' : x === 'Annullato' ? ' w' : '') + '" data-os-a="set" data-v="' + esc(x) + '"' + (x === s ? ' disabled' : '') + '><i>' + b.ico + '</i><span><b>' + esc(sar(x, b.lab)) + '</b></span><u>' + (x === s ? '✓' : '') + '</u></button>'; }).join('')]; }
  function rateUrl(o){ try{ var b = trackingBase(); return b && !isPrivateUrl(b) && o.track_token ? b + 'rate.html?t=' + encodeURIComponent(o.track_token) : ''; }catch(e){ return ''; } }
@@ -250,8 +251,10 @@
   if(a === 'print'){ shut(); return showDetails(o); }
   if(a === 'edit'){ shut(); return startEditOrder(o); }
   if(a === 'rep'){ shut(); repeatOrderIntoCart(o, itemsByOrder.get(o.id) || [], true); try{ switchTab('new'); }catch(z){} return; }
-  if(a === 'full'){ var i = o.id; shut(); return full(i); }
+  if(W.bpOrdXTap && bpOrdXTap(a, o)) return;
+  if(a === 'full'){ var i = o.id; shut(); if(W.bpOrdini && bpOrdini.on() && !D.getElementById('ordersTab').classList.contains('hidden')) return bpOrdini.full(i); return full(i); }
   if(a === 'pd' || a === 'pc'){ b.disabled = true; return Promise.resolve(bpTogglePaid(o, b, a === 'pc' ? 'card' : undefined)).then(function(){ sync(o); if(box) draw(); reload(o); }); }
+  if(a === 'cash') return Promise.resolve(bpSaveCardCash(o, Number(x), b.parentNode)).then(function(){ sync(o); if(box) draw(); reload(o); });
   if(a === 'set'){
    if(x === 'Annullato' && !confirm(L('Annullare l’ordine #', 'تلغي الأوردر #') + o.id + L('?', '؟'))) return;
    b.disabled = true; var end = async function(){ try{ var r = await sb.from('orders').select('*').eq('id', o.id).maybeSingle(); if(r.data) Object.assign(o, r.data); }catch(z){} sync(o); if(cur() && cur().v === 'st') SK.pop(); if(box){ $('.bd', box).__h = ''; draw(1); } reload(o); };
@@ -267,7 +270,7 @@
 
  /* ---------- الربط ---------- */
  W.addEventListener('click', function(e){ var r = e.target.closest && e.target.closest('.sx-r[data-os]'); if(!r) return; e.preventDefault(); e.stopPropagation(); buzz(); go(r.getAttribute('data-os')); }, true);
- W.bpOrdSheet = {reloadCustomer: function(n, p){ var v = cur(); if(v && v.v === 'cust'){ v.name = n; v.phone = p; v.ld = 0; v.d = null; if(box) draw(); } }, push: open, top: function(){ return box ? cur() : null; }, back: back, draw: function(){ if(box) draw(); }, replace: function(v){ SK.pop(); open(v); }, open: go, close: shut, customer: function(p, n){ open({v: 'cust', phone: p, name: n || ''}); }};
+ W.bpOrdSheet = {h: {st: st, kind: kind, KI: KI, kn: kn, eur: eur, PI: PI, pn: pn, payk: payk, paid: paid, items: itemsOf, pieces: pieces, next: nextSt, maps: maps, sar: sar, full: full, rc: function(i){ return RC[i]; }}, reloadCustomer: function(n, p){ var v = cur(); if(v && v.v === 'cust'){ v.name = n; v.phone = p; v.ld = 0; v.d = null; if(box) draw(); } }, push: open, top: function(){ return box ? cur() : null; }, back: back, draw: function(){ if(box) draw(); }, replace: function(v){ SK.pop(); open(v); }, open: go, close: shut, customer: function(p, n){ open({v: 'cust', phone: p, name: n || ''}); }};
  var oldP = W.bpCustProfile; W.bpCustProfile = function(p, n){ if(!staff()) return oldP && oldP(p, n); W.bpOrdSheet.customer(p, n); };
  W.__bpBack && W.__bpBack.push(function(){ if(!box) return false; if(id('bpWc') || id('bpCcModal') || id('bpVm') || id('bpCcAdm')) return false; back(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  /* الأوردرات المفتوحة: زرار ⋯ على كل كارت يفتح نفس الشاشة */

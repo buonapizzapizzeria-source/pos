@@ -82,12 +82,13 @@
   pick=pick.filter(function(id){ return rd.some(function(o){ return o.id===id; }); });
   h+='<div class="dv-top"><button type="button" data-dv="opt">🌐 '+(opt('screen')==='it'?'Italiano':'عربي')+' · '+(opt('voice')==='off'?'🔇':'🔊 '+(opt('voice')==='it'?'IT':'ع'))+'</button></div>';
   if(m.length){ var t=toCash(m);
-   h+='<div class="bpd-h">🛵 '+L('Le mie consegne','توصيلاتي')+' ('+m.length+')</div><div class="dv-sum">'+(t.c?'<span>💶 '+L('Incasso contanti','كاش تحصّله')+' <b>'+esc(eur(t.c))+'</b></span>':'')+(t.p?'<span>💳 POS <b>'+esc(eur(t.p))+'</b></span>':'')+(!t.c&&!t.p?'<span>✅ '+L('Tutto già pagato','كله مدفوع')+'</span>':'')+'</div>';
+   h+='<div class="bpd-h">🛵 '+L('Le mie consegne','توصيلاتي')+' ('+m.length+')</div><div class="dv-sum">'+(t.c?'<span>💶 '+L('Incasso contanti','كاش تحصّله')+' <b>'+esc(eur(t.c))+'</b></span>':'')+(t.p?'<span>💳 POS <b>'+esc(eur(t.p))+'</b></span>':'')+(!t.c&&!t.p?'<span>✅ '+L('Tutto già pagato','كله مدفوع')+'</span>':'')+'</div>'+(window.bpRestoSum?bpRestoSum(m,L):'');
    h+='<div class="dv-next"><div class="dv-lab">⭐ '+L('Prossima','اللي عليها الدور')+(m.length>1?' · 1/'+m.length:'')+'</div>'+bpDelCard(m[0])+'</div>'+m.slice(1).map(function(o,i){ return '<div class="dv-n" data-n="'+(i+2)+'">'+bpDelCard(o)+'<button type="button" class="dv-up" data-dv="first" data-id="'+esc(o.id)+'">⬆️ '+L('Vado prima qui','هروح هنا الأول')+'</button></div>'; }).join('');
   }
   if(rd.length&&(role()==='manager'||role()==='driver')){
    h+='<div class="bpd-h">📦 '+L('Pronte da portare','تاخد إيه معاك؟')+' ('+rd.length+')</div><div class="dv-hint">'+L('Tocca nell’ordine in cui le consegni','دوس عليهم بترتيب المشوار')+'</div>'
     +rd.map(function(o){ var n=pick.indexOf(o.id)+1, s=st(o), tm=''; try{ tm=splitTimeAndNotes(o.notes).time||''; if(!/\d/.test(tm)) tm=''; }catch(e){} var w=owner(o)&&owner(o)!==me; return '<button type="button" class="dv-p'+(n?' on':'')+'" data-dv="pick" data-id="'+esc(o.id)+'"><i>'+(n||'')+'</i><span><b dir="auto">'+esc(o.customer_name||o.phone||'#'+o.id)+'</b><small>'+(s==='Pronto'?'✅ '+L('Pronto','جاهز'):'👨‍🍳 '+L('In preparazione','لسه بيتحضّر'))+(tm?' · ⏰ '+esc(tm):'')+'</small><small>📍 '+esc(o.address)+'</small>'+(w?'<small class="w">🛵 '+esc(owner(o).split('@')[0])+'</small>':'')+'</span><em>'+esc(eur(o.total))+'</em></button>'; }).join('')
+    +(pick.length&&window.bpRestoSum?bpRestoSum(rd.filter(function(o){ return pick.indexOf(o.id)>=0; }),L):'')
     +(pick.length?'<button type="button" class="dv-go" data-dv="go"'+(going?' disabled':'')+'>🛵 '+(going?L('Un attimo…','ثانية واحدة…'):L('Parto con ','خارج بـ ')+pick.length)+'</button>':'');
   }
   if(rest.length) h+='<div class="bpd-h">👥 '+L('Consegne degli altri','توصيلات الباقي')+' ('+rest.length+')</div>'+(all?rest.map(bpDelCard).join(''):'')+'<button type="button" class="dv-all" data-dv="all">'+(all?'▲ '+L('Nascondi','اخفي'):'▼ '+L('Mostra','اعرض'))+'</button>';

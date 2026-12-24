@@ -57,13 +57,15 @@
   var rest = openDeliv().filter(function(o){ return st(o) !== 'In consegna'; });
   if(!out.length && !rest.length){ alert(L('Nessuna consegna aperta.', 'مفيش كونسينيا مفتوحة.')); return; }
   var sel = {}, pay = {}, busy = false;
-  out.forEach(function(o){ sel[o.id] = true; });
+  /* b38.472: لو كذا واحد بيوصّل في نفس الوقت، يتعلّم على بتوعي أنا بس */
+  var me9 = window.bpDrv ? bpDrv.me() : '', who9 = function(o){ return window.bpWho ? bpWho(o) : ''; }, has9 = me9 && out.some(function(o){ return who9(o) === me9; });
+  out.forEach(function(o){ sel[o.id] = !has9 || !who9(o) || who9(o) === me9; });
   out.concat(rest).forEach(function(o){ pay[o.id] = kind(o); });
   var w = sheet('bpGiroRet', '🏁 ' + L('Rientro dal giro', 'رجعت من الجيرو')), bd = w.querySelector('.bd'), ft = w.querySelector('.ft');
   function card(o){
    var k = pay[o.id], lock = kind(o) === 'app' || paid(o);
    return '<div class="c g' + (sel[o.id] ? '' : ' off') + '" data-id="' + esc(String(o.id)) + '"><label class="top"><span><input type="checkbox" data-sel="1"' + (sel[o.id] ? ' checked' : '') + '> ' + label(o) + '</span><strong>' + euro(o.total) + '</strong></label>'
-    + '<p>' + esc(o.delivery_address || o.address || '') + '</p>'
+    + '<p>' + (who9(o) ? '👤 <b>' + esc(who9(o).split('@')[0]) + '</b> · ' : '') + esc(o.delivery_address || o.address || '') + '</p>'
     + (lock ? '<p><b>' + (kind(o) === 'app' ? '📲 ' + L('Pagato in app', 'مدفوع من التطبيق') : '✅ ' + L('Già pagato', 'مدفوع خلاص') + ' · ' + payName(kind(o))) + '</b></p>'
       : '<div class="pm"><button type="button" data-k="cash" class="' + (k === 'cash' ? 'on' : '') + '">💶 CONTANTI</button><button type="button" data-k="card" class="' + (k === 'card' ? 'on' : '') + '">💳 CARTA</button>' + (kind(o) === 'due' ? '<button type="button" data-k="due" class="' + (k === 'due' ? 'on' : '') + '">🕓 ' + L('Non paga', 'لسه') + '</button>' : '') + '</div>')
     + '</div>';

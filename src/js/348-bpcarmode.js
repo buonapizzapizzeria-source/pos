@@ -153,19 +153,19 @@
  function tallyHtml(list){
   if(!list.length) return '';
   var t = giroTally(list), e = function(n){ try{ return euro(n); }catch(_){ return n.toFixed(2) + ' €'; } };
-  return '<div class="cm-tally"><div><b>' + T('cash') + '</b><span>' + e(t.cash) + ' · ' + t.nc + ' ' + ordW(t.nc) + '</span></div><div><b>' + T('pos') + '</b><span>' + e(t.pos) + ' · ' + t.np + ' ' + ordW(t.np) + '</span></div><div><b>' + T('paid') + '</b><span>' + e(t.paid) + ' · ' + t.np2 + ' ' + ordW(t.np2) + '</span></div></div>';
+  return '<div class="cm-tally"><div><b>' + T('cash') + '</b><span>' + e(t.cash) + ' · ' + t.nc + ' ' + ordW(t.nc) + '</span></div><div><b>' + T('pos') + '</b><span>' + e(t.pos) + ' · ' + t.np + ' ' + ordW(t.np) + '</span></div><div><b>' + T('paid') + '</b><span>' + e(t.paid) + ' · ' + t.np2 + ' ' + ordW(t.np2) + '</span></div></div>' + (window.bpRestoSum ? bpRestoSum(list, window.bpRestoL()) : '');
  }
  function render(){
   var m = $('bpCarScr'); if(!m) return;
   var isM = role() === 'manager', A = api(), ds = [], B = {}; if(A && isM){ try{ A.open().forEach(function(r){ var b = A.build(r); B[r.id] = b; ds.push(b); }); }catch(e){} }
-  var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
+  var al = deliveries(), me9 = window.bpDrv ? bpDrv.me() : '', ot = al.filter(function(x){ var w = window.bpWho ? bpWho(x.o) : ''; return w && me9 && w !== me9; }), dl = al.filter(function(x){ return ot.indexOf(x) < 0; }), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
   m.__B = B; m.__D = dl;
   var on = ls(SPK) !== '0';
   var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><button type="button" class="cm-x" data-a="x" aria-label="Chiudi">✕</button></div><div class="cm-tools"><button type="button" data-a="ch">' + (msgCh() === 'wa' ? '💬 WhatsApp' : '✉️ SMS') + '</button><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button><button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button>' + (window.bpDrv ? '<button type="button" data-a="lopt" aria-label="Lingua e avvisi">⚙️</button>' : '') + '</div>' +
    '<div class="cm-note">' + T('note') + '</div><div class="cm-l">' +
    (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
    (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
-   '<div class="cm-sec">' + T('dels') + ' (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">' + T('nsay') + '</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">' + T('route') + ' (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">' + T('none') + '</div>') + '</div></div>';
+   '<div class="cm-sec">' + T('dels') + ' (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">' + T('nsay') + '</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">' + T('route') + ' (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">' + T('none') + '</div>') + (ot.length ? '<div class="cm-sec">👥 ' + (lang() === 'it' ? 'Con altri' : 'مع حد تاني') + ' (' + ot.length + ')</div>' + ot.map(function(x){ return '<div class="cm-s" style="font-weight:800">👤 ' + esc(bpWho(x.o).split('@')[0]) + '</div>' + delCard(x, 1); }).join('') : '') + '</div></div>';
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
   m.setAttribute('dir', lang() === 'it' ? 'ltr' : 'rtl');
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
