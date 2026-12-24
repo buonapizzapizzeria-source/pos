@@ -118,15 +118,19 @@
  /* ---------- الشاشات اللي تحت كل رقم ---------- */
  function hd(t, s){ return '<div class="ti0"><b>' + t + '</b><small>' + (s || '') + '</small></div>'; }
  function sum(l){ return l.reduce(function(a, o){ return a + Number(o.total || 0); }, 0); }
- function oRow(o){
+ function oRow(o, dated){
   var h = H(), k = kindT(o.order_type), x = !ok(o), w = new Date(bpEffTs(o)), t = w.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}), pk = payOf(o);
-  return '<button type="button" class="sx-r k-' + k + (x ? ' x' : '') + '" data-os-a="go" data-v="' + E(o.id) + '"><span class="t"><b>' + t + '</b><small>' + (S.v && S.v.mode !== 'day' ? w.toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) : '#' + E(o.id)) + '</small></span><span class="m"><b>' + bd(o.customer_name || L('Cliente', 'زبون')) + '</b><small>' + h.KI[k] + ' ' + (k === 'd' && o.address ? bd(String(o.address).split(',')[0]) : h.kn(k)) + '</small></span><span class="e"><b>' + eur(o.total) + '</b><small>' + PAY[pk][0] + '</small></span></button>';
+  return '<button type="button" class="sx-r k-' + k + (x ? ' x' : '') + '" data-os-a="go" data-v="' + E(o.id) + '"><span class="t"><b>' + t + '</b><small>' + (dated ? w.toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) : '#' + E(o.id)) + '</small></span><span class="m"><b>' + bd(o.customer_name || L('Cliente', 'زبون')) + '</b><small>' + h.KI[k] + ' ' + (k === 'd' && o.address ? bd(String(o.address).split(',')[0]) : h.kn(k)) + '</small></span><span class="e"><b>' + eur(o.total) + '</b><small>' + PAY[pk][0] + '</small></span></button>';
  }
  /* t عنوان، f فلتر، extra سطور فوق القايمة، big الأكبر الأول */
  function list(t, f, extra, big){
   var V = S.v, l = V.orders.filter(f); if(big) l = l.slice().sort(function(a, b){ return Number(b.total) - Number(a.total); }); else l = l.slice().reverse();
   l.forEach(function(o){ try{ var i = V.items.get(o.id); if(i && !itemsByOrder.get(o.id)) itemsByOrder.set(o.id, i); }catch(e){} });
-  bpOrdSheet.push({v: 'x', rq: 1, n: 60, l: l, html: function(v){ return [hd(t, nOrd(l.length) + ' · ' + eur(sum(l)) + ' · ' + E(label()[0])), (extra || '') + (l.length ? l.slice(0, v.n).map(oRow).join('') + (l.length > v.n ? '<button type="button" class="go" data-os-a="rqm">' + L('Mostra altri', 'هات كمان') + ' (' + (l.length - v.n) + ')</button>' : '') : '<p class="mu">' + L('Nessun ordine qui', 'مفيش أوردرات هنا') + '</p>')]; }, tap: function(a, x, b, v){ if(a === 'rqm'){ v.n += 100; bpOrdSheet.draw(); return; } if(a === 'rqd'){ bpOrdSheet.close(); goDay(x); return; } return false; }});
+  show(t, l, extra, label()[0], V.mode !== 'day');
+ }
+ /* نفس القايمة لأي شاشة تانية (الكاسا 426) */
+ function show(t, l, extra, sub, dated){
+  bpOrdSheet.push({v: 'x', rq: 1, n: 60, l: l, html: function(v){ return [hd(t, nOrd(l.length) + ' · ' + eur(sum(l)) + (sub ? ' · ' + E(sub) : '')), (extra || '') + (l.length ? l.slice(0, v.n).map(function(o){ return oRow(o, dated); }).join('') + (l.length > v.n ? '<button type="button" class="go" data-os-a="rqm">' + L('Mostra altri', 'هات كمان') + ' (' + (l.length - v.n) + ')</button>' : '') : '<p class="mu">' + L('Nessun ordine qui', 'مفيش أوردرات هنا') + '</p>')]; }, tap: function(a, x, b, v){ if(a === 'rqm'){ v.n += 100; bpOrdSheet.draw(); return; } if(a === 'rqd'){ bpOrdSheet.close(); goDay(x); return; } return false; }});
  }
  function bars(t, sub, rows, pre){ /* rows: [{a,v,i,t,s,e,p}] */
   bpOrdSheet.push({v: 'x', rq: 1, html: function(){ return [hd(t, sub || E(label()[0])), (pre ? pre() : '') + rows().map(function(r){ return '<button type="button" class="li rq-i" data-os-a="' + r.a + '" data-v="' + E(r.v) + '"' + (r.a === 'rq-' ? ' disabled' : '') + '>' + (r.i || '') + '<span><b>' + r.t + '</b><small>' + (r.s || '') + '</small>' + (r.p != null ? '<s><em style="width:' + Math.max(1, Math.min(100, r.p)).toFixed(1) + '%"></em></s>' : '') + '</span><strong>' + r.e + '</strong></button>'; }).join('')]; }, tap: sub2});
@@ -189,7 +193,7 @@
   else if(ev === 'dash') DASH[x.mode + '|' + x.date] = x.d;
   paint();
  };
- W.bpRp2 = {state: S, paint: paint};
+ W.bpRp2 = {state: S, paint: paint, list: show, day: goDay};
  /* التقرير القديم كان بيفضل فاضي لحد ما تدوس حاجة: دلوقتي بيحمّل أول ما يتفتح، وبيتحدّث لو عدّت دقيقة */
  var at = 0; function fresh(){ if(!api() || !W.loadAnalyticsData || R.classList.contains('bp-nototals') || Date.now() - at < 60000) return; at = Date.now(); loadAnalyticsData(); }
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(15, function(n, next){ var r = next(n); if(n === 'analytics') setTimeout(fresh, 0); return r; });
