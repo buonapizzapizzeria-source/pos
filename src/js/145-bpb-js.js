@@ -24,8 +24,8 @@
   g.parts.forEach(function(nm, i){
    var pd = null; try{ pd = bpRcFindProd(nm); }catch(e){}
    var base = pd ? parseIngredients(pd.description || '') : [], rem = R.slice(), add = (oadd || []).slice();
-   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(t.replace(/^senza\s+/i, ''))); else if(t.charAt(0) === '+') add.push(t.replace(/^\+\s*/, '')); });
-   per.push(uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is)));
+   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(t.replace(/^senza\s+/i, ''))); else if(t.charAt(0) === '+' || / (?:in|fuori) cottura$/i.test(t)) add.push(t.replace(/^\+\s*/, '')); });
+   per.push(uniq(window.bpFornoPick(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add), 'pre', is)));
   });
   var out = [], seen = {}, u = (g.unit === 'METÀ') ? 'metà ' : 'gusto ';
   per.forEach(function(l){ l.forEach(function(x){ var k = fold(x); if(seen[k]) return; seen[k] = 1;
@@ -34,7 +34,7 @@
   return out;
  }
  function dn(baseName){ var g = null; try{ g = bpGustiInfo(baseName); }catch(e){} return g ? (g.label + ': ' + g.parts.join(' / ')) : baseName; }
- function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(fold); return uniq(parseIngredients(it.baseDesc || '').filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(it.addedIngs || []).filter(is)); }
+ function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(fold); return uniq(window.bpFornoPick(parseIngredients(it.baseDesc || '').filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(it.addedIngs || []), 'pre', is)); }
  function ofOrderItem(i){
   var pr = splitPMR(i.product_name), base = [], rem = [], add = [], pd = null;
   try{ pd = bpRcFindProd(pr.baseName); }catch(e){}
@@ -43,7 +43,7 @@
   var isM = false; try{ isM = !!(window.bpIsMenu && bpIsMenu(pr)); }catch(e){} var skipP = isM ? 1 : 0; /* Menu: la Patatine del menu va nel cestino a parte, NON dopo forno; solo una 2a Patatine (aggiunta sulla pizza) conta */
   pr.mods.forEach(function(m){ m = String(m).trim(); if(/^nota:/i.test(m)) return; if(skipP > 0 && fold(m.replace(/^\+\s*/, '')) === 'patatine'){ skipP--; return; } if(/^senza\s+/i.test(m)) rem.push(fold(m.replace(/^senza\s+/i, ''))); else add.push(m.replace(/^\+\s*/, '')); });
   var gI = null; try{ gI = bpGustiInfo(pr.baseName); }catch(e){} if(gI) return gl(gI, rem, add);
-  return uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is));
+  return uniq(window.bpFornoPick(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add), 'pre', is));
  }
  function badge(p){ try{ var l = parseIngredients(p.description || '').filter(is); return l.length ? '<span class="prefo-b" title="Prima forno: ' + esc(l.join(', ')) + '"><span class="pp-t">🍳 PRIMA</span><span class="pp-a">قبل الفرن</span></span>' : ''; }catch(e){ return ''; } }
  function ticket(items, small){

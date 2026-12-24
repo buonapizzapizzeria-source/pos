@@ -3050,7 +3050,8 @@
     "css/406-bpnuovocss.css",
     "css/407-bpbozzecss.css",
     "css/408-bpappcss.css",
-    "css/409-bpcontacss.css"
+    "css/409-bpcontacss.css",
+    "css/410-bpstoricocss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3153,6 +3154,7 @@
     "js/407-bpbozze.js",
     "js/408-bpapp.js",
     "js/409-bpconta.js",
+    "js/410-bpstorico.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",

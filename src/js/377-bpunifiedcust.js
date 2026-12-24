@@ -51,7 +51,7 @@
  var _pn = window.bpIsPrepNote;
  window.bpIsPrepNote = function(x){
   if(_pn && _pn(x)) return true;
-  try{ var n = N(x); return !!(qmaps().note[n] || / fuori cottura$/.test(n)); }catch(e){ return false; }
+  try{ var n = N(x); return !!(qmaps().note[n] || / (?:fuori|in) cottura$/.test(n)); }catch(e){ return false; }
  };
  /* esclusioni: scegliere una toglie l'altra */
  var _eg = ssExclGroups;
