@@ -141,7 +141,7 @@ function printCassaSummary(){
  let html = `
  <div class="receipt-card">
  <div class="rc-header">
- <div class="rc-brand">BUONA PIZZA</div>
+ <div class="rc-brand">${esc(bpBrandUp())}</div>
  <div class="rc-sub">REPORT CHIUSURA CASSA GIORNALIERA</div>
  </div>
  <div class="rc-customer-box">

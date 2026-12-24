@@ -612,7 +612,7 @@
     };
     return '/* config/tenant.js — حزمة فرع «' + String(pack.restaurant.name || '').replace(/\*\//g, '') + '» (اتولّدت من معالج الإعداد). من غير أسرار: PIN ومفاتيح Gemini/Maps بتتحط من الإعدادات على كل جهاز. */\n' +
       '(function () {\n  var PACK = ' + JSON.stringify(pack, null, 2).replace(/\n/g, '\n  ') + ';\n' +
-      '  window.TEMPLATE_TENANT = {\n    geo: { outerTownsRe: "", outerMinFee: 0, knownCities: [], addrTownsRe: "" },\n    streetDb: []\n  };\n' +
+      '  window.TEMPLATE_TENANT = {\n    push: PACK.push,\n    geo: { outerTownsRe: "", outerMinFee: 0, knownCities: [], addrTownsRe: "" },\n    streetDb: []\n  };\n' +
       '  if (window.TemplateConfig && window.TemplateConfig.seed) window.TemplateConfig.seed(PACK);\n})();\n';
   }
   function downloadTenant() {

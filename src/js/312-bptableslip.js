@@ -21,7 +21,7 @@
     :'Vuoi essere avvisato? Inquadra il QR, inserisci <b>telefono</b> e <b>indirizzo</b> e iscriviti: il telefono suona quando l’ordine è <b>PRONTO</b> 🔔'):'Ti chiamiamo quando l’ordine è pronto.';
   var promo=(c.promo&&c.promoText)?'<div style="margin-top:6px;padding:4px 6px;border:1.5px dashed #000;font-size:12px;font-weight:800">'+esc2(c.promoText)+'</div>':'';
   return '<div class="rc-slip" style="'+S+'padding:8px 6px">'+
-   '<div style="font-size:15px;font-weight:900;letter-spacing:.5px">🍕 BUONA PIZZA</div>'+
+   '<div style="font-size:15px;font-weight:900;letter-spacing:.5px">🍕 '+esc2(bpBrandUp())+'</div>'+
    '<div style="font-size:13px;font-weight:800;margin-top:2px">'+(tbl?'TAVOLO '+esc2(tbl):'SALA')+'</div>'+
    '<div style="font-size:44px;font-weight:950;line-height:1.05;margin:4px 0;border:3px solid #000;border-radius:10px;padding:2px 0">#'+esc2(o.id)+'</div>'+
    '<div style="font-size:12px;font-weight:800">Il tuo numero ordine</div>'+qr+

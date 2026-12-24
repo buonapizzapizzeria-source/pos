@@ -287,7 +287,7 @@
  function testPrint(){
  var c = document.createElement('canvas'); c.width = DOTS; c.height = 190;
  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, DOTS, 190); x.fillStyle = '#000'; x.textAlign = 'center';
- x.font = '900 46px Arial'; x.fillText('BUONA PIZZA', DOTS / 2, 70);
+ x.font = '900 46px Arial'; x.fillText(bpBrandUp(), DOTS / 2, 70, DOTS - 16);
  x.font = '700 32px Arial'; x.fillText('Stampa termica OK', DOTS / 2, 118);
  x.font = '24px Arial'; x.fillText(new Date().toLocaleString('it-IT'), DOTS / 2, 160);
  sendToRawBT([[c]]);

@@ -4,7 +4,14 @@
  if(window.__bpCashFocus) return; window.__bpCashFocus = 1;
  /* v121 · stipendi rapidi MODIFICABILI: aggiungi / togli / cambia nome, emoji e importo (salvati su questo dispositivo). h=1 → a ore (importo = €/ora) */
  var WKEY = 'bp_quick_wages_v1';
- var WDEF = [{e: '👨‍💼', n: 'Abu Mahmoud', a: 60}, {e: '🍕', n: 'Zio Ahmed', a: 60}, {e: '🥙', n: 'Mahmoud', a: 40}, {e: '🧑‍🍳', n: 'Khaled', a: 40}, {e: '🧹', n: 'Robert', a: 7, h: 1}];
+ /* b38.506: القايمة الافتراضية من جدول العمال (staff_workers) بدل أسماء مكتوبة في الكود؛ آخر نسخة محفوظة على الجهاز عشان الأوفلاين */
+ var WDB = 'bp_quick_wages_db', WDEF = []; try{ WDEF = JSON.parse(localStorage.getItem(WDB) || '[]') || []; }catch(e){ WDEF = []; }
+ var wAt = 0; async function wLoad(){
+  if(Date.now() - wAt < 6e5) return; wAt = Date.now();
+  try{ var r = await sb.from('staff_workers').select('name,rate,active,sort').order('sort').order('name'); if(r.error || !r.data || !r.data.length) return;
+   WDEF = r.data.filter(function(x){ return x.active !== false && x.name; }).map(function(x){ return {e: '👤', n: x.name, a: Number(x.rate) || 0}; }); localStorage.setItem(WDB, JSON.stringify(WDEF)); if(g('cfW')) fill();
+  }catch(e){ wAt = Date.now() - 54e4; }
+ }
  function wList(){ try{ var a = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(Array.isArray(a)) return a.filter(function(x){ return x && x.n; }); }catch(e){} return JSON.parse(JSON.stringify(WDEF)); }
  function wSave(a){ try{ localStorage.setItem(WKEY, JSON.stringify(a)); }catch(e){} }
  var HIDE_KEY = 'bp_cash_hide_cards';
@@ -118,7 +125,7 @@
  var p = document.createElement('details'); p.id = 'cashFocus'; p.className = 'ux-wages';
  p.innerHTML = '<summary>⚡ Stipendi rapidi</summary><div class="cf-w" id="cfW"></div>';
  host.parentNode.insertBefore(p, host);
- fill();
+ fill(); wLoad();
 }
 function upd(){
  var p = g('cashFocus'); if(!p) return;
