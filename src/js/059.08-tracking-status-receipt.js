@@ -45,6 +45,8 @@ async function _updateOrderStatusCore(orderId,newStatus){
  let tblClean = (newStatus==='Completato'||newStatus==='Annullato') ? null : undefined;
  let updateObj = {status:newStatus};
  if(tblClean!==undefined) updateObj.table_no = tblClean;
+ /* b38.505: خلص وهو كاش أو كارت ومش متعلّم «مدفوع» = ده وقت الدفع. رجع من «خلص» = يتمسح */
+ try{ let pk=target?bpPayKind(target.payment_method):'', pd=target&&BP_PAID_RE.test(String(target.notes||'')); if(target&&!pd&&(pk==='cash'||pk==='card')){ let was=normStatus(oldStatus)==='Completato'; if(newStatus==='Completato'&&!was) updateObj.paid_at=bpPayAt(); else if(was&&newStatus!=='Completato') updateObj.paid_at=null; } }catch(e){ bpWarn(e); }
  let {data:errorData,error}=await sb.from('orders').update(updateObj).eq('id',orderId).select();
  if(error){
  if(target)target.status=oldStatus;

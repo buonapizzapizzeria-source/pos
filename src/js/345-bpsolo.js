@@ -6,6 +6,7 @@
  if(window.__bpSolo) return; window.__bpSolo = 1;
  var KEY = 'bp_solo_day', PREV = 'bp_solo_prev_auto', DONE = 'bp_solo_alerted', SC = 'bp-share';
  var OPEN = [], REC = [], busy = false, lock = null, lastPoll = 0, audio = null;
+ function L(i, a){ try{ return window.bpL ? bpL(i, a) : i; }catch(e){ return i; } }
  function $(i){ return document.getElementById(i); }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
  function flash(m, bad){ try{ bpFlash(m, bad); }catch(e){} }
@@ -20,7 +21,7 @@
  async function recRun(){
   if(busy) return;
   var req = REC[0]; if(!req) return;
-  if(typeof cart !== 'undefined' && cart.size > 0){ flash('📞 احفظ الأوردر اللي في السلة الأول', true); return; }
+  if(typeof cart !== 'undefined' && cart.size > 0){ flash(L('📞 Prima salva l’ordine nel carrello', '📞 احفظ الأوردر اللي في السلة الأول'), true); return; }
   if(typeof window.handleAudioFileUpload !== 'function') return;
   busy = true; paintRec();
   try{
@@ -29,23 +30,23 @@
    var file = new File([await res.blob()], name, {type:res.headers.get('content-type') || 'audio/mp4'});
    try{ switchTab('new'); }catch(e){}
    await window.handleAudioFileUpload({files:[file], value:''});
-   if(typeof cart !== 'undefined' && cart.size > 0){ await recDrop(req); flash('📞 راجع الأوردر واحفظه'); }
-   else flash('📞 التسجيل لسه مستني · اضغط عليه تاني أو امسحه', true);
-  }catch(e){ flash('⚠️ ما قدرتش أقرا التسجيل: ' + (e.message || e), true); }
+   if(typeof cart !== 'undefined' && cart.size > 0){ await recDrop(req); flash(L('📞 Controlla l’ordine e salvalo', '📞 راجع الأوردر واحفظه')); }
+   else flash(L('📞 La registrazione è ancora in attesa · riprova o toglila', '📞 التسجيل لسه مستني · اضغط عليه تاني أو امسحه'), true);
+  }catch(e){ flash(L('⚠️ Registrazione non leggibile: ', '⚠️ ما قدرتش أقرا التسجيل: ') + (e.message || e), true); }
   finally{ busy = false; recPoll(); }
  }
  function paintRec(){
   var p = $('bpRecPill');
   if(!REC.length || !staff()){ if(p) p.remove(); return; }
   if(!p){
-   p = document.createElement('div'); p.id = 'bpRecPill'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', 'rtl');
+   p = document.createElement('div'); p.id = 'bpRecPill'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', L('ltr', 'rtl'));
    p.addEventListener('click', function(e){
-    if(e.target.closest('[data-x]')){ if(confirm('تمسح أقدم تسجيل من القايمة؟ (التسجيل الأصلي في سامسونج بيفضل)')) recDrop(REC[0]).then(recPoll); }
+    if(e.target.closest('[data-x]')){ if(confirm(L('Togliere la registrazione più vecchia dalla lista? (L’originale resta sul telefono)', 'تمسح أقدم تسجيل من القايمة؟ (التسجيل الأصلي في سامسونج بيفضل)'))) recDrop(REC[0]).then(recPoll); }
     else recRun();
    });
    document.body.appendChild(p);
   }
-  var h = '<button type="button" data-go>' + (busy ? '⏳ بيتحلل…' : '📞 تسجيل مستني' + (REC.length > 1 ? ' (' + REC.length + ')' : '') + ' · اضغط') + '</button><button type="button" data-x>✕</button>';
+  var h = '<button type="button" data-go>' + (busy ? L('⏳ Analisi in corso…', '⏳ بيتحلل…') : L('📞 Registrazione in attesa', '📞 تسجيل مستني') + (REC.length > 1 ? ' (' + REC.length + ')' : '') + L(' · tocca', ' · اضغط')) + '</button><button type="button" data-x>✕</button>';
   if(p.innerHTML !== h) p.innerHTML = h;
  }
  async function recPoll(){ REC = await recList(); paintRec(); }
@@ -87,9 +88,10 @@
   OPEN.forEach(function(o){ if(normStatus(o.status) === 'Pronto' || target(o).getTime() > soon) return; load += units(o); if(isCons(o)) runs++; });
   var min = 15 + load * 2.5 + (cons ? 15 + runs * 6 : 0);
   min = Math.ceil(min / 5) * 5;
-  var d = new Date(Date.now() + min * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+  var t0 = Date.now(), shut = !!window.bpAperto && !bpAperto.at(t0); if(shut) t0 = bpAperto.next(t0); /* b38.505 */
+  var d = new Date(t0 + min * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
   var at = d.getHours() < 5 ? '23:45' : d.getHours() < 11 ? '11:00' : hhmm(d); /* قايمة الوقت في الكاسا من 11 لـ 23 */
-  return {min:Math.round((d - Date.now()) / 60000), at:at};
+  return {min:Math.round((d - Date.now()) / 60000), at:at, shut:shut};
  }
  function num(o){ var s = ''; try{ s = String(window.bpShop.seq(o) || ''); }catch(e){} var n = parseInt(s.replace(/\D+/g, ''), 10); return n || o.id; }
 
@@ -115,7 +117,7 @@
   seen[o.id] = 1; ls(DONE, JSON.stringify(seen));
   var lv = window.bpAv ? bpAv.m('due') : 3; if(!lv) return; if(lv >= 2) beep();
   if(lv >= 3) say('Ordine numero ' + num(o) + (isCons(o) ? ', consegna' : '') + (m ? ', tra ' + m + ' minuti' : ', adesso'));
-  flash('⏰ رقم ' + num(o) + (isCons(o) ? ' توصيل' : '') + ' · ' + (m ? 'فاضل ' + m + ' دقيقة' : 'ميعاده دلوقتي'), true);
+  flash(L('⏰ N. ', '⏰ رقم ') + num(o) + (isCons(o) ? L(' consegna', ' توصيل') : '') + ' · ' + (m ? L('mancano ' + m + ' minuti', 'فاضل ' + m + ' دقيقة') : L('è ora', 'ميعاده دلوقتي')), true);
  }
 
  /* ---------- الوضع ---------- */
@@ -126,10 +128,10 @@
   try{ lock && lock.release(); }catch(e){} lock = null;
  }
  function toggle(){
-  if(isOn()){ turnOff(); flash('🧍 وضع لوحدي اتقفل'); }
+  if(isOn()){ turnOff(); flash(L('🧍 Modalità «da solo» spenta', '🧍 وضع لوحدي اتقفل')); }
   else{
    ls(PREV, ls('bp_auto_print') || '0'); ls('bp_auto_print', '1'); ls(KEY, bday());
-   beep(); wake(); flash('🧍 وضع لوحدي شغال · طباعة تلقائية وتنبيه قبل الميعاد');
+   beep(); wake(); flash(L('🧍 Modalità «da solo» attiva · stampa automatica e avviso prima dell’orario', '🧍 وضع لوحدي شغال · طباعة تلقائية وتنبيه قبل الميعاد'));
    ordPoll().then(paintBar);
   }
   paintBar();
@@ -138,21 +140,21 @@
   var anchor = $('rdAccTime') || $('pkTimeBtn'), b = $('bpSoloBar'); /* برّه قسم الوقت المقفول عشان يبان على طول */
   if(!anchor || !staff()){ if(b) b.remove(); return; }
   if(!b){
-   b = document.createElement('div'); b.id = 'bpSoloBar'; b.setAttribute('data-noar', '1'); b.setAttribute('dir', 'rtl');
+   b = document.createElement('div'); b.id = 'bpSoloBar'; b.setAttribute('data-noar', '1'); b.setAttribute('dir', L('ltr', 'rtl'));
    b.addEventListener('click', function(e){
     if(e.target.closest('[data-t]')) toggle();
     else{ var u = e.target.closest('[data-at]'); if(u){ try{ setDeliveryTimeDropdown(u.getAttribute('data-at')); refreshTimeBtn(); }catch(err){} } }
    });
    anchor.parentNode.insertBefore(b, anchor);
   }
-  var on = isOn(), h = '<button type="button" data-t class="' + (on ? 'on' : '') + '">🧍 لوحدي: ' + (on ? 'شغال' : 'مطفي') + '</button>';
+  var on = isOn(), h = '<button type="button" data-t class="' + (on ? 'on' : '') + '">🧍 ' + L('Da solo: ', 'لوحدي: ') + (on ? L('attivo', 'شغال') : L('spento', 'مطفي')) + '</button>';
   if(on){
    var cons = ($('type') || {}).value === 'Consegna', est = estimate(cons);
-   h += '<button type="button" data-at="' + est.at + '">🗣️ قول للزبون <b>' + est.at + '</b> <small>(حوالي ' + est.min + ' د) · اضغط تحطه</small></button>';
+   h += '<button type="button" data-at="' + est.at + '">🗣️ ' + L('Di’ al cliente', 'قول للزبون') + ' <b>' + est.at + '</b> <small>(' + (est.shut ? L('ora è chiuso', 'المحل مقفول دلوقتي') : L('circa ' + est.min + ' min', 'حوالي ' + est.min + ' د')) + ') · ' + L('tocca per usarlo', 'اضغط تحطه') + '</small></button>';
    var next = OPEN.filter(function(o){ return normStatus(o.status) !== 'Pronto'; })[0];
    if(next){
     var m = Math.round((target(next) - Date.now()) / 60000), n = OPEN.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).length;
-    h += '<div>👉 الأول: <b>رقم ' + num(next) + '</b>' + (isCons(next) ? ' 🛵' : '') + ' · ' + (m >= 0 ? 'بعد ' + m + ' د' : 'متأخر ' + (-m) + ' د') + ' · مفتوح ' + n + '</div>';
+    h += '<div>👉 ' + L('Prima: <b>n. ', 'الأول: <b>رقم ') + num(next) + '</b>' + (isCons(next) ? ' 🛵' : '') + ' · ' + (m >= 0 ? L('tra ' + m + ' min', 'بعد ' + m + ' د') : L('in ritardo di ' + (-m) + ' min', 'متأخر ' + (-m) + ' د')) + ' · ' + L('aperti ', 'مفتوح ') + n + '</div>';
    }
   }
   if(b.innerHTML !== h) b.innerHTML = h;

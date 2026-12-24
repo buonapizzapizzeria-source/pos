@@ -72,6 +72,13 @@
    return {ovens:n, people:p, use:e, cap:e<=0?0:e===1?C.q1:Math.round(C.q2*e/2), alone:n>1&&e<2}; }
  var OC=null, OT=0; function cq(){ if(!OC||Date.now()-OT>1500){ OC=cfg(); OT=Date.now(); } return OC; }
  window.bpOven={at:function(t){ return ovenAt(t==null?Date.now():t,cq()); }, cap:function(t){ return ovenAt(t==null?Date.now():t,cq()).cap; }, unit:function(size){ var C=cq(); return /maxi|famigl/i.test(String(size||''))?C.ovenCap/Math.max(1,C.famPerOven):1; }};
+ /* b38.505 · مواعيد فتح المحل: من «restaurant.hours» (إعدادات الفرع)، والقفل = الأبعد بينها وبين نهاية وردية بالليل. من غير مواعيد مكتوبة = مفتوح دايمًا.
+    at(t) مفتوح؟ · next(t) أول لحظة فتح (t نفسها لو مفتوح) */
+ function shopHrs(){ var h=''; try{ h=String(window.TemplateConfig.get('restaurant.hours','')||''); }catch(e){}
+  var m=/(\d{1,2})[:.](\d{2})\s*[-\u2013\u2014]\s*(\d{1,2})[:.](\d{2})/.exec(h); if(!m) return null; var a=+m[1]*60+ +m[2], b=+m[3]*60+ +m[4], e=null;
+  try{ e=t2m(window.bpShift.cfg().end); }catch(x){} if(b>a&&e!=null&&e>b) b=e; return a===b?null:{a:a,b:b}; }
+ function shopAt(t){ var H=shopHrs(); if(!H) return true; var d=new Date(t), m=d.getHours()*60+d.getMinutes(); return H.b>H.a?(m>=H.a&&m<H.b):(m>=H.a||m<H.b); }
+ window.bpAperto={at:function(t){ return shopAt(t==null?Date.now():t); }, next:function(t){ t=t==null?Date.now():t; if(shopAt(t)) return +t; var H=shopHrs(), d=new Date(t); d.setHours(Math.floor(H.a/60),H.a%60,0,0); if(d.getTime()<t) d.setDate(d.getDate()+1); return d.getTime(); }};
  function fixT(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); if(!m) return ''; var h=+m[1], mi=+m[2]; if(h>23||mi>59) return ''; return pad(h)+':'+pad(mi); }
  function t2m(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); return m?(+m[1])*60+(+m[2]):null; }
  /* persona/forno attivo al minuto m (vuoto = tutto il giorno; fine < inizio = oltre la mezzanotte) */

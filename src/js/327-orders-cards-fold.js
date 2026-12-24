@@ -112,7 +112,7 @@
    if(canPay&&!p.paid&&(pk==='cash'||pk==='card')){var sw=ctl(el_('button','ocf-chip ocf-swap',pk==='card'?'⇄ 💶':'⇄ 💳'),function(){sw.disabled=true;Promise.resolve(bpTogglePaid(o,sw,'card')).then(function(){paint(card);if(S)storRefresh(o.id)})});sw.type='button';sw.setAttribute('aria-label',pk==='card'?'Passa a contanti':'Passa a carta');l3.appendChild(sw)}
    /* «تم»: per contanti/carta la domanda «Come ha pagato?» fa da conferma, negli altri casi serve un secondo tocco */
    if(c.done&&!i.online&&i.st!=='Completato'&&i.st!=='Annullato'){
-    var dn=ctl(el_('button','ocf-chip ocf-done',doneArm[id]?'❓ تأكيد':'✅ تم'),function(){
+    var dn=ctl(el_('button','ocf-chip ocf-done',doneArm[id]?L('❓ Conferma','❓ تأكيد'):L('✅ Fatto','✅ تم')),function(){
      var asks=(pk==='cash'||pk==='card')&&!(window.bpIsApp&&bpIsApp(o));
      if(!asks&&!doneArm[id]){doneArm[id]=1;paint(card);setTimeout(function(){if(doneArm[id]){delete doneArm[id];all();stor()}},4000);return}
      delete doneArm[id];dn.disabled=true;var again=function(){all();stor()};Promise.resolve(updateOrderStatus(o.id,'Completato')).then(again,again);
@@ -196,10 +196,10 @@
  }
  function settings(){
   var host=document.getElementById('settingsTab');if(!host||document.getElementById('bpOcfCfg'))return;
-  var more=[['no','رقم اليوم (N°)'],['contacts','العنوان والاتصال والخريطة'],['bag','مراجعة الشنطة 👜'],['pay','تغيير الدفع من الكارت'],['note','ملاحظة الأوردر'],['done','زرار «تم» على الكارت المطوي']];
-  var st=cfgBox(host,'bpOcfStCfg','🗂️ صفحة Storico (الجهاز ده)',SK,true,[['closed','الأوردرات مطوية من الأول']].concat(more));
+  var more=[['no',L('Numero del giorno (N°)','رقم اليوم (N°)')],['contacts',L('Indirizzo, chiamata e mappa','العنوان والاتصال والخريطة')],['bag',L('Controllo sacchetto 👜','مراجعة الشنطة 👜')],['pay',L('Cambio pagamento dalla scheda','تغيير الدفع من الكارت')],['note',L('Nota dell’ordine','ملاحظة الأوردر')],['done',L('Pulsante «Fatto» sulla scheda chiusa','زرار «تم» على الكارت المطوي')]];
+  var st=cfgBox(host,'bpOcfStCfg',L('🗂️ Pagina Storico (questo dispositivo)','🗂️ صفحة Storico (الجهاز ده)'),SK,true,[['closed',L('Ordini chiusi all’inizio','الأوردرات مطوية من الأول')]].concat(more));
   host.insertBefore(st,host.firstChild);
-  host.insertBefore(cfgBox(host,'bpOcfCfg','📋 صفحة Ordini (الجهاز ده)',CK,false,[['closed','الأوردرات مطوية من الأول'],['kinds','زرارين Consegne / Sala + Asporto']].concat(more)),st);
+  host.insertBefore(cfgBox(host,'bpOcfCfg',L('📋 Pagina Ordini (questo dispositivo)','📋 صفحة Ordini (الجهاز ده)'),CK,false,[['closed',L('Ordini chiusi all’inizio','الأوردرات مطوية من الأول')],['kinds',L('Pulsanti Consegne / Sala + Asporto','زرارين Consegne / Sala + Asporto')]].concat(more)),st);
  }
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab="settings"]'))setTimeout(settings,120)},true);
  function all(){try{cards().forEach(paint);tools()}catch(e){console.warn('[bp] ocf',e)}}

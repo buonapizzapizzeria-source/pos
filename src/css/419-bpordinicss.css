@@ -50,3 +50,4 @@ html:is(.bp-tl,.bp-tlo) body:has(#ordersTab:not(.hidden)) #bp35LateBar:not(#_),h
 #bpTl .t .st{color:#8a4a12}html.bp-tlo body #ordersTab>#bpTl:not(#_){order:-9}
 /* تابلت: أعمدة، كل قسم ورا التاني من غير فراغات */
 @media (min-width:860px){#bpTl .tl-l{display:block;columns:3 300px;column-gap:10px}#bpTl .tl-l>*{break-inside:avoid;margin:0 0 9px}#bpTl .tl-l>.h{break-after:avoid;margin-bottom:3px}#bpTl .tl-l>.rr{break-after:avoid}}
+#bpTl .t small{margin-top:3px}

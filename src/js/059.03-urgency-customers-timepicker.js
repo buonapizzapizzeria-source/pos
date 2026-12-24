@@ -720,6 +720,8 @@ function bpPaidBtnsSync(card, o){
  if(c){ c.classList.toggle('bp-is-paid', paid); c.classList.toggle('bp-unpaid', !paid); c.innerHTML = paid ? '✅' : '💰'; c.title = paid ? 'PAGATO (tocca per annullare)' : 'NON pagato (tocca per segnare pagato)'; }
  if(p){ p.classList.toggle('bp-pos-on', pos && !paid); p.classList.toggle('bp-pos-hide', paid); p.title = pos ? 'Paga col POS (tocca per tornare ai contanti)' : 'Segna: paga col POS (porta il POS)'; }
 }
+/* b38.505 · وقت الدفع (orders.paid_at): بيتسجل مع «مدفوع»، أو لما الحساب المؤجل يتدفع، أو لما الأوردر يخلص وهو كاش/كارت. بيرجع فاضي لو اترجع في الدفع */
+function bpPayAt(){ return new Date().toISOString(); }
 async function bpTogglePaid(o, btn, mode){
  if(!o || o.__paidBusy) return;
  o.__paidBusy = true;
@@ -735,10 +737,10 @@ async function bpTogglePaid(o, btn, mode){
  try{
   var client = (typeof sb !== 'undefined' && sb) ? sb : window.sb;
   if(!client) throw new Error('no-db');
-  var upd = {notes: next}; if(pm !== o.payment_method) upd.payment_method = pm;
+  var upd = {notes: next}; if(mode !== 'card') upd.paid_at = wasPaid ? null : bpPayAt(); if(pm !== o.payment_method) upd.payment_method = pm;
   var r = await client.from('orders').update(upd).eq('id', o.id);
   if(r && r.error) throw r.error;
-  o.notes = next; o.payment_method = pm;
+  o.notes = next; o.payment_method = pm; if('paid_at' in upd) o.paid_at = upd.paid_at;
   try{ if(navigator.vibrate) navigator.vibrate(30); }catch(_){}
   var card = btn && btn.closest('.order'), h3 = card && card.querySelector('h3');
   if(h3){

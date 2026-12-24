@@ -43,10 +43,11 @@
  }
  async function setPay(o, k){
   var m = k === 'card' ? 'Carta' : k === 'due' ? 'Da pagare' : 'Contanti';
-  var r = await sb.from('orders').update({ payment_method: m }).eq('id', o.id).select('id');
+  var u = { payment_method: m }, was = String(o.payment_method || '') === 'Da pagare'; if(was && k !== 'due') u.paid_at = bpPayAt(); else if(k === 'due') u.paid_at = null; /* b38.505 */
+  var r = await sb.from('orders').update(u).eq('id', o.id).select('id');
   if(r.error) throw r.error;
   if(!r.data || !r.data.length) throw new Error('nessuna riga modificata');
-  o.payment_method = m;
+  o.payment_method = m; if('paid_at' in u) o.paid_at = u.paid_at;
  }
 
  /* ================= 🏁 رجعت من الجيرو ================= */
