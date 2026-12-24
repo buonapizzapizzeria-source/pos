@@ -66,3 +66,7 @@ html body .ocf-l3 .sx-dt:not(#_){min-width:44px;font-weight:900;font-size:18px!i
 /* IVA della fattura */
 html body .bp36-line.bp36-iva:not(#_){display:grid!important;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:center;background:#fff6df!important;border-color:#e2c07a!important;color:#21140a}.bp36-iva div{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bp36-iva div button{min-height:42px;padding:0}.bp36-iva small{grid-column:1/-1;font-weight:650;color:#6b5232}
 html body .bp36-line.bp36-iva>button:not(.x):not(#_){display:none!important}html body .bp36-line.bp36-iva>input:not(#_){width:100%!important;max-width:none!important;grid-column:auto!important}
+/* buono in un tocco */
+#bpOs .bu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body #bpOs .bu-t:not(#_){height:118px;gap:2px}#bpOs .bu-t em{font-style:normal;font-size:22px;font-weight:800;color:#a93226;line-height:1.1}#bpOs .bu-t.wait{opacity:.45}
+#bpOs .bu-v{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}html body #bpOs .bu-v button:not(#_){height:46px;min-height:0;padding:0!important;border:1.5px solid #eadfc6!important;border-radius:13px!important;background:#fff!important;color:#21140a!important;font-size:15.5px!important;font-weight:800}
+#bpOs .bu-c{width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:16px;box-shadow:0 8px 24px #0003}#bpOs .big s{font-size:20px;color:#8d7f6b}

@@ -133,8 +133,19 @@
  if(t) (api.list() || []).forEach(function(x){ if(x.count_at) cnt[Number(x.id)] = new Date(x.count_at).getTime(); });
  for(var i = 0; i < items.length; i++){ var it = items[i]; if(!it || !it.q) continue; if(t && cnt[Number(it.inv)] >= t) continue; try{ await api.adjust(it.inv, sign * it.q); }catch(e){ warn(e); } }
  }
+ /* b38.465: un solo motore, sul server (sql/nucleo_01.sql): stock_apply fa registro + scarico in un colpo solo e ripeterla non cambia niente.
+    Annullati ed eliminati li restituisce il server da solo. Se la funzione non c'e' ancora, resta la strada di prima. */
+ var srv = null;
+ async function onServer(id, sig, items){
+ if(srv === false || !hasSb() || !/^\d+$/.test(id)) return false;
+ var r = await sb.rpc('stock_apply', {p_order: Number(id), p_sig: sig, p_items: items});
+ if(!r.error){ srv = true; return true; }
+ if(srv === null && /PGRST202|42883|Could not find the function/i.test(JSON.stringify(r.error))){ srv = false; setTimeout(function(){ srv = null; }, 10 * 60e3); return false; }
+ throw r.error;
+ }
  async function transition(o, rec, sig, items){
  var id = String(o.id), ts = o.created_at;
+ if(await onServer(id, sig, items)) return;
  if(tableOk === false){
  var L = jget(LSU, {}), old = L[id];
  if(old && old.sig === sig) return;
@@ -191,7 +202,7 @@
  if(rec && rec.sig === sig) continue;
  await transition(o, rec, sig, canc ? [] : usageFor(rows, o).items);
  }
- if(ords.length){
+ if(ords.length && srv !== true){
  var ids = Object.keys(map);
  for(var j = 0; j < ids.length; j++){
  var k = ids[j], rc = map[k];
