@@ -9,7 +9,7 @@
   function hhmm(ms){ var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dayStart(ms){ var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function H(){ return window.__pz && window.__pz.h; }
-  function cap(){ try{ return window.__ov.cap(); }catch(e){ return 12; } }
+  function cap(s){ try{ return window.__ov.cap(s) || 1; }catch(e){ return 12; } }
   function gran(){ var g = 0; try{ g = Number(localStorage.getItem(LS)); }catch(e){} return (g === 30 || g === 60) ? g : 15; }
   function setGran(g){ try{ localStorage.setItem(LS, String(g)); }catch(e){} }
   function selDay(){
@@ -80,7 +80,7 @@
     return {rows: rows, day: day, now: now, G: G, g: g, isToday: isToday};
   }
   function level(r, G){
-    var m = G / SLOT, ratio = r.c.pizza / (cap() * m);
+    var m = G / SLOT, ratio = r.c.pizza / (cap(r.s) * m);
     if(ratio >= 1) return {cl: 'f', pct: 100};
     if(ratio >= .75 || r.ords.length >= 4 * m) return {cl: 'a', pct: Math.max(ratio * 100, 75)};
     return {cl: '', pct: Math.max(ratio * 100, r.ords.length ? 8 : 0)};

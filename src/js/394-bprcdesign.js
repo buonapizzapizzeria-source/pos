@@ -262,7 +262,7 @@
     if(!done && pr){ lh(1); d.st({a: 'r', b: 1}); d.put(pr); }
    }
    if(menu){ gap(3); lh(2); d.st({b: 1, w: 2, h: 2}); d.put('   ', true); rv(1); d.put(' MENU ', true); rv(0); d.put(''); }
-   var ig = S('ingr'); if(ig.on && b.ing && b.ing.length){ mark('ingr'); sp(ig); line(ig, '    ' + b.ing.join(', '), '', {soft: 1, ind: 40}); ep(ig); }
+   var ig = S('ingr'); if((ig.on || b.ingF) && b.ing && b.ing.length){ mark('ingr'); sp(ig); line(ig, '    ' + b.ing.join(', '), '', {soft: 1, ind: 40}); ep(ig); }
    ep(st);
   }
   function sign(b){
@@ -429,7 +429,7 @@
     cv.hh = Math.min(cv.hh, Math.ceil(h)); }
    blk(st, cv, function(){ var o = sz(st), w = o.w || 1, t = b.qty + ' ' + d.c(nm), W2 = Math.floor(cols / w); lh(o.h || 1); DP.wrapText(t, W2, W2 - 2, 0).forEach(function(z, i){ d.st(o); d.put((i ? '  ' : '') + z); }); if(G.length || pr){ lh(2); d.st({b: 1, h: 2}); d.put('  ', true); G.forEach(function(g){ rv(1); d.put(' ' + d.c(g) + ' ', true); rv(0); d.put(' ', true); }); d.put(pr); } });
    shown(b.qty + ' ' + nm + (G.length ? '   [' + G.join('] [') + ']' : '') + (pr ? '  ' + pr : ''));
-   var ig = S('ingr'); if(ig.on && b.ing && b.ing.length){ mark('ingr'); sp(ig); line(ig, '    ' + b.ing.join(', ')); ep(ig); } ep(st);
+   var ig = S('ingr'); if((ig.on || b.ingF) && b.ing && b.ing.length){ mark('ingr'); sp(ig); line(ig, '    ' + b.ing.join(', ')); ep(ig); } ep(st);
   }
   if(BD) (function(){
    var N = [], pend = [], lastS = '', cur = null, gus = false, sec = null, its = [];

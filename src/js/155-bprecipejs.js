@@ -9,15 +9,15 @@
   /* 1) carrello */
   bpCartBefore(function(){
    try{
-    if(!window.bpRecipeSwap) return;
+    if(!window.bpRecipeFit) return;
     var ents = Array.from(cart.entries()), changed = false, out = [], idx = {}, named = null;
     ents.forEach(function(e){
      var k = e[0], it = e[1], rem = it.removedIngs || [], add = it.addedIngs || [];
      if(it.menu || /baby/i.test(String(it.size || '')) || !it.menu_id || !(rem.length || add.length)){ out.push([k, it]); return; }
-     var p = prodOf(it), q = p ? window.bpRecipeSwap(p, it.size, rem, add) : null;
+     var p = prodOf(it), f = p ? window.bpRecipeFit(p, it.size, rem, add) : null, q = f && f.p;
      if(!q){ out.push([k, it]); return; }
-     var base = pkSizePrice(q, it.size), nk = q.id + '-' + it.size + '-base';
-     var ni = Object.assign({}, it, {menu_id: q.id, name: q.name, category: q.category || '', baseDesc: q.description || '', basePrice: base, extraPrice: 0, price: base, removedIngs: [], addedIngs: []});
+     var base = pkSizePrice(q, it.size), ex = 0; f.add.forEach(function(a){ ex += Number(ingPrice(a)) || 0; }); ex = Math.round(ex * 100) / 100; var nk = q.id + '-' + it.size + '-' + ([].concat(f.rem, f.add, ex > 0 ? 'ext' + ex : '').filter(Boolean).join('_') || 'base') + (it.itemNote ? '|n:' + it.itemNote : '');
+     var ni = Object.assign({}, it, {menu_id: q.id, name: q.name, category: q.category || '', baseDesc: q.description || '', basePrice: base, extraPrice: ex, price: Math.round((base + ex) * 100) / 100, removedIngs: f.rem.slice(), addedIngs: f.add.slice()});
      changed = true; named = q.name; out.push([nk, ni]);
     });
     if(!changed) return;

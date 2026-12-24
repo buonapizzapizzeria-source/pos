@@ -255,7 +255,7 @@ function legendHtml(){
 /* ---------- guida forno: fasce da 15' (solo informativa, non cambia nessun orario) ---------- */
 function guideHtml(now){
   var OV = window.__ov; if(!OV || !OV.load) return '';
-  var open = ls('bp_pz_guide') !== '0', SL = 15 * 60000, cap = OV.cap();
+  var open = ls('bp_pz_guide') !== '0', SL = 15 * 60000, cap = OV.cap(now);
   var d0 = new Date(now); d0.setHours(0, 0, 0, 0); var day = d0.getTime(), map = OV.load(day);
   var cur = Math.floor(now / SL) * SL, last = cur + 8 * SL, k;
   for(k in map){ if(k !== '__queue' && Number(k) > last && Number(k) < day + 864e5) last = Number(k); }
@@ -264,7 +264,7 @@ function guideHtml(now){
   if(!open) return head;
   var rows = '';
   for(var s = cur; s <= last; s += SL){
-    var e = map[s], n = e ? e.n : 0, free = Math.max(0, cap - n), pct = Math.min(100, Math.round(n * 100 / Math.max(cap, 1)));
+    cap = OV.cap(s); var e = map[s], n = e ? e.n : 0, free = Math.max(0, Math.floor(cap - n)), pct = Math.min(100, Math.round(n * 100 / Math.max(cap, 1)));
     var cls = n > cap ? 'bad' : (n >= cap ? 'full' : (n >= cap * .6 ? 'mid' : 'low'));
     var chips = e ? e.list.map(function(x){ return '<span class="gc">#' + E(x.o.id) + ' ×' + x.u + '</span>'; }).join('') : '';
     rows += '<div class="pz-gs ' + cls + (s === cur ? ' cur' : '') + '"><div class="gt">' + (s === cur ? '<b>ORA</b>' : hhmm(s)) + '<small>' + hhmm(s) + '–' + hhmm(s + SL) + '</small></div>' +
@@ -276,8 +276,8 @@ function guideHtml(now){
 function nextChip(now, cap){
   try{
     var OV = window.__ov; if(!OV || !OV.load) return '';
-    var SL = 900000, d0 = new Date(now); d0.setHours(0, 0, 0, 0); var m = OV.load(d0.getTime()), s = Math.floor(now / SL) * SL + SL, b = (m[s] && m[s].n) || 0;
-    return '<div class="pz-chip2 ' + (b > cap ? 'bad' : (b >= cap * .6 ? 'warn' : 'ok')) + '">⏭ ' + hhmm(s) + ' · ' + b + '/' + cap + (b >= cap ? ' PIENA' : ' · ' + (cap - b) + ' liberi') + '</div>';
+    var SL = 900000, d0 = new Date(now); d0.setHours(0, 0, 0, 0); var m = OV.load(d0.getTime()), s = Math.floor(now / SL) * SL + SL, b = (m[s] && m[s].n) || 0; cap = OV.cap(s);
+    return '<div class="pz-chip2 ' + (b > cap ? 'bad' : (b >= cap * .6 ? 'warn' : 'ok')) + '">⏭ ' + hhmm(s) + ' · ' + b + '/' + cap + (b >= cap ? ' PIENA' : ' · ' + Math.floor(cap - b) + ' liberi') + '</div>';
   }catch(e){ return ''; }
 }
 function secHead(cls, t, n){ return '<div class="pz-sh ' + cls + '"><span>' + t + '</span><em>' + n + '</em></div>'; }

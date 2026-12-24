@@ -37,7 +37,7 @@
  function tags(l, noTag){ var m = {}, o = []; l.forEach(function(x){ var k = x.t + '|' + x.tag, g = m[k]; if(!g){ g = m[k] = {t: x.t, tag: noTag ? '' : x.tag, q: 0, n: []}; o.push(g); } g.q += x.q; var n = G().num(x.o); if(g.n.indexOf(n) < 0) g.n.push(n); }); return o.map(function(x){ return '<em>' + bd(x.q + '× ' + x.t + (x.tag ? ' ' + x.tag : '')) + ' <small>' + bd(x.n.join(' ')) + '</small></em>'; }); }
  function by(l, f){ var m = {}, o = []; l.forEach(function(x){ f(x).forEach(function(k){ if(!m[k]){ m[k] = []; o.push(k); } m[k].push(x); }); }); return o.map(function(k){ return {k: k, l: m[k]}; }); }
  function attention(R){
-  var pz = stn === 'pizza', l = pz ? R.p : R.k, h = '', sg = by(R.alg, function(a){ return [a.t]; });
+  var pz = stn === 'pizza', l = pz ? R.p : R.k.concat(R.keb), h = '', sg = by(R.alg, function(a){ return [a.t]; });
   sg.forEach(function(g){ h += warn('⚠️', bd(g.k), tags(g.l.map(function(a){ return a.x; }), 1), 'x'); });
   if(pz) h += warn('⚪', L('Bianca, senza pomodoro', 'بيانكا، من غير صلصة'), tags(l.filter(bianca), 1));
   by(l, function(x){ return x.rem.filter(function(r){ return !/glutin|lattos/i.test(r) && !(pz && /^pomodoro$/i.test(r)); }); }).forEach(function(g){ h += warn('✕', L('Senza ', 'من غير ') + bd(g.k), tags(g.l)); });
@@ -58,7 +58,7 @@
   } else {
    c = split(R); F = fr(R); t = sumq(R.k) + sumq(R.keb) + F.all;
    n = big(sumq(c.p), '🥙', L('panini', 'بانينو')) + big(sumq(c.d), '🌯', L('piadine', 'بيادينا')) + big(sumq(c.x), '🥡', L('vaschette', 'فاسكيتا')) + big(sumq(R.keb), '🍕', L('carne per pizza', 'لحمة لبيتزا'), '', 'p') + big(F.one + F.menu, '🧺', L('patatine', 'بطاطس في باسكت'), F.menu ? F.one + L(' sole + ', ' لوحدها + ') + F.menu + L(' menu', ' منيو') : '', 'f') + big(F.on, '🍟', L('patatine su pizza', 'بطاطس على بيتزا'), '', 'f') + big(F.fam, '🍟', L('patatine su MAXI', 'بطاطس على فاميليا'), '', 'f') + Object.keys(F.oth).map(function(k){ return big(F.oth[k], '🍤', bd(k), '', 'f'); }).join('');
-   b = parts(c.p, '🥙 ' + L('Panini', 'بانينو'), 'k') + parts(c.d, '🌯 ' + L('Piadine', 'بيادينا'), 'k') + parts(c.x, '🥡 ' + L('Vaschette', 'فاسكيتا'), 'k') + (R.keb.length ? '<section class="ad-s"><h3>🍕 ' + L('Carne per pizza', 'لحمة لبيتزا') + ' <u>' + sumq(R.keb) + '</u></h3>' + rows(R.keb.map(function(x){ return Object.assign({}, x, {rem: [], add: [], note: [], fries: 0}); }), 'b') + '</section>' : '') + (R.f.length ? '<section class="ad-s"><h3>🍟 ' + L('Fritti', 'الفريتي') + ' <u>' + F.all + '</u></h3>' + G().fry(R.f) + '</section>' : '');
+   b = parts(c.p, '🥙 ' + L('Panini', 'بانينو'), 'k') + parts(c.d, '🌯 ' + L('Piadine', 'بيادينا'), 'k') + parts(c.x, '🥡 ' + L('Vaschette', 'فاسكيتا'), 'k') + (R.keb.length ? '<section class="ad-s"><h3>🍕 ' + L('Carne per pizza', 'لحمة لبيتزا') + ' <u>' + sumq(R.keb) + '</u></h3>' + rows(R.keb.map(function(x){ return Object.assign({}, x, {fries: 0}); }), 'b') + '</section>' : '') + (R.f.length ? '<section class="ad-s"><h3>🍟 ' + L('Fritti', 'الفريتي') + ' <u>' + F.all + '</u></h3>' + G().fry(R.f) + '</section>' : '');
   }
   return {R: R, t: t, n: n, w: attention(R), b: b};
  }

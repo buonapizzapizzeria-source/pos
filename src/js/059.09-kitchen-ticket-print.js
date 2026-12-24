@@ -67,6 +67,7 @@ function buildCompactKitchenHtml(o, items){
    var inf = DP.itemInfo(i), lab = ''; try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
    var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
    inf = noFry(inf); h += '<div style="' + P + 'font-size:24px;font-weight:950;line-height:1.1;margin-top:4px">' + inf.qty + '× ' + esc(head) + '</div>';
+   try{ var ki = bpKebInfo(i); if(ki && ki.ing.length) h += '<div style="' + P + 'margin-left:4ch;font-size:14px;font-weight:700;line-height:1.25">' + esc(ki.ing.join(', ')) + '</div>'; }catch(e){}
    if(inf.gusti) inf.gusti.parts.forEach(function(pt){ h += mod('·', '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()); (pt.mods || []).forEach(function(t){ t = String(t); h += mod(/^senza\s+/i.test(t) ? '-' : (t.charAt(0) === '+' ? '+' : '!'), t.replace(/^senza\s+/i, '').replace(/^\+\s*/, '')); }); });
    if(inf.solo){ var st = 'SOLO'; try{ st = bpSoloText(inf.soloKeep); }catch(e){} h += mod('!', st); }
    if(!inf.solo) inf.rem.forEach(function(x){ h += mod('-', x); });
@@ -262,11 +263,28 @@ function bpCompletoLabel(i){ /* '' | 'Completo' (m.: panino, falafel) | 'Complet
  if(!pr || !parseIngredients(pr.description).length) return false;
  var mods = pa.mods || [];
  /* v96: Completo/Completa SOLO se non manca NESSUN ingrediente: qualsiasi "senza/no/niente/meno/poco/solo" (anche dentro una Nota) lo toglie */
- if(mods.some(function(m){ var t = String(m || '').replace(/^\s*\+\s*/, '').replace(/^\s*nota\s*:\s*/i, '').trim(); return /^(senza|no|non|niente|meno|poco|pochi|sin|togli|tolto|tolta|zero|solo)\b/i.test(t) || /\bsenza\b|\bniente\b|\bsolo\b|بدون|من غير|بلا/i.test(t) || /(^|\s)[-−–]\s*[a-zà-ùA-Z]/.test(t); })) return false;
+ if(mods.some(function(m){ var t = String(m || '').replace(/^\s*\+\s*/, '').replace(/^\s*nota\s*:\s*/i, '').trim(); return /^(senza|no|non|niente|meno|poc[oaie]|pochi|poche|sin|togli|tolto|tolta|zero|solo)\b/i.test(t) || /\bsenza\b|\bniente\b|\bsolo\b|بدون|من غير|بلا/i.test(t) || /(^|\s)[-−–]\s*[a-zà-ùA-Z]/.test(t); })) return false;
  try{ if(bpSoloOf(pa)) return false; }catch(e){}
  var fem = (w.k === 'pizza') || /pizz|piadin|vaschett/.test(raw.toLowerCase());
  return fem ? 'Completa' : 'Completo';
  }catch(e){ return ''; }
+}
+/* b38.493 · صنف مطبخ (كباب، فلافل، بانينو، بيادينا، فاسكيتا، وبيتزا الكباب): مكوناته اللي هتتحط فعلًا + (Completo/Completa). مصدر واحد للشاشة و«دلوقتي» و«الدفعة» والورقة.
+   «senza piccante» بتشيل Salsa piccante، و«senza salse» بتشيل الاتنين (كانت بتفضل مكتوبة في المكونات) */
+function bpKebInfo(i){
+ try{
+ var w = bpWorkCat(i), kp = false; try{ kp = isPizzaItem(i) && bpIsKebabPz(i); }catch(e){} if(w.k !== 'panino' && !kp) return null;
+ var pp = splitPMR(i.product_name); try{ if(bpIsMenu(pp)) pp = bpMenuStrip(pp); }catch(e){}
+ var pr = bpRcFindProd(pp.baseName) || bpRcFindProd('Menu ' + pp.baseName), l = pr ? parseIngredients(pr.description).map(function(x){ return String(x).trim(); }) : [], mn = /^men[uù]\b/i.test(String(pr && pr.name || ''));
+ var N = function(x){ return ingNorm(x).replace(/\b(la|il|le|lo|gli|i|di|del|della)\b/g, ' ').replace(/\s+/g, ' ').trim(); };
+ l = l.filter(function(x){ var k = N(x); return k && !/^(bibita|bevanda)$/.test(k) && !(mn && /^patat/.test(k)) && !/^(panino|piadina|pizza|vaschetta)\b/.test(k); });
+ if(kp) while(l.length && /^(pom|pomodoro|mozz|mozzarella)$/i.test(l[0])) l.shift();
+ l = l.filter(function(x){ return /^(carne|kebab|falafel|pollo|burger)\b/i.test(x); }).concat(l.filter(function(x){ return !/^(carne|kebab|falafel|pollo|burger)\b/i.test(x); }));
+ var solo = false; try{ solo = !!bpSoloOf(pp); }catch(e){}
+ var rem = (pp.mods || []).filter(function(m){ return /^senza\b/i.test(m); }).map(function(m){ return N(m.replace(/^senza\s+/i, '')); }), all = l.map(N);
+ var gone = function(x){ var k = N(x); return rem.some(function(r){ if(r === k) return true; if(/^sals[ae]$/.test(r)) return /^sals/.test(k); if(/yogurt|bianca/.test(r)) return /yogurt|bianca/.test(k) && /sals|yogurt/.test(k); if(/^insalat/.test(r)) return /^(insalat|lattuga)/.test(k); if(/^cipoll/.test(r)) return /^cipoll/.test(k); if(/^pomodor/.test(r)) return /^pomodor/.test(k) && (kp ? /fresc/.test(k) === (/fresc/.test(r) || all.indexOf('pomodoro') < 0) : true); return k.split(' ').indexOf(r) >= 0; }); };
+ return {ing: solo ? [] : l.filter(function(x){ return !gone(x); }), cp: String(bpCompletoLabel(i) || '').toUpperCase(), kp: kp, solo: solo};
+ }catch(e){ return null; }
 }
 /* gruppo cucina: UNICA fonte per la comanda cucina e per la schermata Cucina */
 function krGroupOf(i){
@@ -346,7 +364,7 @@ function bpKitchenHtml(plan, mode, sections){
  if(bpMenuUnits(i) > 0) extra += '<span class="kt-tag">🍟🥤 MENU</span>';
  }
  }catch(e){}
- try{ if(isPizzaItem(i) && bpWorkCat(i).kebabPizza){ var tl = bpKebabTopList(i); if(tl.length) top = '<span class="kt-top">' + tl.map(esc).join(' · ') + '</span>'; } }catch(e){}
+ try{ var __ki = bpKebInfo(i); if(__ki && __ki.ing.length) top = '<span class="kt-top">' + __ki.ing.map(esc).join(' · ') + '</span>'; }catch(e){}
  var q = kds ? '<b class="bp-qty">' + esc(i.quantity) + '×</b> ' : '<span class="kt-q">' + i.quantity + '×</span> ';
  var maxi = String(i.size).toLowerCase() === 'maxi' ? (kds ? ' <em>MAXI</em>' : ' <span class="kt-maxi">MAXI</span>') : (String(i.size).toLowerCase() === 'baby' ? (kds ? ' <em>BABY</em>' : ' <span class="kt-maxi">BABY</span>') : '');
  var lt = ''; try{ if(window.bpLtReg) lt = ' data-lt="' + window.bpLtReg(i) + '" data-lt-s="' + (sec || '') + '"'; }catch(e){}

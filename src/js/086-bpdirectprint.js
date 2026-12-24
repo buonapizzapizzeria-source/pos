@@ -974,6 +974,7 @@ try{
     var inf = itemInfo(i), lab = ''; try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
     var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
     d.p(inf.qty + 'x ' + head, {b: 1, w: 2, h: 2}, 4); /* stesso stile per tutti gli articoli */
+    try{ var ki = bpKebInfo(i); if(ki && ki.ing.length) d.p('  ' + ki.ing.join(', '), {}, 2); }catch(e){} /* b38.493 */
     compactMods(d, noFry(inf), {b: 1}); /* le patatine stanno SOLO nella sezione FRITTI */
    });
    d.rule('-');
@@ -1148,6 +1149,7 @@ try{
   if(szTag){ B.push({k: 'size', s: szTag}); desc = String(desc || '').replace(new RegExp('\\b' + szTag + '\\b'), '').trim(); } /* b38.109: formato in una barra grande sopra il nome */
   B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total), ing: DSG ? (inf.gusti ? inf.gusti.parts.map(function(pt){ return pt.ing; }).filter(Boolean) : inf.base) : null});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
+  if(o2.kit) try{ var ki = bpKebInfo(i), lb0 = B[B.length - 1]; if(ki && ki.ing.length){ if(DSG && lb0 && lb0.k === 'item'){ lb0.ing = ki.ing; lb0.ingF = 1; } else B.push({k: 'sub', s: ki.ing.join(', ')}); } }catch(e){} /* b38.493: مكونات الكباب والفلافل في ورقة المطبخ */
   ibrMods(B, inf, o2.noFry);
   return inf;
  }
@@ -1887,7 +1889,7 @@ try{
  function g(i){ return document.getElementById(i); }
   try{ window.bpShop.mountOpts(g('bpDpOpts'), function(){ var pr = g('dpPre'); if(pr && pr.style.display === 'block') g('dpPrev').click(); }); }catch(e){}
  function rd(){
- cfg.cols = Number(g('dpCols').value); cfg.ns = g('dpNs').value; cfg.dots = cfg.cols === 32 ? 384 : 576; cfg.fs = Number(g('dpFs').value); cfg.hl = g('dpHl').value; cfg.cp = g('dpCp').value; cfg.baud = Number(g('dpBaud').value);
+ try{ localStorage.setItem('bp_cols42', '1'); }catch(e){} cfg.cols = Number(g('dpCols').value); cfg.ns = g('dpNs').value; cfg.dots = cfg.cols === 32 ? 384 : 576; cfg.fs = Number(g('dpFs').value); cfg.hl = g('dpHl').value; cfg.cp = g('dpCp').value; cfg.baud = Number(g('dpBaud').value);
  cfg.kitchen = g('dpKit').checked ? 1 : 0; cfg.qr = g('dpQr').checked ? 1 : 0; cfg.kanji = g('dpKj').checked ? 1 : 0; save();
  }
  ['dpCols', 'dpNs', 'dpFs', 'dpHl', 'dpCp', 'dpBaud', 'dpKit', 'dpQr', 'dpKj'].forEach(function(i){ g(i).onchange = rd; });

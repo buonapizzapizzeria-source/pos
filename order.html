@@ -596,17 +596,19 @@ function recipeSwap(p,size,rem,add){
       if(/^uov[ao]$/.test(k))return 'uova';
       return k};
     var setOf=function(l){var o={};(l||[]).forEach(function(x){var c=canon(x);if(c&&!FREE[c])o[c]=1});return o};
-    var set=setOf(ings(p));
-    (rem||[]).forEach(function(x){delete set[canon(x)]});
-    ex.forEach(function(x){var c=canon(x);if(c&&!FREE[c])set[c]=1});
-    var want=Object.keys(set).sort().join('|'),mx=size==='Maxi',hit=null;
-    if(!want)return null;
+    /* b38.493: نفس قاعدة bpRecipeFit في الكاشير (059.13): أقرب بيتزا في المنيو + الباقي زيادات */
+    var P0=setOf(ings(p)),R={},A={},W={},mx=size==='Maxi',best=null;if(!Object.keys(P0).length)return null;
+    (rem||[]).forEach(function(x){R[canon(x)]=x});ex.forEach(function(x){var c=canon(x);if(c&&!FREE[c]&&!P0[c])A[c]=x});
+    Object.keys(P0).forEach(function(k){if(!R[k])W[k]=1});Object.keys(A).forEach(function(k){W[k]=1});
+    var n0=Object.keys(A).length+Object.keys(P0).filter(function(k){return R[k]}).length;if(!n0)return null;
     M.menu.forEach(function(q){
-      if(hit||!q||String(q.id)===String(p.id)||kind(q)!=='pizza'||skip(q))return;
-      if(!(Number(mx?q.pm:q.pn)>0))return;
-      var qs=Object.keys(setOf(ings(q))).sort().join('|');
-      if(qs&&qs===want)hit=q});
-    return hit?{p:hit,keep:keep}:null;
+      if(!q||String(q.id)===String(p.id)||kind(q)!=='pizza'||skip(q)||!(Number(mx?q.pm:q.pn)>0))return;
+      var Q=setOf(ings(q)),k;if(!Object.keys(Q).length)return;for(k in P0)if(!R[k]&&!Q[k])return;
+      var miss=Object.keys(Q).filter(function(x){return !W[x]});if(miss.some(function(x){return !R[x]}))return;
+      var n=miss.length+Object.keys(A).filter(function(x){return !Q[x]}).length;if(n>=n0)return;
+      var pr=Number(mx?q.pm:q.pn);if(!best||n<best.n||(n===best.n&&pr<best.pr))best={p:q,n:n,pr:pr,Q:Q}});
+    if(!best)return null;
+    return {p:best.p,rem:(rem||[]).filter(function(x){var c=canon(x);return best.Q[c]||!P0[c]}),keep:keep.concat(ex.filter(function(x){var c=canon(x);return P0[c]||!best.Q[c]}))};
   }catch(_){return null}
 }
 function put(p,size,qty,rem,add,nt,nm,po,hd,sw){
@@ -817,7 +819,7 @@ $('sbox').onclick=function(e){
       if(S.hh.length<S.hn-1){var mc=S.hn-1-S.hh.length;toast('Scegli ancora '+mc+(mc===1?' gusto':' gusti'));S.tab='__hh';S.rs=true;drawCustom();return}
       pp=hhPayer();rm=[];ad=hhAdds();po=hhBase();hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add)}});nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';nt.unshift(HHP+hhText());
     }
-    var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=[];ad=rsw.keep}
+    var rsw=(S.hn<=1&&S.size!=='Baby')?recipeSwap(pp,S.size,rm,ad):null;if(rsw){pp=rsw.p;rm=rsw.rem;ad=rsw.keep}
     if(S.hn<=1){var offl=offLeft(pp,rm);if(offl.length){S.warn=1;S.rs=true;S.tab='senza';drawCustom();toast('⛔ '+offl.join(', ')+' esaurito: sostituiscilo o toglilo per continuare');if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(_){}return}}
     else{var oh=[];hhGroup().forEach(function(x){offLeft(x,Object.keys(smOf(x.id).rem)).forEach(function(n){oh.push(n+' ('+x.name+')')})});if(oh.length){toast('⛔ Esaurito: '+oh.join(', ')+'. Sostituiscilo gratis (⚙️ Senza/Extra) o scegli un’altra pizza');return}}
     var swm=null;if(!rsw&&S.hn<=1){var sc2={};Object.keys(S.sw||{}).forEach(function(o){if(S.rem[o]&&S.add[S.sw[o]])sc2[o]=S.sw[o]});if(Object.keys(swV(sc2)).length)swm=swV(sc2)}

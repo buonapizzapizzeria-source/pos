@@ -3,7 +3,7 @@
 (function(){
  'use strict';
  if(window.__bpPiano) return; window.__bpPiano = 1;
- var CK='bp_plan_cfg', SK='bp_plan_shift', FK='bp_plan_fri';
+ var CK='bp_plan_cfg', SK='bp_plan_shift';
 
  function $(id){ return document.getElementById(id); }
  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -24,12 +24,19 @@
   return {
    benchPizza:6, ovenPizza:4, benchFam:5, ovenFam:4, panino:3, meat:2, paninoExtra:1, fritti:3,
    readyBefore:10, margin:5, travel:10, rain:false, rainExtra:5, asap:25,
-   ovens:2, ovenCap:6, famPerOven:3, perDriver:3,
+   ovens:2, ovenCap:6, famPerOven:3, perDriver:3, q1:12, q2:20,
    staff:{0:STAFF.weekend,1:STAFF.mon,2:STAFF.tue,3:STAFF.weekend,4:STAFF.weekend,5:STAFF.weekend,6:STAFF.weekend}
   };
  }
+ /* b38.493 · أفران المحل من إعدادات الفرع (ops.forno في config/tenant.js): سعة الفرن، كام بيتزا في الربع ساعة، وإمتى الفرن التاني يشتغل.
+    بتتاخد بس لو جدول الأفران المحفوظ هو الافتراضي اللي ما حدش عدّله (كل الأيام زي بعض ومن غير مواعيد). أول تعديل من الشاشة بيعلّم ovV ومن وقتها كلامك هو اللي يمشي. */
+ function shopOv(){ try{ var v=window.TemplateConfig.get('ops.forno',''); return v?(typeof v==='string'?JSON.parse(v):v):null; }catch(e){ return null; } }
+ function untouched(r){ if(r.ovV) return false; var L=r.ovensL; if(!L) return true; for(var i=0;i<7;i++){ var a=L[i]; if(!Array.isArray(a)||a.length!==(L[0]||[]).length||a.some(function(o){ return o&&(o.from||o.to); })) return false; } return true; }
+ function shopDay(S,d){ var a=[{n:'Forno 1',from:'',to:''}]; if(S.two&&(S.two.days||[]).indexOf(d)>=0) a.push({n:'Forno 2',from:S.two.from||'',to:S.two.to||''}); return a; }
+ function ymd(t){ var d=new Date(t); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
  function cfg(){
-  var d=defaults(), r=jget(CK,{});
+  var d=defaults(), r=jget(CK,{}), S=shopOv(), un=untouched(r);
+  if(S){ if(S.q1) d.q1=S.q1; if(S.q2) d.q2=S.q2; if(S.cap){ d.ovenCap=S.cap; if(!r.ovV&&r.ovenCap===6) r.ovenCap=S.cap; } }
   Object.keys(d).forEach(function(k){ if(k==='staff') return; if(typeof d[k]==='number'){ if(typeof r[k]==='number'&&r[k]>=0) d[k]=r[k]; } else if(typeof d[k]==='boolean'){ if(typeof r[k]==='boolean') d[k]=r[k]; } });
   if(r.staff && typeof r.staff==='object'){ Object.keys(r.staff).forEach(function(k){ if(Array.isArray(r.staff[k])) d.staff[k]=r.staff[k]; }); }
   var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)};
@@ -40,9 +47,11 @@
   var mk=function(n){ var a=[]; for(var i=0;i<Math.max(1,n);i++) a.push({n:'Forno '+(i+1),from:'',to:''}); return a; };
   d.ovensL={};
   for(var dd=0;dd<7;dd++){ var src=(r.ovensL&&Array.isArray(r.ovensL[dd]))?r.ovensL[dd]:mk(leg); d.ovensL[dd]=src.map(function(o,i){ return {n:String((o&&o.n)||('Forno '+(i+1))),from:fixT(o&&o.from),to:fixT(o&&o.to)}; }); }
+  if(S&&un) for(dd=0;dd<7;dd++) d.ovensL[dd]=shopDay(S,dd);
+  d.ovV=r.ovV?1:0; d.ovDay=r.ovDay&&r.ovDay.d===ymd(Date.now())?r.ovDay:null; /* «النهارده بس» */
   return d;
  }
- function save(C){ jset(CK,C); try{ localStorage.setItem('bp_plan_cfg_t',String(Date.now())); }catch(e){} pushShared(); }
+ function save(C){ C.ovV=1; jset(CK,C); try{ localStorage.setItem('bp_plan_cfg_t',String(Date.now())); }catch(e){} pushShared(); }
  var PK='piano_cfg', pushT=0;
  function sbc(){ try{ return (typeof sb!=='undefined')?sb:null; }catch(e){ return null; } }
  function pushShared(){ clearTimeout(pushT); pushT=setTimeout(function(){ var c=sbc(), r=role(); if(!c||(r!=='manager'&&r!=='cashier')) return;
@@ -55,7 +64,14 @@
    if(allowed() && (+d.t||0)>lt){ jset(CK,d.cfg); try{ localStorage.setItem('bp_plan_cfg_t',String(d.t)); }catch(e){} if(openFlag){ var ae=document.activeElement; if(!(ae&&/INPUT/i.test(ae.tagName))) paint(); } }
   }).catch(function(){}); }catch(e){} }
  function todayStaff(C){ return C.staff[new Date().getDay()] || C.staff[0] || []; }
- function todayOvens(C){ return (C.ovensL&&(C.ovensL[new Date().getDay()]||C.ovensL[0]))||[]; }
+ function ovensOn(C,t){ var d=new Date(t), L=(C.ovensL&&(C.ovensL[d.getDay()]||C.ovensL[0]))||[]; if(!C.ovDay||C.ovDay.d!==ymd(t)) return L; var a=[]; for(var i=0;i<C.ovDay.n;i++) a.push({n:(L[i]||{}).n||('Forno '+(i+1)),from:'',to:''}); return a; }
+ function todayOvens(C){ return ovensOn(C,Date.now()); }
+ /* b38.493 · المصدر الوحيد لسعة الفرن (242 و241 و247 و401 و404 بيقروا من هنا). الفرن التاني من غير حد تاني على البيتزا ما بيزوّدش السعة */
+ function ovenAt(t,C){ C=C||cfg(); var d=new Date(t), m=d.getHours()*60+d.getMinutes(), L=ovensOn(C,t), n=L.length?L.filter(function(o){ return inWin(o,m); }).length:1,
+   p=(C.staff[d.getDay()]||[]).filter(function(x){ return (x.r||[]).indexOf('pizza')>=0&&inWin(x,m); }).length, e=n<2?n:Math.min(n,Math.max(1,p));
+   return {ovens:n, people:p, use:e, cap:e<=0?0:e===1?C.q1:Math.round(C.q2*e/2), alone:n>1&&e<2}; }
+ var OC=null, OT=0; function cq(){ if(!OC||Date.now()-OT>1500){ OC=cfg(); OT=Date.now(); } return OC; }
+ window.bpOven={at:function(t){ return ovenAt(t==null?Date.now():t,cq()); }, cap:function(t){ return ovenAt(t==null?Date.now():t,cq()).cap; }, unit:function(size){ var C=cq(); return /maxi|famigl/i.test(String(size||''))?C.ovenCap/Math.max(1,C.famPerOven):1; }};
  function fixT(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); if(!m) return ''; var h=+m[1], mi=+m[2]; if(h>23||mi>59) return ''; return pad(h)+':'+pad(mi); }
  function t2m(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); return m?(+m[1])*60+(+m[2]):null; }
  /* persona/forno attivo al minuto m (vuoto = tutto il giorno; fine < inizio = oltre la mezzanotte) */
@@ -115,7 +131,9 @@
   var pzL=pzReal.length?pzReal:[{}], kbL=kbReal.length?kbReal:[{}];
   var benches=pzL.length, kebabW=kbL.length;
   function nAt(L,m){ var n=0; L.forEach(function(p){ if(inWin(p,m)) n++; }); return n; }
-  function capAt(m){ var n=ovL.length?nAt(ovL,m):1; return n*Math.max(1,C.ovenCap); }
+  var d0=new Date(); d0.setHours(0,0,0,0); var OA={};
+  function oAt(m){ m=Math.round(m); return OA[m]||(OA[m]=ovenAt(d0.getTime()+m*60000,C)); }
+  function capAt(m){ return oAt(m).use*Math.max(1,C.ovenCap); }
   var shift=jget(SK,{}), rows=[];
   ordList().forEach(function(o){
    var s=stat(o); if(s!=='Nuovo' && s!=='In preparazione') return;
@@ -130,6 +148,7 @@
    var fr=a.fr>0 ? C.fritti : 0;
    var kw=Math.max(1,nAt(kbL,target)); var st= kw>=2 ? Math.max(kb,fr) : kb+fr;
    var slots=a.pz+a.fam*(C.ovenCap/Math.max(1,C.famPerOven));
+   if(slots>0){ var oq=oAt(target), bn=Math.max(1,Math.min(benches,oq.people||1)); if(oq.cap>0) bench=Math.max(bench,Math.round(slots*15/oq.cap*bn)); } /* الأوردر الكبير بياخد وقته: 15 بيتزا = ربع ساعة بفرن واحد */
    rows.push({o:o,id:o.id,s:s,due:due,deliv:deliv,a:a,target:target,bench:bench,oven:oven,st:st,slots:slots,ovenIn:null,benchStart:null,stStart:null,start:null,sh:+shift[o.id]||0});
   });
   /* programmazione all'indietro: forni (capienza) → banchi → postazione kebab/fritti */
@@ -159,7 +178,7 @@
   var batches={}; rows.forEach(function(r){ if(r.s==='Nuovo' && r.ovenIn!=null && r.slots>0){ var mm=Math.round(r.ovenIn/ (C.ovenPizza||4))*(C.ovenPizza||4), key=hm(mm); (batches[key]=batches[key]||{t:key,m:mm,slots:0,list:[]}); batches[key].slots+=r.slots; batches[key].list.push(r); } });
   var bl=Object.keys(batches).map(function(k){ return batches[k]; }).sort(function(x,y){ return x.t<y.t?-1:1; });
   bl.forEach(function(b){ b.cap=capAt(b.m); });
-  return {C:C,staff:staff,ovens:ovL,outP:outP,benches:benches,kebabW:kebabW,now:nm,rows:rows,batches:bl,cap:cap,ovNow:nAt(ovL,nm),benchNow:nAt(pzReal,nm),kebabNow:nAt(kbReal,nm),drvNow:nAt(staff.filter(function(p){ return (p.r||[]).indexOf('consegne')>=0; }),nm)};
+  return {C:C,staff:staff,ovens:ovL,outP:outP,benches:benches,kebabW:kebabW,now:nm,rows:rows,batches:bl,cap:cap,cap15:oAt(nm).cap,alone:oAt(nm).alone,ovNow:oAt(nm).ovens,benchNow:nAt(pzReal,nm),kebabNow:nAt(kbReal,nm),drvNow:nAt(staff.filter(function(p){ return (p.r||[]).indexOf('consegne')>=0; }),nm)};
  }
 
  /* ---------- consegne: gruppi da 2-3 e assegnazione ai giri degli autisti ---------- */
@@ -358,14 +377,8 @@
  function role(){ try{ return window.BP_ROLE; }catch(e){ return ''; } }
  function allowed(){ var r=role(); return r==='manager'||r==='cashier'||r==='kitchen'; }
  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && window.__bpPnEsc) window.__bpPnEsc(); });
- function openPn(withSet){ ensureUI(); openFlag=true; document.body.classList.add('bpPnOpen'); $('bpPn').classList.remove('hidden'); paint(); if(withSet===true){ setOpen=true; paint(); } fridayAsk(); }
+ function openPn(withSet){ ensureUI(); openFlag=true; document.body.classList.add('bpPnOpen'); $('bpPn').classList.remove('hidden'); paint(); if(withSet===true){ setOpen=true; paint(); } }
  function closePn(){ openFlag=false; setOpen=false; document.body.classList.remove('bpPnOpen'); var e=$('bpPn'); if(e) e.classList.add('hidden'); }
- function fridayAsk(){
-  var C=cfg(); if(new Date().getDay()!==5) return;
-  var k=new Date().toISOString().slice(0,10); if(jget(FK,'')===k) return;
-  jset(FK,k); setTimeout(function(){ flash(LS('Venerdì: controlla chi lavora e i forni','النهارده الجمعة: راجع مين شغال والأفران')); setOpen=true; try{ paint(); }catch(e){} },300);
- }
-
  function itemsTxt(r){
   var a=r.a, t=[];
   if(a.pz) t.push('🍕'+a.pz); if(a.fam) t.push('🍕XL'+a.fam); if(a.pan) t.push('🥙'+a.pan); if(a.fr) t.push('🍟'+a.fr);
@@ -466,7 +479,7 @@
   s+='<section><h4>⏱️ '+LS('Anticipo e strada','الاحتياطي والطريق')+'</h4>'+
    num('readyBefore','✅','Pronto prima dell’orario','يجهز قبل الميعاد بـ',C)+num('margin','🛟','Margine di sicurezza','احتياطي أمان',C)+num('travel','🛵','Strada per la consegna','طريق التوصيل',C)+num('rainExtra','🌧','In più se piove','زيادة لو بتمطر',C)+num('asap','⚡','«Subito» vuol dire tra','«حالًا» يعني بعد',C)+
    '<div class="ps-x">💡 '+LS('Consegna alle 20:00 con una pizza: si inizia alle ','توصيلة الساعة 20:00 فيها بيتزا: تبدأ الساعة ')+'<b><bdi>'+hm(1200-C.travel-C.readyBefore-C.margin-C.benchPizza-C.ovenPizza)+'</bdi></b></div></section>';
-  s+='<section><h4>📦 '+LS('Quanto ci sta','السعة')+'</h4>'+num('ovenCap','🍕','Pizze in un forno','بيتزا في الفرن الواحد',C,1,LS('di solito 6, massimo 8','المعتاد 6، والأقصى 8'))+num('famPerOven','👨‍👩‍👧','Famiglia in un forno','عائلية في الفرن الواحد',C)+num('perDriver','🛵','Ordini per giro','أوردرات في اللفة',C,1,LS('di solito 2 o 3','المعتاد 2 أو 3'))+'</section>';
+  s+='<section><h4>📦 '+LS('Quanto ci sta','السعة')+'</h4>'+num('q1','⏱️','Pizze ogni 15 min, 1 forno','بيتزا في الربع ساعة، بفرن واحد',C)+num('q2','⏱️','Pizze ogni 15 min, 2 forni','بيتزا في الربع ساعة، بفرنين',C,1,LS('con due persone alla pizza','لو فيه اتنين على البيتزا'))+num('ovenCap','🍕','Pizze in un forno','بيتزا في الفرن الواحد',C,1)+num('famPerOven','👨‍👩‍👧','Famiglia in un forno','عائلية في الفرن الواحد',C)+num('perDriver','🛵','Ordini per giro','أوردرات في اللفة',C,1,LS('di solito 2 o 3','المعتاد 2 أو 3'))+'</section>';
   s+='<button type="button" class="ps-a ps-rz" data-a="reset">↺ '+LS('Torna ai valori iniziali','رجّع الأرقام الأصلية')+'</button></details>';
   return s;
  }
@@ -489,6 +502,7 @@
   if(a==='setclose'){ setOpen=false; paint(); return; }
   if(a==='help'){ try{ window.bpGuideOpen('piano'); }catch(er){} return; }
   if(a==='assign'){ assignGroup(t.getAttribute('data-s'),String(t.getAttribute('data-ids')||'').split(',').filter(Boolean).map(function(x){ return isNaN(+x)?x:+x; })); return; }
+  if(a==='ovday'){ var C8=cfg(), n8=+t.getAttribute('data-n'); C8.ovDay=n8?{d:ymd(Date.now()),n:n8}:null; save(C8); OC=null; try{ navigator.vibrate&&navigator.vibrate(8); }catch(z){} paint(); return; }
   if(a==='rain'){ var C=cfg(); C.rain=!C.rain; save(C); paint(); return; }
   if(a==='go'){ try{ updateOrderStatus(isNaN(+id)?id:+id,'In preparazione'); }catch(er){ flash('Errore · خطأ',true); } setTimeout(paint,700); return; }
   if(a==='rdy'){ try{ updateOrderStatus(isNaN(+id)?id:+id,'Pronto'); }catch(er){ flash('Errore · خطأ',true); } setTimeout(paint,700); return; }
