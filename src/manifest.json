@@ -3076,7 +3076,8 @@
     "css/435-bpsetpagcss.css",
     "css/436-bptnrepcss.css",
     "css/438-bpvaultcss.css",
-    "css/440-bpoffertecss.css"
+    "css/440-bpoffertecss.css",
+    "css/443-bpcercacss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3203,6 +3204,7 @@
     "js/434-bpspese.js",
     "js/437-bptr.js",
     "js/441-bpwaorder.js",
+    "js/442-bpcerca.js",
     "js/439-bpofferte.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
