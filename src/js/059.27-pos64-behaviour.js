@@ -5,6 +5,7 @@
  var root=document.documentElement;
  function safe(f){try{f()}catch(e){console.warn('[pos64]',e)}}
  function mobile(){return window.innerWidth<900}
+ function phone(){return mobile()||window.innerHeight<=560} /* b38.471: تليفون بالعرض أعرض من 900 وكانت السلة ما بتفتحش */
  root.classList.add('pos64'); /* b38.41: le piastrelle sono l'unica interfaccia (pos64_off ignorato) */
  try{ localStorage.removeItem('pos64_off'); }catch(e){}
 
@@ -19,7 +20,7 @@
  }
  var WIN={cust:['👤','Cliente'],time:['⏰','Orario'],note:['📝','Note'],extra:['➕','Extra'],cash:['💵','Resto']};
  function setScreen(s){
- root.classList.toggle('p64-ticket', s==='ticket' && mobile());
+ root.classList.toggle('p64-ticket', s==='ticket' && phone());
  closeWin(); safe(measure);
  }
  function openWin(n){ var w=$('#p64Win'); if(!w) return; if(w.getAttribute('data-open')===n){ closeWin(); return; } w.setAttribute('data-open',n); sync(); }
@@ -113,7 +114,7 @@
  }
  function watch(){ ['bpmGrid','bpmCats'].forEach(function(id){ var e=document.getElementById(id); if(e && !e.__p64){ e.__p64=1; new MutationObserver(function(){ safe(paint); }).observe(e,{childList:true}); } }); }
  setInterval(function(){ if(document.hidden) return; safe(function(){ build(); adopt(); watch(); paint(); sync(); measure(); }); },400);
- window.addEventListener('resize',function(){ if(!mobile()) root.classList.remove('p64-ticket'); safe(measure); });
+ window.addEventListener('resize',function(){ if(!phone()) root.classList.remove('p64-ticket'); safe(measure); });
  window.pos64={setScreen:setScreen,openWin:openWin};
 })();
  
