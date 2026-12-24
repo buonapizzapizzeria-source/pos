@@ -499,6 +499,9 @@
   else if(act === 'deltpl'){ var l2 = load(TKEY, []), d = prompt(LW('Scrivi il nome del modello da eliminare:\n', 'اكتب اسم القالب اللي يتمسح:\n') + l2.map(function(x){ return x.name; }).join('\n')); if(!d) return; keep(TKEY, l2.filter(function(x){ return x.name !== d.trim(); })); }
   else if(act === 'saveatt') return void saveAtt();
   else if(act === 'addw') return void addWorker();
+  else if(act === 'wk') return void workers();
+  else if(act === 'savewk') return void saveWorkers();
+  else if(act === 'wkback') return void loadAtt(att.day || ymd());
   else if(g === 'quick') Object.assign(O, JSON.parse(JSON.stringify(QUICK[+v][1])));
   else if(g === 'tpl'){ var tp = load(TKEY, [])[+v]; if(tp) O = Object.assign(defaults(), JSON.parse(JSON.stringify(tp.o))); }
   else if(g === 'period') O.period = v;
@@ -540,7 +543,7 @@
     (att.moves[w.name] ? '<small>' + LW('💵 Preso dal cassetto oggi: ', '💵 سحب من الدرج النهارده: ') + '' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
   }).join('');
   if(att.moves[UNK]) h += '<p>' + LW('⚠️ Prelievi dal cassetto senza nome: ', '⚠️ سحب من الدرج من غير اسم معروف: ') + '' + att.moves[UNK].toFixed(2) + ' €</p>';
-  h += '<div class="go"><button type="button" class="big" data-act="saveatt">' + LW('💾 Salva il giorno', '💾 احفظ اليوم') + '</button></div><div id="bpRepMsg"></div><div class="more"><button type="button" data-act="addw">' + LW('➕ Nuovo dipendente', '➕ موظف جديد') + '</button></div>';
+  h += '<div class="go"><button type="button" class="big" data-act="saveatt">' + LW('💾 Salva il giorno', '💾 احفظ اليوم') + '</button></div><div id="bpRepMsg"></div><div class="more"><button type="button" data-act="addw">' + LW('➕ Nuovo dipendente', '➕ موظف جديد') + '</button>' + (canWk() ? '<button type="button" data-act="wk">' + LW('✏️ Dipendenti e paga', '✏️ العمال ويوميتهم') + '</button>' : '') + '</div>';
   b.innerHTML = h;
   $('bpAttDay').addEventListener('change', function(){ if(this.value) loadAtt(this.value); });
  }
@@ -560,12 +563,37 @@
   }catch(e){ if(m) m.textContent = '⚠️ ' + LW('Non salvato: ', 'ما اتحفظش: ') + (e.message || e); }
   busy = false;
  }
+ /* b38.508: قايمة العمال (staff_workers): تعديل اليومية، وإيقاف اللي مشي من غير ما حسابه القديم يتمسح */
+ function canWk(){ return (window.bpCan || function(a, b, d){ return d; })('staff', 'edit', role() === 'manager'); }
+ async function workers(msg){
+  var b = $('bpRepBody'); if(!b) return; b.innerHTML = '<p>⏳</p>';
+  try{ await meta(); }catch(e){ b.innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; return; }
+  b.innerHTML = '<small>' + LW('Questa lista compare nelle presenze, negli stipendi rapidi della Cassa e nei report. Cambiare la paga vale da adesso: i giorni già segnati restano uguali. Chi non lavora più: spegnilo, il suo conto resta.', 'القايمة دي هي اللي بتظهر في اليوميات، وفي المرتبات السريعة في الكاسا، وفي التقارير. تغيير اليومية بيمشي من دلوقتي، والأيام المتسجلة ما بتتغيّرش. اللي مشي: اقفله، وحسابه القديم بيفضل.') + '</small>' +
+   META.workers.map(function(w){ return '<div class="w wk" data-n="' + esc(w.name) + '"><div class="h"><label class="chk"><input type="checkbox" data-k="act"' + (w.active !== false ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label></div><div class="f"><label>' + LW('Paga al giorno €', 'اليومية €') + ' <input type="number" inputmode="decimal" step="any" min="0" data-k="rate" value="' + (+w.rate || 0) + '"></label></div></div>'; }).join('') +
+   '<div class="go"><button type="button" class="big" data-act="savewk">' + LW('💾 Salva', '💾 احفظ') + '</button><button type="button" data-act="wkback">' + LW('Presenze', 'اليوميات') + '</button></div><div id="bpRepMsg">' + esc(msg || '') + '</div><div class="more"><button type="button" data-act="addw">' + LW('➕ Nuovo dipendente', '➕ موظف جديد') + '</button></div>';
+ }
+ async function saveWorkers(){
+  if(busy) return; busy = true; var m = $('bpRepMsg');
+  try{
+   var ch = [];
+   $('bpRepBody').querySelectorAll('.wk').forEach(function(el){
+    var n = el.getAttribute('data-n'), old = META.workers.filter(function(w){ return w.name === n; })[0], raw = el.querySelector('[data-k="rate"]').value, rate = parseFloat(raw), act = el.querySelector('[data-k="act"]').checked;
+    if(!(rate >= 0)) throw new Error(n + ': ' + LW('paga non valida', 'اليومية مش مكتوبة صح'));
+    if(old && (+old.rate !== rate || (old.active !== false) !== act)) ch.push({n:n, d:{rate:rate, active:act}});
+   });
+   for(var i = 0; i < ch.length; i++){ var r = must(await sb.from('staff_workers').update(ch[i].d).eq('name', ch[i].n).select('name')); if(!r.length) throw new Error(ch[i].n + ': ' + LW('non hai il permesso', 'مفيش صلاحية')); }
+   if(ch.length && window.bpWagesRefresh) window.bpWagesRefresh();
+   await workers(ch.length ? '✅ ' + LW('Salvato', 'اتحفظ') : LW('Niente da salvare', 'مفيش تغيير'));
+  }catch(e){ if(m) m.textContent = '⚠️ ' + LW('Non salvato: ', 'ما اتحفظش: ') + (e.message || e); }
+  busy = false;
+ }
  async function addWorker(){
   var n = prompt(LW('Nome del dipendente:', 'اسم الموظف:')); if(!n || !n.trim()) return;
   var rate = parseFloat(String(prompt(LW('Quanto prende al giorno (€)?', 'يوميته كام (€)؟'), '40') || '').replace(',', '.')) || 0;
   var r = await sb.from('staff_workers').insert({name:n.trim(), rate:rate, sort:META.workers.length});
   if(r.error){ alert('⚠️ ' + r.error.message); return; }
-  loadAtt(att.day);
+  if(window.bpWagesRefresh) window.bpWagesRefresh();
+  if(document.querySelector('#bpRepBody .wk')) workers('✅ ' + n.trim()); else loadAtt(att.day);
  }
 
  /* ---------- b38.187 · اليومية من سحب الدرج: يومية النهارده + من القديم + الباقي ---------- */
@@ -671,15 +699,15 @@
 
  window.bpReportOpen = async function(which){
   var can = window.bpCan || function(a, b, d){ return d; }, tot = !document.documentElement.classList.contains('bp-nototals'), att = can('staff','view', role() === 'manager');
-  if(!tot){ if(!att) return; which = 'att'; }
+  if(!tot){ if(!att) return; if(which !== 'workers') which = 'att'; }
   else if(role() !== 'manager' && !att) return;
   var m = $('bpRepModal'); if(m) m.remove();
   m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', LW('ltr', 'rtl'));
   m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">' + LW('🎛️ Componi il report', '🎛️ صمّم تقريرك') + '</button><button type="button" data-tabr="att">' + LW('👷 Presenze', '👷 اليوميات') + '</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';
   m.addEventListener('click', onClick); m.addEventListener('input', onInput); m.addEventListener('change', onInput);
   document.body.appendChild(m);
-  tab = which === 'att' ? 'att' : 'build';
-  try{ if(tab === 'att') await loadAtt(ymd()); else { await meta(); paint(); } }
+  tab = which === 'att' || which === 'workers' ? 'att' : 'build';
+  try{ if(which === 'workers' && canWk()){ document.querySelector('#bpRepModal [data-tabr="att"]').classList.add('on'); await workers(); } else if(tab === 'att') await loadAtt(ymd()); else { await meta(); paint(); } }
   catch(e){ if($('bpRepBody')) $('bpRepBody').innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; }
  };
 
@@ -702,7 +730,7 @@
   if(!g || c){ if(c) c.style.display = role() === 'manager' ? '' : 'none'; return; }
   if(role() !== 'manager') return;
   c = document.createElement('div'); c.id = 'bpRepCard'; c.className = 'bp-set-card'; c.setAttribute('data-noar', '1'); c.style.borderTopColor = '#1e7f4f';
-  c.innerHTML = '<h3>📊 ' + bpL('Report e presenze', 'التقارير واليوميات') + '</h3><button type="button" data-r="build">🎛️ ' + bpL('Componi il tuo report (Excel)', 'صمّم تقريرك (Excel)') + '</button><button type="button" data-r="att">👷 ' + bpL('Segna le presenze di oggi', 'سجّل يوميات النهارده') + '</button>';
+  c.innerHTML = '<h3>📊 ' + bpL('Report e presenze', 'التقارير واليوميات') + '</h3><button type="button" data-r="build">🎛️ ' + bpL('Componi il tuo report (Excel)', 'صمّم تقريرك (Excel)') + '</button><button type="button" data-r="att">👷 ' + bpL('Segna le presenze di oggi', 'سجّل يوميات النهارده') + '</button><button type="button" data-r="workers">✏️ ' + bpL('Dipendenti e paga', 'العمال ويوميتهم') + '</button>';
   c.addEventListener('click', function(e){ var t = e.target.closest ? e.target.closest('[data-r]') : null; if(t) window.bpReportOpen(t.getAttribute('data-r')); });
   g.appendChild(c);
  }

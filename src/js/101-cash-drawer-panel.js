@@ -12,6 +12,7 @@
    WDEF = r.data.filter(function(x){ return x.active !== false && x.name; }).map(function(x){ return {e: '👤', n: x.name, a: Number(x.rate) || 0}; }); localStorage.setItem(WDB, JSON.stringify(WDEF)); if(g('cfW')) fill();
   }catch(e){ wAt = Date.now() - 54e4; }
  }
+ window.bpWagesRefresh = function(){ wAt = 0; return wLoad(); };
  function wList(){ try{ var a = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(Array.isArray(a)) return a.filter(function(x){ return x && x.n; }); }catch(e){} return JSON.parse(JSON.stringify(WDEF)); }
  function wSave(a){ try{ localStorage.setItem(WKEY, JSON.stringify(a)); }catch(e){} }
  var HIDE_KEY = 'bp_cash_hide_cards';
