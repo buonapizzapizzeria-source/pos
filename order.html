@@ -342,6 +342,10 @@ function hasMenu(nt){return (nt||[]).indexOf(MENU_NT)>=0}
 var _tt=0;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('on')},1300)}
 /* QR tavolo: order.html?tavolo=12 */
 var TV=(function(){if(!TPL.feature('tableQR'))return 0;var n=parseInt(new URLSearchParams(location.search).get('tavolo'),10);if(n>=1&&n<=99){try{sessionStorage.setItem('bp_tavolo',n)}catch(_){}return n}try{var k=parseInt(sessionStorage.getItem('bp_tavolo'),10);return k>=1&&k<=99?k:0}catch(_){return 0}})();
+/* b38.491 · «Ordine su WhatsApp»: order.html?wa=1. Stesso menu e stessi prezzi; niente ordine nel database: l'ordine diventa un messaggio che il cliente invia da solo.
+   Il formato delle righe e il codice «BP-…» sono letti da src/js/441-bpwaorder.js: cambiarli insieme. */
+var WA_NUM=String(TPL.get('restaurant.whatsapp','')||'').replace(/\D+/g,'');
+var WA=(function(){if(TV)return false;return /[?&]wa=1/.test(location.search)})();
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function euro(n){return '€ '+Number(n||0).toFixed(2).replace('.',',')}
@@ -422,7 +426,8 @@ function menuSig(){return JSON.stringify([M.menu,M.extras,M.fee,M.free_from,NOTE
 function applyState(){
   var open=mins(M.open),close=mins(M.close),now=mins(M.now);if(close<=open){close+=1440;if(now<open)now+=1440}
   canOrder=false;
-  if(!M.enabled||!TPL.feature('onlineOrdering')) note('🔒 Gli ordini online sono momentaneamente chiusi.<br><span class="mut">Chiamaci in pizzeria!</span>');
+  if(WA){canOrder=true;var cl=now<open||now>=close;note('💬 <b>Scegli e invia l’ordine su WhatsApp</b><br><span class="mut">'+(cl?'Adesso siamo chiusi (apriamo alle '+esc(M.open)+'): puoi già mandarcelo, ti rispondiamo noi.':'Ti rispondiamo noi per confermare · pagamento alla consegna o al ritiro')+'</span>')}
+  else if(!M.enabled||!TPL.feature('onlineOrdering')) note('🔒 Gli ordini online sono momentaneamente chiusi.<br><span class="mut">Chiamaci in pizzeria!</span>');
   else if(now<open||now>=close) note('🕒 Ordini online dalle <b>'+esc(M.open)+'</b> alle <b>'+esc(M.close)+'</b>.');
   else{canOrder=true; var x=[]; if(M.fee>0&&M.free_from>0&&!TV)x.push('consegna '+euro(M.fee)+' per ordini inferiori a '+euro(M.free_from)); x.push(TV?'pagamento al tavolo':'pagamento alla consegna / al ritiro'); note('<span class="mut">'+esc(x.join(' · '))+'</span>');}
 }
@@ -966,14 +971,14 @@ function openSheet(){
   $('box').innerHTML='<div class="shd"><button type="button" class="bk" id="bk">‹ Menu</button><h2>🧾 Il tuo ordine</h2></div><div id="ls"></div><button type="button" class="addm" id="addm">➕ Aggiungi altro dal menu</button><div id="tt"></div>'+
    '<label>Nome '+(TV?'(facoltativo)':'')+'</label><input id="fn" autocomplete="name" value="'+esc(sv.n||'')+'">'+
    '<label>Telefono</label><input id="fp" type="tel" autocomplete="tel" value="'+esc(sv.p||'')+'">'+
-   '<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà.</div>'+
+   (WA?'':'<div class="fam">💛 Vuoi entrare nella <b>'+(BRAND?'famiglia '+esc(BRAND):'nostra famiglia')+'</b>? Lascia il tuo numero: registreremo i tuoi dati come cliente e potrai avere vantaggi, promo e punti fedeltà.</div>')+
    '<div id="loy"></div><div id="pgb"></div>'+
-   '<label>Ritiro o consegna</label><select id="ft"><option value="Asporto">🛍️ Ritiro in pizzeria</option><option value="Consegna">🛵 Consegna a domicilio</option>'+(TPL.feature('tableReservation')?'<option value="Tavolo">🍽️ Mangio in pizzeria · scegli il tavolo</option>':'')+'</select>'+
+   '<label>Ritiro o consegna</label><select id="ft"><option value="Asporto">🛍️ Ritiro in pizzeria</option><option value="Consegna">🛵 Consegna a domicilio</option>'+(!WA&&TPL.feature('tableReservation')?'<option value="Tavolo">🍽️ Mangio in pizzeria · scegli il tavolo</option>':'')+'</select>'+
    '<div id="ftb" class="hide"><label>Numero del tavolo</label><select id="fx"></select><div id="fxn" class="mut" style="font-size:13px;margin-top:6px"></div></div>'+
    '<div id="fa" class="hide"><label>Indirizzo di consegna</label><input id="fd" autocomplete="street-address" value="'+esc(sv.a||'')+'" placeholder="Via, numero civico, citofono"></div>'+
    '<label>Orario</label><select id="fh">'+slots()+'</select>'+
    '<label>Note (facoltative)</label><textarea id="fo" rows="2" maxlength="200"></textarea>'+
-   '<div id="enc"></div><div id="er"></div><button class="btn g" id="go" style="margin-top:12px">✅ Invia ordine</button>'+
+   '<div id="enc"></div><div id="er"></div><button class="btn g" id="go" style="margin-top:12px'+(WA?';background:#157347':'')+'">'+goTx()+'</button>'+(WA?'<p class="mut" style="margin:8px 2px 0">Si apre WhatsApp con l’ordine già scritto: premi solo Invia.</p>':'')+
    '<button class="btn sec" id="cl" style="margin-top:8px;padding:12px">Continua con il menu</button>';
   if(TV){
     $('box').insertAdjacentHTML('afterbegin','<div class="tvb">🍽️ TAVOLO '+TV+'</div>');
@@ -984,7 +989,7 @@ function openSheet(){
   $('fh').onchange=function(){if($('ft').value==='Tavolo')loadTables()};
   $('cl').onclick=$('bk').onclick=function(){$('ov').classList.add('hide')};
   $('addm').onclick=function(){$('ov').classList.add('hide');var st=document.querySelector('.stk');if(st)try{st.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}};
-  $('go').onclick=send; $('pgb').onclick=pgClick; upd(); loyInit();
+  $('go').onclick=WA?sendWa:send; $('pgb').onclick=pgClick; upd(); if(WA)$('loy').className=$('pgb').className='hide';else loyInit();
 }
 function upd(){
   var ls=lines(); if(!ls.length){$('ov').classList.add('hide');paintBar();updBadges();return}
@@ -1064,6 +1069,50 @@ async function loadTables(){
   if(cur&&!busyNo[cur])sel.value=cur;
   note.textContent=!ok?'Non riesco a controllare i tavoli ora: riprova.':free?'Tavoli liberi: '+free+' su '+ORD_TABLES+' (prenotati per '+tplDur(ORD_RES_MIN)+'). L’ordine sarà pronto quando arrivi.':'Nessun tavolo libero a quell’orario: scegli un altro orario.';
 }
+function goTx(){return WA?'💬 Invia su WhatsApp':'✅ Invia ordine'}
+/* codice di controllo del messaggio: se il cliente cambia il testo a mano, il programma se ne accorge */
+function waSum(t){var h=2166136261>>>0;t=t.split('\n').map(function(x){return x.replace(/[*_~]/g,'').replace(/\s+/g,' ').trim()}).filter(Boolean).join('\n');for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('000000'+h.toString(36).toUpperCase()).slice(-6)}
+function waTx(x){return String(x||'').replace(/[\n()*_~=\[\]|]+/g,' ').replace(/\s+/g,' ').trim()}
+function waMods(rem,add,sw){var v={},to={};if(Array.isArray(sw))sw.forEach(function(x){v[x.o]=x.i});else v=swV(sw);Object.keys(v).forEach(function(o){to[al(v[o])]=o});return (rem||[]).map(function(x){return 'senza '+waTx(x)}).concat((add||[]).map(function(x){return '+ '+waTx(x)+(to[al(x)]?' al posto di '+waTx(to[al(x)]):'')}))}
+function waText(o){
+  var L=[];
+  lines().forEach(function(l){
+    var sz=l.size==='Maxi'||l.size==='Baby'?' ('+l.size+')':'',mods=[],nm=waTx(l.name);
+    if(l.hhd){nm='Metà e metà: '+l.hhd.map(function(h){var p=prod(h.id);return waTx(p?p.name:'')}).join(' / ');l.hhd.forEach(function(h,i){var m=waMods(h.rem,h.add,h.sw);if(m.length)mods.push((i+1)+') '+m.join(', '))})}
+    else mods=waMods(l.rem,l.add,l.sw);
+    if(hasMenu(l.nt))mods.push('menu bibita e patatine');
+    var nt=waTx(lineNote(l)).replace(/,/g,' ');if(nt)mods.push('nota: '+nt);
+    L.push('▪️ '+l.qty+'× *'+nm+'*'+sz+' = '+hhR(l.price*l.qty).toFixed(2).replace('.',',')+' €');
+    if(mods.length)L.push('   ↳ '+mods.join(l.hhd?'; ':', '));
+  });
+  var fee=hhR(o.tot-Math.max(0,sub()-pvDisc()));
+  L.push('');if(pvDisc()>0)L.push('🏷️ Sconto promo: '+pvDisc().toFixed(2).replace('.',',')+' €');
+  L.push('💶 Totale: *'+o.tot.toFixed(2).replace('.',',')+' €*');
+  L.push(o.ty==='Consegna'?'🛵 Consegna'+(fee>0.004?' ('+fee.toFixed(2).replace('.',',')+' €)':''):'🛍️ Ritiro');
+  if(o.ty==='Consegna')L.push('📍 '+waTx(o.ad));
+  L.push('🕒 '+(o.tm||'Prima possibile'));L.push('👤 '+waTx(o.n));L.push('📞 '+o.ph.replace(/[^\d+]/g,''));
+  if(o.nt)L.push('📝 '+waTx(o.nt));
+  var b=L.join('\n');
+  return '🍕 *Ordine'+(BRAND?' '+BRAND:'')+'*\n\n'+b+'\n\n🔖 BP-'+waSum(b);
+}
+async function sendWa(){
+  if(busy)return;var er=$('er');er.innerHTML='';
+  var o={n:$('fn').value.trim(),ph:$('fp').value.trim(),ty:$('ft').value,ad:$('fd').value.trim(),tm:$('fh').value,nt:$('fo').value.trim()};
+  if(o.n.length<2)return er.innerHTML='<div class="err">'+ERR.BAD_NAME+'</div>';
+  if(o.ph.replace(/\D/g,'').length<8)return er.innerHTML='<div class="err">'+ERR.BAD_PHONE+'</div>';
+  if(o.ty==='Consegna'&&o.ad.length<5)return er.innerHTML='<div class="err">'+ERR.BAD_ADDRESS+'</div>';
+  busy=true;$('go').disabled=true;$('go').textContent='Controllo i prezzi…';
+  var stop='';try{stop=await checkFresh()}catch(e){stop='Riprova tra un attimo.'}
+  busy=false;$('go').disabled=false;$('go').textContent=goTx();
+  if(stop){er.innerHTML='<div class="err">'+esc(stop)+'</div>';return}
+  o.tot=quote().shown;try{localStorage.setItem('bp_cust',JSON.stringify({n:o.n,p:o.ph,a:o.ad}))}catch(_){}
+  var u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(waText(o));roSave();
+  /* il carrello resta finche' il cliente non dice «fatto»: se WhatsApp non si apre non perde niente */
+  $('box').innerHTML='<h2>💬 Ultimo passo</h2><p>Su WhatsApp trovi l’ordine già scritto: <b>premi Invia</b> e ti rispondiamo noi.</p><a class="btn g" style="background:#157347" id="wgo" href="'+esc(u)+'" target="_blank" rel="noopener">💬 Apri WhatsApp</a><button type="button" class="btn sec" id="wok" style="margin-top:8px">✅ L’ho inviato</button><button type="button" class="btn sec" id="wbk" style="margin-top:8px">‹ Cambia qualcosa</button>';
+  $('wok').onclick=function(){cart={};GIFTS=[];PGIFTS=[];PV=null;PVSIG='';paintBar();updBadges();$('box').innerHTML='<h2>✅ Grazie!</h2><p>Ti confermiamo l’ordine su WhatsApp appena lo leggiamo.</p><button type="button" class="btn sec" id="wx">Chiudi</button>';$('wx').onclick=function(){$('ov').classList.add('hide')}};
+  $('wbk').onclick=openSheet;
+  try{location.href=u}catch(_){}
+}
 async function send(){
   if(busy)return; var er=$('er'); er.innerHTML='';
   var n=$('fn').value.trim(),ph=$('fp').value.trim(),ty=$('ft').value,ad=$('fd').value.trim(),n0=n,tm=$('fh').value,nt=$('fo').value.trim();
@@ -1082,7 +1131,7 @@ async function send(){
   busy=true; $('go').disabled=true; $('go').textContent='Invio in corso…'; try{factsMount(er)}catch(_){}
   try{
     var stop=await checkFresh();
-    if(stop){busy=false;$('go').disabled=false;$('go').textContent='✅ Invia ordine';er.innerHTML='<div class="err">'+esc(stop)+'</div>';return}
+    if(stop){busy=false;$('go').disabled=false;$('go').textContent=goTx();er.innerHTML='<div class="err">'+esc(stop)+'</div>';return}
     var tAt=tn?tvAt().toISOString():null;
     var arg={p_name:n,p_phone:ph,p_type:ty,p_address:ad,p_time:tm,p_notes:nt,
       p_items:lines().map(function(l){return{id:String(l.id),size:l.size,qty:l.qty,rem:l.hhd?[]:l.rem,add:l.hhd?[]:l.add,hh:l.hhd||undefined,menu:hasMenu(l.nt)||undefined,note:lineNote(l)||undefined,sw:swList(l)}}).concat(ty==='Asporto'?GIFTS.map(function(g){return{id:String(g),size:'Normale',qty:1,gift:true}}):[]).concat(PGIFTS.map(function(g){return{pgift:String(g.promo),id:String(g.id)}}))};
@@ -1102,7 +1151,7 @@ async function send(){
     if(code==='PRICE_CHANGED'||code==='BAD_ITEM'){MV=null;refreshExtras()}
     if(code==='TABLE_BUSY')loadTables();
     if(code==='NO_GIFT'||code==='GIFT_NOT_ALLOWED'){GIFTS=[];PGIFTS=[];PVSIG='';pvSched();if($('fp'))loyFetch($('fp').value.trim())}
-    busy=false; $('go').disabled=false; $('go').textContent='✅ Invia ordine';
+    busy=false; $('go').disabled=false; $('go').textContent=goTx();
   }
 }
 /* ====== FEDELTÀ: carta a fette (dati dal database, stessi punti del POS) ====== */
@@ -1629,10 +1678,10 @@ function render(){
 }
 function open(){render();document.getElementById('gov').classList.remove('hide')}
 function close(){document.getElementById('gov').classList.add('hide');try{localStorage.setItem('bp_guide_seen','1')}catch(_){}}
-document.getElementById('gBtn').onclick=open;
+document.getElementById('gBtn').onclick=open;if(WA)document.getElementById('gBtn').classList.add('hide');
 document.getElementById('gov').addEventListener('click',function(e){if(e.target===this)close()});
 /* si apre da solo alla prima visita; poi resta il pulsante ❓ */
-try{if(!localStorage.getItem('bp_guide_seen'))open()}catch(_){open()}
+try{if(!WA&&!localStorage.getItem('bp_guide_seen'))open()}catch(_){open()}
 })();
 </script>
 </body>

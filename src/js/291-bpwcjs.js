@@ -12,7 +12,7 @@ try{(function(){
  var DEFMC={order:true,items:false,total:true,time:true,status:false,link:false,offers:false,offerText:'',presets:[]};
  function MC(){var a=A();try{var m=a&&a.cfg().msg;if(m)return m}catch(e){}return DEFMC}
  function onlineLink(){
-  var a=A(); try{ if(!a||!a.cfg().online.on) return ''; var l=trackingBase()+'order.html'; if(isPrivateUrl(l)) return ''; return l }catch(e){ return '' }
+  var a=A(); try{ if(!a||!a.cfg().online.on) return window.bpWaOrder?bpWaOrder.link():''; /* b38.491: الأونلاين مقفول = منيو الواتساب */ var l=trackingBase()+'order.html'; if(isPrivateUrl(l)) return ''; return l }catch(e){ return '' }
  }
  function ordersFor(phone){
   var k=key(phone),out=[]; if(k.length<6) return out;
@@ -67,7 +67,7 @@ try{(function(){
    if(info.length) L.push(info.map(function(b){return '• '+b}).join('\n'));
    if(s.items&&S.items&&S.items.length) L.push(S.items.map(function(it){return '• '+itemLine(it)}).join('\n'));
   }
-  if(s.link){ var lk=onlineLink(); if(lk) L.push('🌐 Ordina online: '+lk) }
+  if(s.link){ var lk=onlineLink(); if(lk) L.push((/[?&]wa=1/.test(lk)?'📖 Menu e ordine su WhatsApp: ':'🌐 Ordina online: ')+lk) }
   if(s.offers&&M.offerText) L.push(M.offerText);
   if(window.bpAug&&bpAug.line()&&!(S.preset&&S.preset.k==='ritardo')) L.push(bpAug.line());
   L.push(''+bpBrandName()+' 🍕');
