@@ -310,14 +310,15 @@
  var opts = '<option value="">Ingrediente…</option>' + invList().slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'it'); }).map(function(x){ return '<option value="' + E(String(x.id)) + '"' + (inv && String(inv.id) === String(x.id) ? ' selected' : '') + '>' + E(x.name) + ' (' + E(x.unit) + ')</option>'; }).join('');
  return '<div class="b38-line" data-i="' + i + '"><select data-b38inv>' + opts + '</select><input data-b38a type="number" inputmode="decimal" step="any" min="0" placeholder="Qtà" value="' + E(l.a === '' || l.a == null ? '' : l.a) + '"><select data-b38u>' + units.map(function(u){ return '<option' + (u === l.u ? ' selected' : '') + '>' + E(u) + '</option>'; }).join('') + '</select><button type="button" class="rm" data-b38rm>✕</button></div>';
  }
- function costInfo(m){
- var lines = R.drafts[R.size] || [], tot = 0, miss = [];
+ function costInfo(m){ return costOf(m, R.size, R.drafts[R.size] || [], R.costs); }
+ function costOf(m, size, lines, costs){ /* b38.478: نفس الحساب لشاشة المنيو (425) */
+ var tot = 0, miss = [];
  lines.forEach(function(l){
  var inv = l.inv ? invById(l.inv) : null; if(!inv || !(num(l.a) > 0)) return;
- var uc = R.costs[String(l.inv)]; if(!uc){ miss.push(inv.name); return; }
+ var uc = costs[String(l.inv)]; if(!uc){ miss.push(inv.name); return; }
  tot += toInv(l.a, l.u, inv.unit) * uc.cost;
  });
- var price = num(R.size === 'Maxi' ? m.price_maxi : m.price_normal);
+ var price = num(size === 'Maxi' ? m.price_maxi : m.price_normal);
  return {tot: r2(tot), miss: miss, price: price};
  }
  function costHtml(m){
@@ -614,7 +615,7 @@
  });
  else console.error('[bp] bpAddSaveLayer mancante: ordine di ieri / marcatura non attivi');
 
- window.bpV38 = {open: openR, reconcile: reconcile, report: report, usageFor: usageFor, sql: SQL38};
+ window.bpV38 = {edit: function(id){ openR(); if(R.view) openEdit(id); }, recipe: function(m, size){ var rc = recipes()[rkey(m.id, size)], l = rc && rc.lines || []; if(!l.length) return null; var b = B(), c = {}; try{ c = b && b.unitCosts ? b.unitCosts(todayStr()) : {}; }catch(e){} return Object.assign(costOf(m, size, l, c), {lines: l.map(function(x){ return {l: x, inv: x.inv ? invById(x.inv) : null}; })}); }, open: openR, reconcile: reconcile, report: report, usageFor: usageFor, sql: SQL38};
 })();
 
 /* --- script --- */
