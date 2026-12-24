@@ -49,8 +49,12 @@
  /* ---------- calcolo del consumo di un ordine ---------- */
  function gustiParts(base){
  var m = String(base || '').match(/^Pizza [^:]+:\s*(.+)$/); if(!m) return null;
- var parts = m[1].split(' / ').map(function(s){ return s.replace(/^[½⅓¼⅔¾]\s*/, '').replace(/\s*\[.*\]\s*$/, '').trim(); }).filter(Boolean);
- return parts.length >= 2 ? parts.map(menuByName) : null;
+ var FR = {'¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75}, w = [];
+ var parts = m[1].split(' / ').map(function(s){ s = s.trim(); var n = s.replace(/^[½⅓¼⅔¾]\s*/, '').replace(/\s*\[.*\]\s*$/, '').trim(); if(n) w.push(FR[s.charAt(0)] || 0); return n; }).filter(Boolean);
+ if(parts.length < 2) return null;
+ /* b38.508: ogni gusto pesa la sua frazione vera (¼ + ¾, ⅓ + ⅔); senza frazioni chiare = parti uguali */
+ var tw = w.reduce(function(a, x){ return a + x; }, 0), good = Math.abs(tw - 1) < 0.02 && w.every(function(x){ return x > 0; }), l = parts.map(menuByName); l.w = w.map(function(x){ return good ? x : 1 / parts.length; });
+ return l;
  }
  function babyRatio(){ var v = Number(cfg().babyRatio); return (v > 0 && v <= 1.5) ? v : 0.85; }
  function foodRows(rows){ return (rows || []).filter(function(it){ return !bpIsSvc(it.product_name); }); }
@@ -58,11 +62,12 @@
  var map = {}, miss = 0, covered = 0, R = recipes(), sala = !!ord && /^tavolo$/i.test(String(ord.order_type || ''));
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale', isBaby = /^baby$/i.test(sz), rsz = isBaby ? 'Normale' : sz; /* b38.350: Baby = ricetta Normale x 0.85 (scatole/bibite/patatine invariate) */
- var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
+ var parts = gustiParts(base), list = parts || [menuByName(base)], f = 1;
  var gD = false, gF = false, cmb = false;
  /* b38.504: «Menu X» senza ricetta propria = ricetta di X + bibita + patatine (la pizza del menu e' «Margherita») */
  if(!parts && /^men[uù]\s+/i.test(base) && !(list[0] && (R[rkey(list[0].id, rsz)] || {}).lines)){ var bn = base.replace(/^men[uù]\s+/i, ''), bm = menuByName(bn) || menuByName(bn.replace(/^pizza\s+/i, '')); if(bm){ list = [bm]; cmb = true; } }
- list.forEach(function(m){
+ list.forEach(function(m, gi){
+ if(parts) f = parts.w[gi];
  var rc = m ? R[rkey(m.id, rsz)] : null;
  if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
@@ -454,23 +459,31 @@
  });
  return ok ? tot : null;
  }
+ /* b38.508: costo della riga = quello che la riga scala davvero dal magazzino (combo «Menu X», bibita, patatine, tavolo senza scatola) */
+ function rowCost(it, o, m){
+ var byName = menuByName(splitPMR(it.product_name).baseName), u = usageFor([byName ? it : Object.assign({}, it, {product_name: m.name})], o); if(!u.covered) return null;
+ var tot = 0, ok = false;
+ u.items.forEach(function(x){ var inv = invById(x.inv), uc = costs[String(x.inv)]; if(!inv) return; if(!uc){ missCost[inv.name] = 1; return; } tot += x.q * uc.cost; ok = true; });
+ return ok ? tot : null;
+ }
  v.orders.forEach(function(o){
  if(normStatus(o.status) === 'Annullato') return;
  foodRows(items.get(o.id) || []).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), lt = Number(it.line_total || 0), sz = it.size || 'Normale';
- var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
+ var parts = gustiParts(base), list = parts || [menuByName(base) || (it.menu_id != null ? menuById(it.menu_id) : null)], f = 1;
  list.forEach(function(m, idx){
+ if(parts) f = parts.w[idx];
  var name = m ? m.name : (parts ? 'Gusto sconosciuto' : base), key = name + (m && hasMaxi(m) ? ' · ' + sz : '');
- var g = map[key] || (map[key] = {name: name, size: (m && hasMaxi(m)) ? sz : '', qty: 0, rev: 0, cost: 0, covQty: 0, covRev: 0, m: m});
+ var g = map[key] || (map[key] = {name: name, size: (m && hasMaxi(m)) ? sz : '', qty: 0, rev: 0, cost: 0, covQty: 0, covRev: 0, m: m, names: {}}); if(!parts) g.names[base] = 1;
  var rv = lt * f, qq = q * f; g.qty += qq; g.rev += rv; totRev += rv;
- var uc = m ? unitCost(m, sz) : null;
- if(uc == null){ noRecipeRev += rv; } else { g.cost += uc * q * f; g.covQty += qq; g.covRev += rv; }
+ var uc = m ? (parts ? unitCost(m, sz) : rowCost(it, o, m)) : null;
+ if(uc == null){ noRecipeRev += rv; } else { g.cost += parts ? uc * q * f : uc; g.covQty += qq; g.covRev += rv; }
  });
  });
  });
  var rows = Object.keys(map).map(function(k){
  var g = map[k], full = g.covQty > 0;
- return {name: g.name, size: g.size, qty: g.qty, rev: g.rev, cost: g.cost, covRev: g.covRev, covQty: g.covQty, has: full,
+ return {name: g.name, names: g.names, size: g.size, qty: g.qty, rev: g.rev, cost: g.cost, covRev: g.covRev, covQty: g.covQty, has: full,
  profit: full ? g.covRev - g.cost : null, fc: full && g.covRev > 0 ? g.cost / g.covRev * 100 : null, margin: full && g.covRev > 0 ? 100 - g.cost / g.covRev * 100 : null,
  unitProfit: full ? (g.covRev - g.cost) / g.covQty : null, partial: full && g.covQty < g.qty - 0.001};
  });
