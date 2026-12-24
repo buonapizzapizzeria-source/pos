@@ -28,6 +28,7 @@
  function staff(){ var r = document.body.getAttribute('data-role') || '', app = $('app'); return !!app && !app.classList.contains('hidden') && /^(manager|cashier)$/.test(r); }
  function dayStart(){ var d = new Date(Date.now() - 6 * 3600000); d.setHours(6, 0, 0, 0); return d; }
  function snoozed(){ try{ return JSON.parse(ls(SNZ) || '{}') || {}; }catch(e){ return {}; } }
+ function T(a, b){ return window.bpL ? bpL(a, b) : b; }
  function age(t){ return Math.max(0, Math.floor((Date.now() - t) / 60000)); }
 
  async function load(){
@@ -93,12 +94,12 @@
  /* ---------- الشاشة ---------- */
  function paint(){
   var vis = function(x){ return lv(x) >= 1; }, p = $('bpCtPill'), n = OPEN.filter(vis).length, s = SOFT.filter(vis).length;
-  if(!staff() || (!n && !s)){ if(p) p.remove(); if(!staff() || !(OPEN.length + SOFT.length)) close(); else if($('bpCtSheet')) sheet(); return; }
+  if(!staff() || (!n && !s)){ if(p) p.remove(); if(!staff() || !(OPEN.length + SOFT.length)) close(); else if($('bpCtSheet')) sheet(); if(window.bpChiamate) bpChiamate.draw(); return; }
   if(!p){ p = document.createElement('button'); p.id = 'bpCtPill'; p.type = 'button'; p.className = 'no-print'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', 'rtl'); p.onclick = function(){ if(p.__sw && Date.now() - p.__sw < 500) return; if(PK.is('ct')){ PK.set('ct', false); paint(); return; } openSheet(); }; PK.bind(p, 'ct', paint); document.body.appendChild(p); }
   var dd = due().filter(vis), late = dd.length, cls = late ? 'late' : n ? 'warn' : 'soft';
   if(PK.is('ct') && late && dd.some(function(x){ return lv(x) >= 2; }) && age(dd[0].t) >= 10) PK.set('ct', false); /* اتأخر 10 دقايق: يتفتح لوحده */
   var park = PK.is('ct'); p.setAttribute('data-ic', '📞'); p.setAttribute('data-n', String(n || s)); p.setAttribute('data-open', String(n));
-  var h = n ? '📞 ' + n + ' من غير طلب' : '📞 ' + s + ' اتصلوا تاني';
+  var h = n ? '📞 ' + n + ' ' + T('senza ordine', 'من غير طلب') : '📞 ' + s + ' ' + T('hanno richiamato', 'اتصلوا تاني');
   var cn = 'no-print bpPk ' + cls + (park ? ' parked' + (late ? ' hot' : '') : ''); if(p.className !== cn) p.className = cn;
   if(p.textContent !== h) p.textContent = h;
   if($('bpCtSheet')) sheet();
@@ -121,7 +122,7 @@
  }
  function close(){ var m = $('bpCtSheet'); if(m) m.remove(); lastHtml = ''; }
  function openSheet(){
-  close(); ctxAudio();
+  close(); ctxAudio(); if(window.bpChiamate && bpChiamate.open()){ load(); return; } /* b38.494 */
   var m = document.createElement('div'); m.id = 'bpCtSheet'; m.className = 'no-print'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
   m.addEventListener('click', onClick); document.body.appendChild(m); sheet(); load();
  }
@@ -154,7 +155,7 @@
   var orig = window.csClose; if(typeof orig !== 'function' || orig.__ct) return;
   var w = async function(){
    await load();
-   if(OPEN.length && !confirm('⚠️ فيه ' + OPEN.length + ' مكالمة من غير طلب.\nتقفل اليوم برضو؟')){ openSheet(); return; }
+   if(OPEN.length && !confirm(T('⚠️ Ci sono ' + OPEN.length + ' chiamate senza ordine.\nChiudere lo stesso la giornata?', '⚠️ فيه ' + OPEN.length + ' مكالمة من غير طلب.\nتقفل اليوم برضو؟'))){ openSheet(); return; }
    return orig.apply(this, arguments);
   };
   w.__ct = 1; window.csClose = w;
@@ -186,6 +187,6 @@
   }catch(e){ console.warn('[calltodo]', e); }
  }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ lastLoad = 0; tick(); } });
- window.__bpCt = {list: function(){ return OPEN.filter(function(x){ return !(window.__bpCdHas && window.__bpCdHas(x.k)); }).concat(SOFT); }, open: openSheet, beep: function(t){ beep(2); if(t) say(t); }};
+ window.__bpCt = {list: function(){ return OPEN.filter(function(x){ return !(window.__bpCdHas && window.__bpCdHas(x.k)); }).concat(SOFT); }, open: openSheet, data: function(){ return {open: OPEN, soft: SOFT}; }, snoozed: snoozed, snooze: function(id, m){ snooze(id, m); compute(); paint(); }, refresh: function(){ compute(); paint(); }, beep: function(t){ beep(2); if(t) say(t); }};
  setInterval(tick, 3000);
 })();

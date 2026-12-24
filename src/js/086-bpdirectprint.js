@@ -1850,6 +1850,7 @@ try{
  m.innerHTML = '<div class="dp-box"><h3>Stampante termica diretta</h3>' +
  '<div class="dp-sub">Stampa testo ESC/POS: direttamente (USB / Bluetooth / Seriale) oppure tramite l\u0027app RawBT in sola modalit\u00E0 testo (veloce, nitido, senza immagini).</div>' +
  '<div id="bpDpStatus" class="dp-st"></div>' +
+ (!viaApp && !appCan() && /Android/i.test(navigator.userAgent) ? '<div class="dp-err" style="background:#fff3d6;color:#4a2e06;font-size:16px;line-height:1.5">\uD83D\uDCF1 ' + (window.bpL ? bpL('<b>Sei in Chrome.</b> Da qui la stampante WiFi si raggiunge solo con RawBT. Per stampare diretto apri l\u0027app <b>' + (window.bpBrandName ? bpBrandName() : 'POS') + '</b> (quella senza la riga dell\u0027indirizzo in alto): si imposta da sola.', '<b>انت فاتح من كروم.</b> من هنا طابعة الواي فاي بتشتغل بـ<bdi>RawBT</bdi> بس. للطباعة المباشرة افتح تطبيق <b><bdi>' + (window.bpBrandName ? bpBrandName() : 'POS') + '</bdi></b> (اللي مفيهوش سطر عنوان الموقع فوق) وهو بيظبط نفسه.') : 'RawBT') + '</div>' : '') +
  '<div class="dp-row"' + (viaApp ? ' style="display:none"' : '') + '>' +
  '<button type="button" id="dpUsb"' + (sup.usb ? '' : ' disabled') + '>USB</button>' +
  '<button type="button" id="dpBle"' + (sup.ble ? '' : ' disabled') + '>Bluetooth</button>' +

@@ -3077,7 +3077,8 @@
     "css/436-bptnrepcss.css",
     "css/438-bpvaultcss.css",
     "css/440-bpoffertecss.css",
-    "css/443-bpcercacss.css"
+    "css/443-bpcercacss.css",
+    "css/448-bpchiamatecss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3208,6 +3209,7 @@
     "js/444-bpbozzafix.js",
     "js/445-bpprintdef.js",
     "js/446-bpprintstart.js",
+    "js/447-bpchiamate.js",
     "js/439-bpofferte.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
