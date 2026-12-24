@@ -561,12 +561,12 @@ try{
  if(!fallbackMatch) return {baseName: str, mods: []};
  return {
  baseName: fallbackMatch[1].trim(),
- mods: fallbackMatch[2].split(',').map(function(x){return x.trim();}).filter(Boolean)
+ mods: bpModsOnce(fallbackMatch[2].split(',').map(function(x){return x.trim();}).filter(Boolean))
  };
  }
  return {
  baseName: match[1].trim(),
- mods: match[2].split(',').map(function(x){return x.trim();}).filter(Boolean)
+ mods: bpModsOnce(match[2].split(',').map(function(x){return x.trim();}).filter(Boolean))
  };
  };
 

@@ -129,12 +129,19 @@ async function bpUpdateOrderStatusBase(id, st){
 async function updateOrderStatus(id, st){ return bpStatusRun(Infinity, id, st); }
 
 /* ================= COSTRUZIONE RICEVUTA / COMANDA PROFESSIONALE v11 ================= */
+/* b38.495: «ben cotta con poco pomodoro» + «Ben cotta» + «Poco pomodoro» = la stessa cosa scritta due volte: resta quella divisa */
+function bpModsOnce(L){
+ if(!L || L.length < 3) return L;
+ const W = m => m.toLowerCase().replace(/^[+!\s-]+/, '').split(/[^a-zà-ù0-9]+/).filter(w => w && !/^(con|e|la|il|un|una|di)$/.test(w)), neg = m => /^-|^senza/i.test(m);
+ return L.filter((m, i) => { const w = W(m); if(w.length < 3) return true; const o = L.map((x, j) => j !== i && neg(x) === neg(m) ? W(x) : []).filter(y => y.length && y.length < w.length && y.every(z => w.includes(z))); return !(o.length > 1 && w.every(z => o.some(y => y.includes(z)))); });
+}
 function splitProductAndMods(rawName){
  let str = String(rawName||'');
  let match = str.match(/^(.*?)\s*\((.*)\)$/);
  if(!match) return {baseName: str, mods: []};
  let baseName = match[1].trim();
  let modsRaw = match[2].split(',').map(x=>x.trim()).filter(Boolean);
+ modsRaw = bpModsOnce(modsRaw);
  return {baseName, mods: modsRaw};
 }
 

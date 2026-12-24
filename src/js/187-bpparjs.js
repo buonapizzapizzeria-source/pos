@@ -119,7 +119,7 @@
  });
  setInterval(function(){try{if(build()){draw();persist();}}catch(e){console.warn(e);}},900);
  /* b38.24: lettura dei tab per il promemoria (bpPendJs) */
- window.bpPar={free:function(){ /* b38.243: passa a un ordine vuoto (o ne apre uno) senza toccare quello aperto */
+ window.bpPar={build:build,free:function(){ /* b38.243: passa a un ordine vuoto (o ne apre uno) senza toccare quello aperto */
    if(!build()||editing())return false;
    if(!liveHas())return true;
    for(var i=0;i<S.n;i++){if(i!==S.a&&!S.s[i]){switchTo(i);return true;}}

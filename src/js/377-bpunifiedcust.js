@@ -76,7 +76,7 @@
  function pic(p){
   try{
    if(!p) return '';
-   var t = document.querySelector('#bpmGrid .bpm-tile[data-id="' + p.id + '"] .bpm-bg img'); if(t && t.src) return t.src;
+   var t = document.querySelector('#bpmGrid .bpm-tile[data-id="' + p.id + '"] .bpm-bg img'); if(t && t.src) return t.src; try{ var ph = window.bpPhotoSrc && bpPhotoSrc(p); if(ph) return ph; }catch(e){}
    var u = window.BP_EMB && window.BP_EMB[N(p.name)]; return u || p.image_url || '';
   }catch(e){ return ''; }
  }
