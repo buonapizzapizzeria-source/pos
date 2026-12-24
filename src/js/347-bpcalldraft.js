@@ -226,7 +226,7 @@
   if(b.lvl === 'g' && b.rows.every(function(x){ return x.prod; })){
    try{
     gemCommitOrder(b.parsed, b.rows.map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, menu:false}; }), []);
-    var id = await doSaveOrder();
+    var id; window.bpSendClear = key(b.r.phone).length >= 6 ? key(b.r.phone) : ''; try{ id = await doSaveOrder(); } finally{ window.bpSendClear = ''; } /* b38.482: الواضحة بدوسة واحدة */
     var oid = id || window.__lastSavedOrderId || null;
     if(oid && typeof oid !== 'object'){ dbSet(b.r.id, {status:'confirmed', order_id:oid}); trkBtn(oid, b.r.phone); }
    }catch(e){ console.warn('[calldraft]', e); }

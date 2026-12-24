@@ -167,7 +167,9 @@
  if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(70, async function(next){
   if(typeof cart==='undefined'||!cart.size||window.__cfBusy)return next();
   var dup=findDup(),sigNow=JSON.stringify(aggFromCart()),wasEdit=false;try{wasEdit=!!editingOrderId;}catch(e){}
-  if(cfOn()||dup){
+  /* b38.482: bozza chiara mandata con un tocco (347): niente schermata, solo se il numero e' rimasto quello della chiamata e non c'e' un doppione */
+  var clr=false;try{clr=!!window.bpSendClear&&String(E('phone').value).replace(/\D/g,'').slice(-9)===window.bpSendClear;}catch(e){}
+  if((cfOn()&&!clr)||dup){
    window.__cfBusy=true;var ok=false;try{ok=await confirmUI(dup);}finally{window.__cfBusy=false;}
    if(!ok){flash('✎ Torna all\'ordine · أكمل الطلب');return null;}
    window.__cfOk=true;

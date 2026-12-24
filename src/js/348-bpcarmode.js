@@ -166,6 +166,8 @@
    (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
    (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
    '<div class="cm-sec">' + T('dels') + ' (' + dl.length + ')</div>' + tallyHtml(dl.map(function(x){ return x.o; })) + (dl.length ? '<button type="button" class="cm-big" data-a="nsay">' + T('nsay') + '</button>' + (routeUrl(dl.map(function(x){ return x.o; })) ? '<a class="cm-big cm-route" href="' + esc(routeUrl(dl.map(function(x){ return x.o; }))) + '" target="_blank" rel="noopener">' + T('route') + ' (' + Math.min(dl.length, 10) + ')</a>' : '') + dl.map(delCard).join('') : '<div class="cm-ok">' + T('none') + '</div>') + (ot.length ? '<div class="cm-sec">👥 ' + (lang() === 'it' ? 'Con altri' : 'مع حد تاني') + ' (' + ot.length + ')</div>' + ot.map(function(x){ return '<div class="cm-s" style="font-weight:800">👤 ' + esc(bpWho(x.o).split('@')[0]) + '</div>' + delCard(x, 1); }).join('') : '') + '</div></div>';
+  /* b38.482: الشكل الجديد من 429-bpcar2.js (null = القديم) */
+  var v2 = null; if(window.bpCarView){ try{ v2 = bpCarView({isM: isM, ds: ds, dl: dl, ot: ot, calls: calls}); }catch(e){ console.warn('[carmode] vista', e); } } if(m.classList.contains('v2') !== (v2 != null)) m.classList.toggle('v2'); if(v2 != null) h = v2;
   if(h !== lastSig){ var l = m.querySelector('.cm-l'), y = l ? l.scrollTop : 0; lastSig = h; m.innerHTML = h; var l2 = m.querySelector('.cm-l'); if(l2) l2.scrollTop = y; }
   m.setAttribute('dir', lang() === 'it' ? 'ltr' : 'rtl');
   ds.forEach(function(b){ if(!spoken[b.r.id]){ spoken[b.r.id] = 1; say(draftText(b)); } });
@@ -248,5 +250,5 @@
  function tick(){ try{ paintBtn(); fabs(!!$('bpCarScr')); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
  setInterval(tick, 3000);
- window.bpCarX = {smsUrl:smsUrl, mapsUrl:mapsUrl, T:T, lang:lang, bagLine:bagLine, stOf:stOf, isDeliv:isDeliv};
+ window.bpCarX = {smsUrl:smsUrl, mapsUrl:mapsUrl, T:T, lang:lang, bagLine:bagLine, stOf:stOf, isDeliv:isDeliv, late:lateTxt, route:routeUrl, tally:tallyHtml, say:say, nextText:nextText, draftText:draftText, ch:msgCh, open:openScr, close:close, paint:function(){ lastSig = ''; render(); }, speaks:function(){ return ls(SPK) !== '0'; }};
 })();
