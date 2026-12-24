@@ -156,10 +156,17 @@
 
  function fail(err){ alert('Operazione non riuscita: ' + (err && err.message ? err.message : err)); }
 
+ /* b38.463: رقم معدود بالإيد = جرد: count_at بيمنع الأوردرات الأقدم من إنها تغيّره. لو العمود مش موجود في القاعدة يتحفظ من غيره. */
+ async function setCounted(id, n){
+ var now = new Date().toISOString(), r = await sb.from(TABLE).update({stock: n, count_at: now, updated_at: now}).eq('id', id).select('id');
+ if(r.error && /count_at/.test(String(r.error.message || ''))) r = await sb.from(TABLE).update({stock: n, updated_at: now}).eq('id', id).select('id');
+ if(!r.error && (r.data || []).length) cache.forEach(function(x){ if(Number(x.id) === Number(id)){ x.stock = n; x.count_at = now; } });
+ return r;
+ }
  window.updateStockValue = async function(id, val){
  var n = Number(val); n = isNaN(n) ? 0 : Math.max(0, n);
  if(sharedOk){
- var r = await sb.from(TABLE).update({stock: n, updated_at: new Date().toISOString()}).eq('id', id);
+ var r = await setCounted(id, n);
  if(r.error) fail(r.error);
  } else {
  var items = localRead() || cache;
@@ -270,6 +277,7 @@
  window.bpInvApi = {
  list: function(){ return cache.slice(); },
  adjust: adjQuiet,
+ count: async function(id, n){ if(!sharedOk) return false; var r = await setCounted(id, Math.max(0, r3(Number(n) || 0))); if(r.error){ console.warn('[bp] conta', r.error.message); return false; } return (r.data || []).length > 0; },
  reload: function(){ return loadInventoryData(false); },
  create: async function(name, unit, stock, minAlert){
  name = String(name || '').trim(); if(!name) return null;
