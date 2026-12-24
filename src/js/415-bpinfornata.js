@@ -1,7 +1,7 @@
 /* ===== b38.468 · «الدفعة» (Infornata): تختار الأوردرات اللي هتطلع دلوقتي، والبرنامج يقولك تقول إيه لكل واحد =====
    1) علّم الأوردرات  2) «اجمعهم»: بيتزايولو / كباب / بطاطس / «خلي بالك» فوق  3) رتّب كل أوردر بعد الفرن.
    قراية بس: حالة الأوردر ما بتتغيرش غير بدوسة على «ابدأهم» أو «جاهز». التصنيف هو نفس تصنيف المطبخ والإيصال (bpWorkCat / bpFriedPlan / itemInfo).
-   الدفعة محفوظة على الجهاز لحد ما الأوردرات تخلص. */
+   الدفعة مشتركة بين كل الأجهزة (b38.501) ومحفوظة على الجهاز كمان لحد ما الأوردرات تخلص. */
 (function(){
  'use strict';
  var D = document, W = window; if(W.bpGruppo) return;
@@ -11,7 +11,34 @@
  function bd(s){ return '<bdi>' + E(s) + '</bdi>'; }
  function toast(t, bad){ try{ bpFlash(t, bad); }catch(e){} }
  try{ var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if(j && Date.now() - j.at < 5 * 36e5) S = Object.assign(S, j); }catch(e){}
- function save(){ S.at = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+ /* b38.501 · الدفعة واحدة على كل الأجهزة. صف bp36_data «prt_inf» (سياسة prt_% الموجودة: كل العاملين) = {g رقم الدفعة، at، k:{علامة: ±وقتها}}، والعلامات i:أوردر · s:قسم:أوردر · b:أوردر:حاجة (سالب = اتشالت).
+    الدمج: لكل علامة الأحدث يكسب، فجهازين يدوسوا مع بعض أو جهاز كان من غير نت ما يمسحوش شغل بعض. الدفعة الأحدث (g الأكبر) تكسب. لو السيرفر ناقصه حاجة عندي بكتبها تاني */
+ var ROW = 'prt_inf', RK = {g: 0, k: {}, at: 0}, chn = null, ptm = 0, busy = false, lastP = 0;
+ function flat(x){ var o = {}; x.ids.forEach(function(i){ o['i:' + i] = 1; }); Object.keys(x.said).forEach(function(k){ (x.said[k] || []).forEach(function(i){ o['s:' + k + ':' + i] = 1; }); }); Object.keys(x.box).forEach(function(i){ (x.box[i] || []).forEach(function(n){ o['b:' + i + ':' + n] = 1; }); }); return o; }
+ function build(){ var n = {ids: [], said: {}, box: {}, at: RK.at, rk: RK}, k0 = RK.k; Object.keys(k0).filter(function(k){ return k0[k] > 0; }).sort(function(a, b){ return k0[a] - k0[b]; }).forEach(function(k){ var p = k.split(':'); if(p[0] === 'i') n.ids.push(p[1]); else if(p[0] === 's') (n.said[p[1]] = n.said[p[1]] || []).push(p[2]); else (n.box[p[1]] = n.box[p[1]] || []).push(p[2]); }); S = n; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+ function old5(x){ return !x || !x.at || Date.now() - x.at > 5 * 36e5; }
+ function good(x){ return !!x && x.g > 0 && x.k && typeof x.k === 'object' && !old5(x); }
+ function merge(a, b){ var o = Object.assign({}, a); Object.keys(b).forEach(function(k){ var v = Number(b[k]); if(v && /^(i:\d+|s:[pkfd]:\d+|b:\d+:\d+)$/.test(k) && !(Math.abs(o[k] || 0) >= Math.abs(v))) o[k] = v; }); return o; }
+ function more(a, b){ return Object.keys(a).some(function(k){ return Math.abs(a[k]) > Math.abs(b[k] || 0); }); }
+ function adopt(x){ /* اللي في السيرفر. بيرجّع true لو عندي حاجة ناقصاه */
+  if(!good(x)) return RK.g > 0 && !old5(RK) && Object.keys(RK.k).length > 0; if(x.g < RK.g && !old5(RK)) return true; var j = JSON.stringify(RK), same = x.g === RK.g; RK = {g: x.g, k: merge(same ? RK.k : {}, x.k), at: Math.max(x.at, same ? RK.at : 0)};
+  if(JSON.stringify(RK) !== j){ build(); if(ov){ if(step === 'work' && !S.ids.length) step = 'pick'; draw(); } else entry(); } return more(RK.k, x.k);
+ }
+ async function get(){ var r = await sb.from('bp36_data').select('data').eq('key', ROW).maybeSingle(); if(r.error) throw r.error; return (r.data && r.data.data) || null; }
+ function push(ms){ clearTimeout(ptm); ptm = setTimeout(sync, ms); }
+ async function sync(){ if(busy || typeof sb === 'undefined' || !sb || !role()) return; busy = true; var again = 0; lastP = Date.now();
+  try{ if(adopt(await get())){ RK.at = Date.now(); var d = {g: RK.g, k: RK.k, at: RK.at}, r = await sb.from('bp36_data').upsert({key: ROW, data: d, updated_at: new Date().toISOString()}); if(r.error) throw r.error; again = 900 + Math.random() * 900; } }catch(e){ again = 6000; } /* بعد الكتابة بنتأكد إنها ثبتت */
+  busy = false; if(again) push(again);
+ }
+ function save(ng){
+  var t = Date.now(); if(ng || !RK.g) RK = {g: Math.max(t, RK.g + 1), k: {}, at: t}; var b = flat(S), k0 = RK.k = Object.assign({}, RK.k); Object.keys(b).forEach(function(k){ if(!(k0[k] > 0)) k0[k] = Math.max(t++, 1 - (k0[k] || 0)); }); Object.keys(k0).forEach(function(k){ if(k0[k] > 0 && !b[k]) k0[k] = -Math.max(t, k0[k] + 1); });
+  if(ng && !Object.keys(k0).length) k0['i:0'] = -t; RK.at = t; build(); push(250);
+ }
+ function tick(){ if(typeof sb === 'undefined' || !sb || !role()) return;
+  if(!chn) try{ chn = sb.channel('bp-inf').on('postgres_changes', {event: '*', schema: 'public', table: 'bp36_data', filter: 'key=eq.' + ROW}, function(p){ if(p && p.new && p.new.data ? adopt(p.new.data) : true) push(200); }).subscribe(); }catch(e){ chn = 1; }
+  if(Date.now() - lastP > 40000) sync();
+ }
+ if(S.rk && good(S.rk)) RK = S.rk; else if(S.ids.length){ var a0 = S.at || Date.now(), f9 = flat(S); RK = {g: a0, k: {}, at: a0}; Object.keys(f9).forEach(function(k){ RK.k[k] = a0; }); }
  function role(){ var a = D.getElementById('app'); return !!a && !a.classList.contains('hidden') && /^(manager|cashier|kitchen|pizzaiolo)$/.test(W.BP_ROLE || ''); }
  function st(o){ try{ return normStatus(o.status); }catch(e){ return o.status; } }
  function all(){ try{ return orders || []; }catch(e){ return []; } }
@@ -134,14 +161,14 @@
   var b = e.target.closest('[data-gp]'); if(!b || b.disabled) return; var p = b.getAttribute('data-gp').split(':'), a = p[0], v = p[1]; try{ navigator.vibrate && navigator.vibrate(a === 'ok' || a === 'mk' ? [12, 40, 18] : 9); }catch(z){}
   if(a === 'x'){ if(step === 'pick' && S.ids.length){ step = 'work'; return draw(1); } return shut(); }
   if(a === 's'){ if(sel[v]) delete sel[v]; else sel[v] = 1; } else if(a === 'due') f0.forEach(function(i){ sel[i] = 1; });
-  else if(a === 'mk'){ Object.keys(sel).forEach(function(i){ if(S.ids.indexOf(i) < 0) S.ids.push(i); }); sel = {}; save(); step = 'work'; return draw(1); }
+  else if(a === 'mk'){ var ng = !RK.g || old5(RK) || !live().length; if(ng) S = {ids: [], said: {}, box: {}, at: 0}; Object.keys(sel).forEach(function(i){ if(S.ids.indexOf(i) < 0) S.ids.push(i); }); sel = {}; save(ng); step = 'work'; return draw(1); }
   else if(a === 'add'){ sel = {}; step = 'pick'; return draw(1); } else if(a === 'work' || a === 'pack'){ step = a; return draw(1); }
   else if(a === 'say') return speak(v);
   else if(a === 'ok'){ S.said[v] = S.ids.slice(); save(); } else if(a === 'un'){ S.said[v] = []; save(); }
   else if(a === 'go') return status(live().filter(function(o){ return st(o) === 'Nuovo'; }).map(function(o){ return o.id; }), 'In preparazione', b);
   else if(a === 'bx'){ var x = S.box[v] || (S.box[v] = []), n = x.indexOf(p[2]); if(n < 0) x.push(p[2]); else x.splice(n, 1); save(); }
   else if(a === 'rd') return status([ord(v).id], 'Pronto', b); else if(a === 'ub') return status([ord(v).id], 'In preparazione', b); else if(a === 'os') return bpOrdSheet.open(ord(v).id);
-  else if(a === 'end'){ var lf = live().filter(function(o){ return !/Pronto|consegna/i.test(st(o)); }).length; if(lf && !confirm(L('Restano ' + lf + ' ordini non pronti. Chiudere il gruppo?', 'لسه ' + lf + ' أوردر مش جاهز. تقفل الدفعة؟'))) return; S = {ids: [], said: {}, box: {}, at: 0}; save(); sel = {}; step = 'pick'; return draw(1); }
+  else if(a === 'end'){ var lf = live().filter(function(o){ return !/Pronto|consegna/i.test(st(o)); }).length; if(lf && !confirm(L('Restano ' + lf + ' ordini non pronti. Chiudere il gruppo?', 'لسه ' + lf + ' أوردر مش جاهز. تقفل الدفعة؟'))) return; S = {ids: [], said: {}, box: {}, at: 0}; save(1); sel = {}; step = 'pick'; return draw(1); }
   draw();
  }
  /* ---------- المدخل: فوق الأوردرات والمطبخ ---------- */
@@ -151,6 +178,6 @@
    var n = live().length, o = n ? 0 : open0().length, x = '<i>👨‍🍳</i><span><b>' + (n ? L('Gruppo in corso', 'الدفعة شغّالة') : L('Raggruppa ordini', 'اجمع أوردرات')) + '</b><small>' + (n ? n + ' ' + L('ordini · tocca per continuare', 'أوردر · دوس تكمّل') : L('cosa dire a pizzaiolo, kebab e fritti', 'تقول إيه للبيتزايولو والكباب والبطاطس')) + '</small></span><u>' + (n || o) + '</u>'; b.classList.toggle('on', n > 0); b.hidden = !n && !o; if(b.__h !== x){ b.__h = x; b.innerHTML = x; } });
  }
  W.__bpBack && W.__bpBack.push(function(){ if(!ov || D.getElementById('bpOs')) return false; if(step === 'pick' && S.ids.length){ step = 'work'; draw(1); } else shut(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
- setInterval(function(){ if(D.hidden) return; if(ov) draw(); else entry(); }, 2000); D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(entry, 60); });
- W.bpGruppo = {ui: {group: group, order1: order1, line: line, fry: fry, md: md, num: num, who: who}, open: open, parse: parse, count: function(){ return live().length; }};
+ setInterval(function(){ if(D.hidden) return; tick(); if(ov) draw(); else entry(); }, 2000); W.addEventListener('online', sync); D.addEventListener('visibilitychange', function(){ if(!D.hidden) sync(); }); D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(entry, 60); });
+ W.bpGruppo = {ui: {group: group, order1: order1, line: line, fry: fry, md: md, num: num, who: who}, open: open, parse: parse, count: function(){ return live().length; }, has: function(id){ return S.ids.indexOf(String(id)) >= 0; }, st: function(){ return S; }, sync: sync};
 })();
