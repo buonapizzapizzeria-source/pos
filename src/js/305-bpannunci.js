@@ -22,6 +22,7 @@
    if(l === 'ar') v = vs.filter(function(x){ return /^ar[-_]EG/i.test(x.lang); })[0]; if(!v) v = vs.filter(function(x){ return re.test(x.lang); })[0]; return v || null; }catch(e){ return null; } }
  function say(txt){
   try{
+   if(window.bpDnd && bpDnd.pass) bpDnd.pass('ann', 15000);
    var segs = Array.isArray(txt) ? txt : [{l: 'it', t: txt}];
    if(window.bpLettura && window.bpLettura.cfg.src === 'az' && window.bpVoce){ window.bpVoce.play(segs, .95, device); return; }
    device(segs);

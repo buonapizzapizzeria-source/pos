@@ -127,7 +127,7 @@
  $('.t', b).textContent = '🚨 ' + L.length + (L.length === 1 ? ' ordine in ritardo: ' : ' ordini in ritardo: ') +
  L.slice(0, 4).map(function(x){ return '#' + x.o.id + ' (' + fmtMin(x.r.over || 0) + ')'; }).join(' · ');
  b.style.display = 'flex';
- if(ring_) ring();
+ if(ring_){ try{ window.bpDnd && bpDnd.pass && bpDnd.pass('late'); }catch(e){} ring(); }
  }
  function syncLateBtn(){ var b = $('#bp35LateBtn'); if(b){ b.classList.toggle('off', !lateOn()); b.title = lateOn() ? 'Allarme ritardi ATTIVO (tocca per spegnere)' : 'Allarme ritardi SPENTO (tocca per attivare)'; } }
  function mountLateBtn(){

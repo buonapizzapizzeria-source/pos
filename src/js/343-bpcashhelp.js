@@ -72,7 +72,7 @@
   }
   function draw(){
    var chosen = out.concat(rest).filter(function(o){ return sel[o.id]; }), cash = 0, pos = 0;
-   chosen.forEach(function(o){ if(paid(o)) return; if(pay[o.id] === 'cash') cash += cents(o.total); else if(pay[o.id] === 'card') pos += cents(o.total); });
+   chosen.forEach(function(o){ if(paid(o)) return; if(pay[o.id] === 'cash') cash += cents(bpNet(o)); else if(pay[o.id] === 'card') pos += cents(bpNet(o)); });
    bd.innerHTML = out.map(card).join('') + (rest.length ? '<p style="font-weight:800;color:#667085">' + L('Altre consegne aperte', 'كونسينيات تانية مفتوحة') + '</p>' + rest.map(card).join('') : '')
     + '<div class="c ok"><h4>' + L('Devi lasciare in cassa', 'المفروض تحط في الكاسة') + ': ' + eu(cash) + '</h4><p>💳 ' + L('Sul POS', 'على البوس') + ': ' + eu(pos) + '</p></div>';
    ft.innerHTML = '<button type="button" data-x="1">' + L('Annulla', 'إلغاء') + '</button><button type="button" class="go" data-go="1"' + (chosen.length && !busy ? '' : ' disabled') + '>' + (busy ? '⏳' : '✅ ' + L('Conferma e chiudi', 'أكد واقفل') + ' (' + chosen.length + ')') + '</button>';

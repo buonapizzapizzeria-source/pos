@@ -668,6 +668,7 @@ function splitTimeAndNotes(rawNotes){
  let str = String(rawNotes||'').trim();
  let paid = BP_PAID_RE.test(str);
  if(paid) str = str.replace(BP_PAID_RE, '').trim();
+ let buoni = (str.match(BP_BN_RE) || [''])[0].trim(); if(buoni) str = str.replace(BP_BN_RE, '').trim(); /* b38.486 */
  let time = 'Prima possibile';
  let m = str.match(/^\[⏰\s*([^\]]+)\]\s*(.*)$/);
  if(m){
@@ -682,11 +683,11 @@ function splitTimeAndNotes(rawNotes){
  }
  let salaTag = (String(rawNotes||'').match(/\[(?:SALA(?: [A-Z]\d+)?|SERVITO)\]/g) || []).join(' '); /* b38.93 */
  str = str.replace(/\s*\[(?:SALA(?: [A-Z]\d+)?|SERVITO)\]/g, '').trim();
- return { time, cashInfo, cleanNotes: str, paid, salaTag };
+ return { time, cashInfo, cleanNotes: str, paid, salaTag, buoni };
 }
 
 /* b38.36: «PAGATO» (💰) è l'unico segno di pagamento. 💳 è solo il promemoria «paga col POS» (metodo Carta, NON pagato). */
-function bpPosDue(o){ var st = ''; try{ st = normStatus(o.status); }catch(e){} return !!o && bpPayKind(o.payment_method) === 'card' && !BP_PAID_RE.test(String(o.notes || '')) && st !== 'Completato' && st !== 'Annullato'; }
+function bpPosDue(o){ var st = ''; try{ st = normStatus(o.status); }catch(e){} return !!o && bpPayKind(o.payment_method) === 'card' && bpNet(o) > 0 && !BP_PAID_RE.test(String(o.notes || '')) && st !== 'Completato' && st !== 'Annullato'; }
 function bpPaidPillHtml(o){
  if(BP_PAID_RE.test(String(o.notes || ''))) return '<span class="pill" data-paid-pill="1" style="background:#067647;color:#fff;font-weight:900">✅ PAGATO</span>';
  if(bpPosDue(o)) return '<span class="pill" data-paid-pill="1" style="background:#b54708;color:#fff;font-weight:900">💳 PORTA IL POS</span>';
@@ -701,13 +702,15 @@ function bpFetchT(url, opt, ms){ /* risposta completa entro 8 secondi, altriment
 }
 function bpGiroPay(o, short){
  if(!o) return '';
- var paid = BP_PAID_RE.test(String(o.notes || '')), k = bpPayKind(o.payment_method), t = euro(o.total), x;
+ var paid = BP_PAID_RE.test(String(o.notes || '')), k = bpPayKind(o.payment_method), bn = bpBn(o), t = euro(bpNet(o)), x;
  if(k === 'app') x = ['#6941c6', '📲 PAGATO IN APP · non incassare'];
  else if(paid) x = ['#067647', '✅ GIÀ PAGATO · non incassare'];
  else if(normStatus(o.status) === 'Completato') return '';
+ else if(bn && !(bpNet(o) > 0)) x = ['#7a3e9d', '🎫 BUONI PASTO · ritira ' + bpBnTx(bn)];
  else if(k === 'card') x = ['#b54708', '💳 PAGA CON POS · porta il POS · ' + t];
  else if(k === 'due') x = ['#475467', '🕓 Da pagare (credito) · ' + t];
  else x = ['#b42318', '💶 INCASSA CONTANTI · ' + t];
+ if(bn && !paid && bpNet(o) > 0 && (k === 'cash' || k === 'card')) x[1] += ' + 🎫 ' + bpBnTx(bn);
  if(short) x[1] = x[1].replace(' · non incassare', '').replace(' · porta il POS', '').replace('PAGA CON POS', 'PORTA POS').replace('INCASSA CONTANTI', 'INCASSA');
  return '<span class="bp-giro-pay" style="display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:' + x[0] + ';color:#fff;font-weight:900;font-size:13px">' + x[1] + '</span>' + (k !== 'app' && !paid && k !== 'card' && k !== 'due' && window.bpResto && bpResto(o) ? ' <span class="bp-rt">· ' + bpRestoTx(o, bpRestoL()) + '</span>' : '');
 }

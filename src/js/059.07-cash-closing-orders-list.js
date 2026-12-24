@@ -15,8 +15,9 @@ function computeDayStats(dayOrders){
  let appOrders = valid.filter(o=>String(o.payment_method||'').toLowerCase().includes('altro'));
  let cardOrders = valid.filter(o=>{ let pm=String(o.payment_method||'').toLowerCase(); return !pm.includes('contanti') && !pm.includes('altro') && !pm.includes('da pagare'); });
  let appTotal = appOrders.reduce((s,o)=>s+Number(o.total||0),0);
- let cashTotal = cashOrders.reduce((s,o)=>s+Number(o.total||0),0);
- let cardTotal = cardOrders.reduce((s,o)=>s+Number(o.total||0),0);
+ let cashTotal = cashOrders.reduce((s,o)=>s+bpNet(o),0);
+ let cardTotal = cardOrders.reduce((s,o)=>s+bpNet(o),0);
+ let bnOrders = valid.filter(o=>bpBn(o)), bnTotal = Math.round(bnOrders.reduce((s,o)=>s+bpBn(o).tot,0)*100)/100, bnPz = bnOrders.reduce((s,o)=>s+bpBn(o).n,0);
  let dueOrders = valid.filter(o=>String(o.payment_method||'').toLowerCase().includes('da pagare'));
  let dueTotal = dueOrders.reduce((s,o)=>s+Number(o.total||0),0);
 
@@ -31,6 +32,7 @@ function computeDayStats(dayOrders){
  totalRevenue,
  cashCount: cashOrders.length,
  cashTotal,
+ bnCount: bnOrders.length, bnTotal, bnPz,
  cardCount: cardOrders.length,
  dueCount: dueOrders.length,
  dueTotal: dueTotal,
@@ -974,7 +976,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  ${bpPaidPillHtml(o)}
  ${parsedNotes.cashInfo ? `<span class="pill resto-pill">💶 ${esc(parsedNotes.cashInfo)}</span>` : ''}
  </h3>
- <p>🕒 Creato: ${when} · ${bpTypeIcon(o.order_type)} <strong>${esc(o.order_type)}</strong> · ${bpPayIcon(o.payment_method)} ${esc(bpPayLabel(o.payment_method))}${o.created_by_email ? ' · 👤 ' + esc(o.created_by_email) : ''}</p>${o.updated_by_email ? '<p>✏️ Ultima modifica: <strong>' + esc(o.updated_by_email) + '</strong>' + (o.updated_at ? ' · ' + new Date(o.updated_at).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '') + '</p>' : ''}
+ <p>🕒 Creato: ${when} · ${bpTypeIcon(o.order_type)} <strong>${esc(o.order_type)}</strong> · ${bpPayIcon(o.payment_method)} ${esc(bpPayTx(o))}${o.created_by_email ? ' · 👤 ' + esc(o.created_by_email) : ''}</p>${o.updated_by_email ? '<p>✏️ Ultima modifica: <strong>' + esc(o.updated_by_email) + '</strong>' + (o.updated_at ? ' · ' + new Date(o.updated_at).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '') + '</p>' : ''}
  ${contactLine?`<p>${contactLine}</p>`:''}
  ${window.bpPreFo ? bpPreFo.ticket(items, true) : ''}${itemsHtml}${window.bpPB ? bpPB.ticket(items, true) : ''}
  ${bpCardResto(o, parsedNotes)}

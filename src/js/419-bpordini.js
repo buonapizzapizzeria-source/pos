@@ -9,7 +9,7 @@
  function r2(n){ return Math.round(n * 100) / 100; }
  function eu(n){ n = r2(n); return (n % 1 ? n.toFixed(2) : String(n)).replace('.', ','); }
  window.bpResto = function(o){
-  var t = r2(Number(o && o.total) || 0), z = {}, c, m; if(t <= 0 || !/contanti/i.test(String(o.payment_method || ''))) return null; try{ z = splitTimeAndNotes(o.notes) || {}; }catch(e){} if(z.paid) return null;
+  var t = r2(bpNet(o)), z = {}, c, m; if(t <= 0 || !/contanti/i.test(String(o.payment_method || ''))) return null; try{ z = splitTimeAndNotes(o.notes) || {}; }catch(e){} if(z.paid) return null;
   c = String(z.cashInfo || ''); if(/^giusto/i.test(c)) return {from: t, give: 0, sure: true}; m = /paga con\s*([\d.,]+)/i.exec(c); if(m){ var f = parseFloat(m[1].indexOf(',') >= 0 ? m[1].replace(/\./g, '').replace(',', '.') : m[1]); if(f >= t) return {from: f, give: r2(f - t), sure: true}; }
   var u = Math.ceil((t - 0.001) / 20) * 20; return {from: u, give: r2(u - t), sure: false};
  };
@@ -18,7 +18,7 @@
  window.bpWho = function(o){ try{ return window.bpDrvOwner ? bpDrvOwner(o) : String(o.route_driver || '').toLowerCase(); }catch(e){ return ''; } };
  window.bpRestoTx = function(o, T){ T = T || function(a, b){ return window.bpL ? bpL(a, b) : a; }; var r = bpResto(o); if(!r) return ''; return r.give ? T('da ', 'من ') + '<bdi>' + eu(r.from) + '</bdi> ' + T('→ dai ', '← اديله ') + '<b><bdi>' + eu(r.give) + ' €</bdi></b>' : T('soldi giusti', 'مظبوط، من غير باقي'); };
  window.bpRestoSum = function(l, T){
-  T = T || function(a, b){ return window.bpL ? bpL(a, b) : a; }; var g = [], s = 0, c = 0; l.forEach(function(o){ var r = bpResto(o); if(!r) return; c += Number(o.total) || 0; if(r.give){ g.push(eu(r.give)); s += r.give; } }); if(!c) return '';
+  T = T || function(a, b){ return window.bpL ? bpL(a, b) : a; }; var g = [], s = 0, c = 0; l.forEach(function(o){ var r = bpResto(o); if(!r) return; c += bpNet(o); if(r.give){ g.push(eu(r.give)); s += r.give; } }); if(!c) return '';
   return '<div class="bp-rs" data-noar="1"><i>💶</i><span><small>' + (g.length ? T('Porta di resto', 'خد معاك باقي') : T('Nessun resto da portare', 'مش محتاج باقي')) + '</small>' + (g.length ? '<b><bdi dir="ltr">' + (g.length > 1 ? g.join(' + ') + ' = ' : '') + '<em>' + eu(s) + ' €</em></bdi></b>' : '') + '</span><span class="rc9"><small>' + T('Incassi', 'هتحصّل') + '</small><b><bdi>' + eu(c) + ' €</bdi></b></span></div>';
  };
  var D = document, W = window, R = D.documentElement; if(W.bpOrdini) return;

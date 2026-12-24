@@ -73,7 +73,7 @@
  window.bpMyDeliveries=mine;
  function redraw(){ try{ if(window.__bpDrRender) window.__bpDrRender(); }catch(e){} }
  function eur(n){ try{ return euro(n); }catch(e){ return Number(n||0).toFixed(2)+' €'; } }
- function toCash(l){ var c=0,p=0; l.forEach(function(o){ var k=''; try{ k=bpPayKind(o.payment_method); }catch(e){} var paid=false; try{ paid=BP_PAID_RE.test(String(o.notes||'')); }catch(e){} if(paid||k==='app'||k==='due') return; if(k==='card') p+=Number(o.total)||0; else c+=Number(o.total)||0; }); return {c:c,p:p}; }
+ function toCash(l){ var c=0,p=0; l.forEach(function(o){ var k=''; try{ k=bpPayKind(o.payment_method); }catch(e){} var paid=false; try{ paid=BP_PAID_RE.test(String(o.notes||'')); }catch(e){} if(paid||k==='app'||k==='due') return; if(k==='card') p+=bpNet(o); else c+=bpNet(o); }); return {c:c,p:p}; }
 
  /* قسم Autisti: 1) توصيلاتي والجاية كبيرة 2) جاهز يخرج 3) توصيلات الباقي (للمدير) */
  window.bpDelOrders=function(){

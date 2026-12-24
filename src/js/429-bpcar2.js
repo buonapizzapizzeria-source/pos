@@ -18,7 +18,7 @@
  function paid(o){ try{ return bpPayKind(o.payment_method) === 'app' || BP_PAID_RE.test(String(o.notes || '')); }catch(e){ return false; } }
  function money(o){
   if(paid(o)) return '<div class="mn ok">✅ ' + L('Già pagato', 'مدفوع') + '</div>'; var k = ''; try{ k = bpPayKind(o.payment_method); }catch(e){} var r = ''; try{ r = bpRestoTx(o, L); }catch(e){}
-  return '<div class="mn">' + (k === 'card' ? '💳 ' + L('con carta', 'بالكارت') : '💶 ' + L('contanti', 'كاش')) + ' <b>' + eur(o.total) + '</b>' + (r && k !== 'card' ? '<small>' + r + '</small>' : '') + '</div>';
+  return '<div class="mn">' + (k === 'card' ? '💳 ' + L('con carta', 'بالكارت') : '💶 ' + L('contanti', 'كاش')) + ' <b>' + eur(bpNet(o)) + '</b>' + (bpBn(o) ? '<small>🎫 ' + L('+ buoni ', '+ بونات ') + '<bdi>' + bpBnTx(bpBn(o)) + '</bdi></small>' : '') + (r && k !== 'card' ? '<small>' + r + '</small>' : '') + '</div>';
  }
  function rk(d){ var s = X().stOf(d.o); return s === 'In consegna' ? 0 : s === 'Pronto' ? 1 : 2; } /* sort ثابت: الوقت جوه كل مجموعة */
  function keys(C){ var a = []; C.ds.forEach(function(b){ a.push('d:' + b.r.id); }); if(C.isM && C.calls) a.push('c'); C.dl.slice().sort(function(x, y){ return rk(x) - rk(y); }).forEach(function(d){ a.push('o:' + d.o.id); }); return a; }

@@ -251,7 +251,7 @@ function rdAccRefresh(){
  set("rdAccModeSum", v("type") + " · " + v("payment"));
  var tt = getSelectedDeliveryTime(); set("rdAccTimeSum", tt === "Prima possibile" ? "Subito" : tt);
  set("rdAccNoteSum", v("notes").slice(0, 60) || "Nessuna nota");
- var tot = getGrandTotal(), cash = bpCashGiven(tot);
+ var tot = getGrandTotal(), cash = bpCashGiven(tot); tot = bpCartNet(tot);
  set("rdAccPaySum", cash > 0 ? (cash >= tot ? "Dà " + euro(cash) + " · Resto " + euro(cash - tot) : "Mancano " + euro(tot - cash)) : "Importo esatto");
  var sz = el("ddSizeSelect"), qt = el("ddQtySelect");
  if(sz && qt) set("rdAccSizeSum", (sz.value || "") + " · ×" + (qt.value || 1));

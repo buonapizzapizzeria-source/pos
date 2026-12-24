@@ -39,7 +39,7 @@
    var per = {};
    orders.forEach(function(o){
     var d = String(o.route_driver || ev[o.id] || '').toLowerCase() || '—', p = per[d] || (per[d] = {n: 0, open: 0, cash: 0, cashOpen: 0, card: 0, app: 0, due: 0, dueN: 0, tot: 0});
-    var t = Number(o.total) || 0, k = kind(o), done = st(o) === 'Completato';
+    var t = bpNet(o), k = kind(o), done = st(o) === 'Completato';
     if(!done){ p.open++; if(k === 'cash') p.cashOpen += t; return; }
     p.n++; p.tot += t;
     if(k === 'due'){ p.due += t; p.dueN++; }
@@ -55,7 +55,7 @@
    var cut = 0; try{ cut = +new Date(window.TemplateConfig.get('ops.drvSettledUntil', '') || 0) || 0; }catch(e){} var past = day < workDay();
    Object.keys(per).forEach(function(k){
     var h = got[k] || [], rec = h.reduce(function(a, x){ return a + Number(x.amount || 0); }, 0), old = 0;
-    orders.forEach(function(o){ if(+new Date(o.created_at) <= cut && st(o) === 'Completato' && kind(o) === 'cash' && (String(o.route_driver || ev[o.id] || '').toLowerCase() || '—') === k) old += Number(o.total) || 0; });
+    orders.forEach(function(o){ if(+new Date(o.created_at) <= cut && st(o) === 'Completato' && kind(o) === 'cash' && (String(o.route_driver || ev[o.id] || '').toLowerCase() || '—') === k) old += bpNet(o); });
     var want = past && !h.length ? per[k].cash : old, add = Math.round((want - rec) * 100) / 100; if(add > 0) (got[k] = h).push({id: '', auto: 1, driver: k, amount: add});
    });
    var keys = Object.keys(per).sort(function(a, b){ return per[b].n - per[a].n; });

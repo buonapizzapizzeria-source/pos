@@ -756,7 +756,7 @@
  SV.extra.forEach(function(x){ d.lr('Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', '+ ' + eur(x.v), {b: 1}, 2); });
  SV.disc.forEach(function(x){ d.lr('Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', '- ' + eur(x.v), {b: 1}, 2); });
  d.lr('Totale articoli:', totalQty + ' pz', {});
-  d.lr('Pagamento:', bpPayLabel(o.payment_method || 'Contanti').toUpperCase() + (splitTimeAndNotes(o.notes).paid ? ' - PAGATO' : (bpPosDue(o) ? ' - DA INCASSARE' : '')), {b: 1});
+  d.lr('Pagamento:', bpPayTx(o).toUpperCase() + (splitTimeAndNotes(o.notes).paid ? ' - PAGATO' : (bpPosDue(o) ? ' - DA INCASSARE' : '')), {b: 1});
  if(parsedNotes.cashInfo) d.lr('Cassa:', parsedNotes.cashInfo, {b: 1});
  d.rule('=');
  var tl = 'TOTALE CLIENTE', tv = eur(o.total);
@@ -891,7 +891,7 @@ function bigItem(d, qty, name, price){
   SV.extra.forEach(function(x){ d.lr('Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', '+ ' + eur(x.v), {b: 1}, 2); });
   SV.disc.forEach(function(x){ d.lr('Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', '- ' + eur(x.v), {b: 1}, 2); });
   var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
-  var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
+  var pay = ''; try{ pay = bpPayTx(o).toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
   d.rule('=');
   if(paid){
    d.p('PAGATO', {a: 'c', b: 1, w: 3, h: 3}); d.p('TOTALE ' + eur(tot) + ' - ' + totalQty + ' pz', {a: 'c', b: 1});
@@ -1215,7 +1215,7 @@ try{
   SV.extra.forEach(function(x){ B.push({k: 'lr', l: 'Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '+ ' + eur(x.v), sz: 'm'}); });
   SV.disc.forEach(function(x){ B.push({k: 'lr', l: 'Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '- ' + eur(x.v), sz: 'm'}); });
   var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
-  var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
+  var pay = ''; try{ pay = bpPayTx(o).toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
   B.push({k: 'lr', l: 'Totale articoli', r: totalQty + ' pz', sz: 'm'});
   B.push({k: 'lr', l: 'Pagamento', r: pay, sz: 'm'});
   B.push({k: 'total', l: 'TOTALE', r: eur(tot)});
@@ -1283,7 +1283,7 @@ try{
   B.z = 'supplementi'; if(SV.deliv) B.push({k: 'lr', l: 'Consegna:', r: '+ ' + eur(SV.deliv), sz: 'm'});
   SV.extra.forEach(function(x){ B.push({k: 'lr', l: 'Extra' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '+ ' + eur(x.v), sz: 'm'}); });
   SV.disc.forEach(function(x){ B.push({k: 'lr', l: 'Sconto' + (x.why ? ' (' + x.why + ')' : '') + ':', r: '- ' + eur(x.v), sz: 'm'}); });
-  var pay = ''; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
+  var pay = ''; try{ pay = bpPayTx(o).toUpperCase(); }catch(e){ pay = 'CONTANTI'; }
   B.z = 'pagamento'; if(paid) B.push({k: 'center', s: 'PAGATO', sz: 'xxl'});
   else if(posDue) B.push({k: 'box', lines: [{s: 'PAGA CON POS', sz: 'xl', c: 1}].concat(isCons ? [{s: '*** PORTA IL POS ***', sz: 'm', c: 1}] : [])});
   else {

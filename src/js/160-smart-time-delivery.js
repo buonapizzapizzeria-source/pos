@@ -116,7 +116,7 @@
   var t=0;try{t=getGrandTotal();}catch(e){}
   var pay=E('payment');
   if(!t||t<=0||(pay&&pay.value!=='Contanti')){if(cashSig!==''){cashSig='';b.innerHTML='';}return;}
-  var cur=bpCashGiven(t),h=['<button type="button" data-v="0" class="ex'+(bpCashRaw()==='0'?' on':'')+'">✔ Giusto<small>'+eur(t)+'</small></button>'];
+  var cur=bpCashGiven(t);t=bpCartNet(t);var h=['<button type="button" data-v="0" class="ex'+(bpCashRaw()==='0'?' on':'')+'">✔ Giusto<small>'+eur(t)+'</small></button>'];
   cashOpts(t).forEach(function(v){h.push('<button type="button" data-v="'+v+'" class="'+(cur===v?'on':'')+'">'+v+' €<small>resto '+eur(Math.round((v-t)*100)/100)+'</small></button>');});
   var html=h.join('');if(html!==cashSig){cashSig=html;b.innerHTML=html;}
  }

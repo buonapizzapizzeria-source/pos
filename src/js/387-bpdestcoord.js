@@ -184,6 +184,7 @@
  /* b38.399: quando il cliente tocca «Sono qui» la posizione arriva SUBITO al cassiere/autista (controllo ogni 3 s, solo con ordini In consegna e app visibile) */
  function bpAlert(who){
   var D=window.bpDrv; if(D&&!D.opt('moved')) return;
+  try{ window.bpDnd&&bpDnd.pass&&bpDnd.pass('moved',9000); }catch(e){}
   try{ if(navigator.vibrate) navigator.vibrate([400,150,400,150,400]); }catch(e){}
   try{ var C=window.AudioContext||window.webkitAudioContext, c=window.__bpAlC||(window.__bpAlC=new C()); if(c.state==='suspended') c.resume(); var t=c.currentTime+.02;
    [0,.35,.7].forEach(function(d){ var o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.value=880; g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.6,t+d+.02); g.gain.setValueAtTime(.6,t+d+.22); g.gain.linearRampToValueAtTime(0,t+d+.26); o.connect(g); g.connect(c.destination); o.start(t+d); o.stop(t+d+.3); }); }catch(e){}

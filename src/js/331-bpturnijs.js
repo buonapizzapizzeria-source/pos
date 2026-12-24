@@ -63,7 +63,7 @@
   var later=false;
   if(o.is_scheduled&&o.scheduled_at)later=new Date(o.scheduled_at).getTime()>Date.now();
   else if(tm){var w=new Date(d+'T00:00:00');w.setHours(+tm[1],+tm[2],0,0);if(+tm[1]<5)w.setDate(w.getDate()+1);later=w.getTime()>Date.now()}
-  return {later:later,id:o.id,name:String(o.customer_name||'').slice(0,40),time:t,day:d,total:r2(o.total),method:o.payment_method||'',type:o.order_type||'',status:o.status||'',future:future,evening:eve,online:!!o.online_pending};
+  return {later:later,id:o.id,name:String(o.customer_name||'').slice(0,40),time:t,day:d,total:r2(bpNet(o)),method:o.payment_method||'',type:o.order_type||'',status:o.status||'',future:future,evening:eve,online:!!o.online_pending};
  }
  function compute(data,hist,form){
   var act=active(hist),prev=act[0]||null,seen={};

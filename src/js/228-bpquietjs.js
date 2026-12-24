@@ -6,8 +6,15 @@
   function load(){ try{ return localStorage.getItem(KEY) === '1'; }catch(e){ return false; } }
   var quiet = load();
   /* b38.424 · come sul telefono: a mano, per un tempo, fino a fine turno o a orari fissi */
-  var SK = 'bp_dnd', st = {on: quiet, until: 0, sched: false, from: '23:00', to: '10:00', skip: 0, end1: '15:00', end2: '22:00'};
+  var SK = 'bp_dnd', st = {on: quiet, until: 0, sched: false, from: '23:00', to: '10:00', skip: 0, end1: '15:00', end2: '22:00', ex: {forno: 1}};
   try{ var sv = JSON.parse(localStorage.getItem(SK) || 'null'); if(sv) Object.keys(st).forEach(function(k){ if(typeof sv[k] === typeof st[k]) st[k] = sv[k]; }); }catch(e){}
+  /* b38.487 · استثناءات: حاجات بترن حتى وعدم الإزعاج شغال. pass(k) بيفتح الصوت شوية للحاجة دي بس */
+  var EX = [['web', '🌐', 'Ordine online', 'أوردر أونلاين'], ['neu', '🆕', 'Ordine da un altro telefono', 'أوردر جديد من جهاز تاني'], ['late', '🚨', 'Ordine in ritardo', 'أوردر متأخر'], ['forno', '🔥', 'Timer del forno', 'منبه الفرن'], ['moved', '📍', 'Il cliente cambia posizione', 'الزبون غيّر مكانه'], ['ann', '📣', 'Annunci per forno e kebab', 'نداء الأوردرات للفرن والكباب'], ['tap', '👆', 'Quello che tocco io', 'اللي أدوس عليه بإيدي']];
+  var passT = 0, passI = 0;
+  function silent(){ return quiet && Date.now() > passT; }
+  function exOn(k){ return !!(st.ex && st.ex[k]); }
+  function pass(k, ms){ if(!quiet || !exOn(k)) return false; passT = Math.max(passT, Date.now() + (ms || 9000)); vol(); clearTimeout(passI); passI = setTimeout(vol, passT - Date.now() + 60); return true; }
+  function vol(){ var z = silent(); gains.forEach(function(g){ try{ g.gain.value = z ? 0 : 1; }catch(e){} }); media.forEach(function(m){ if(!m.srcObject) hush(m); }); }
   function mins(h){ var m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 0; }
   function inWin(d){ var n = d.getHours() * 60 + d.getMinutes(), a = mins(st.from), b = mins(st.to); return a === b ? false : a < b ? (n >= a && n < b) : (n >= a || n < b); }
   function nextAt(h){ var d = new Date(), m = mins(h); d.setHours(Math.floor(m / 60), m % 60, 0, 0); if(d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime(); }
@@ -41,7 +48,7 @@
     var ok = false; try{ u.addEventListener('start', function(){ ok = true; }); }catch(e){ return; }
     clearTimeout(heard.t); heard.t = setTimeout(function(){ try{ if(!ok && !window.speechSynthesis.speaking) flash(T('Il telefono non ha parlato: alza il volume multimediale o controlla la voce nelle impostazioni', 'الجهاز ما نطقش: علّي صوت الميديا، أو راجع «تحويل النص إلى كلام» في إعدادات الجهاز')); }catch(e){} }, 3500);
   }
-  window.bpDnd = {on: function(){ return quiet; }, off: function(){ off(); }, asked: asked, panel: function(){ panel(); }};
+  window.bpDnd = {on: function(){ return silent(); }, pass: pass, ex: function(k){ return !quiet || exOn(k); }, off: function(){ off(); }, asked: asked, panel: function(){ panel(); }};
 
   /* b38.423 · Non disturbare: nessun suono, voce o vibrazione da questo programma finche' e' acceso (senza orari) */
   var gains = [], media = [];
@@ -54,7 +61,7 @@
         var c = this.context, Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
         if(dest && c && dest === c.destination && !(Off && c instanceof Off)){
           var g = c.__bpG;
-          if(!g){ g = c.createGain(); g.gain.value = quiet ? 0 : 1; conn.call(g, c.destination); c.__bpG = g; gains.push(g); if(gains.length > 60) gains.shift(); }
+          if(!g){ g = c.createGain(); g.gain.value = silent() ? 0 : 1; conn.call(g, c.destination); c.__bpG = g; gains.push(g); if(gains.length > 60) gains.shift(); }
           arguments[0] = g;
         }
       }catch(e){}
@@ -62,8 +69,8 @@
     };
   }
   function hush(el){
-    if(quiet && !el.muted){ el.muted = true; el.__bpM = 1; }
-    else if(!quiet && el.__bpM){ el.muted = false; el.__bpM = 0; }
+    if(silent() && !el.muted){ el.muted = true; el.__bpM = 1; }
+    else if(!silent() && el.__bpM){ el.muted = false; el.__bpM = 0; }
   }
   if(window.HTMLMediaElement){
     var play = HTMLMediaElement.prototype.play;
@@ -76,13 +83,14 @@
     var ss = window.speechSynthesis;
     if(ss){ var speak = ss.speak.bind(ss); RAW.speak = speak;
       ss.speak = function(u){
-        if(quiet){ asked(function(){ speak(u); }); setTimeout(function(){ try{ if(u && u.onend) u.onend({type:'end', utterance:u}); }catch(e){} }, 400); return; }
+        if(quiet && tapped()) pass('tap');
+        if(silent()){ asked(function(){ speak(u); }); setTimeout(function(){ try{ if(u && u.onend) u.onend({type:'end', utterance:u}); }catch(e){} }, 400); return; }
         if(tapped()) heard(u);
         return speak(u);
       };
     }
   }catch(e){}
-  try{ if(navigator.vibrate){ var vib = navigator.vibrate.bind(navigator); RAW.vibrate = vib; navigator.vibrate = function(p){ return quiet ? true : vib(p); }; } }catch(e){}
+  try{ if(navigator.vibrate){ var vib = navigator.vibrate.bind(navigator); RAW.vibrate = vib; navigator.vibrate = function(p){ return silent() ? true : vib(p); }; } }catch(e){}
   /* le notifiche con l'app in sottofondo le mostra sw.js: gli lasciamo un segno */
   function flag(){ try{ if(window.caches) caches.open('bp-dnd').then(function(c){ return c.put('bp-dnd-flag', new Response(JSON.stringify(st))); }).catch(function(){}); }catch(e){} }
   function apply(){
@@ -181,11 +189,13 @@
       + '<div class="dn-s"><button type="button" data-d="sched" class="' + (st.sched ? 'on' : '') + '">' + (st.sched ? '✅ ' : '⚪ ') + T('Ogni giorno a orario', 'كل يوم بمواعيد') + '</button>'
       + '<label>' + T('dalle', 'من') + time('from') + '</label><label>' + T('alle', 'لحد') + time('to') + '</label></div>'
       + '<div class="dn-s dn-small"><span>' + T('Fine turno', 'آخر الشيفت') + '</span><label>' + T('pranzo', 'الضهر') + time('end1') + '</label><label>' + T('sera', 'بالليل') + time('end2') + '</label></div>'
+      + '<div class="dn-e"><b>' + T('Fai suonare lo stesso', 'دول يرنّوا برضو') + '</b>' + EX.map(function(x){ return '<button type="button" role="switch" aria-checked="' + exOn(x[0]) + '" data-d="ex" data-x="' + x[0] + '" class="' + (exOn(x[0]) ? 'on' : '') + '"><i>' + x[1] + '</i><span>' + T(x[2], x[3]) + '</span><u></u></button>'; }).join('') + '</div>'
       + '<button type="button" class="dn-x" data-d="x">' + T('Chiudi', 'تمام') + '</button></div>';
     w.onclick = function(ev){
       if(ev.target === w){ w.remove(); return; }
       var b = ev.target.closest('[data-d]'); if(!b) return;
       var d = b.getAttribute('data-d');
+      if(d === 'ex'){ var kx = b.getAttribute('data-x'); st.ex = st.ex || {}; st.ex[kx] = exOn(kx) ? 0 : 1; keep(); flag(); bar(); var sc = w.querySelector('.dn-box').scrollTop; w.remove(); panel(); document.querySelector('#bpDndSheet .dn-box').scrollTop = sc; return; }
       if(d === 'sched'){ st.sched = !st.sched; st.skip = 0; keep(); flag(); refresh(); w.remove(); panel(); return; }
       if(d === 'off') off(); else if(d === 'on') start(0); else if(d === '30' || d === '60') start(Date.now() + d * 60000);
       else if(d === 'shift') start(Math.min(nextAt(st.end1), nextAt(st.end2)));
