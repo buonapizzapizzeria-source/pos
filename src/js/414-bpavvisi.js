@@ -7,8 +7,8 @@
  var KEY = 'bp_av_v1', SEEN = 'bp_av_seen', C = {};
  var K = { /* الدرجات المتاحة، الأساسي، التكرار */
   miss: ['📵', 'Chiamate perse', 'مكالمات فايتة', [0, 1, 2, 3], 0, 2], todo: ['📞', 'Chiamate senza ordine', 'مكالمات من غير أوردر', [0, 1, 2, 3], 0, 2], ring: ['☎️', 'Telefono che squilla', 'التليفون بيرن دلوقتي', [0, 1, 2], 2], draft: ['📝', 'Bozze pronte', 'مسودات جاهزة', [0, 1, 2, 3], 2, 2],
-  neu: ['🧾', 'Nuovo ordine', 'أوردر جديد', [1, 2], 2], web: ['🌐', 'Ordine online', 'أوردر أونلاين', [2, 3], 3], due: ['⏰', 'Ordine vicino all’ora', 'أوردر ميعاده قرّب', [0, 1, 2, 3], 3], comp: ['⚠️', 'Reclamo dal cliente', 'شكوى من زبون', [0, 1, 2], 2], voc: ['🛵', 'Partito / consegnato', 'المندوب خرج / سلّم', [0, 3], 0]};
- var ORD = ['miss', 'todo', 'draft', 'ring', 'neu', 'web', 'due', 'comp', 'voc'];
+  neu: ['🧾', 'Nuovo ordine', 'أوردر جديد', [1, 2], 2], web: ['🌐', 'Ordine online', 'أوردر أونلاين', [2, 3], 3], due: ['⏰', 'Ordine vicino all’ora', 'أوردر ميعاده قرّب', [0, 1, 2, 3], 3], rdy: ['✅', 'Borsa pronta a uscire', 'شنطة جاهزة تخرج', [0, 1, 2, 3], 2], comp: ['⚠️', 'Reclamo dal cliente', 'شكوى من زبون', [0, 1, 2], 2], voc: ['🛵', 'Partito / consegnato', 'المندوب خرج / سلّم', [0, 3], 0]};
+ var ORD = ['miss', 'todo', 'draft', 'ring', 'neu', 'web', 'due', 'rdy', 'comp', 'voc'];
  function id(x){ return D.getElementById(x); }
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -29,7 +29,7 @@
   try{ var dl = W.__bpCdApi ? __bpCdApi.open() : [], d0 = dl[0]; add('draft', '#1c7a3e', '📝', L('Bozze pronte', 'مسودات جاهزة'), dl, d0 && '<bdi>' + E((d0.draft || {}).customer || d0.caller_label || d0.phone || '') + '</bdi>', function(){ __bpCdApi.sheet(); }); }catch(e){}
   try{ var P = bpPiano.plan(), st = P.rows.filter(function(r){ return r.s === 'Nuovo' && r.start <= P.now && P.now - r.start < 240; }); add('plan', '#c2410c', '🧭', L('Da iniziare adesso', 'لازم يبدأوا دلوقتي'), st.map(function(r){ return r.o; }), st.slice(0, 3).map(function(r){ return ordN(r.o); }).join(' · '), function(){ bpPiano.open(); }); }catch(e){}
   try{ var ov = W.bpForno ? bpForno.list() : []; if(ov.length){ var s = Math.round((ov[0].end - Date.now()) / 1000); add('oven', '#d9480f', '🔥', L('In forno', 'في الفرن'), ov, s > 0 ? L('la prima tra ', 'أول واحدة بعد ') + (s > 90 ? Math.round(s / 60) + L(' min', ' د') : s + L(' sec', ' ث')) : '<b>' + L('Togli adesso!', 'طلّع دلوقتي!') + '</b>', function(){ bpForno.open(); }); } }catch(e){}
-  try{ var rd = (orders || []).filter(function(o){ return normStatus(o.status) === 'Pronto' && /consegna|domicilio/i.test(o.order_type || ''); }); add('rdy', '#1f6f8b', '🛵', L('Pronti da consegnare', 'جاهزين يطلعوا'), rd, rd.slice(0, 2).map(function(o){ return '<bdi>' + E(o.customer_name || ordN(o)) + '</bdi>'; }).join(' · '), function(){ switchTab('orders'); }); }catch(e){}
+  try{ var rd = (orders || []).filter(function(o){ return normStatus(o.status) === 'Pronto' && /consegna|domicilio/i.test(o.order_type || ''); }); add('rdy', '#1f6f8b', '🛵', L('Pronti da consegnare', 'جاهزين يطلعوا'), rd, rd.slice(0, 2).map(function(o){ return '<bdi>' + E(o.customer_name || ordN(o)) + '</bdi>'; }).join(' · '), function(){ if(W.bpGiro2) return bpGiro2.open(); switchTab('orders'); }); }catch(e){}
   add('comp', '#9c2018', '⚠️', L('Reclami aperti', 'شكاوى مفتوحة'), CP, CP[0] && (CP[0].note ? '«<bdi>' + E(String(CP[0].note).slice(0, 40)) + '</bdi>»' : CP[0].order_id ? '#' + CP[0].order_id : ''), function(){ bpCcAdm('all'); });
   return G;
  }

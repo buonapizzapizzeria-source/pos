@@ -91,10 +91,12 @@ footer{padding:1.2vmin 3vmin 2vmin;text-align:center;color:var(--mut);font-weigh
 .cf-b .pay{font-size:calc(3.6vmin*var(--s));font-weight:900;line-height:1.2}.cf-b .pay small{display:block;color:var(--mut);font-size:.6em;font-weight:700}
 .cf-b .tt{text-align:right}.cf-b .tt span{display:block;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:calc(2.6vmin*var(--s))}
 .cf-b .tt b{font-size:min(calc(14vmin*var(--s)*var(--tt)),17vw);transform-origin:right center}
+.ph{width:calc(9vmin*var(--s));height:calc(9vmin*var(--s));border-radius:1.6vmin;object-fit:cover;flex:none;margin-right:1.4vmin}.nw{display:flex;align-items:center;min-width:0}.nw>div{min-width:0}
+.cf-ask{display:grid;grid-template-columns:3fr 2fr;gap:1.6vmin}.cf-ask button{font:900 calc(4vmin*var(--s)) var(--ff),system-ui;min-height:13vmin;border:0;border-radius:var(--rad);padding:1.6vmin 2vmin;cursor:pointer;color:#fff;background:var(--acol);-webkit-tap-highlight-color:transparent}.cf-ask button:active{transform:scale(.97)}.cf-ask .no{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 .5vmin var(--line);font-size:calc(3.2vmin*var(--s))}.cf-ask .said{grid-column:1/-1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:13vmin;border-radius:var(--rad);font-weight:900;font-size:calc(4vmin*var(--s));padding:1.6vmin 2vmin;color:#fff;background:var(--acol)}.cf-ask .said.f{background:var(--rcol)}
 .cf-ok{text-align:center;font-size:calc(3.6vmin*var(--s));font-weight:900;color:var(--acol)}
 body.ok-pulse .cf-ok{animation:okp 1.6s ease-in-out infinite}
 @keyframes okp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@media (orientation:landscape){.cf{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:auto 1fr auto;gap:2vmin}.cf-top{grid-column:1/3}.cf-l{grid-row:2/4}.cf-h{display:none}.cf-b{flex-direction:column;align-items:stretch;justify-content:flex-end;text-align:right}.cf-ok{grid-column:2}}
+@media (orientation:landscape){.cf{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:auto 1fr auto;gap:2vmin}.cf-top{grid-column:1/3}.cf-l{grid-row:2/4}.cf-h{display:none}.cf-b{flex-direction:column;align-items:stretch;justify-content:flex-end;text-align:right}.cf-ok,.cf-ask{grid-column:2}}
 /* figure animate di sfondo */
 #shp{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 #shp i{position:absolute;font-style:normal;line-height:1;opacity:var(--so,.18);font-size:var(--sz,7vmin);left:var(--x);top:var(--y);animation-delay:var(--d);animation-duration:var(--dur);animation-iteration-count:infinite;will-change:transform}
@@ -169,8 +171,13 @@ body.isfs #fsb{display:none}
   if(/^senza\b/i.test(x))return'<span class="md r">− '+esc(x)+'</span>';
   if(/^\+/.test(x))return'<span class="md a">+ '+esc(x.replace(/^\+\s*/,''))+'</span>';
   return'<span class="md n2">'+esc(x)+'</span>'}
+ /* b38.499: foto = le stesse della pagina ordini (img/foto-menu.js), caricate una volta sola */
+ var phL=0;function foto(n){if(cfg.photo===false)return'';if(!window.BP_PHOTOS){if(!phL){phL=1;var s=document.createElement('script');s.src='img/foto-menu.js';s.onload=function(){paint()};document.head.appendChild(s)}return''}var k=String(n||'').toLowerCase().trim(),u=BP_PHOTOS[k]||BP_PHOTOS[k.replace(/^men[uù]\s+/,'')]||BP_PHOTOS[k.replace(/\s*\(.*$/,'')];return u?'<img class="ph" alt="" src="'+u+'">':''}
+ var seenTs=0,said='',saidTs=0,tell=function(){};
+ function askH(){if(cfg.ask===false)return'<div class="cf-ok">Tutto corretto? Confermiamo! 👍</div>';if(saidTs!==st.ts)said='';return'<div class="cf-ask">'+(said?'<div class="said'+(said==='fix'?' f':'')+'">'+(said==='ok'?'✅ Confermato, grazie!':'✋ Dillo pure al banco: lo correggiamo subito')+'</div>':'<button type="button" data-say="ok">✅ Va bene, confermo</button><button type="button" class="no" data-say="fix">✏️ C’è un errore</button>')+'</div>'}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-say]');if(!b||!st)return;said=b.getAttribute('data-say');saidTs=st.ts;tell(said);try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}paint()});
  function lnH(l,isNew){
-  return'<div class="ln'+(isNew?' new':'')+'"><span class="q">'+l.q+'×</span><div><div class="n">'+esc(cl(l.n))+(l.s&&l.s!=='Normale'?'<small>'+esc(l.s)+'</small>':'')+'</div>'+modsH(l.m)+'</div><div class="p"><span class="pv">'+eur.format(l.t)+'</span>'+(cfg.unit!==false&&l.q>1?'<small>'+eur.format(l.p)+' cad.</small>':'')+'</div></div>'}
+  return'<div class="ln'+(isNew?' new':'')+'"><span class="q">'+l.q+'×</span><div class="nw">'+foto(l.n)+'<div><div class="n">'+esc(cl(l.n))+(l.s&&l.s!=='Normale'?'<small>'+esc(l.s)+'</small>':'')+'</div>'+modsH(l.m)+'</div></div><div class="p"><span class="pv">'+eur.format(l.t)+'</span>'+(cfg.unit!==false&&l.q>1?'<small>'+eur.format(l.p)+' cad.</small>':'')+'</div></div>'}
  function idleH(){
   var L=String(cfg.idle||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);if(!L.length)L=['Benvenuti!'];
   var now=new Date(),hh=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
@@ -185,7 +192,7 @@ body.isfs #fsb{display:none}
    var pay=st.paid?'✅ Già pagato':(st.pay==='Carta'?'💳 Paghi con carta':st.pay==='Contanti'?'💶 Paghi in contanti':esc(st.pay||''));
    var lh='';(st.lines||[]).forEach(function(l){lh+=lnH(l,false)});
    var ex='';if(st.fee>0)ex+='Consegna '+eur.format(st.fee)+' · ';if(st.ds>0)ex+='Sconto −'+eur.format(st.ds)+' · ';if(st.pr>0)ex+='Promo −'+eur.format(st.pr)+' · ';ex=ex.replace(/ · $/,'');
-   mn.innerHTML='<div class="cf" style="--tyc:'+tyc+'"><div class="cf-top"><span>'+ic+' '+ty+(st.nm?'<small>per '+esc(st.nm)+'</small>':'')+'</span><span class="tm">⏰ '+esc(st.tm||'Subito')+'</span></div><div class="cf-h">Controlla il tuo ordine</div><div class="cf-l">'+lh+'</div><div class="cf-b"><div class="pay">'+pay+(ex?'<small>'+esc(ex)+'</small>':'')+'</div><div class="tt"><span>Totale</span><b>'+eur.format(st.tot)+'</b></div></div><div class="cf-ok">Tutto corretto? Confermiamo! 👍</div></div>';return}
+   mn.innerHTML='<div class="cf" style="--tyc:'+tyc+'"><div class="cf-top"><span>'+ic+' '+ty+(st.nm?'<small>per '+esc(st.nm)+'</small>':'')+'</span><span class="tm">⏰ '+esc(st.tm||'Subito')+'</span></div><div class="cf-h">Controlla il tuo ordine</div><div class="cf-l">'+lh+'</div><div class="cf-b"><div class="pay">'+pay+(ex?'<small>'+esc(ex)+'</small>':'')+'</div><div class="tt"><span>Totale</span><b>'+eur.format(st.tot)+'</b></div></div>'+askH()+'</div>';if(seenTs!==st.ts){seenTs=st.ts;tell('see')}return}
   if(st.st!=='cart'||!st.lines||!st.lines.length){mn.innerHTML=idleH();lastTot=null;return}
   var h='<div class="cols"><div id="list">',nk={};
   st.lines.forEach(function(l){var k=l.n+'|'+l.s+'|'+l.q+'|'+l.t+'|'+(l.m||[]).join(',');nk[k]=1;h+=lnH(l,!prev[k]&&last>0)});
@@ -211,6 +218,7 @@ body.isfs #fsb{display:none}
   var ch=c.channel('bp-cd-'+code,{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'state'},function(p){onState(p&&p.payload)});
   ch.subscribe(function(s){var ok=s==='SUBSCRIBED';$('dot').classList.toggle('ok',ok);if(ok)hello()});
+  tell=function(a){try{ch.send({type:'broadcast',event:'cust',payload:{a:a,ts:st&&st.ts}})}catch(e){}};
   function hello(){try{ch.send({type:'broadcast',event:'hello',payload:{}})}catch(e){}}
   setInterval(function(){if(Date.now()-last>45000)hello()},20000);
   setInterval(function(){if(!st||st.st==='idle'){idleI++;paint()}},6000);
