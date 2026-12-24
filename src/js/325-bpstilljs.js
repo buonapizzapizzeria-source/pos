@@ -78,7 +78,7 @@ try{(function(){
   });
  }
  window.addEventListener('click',function(e){
-  var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.closest('#bpTap'))return;
+  var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.closest('#bpTap')||a.hasAttribute('data-cv'))return; /* data-cv: chiesto a voce in modalità auto, non è un tocco per sbaglio */
   var h=a.getAttribute('href')||'',isTel=/^tel:/i.test(h),isMap=/google\.[a-z.]+\/maps|maps\.google\./i.test(h);
   if(!isTel&&!isMap)return;
   if(!(window.matchMedia&&matchMedia('(pointer: coarse)').matches))return;
