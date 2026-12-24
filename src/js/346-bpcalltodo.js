@@ -62,6 +62,9 @@
   OPEN = open; SOFT = soft;
  }
 
+ /* b38.467: ogni tipo di avviso ha il suo livello (414): 0 solo campanella, 1 schermo, 2 suono, 3 voce */
+ function kd(x){ return x.type === 'missed' ? 'miss' : 'todo'; }
+ function lv(x){ return window.bpAv ? bpAv.m(kd(x)) : ls(SND) === '0' ? 1 : 3; }
  function due(){
   var C = core(); if(!C) return [];
   var wait = C.cfg().wait * 60000, z = snoozed(), now = Date.now();
@@ -77,22 +80,23 @@
   try{ ls('bp_ct_vib') !== '0' && navigator.vibrate && navigator.vibrate([400, 150, 400]); }catch(e){}
  }
  function say(txt){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'it-IT'; setTimeout(function(){ speechSynthesis.speak(u); }, 1500); }catch(e){} }
+ var rang = {};
  function alerts(){
-  var d = due(); if(!d.length || Date.now() < +(ls(MUTE) || 0) || (ls(SND) === '0' && ls('bp_ct_vib') === '0')) return;
-  var old = age(d[0].t), every = old >= 10 ? 60000 : 120000;
-  if(Date.now() - lastAlert < every) return; lastAlert = Date.now();
-  beep(ls(SND) === '0' ? 0 : old >= 10 ? 6 : 3);
+  if(Date.now() < +(ls(MUTE) || 0)) return;
+  var d = due().filter(function(x){ return lv(x) >= 2 && Date.now() - (rang[x.id] || 0) >= (rang[x.id] ? (window.bpAv ? bpAv.rep(kd(x)) || 1e6 : 2) * 60000 : 0); }); if(!d.length) return;
+  if(Date.now() - lastAlert < 20000) return; lastAlert = Date.now(); d.forEach(function(x){ rang[x.id] = Date.now(); });
+  var old = age(d[0].t); beep(3);
   var f = d[0];
-  if(ls(SND) !== '0') say('Attenzione. ' + (d.length > 1 ? d.length + ' chiamate senza ordine. La prima' : 'Chiamata senza ordine') + (f.name ? ', ' + f.name : '') + ', ' + old + ' minuti fa.');
+  if(lv(f) >= 3) say('Attenzione. ' + (d.length > 1 ? d.length + ' chiamate senza ordine. La prima' : 'Chiamata senza ordine') + (f.name ? ', ' + f.name : '') + ', ' + old + ' minuti fa.');
  }
 
  /* ---------- الشاشة ---------- */
  function paint(){
-  var p = $('bpCtPill'), n = OPEN.length, s = SOFT.length;
-  if(!staff() || (!n && !s)){ if(p) p.remove(); close(); return; }
+  var vis = function(x){ return lv(x) >= 1; }, p = $('bpCtPill'), n = OPEN.filter(vis).length, s = SOFT.filter(vis).length;
+  if(!staff() || (!n && !s)){ if(p) p.remove(); if(!staff() || !(OPEN.length + SOFT.length)) close(); else if($('bpCtSheet')) sheet(); return; }
   if(!p){ p = document.createElement('button'); p.id = 'bpCtPill'; p.type = 'button'; p.className = 'no-print'; p.setAttribute('data-noar', '1'); p.setAttribute('dir', 'rtl'); p.onclick = function(){ if(p.__sw && Date.now() - p.__sw < 500) return; if(PK.is('ct')){ PK.set('ct', false); paint(); return; } openSheet(); }; PK.bind(p, 'ct', paint); document.body.appendChild(p); }
-  var dd = due(), late = dd.length, cls = late ? 'late' : n ? 'warn' : 'soft';
-  if(PK.is('ct') && late && age(dd[0].t) >= 10) PK.set('ct', false); /* اتأخر 10 دقايق: يتفتح لوحده */
+  var dd = due().filter(vis), late = dd.length, cls = late ? 'late' : n ? 'warn' : 'soft';
+  if(PK.is('ct') && late && dd.some(function(x){ return lv(x) >= 2; }) && age(dd[0].t) >= 10) PK.set('ct', false); /* اتأخر 10 دقايق: يتفتح لوحده */
   var park = PK.is('ct'); p.setAttribute('data-ic', '📞'); p.setAttribute('data-n', String(n || s)); p.setAttribute('data-open', String(n));
   var h = n ? '📞 ' + n + ' من غير طلب' : '📞 ' + s + ' اتصلوا تاني';
   var cn = 'no-print bpPk ' + cls + (park ? ' parked' + (late ? ' hot' : '') : ''); if(p.className !== cn) p.className = cn;
@@ -112,7 +116,7 @@
   var on = ls(SND) !== '0', muted = Date.now() < +(ls(MUTE) || 0);
   var h = '<div class="ct-box"><div class="ct-h"><b>📞 مكالمات مستنية قرارك</b><span><button type="button" data-a="park">📌 ركّن</button> <button type="button" data-a="x">✕</button></span></div><div class="ct-l">' +
    (OPEN.map(cardHtml).join('') || '<div class="ct-ok">👍 مفيش مكالمة من غير طلب</div>') + (SOFT.length ? '<div class="ct-sep">اتصلوا تاني بعد الطلب</div>' + SOFT.map(cardHtml).join('') : '') +
-   '</div><div class="ct-f"><button type="button" data-a="vib">' + (ls('bp_ct_vib') === '0' ? '📴 الاهتزاز مقفول' : '📳 الاهتزاز شغال') + '</button><button type="button" data-a="snd">' + (on ? '🔔 الصوت شغال على الجهاز ده' : '🔕 الصوت مقفول على الجهاز ده') + '</button>' + (on ? '<button type="button" data-a="mute">' + (muted ? 'ساكت · رجّع الصوت' : 'اسكت 10 دقايق') + '</button>' : '') + '</div></div>';
+   '</div><div class="ct-f"><button type="button" data-a="vib">' + (ls('bp_ct_vib') === '0' ? '📴 الاهتزاز مقفول' : '📳 الاهتزاز شغال') + '</button>' + (window.bpAv ? '<button type="button" data-a="av">⚙️ إيه يرن وإيه يسكت</button></div></div>' : '<button type="button" data-a="snd">' + (on ? '🔔 الصوت شغال على الجهاز ده' : '🔕 الصوت مقفول على الجهاز ده') + '</button>' + (on ? '<button type="button" data-a="mute">' + (muted ? 'ساكت · رجّع الصوت' : 'اسكت 10 دقايق') + '</button>' : '') + '</div></div>');
   if(h !== lastHtml){ lastHtml = h; var l = m.querySelector('.ct-l'), y = l ? l.scrollTop : 0; m.innerHTML = h; m.querySelector('.ct-l').scrollTop = y; }
  }
  function close(){ var m = $('bpCtSheet'); if(m) m.remove(); lastHtml = ''; }
@@ -127,6 +131,7 @@
   var a = b.getAttribute('data-a'), card = b.closest('.ct-c');
   if(a === 'x') return close();
   if(a === 'park'){ PK.set('ct', true); close(); return paint(); }
+  if(a === 'av'){ close(); return bpAv.conf(); }
   if(a === 'vib'){ ls('bp_ct_vib', ls('bp_ct_vib') === '0' ? '1' : '0'); return sheet(); }
   if(a === 'snd'){ ls(SND, ls(SND) === '0' ? '1' : '0'); return sheet(); }
   if(a === 'mute'){ ls(MUTE, Date.now() < +(ls(MUTE) || 0) ? null : String(Date.now() + 600000)); try{ speechSynthesis.cancel(); }catch(_){} return sheet(); }
@@ -181,5 +186,6 @@
   }catch(e){ console.warn('[calltodo]', e); }
  }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ lastLoad = 0; tick(); } });
+ window.__bpCt = {list: function(){ return OPEN.filter(function(x){ return !(window.__bpCdHas && window.__bpCdHas(x.k)); }).concat(SOFT); }, open: openSheet, beep: function(t){ beep(2); if(t) say(t); }};
  setInterval(tick, 3000);
 })();

@@ -82,7 +82,7 @@
   else if(a==='add'){var n=o.querySelector('[data-n]'),p=o.querySelector('[data-p]'),er=add(n.value,p.value);o.querySelector('.msg').textContent=er;if(!er){n.value='';p.value=''}}
   else if(a==='del'){var k=t.getAttribute('data-k'),x=list().filter(function(y){return y.k===k})[0];if(x&&confirm(L('Togliere dall’elenco: ','حذف من القائمة: ')+(x.name||x.phone)+' ?'))write(k,null)}
  },true);
- window.bpFeeEx={match:match,cart:cart,list:list,add:add,open:open};
+ window.bpFeeEx={match:match,cart:cart,list:list,add:add,open:open,remove:function(k){return write(k,null)}};
  window.bpOrderListAfter=window.bpOrderListAfter||[];
  window.bpOrderListAfter.push(function(id){if(id==='openOrders')cards()});
  /* ultimo controllo prima di salvare (il livello piu' basso gira per ultimo) */

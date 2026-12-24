@@ -443,7 +443,7 @@ try{(function(){
  }
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#rbOv'))setTimeout(decorate,0)},true);
 
- window.bpCust={get ready(){return ready},probe:probe,formSave:formSave,importMany:importMany,softSave:softSave,openCheck:openCheck,key:key,sameAddr:sameAddr,sameName:sameName};
+ window.bpCust={get ready(){return ready},review:async function(){if(!allowed()||!await probe())return 0;var s=await refreshSum(false);return s?s.alerts:0},probe:probe,formSave:formSave,importMany:importMany,softSave:softSave,openCheck:openCheck,key:key,sameAddr:sameAddr,sameName:sameName};
  bpOnShowApp(function(){probe()},1500);
  var n=0;
  setInterval(function(){

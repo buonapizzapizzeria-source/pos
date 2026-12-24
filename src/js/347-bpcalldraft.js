@@ -289,13 +289,15 @@
   try{ ls('bp_ct_vib') !== '0' && navigator.vibrate && navigator.vibrate([200, 100, 200]); }catch(e){}
  }
  function alerts(list){
-  if(!list.length || (ls(SND) === '0' && ls('bp_ct_vib') === '0') || Date.now() < +(ls(MUTE) || 0)) return;
+  var LV = window.bpAv ? bpAv.m('draft') : ls(SND) === '0' ? 1 : 2, RP = window.bpAv ? bpAv.rep('draft') : 2;
+  if(!list.length || Date.now() < +(ls(MUTE) || 0)) return;
   var fresh = list.filter(function(r){ return !seen[r.id]; });
   list.forEach(function(r){ seen[r.id] = 1; });
   var fst = firstLoad; if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
+  if(LV < 2) return;
   if(fresh.length && !fst && window.bpAppPush) try{ var fr = fresh[fresh.length - 1], fd = fr.draft || {}; bpAppPush({id: 'cd' + fr.id, title: window.bpL ? bpL('📞 Nuova bozza da chiamata', '📞 مسودة مكالمة جديدة') : '📞 Nuova bozza da chiamata', text: [fd.customer || fr.caller_label || fr.phone || '', (fd.items || []).map(function(i){ return (i.qty || 1) + ' ' + i.name; }).slice(0, 4).join(', ')].filter(Boolean).join(' · ')}); }catch(e){} /* b38.446 */
-  if(fresh.length){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 3); return; }
-  if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 2); }
+  if(fresh.length){ lastAlert = Date.now(); chime(3); if(LV >= 3 && !fst && window.__bpCt) __bpCt.beep('Bozza pronta' + '. ' + ((fresh[fresh.length - 1].draft || {}).customer || '')); return; }
+  if(RP && Date.now() - lastAlert > RP * 60000){ lastAlert = Date.now(); chime(2); }
  }
 
  /* b38.208 · تقدير الوقت: كام أوردر/بيتزا قدّامه في المطبخ + الوقت المتوقع (معلومة بس، مش بتغيّر لون المسودة) */
@@ -448,6 +450,7 @@
  function paint(){
   var list = open(), p = $('bpCdPill');
   if(!mgr() || !list.length){ if(p) p.remove(); if($('bpCdSheet') && !list.length) close(); if(window.bpBozze && bpBozze.isOpen()) bpBozze.draw(); return; }
+  if(window.bpAv && !bpAv.m('draft')){ if(p) p.remove(); if(window.bpBozze && bpBozze.isOpen()) bpBozze.draw(); else if($('bpCdSheet')) sheet(); return; } /* b38.467: solo nella campanella */
   if(window.bpBozze){
    if(!p){ p = document.createElement('button'); p.id = 'bpCdPill'; p.type = 'button'; p.className = 'no-print bz'; p.setAttribute('data-noar', '1'); p.onclick = openSheet; document.body.appendChild(p); }
    if(p.getAttribute('data-n') !== String(list.length)){ p.setAttribute('data-n', String(list.length)); p.innerHTML = '<i style="font-style:normal">📞</i><u>' + list.length + '</u>'; }

@@ -522,6 +522,7 @@ function importSheet(){var s=sheet('<b>⬆️ Importa clienti</b><div style="fon
  persist();pushMany(touched);s.remove();list();alert('✅ Importati: '+nw+' nuovi, '+up+' aggiornati.'+(sk?' Saltati senza telefono: '+sk+'.':''))})}
 function exportCsv(){var m=index(),rows=[['Nome','Telefono','Indirizzo','Note','Ordini','Totale','Ultimo ordine']];customerDirectory.forEach(function(c){var s=stat(c,m);rows.push([c.name,c.phone,c.address,c.note||'',s.n,s.t.toFixed(2),s.last?dstr(s.last):''])});
  var csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rubrica-clienti.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function useCust(c){try{switchTab('new')}catch(z){}setTimeout(function(){setF('customer',c.name);setF('phone',c.phone);setF('address',c.address);var n=document.getElementById('notes');if(n&&c.note&&n.value.toLowerCase().indexOf(c.note.toLowerCase())<0)setF('notes',(n.value?n.value+', ':'')+c.note);if(document.activeElement)document.activeElement.blur()},200)}
 function onClick(e){var t=e.target.closest('[data-a],[data-f],[data-s]');if(!t)return;
  if(t.hasAttribute('data-f')){ST.f=t.getAttribute('data-f');draw();return}if(t.hasAttribute('data-s')){ST.s=t.getAttribute('data-s');draw();return}
  var a=t.getAttribute('data-a'),card=t.closest('.rb-c'),x=card?ST.view[+card.getAttribute('data-i')]:null;
@@ -530,13 +531,13 @@ function onClick(e){var t=e.target.closest('[data-a],[data-f],[data-s]');if(!t)r
  else if(a==='his'&&x){var i=+card.getAttribute('data-i');ST.open=ST.open===i?-1:i;list()}
  else if(a==='edit'&&x)form(x.c);
  else if(a==='use'&&x&&ST.pick){var c0=x.c,cb=ST.pick;close();try{cb(c0)}catch(z){console.warn(z)}}
- else if(a==='use'&&x){var c=x.c;close();try{switchTab('new')}catch(z){}setTimeout(function(){setF('customer',c.name);setF('phone',c.phone);setF('address',c.address);var n=document.getElementById('notes');if(n&&c.note&&n.value.toLowerCase().indexOf(c.note.toLowerCase())<0)setF('notes',(n.value?n.value+', ':'')+c.note);if(document.activeElement)document.activeElement.blur()},200)}}
+ else if(a==='use'&&x){var c=x.c;close();useCust(c)}}
 /* ---- punti di ingresso ---- */
 function mount(){
- var sh=$('#bpMore .sheet');if(sh&&!$('#rbMore',sh)){var f=sh.querySelector('button'),b=document.createElement('button');b.type='button';b.id='rbMore';if(f)b.className=f.className;b.innerHTML='<span class="i">📒</span><span class="l">Rubrica</span>';b.onclick=function(){var m=$('#bpMore');if(m)m.classList.add('hidden');open()};sh.appendChild(b)}
- var body=$('#rdAccCust .rd-acc-body')||$('#rdAccCust');if(body&&!$('#rbCust')){var c=document.createElement('button');c.type='button';c.id='rbCust';c.textContent='📒 Rubrica clienti · دفتر العملاء';c.style.cssText='width:100%;min-height:46px;margin:0 0 8px;border-radius:12px;font-weight:900;border:2px solid var(--bp-brand,#d92d20);background:var(--bp-card,#fff);color:var(--bp-ink,#101828)';c.onclick=open;body.prepend(c)}}
+ var sh=$('#bpMore .sheet');if(sh&&!$('#rbMore',sh)){var f=sh.querySelector('button'),b=document.createElement('button');b.type='button';b.id='rbMore';if(f)b.className=f.className;b.innerHTML='<span class="i">📒</span><span class="l">Rubrica</span>';b.onclick=function(){var m=$('#bpMore');if(m)m.classList.add('hidden');window.bpRubrica()};sh.appendChild(b)}
+ var body=$('#rdAccCust .rd-acc-body')||$('#rdAccCust');if(body&&!$('#rbCust')){var c=document.createElement('button');c.type='button';c.id='rbCust';c.textContent='📒 Rubrica clienti · دفتر العملاء';c.style.cssText='width:100%;min-height:46px;margin:0 0 8px;border-radius:12px;font-weight:900;border:2px solid var(--bp-brand,#d92d20);background:var(--bp-card,#fff);color:var(--bp-ink,#101828)';c.onclick=function(){window.bpRubrica()};body.prepend(c)}}
 setInterval(mount,1000);setInterval(function(){if($('#rbOv')&&!$('.rb-s'))list()},4000);
-window.bpRubrica=open;
+window.bpRubrica=open;window.bpRubricaTools={exportCsv:exportCsv,use:useCust}; /* b38.467: usati dalla nuova pagina Clienti (413) */
 }catch(x){console.error('[bp] v88',x)} })();
 }catch(e){console.error("[bp] bpV88",e)}
 

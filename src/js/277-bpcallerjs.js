@@ -84,7 +84,7 @@ try{(function(){
   }
   if(!allowed()||!r||!r.id||seen[r.id])return; seen[r.id]=1; var k=key(r.phone); if(!k)return; RECENT[k]=Date.now();
   if(cur&&key(cur.phone)===k)return; for(var i=0;i<queue.length;i++)if(key(queue[i].phone)===k)return;
-  try{if(localStorage.getItem('bp_ct_sound')!=='0')beep()}catch(e){} try{if(localStorage.getItem('bp_ct_vib')!=='0'&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){} if(!cur){cur=r;mode='main';render()}else{queue.push(r);render()}
+  var lv=window.bpAv?bpAv.m('ring'):localStorage.getItem('bp_ct_sound')==='0'?1:2;if(!lv)return;if(lv>1)beep(); try{if(lv>1&&localStorage.getItem('bp_ct_vib')!=='0'&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){} if(!cur){cur=r;mode='main';render()}else{queue.push(r);render()}
  }
  function poll(){if(!allowed())return;try{sb.from(TABLE).select('*').gte('called_at',new Date(Date.now()-90000).toISOString()).order('id').then(function(r){(r&&r.data||[]).forEach(push)})}catch(e){}}
  function start(){

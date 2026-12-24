@@ -113,8 +113,8 @@
   if(!due.length) return;
   var o = due[0], m = Math.max(0, Math.round((target(o) - Date.now()) / 60000));
   seen[o.id] = 1; ls(DONE, JSON.stringify(seen));
-  beep();
-  say('Ordine numero ' + num(o) + (isCons(o) ? ', consegna' : '') + (m ? ', tra ' + m + ' minuti' : ', adesso'));
+  var lv = window.bpAv ? bpAv.m('due') : 3; if(!lv) return; if(lv >= 2) beep();
+  if(lv >= 3) say('Ordine numero ' + num(o) + (isCons(o) ? ', consegna' : '') + (m ? ', tra ' + m + ' minuti' : ', adesso'));
   flash('⏰ رقم ' + num(o) + (isCons(o) ? ' توصيل' : '') + ' · ' + (m ? 'فاضل ' + m + ' دقيقة' : 'ميعاده دلوقتي'), true);
  }
 
