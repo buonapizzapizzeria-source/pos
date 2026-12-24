@@ -126,9 +126,12 @@
  });
  return m2;
  }
- async function applyDelta(items, sign){
+ /* b38.462: لو الصنف اتجرد (count_at) بعد ما الأوردر اتعمل، الأوردر ده داخل في الجرد أصلاً: ما يغيّرش الرقم */
+ async function applyDelta(items, sign, ts){
  var api = window.bpInvApi; if(!api) return;
- for(var i = 0; i < items.length; i++){ var it = items[i]; if(!it || !it.q) continue; try{ await api.adjust(it.inv, sign * it.q); }catch(e){ warn(e); } }
+ var t = ts ? new Date(ts).getTime() : 0, cnt = {};
+ if(t) (api.list() || []).forEach(function(x){ if(x.count_at) cnt[Number(x.id)] = new Date(x.count_at).getTime(); });
+ for(var i = 0; i < items.length; i++){ var it = items[i]; if(!it || !it.q) continue; if(t && cnt[Number(it.inv)] >= t) continue; try{ await api.adjust(it.inv, sign * it.q); }catch(e){ warn(e); } }
  }
  async function transition(o, rec, sig, items){
  var id = String(o.id), ts = o.created_at;
@@ -136,8 +139,8 @@
  var L = jget(LSU, {}), old = L[id];
  if(old && old.sig === sig) return;
  L[id] = {sig: sig, items: items, order_ts: ts}; jset(LSU, L);
- if(old) await applyDelta(old.items || [], 1);
- await applyDelta(items, -1); return;
+ if(old) await applyDelta(old.items || [], 1, ts);
+ await applyDelta(items, -1, ts); return;
  }
  if(!rec){
  var r = await sb.from('stock_usage').insert({order_id: id, sig: sig, items: items, order_ts: ts});
@@ -146,13 +149,23 @@
  if(missingTable(r.error)){ tableOk = false; return transition(o, rec, sig, items); }
  throw r.error;
  }
- await applyDelta(items, -1);
+ await applyDelta(items, -1, ts);
  }else{
  var u = await sb.from('stock_usage').update({sig: sig, items: items, updated_at: new Date().toISOString()}).eq('order_id', id).eq('sig', rec.sig).select('order_id');
  if(u.error) throw u.error;
  if(!(u.data || []).length) return; // già aggiornato da un altro dispositivo
- await applyDelta(rec.items || [], 1); await applyDelta(items, -1);
+ await applyDelta(rec.items || [], 1, ts); await applyDelta(items, -1, ts);
  }
+ }
+ /* b38.462: «مش شايفه» مش معناها «اتمسح». الكاشير الأيام القديمة مخفية عنه، فكان بيرجّع مكوناتها وجهاز المدير يخصمها تاني طول اليوم.
+    دلوقتي المدير بس، وبعد ما السيرفر يأكد إن الأوردر مش موجود، وإن الجهاز ده شايف أوردرات أقدم منه (يعني مش مخفية عنه). */
+ async function reallyDeleted(id, ts){
+ if(tableOk === false) return true;
+ try{ if(BP_ROLE !== 'manager') return false; }catch(e){ return false; }
+ var a = await sb.from('orders').select('id').eq('id', id).limit(1);
+ if(a.error || !Array.isArray(a.data) || a.data.length) return false;
+ var b = await sb.from('orders').select('id').lt('created_at', ts).order('created_at', {ascending: false}).limit(1);
+ return !b.error && Array.isArray(b.data) && b.data.length > 0;
  }
  /* allinea il magazzino agli ordini: nuovi → scala · modificati → ricalcola · annullati/eliminati → ripristina */
  var recBusy = false, recAgain = false, recLast = 0, gone = {};
@@ -184,7 +197,7 @@
  var k = ids[j], rc = map[k];
  if(seen[k] || rc.sig === 'void'){ delete gone[k]; continue; }
  gone[k] = (gone[k] || 0) + 1; // ordine sparito: ripristina solo dopo 3 conferme
- if(gone[k] >= 3){ await transition({id: k, created_at: rc.order_ts}, rc, 'void', []); delete gone[k]; }
+ if(gone[k] >= 3){ if(!(await reallyDeleted(k, rc.order_ts))){ gone[k] = -20; continue; } await transition({id: k, created_at: rc.order_ts}, rc, 'void', []); delete gone[k]; }
  }
  }
  try{ window.bpInvApi.reload(); }catch(e){}
