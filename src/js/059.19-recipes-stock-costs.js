@@ -53,17 +53,57 @@
  var parts = m[1].split(' / ').map(function(s){ s = s.trim(); var n = s.replace(/^[½⅓¼⅔¾]\s*/, '').replace(/\s*\[.*\]\s*$/, '').trim(); if(n) w.push(FR[s.charAt(0)] || 0); return n; }).filter(Boolean);
  if(parts.length < 2) return null;
  /* b38.508: ogni gusto pesa la sua frazione vera (¼ + ¾, ⅓ + ⅔); senza frazioni chiare = parti uguali */
- var tw = w.reduce(function(a, x){ return a + x; }, 0), good = Math.abs(tw - 1) < 0.02 && w.every(function(x){ return x > 0; }), l = parts.map(menuByName); l.w = w.map(function(x){ return good ? x : 1 / parts.length; });
+ var tw = w.reduce(function(a, x){ return a + x; }, 0), good = Math.abs(tw - 1) < 0.02 && w.every(function(x){ return x > 0; }), l = parts.map(menuByName); l.m = m[1].split(' / ').filter(function(s){ return s.trim(); }).map(function(s){ var x = s.match(/\[(.*)\]\s*$/); return x ? x[1].split(',') : []; }); l.w = w.map(function(x){ return good ? x : 1 / parts.length; });
  return l;
  }
  function babyRatio(){ var v = Number(cfg().babyRatio); return (v > 0 && v <= 1.5) ? v : 0.85; }
  function foodRows(rows){ return (rows || []).filter(function(it){ return !bpIsSvc(it.product_name); }); }
+ /* b38.509: «+ Brie», «senza Cipolla», «Doppia Mozzarella», «Poco X»: anche le modifiche scalano (o ridanno) la quantita', intere o solo su una meta'.
+    La porzione = quella che il locale usa davvero nelle sue ricette (mediana); se l'ingrediente non e' in nessuna ricetta, la stima di «Compila ricette» (364). */
+ var PC = {};
+ function sandwich(m){ return /panin|piadin|burger|vaschett/i.test(String(m && m.category || '')); }
+ function portion(k, inv, ctx, size){
+ var id = [inv.id, ctx, size].join('|'), c = PC[id], now = Date.now(); if(c && now - c.at < 60000) return c.v;
+ var R = recipes(), a = [];
+ menuAll().forEach(function(m){ if((sandwich(m) ? 's' : 'p') !== ctx || (ctx === 'p' && !/pizz|calzon/i.test(String(m.category || '')))) return; var r = R[rkey(m.id, size)]; ((r && r.lines) || []).forEach(function(l){ if(String(l.inv) === String(inv.id) && !l.g && num(l.a) > 0) a.push(toInv(l.a, l.u, inv.unit)); }); });
+ a.sort(function(x, y){ return x - y; }); var d = bpIngMap.K[k], g = ctx === 's' ? (d.s || (d.g || 0) * 0.6) : (d.g || 0) * (size === 'Maxi' ? bpIngMap.MAXI : 1);
+ var v = a.length ? a[a.length >> 1] : g ? toInv(g, 'g', inv.unit) : 0; PC[id] = {at: now, v: v}; return v;
+ }
+ function modList(mods){
+ var out = [];
+ (mods || []).forEach(function(t){
+ t = String(t || '').trim(); if(!t || /^nota:/i.test(t) || /^(senza\s+)?(solo|ben|tagliat)/i.test(t)) return;
+ var no = /^senza\s+/i.test(t), pl = /^\+/.test(t) || /^(poc[oahi]|pochi|poche|doppi[oae])\s/i.test(t) || /\s(aparte|a parte|in cottura)$/i.test(t); if(!no && !pl) return;
+ if(no){ t = t.replace(/^senza\s+/i, ''); if(/^(poc|dopp|bibita|patatine|salse$)/i.test(t)){ if(/^salse$/i.test(t)) out.push({s: 0, n: 'salsa bianca'}, {s: 0, n: 'salsa piccante'}); return; } out.push({s: 0, n: t}); return; }
+ /* «+ Prosciutto+Carciofi», «+ cipolla -piccante» */
+ (t.match(/[+-]?[^+-]+/g) || []).forEach(function(x){
+ var minus = x.charAt(0) === '-'; x = x.replace(/^[+-]\s*/, '').trim(); if(!x) return; if(minus){ out.push({s: 0, n: x}); return; }
+ var q = /^(poco|poca|pochi|poche)\s+/i.test(x) ? .5 : /^(doppi[oae]|extra)\s+/i.test(x) ? 2 : 1, ap = /\s+(aparte|a parte|in cottura)$/i.test(x);
+ x = x.replace(/^(poco|poca|pochi|poche|doppi[oae]|extra)\s+/i, '').replace(/\s+(aparte|a parte|in cottura|dopo cottura|all.uscita)$/i, '');
+ if(/^(integrale|senza glutine|senza lattosio|mozzarella senza lattosio|bibita|ben cott[oa]|tagliat[ao])$/i.test(x)) return;
+ out.push({s: 1, q: q, ap: ap, n: x});
+ });
+ });
+ return out;
+ }
+ function applyMods(loc, m, size, mods, f, whole){
+ if(!window.bpIngMap || !mods.length) return; var ctx = sandwich(m) ? 's' : 'p';
+ mods.forEach(function(x){
+ if(whole && x.s && /^patatine( fritte)?$/i.test(x.n)) return; /* «+ Patatine» = porzione di patatine, contata sotto */
+ var w = x.n.replace(/^pom$/i, 'pomodoro').replace(/^parmigiano.*/i, 'grana'), k = bpIngMap.key(w, ctx), inv = k ? bpIngMap.inv(k) : null; if(!inv) return;
+ var id = inv.id, had = loc[id] || 0;
+ if(!x.s){ delete loc[id]; return; } /* «+ senza lattosio, senza Mozzarella» = scambio: quella senza lattosio resta */
+ if(x.ap && had) return; if(x.q === .5 && had){ loc[id] = had / 2; return; }
+ if(k === 'mozzarella' && !had){ var s2 = bpIngMap.inv('moz_sl'); if(s2 && loc[s2.id]){ if(x.q === .5) loc[s2.id] /= 2; else loc[s2.id] += loc[s2.id]; return; } }
+ loc[id] = had + (x.q === 2 && had ? had : portion(k, inv, ctx, size) * f * x.q);
+ });
+ }
  function usageFor(rows, ord){
  var map = {}, miss = 0, covered = 0, R = recipes(), sala = !!ord && /^tavolo$/i.test(String(ord.order_type || ''));
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale', isBaby = /^baby$/i.test(sz), rsz = isBaby ? 'Normale' : sz; /* b38.350: Baby = ricetta Normale x 0.85 (scatole/bibite/patatine invariate) */
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = 1;
- var gD = false, gF = false, cmb = false;
+ var gD = false, gF = false, cmb = false, wm = modList(splitPMR(it.product_name).mods);
  /* b38.504: «Menu X» senza ricetta propria = ricetta di X + bibita + patatine (la pizza del menu e' «Margherita») */
  if(!parts && /^men[uù]\s+/i.test(base) && !(list[0] && (R[rkey(list[0].id, rsz)] || {}).lines)){ var bn = base.replace(/^men[uù]\s+/i, ''), bm = menuByName(bn) || menuByName(bn.replace(/^pizza\s+/i, '')); if(bm){ list = [bm]; cmb = true; } }
  list.forEach(function(m, gi){
@@ -72,6 +112,7 @@
  if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
  covered++;
+ var loc = {};
  rc.lines.forEach(function(l){
  if(l.pk && sala) return; // b38.266: scatole/vaschette solo Asporto/Consegna
  var inv = invById(l.inv); if(!inv) return;
@@ -85,9 +126,11 @@
  if(isD && /\+\s*senza glutine/i.test(it.product_name)){ rep = invByName(/^senza glutine$/i); raw = 1; }
  else if(isD && /\+\s*integrale/i.test(it.product_name)){ rep = invByName(/^impasto integrale$/i); raw = num(l.a); }
  else if(isM && /\+\s*mozzarella senza lattosio/i.test(it.product_name)){ rep = invByName(/^mozzarella senza lattosio$/i); }
- if(rep){ map[rep.id] = (map[rep.id] || 0) + (raw ? raw : toInv(l.a, l.u, rep.unit)) * q * lf; return; }
- map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * lf;
+ if(rep){ loc[rep.id] = (loc[rep.id] || 0) + (raw ? raw : toInv(l.a, l.u, rep.unit)) * lf; return; }
+ loc[l.inv] = (loc[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * lf;
  });
+ applyMods(loc, m, rsz, parts ? modList((parts.m[gi] || []).map(function(x){ return x.trim().replace(/^\+\s*/, '+ '); })).concat(wm) : wm, f * (isBaby ? babyRatio() : 1), !parts);
+ Object.keys(loc).forEach(function(k){ if(loc[k] > 0) map[k] = (map[k] || 0) + loc[k] * q; });
  });
  /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
  var cn2 = String(it.product_name || '');
@@ -98,8 +141,12 @@
  }
  /* b38.427: articolo di magazzino della bibita scelta (nome senza spazi/parentesi); se non c'e' non si scala altro */
  function drinkStock(n){ var k = function(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9\u00e0-\u00f9]/g, ''); }, w = k(n); return invList().filter(function(x){ return k(x.name).indexOf(w) === 0; })[0]; }
+ /* b38.509: le modifiche entrano nella firma solo per gli ordini dal 26/12 in poi: prima di allora un dispositivo non ancora aggiornato scriverebbe la firma vecchia e i due si correggerebbero a vicenda */
+ var MODS_FROM = Date.parse('2026-12-26T05:00:00+01:00');
+ function modSig(it){ var a = modList(splitPMR(it.product_name).mods).map(function(x){ return (x.s ? '+' + x.q : '-') + x.n.toLowerCase(); }).sort(); return a.length ? '|m' + a.join(',') : ''; }
  function contentSig(rows, ord){
- var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)/gi) || []).join('') + (window.bpMenuDrink && bpMenuDrink(it.product_name) ? '+' + bpMenuDrink(it.product_name) : '')).toLowerCase().replace(/\s+/g, ''); }).sort().join(';');
+ var late = !!ord && new Date(ord.created_at).getTime() >= MODS_FROM;
+ var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)/gi) || []).join('') + (window.bpMenuDrink && bpMenuDrink(it.product_name) ? '+' + bpMenuDrink(it.product_name) : '')).toLowerCase().replace(/\s+/g, '') + (late ? modSig(it) : ''); }).sort().join(';');
  var h = 5381; for(var i = 0; i < a.length; i++){ h = ((h << 5) + h + a.charCodeAt(i)) | 0; }
  return 'c' + (h >>> 0).toString(36) + a.length;
  }
@@ -185,6 +232,9 @@
  var b = await sb.from('orders').select('id').lt('created_at', ts).order('created_at', {ascending: false}).limit(1);
  return !b.error && Array.isArray(b.data) && b.data.length > 0;
  }
+ /* b38.509: freno: lo stesso ordine non si riscrive piu' di 6 volte in 10 minuti da questo dispositivo (due versioni diverse aperte insieme) */
+ var TN = {};
+ function turn(id){ var n = Date.now(), a = (TN[id] || []).filter(function(t){ return n - t < 6e5; }); if(a.length >= 6){ TN[id] = a; return false; } a.push(n); TN[id] = a; return true; }
  /* allinea il magazzino agli ordini: nuovi → scala · modificati → ricalcola · annullati/eliminati → ripristina */
  var recBusy = false, recAgain = false, recLast = 0, gone = {};
  async function reconcile(force){
@@ -207,6 +257,7 @@
  if(!rec && canc) continue;
  var sig = canc ? 'void' : contentSig(rows, o);
  if(rec && rec.sig === sig) continue;
+ if(rec && !turn(id)) continue;
  await transition(o, rec, sig, canc ? [] : usageFor(rows, o).items);
  }
  if(ords.length && srv !== true){

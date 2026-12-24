@@ -114,6 +114,7 @@
   [/^carne|kebab/, 'carne'], [/insalat|lattuga/, 'insalate'], [/salsa bianca|yogurt/, 'yogurt'], [/salsa piccante|piccante/, 'piccante'], [/maionese/, 'maionese'], [/ketchup/, 'ketchup'],
   [/^burger/, 'burger'], [/barbecue/, 'bbq'], [/falafel/, 'falafel'], [/nutella/, 'nutella'], [/brie/, 'brie']
  ];
+ window.bpIngMap = {key: function(w, ctx){ return aKey(w, ctx); }, K: K, MAXI: MAXI, inv: function(k){ return K[k] ? findInv(K[k].n, inv()) : null; }}; /* b38.509: le aggiunte scalano il magazzino (059.19) */
  var SKIP = /^(bibita|pizza |panino|piadina|\d+ pezzi|\d+ filetti)/;
  var FRY = {
   'patatine fritte': [['patatine', 200]], 'anelli di cipolla': [['anelli', 150]], 'mozzarelline': [['mozzarelline', 150]], 'crocchette di patate': [['crocchette', 150]], 'calamari': [['calamari', 150]],
