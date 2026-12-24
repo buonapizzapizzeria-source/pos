@@ -1,0 +1,7 @@
+/* b38.502 · الصوت في العربية */
+#bpCarScr.v2 .vb{flex:none;padding:6px 10px 0;background:#0e1512}
+html body #bpCarScr.v2 .vb .vm:not(#_){display:flex;align-items:center;gap:13px;width:100%;min-height:70px;padding:8px 17px;border-radius:24px;background:#1a5fb4;color:#fff;text-align:start}#bpCarScr.v2 .vm i{flex:none;font-style:normal;font-size:33px}#bpCarScr.v2 .vm span{flex:1;min-width:0}#bpCarScr.v2 .vm b{display:block;font-size:20px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}#bpCarScr.v2 .vm small{display:block;font-size:15.5px;font-weight:700;color:#dbe8fb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #bpCarScr.v2 .vb.on .vm:not(#_){background:#b42318;animation:cvp 1.1s ease-in-out infinite}@keyframes cvp{50%{box-shadow:0 0 0 7px rgba(255,120,90,.35)}}html body #bpCarScr.v2 .vb.sp1 .vm:not(#_){background:#14602f}
+html body #bpCarScr.v2 .vb .vl:not(#_){display:grid;place-items:center;min-height:78px;margin-bottom:7px;padding:6px 14px;border-radius:24px;background:#ffc65c;color:#1d150c;font-size:25px;font-weight:900;text-align:center}
+@media (orientation:landscape) and (max-height:560px){#bpCarScr.v2 .vb{grid-column:1;padding-bottom:7px}html body #bpCarScr.v2 .vb .vm:not(#_){min-height:54px}html body #bpCarScr.v2:not(#_){grid-template-rows:auto auto 1fr auto!important}}
+@media (prefers-reduced-motion:reduce){html body #bpCarScr.v2 .vb.on .vm:not(#_){animation:none}}
