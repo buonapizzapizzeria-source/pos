@@ -111,10 +111,11 @@
    var extras = [];
    extra('🕘 سجل الزبون (لما الأيام اللي فاتت مقفولة)', 'hist', 'n', [['','آخر 3 أوردرات'],['1','آخر أوردر'],['5','آخر 5'],['10','آخر 10'],['0','من غير سجل']]);
    extra('💶 عد الدرج', 'blind', 'on', [['','ظاهر: يشوف المتوقع'],['true','أعمى: يكتب اللي معدود بس']]);
+   extra('🏷️ أقصى خصم بإيده لنفس الزبون (في 12 ساعة)', 'disc', 'max', [['','من غير حد'],['0','ممنوع يخصم'],['1','1 €'],['2','2 €'],['3','3 €'],['5','5 €'],['8','8 €'],['10','10 €'],['15','15 €'],['20','20 €'],['30','30 €']]); /* b38.483: القفل في القاعدة (disclimit_01) */
    var out = el('div', 'font-weight:900;font-size:13px;text-align:center;min-height:18px');
    var save = button('حفظ الصلاحيات', 'padding:12px;font-size:15px', function(){
     var v = {}; sel.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s.value === 'true'; });
-    extras.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s._a === 'n' ? Number(s.value) : true; });
+    extras.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s._a === 'on' ? true : Number(s.value); });
     if(!confirm('تحفظ صلاحيات ' + account + '؟')) return;
     save.disabled = true; out.textContent = '…';
     Promise.resolve(sb.rpc('bp_vault_perms_set', {p_email: account, p_perms: v})).then(function(r){
