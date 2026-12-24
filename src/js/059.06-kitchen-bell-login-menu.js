@@ -809,6 +809,19 @@ async function insertOrderItemsForOrder(orderId, items, delivFee, extra, extraRe
  let cleanRows = basePayload.map(({_raw_menu_id, ...rest}) => rest);
  let result = await sb.from('order_items').insert(cleanRows);
 
+ /* b38.483: la base ha rifiutato lo sconto (limite dell'account): l'ordine si salva intero, senza sconto, e il totale si corregge */
+ if(result.error && /DISC_LIMIT/.test(result.error.message || '')){
+ let keep = cleanRows.filter(x => !(Number(x.line_total) < 0));
+ result = await sb.from('order_items').insert(keep);
+ if(!result.error){
+ let full = Math.round(keep.reduce((s, x) => s + Number(x.line_total || 0), 0) * 100) / 100;
+ let up = await sb.from('orders').update({total: full}).eq('id', orderId);
+ if(up.error) bpWarn(up.error);
+ setTimeout(() => { alert(bpL('Sconto oltre il tuo limite: ordine #' + orderId + ' salvato SENZA sconto, totale ' + euro(full) + '. Per lo sconto chiedi al responsabile.', 'الخصم أكبر من المسموح لك: أوردر #' + orderId + ' اتحفظ من غير خصم، والإجمالي ' + euro(full) + '. لو لازم خصم كلّم المدير.')); }, 300);
+ return result;
+ }
+ }
+
  if(result.error){
  let rowsWithMenuId = basePayload.map(({_raw_menu_id, ...rest}) => ({...rest, menu_id: _raw_menu_id}));
  result = await sb.from('order_items').insert(rowsWithMenuId);
