@@ -251,15 +251,15 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v754';
-const BUILD = 'voice-v2026-12-22-b38.467'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v755';
+const BUILD = 'voice-v2026-12-22-b38.468'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
-  'index.html', 'sala.html', 'display.html', 'map3d.js?v=b460', 'lib/mapbox-gl-3.9.4.js', 'lib/mapbox-gl-3.9.4.css', 'config/maps.js', 'lib/maplibre-gl-4.7.1.js', 'lib/maplibre-gl-4.7.1.css', 'lib/leaflet-maplibre-gl-0.1.4.js',
+  'index.html', 'sala.html', 'display.html', 'map3d.js?v=b468', 'lib/mapbox-gl-3.9.4.js', 'lib/mapbox-gl-3.9.4.css', 'config/maps.js', 'lib/maplibre-gl-4.7.1.js', 'lib/maplibre-gl-4.7.1.css', 'lib/leaflet-maplibre-gl-0.1.4.js',
   'img/nv/pasta.jpg', 'img/nv/salsa.webp', 'img/nv/mozz.webp', 'img/nv/bianca.webp', 'img/nv/siciliana.webp', 'img/nv/crostab.webp', 'img/nv/crosta.webp', 'img/nv/macchia.webp', 'img/nv/mano.webp', 'img/nv/mestolo.webp', 'img/nv/pezzi.webp', 'img/nv/ingr.webp', 'fonts/roboto-condensed.woff2',
   'images.js?v=b167', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',

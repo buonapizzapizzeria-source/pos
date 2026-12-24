@@ -334,12 +334,12 @@ try{(function(){
  going = true; try{ switchTab(t); }finally{ going = false; }
  try{ history.replaceState({bpTab: t}, ''); }catch(e){} fab();
  };
- fb.onclick = window.bpTabBack;
+ fb.onclick = window.bpTabBack; window.bpTabHist = function(){ return hist.length; };
  try{ history.replaceState({bpTab: curTab()}, ''); }catch(e){}
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(60, function(name, next){
  var from = curTab(), r = next(name);
  if(!going && from && from !== name){
- if(hist[hist.length - 1] !== from){ hist.push(from); if(hist.length > 20) hist.shift(); }
+ hist = hist.filter(function(h){ return h !== from && h !== name; }); if(from !== 'kitchen') hist.push(from); if(hist.length > 20) hist.shift(); /* b38.468: ogni tab una volta sola */
  try{ history.pushState({bpTab: name}, ''); }catch(e){}
  }
  fab(); return r;

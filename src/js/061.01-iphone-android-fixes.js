@@ -61,7 +61,7 @@ try{
  })();
 
  /* 2. إصلاح زر الرجوع (Back) في الأندرويد والآيفون لإغلاق شاشة السلة والنوافذ الفرعية */
- window.addEventListener('popstate', function(e){
+ window.addEventListener('popstate', window.__bpBackOld = function(e){
  /* il history.back() fatto dalla chiusura automatica del pannello 🤖 NON deve chiudere la finestra di controllo ordine né altre finestre */
  if(window.__bpSelfBack){ window.__bpSelfBack = 0; return; }
  if(document.documentElement.classList.contains('p64-ticket')){
