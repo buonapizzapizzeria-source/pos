@@ -19,6 +19,7 @@ var payF='all', dayList=[];
  function drawPayF(){
  var c={all:dayList.length,cash:0,card:0,other:0,due:0};
  dayList.forEach(function(o){ var k=payKind(o); if(c[k]!=null) c[k]++; });
+ window.__storRaw={all:dayList,pay:c}; emit();
  var defs=[['all','Tutti'],['cash','💵 Contanti'],['card','💳 Carta'],['other','📲 App Delivery'],['due','🕓 Da pagare']];
  pfBar.innerHTML=defs.map(function(d){
  var on=payF===d[0];
@@ -26,23 +27,24 @@ var payF='all', dayList=[];
  }).join('');
  }
  function showList(){
- var l=payF==='all'?dayList:dayList.filter(function(o){ return payKind(o)===payF; });
+ var l=payF==='all'?dayList:dayList.filter(function(o){ return payF==='ann'?normStatus(o.status)==='Annullato':payF==='rec'?!!(window.bpStor&&bpStor.rec&&bpStor.rec[o.id]):payKind(o)===payF; });
  window.__stor=1; _rol('allOrders',l,false);
  }
  pfBar.onclick=function(e){ var b=e.target.closest('[data-pf]'); if(!b) return; payF=b.getAttribute('data-pf'); drawPayF(); showList(); };
 
- var _rol=bpOrderListCore;
+ var _rol=bpOrderListCore, dSeq=0;
+ function emit(){ if(window.bpStor&&bpStor.on) setTimeout(bpStor.on,0); } /* b38.464: la nuova testata dello Storico (410) si aggiorna da qui */
 
  function draw(){
  var first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
  el('stTitle').textContent=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
- var h=['Lu','Ma','Me','Gi','Ve','Sa','Do'].map(function(d){return '<div class="sh">'+d+'</div>';}).join('');
+ var h=(window.bpL?bpL(['Lu','Ma','Me','Gi','Ve','Sa','Do'],['ن','ث','ر','خ','ج','س','ح']):['Lu','Ma','Me','Gi','Ve','Sa','Do']).map(function(d){return '<div class="sh" data-noar="1">'+d+'</div>';}).join('');
  for(var i=0;i<first;i++) h+='<div></div>';
  for(var d=1;d<=days;d++){
  var k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'), c=counts[k]||0;
  h+='<button type="button" class="sd'+(c?' has':'')+(k===sel?' sel':'')+'" data-d="'+k+'">'+d+(c?'<b>'+c+'</b>':'')+'</button>';
  }
- el('stGrid').innerHTML=h;
+ el('stGrid').innerHTML=h; emit();
  }
  async function loadMonth(){
  var r=await bpOrdersInRange('id,created_at,is_scheduled,scheduled_at','id,created_at',new Date(y,m,1),new Date(y,m+1,1),{limit:3000});
@@ -50,9 +52,10 @@ var payF='all', dayList=[];
  draw();
  }
  async function loadDay(k){
- sel=k; draw();
+ var my=++dSeq; sel=k; draw();
  var s=new Date(k+'T00:00:00'), e=new Date(s); e.setDate(e.getDate()+1);
  var r=await bpOrdersInRange('*','*',s,e,{limit:1000});
+ if(my!==dSeq) return; /* tocchi veloci sulle frecce: vale solo l'ultimo giorno */
  var list=r.data||[], ids=list.map(function(o){return o.id;});
  if(ids.length){
  var ri=await sb.from('order_items').select('*').in('order_id',ids);
@@ -61,6 +64,7 @@ var payF='all', dayList=[];
  var a=itemsByOrder.get(i.order_id); if(!a.some(function(x){return x.id===i.id;})) a.push(i);
  });
  }
+ if(my!==dSeq) return;
  var valid=list.filter(function(o){return normStatus(o.status)!=='Annullato';});
  var pay={cash:[0,0],card:[0,0],other:[0,0],due:[0,0]};
  valid.forEach(function(o){
@@ -77,15 +81,24 @@ var payF='all', dayList=[];
  async function runSearch(){
   var raw=(qIn.value||'').trim(), my=++qSeq;
   qX.style.display=raw?'':'none';
-  if(raw.length<2){ if(qOn){ qOn=false; qVis(false); qMsg.textContent=''; loadDay(sel); } return; }
-  qOn=true; qVis(true); qMsg.textContent='🔎 Cerco…';
-  var t=raw.replace(/[,()*%"'\\]/g,' ').replace(/\s+/g,' ').trim();
-  var dg=raw.replace(/\D/g,''), onlyNum=/^[\d\s+\-.]+$/.test(raw), f=[];
-  if(onlyNum){ if(dg.length>=3) f.push('phone.ilike.*'+dg+'*'); if(dg.length>=1 && dg.length<=7) f.push('id.eq.'+parseInt(dg,10)); }
-  else { if(t) f.push('customer_name.ilike.*'+t+'*','address.ilike.*'+t+'*'); if(dg.length>=6) f.push('phone.ilike.*'+dg+'*'); }
-  if(!f.length){ qMsg.textContent='🔎 Nessun risultato'; return; }
+  if(raw.length<2){ if(qOn){ qOn=false; window.__storTok=null; qVis(false); qMsg.textContent=''; loadDay(sel); } emit(); return; }
+  qOn=true; qVis(true); qMsg.textContent='🔎 '+bpL('Cerco…','بدوّر…'); emit();
+  /* b38.464: ogni parola conta, in qualsiasi ordine: nome, telefono, via, n° ordine, prodotto, nota, giorno, importo («rossi diavola», «ieri morandi», «25,00») */
+  var P=bpStorParse(raw), all=[];
   try{
-   var r=await sb.from('orders').select('*').or(f.join(',')).order('created_at',{ascending:false}).limit(100);
+   for(var w=0;w<P.words.length;w++){
+    var t=P.words[w], f=[], dg=t.replace(/\D/g,''), lk=t.replace(/[^\x20-\x7e]/g,'_');
+    if(/^[\d+\-.]+$/.test(t)){ if(dg.length>=3) f.push('phone.ilike.*'+dg+'*'); if(dg.length>=1&&dg.length<=7) f.push('id.eq.'+parseInt(dg,10)); f.push('address.ilike.*'+lk+'*'); }
+    else { f.push('customer_name.ilike.*'+lk+'*','address.ilike.*'+lk+'*','notes.ilike.*'+lk+'*');
+     if(t.length>=3){ var ip=await sb.from('order_items').select('order_id').ilike('product_name','%'+lk+'%').order('id',{ascending:false}).limit(400);
+      if(my!==qSeq) return; var seen={}, idl=(ip.data||[]).map(function(x){return x.order_id;}).filter(function(x){ if(!x||seen[x]) return false; seen[x]=1; return true; }); if(idl.length) f.push('id.in.('+idl.join(',')+')'); } }
+    all.push(f.join(','));
+   }
+   var qy=sb.from('orders').select('*'); all.forEach(function(x){ qy=qy.or(x); });
+   if(P.total!=null) qy=qy.eq('total',P.total);
+   if(P.from) qy=qy.gte('created_at',P.from.toISOString()).lt('created_at',P.to.toISOString());
+   if(P.rec){ var rk=Object.keys((window.bpStor&&await bpStor.recs())||{}); qy=qy.in('id',rk.length?rk:[0]); }
+   var r=await qy.order('created_at',{ascending:false}).limit(100);
    if(my!==qSeq) return;
    if(r.error){ qMsg.textContent='⚠️ Errore ricerca: '+(r.error.message||''); return; }
    var list=r.data||[], ids=list.map(function(o){return o.id;});
@@ -97,9 +110,27 @@ var payF='all', dayList=[];
      var a=itemsByOrder.get(i.order_id); if(!a.some(function(x){return x.id===i.id;})) a.push(i);
     });
    }
-   qMsg.textContent=list.length?('🔎 '+list.length+(list.length>=100?'+':'')+' risultati · tutte le date'):'🔎 Nessun risultato';
-   window.__storDayCount=list.length; window.__stor=1; _rol('allOrders',list,false);
-  }catch(e){ bpWarn(e); if(my===qSeq) qMsg.textContent='⚠️ Errore ricerca'; }
+   window.__storTok=P.words;
+   qMsg.textContent=list.length?('🔎 '+list.length+(list.length>=100?'+':'')+' '+(list.length===1?bpL('risultato','نتيجة'):bpL('risultati','نتيجة'))+' · '+(P.day||bpL('tutte le date','كل التواريخ'))):'🔎 '+bpL('Nessun risultato','مفيش نتايج');
+   window.__storRaw={all:list,pay:null}; window.__storDayCount=list.length; window.__stor=1; _rol('allOrders',list,false); emit();
+  }catch(e){ bpWarn(e); if(my===qSeq) qMsg.textContent='⚠️ '+bpL('Errore ricerca','البحث ما اشتغلش: شوف النت'); }
+ }
+ function bpStorParse(raw){
+  var o={words:[],from:null,to:null,day:'',total:null,rec:false}, d0=new Date(); d0.setHours(0,0,0,0);
+  function day(d){ o.from=d; o.to=new Date(d); o.to.setDate(o.to.getDate()+1); o.day=d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  function back(n){ var d=new Date(d0); d.setDate(d.getDate()-n); day(d); }
+  var s=raw.replace(/[٠-٩]/g,function(c){ return String(c.charCodeAt(0)-1632); });
+  if(/^[\d\s+\-.]+$/.test(s)&&s.replace(/\D/g,'').length>7) s=s.replace(/\D/g,'').replace(/^(00)?39(?=\d{9,10}$)/,'');
+  s.replace(/[()*%"'\\#€]/g,' ').split(/\s+/).forEach(function(t){
+   var m; if(!t) return;
+   if(/^(oggi|النهارد[هة]|اليوم)$/i.test(t)) back(0);
+   else if(/^(ieri|امبارح|إمبارح|أمس)$/i.test(t)) back(1);
+   else if(/^(reclam[io]|شكوى|شكاوى|شكاوي)$/i.test(t)) o.rec=true;
+   else if((m=/^(\d{1,2})[\/](\d{1,2})(?:[\/](\d{2,4}))?$/.exec(t))){ var yy=m[3]?Number(m[3].length===2?'20'+m[3]:m[3]):d0.getFullYear(), d=new Date(yy,m[2]-1,Number(m[1])); if(!m[3]&&d>d0) d.setFullYear(yy-1); if(!isNaN(d)) day(d); }
+   else if((m=/^(\d+),(\d{1,2})$/.exec(t))) o.total=Number(m[1]+'.'+m[2]);
+   else { t=t.replace(/,/g,'').toLowerCase(); if(t&&(t.length>1||/\d/.test(t))&&o.words.length<5) o.words.push(t); }
+  });
+  return o;
  }
  qIn.addEventListener('input',function(){ qX.style.display=qIn.value?'':'none'; clearTimeout(qTm); qTm=setTimeout(runSearch,350); });
  qIn.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(qTm); runSearch(); } });
@@ -124,6 +155,8 @@ var payF='all', dayList=[];
    (function again(){ if(stop) return; put(); if(Date.now()<end) requestAnimationFrame(again); })();
   });
  };
+ /* b38.464: comandi per la nuova testata (410-bpstorico.js) */
+ window.bpStor=Object.assign(window.bpStor||{},{sel:function(){return sel;},pay:function(){return payF;},searching:function(){return qOn;},go:function(k){ if(qOn){ qIn.value=''; qOn=false; window.__storTok=null; qSeq++; qX.style.display='none'; qMsg.textContent=''; qVis(false); } var d=new Date(k+'T12:00:00'); if(d.getFullYear()!==y||d.getMonth()!==m){ y=d.getFullYear(); m=d.getMonth(); loadMonth(); } return loadDay(k); },setPay:function(k){ payF=k; drawPayF(); showList(); },find:function(v){ qIn.value=v; clearTimeout(qTm); return runSearch(); },counts:function(){return counts;}});
  el('stPrev').onclick=function(){m--;if(m<0){m=11;y--;}loadMonth();};
  el('stNext').onclick=function(){m++;if(m>11){m=0;y++;}loadMonth();};
  el('stGrid').onclick=function(e){var b=e.target.closest('[data-d]'); if(b) loadDay(b.getAttribute('data-d'));};

@@ -39,7 +39,7 @@
    rd.readAsDataURL(file);
   });
  }
- var PROMPT = 'Sei un assistente contabile di una pizzeria. Leggi questo scontrino o fattura di acquisto (la foto può essere ruotata). Rispondi SOLO con JSON: {"store":"nome negozio","date":"YYYY-MM-DD oppure vuoto","total":numero,"lines":[{"name":"nome leggibile dell\'articolo in italiano (espandi le abbreviazioni)","qty":numero (confezioni o pezzi; per articoli venduti a peso: i kg),"unit":"pz|kg|lt","line_total":importo in euro della riga già moltiplicato per la quantità,"pack_g":numero oppure null (grammi o ml di UNA confezione SOLO se scritti sullo scontrino, es. 160 per «tonno 160g»)}]}. Nelle righe con «Cad X Pz. N» sotto l’articolo: qty = N, line_total = il prezzo scritto a destra dell’articolo (NON ricalcolare). La data può essere GG-MM-AAAA. Include le righe di sconto con importo negativo. Ignora pagamento, resto, IVA, buoni pasto, dati fiscali. Decimali col punto.';
+ var PROMPT = 'Sei un assistente contabile di una pizzeria. Leggi questo scontrino o fattura di acquisto (la foto può essere ruotata). Rispondi SOLO con JSON: {"store":"nome negozio","date":"YYYY-MM-DD oppure vuoto","total":numero,"lines":[{"name":"nome leggibile dell\'articolo in italiano (espandi le abbreviazioni)","qty":numero (confezioni o pezzi; per articoli venduti a peso: i kg),"unit":"pz|kg|lt","line_total":importo in euro della riga già moltiplicato per la quantità,"pack_g":numero oppure null (grammi o ml di UNA confezione SOLO se scritti sullo scontrino, es. 160 per «tonno 160g»)}]}. Nelle righe con «Cad X Pz. N» sotto l’articolo: qty = N, line_total = il prezzo scritto a destra dell’articolo (NON ricalcolare). La data può essere GG-MM-AAAA. Include le righe di sconto con importo negativo. IVA: se i prezzi delle righe sono SENZA IVA (tipico delle fatture) aggiungi come ultima riga {"name":"IVA","qty":1,"unit":"pz","line_total":totale dell\'IVA in euro,"pack_g":null}; se i prezzi sono già IVA inclusa (tipico degli scontrini) NON aggiungere la riga IVA. Ignora pagamento, resto, buoni pasto, dati fiscali. Decimali col punto.';
  function key(){ var k = ''; try{ k = (document.getElementById('geminiApiKey') || {}).value || ''; }catch(e){} return (k || ls('bp_gemini_key') || '').trim(); }
  function models(){ try{ if(typeof GEM_FALLBACK_MODELS !== 'undefined' && GEM_FALLBACK_MODELS.length) return GEM_FALLBACK_MODELS.slice(); }catch(e){} return ['gemini-flash-latest', 'gemini-3.5-flash-lite']; }
  function parse(txt){
@@ -73,7 +73,9 @@
   });
  }
  /* ---------- anteprima ---------- */
+ function isIva(l){ try{ return bp36.isIva(l); }catch(e){ return false; } }
  function mkRow(l){
+  if(isIva({n: l.name})) return {iva: 1, n: 'IVA', q: 1, tot: num(l.line_total), g: '', inv: '', un: 'pz', keep: true, menu: false, price: '', cat: ''};
   var m = match(l.name), g = num(l.pack_g);
   return {n: String(l.name || '').trim(), q: num(l.qty) || 1, tot: num(l.line_total), g: g > 0 ? String(g) : '', inv: m ? String(m.id) : '', un: String(l.unit || 'pz').toLowerCase(), keep: true, menu: false, price: '', cat: 'Bevande'};
  }
@@ -103,6 +105,7 @@
   h += '<div class="sc-top"><b>' + X(R.store || 'Scontrino') + '</b><span>' + X(R.date || '') + '</span><span>Totale letto: <b>' + eur(num(R.total)) + '</b></span></div>';
   R.rows.forEach(function(x, i){
    if(!x.keep) return;
+   if(x.iva){ h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><b style="flex:1">🧾 IVA</b><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div><div class="sc-g3"><label>€<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div><div class="sc-s">' + bpL('Si somma al totale, non entra in magazzino', 'بتتجمع على الإجمالي ومش بتدخل المخزون') + '</div></div>'; return; }
    var c = rowCalc(x), it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' && num(x.g) > 0 ? 'kg' : 'pz'), pp = c.q > 0 ? x.tot / c.q : 0;
    h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
     '<div class="sc-g3"><label>Qtà<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>Totale riga €<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
@@ -112,6 +115,7 @@
   });
   var tot = sum(), diff = num(R.total) > 0 ? Math.abs(tot - num(R.total)) : 0;
   h += '<div class="sc-sum ' + (diff > 0.05 ? 'warn' : 'ok') + '">Somma righe: <b>' + eur(tot) + '</b>' + (diff > 0.05 ? ' · diverso dallo scontrino (' + eur(num(R.total)) + '): controlla righe e sconti' : ' ✅') + '</div>';
+  var gap = r(num(R.total) - tot, 2); if(gap > 0.05) h += '<button type="button" class="sc-cmp" data-gap="' + gap + '">🧾 ' + bpL('La differenza è IVA: aggiungi ', 'الفرق ده IVA: ضيفه ') + eur(gap) + '</button>';
   if(MODE === 'cash'){
    h += '<div class="sc-pay"><b>Come l’hai pagato?</b><div>' + [['cassa', '💵 Dalla cassa'], ['carta', '💳 Carta'], ['tasca', '👤 Dalla tasca'], ['credito', '🕓 Da pagare']].map(function(p){ return '<button type="button" data-pay="' + p[0] + '" class="' + (PAY === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
    h += '<button type="button" class="sc-go" data-go="1">✅ Salva acquisto e registra</button><p class="sc-hint">Aggiorna il magazzino e, se paghi dalla cassa, registra l’uscita in cassa. Gli acquisti si vedono anche nella scheda Acquisti.</p>';
@@ -121,7 +125,7 @@
 
  /* ---------- b38.275: scheda «Completa articolo» (calcolatrice confezioni + collegamento + menu) ---------- */
  function needsInfo(x){
-  if(!x.keep || !(x.tot || x.q)) return false;
+  if(!x.keep || x.iva || !(x.tot || x.q)) return false;
   if(!x.inv || x.inv === 'new') return true;
   if(rowCalc(x).need) return true;
   if(x.menu && !(num(x.price) > 0)) return true;
@@ -179,6 +183,7 @@
    var api = window.bpInvApi, lines = [], madeMenu = 0;
    for(var i = 0; i < R.rows.length; i++){
     var x = R.rows[i]; if(!x.keep || !(x.tot || x.q)) continue;
+    if(x.iva){ lines.push({n: 'IVA', q: '1', u: 'pz', p: String(x.tot), inv: '', iva: 1}); continue; }
     var id = x.inv && x.inv !== 'new' ? x.inv : null;
     if(x.inv === 'new'){ var un = num(x.g) > 0 ? 'kg' : 'Pz'; id = await api.create(x.n, un, 0, 0); if(!id) throw new Error('Impossibile creare «' + x.n + '»'); x.inv = String(id); }
     if(x.menu && x.wasNew !== false && x.inv && num(x.g) <= 0){
@@ -211,6 +216,7 @@
   o.addEventListener('click', function(e){
    if(e.target === o || e.target.closest('[data-close]')){ close(); return; }
    var cb = e.target.closest('[data-cmp]'); if(cb && R){ completeAll(Number(cb.getAttribute('data-cmp'))); return; }
+   var gp = e.target.closest('[data-gap]'); if(gp && R){ R.rows.push(mkRow({name: 'IVA', line_total: gp.getAttribute('data-gap')})); paint(); return; }
    var d = e.target.closest('[data-del]'); if(d && R){ R.rows[Number(d.getAttribute('data-del'))].keep = false; paint(); return; }
    var pb = e.target.closest('[data-pay]'); if(pb){ PAY = pb.getAttribute('data-pay'); paint(); return; }
    var g = e.target.closest('[data-go]'); if(g && R){ apply(g); }

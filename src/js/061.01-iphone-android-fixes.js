@@ -663,7 +663,7 @@ try{
  function unlinkedPurchases(){
  var a = api(), g = {};
  a.purLive().forEach(function(p){ (p.lines || []).forEach(function(l){
- var k = ingNorm(l.n); if(!k) return;
+ var k = ingNorm(l.n); if(!k || (a.isIva && a.isIva(l))) return;
  if(l.inv != null && l.inv !== '' && invById(l.inv)) return;
  var r = g[k] || (g[k] = {k: k, n: l.n, c: 0, t: 0, u: l.u, d: ''}); r.c++; r.t += a.lineTot(l); if(p.date > r.d){ r.d = p.date; r.u = l.u; }
  }); });
@@ -681,7 +681,7 @@ try{
  function mismatches(){
  var a = api(), g = {};
  a.purLive().forEach(function(p){ (p.lines || []).forEach(function(l){
- if(l.inv == null || l.inv === '') return; var i = invById(l.inv); if(!i) return;
+ if(l.inv == null || l.inv === '' || (a.isIva && a.isIva(l))) return; var i = invById(l.inv); if(!i) return;
  if(compat(l.u, i.unit)) return; if(num(l.invq) > 0) return;
  var k = ingNorm(l.n); if(a.conv()[k]) return;
  var r = g[k] || (g[k] = {k: k, n: l.n, c: 0, u: l.u, inv: i}); r.c++;
@@ -751,7 +751,7 @@ try{
  function lastCosts(){
  var a = api(), res = {};
  a.purLive().sort(function(x, y){ return String(x.date).localeCompare(String(y.date)); }).forEach(function(p){ (p.lines || []).forEach(function(l){
- if(l.inv == null || l.inv === '') return; var i = invById(l.inv); if(!i) return;
+ if(l.inv == null || l.inv === '' || (a.isIva && a.isIva(l))) return; var i = invById(l.inv); if(!i) return;
  var d = a.invDelta(l, i), t = a.lineTot(l); if(d > 0 && t > 0) res[String(l.inv)] = {cost: t / d, date: p.date};
  }); });
  return res;

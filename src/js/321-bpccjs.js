@@ -445,10 +445,10 @@ try{(function(){
  }
  function admClose(){var m=$('bpCcAdm');if(m)m.remove()}
  /* b38.128: dal reclamo apre l'ordine nello Storico (cerca il n° e lo evidenzia) */
- window.bpGoStorico=function(id){goStor(id)};
- function goStor(id){
+ window.bpGoStorico=function(id,full){goStor(id,full)};window.bpCcAdm=admOpen;
+ function goStor(id,full){
   id=String(id||'');if(!/^\d+$/.test(id))return;
-  admClose();
+  admClose();if(!full&&window.bpOrdSheet)return bpOrdSheet.open(id); /* b38.464: la schermata dell'ordine, senza perdere il posto */
   try{if(typeof switchTab==='function')switchTab('all')}catch(e){console.warn('[cc]',e)}
   var n=0;(function w(){
    var q=document.getElementById('storQ');

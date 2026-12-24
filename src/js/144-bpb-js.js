@@ -10,6 +10,15 @@
  /* b38.185: «patate» sulla pizza (es. Patatosa) = patatine: va in DOPO FORNO come le altre */
  function pt(x){ return fold(x) === 'patate' ? 'Patatine' : x; }
  function is(n){ var f = fold(pt(n)); return !!f && rxs().some(function(r){ return r.test(f); }); }
+ /* b38.464: il cliente decide lui. «X fuori cottura» = dopo il forno, «X in cottura» = prima del forno: vince sulla lista fissa, in tutte e due le direzioni. Usata anche da bpPreFo. */
+ var MK = /^\s*(?:\+\s*)?(.+?)\s+(in|fuori)\s+cottura\s*$/i;
+ window.bpFornoPick = function(l, w, test, one){
+  var f = {'in': {}, fuori: {}}, me = w === 'pre' ? f['in'] : f.fuori, no = w === 'pre' ? f.fuori : f['in'], o = [];
+  l.forEach(function(x){ var m = MK.exec(x); if(m) f[m[2].toLowerCase()][fold(pt(m[1]))] = m[1]; });
+  l.forEach(function(x){ if(MK.test(x)) return; var k = fold(pt(x)); if(me[k] || (!no[k] && test(x))) o.push(one ? one(x) : x); });
+  Object.keys(me).forEach(function(k){ if(!o.some(function(x){ return fold(pt(x)) === k; })) o.push(me[k]); });
+  return o;
+ };
  function uniq(a){ var s = {}; return a.filter(function(x){ var k = fold(x); if(!k || s[k]) return false; return s[k] = 1; }); }
 
 
@@ -26,8 +35,8 @@
   g.parts.forEach(function(nm, i){
    var pd = null; try{ pd = bpRcFindProd(nm); }catch(e){}
    var base = pd ? parseIngredients(pd.description || '').map(pt) : [], rem = R.map(pt).map(fold), add = (oadd || []).map(pt);
-   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(pt(t.replace(/^senza\s+/i, '')))); else if(t.charAt(0) === '+') add.push(pt(t.replace(/^\+\s*/, ''))); });
-   per.push(uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is)));
+   ((g.mods && g.mods[i]) || []).forEach(function(t){ t = String(t).trim(); if(/^senza\s+/i.test(t)) rem.push(fold(pt(t.replace(/^senza\s+/i, '')))); else if(t.charAt(0) === '+' || MK.test(t)) add.push(pt(t.replace(/^\+\s*/, ''))); });
+   per.push(uniq(window.bpFornoPick(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add), 'post', is)));
   });
   var out = [], seen = {}, u = (g.unit === 'METÀ') ? 'metà ' : 'gusto ';
   per.forEach(function(l){ l.forEach(function(x){ var k = fold(x); if(seen[k]) return; seen[k] = 1;
@@ -39,7 +48,7 @@
  /* Menu: le Patatine del menu sono fritte e vanno nel cestino, MAI "dopo forno" */
  function isMenuNm(name, cat){ return /^men[uù]\b/i.test(String(name || '').trim()) || /men[uù]/i.test(String(cat || '')); }
  function mb(l, name, cat){ return isMenuNm(name, cat) ? l.filter(function(x){ return !/^patatin/.test(fold(x)); }) : l; }
- function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(pt).map(fold); return uniq(mb(parseIngredients(it.baseDesc || '').map(pt), it.name, it.category).filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat((it.addedIngs || []).map(pt)).filter(is)); }
+ function ofCart(it){ if(!isPz(it.name, null, it.category)) return []; var gI = null; try{ gI = bpGustiInfo(it.name); }catch(e){} if(gI) return gl(gI, it.removedIngs, it.addedIngs); var rem = (it.removedIngs || []).map(pt).map(fold); return uniq(window.bpFornoPick(mb(parseIngredients(it.baseDesc || '').map(pt), it.name, it.category).filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat((it.addedIngs || []).map(pt)), 'post', is)); }
  function ofOrderItem(i){
   var pr = splitPMR(i.product_name), base = [], rem = [], add = [], pd = null;
   try{ pd = bpRcFindProd(pr.baseName); }catch(e){}
@@ -48,7 +57,7 @@
   var isM = false; try{ isM = !!(window.bpIsMenu && bpIsMenu(pr)); }catch(e){} var skipP = isM ? 1 : 0; /* Menu: la Patatine del menu va nel cestino a parte, NON dopo forno; solo una 2a Patatine (aggiunta sulla pizza) conta */
   pr.mods.forEach(function(m){ m = String(m).trim(); if(/^nota:/i.test(m)) return; if(skipP > 0 && fold(m.replace(/^\+\s*/, '')) === 'patatine'){ skipP--; return; } if(/^senza\s+/i.test(m)) rem.push(fold(pt(m.replace(/^senza\s+/i, '')))); else add.push(pt(m.replace(/^\+\s*/, ''))); });
   var gI = null; try{ gI = bpGustiInfo(pr.baseName); }catch(e){} if(gI) return gl(gI, rem, add);
-  return uniq(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add).filter(is));
+  return uniq(window.bpFornoPick(base.filter(function(x){ return rem.indexOf(fold(x)) < 0; }).concat(add), 'post', is));
  }
  function badge(p){ try{ var l = mb(parseIngredients(p.description || ''), p.name, p.category).filter(is); return l.length ? '<span class="pb-b" title="Dopo forno: ' + esc(l.join(', ')) + '"><span class="pp-t">🌿 DOPO</span><span class="pp-a">بعد الفرن</span></span>' : ''; }catch(e){ return ''; } }
  function ticket(items, small){
