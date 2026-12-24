@@ -4,8 +4,8 @@
 (function(){
  if(window.bpLettura) return;
  var KEY = 'bp_lt_cfg';
- var CFG = {onP: 0, onK: 0, ord: 'ing', one: 'ing', senza: 1, extra: 1, note: 1, lang: 'ar', rate: 0.9, src: 'dev', voce: 'ar-EG-ShakirNeural', v: 2};
- try{ var c0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if(c0){ if(c0.v !== 2) delete c0.lang; Object.keys(CFG).forEach(function(k){ if(c0[k] !== undefined) CFG[k] = c0[k]; }); } }catch(e){}
+ var CFG = {onP: 0, onK: 0, ord: 'ing', one: 'ing', senza: 1, extra: 1, note: 1, lang: 'it', rate: 0.9, src: 'dev', voce: 'ar-EG-ShakirNeural', v: 3} /* b38.484: الصوت طلياني افتراضيًا */;
+ try{ var c0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if(c0){ if(c0.v !== 3){ delete c0.lang; delete c0.v; } Object.keys(CFG).forEach(function(k){ if(c0[k] !== undefined) CFG[k] = c0[k]; }); } }catch(e){}
  function set(k, v){ CFG[k] = v; try{ localStorage.setItem(KEY, JSON.stringify(CFG)); }catch(e){} if((k === 'onP' || k === 'onK') && !v) stop(); paint(); }
  var W = {
   it: {senza: 'Senza', extra: 'Aggiunta', note: 'Nota', order: 'Ordine', solo: 'Solo carne', and: 'e', menu: 'Menu con patatine e bibita', half: 'Metà', part: 'Gusto', top: 'Sopra', warn: 'Attenzione, ci sono modifiche', fries: 'Patatine fritte per', bread: 'Pane da preparare', done: 'Tutto fatto'},

@@ -33,6 +33,7 @@
  }
  /* segs = [{l:'ar'|'it', t}] ; fallback = lettura con la voce del dispositivo. Le richieste si accodano. */
  function play(segs, rate, fallback){
+  if(window.bpDnd && bpDnd.on()){ bpDnd.asked(function(){ play(segs, rate, fallback); }); return chain; } /* b38.484 */
   var my = gen, cfg = (window.bpLettura && window.bpLettura.cfg) || {};
   var list = segs.filter(function(g){ return g && String(g.t || '').trim(); }).map(function(g){ return {l: g.l === 'ar' ? 'ar' : 'it', t: String(g.t)}; });
   var parts = [], cur = [], n = 0;

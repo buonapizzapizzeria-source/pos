@@ -188,7 +188,7 @@
   try{ var C=window.AudioContext||window.webkitAudioContext, c=window.__bpAlC||(window.__bpAlC=new C()); if(c.state==='suspended') c.resume(); var t=c.currentTime+.02;
    [0,.35,.7].forEach(function(d){ var o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.value=880; g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.6,t+d+.02); g.gain.setValueAtTime(.6,t+d+.22); g.gain.linearRampToValueAtTime(0,t+d+.26); o.connect(g); g.connect(c.destination); o.start(t+d); o.stop(t+d+.3); }); }catch(e){}
   if(D){ setTimeout(function(){ D.speak('Attenzione, il cliente '+(who||'')+' ha cambiato posizione','خلّي بالك، العميل '+(who||'')+' غيّر مكانه'); },900); return; }
-  try{ var ar=(document.body.getAttribute('data-role')||'')!=='driver'; var msg=ar?('خلّي بالك، العميل '+(who||'')+' غيّر موقعه'):('Attenzione, il cliente '+(who||'')+' ha cambiato posizione'); var u=new SpeechSynthesisUtterance(msg); u.lang=ar?'ar-SA':'it-IT'; u.volume=1; if(speechSynthesis.speaking) speechSynthesis.cancel(); setTimeout(function(){ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} },450); }catch(e){}
+  try{ var ar=false; var msg=ar?('خلّي بالك، العميل '+(who||'')+' غيّر موقعه'):('Attenzione, il cliente '+(who||'')+' ha cambiato posizione'); var u=new SpeechSynthesisUtterance(msg); u.lang=ar?'ar-SA':'it-IT'; u.volume=1; if(speechSynthesis.speaking) speechSynthesis.cancel(); setTimeout(function(){ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} },450); }catch(e){}
  }
  var busyW=false;
  async function watch(){

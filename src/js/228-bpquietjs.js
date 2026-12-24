@@ -22,6 +22,27 @@
   window.bpIsQuiet = function(){ return quiet; };
   function T(it,ar){ try{ return window.bpL ? window.bpL(it,ar) : it; }catch(e){ return it; } }
 
+  /* b38.484 · داس بإيده على زرار صوت (🔊 / 📣 / جرّب) والصوت مقفول: نقوله السبب ونرجّع الصوت بدوسة، بدل السكوت */
+  var tapAt = 0, burst = [], bt = 0;
+  document.addEventListener('click', function(e){ if(!e.isTrusted || !e.target.closest) return; var b = e.target.closest('button,a,[role="button"],[role="switch"],label'); if(b && !b.closest('#bpDndAsk,#bpDndSheet') && (/🔊|📣|🎧/.test(b.textContent) || b.matches('[data-try],[data-a="test"],[data-a="lttest"],[data-tl2="chm"],[onclick*="playOrderChime"]'))) tapAt = Date.now(); }, true);
+  function tapped(){ return Date.now() - tapAt < 1500; }
+  function asked(again){
+    if(!tapped()) return; burst.push(again); clearTimeout(bt);
+    bt = setTimeout(function(){
+      var B = burst; burst = []; tapAt = 0; var o = document.getElementById('bpDndAsk'); if(o) o.remove();
+      o = document.createElement('div'); o.id = 'bpDndAsk'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.dir = T('ltr', 'rtl'); o.setAttribute('role', 'alertdialog');
+      o.innerHTML = '<div><b>🔕 ' + T('Non disturbare è attivo', 'عدم الإزعاج شغال') + '</b><span>' + T('Per questo non senti niente.', 'عشان كده مفيش أي صوت بيطلع.') + '</span><button type="button" data-y>🔊 ' + T('Riattiva i suoni', 'رجّع الصوت') + '</button><button type="button" data-n>' + T('Lascia così', 'سيبه كده') + '</button></div>';
+      o.onclick = function(ev){ if(ev.target.closest('[data-y]')){ o.remove(); off(); B.forEach(function(f){ try{ f(); }catch(e){} }); } else if(ev.target === o || ev.target.closest('[data-n]')) o.remove(); };
+      document.body.appendChild(o);
+    }, 120);
+  }
+  /* داس والصوت مفتوح بس الجهاز ما نطقش: نقوله يراجع إيه */
+  function heard(u){
+    var ok = false; try{ u.addEventListener('start', function(){ ok = true; }); }catch(e){ return; }
+    clearTimeout(heard.t); heard.t = setTimeout(function(){ try{ if(!ok && !window.speechSynthesis.speaking) flash(T('Il telefono non ha parlato: alza il volume multimediale o controlla la voce nelle impostazioni', 'الجهاز ما نطقش: علّي صوت الميديا، أو راجع «تحويل النص إلى كلام» في إعدادات الجهاز')); }catch(e){} }, 3500);
+  }
+  window.bpDnd = {on: function(){ return quiet; }, off: function(){ off(); }, asked: asked, panel: function(){ panel(); }};
+
   /* b38.423 · Non disturbare: nessun suono, voce o vibrazione da questo programma finche' e' acceso (senza orari) */
   var gains = [], media = [];
   var RAW = window.__bpRaw = {}; /* b38.438: solo per il timer del forno, che deve suonare sempre */
@@ -55,7 +76,8 @@
     var ss = window.speechSynthesis;
     if(ss){ var speak = ss.speak.bind(ss); RAW.speak = speak;
       ss.speak = function(u){
-        if(quiet){ setTimeout(function(){ try{ if(u && u.onend) u.onend({type:'end', utterance:u}); }catch(e){} }, 400); return; }
+        if(quiet){ asked(function(){ speak(u); }); setTimeout(function(){ try{ if(u && u.onend) u.onend({type:'end', utterance:u}); }catch(e){} }, 400); return; }
+        if(tapped()) heard(u);
         return speak(u);
       };
     }
@@ -117,7 +139,7 @@
   function flash(t){
     if(!note){ note = document.createElement('div'); note.id = 'bpQuietNote'; document.body.appendChild(note); }
     note.textContent = t; note.style.display = 'block';
-    clearTimeout(flash._t); flash._t = setTimeout(function(){ note.style.display = 'none'; }, 2200);
+    clearTimeout(flash._t); flash._t = setTimeout(function(){ note.style.display = 'none'; }, Math.max(2200, t.length * 60));
   }
   function sync(){
     document.documentElement.classList.toggle('bp-quiet', quiet);

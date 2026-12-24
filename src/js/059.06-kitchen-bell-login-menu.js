@@ -41,6 +41,7 @@ function toggleSoundAlert(){
 }
 
 function playOrderChime(forceTest=false){
+ if(forceTest && window.bpDnd && bpDnd.on()){ bpDnd.asked(function(){ playOrderChime(true); }); return; }
  if(!soundEnabled && !forceTest) return;
  try{
  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
