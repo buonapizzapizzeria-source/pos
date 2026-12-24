@@ -322,7 +322,7 @@
  +'#bpPn .pn-row.g{background:var(--bg);border-inline-start:6px solid var(--c);padding-inline-start:8px;border-radius:10px}'
  +'#bpPn .pn-gtag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:900;margin:2px 4px 0 0}'
  +'#bpPn .pn-asg.rec{outline:3px solid #101828;outline-offset:2px}#bpPn .pn-asg.dim{opacity:.55}#bpPn .pn-rec{margin:8px 0 2px;padding:7px 10px;border-radius:10px;font-size:13.5px}#bpPn .pn-rec.ok{background:#d1fadf;color:#05603a}#bpPn .pn-rec.wait{background:#d1e9ff;color:#175cd3}#bpPn .pn-rec.need{background:#fee4e2;color:#b42318;font-weight:700}body.bpPnOpen #bpGuideFab{display:none!important}';
- var ROLES=[['cassa','Cassa · كاشير'],['pizza','Pizza · بيتزا'],['kebab','Kebab/Fritti · كباب'],['consegne','Consegne · توصيل']];
+ var ROLES=[['cassa','Cassa','الكاشير'],['pizza','Pizza','البيتزا'],['kebab','Kebab e fritti','الكباب والمقلي'],['consegne','Consegne','التوصيل']];
  var openFlag=false, setOpen=false;
 
  function ensureUI(){
@@ -454,7 +454,7 @@
   s+='<h3 style="margin-top:10px">Persone di oggi e ruoli · الأشخاص والأدوار</h3><div class="pn-sub">Dalle / Alle vuoti = tutto il giorno · لو فاضيين = طول اليوم</div>';
   P.staff.forEach(function(p,i){
    s+='<div class="pn-st"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'">'+tfield('data-sti="'+i+'" data-stf="from"','Dalle · من',p.from)+tfield('data-sti="'+i+'" data-stf="to"','Alle · إلى',p.to);
-   ROLES.forEach(function(R){ s+='<button type="button" class="pn-rc'+((p.r||[]).indexOf(R[0])>=0?' on':'')+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'">'+R[1]+'</button>'; });
+   ROLES.forEach(function(R){ s+='<button type="button" class="pn-rc'+((p.r||[]).indexOf(R[0])>=0?' on':'')+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'">'+(window.bpL?bpL(R[1],R[2]):R[1])+'</button>'; });
    if((p.r||[]).indexOf('consegne')>=0){ var gs=(typeof window.__bpGiriState==='function')?window.__bpGiriState():null;
     if(gs&&gs.slots){ s+='<select data-sd="'+i+'" style="height:34px;border-radius:10px;border:1px solid #d0d5dd"><option value="">🛵 giro? · لفة؟</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
    s+='<button type="button" class="pn-del" data-a="del" data-i="'+i+'">🗑</button></div>';

@@ -93,7 +93,7 @@
  function refresh(){
   var s = state(), b = document.getElementById('bpGqBadge');
   if(b){
-   bpW.txt(b, '🗺️ Google API: متبقي ' + s.rem + ' طلب (شامل المرحّل)' + (s.cls === 'gq-full' ? ' · locale' : ''));
+   bpW.txt(b, (window.bpL ? bpL('🗺️ Google API: restano ', '🗺️ Google API: باقي ') : '') + s.rem + (window.bpL ? bpL(' richieste', ' طلب') : '') + (s.cls === 'gq-full' ? ' · locale' : ''));
    bpW.cn(b, s.cls);
    var ub = document.getElementById('userBar'); bpW.prop(b.style, 'display', (ub && ub.classList.contains('hidden')) ? 'none' : ''); /* visibile solo dopo il login */
    bpW.prop(b, 'title', s.cls === 'gq-full' ? MSG : (s.cls === 'gq-warn' ? 'Attenzione: 80% quota Google raggiunta' : 'Richieste Google Maps disponibili (base giornaliera + riporto dei giorni scorsi). Tocca per le impostazioni.'));

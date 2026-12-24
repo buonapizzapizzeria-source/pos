@@ -12,8 +12,8 @@
     ["learn", "📚 Impara dalle correzioni", "quando correggi un nome nella schermata di controllo, lo ricorda e lo condivide tra i dispositivi", 1],
     ["confColors", "🚦 Righe sicure compatte nel controllo", "nella schermata di controllo mostra solo le righe da controllare (verde ripiegato)", 1],
     ["errLog", "📊 Registro delle frasi che sbagliano", "salva le frasi corrette dopo averle capite, per migliorare il lettore", 1],
-    ["micQuick", "⏱️ Scrittura più veloce (prova) · كتابة أسرع", "dal microfono 🎤 di «Nuovo»: legge l'ordine dopo 1 secondo di silenzio invece di 1,7. Se taglia le frasi a metà, spegni", 0],
-    ["micCont", "⚡ Microfono continuo (prova) · ميكروفون مستمر", "dopo aver letto l'ordine, il microfono 🎤 resta in ascolto da solo finché non lo tocchi di nuovo (si ferma dopo 1 minuto senza parlare)", 0],
+    ["micQuick", "⏱️ Scrittura più veloce (prova)", "dal microfono 🎤 di «Nuovo»: legge l'ordine dopo 1 secondo di silenzio invece di 1,7. Se taglia le frasi a metà, spegni", 0],
+    ["micCont", "⚡ Microfono continuo (prova)", "dopo aver letto l'ordine, il microfono 🎤 resta in ascolto da solo finché non lo tocchi di nuovo (si ferma dopo 1 minuto senza parlare)", 0],
     ["voiceReply", "🔊 Risposta vocale breve «Ho capito: …»", "dopo il microfono rosso ripete a voce cosa ha aggiunto (es. «Ho capito: 2 Diavola, 1 Margherita senza basilico»). Se non capisce, resta zitto", 0]
   ];
   window.bpFeat = function(n){ try{ var v = localStorage.getItem("bp_feat_" + n); if(v === null){ for(var i = 0; i < F.length; i++) if(F[i][0] === n) return F[i][3] === 1; return true; } return v === "1"; }catch(e){ return true; } };
@@ -162,8 +162,8 @@
     var back = document.createElement("div"); back.id = "bpVsBack"; back.className = "modal-backdrop";
     var key = ""; try{ key = (localStorage.getItem("bp_gemini_key") || "").trim(); }catch(e){}
     var st = key ? (key === "proxy" ? "✅ proxy sicuro attivo" : "✅ chiave Gemini presente") : "⚠️ nessuna chiave Gemini: attivala in ⚙️ AI";
-    back.innerHTML = '<div class="modal" style="max-width:560px;width:96vw;max-height:92vh;overflow:auto"><h3>🎙️ Funzioni vocali · إعدادات الصوت</h3>' +
-      '<div class="muted" style="margin-bottom:8px">Accendi o spegni ogni funzione. Le scelte restano su questo dispositivo. · تُحفظ الإعدادات على هذا الجهاز</div>' +
+    back.innerHTML = '<div class="modal" style="max-width:560px;width:96vw;max-height:92vh;overflow:auto"><h3>🎙️ Funzioni vocali</h3>' +
+      '<div class="muted" style="margin-bottom:8px">Accendi o spegni ogni funzione. Le scelte restano su questo dispositivo.</div>' +
       F.map(function(f){ return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e1e4e8"><input type="checkbox" data-f="' + f[0] + '" style="width:24px;height:24px;min-height:0;flex:none;margin-top:2px"' + (bpFeat(f[0]) ? " checked" : "") + '><span><b>' + f[1] + '</b><br><small class="muted">' + f[2] + (f[0] === "gemFallback" ? '<br>' + st : '') + '</small></span></label>'; }).join("") +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="blue" id="bpVsLog">📊 Frasi che sbagliano</button><button type="button" class="purple" id="bpVsNomi">🧠 Nomi popolari</button><button type="button" class="secondary" id="bpVsBk">📦 Copia dispositivo</button><button type="button" class="secondary" id="bpVsClose">Chiudi</button></div></div>';
     document.body.appendChild(back);

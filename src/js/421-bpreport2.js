@@ -111,7 +111,7 @@
    (fr.length ? row('gain', '💶', L('Guadagno dei prodotti', 'مكسب الأصناف'), L('ricavi meno ingredienti', 'الدخل ناقص تمن المكونات'), eur(rv - co)) : '') +
    (cat.length ? row('cats', '🍽️', L('Categorie e formati', 'الأقسام والمقاسات'), cn(cat[0]) + ' ' + p1(pct(s.cats[cat[0]].v, cat.reduce(function(a, c){ return a + s.cats[c].v; }, 0))), cat.length) : sz.length ? row('cats', '📏', L('Formati', 'المقاسات'), '') : '') +
    (cu.length ? row('custs', '👥', L('Clienti', 'الزباين'), nv['new'] != null || nv.returning != null ? L('nuovi ', 'جداد ') + (nv['new'] || 0) + ' · ' + L('abituali ', 'متعودين ') + (nv.returning || 0) : bd(s.cust[cu[0]].name), cu.length) : '') + (st.length ? row('strs', '📍', L('Vie delle consegne', 'شوارع التوصيل'), bd(st[0]) + ' · ' + s.streets[st[0]].n, st.length) : '') +
-   row('stats', '🚦', L('Stato degli ordini', 'حالات الأوردرات'), '', '') + (op.length ? row('ops', '👤', L('Chi ha registrato', 'مين سجّل الأوردرات'), '', op.length) : '') + '</section>';
+   row('stats', '🚦', L('Stato degli ordini', 'حالات الأوردرات'), '', '') + (op.length ? row('ops', '👤', L('Chi ha registrato', 'مين سجّل الأوردرات'), '', op.length) : '') + (W.bpVoti ? row('voti', '⭐', L('Voti dei clienti', 'آراء الزباين'), L('pizza, fritti, consegna… uno per uno', 'البيتزا والبطاطس والتوصيل، كل قسم لوحده')) : '') + '</section>';
   return h;
  }
 
@@ -165,7 +165,7 @@
  function open(a, el){
   var s = S.v && S.v.S, i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), x = i < 0 ? '' : a.slice(i + 1); if(!s) return;
   var mk = function(m, f, act, tt, ss, ee){ return function(){ var ks = sorted(m, f), mx = ks.length ? m[ks[0]][f] : 1; return ks.slice(0, 200).map(function(n){ return {a: act, v: n, i: act === 'rqpr' ? pic(n) : '', t: tt(n), s: ss(m[n]), e: ee(m[n]), p: m[n][f] / mx * 100}; }); }; }, eV = function(g){ return eur(g.v); }, sN = function(g){ return nOrd(g.n); };
-  if(k === 'all') list(L('Tutti gli ordini', 'كل الأوردرات'), ok); else if(k === 'avg') list(L('Dal più grande', 'من الأكبر للأصغر'), ok, '<p class="mu">' + L('Media ', 'المتوسط ') + eur(s.avg) + ' = ' + eur(s.rev) + ' ÷ ' + s.n + '</p>', true);
+  if(k === 'voti') bpVoti.open(); else if(k === 'all') list(L('Tutti gli ordini', 'كل الأوردرات'), ok); else if(k === 'avg') list(L('Dal più grande', 'من الأكبر للأصغر'), ok, '<p class="mu">' + L('Media ', 'المتوسط ') + eur(s.avg) + ' = ' + eur(s.rev) + ' ÷ ' + s.n + '</p>', true);
   else if(k === 'p') list(PAY[x][0] + ' ' + L(PAY[x][1], PAY[x][2]), function(o){ return ok(o) && payOf(o) === x; }); else if(k === 'k') list(KND[x][0] + ' ' + L(KND[x][1], KND[x][2]), function(o){ return ok(o) && kindT(o.order_type) === x; });
   else if(k === 'canc') list(L('Annullati', 'ملغي'), function(o){ return !ok(o); }); else if(k === 'h') list(x + ':00 – ' + (Number(x) + 1) % 24 + ':00', function(o){ return ok(o) && hourOf(o) === Number(x); }); else if(k === 'day') day(x);
   else if(k === 'pr') prod(el.getAttribute('data-v')); else if(k === 'prods') bars(L('Prodotti venduti', 'الأصناف المباعة'), qt(s.pieces) + ' ' + L('pezzi', 'قطعة') + ' · ' + E(label()[0]), mk(s.prods, 'qty', 'rqpr', bd, function(g){ return eur(g.v); }, function(g){ return qt(g.qty) + '×'; }));

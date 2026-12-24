@@ -178,7 +178,7 @@
   var oI = has(c.added, nI), oG = has(c.added, nG), oL = has(c.added, nL);
   function t(cls, d, ic, lab, pr, on){ return '<button type="button" class="bpu-t bpu-d' + (on ? ' on' : '') + '" data-dough="' + d + '"><span class="bpu-i">' + ic + '</span><span class="bpu-n">' + lab + '</span>' + (pr > 0 ? '<small>+' + euro(pr) + '</small>' : '<small>&nbsp;</small>') + '</button>'; }
   var imgI = window.bpDoughImg ? bpDoughImg('i') : '<em>🌾</em>', imgG = window.bpDoughImg ? bpDoughImg('g') : '<em>🚫🌾</em>', imgL = window.bpPh ? bpPh(nL, '<em>🥛</em>') : '<em>🥛</em>';
-  return {names: [nI, nG, nL], html: '<div class="bpu-grid bpu-dg">' + t('', 'n', '<em>🍕</em>', 'Normale', 0, !oI && !oG) + t('', 'i', imgI, 'Integrale', ingPrice(nI), oI) + t('', 'g', imgG, 'Senza Glutine<br><small class="bpu-x">solo Normale</small>', ingPrice(nG), oG) + t('', 'l', imgL, 'Senza Lattosio', ingPrice(nL), oL) + '</div>'};
+  return {names: [nI, nG, nL], html: '<div class="bpu-grid bpu-dg">' + t('', 'n', '<em>🍕</em>', 'Normale', 0, !oI && !oG) + t('', 'i', imgI, 'Integrale', ingPrice(nI), oI) + t('', 'g', imgG, 'Senza Glutine<br><small class="bpu-x">' + (window.bpL ? bpL('solo Normale', 'العادي بس') : 'solo Normale') + '</small>', ingPrice(nG), oG) + t('', 'l', imgL, 'Senza Lattosio', ingPrice(nL), oL) + '</div>'};
  }
  function famHtml(c, p){
   try{

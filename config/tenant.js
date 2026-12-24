@@ -53,6 +53,7 @@
     ops: {
       printerLineK: 1.45,          // b38.447: طابعة المحل بتقدّم الورق أقل من المطلوب
       printerIp: '192.168.1.99',   // b38.432: الطابعة على شبكة المحل (تطبيق أندرويد)
+      drvSettledUntil: '2026-12-24T14:20:00+01:00', // b38.485: كاش السواقين لحد هنا اتورّد كله
       tables: 30,                 // الكاشير وorder.html نفس الرقم (enforce فوق)
       reservationDurationMin: 60,
       reservationDaysAhead: 14,

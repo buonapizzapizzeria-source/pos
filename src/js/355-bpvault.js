@@ -228,11 +228,11 @@
   }, function(){});
  }
  window.bpVaultOpen = open;
- (function(){ var st = h('style'); st.textContent = '#bpVerBtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}'; document.head.appendChild(st); })();
+ (function(){ var st = h('style'); st.textContent = '#bpVerBtn,#bpTl2 [data-tl2="ver"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}'; document.head.appendChild(st); })();
  /* pressione lunga (5 s) sulla «Versione»; il click che segue non deve aggiornare la pagina */
  var t = null, fired = false;
  function cancel(){ clearTimeout(t); t = null; }
- function onBtn(e){ return e.target && e.target.closest && e.target.closest('#bpVerBtn'); }
+ function onBtn(e){ return e.target && e.target.closest && e.target.closest('#bpVerBtn,#bpTl2 [data-tl2="ver"]'); } /* b38.485: رقم الإصدار في الأدوات الجديدة كمان */
  window.addEventListener('pointerdown', function(e){ fired = false; if(!onBtn(e)) return; cancel(); t = setTimeout(function(){ fired = true; try{ navigator.vibrate && navigator.vibrate(30); }catch(x){} open(); }, 5000); }, true);
  ['pointerup','pointercancel'].forEach(function(n){ window.addEventListener(n, cancel, true); });
  window.addEventListener('click', function(e){ if(fired && onBtn(e)){ fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);

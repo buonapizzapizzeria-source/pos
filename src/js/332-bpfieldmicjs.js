@@ -39,7 +39,7 @@
  }
  function mk(){
   if(btn) return btn;
-  btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', 'Dettatura vocale · إملاء صوتي'); btn.textContent = '🎤';
+  btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bpFMic'; btn.className = 'no-print'; btn.setAttribute('data-noar', '1'); btn.setAttribute('aria-label', window.bpL ? bpL('Dettatura vocale', 'إملاء صوتي') : 'Dettatura vocale'); btn.textContent = '🎤';
   btn.style.cssText = 'position:fixed;right:8px;z-index:2147483640;display:none;width:36px;height:36px;border-radius:18px;border:2px solid #fff;background:#1d4ed8;color:#fff;font-size:17px;line-height:1;padding:0;opacity:.92;box-shadow:0 2px 6px rgba(0,0,0,.35);touch-action:manipulation';
   btn.addEventListener('pointerdown', function(e){ e.preventDefault(); }); /* niente touchstart/mousedown: bloccherebbero il click */
   btn.addEventListener('click', toggle); document.body.appendChild(btn); return btn;

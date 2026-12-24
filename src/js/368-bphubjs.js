@@ -52,7 +52,7 @@
  }
  function paint(){
   var o = document.getElementById(HID); if(!o) return; var s = stats(), bd = o.querySelector('.hb-bd'), h = '';
-  h += '<p class="hb-p">Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.<br><small dir="rtl" class="bp-arh">كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.</small></p>';
+  h += '<p class="hb-p">' + (window.bpL ? bpL('Tutto quello che resta da sistemare, in un posto solo. Un tocco per ogni cosa.', 'كل اللي لسه محتاج ترتيب في مكان واحد، ضغطة لكل حاجة.') : '') + '</p>';
   h += card('🍕', s.rec, 'Ricette da compilare', 'prodotti senza ricetta (compresi i menu combo)', '✨ Compila', 'rec');
   h += card('🧾', s.pur, 'Acquisti da collegare', 'nomi degli acquisti non collegati a un articolo', '🔗 Collega', 'pur');
   h += card('🥬', s.ing, 'Ingredienti senza articolo', 'ingredienti del menu senza articolo (puoi ignorare quelli che non usi)', '🔗 Sistema', 'ing');

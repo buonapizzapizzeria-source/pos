@@ -49,7 +49,7 @@ function open(){
  if($('#bpcoPanel')) return; list=currentCats(); if(!list.length) return;
  var p=document.createElement('div'); p.id='bpcoPanel';
  p.innerHTML='<div class="bpco-back"></div><div class="bpco-card"><div class="bpco-head"><b>Riordina categorie · ترتيب الأقسام</b><button type="button" class="bpco-x">✕</button></div>'
-  +'<div class="bpco-hint">▲ ▼ = sposta di un posto · ⤒ = metti per primo · ⭐ Top e Tutti restano sempre in testa<br>▲ ▼ = تحريك مكان واحد · ⤒ = أول القائمة</div><div class="bpco-list"></div>'
+  +'<div class="bpco-hint">▲ ▼ = sposta di un posto · ⤒ = metti per primo · ⭐ Top e Tutti restano sempre in testa<br class="bp-arh"><span class="bp-arh">▲ ▼ = تحريك مكان واحد · ⤒ = أول القائمة</span></div><div class="bpco-list"></div>'
   +'<div class="bpco-foot"><button type="button" class="bpco-reset">↺ Ripristina · الترتيب الأصلي</button><button type="button" class="bpco-ok">✓ Fatto · تم</button></div></div>';
  document.body.appendChild(p); render();
  p.querySelector('.bpco-back').onclick=close; p.querySelector('.bpco-x').onclick=close; p.querySelector('.bpco-ok').onclick=close;

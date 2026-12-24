@@ -50,7 +50,7 @@
   if(!isMgr()){ alert('Solo il responsabile può incassare.'); return; }
   var old = $('crAsk'); if(old) old.remove();
   var ov = document.createElement('div'); ov.id = 'crAsk';
-  ov.innerHTML = '<div class="cr-box"><h3>💰 Incassa ' + eur(total) + '</h3><p>' + E(label) + '<br>Come ha pagato il cliente?</p>' +
+  ov.innerHTML = '<div class="cr-box"><h3>💰 Incassa ' + eur(total) + '</h3><p>' + E(label) + '<br>' + (window.bpL ? bpL('Come ha pagato il cliente?', 'الزبون دفع إزاي؟') : 'Come ha pagato il cliente?') + '</p>' +
    '<div class="cr-m"><button type="button" data-m="Contanti">💵 Contanti</button><button type="button" data-m="Carta">💳 Carta</button></div>' +
    '<button type="button" class="cr-c">Annulla</button></div>';
   ov.addEventListener('click', function(ev){

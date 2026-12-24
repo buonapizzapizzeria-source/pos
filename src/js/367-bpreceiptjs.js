@@ -249,8 +249,8 @@
   sh.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0008;display:flex;align-items:flex-end;justify-content:center';
   var bx = 'display:block;width:100%;min-height:60px;margin:0 0 10px;border:0;border-radius:16px;font-size:19px;font-weight:800;';
   sh.innerHTML = '<div style="width:100%;max-width:520px;background:#fffaf0;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))">' +
-   '<button type="button" data-s="cam" style="' + bx + 'background:#5b3fd6;color:#fff">📷 Scatta foto <small data-noar style="font-weight:600">· صوّر بالكاميرا</small></button>' +
-   '<button type="button" data-s="gal" style="' + bx + 'background:#1f7a5c;color:#fff">🖼️ Scegli dalla galleria <small data-noar style="font-weight:600">· من المعرض / الواتساب</small></button>' +
+   '<button type="button" data-s="cam" style="' + bx + 'background:#5b3fd6;color:#fff">📷 ' + (window.bpL ? bpL('Scatta foto', 'صوّر بالكاميرا') : 'Scatta foto') + '</button>' +
+   '<button type="button" data-s="gal" style="' + bx + 'background:#1f7a5c;color:#fff">🖼️ ' + (window.bpL ? bpL('Scegli dalla galleria', 'من المعرض أو الواتساب') : 'Scegli dalla galleria') + '</button>' +
    '<button type="button" data-s="x" style="' + bx + 'background:#eee;color:#333;min-height:48px;font-size:16px;margin-bottom:0">Annulla · إلغاء</button></div>';
   document.body.appendChild(sh);
   sh.addEventListener('click', function(e){
