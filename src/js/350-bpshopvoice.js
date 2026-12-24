@@ -31,6 +31,7 @@
   if(outs.length){ var n = Object.keys(cur).filter(function(k){ return cur[k].s === 'In consegna'; }).length; say('Il fattorino è partito' + (outs.length === 1 ? ' per la consegna' + (nm(outs[0].o) ? ' di ' + nm(outs[0].o) : '') : ' con ' + outs.length + ' consegne') + (n > outs.length ? '. In giro ora: ' + n + ' consegne.' : '.')); }
   if(dones.length){ say(dones.length === 1 ? 'Consegna completata' + (nm(dones[0].o) ? ' a ' + nm(dones[0].o) : '') + '.' : dones.length + ' consegne completate.'); }
  }
+ window.__bpSv = {on: function(){ return can() && on(); }, set: function(v){ ls(KEY, v ? '1' : '0'); prev = null; paint(); if(v){ unlocked = true; say('Voce del negozio attiva.'); } else try{ speechSynthesis.cancel(); }catch(e){} }}; /* b38.467: ora si accende da «Avvisi» (414) */
  function paint(){
   var b = $('bpShopVoiceBtn');
   if(!can()){ if(b) b.remove(); return; }

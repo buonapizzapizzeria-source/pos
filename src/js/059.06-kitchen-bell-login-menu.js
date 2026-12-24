@@ -132,6 +132,7 @@ function playOnlineBell(){
 }
 function bpOnlineSpeak(){
  try{
+ if(window.bpAv && window.bpAv.m('web') < 3) return;
  const ss = window.speechSynthesis; if(!ss) return;
  ss.cancel();
  const u = function(){ const x = new SpeechSynthesisUtterance('Ordine online!'); x.lang = 'it-IT'; x.rate = 0.9; x.pitch = 1; x.volume = 1; return x; };
@@ -162,12 +163,13 @@ function bpOnlineAlert(ord){
 window.bpOnlineStop = bpOnlineStop;
 
 function triggerNewOrderNotification(ord){
- try{ if(navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
+ const __q = !!window.bpAv && window.bpAv.m('neu') < 2 && String(ord && ord.source || '').toLowerCase() !== 'online'; /* b38.467: livello scelto in Avvisi */
+ try{ if(!__q && navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
  var __app = el('app');
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
  try{ if(window.bpAppNotify) bpAppNotify(ord); }catch(e){ bpWarn(e); }
  if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
- playOrderChime(false);
+ if(!__q) playOrderChime(false);
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
  el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
  el('liveOrderToast').classList.remove('hidden');

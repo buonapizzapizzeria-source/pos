@@ -421,12 +421,12 @@ try{(function(){
   if(!allowed()||!navigator.onLine)return;
   sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-3*86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
    if(r.error||!r.data)return;var old=seen(),list=r.data.filter(function(x){return old.indexOf(x.id)<0}),el=$('bpCcOnline');
-   if(!list.length){if(el)el.remove();return}
+   if(!list.length||(window.bpAv&&!bpAv.m('comp'))){if(el)el.remove();return}
    if(!el){el=document.createElement('div');el.id='bpCcOnline';el.setAttribute('data-noar','1');document.body.appendChild(el)}
    var x=list[0],rs=reasons.filter(function(y){return y.id===x.reason_id})[0];
    el.innerHTML='<b>🚨 '+L('Reclamo online','شكوى من الزبون')+(list.length>1?' ('+list.length+')':'')+'</b><div>'+(x.order_id?bpOrd(x.order_id):'#—')+(rs?' · '+esc(reasonLabel(rs)):'')+(x.note?' · «'+esc(x.note)+'»':'')+'</div><div class="bpcc-row"><button type="button" data-cc="onopen">'+L('Apri','فتح')+'</button><button type="button" data-cc="onseen">'+L('Visto','تمت الرؤية')+'</button></div>';
    el._ids=list.map(function(y){return y.id});
-   if(list.some(function(y){return !rung[y.id]})){list.forEach(function(y){rung[y.id]=1});beep()}
+   if(list.some(function(y){return !rung[y.id]})){list.forEach(function(y){rung[y.id]=1});if(!window.bpAv||bpAv.m('comp')>1)beep()}
   },function(){});
  }
  function poll(){lastPoll=Date.now();pollPrio();pollHas();pollOnline()}

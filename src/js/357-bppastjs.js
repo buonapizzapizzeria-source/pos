@@ -77,10 +77,10 @@
   var c = document.createElement('div'); c.id = 'bpCallCfg'; c.setAttribute('data-noar', '1'); c.dir = 'rtl';
   c.innerHTML = '<b style="display:block;font-size:17px">📞 المكالمات · Chiamate</b><button type="button" class="secondary" data-k="bp_ct_sound"></button><button type="button" class="secondary" data-k="bp_ct_vib"></button>';
   function paint(){
-   c.querySelector('[data-k="bp_ct_sound"]').textContent = get('bp_ct_sound') === '0' ? '🔕 الصوت مقفول (الجهاز ده)' : '🔔 الصوت شغال (الجهاز ده)';
+   c.querySelector('[data-k="bp_ct_sound"]').textContent = window.bpAv ? '⚙️ إيه يرن وإيه يسكت' : get('bp_ct_sound') === '0' ? '🔕 الصوت مقفول (الجهاز ده)' : '🔔 الصوت شغال (الجهاز ده)';
    c.querySelector('[data-k="bp_ct_vib"]').textContent = get('bp_ct_vib') === '0' ? '📴 الاهتزاز مقفول (الجهاز ده)' : '📳 الاهتزاز شغال (الجهاز ده)';
   }
-  c.addEventListener('click', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-k'); if(!k) return; set(k, get(k) === '0' ? '1' : '0'); paint(); });
+  c.addEventListener('click', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-k'); if(!k) return; if(k === 'bp_ct_sound' && window.bpAv) return bpAv.conf(); set(k, get(k) === '0' ? '1' : '0'); paint(); });
   paint(); host.insertBefore(c, host.firstChild);
   if(window.BP_ROLE === 'manager') aiSelect(c);
  }
