@@ -409,7 +409,7 @@ el('kitchenTab').addEventListener('click', function(e){
  var rows = (st.validOrders || []).filter(function(o){
   return String(o.payment_method || '').toLowerCase().includes('contanti') && normStatus(o.status) !== 'Completato' && !BP_PAID_RE.test(String(o.notes || ''));
  });
- return { n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + Number(o.total || 0); }, 0)) };
+ return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + Number(o.total || 0); }, 0)) };
  }
  function cardOpenBox(c){
  var host = el('csPosExp'); if(!host) return;
@@ -715,6 +715,7 @@ el('kitchenTab').addEventListener('click', function(e){
  renderBanner();
  var cards = el('cassaCards'); if(cards && cards.lastElementChild) cards.lastElementChild.querySelector('.c-val').textContent = euro(c.expected);
  if(doSave && !D.closed) schedule();
+ try{ if(window.bpCsHook) bpCsHook(); }catch(e){ warn(e); } /* b38.479: 426-bpcassa2.js */
  }
  window.csRecalc = function(){
  if(!CS.D || !CS.st || !el('csFloat')) return;
@@ -865,7 +866,7 @@ el('kitchenTab').addEventListener('click', function(e){
  el('detailsModal').classList.remove('hidden');
  };
 
- window.bpCsState = function(){ return CS.D && CS.st ? { date: CS.date, D: CS.D, c: calc() } : null; };
+ window.bpCsState = function(){ return CS.D && CS.st ? { date: CS.date, D: CS.D, c: calc(), st: CS.st, orders: cassaDayOrders, items: cassaDayItems, cloud: CS.cloud } : null; };
 
  /* ---------- render principale (sostituisce quello base) ---------- */
  /* b38.107: niente ridisegno se i dati sono gli stessi, e mai mentre il dito sta scorrendo */
