@@ -516,7 +516,7 @@
  function profitReport(v, afterBox){
  var d = profitData(v); if(!d || !d.rows.length) return;
  var box = document.createElement('div'); box.id = 'bp54Profit'; box.className = 'rp-panel';
- PF.data = d;
+ PF.data = d; v.profit = d; try{ if(window.bpRpHook) bpRpHook('more', v); }catch(e){}
  box.innerHTML = profitHtml(d);
  afterBox.insertAdjacentElement('afterend', box);
  try{ if(window.bp55Rep) window.bp55Rep(v, box); }catch(e){}
@@ -551,6 +551,7 @@
  if(!rows.length && !lp.total){
  return '<div class="rp-panel"><h3>🧮 Costo materie prime ÷ vendite</h3><div class="rp-muted">Nessun dato di costo in questo periodo. Registra gli acquisti collegandoli al magazzino (con prezzo) e inserisci le ricette per vedere consumi e margine.' + (isMgr() ? ' <button type="button" class="blue btn-sm" onclick="bpV38.open()">🍕 Ricette</button>' : '') + '</div></div>';
  }
+ v.cost = {buy: lp.total, used: consCost, cov: covered, valid: valid.length, noCost: noCost, rows: rows}; /* b38.474 */
  var k1 = kp('🧮 Acquisti ÷ vendite', rev > 0 ? pc(lp.total / rev * 100) : '—', '#b54708', '<span>Acquisti collegati ' + euro(lp.total) + ' · vendite ' + euro(rev) + '</span>');
  var k2 = kp('🍕 Costo reale consumato', euro(consCost), '#175cd3', '<span>' + (rev > 0 ? pc(consCost / rev * 100) + ' delle vendite' : '—') + '</span>');
  var k3 = kp('💹 Margine lordo', euro(rev - consCost), '#16794b', '<span>' + (rev > 0 ? pc((rev - consCost) / rev * 100) + ' · vendite − consumo' : '—') + '</span>');

@@ -283,7 +283,7 @@
  try{
  var res = await db.rpc('bp_dashboard', {p_from: r.from, p_to: r.to});
  if(res.error) throw res.error;
- if(my === lastLoad) box.innerHTML = render(res.data || {});
+ if(my === lastLoad){ box.innerHTML = render(res.data || {}); if(window.bpRpHook) safe(function(){ bpRpHook('dash', {mode: r.mode, date: ymd(r.s), d: res.data || {}}); }); }
  }catch(e){
  var raw = JSON.stringify(e || {}) + ' ' + (e && e.message || '');
  if(my === lastLoad) box.innerHTML = /PGRST202|42883|Could not find the function/.test(raw)

@@ -1275,6 +1275,7 @@
  syncControls();
  var seq = ++RP.seq;
  var range = rangeOf(RP.mode, RP.date), prev = prevRangeOf(RP.mode, range);
+ try{ if(window.bpRpHook) bpRpHook('load', {mode: RP.mode, date: RP.date, range: range}); }catch(e){} /* b38.474: 421-bpreport2.js */
  body.innerHTML = '<div class="rp-panel rp-loading">⏳ Caricamento del report…</div>';
 
  var list = [], prevList = [], items = new Map(), local = false;
@@ -1295,9 +1296,12 @@
  if(seq !== RP.seq) return;
 
  RP.view = { mode: RP.mode, date: RP.date, range: range, label: rangeLabel(RP.mode, range), orders: list, items: items, local: local,
- S: compute(list, items, range), P: compute(prevList, new Map(), prev) };
+ S: compute(list, items, range), P: compute(prevList, new Map(), prev), prevList: prevList, prev: prev };
  render(RP.view);
+ try{ if(window.bpRpHook) bpRpHook('view', RP.view); }catch(e){ bpWarn(e); }
  };
+
+ window.bpRpApi = {st: RP, compute: compute, rangeOf: rangeOf, isDeliv: isDeliv, isCash: isCash}; /* b38.474: نفس الحساب للشاشة الجديدة */
 
  /* ---------- stampa & CSV ---------- */
  window.rpPrint = function(){
