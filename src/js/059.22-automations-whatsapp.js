@@ -144,7 +144,7 @@ function onlineSec(){
  '<div class="au-row"><label for="auHo">Aperto dalle / alle</label><span style="display:flex;gap:6px"><input id="auHo" type="time" value="'+O.open+'"><input id="auHc" type="time" value="'+O.close+'"></span></div></div>'+
  (bad?'<div class="au-warn">⚠️ Imposta qui sotto l’indirizzo pubblico: ora il link punta a un indirizzo locale.</div>':
  '<div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap"><img src="'+qr+'" width="110" height="110" alt="QR menu" style="border-radius:8px;background:#fff"><div style="flex:1;min-width:150px"><div style="font-size:12.5px;word-break:break-all;font-weight:700">'+esc(link)+'</div><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="blue btn-sm" id="auCopy">🔗 Copia link</button><button type="button" class="secondary btn-sm" id="auPrint">🖨️ Stampa QR</button></div></div></div>')+
- '<p class="au-note">Il cliente vede il menu, ordina e paga alla consegna. Gli ordini arrivano qui “da confermare” con ✅ Accetta / ❌ Rifiuta. Richiede 03_online_orders.sql.</p></div>';
+ '<p class="au-note" data-noar="1">'+bpL('Il cliente vede il menu, ordina e paga alla consegna. Gli ordini arrivano qui “da confermare” con ✅ Accetta / ❌ Rifiuta.','الزبون بيشوف المنيو ويطلب ويدفع وقت الاستلام. الأوردر بيوصل هنا «مستني تأكيدك»، وتدوس ✅ اقبل أو ❌ ارفض.')+'</p></div>';
 }
 function msgSec(){
  var M=CFG.msg, rows=[['order','🔢 Numero ordine'],['items','🍕 Elenco prodotti'],['time','⏰ Orario consegna / ritiro'],['total','💶 Totale'],['status','📌 Stato dell’ordine'],['link','🌐 Link “Ordina online”'+(CFG.online.on?'':' (ordini online spenti)')],['offers','🎁 Offerte / fedeltà']];
