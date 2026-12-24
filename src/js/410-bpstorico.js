@@ -286,5 +286,6 @@
  (W.bpOrderListAfter = W.bpOrderListAfter || []).push(function(i){ if(i === 'openOrders') setTimeout(dots, 30); });
  var ao = id('allOrders'); if(ao) new MutationObserver(function(){ rows(); paint(); }).observe(ao, {childList: true});
  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab="all"],#bpfBar_storico')) setTimeout(tick, 30); });
+ (window.__bpNow = window.__bpNow || []).push([/^all$/, tick]); /* b38.497: يترسم في نفس لحظة فتح القسم */
  setInterval(tick, 1500); tick();
 })();
