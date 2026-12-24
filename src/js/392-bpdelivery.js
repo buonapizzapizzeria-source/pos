@@ -16,9 +16,9 @@
 
  /* ---------- الاختيارات ---------- */
  function read(){ try{ return JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){ return {}; } }
- function base(){ var old=''; try{ old=localStorage.getItem('bp_car_lang')||''; }catch(e){} var def=''; try{ def=String(TemplateConfig.get('locale.carLang','')||''); }catch(e){} var l=old==='it'||old==='ar'?old:(def==='it'||def==='ar')?def:(role()==='driver'?'it':'ar'); return {screen:l,voice:l,side:1,near:120,moved:1,autostop:1}; }
- function opt(k){ var b=base(), s=read()[me||'_']||{}; for(var x in s) b[x]=s[x]; return k?b[k]:b; }
- function setOpt(k,v){ var a=read(), u=me||'_'; a[u]=a[u]||{}; a[u][k]=v; try{ localStorage.setItem(K,JSON.stringify(a)); if(k==='screen') localStorage.setItem('bp_car_lang',v); }catch(e){} redraw(); }
+ function base(){ var old=''; try{ old=localStorage.getItem('bp_car_lang')||''; }catch(e){} var def=''; try{ def=String(TemplateConfig.get('locale.carLang','')||''); }catch(e){} var l=old==='it'||old==='ar'?old:(def==='it'||def==='ar')?def:(role()==='driver'?'it':'ar'); /* b38.484: الكتابة = لغة البرنامج (السواق ليه اختياره)، والصوت طلياني إلا لو غيّره بإيده */ if(role()!=='driver'&&window.BPAR&&BPAR.isOn) l=BPAR.isOn()?'ar':'it'; return {screen:l,voice:'it',side:1,near:120,moved:1,autostop:1}; }
+ function opt(k){ var b=base(), s=read()[me||'_']||{}; for(var x in s) if(x!=='screen'||role()==='driver') b[x]=s[x]; return k?b[k]:b; }
+ function setOpt(k,v){ if(k==='screen'&&role()!=='driver'){ var lb=$('bpLangBtn'); if(lb&&v!==opt('screen')) lb.click(); redraw(); return; } var a=read(), u=me||'_'; a[u]=a[u]||{}; a[u][k]=v; try{ localStorage.setItem(K,JSON.stringify(a)); if(k==='screen') localStorage.setItem('bp_car_lang',v); }catch(e){} redraw(); }
  function L(it,ar){ return opt('screen')==='it'?it:ar; }
  function device(t,l){
   try{ if(!window.speechSynthesis) return; var ss=speechSynthesis, u=new SpeechSynthesisUtterance(t), re=l==='ar'?/^ar/i:/^it/i, vs=(ss.getVoices&&ss.getVoices())||[];
