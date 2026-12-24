@@ -47,7 +47,7 @@
   var a = items(sec), x = a[idx]; if(!x) return home(); var u = un(x), s = sum(), dn = done(x), c = a.filter(done).length;
   var K = ['1','2','3','4','5','6','7','8','9','.','0','⌫'];
   return head(CAT[sec][0] + ' ' + L(CAT[sec][1], CAT[sec][2]) + ' <small>' + c + ' / ' + a.length + '</small>', true) + bar(c, a.length) +
-   '<div class="cn-o"><div class="cn-i"><h2><bdi>' + E(x.name) + '</bdi></h2><p>' + (dn && !val ? '✓ ' + L('Già contato', 'اتعد قبل كده') + ': <bdi>' + r3(x.stock) + '</bdi> ' + uName(u) : u === 'pz' ? L('Quanti pezzi ci sono?', 'موجود كام حتة؟') : L('Quanto ce n’è?', 'موجود قد إيه؟')) + '</p>' +
+   '<div class="cn-o"><div class="cn-i">' + (window.bpPic && bpPic(x.name) ? '<span class="bpp-b">' + bpPic(x.name) + '</span>' : '') + '<h2><bdi>' + E(x.name) + '</bdi></h2><p>' + (dn && !val ? '✓ ' + L('Già contato', 'اتعد قبل كده') + ': <bdi>' + r3(x.stock) + '</bdi> ' + uName(u) : u === 'pz' ? L('Quanti pezzi ci sono?', 'موجود كام حتة؟') : L('Quanto ce n’è?', 'موجود قد إيه؟')) + '</p>' +
    (u === 'kg' ? '<div class="cn-u"><button type="button" data-cn="kg" class="' + (gr ? '' : 'on') + '">' + uName('kg') + '</button><button type="button" data-cn="gr" class="' + (gr ? 'on' : '') + '">' + uName('g') + '</button></div>' : '') +
    '<div class="cn-v" dir="ltr"><b>' + (val ? E(val) : '–') + '</b><small>' + (gr ? uName('g') : uName(u)) + '</small></div><div class="cn-s">' + (s != null && (gr || val.indexOf('+') >= 0) ? '= <bdi>' + s + '</bdi> ' + uName(u) : '') + '</div>' +
    (warn1 ? '<div class="cn-w">' + warn1 + '</div>' : '') + '</div>' +
