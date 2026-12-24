@@ -41,22 +41,20 @@ try{(function(){
  function ensure(){
   var t=$(TAB);if(t)return t;var app=$('app');if(!app)return null;
   t=document.createElement('div');t.id=TAB;t.className='hidden';
-  t.innerHTML='<div class="cl-h"><h2>📞 Registro chiamate</h2><span class="cl-tools"><button type="button" id="clSet" title="Impostazioni">⚙️</button><button type="button" id="clRefresh" title="Aggiorna">↻</button></span></div>'
-   +'<div id="clSum" data-noar="1"></div>'
-   +'<div class="cl-seg" id="clF"><button type="button" data-f="all" class="on">Tutte</button><button type="button" data-f="noord" class="noord" data-noar="1">⏳ Senza ordine</button><button type="button" data-f="in" class="in">🟢 Risposte</button><button type="button" data-f="missed" class="miss">🔴 Perse</button><button type="button" data-f="out" class="out">📤 Fatte</button></div>'
-   +'<div class="cl-seg" id="clD"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button><button type="button" data-d="30">30 giorni</button></div>'
+  t.setAttribute('data-noar','1');
+  t.innerHTML='<div class="cl-h"><div class="cl-d" id="clD"><button type="button" data-d="1" class="on"></button><button type="button" data-d="7"></button><button type="button" data-d="30"></button></div><button type="button" id="clSet" class="ib">⚙️</button><button type="button" id="clRefresh" class="ib">↻</button></div>'
+   +'<div id="clSum"></div><div class="cl-seg" id="clF">'+['all','noord','missed','in','out'].map(function(k){return '<button type="button" data-f="'+k+'"'+(k==='all'?' class="on"':'')+'></button>'}).join('')+'</div>'
    +'<div id="clList"></div>';
   app.appendChild(t);
   $('clRefresh').onclick=function(){ctxAt=0;load()};
   $('clSet').onclick=openSet;
   t.addEventListener('click',function(e){
-   var f=e.target.closest('#clF button'),d=e.target.closest('#clD button'),o=e.target.closest('#clList [data-a]');
-   var sm=e.target.closest('#clSum button');
-   if(sm){filt=sm.getAttribute('data-sum');[].forEach.call($('clF').children,function(x){x.classList.toggle('on',x.getAttribute('data-f')===filt)});
-    if(days!==1){days=1;[].forEach.call($('clD').children,function(x){x.classList.toggle('on',x.getAttribute('data-d')==='1')});load()}else render();return}
-   if(f){filt=f.getAttribute('data-f');[].forEach.call($('clF').children,function(x){x.classList.toggle('on',x===f)});render()}
+   var f=e.target.closest('#clF button'),d=e.target.closest('#clD button'),o=e.target.closest('#clList [data-a]'),rw=e.target.closest('#clList .cl-row');
+   if(e.target.closest('#clSum [data-sum]')){filt=filt==='do'?'all':'do';render();return}
+   if(f){filt=f.getAttribute('data-f');render()}
    else if(d){days=parseInt(d.getAttribute('data-d'),10)||1;[].forEach.call($('clD').children,function(x){x.classList.toggle('on',x===d)});load()}
    else if(o){try{act(o)}catch(er){console.error(er)}}
+   else if(rw&&!e.target.closest('a,button.bpwc-x,.bpwc-pr'))sheet(rw.getAttribute('data-id'));
   });
   return t;
  }
@@ -67,7 +65,7 @@ try{(function(){
   return o.filter(function(x){return x&&x.p&&x.t>=since}).map(function(x){return{id:'o'+x.t,phone:x.p,called_at:new Date(x.t).toISOString(),status:'outgoing'}});
  }
  /* b38.20: ogni chiamata è collegata a cliente, ordine e reclami; «senza ordine» da seguire */
- var ORD=[],CMP=[],OPEN={},lastHtml='',ctxAt=0,ctxDays=0;
+ var ORD=[],CMP=[],lastHtml='',ctxAt=0,ctxDays=0;
  /* b38.21: impostazioni del registro (condivise tra i dispositivi, campo clset) */
  var DEF={minSec:20,wait:3,hl:true},SETKEY='bp_cl_set';
  function num(v,lo,hi,d){v=parseInt(v,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))}
@@ -122,19 +120,13 @@ try{(function(){
  }
  setInterval(function(){try{if(tabOpen()&&!document.hidden)tick()}catch(e){}},10000);
  function today0(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
- function summary(all,ST,c){
-  var box=$('clSum');if(!box)return;var t0=today0(),tot=0,miss={},no={},late={},seen={};
-  all.forEach(function(r){
-   var t=new Date(r.called_at).getTime();if(t<t0)return;tot++;
-   var k=key(r.phone),st=ST[r.id].st;
-   if(st==='callback')miss[k]=1;
-   if(st==='todo'&&!seen[k]){seen[k]=1;no[k]=1;if(isLate(t,c))late[k]=1}
-  });
-  var nm=Object.keys(miss).length,nn=Object.keys(no).length,nl=Object.keys(late).length;
-  function tile(f,n,lbl,cls){return '<button type="button" data-sum="'+f+'" class="'+cls+'"><strong>'+n+'</strong><span>'+lbl+'</span></button>'}
-  var h=tile('all',tot,L('Oggi','مكالمات اليوم'),'')
-   +tile('missed',nm,L('Perse da fare','فائتة للمتابعة'),nm?'bad':'')
-   +tile('noord',nn,nl?L('Senza ord.','بدون طلب')+' ⚠️'+nl:L('Senza ordine','بدون طلب'),nl?'late':nn?'warn':'');
+ /* فوق: إيه المستني منك، وتحتها 3 أرقام للفترة كلها */
+ function summary(all,ST,LATE,noord){
+  var box=$('clSum');if(!box)return;var miss={},rec=0,ord=0,sec=0,ns=0;
+  all.forEach(function(r){var x=ST[r.id];if(x.st==='callback')miss[key(r.phone)]=1;if(r.status==='answered'){rec++;if(x.lk&&!x.lk.prior)ord++;if(+r.duration_sec>0){sec+=+r.duration_sec;ns++}}});
+  var nm=Object.keys(miss).length,nn=noord.length,n=nm+nn,nl=Object.keys(LATE).length,inc=all.filter(function(r){return r.status!=='outgoing'}).length;
+  var h='<button type="button" data-sum="do" class="'+(n?nl||nm?'bad':'warn':'ok')+(filt==='do'?' on':'')+'"'+(n?'':' disabled')+'><strong>'+(n||'✓')+'</strong><span><b>'+(n?L(n===1?'chiamata da seguire':'chiamate da seguire',n===1?'مكالمة مستنياك':'مكالمات مستنياك'):L('Nessuna chiamata in sospeso','مفيش مكالمة مستنياك'))+'</b>'+(n?'<small>'+[nm?L(nm+' da richiamare',nm+' فايتة ترجع لها'):'',nn?L(nn+' senza ordine',nn+' من غير أوردر')+(nl?' ('+L(nl+' in ritardo',nl+' اتأخرت')+')':''):''].filter(Boolean).join(' · ')+'</small>':'')+'</span>'+(n?'<u>'+(filt==='do'?L('Mostra tutte','رجّع الكل'):L('Vedi','وريني'))+'</u>':'')+'</button>'
+   +(inc?'<p><span><b>'+inc+'</b>'+L('ricevute','جت لك')+'</span><span><b>'+(rec?Math.round(ord/rec*100)+'%':'—')+'</b>'+L('diventate ordini','بقت أوردرات')+'</span><span><b><bdi>'+(ns?mmss(Math.round(sec/ns)):'—')+'</bdi></b>'+L('durata media','متوسط المدة')+'</span></p>':'');
   if(box.getAttribute('data-h')!==h){box.setAttribute('data-h',h);box.innerHTML=h}
  }
  var STS={'Nuovo':['Nuovo','جديد'],'In preparazione':['In preparazione','قيد التحضير'],'Pronto':['Pronto','جاهز'],'In consegna':['In consegna','في الطريق'],'Completato':['Completato','مكتمل'],'Annullato':['Annullato','ملغي']};
@@ -193,39 +185,52 @@ try{(function(){
  function sts(v){var x=STS[v];return x?L(x[0],x[1]):(v||'')}
  function profileOf(k){var f=null;try{customerDirectory.forEach(function(c){if(!f&&key(c.phone)===k)f=c})}catch(e){}return f}
  function btn(a,cls,txt,title){return '<button type="button" data-a="'+a+'" class="'+cls+'" title="'+esc(title||'')+'">'+txt+'</button>'}
+ var LAST=null;
+ function typ(r){return {answered:['in','↙',L('Risposta','رديت')],missed:['miss','✕',L('Persa','فايتة')],outgoing:['out','↗',L('Fatta da noi','إنت اللي كلّمته')],rejected:['ring','⊘',L('Rifiutata','اترفضت')]}[r.status]||(Date.now()-new Date(r.called_at).getTime()<60000?['in','📞',L('Sta chiamando…','بيرن دلوقتي…')]:['ring','…',L('Esito non registrato','مش معروف حصل إيه')])}
+ function dayN(d){var n=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()===n.toDateString()?L('Oggi','النهارده'):d.toDateString()===y.toDateString()?L('Ieri','امبارح'):d.toLocaleDateString(L('it-IT','ar-EG-u-nu-latn'),{weekday:'long',day:'numeric',month:'long'})}
+ function hm(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+ function who(r,x){var p=profileOf(key(r.phone));return (p&&p.name)||(x.lk&&x.lk.o.customer_name)||nameOf(r.phone)||''}
  function card(r,x,ctx,late){
-  var k=key(r.phone),p=profileOf(k),nm=(p&&p.name)||(x.lk&&x.lk.o.customer_name)||nameOf(r.phone),id=String(r.id);
-  var cm=ctx.cmp[k]||[],pend=cm.some(function(c){return c.status==='compensated_pending'&&!c.comp_order_id}),opn=cm.some(function(c){return c.status==='open'});
-  var d=new Date(r.called_at),f=fmt(r.called_at),day=f.replace(/\s*\d{2}:\d{2}$/,''),tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
-  var T={answered:['in','↙',L('Risposta','واردة')],missed:['miss','✕',L('Persa','فائتة')],outgoing:['out','↗',L('Fatta','صادرة')],rejected:['ring','⊘',L('Rifiutata','مرفوضة')]}[r.status]||['ring','…',L('Senza esito','بدون نتيجة')];
-  var badges='';
-  if(p&&p.ordersCount>=3)badges+='<span class="cl-bd rep">★ '+p.ordersCount+'</span>';
-  if(pend)badges+=btn('more','cl-bd gift','🎁 '+L('Compenso','تعويض'));
-  else if(cm.length)badges+=btn('more','cl-bd '+(opn?'cmpo':'cmp'),'⚠️ '+(opn?L('Reclamo','شكوى'):L('Reclami','شكاوى'))+(cm.length>1?' '+cm.length:''));
-  var chip='';
-  if(x.lk)chip=btn('more','cl-chip ord'+(x.lk.prior?' prior':''),(x.lk.prior?'↩ ':'🧾 ')+'#'+x.lk.o.id+' · '+esc(sts(x.lk.o.status)));
-  var t0c=d.getTime(),ag=function(l){return ' · <bdi class="cl-ago" data-t="'+t0c+'"'+(l===undefined?'':' data-l="'+(l?1:0)+'"')+'></bdi>'};
-  if(x.st==='todo')chip='<span class="cl-chip todo'+(late?' late':'')+'"><span>'+(late?'⚠️ ':'⏳ ')+L('Senza ordine','بدون طلب')+ag(ctx.head[r.id]?late:undefined)+'</span></span>';
-  else if(x.st==='info')chip='<span class="cl-chip ok">✓ '+L('Info','استفسار')+'</span>';
-  else if(x.st==='callback')chip='<span class="cl-chip call"><span>'+L('Da richiamare','اتصل به')+ag()+'</span></span>';
-  else if(x.st==='done'&&!x.lk)chip='<span class="cl-chip ok">✓ '+L('Gestita','تمت')+'</span>';
-  var more='';
-  if(OPEN[id]){
-   if(x.lk){var o=x.lk.o;more+='<div>🧾 '+bpOrd(o.id)+' · '+esc(sts(o.status))+' · '+money(o.total)+'</div><div class="cl-xb">'+btn('det','', '👁 '+L('Apri ordine','افتح الطلب'))+'<button type="button" class="bpwc-pb" data-pb="'+esc(r.phone)+'|'+o.id+'">⚠️ '+L('Problema','مشكلة')+'</button></div>'}
-   cm.slice(0,3).forEach(function(c){var dd=new Date(c.created_at);more+='<div>⚠️ '+dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' · '+esc(reasonName(c.reason_id))+(c.order_id?' · '+bpOrd(c.order_id):'')+(c.status==='resolved'?' ✓':'')+'</div>'});
-   more+='<div class="cl-xb">'+btn('cmp','', '⚠️ '+L('Registra reclamo','سجّل شكوى'))+'</div>';
-  }
-  var acts=btn('new','cl-new'+(x.st==='todo'||x.st==='callback'?' go':''),x.st==='todo'||x.st==='callback'?'＋ '+L('Ordine','طلب'):'🧾 '+L('Nuovo ordine','طلب جديد'));
-  if(x.st==='todo')acts+=btn('inq','cl-ok','✓ '+L('Info','استفسار'),L('Chiudi come richiesta di informazioni','إغلاق كاستفسار'));
-  if(x.st==='callback')acts+=btn('cb','cl-ok','✓ '+L('Fatto','تم'));
-  acts+='<a href="tel:'+esc(r.phone)+'" class="cl-ib" title="Chiama">📞</a><button type="button" class="bpwc-btn cl-ib" data-wa="'+esc(r.phone)+'" title="WhatsApp">💬</button>'
-   +btn('more','cl-ib'+(OPEN[id]?' on':''),OPEN[id]?'▴':'⋯',L('Dettagli e reclamo','التفاصيل والشكوى'));
-  return '<div class="cl-row cl2 t-'+T[0]+(r.status==='missed'?' miss':'')+(r.status==='outgoing'?' out':'')+(x.st==='callback'?' bpwc-todo':'')+(late?' cl-late':'')+'" data-id="'+esc(id)+'" data-ph="'+esc(r.phone)+'" data-day="'+esc(day)+'" data-tm="'+tm+'"'+(x.lk?' data-oid="'+x.lk.o.id+'"':'')+'>'
-   +'<div class="cl-dot" aria-hidden="true">'+T[1]+'</div><div class="cl-main">'
-   +'<div class="cl-l1" data-noar="1"><b>'+esc(nm||r.phone)+'</b>'+badges+'</div>'
-   +'<div class="cl-sub" data-noar="1"><span class="cl-when">'+T[2]+' · <bdi>'+esc(f)+'</bdi>'+(mmss(r.duration_sec)?' · <bdi>'+mmss(r.duration_sec)+'</bdi>':'')+'</span>'+chip+'</div>'
-   +(more?'<div class="cl-x" data-noar="1">'+more+'</div>':'')
-   +'</div><div class="cl-act" data-noar="1">'+acts+'</div></div>';
+  var k=key(r.phone),p=profileOf(k),nm=who(r,x),id=String(r.id),cm=ctx.cmp[k]||[],pend=cm.some(function(c){return c.status==='compensated_pending'&&!c.comp_order_id}),opn=cm.some(function(c){return c.status==='open'});
+  var d=new Date(r.called_at),T=typ(r),t0c=d.getTime(),todo=x.st==='todo'||x.st==='callback';
+  var ag=function(l){return ' · <bdi class="cl-ago" data-t="'+t0c+'"'+(l===undefined?'':' data-l="'+(l?1:0)+'"')+'></bdi>'},ch='';
+  if(x.st==='todo')ch='<em class="todo'+(late?' late':'')+'">'+(late?'⚠️ ':'⏳ ')+L('Senza ordine','من غير أوردر')+ag(ctx.head[r.id]?late:undefined)+'</em>';
+  else if(x.st==='callback')ch='<em class="call">'+L('Da richiamare','كلّمه')+ag()+'</em>';
+  else if(x.lk)ch='<em class="ord'+(x.lk.prior?' prior':'')+'">'+(x.lk.prior?'↩ ':'🧾 ')+'<bdi>#'+x.lk.o.id+'</bdi> · '+esc(sts(x.lk.o.status))+'</em>';
+  else if(x.st==='info')ch='<em class="ok">✓ '+L('Solo info','سؤال بس')+'</em>';
+  else if(x.st==='done')ch='<em class="ok">✓ '+L('Gestita','اتصرّفت')+'</em>';
+  if(pend)ch+='<em class="gift">🎁 '+L('Compenso da dare','ليه تعويض')+'</em>';else if(opn)ch+='<em class="cmpo">⚠️ '+L('Reclamo aperto','شكوى مفتوحة')+'</em>';
+  var db=window.bpDebito&&bpDebito(r.phone);if(db)ch+='<em class="cmpo">🕓 '+L('Deve ','عليه ')+'<bdi>'+money(db.tot)+'</bdi></em>';
+  return '<div class="cl-row cl2 t-'+T[0]+(r.status==='missed'?' miss':'')+(x.st==='callback'?' bpwc-todo':'')+(late?' cl-late':'')+'" data-id="'+esc(id)+'" data-ph="'+esc(r.phone)+'" data-day="'+esc(d.toDateString())+'" data-tm="'+hm(d)+'"'+(x.lk?' data-oid="'+x.lk.o.id+'"':'')+' role="button" tabindex="0">'
+   +'<div class="cl-dot" aria-hidden="true">'+T[1]+'</div><div class="cl-main"><strong class="cl-n"><bdi>'+esc(nm||r.phone)+'</bdi>'+(p&&p.ordersCount>=3?' <i>★ '+p.ordersCount+'</i>':'')+'</strong>'
+   +'<small class="cl-sub"><bdi>'+hm(d)+'</bdi> · '+T[2]+(mmss(r.duration_sec)?' · <bdi>'+mmss(r.duration_sec)+'</bdi>':'')+(nm?' · <bdi>'+esc(r.phone)+'</bdi>':'')+'</small>'+(ch?'<div class="cl-ch">'+ch+'</div>':'')+'</div>'
+   +'<div class="cl-go">'+(x.st==='todo'?btn('new','go','＋<small>'+L('Ordine','أوردر')+'</small>',L('Nuovo ordine','أوردر جديد')):'')+'<a href="tel:'+esc(r.phone)+'" class="'+(x.st==='callback'?'go':'')+'" aria-label="'+L('Chiama','اتصل')+'">📞'+(x.st==='callback'?'<small>'+L('Chiama','كلّمه')+'</small>':'')+'</a></div></div>';
+ }
+ /* دوسة على المكالمة = كل حاجة تخصها في شاشة واحدة */
+ function sheet(id){
+  if(!window.bpOrdSheet)return;
+  var get=function(){return LAST&&LAST.all.filter(function(r){return String(r.id)===String(id)})[0]};if(!get())return;
+  var ti=function(a,i,t,s,c){return '<button type="button" class="ti '+(c||'')+'" data-os-a="'+a+'"><i>'+i+'</i><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</button>'};
+  bpOrdSheet.push({v:'x',html:function(){
+   var r=get();if(!r)return ['','<p class="mu">'+L('Chiamata non più in elenco.','المكالمة مش في القايمة دلوقتي.')+'</p>'];
+   var x=LAST.ST[r.id],T=typ(r),nm=who(r,x),k=key(r.phone),d=new Date(r.called_at),cm=LAST.ctx.cmp[k]||[],o=x.lk&&x.lk.o,db=window.bpDebito&&bpDebito(r.phone);
+   var tw=LAST.all.filter(function(y){return key(y.phone)===k&&y.id!==r.id});
+   var b='<div class="cl-big t-'+T[0]+'"><i>'+T[1]+'</i><span><b>'+T[2]+'</b><small>'+dayN(d)+' · <bdi>'+hm(d)+'</bdi>'+(mmss(r.duration_sec)?' · '+L('durata ','المدة ')+'<bdi>'+mmss(r.duration_sec)+'</bdi>':'')+'</small></span></div>';
+   if(x.st==='todo')b+='<button type="button" class="go" data-os-a="cl-new">🛒 '+L('Fai l’ordine','اعمل الأوردر')+'</button><button type="button" class="li" data-os-a="cl-inq"><i>✓</i><span><b>'+L('Era solo una domanda','كان بيسأل بس')+'</b><small>'+L('esce dall’elenco da seguire','تتشال من اللي مستنيينك')+'</small></span></button>';
+   if(x.st==='callback')b+='<a class="go" href="tel:'+esc(r.phone)+'">📞 '+L('Richiamalo','كلّمه دلوقتي')+'</a><button type="button" class="li" data-os-a="cl-cb"><i>✓</i><span><b>'+L('Già richiamato','كلّمته خلاص')+'</b></span></button>';
+   if(o)b+='<button type="button" class="li on" data-os-a="go" data-v="'+o.id+'"><i>🧾</i><span><b><bdi>#'+o.id+'</bdi> · '+esc(sts(o.status))+' · <bdi>'+money(o.total)+'</bdi></b><small>'+(x.lk.prior?L('l’ordine che aveva già','أوردر كان عامله قبل المكالمة'):L('nato da questa chiamata','اتعمل بعد المكالمة دي'))+'</small></span><u>›</u></button>';
+   if(db)b+='<button type="button" class="li w" data-os-a="cl-db"><i>🕓</i><span><b>'+L('Deve ancora ','عليه ')+'<bdi>'+money(db.tot)+'</bdi></b></span><u>›</u></button>';
+   b+='<div class="tg c3">'+(x.st==='todo'?'':ti('cl-new','🛒',L('Nuovo ordine','أوردر جديد')))+(x.st==='callback'?'':'<a class="ti" href="tel:'+esc(r.phone)+'"><i>📞</i><b>'+L('Chiama','اتصل')+'</b></a>')+ti('cl-wa','💬','WhatsApp','','g')+ti('cl-cu','👤',L('Cliente','الزبون'))+ti('cl-rc','⚠️',L('Reclamo','شكوى'),cm.length?String(cm.length):'',cm.some(function(c){return c.status==='open'})?'w':'')+ti('cl-pb','🚩',L('Problema','ملحوظة مشكلة'))+'</div>';
+   if(cm.length)b+='<div class="cd"><h4>'+L('Reclami','شكاويه')+'</h4>'+cm.slice(0,4).map(function(c){return '<p class="mu">⚠️ '+new Date(c.created_at).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' · '+esc(reasonName(c.reason_id)||L('Reclamo','شكوى'))+(c.order_id?' · <bdi>#'+c.order_id+'</bdi>':'')+' · '+(c.status==='open'?L('aperto','مفتوحة'):c.status==='resolved'?L('risolto','اتحلّت'):L('compenso da dare','ليه تعويض'))+'</p>'}).join('')+'</div>';
+   if(tw.length)b+='<div class="cd"><h4>'+L('Altre sue chiamate','مكالماته التانية')+'<span>'+tw.length+'</span></h4>'+tw.slice(0,8).map(function(y){var q=new Date(y.called_at),z=typ(y);return '<p class="mu">'+z[1]+' '+z[2]+' · '+dayN(q)+' <bdi>'+hm(q)+'</bdi></p>'}).join('')+'</div>';
+   return ['<div class="ti0"><b><bdi>'+esc(nm||r.phone)+'</bdi></b><small>'+(nm?'<bdi>'+esc(r.phone)+'</bdi>':L('numero nuovo','رقم جديد'))+'</small></div>',b];
+  },tap:function(a){
+   var r=get();if(!r)return;var x=LAST.ST[r.id],nm=who(r,x),o=x.lk&&x.lk.o;
+   if(a==='cl-new'){bpOrdSheet.close();newOrder(r.phone)}else if(a==='cl-inq')mark('inq',r.phone);else if(a==='cl-cb')mark('cb',r.phone);
+   else if(a==='cl-wa'){if(window.bpWaCompose)bpWaCompose({phone:r.phone,name:nm})}else if(a==='cl-cu')bpOrdSheet.customer(r.phone,nm);
+   else if(a==='cl-rc'){if(window.bpCc)bpCc.open({phone:r.phone,order:o||null})}else if(a==='cl-pb'){if(window.bpProblem)bpProblem(r.phone,nm,o&&o.id)}
+   else if(a==='cl-db')bpDebitoOpen(bpDebito(r.phone).k);else return false;
+  }});
  }
  function newOrder(ph){
   var k=key(ph),m=[];try{customerDirectory.forEach(function(c){if(key(c.phone)===k)m.push(c)})}catch(e){}
@@ -240,23 +245,13 @@ try{(function(){
   var a=window.__bpAuto,k=key(ph);if(!a||!a.kvSet||k.length<6)return;
   if(b)b.disabled=true;
   a.kvSet(field,function(o){o=o||{};var cut=Date.now()-31*864e5;Object.keys(o).forEach(function(x){if(o[x]<cut)delete o[x]});o[k]=Date.now();return o}).then(function(ok){
-   if(!ok){if(b)b.disabled=false;alert(L('Non salvato: controlla la connessione.','لم يُحفظ: تأكد من الإنترنت.'));return}
-   render();
+   if(!ok){if(b)b.disabled=false;alert(L('Non salvato: controlla la connessione.','ما اتحفظش: بص على النت.'));return}
+   render();try{if(window.bpOrdSheet&&bpOrdSheet.top())bpOrdSheet.draw()}catch(e){}
   });
  }
  function act(el){
   var row=el.closest('.cl-row');if(!row)return;
-  var a=el.getAttribute('data-a'),ph=row.getAttribute('data-ph'),id=row.getAttribute('data-id'),oid=+row.getAttribute('data-oid')||0;
-  var o=null;if(oid){try{o=(orders||[]).filter(function(x){return x.id===oid})[0]||null}catch(e){}if(!o)o=ORD.filter(function(x){return x.id===oid})[0]||null}
-  if(a==='new')return newOrder(ph);
-  if(a==='inq')return mark('inq',ph,el);
-  if(a==='cb')return mark('cb',ph,el);
-  if(a==='more'){OPEN[id]=!OPEN[id];return render()}
-  if(a==='cmp'){if(window.bpCc)window.bpCc.open({phone:ph,order:o});return}
-  if(a==='det'&&oid){
-   var c=cl();if(!c)return;
-   c.from('orders').select('*').eq('id',oid).maybeSingle().then(function(q){if(q&&q.data)showDetails(q.data);else if(o)showDetails(o)});
-  }
+  if(el.getAttribute('data-a')==='new')newOrder(row.getAttribute('data-ph'));
  }
  function render(){
   var t=ensure();if(!t)return;
@@ -267,14 +262,21 @@ try{(function(){
   all.forEach(function(r){ST[r.id]=stateOf(r,ctx)});
   /* «senza ordine»: una riga per numero, la più recente */
   recv.forEach(function(r){var k=key(r.phone);if(ST[r.id].st==='todo'&&!seenK[k]){seenK[k]=1;noord.push(r);ctx.head[r.id]=1;if(isLate(new Date(r.called_at).getTime(),C))LATE[r.id]=1}});
-  summary(all,ST,C);
-  var LB={all:'Tutte ('+all.length+')',noord:'⏳ '+L('Senza ordine','بدون طلب')+' ('+noord.length+')','in':L('🟢 Risp.','🟢 واردة')+' ('+recv.length+')',missed:'🔴 Perse ('+missed.length+')',out:'📤 Fatte ('+out.length+')'};
-  var fb=$('clF');if(fb)[].forEach.call(fb.children,function(b){var k=b.getAttribute('data-f');if(LB[k]&&b.textContent!==LB[k])b.textContent=LB[k]});
-  var list=filt==='noord'?noord:filt==='missed'?missed:filt==='in'?recv:filt==='out'?out:all,lb=$('clList');
-  var EM={noord:L('Nessuna chiamata da seguire 👍','لا توجد مكالمات تحتاج متابعة 👍'),missed:'Nessuna chiamata persa 👍','in':'Nessuna chiamata ricevuta con risposta.',out:'Nessuna chiamata fatta dal programma nel periodo. Ogni volta che tocchi 📞 la chiamata viene registrata qui.'};
-  /* le chiamate in ritardo salgono in cima */
-  list=list.filter(function(r){return LATE[r.id]}).concat(list.filter(function(r){return !LATE[r.id]}));
-  var html=list.length?list.map(function(r){return card(r,ST[r.id],ctx,!!LATE[r.id])}).join(''):'<div class="cl-empty">'+(EM[filt]||'Nessuna chiamata nel periodo.')+'</div>';
+  var todo=all.filter(function(r){return ST[r.id].st==='callback'||ctx.head[r.id]}),sk={};todo=todo.filter(function(r){var k=key(r.phone);return sk[k]?false:(sk[k]=1)});
+  if(filt==='do'&&!todo.length)filt='all';LAST={all:all,ST:ST,ctx:ctx};
+  summary(all,ST,LATE,noord);t.dir=L('ltr','rtl');
+  var LB={all:[L('Tutte','الكل'),all.length],noord:['⏳ '+L('Senza ordine','من غير أوردر'),noord.length],missed:['🔴 '+L('Perse','فايتة'),missed.length],'in':['🟢 '+L('Risposte','رديت'),recv.length],out:['📤 '+L('Fatte','إنت كلّمت'),out.length]};
+  [].forEach.call($('clF').children,function(b){var k=b.getAttribute('data-f'),h=LB[k][0]+' <b>'+LB[k][1]+'</b>';b.classList.toggle('on',k===filt);if(b.__h!==h){b.__h=h;b.innerHTML=h}});
+  [].forEach.call($('clD').children,function(b){var n=+b.getAttribute('data-d'),h=n===1?L('Oggi','النهارده'):n===7?L('7 giorni','7 أيام'):L('30 giorni','30 يوم');b.classList.toggle('on',n===days);if(b.textContent!==h)b.textContent=h});
+  $('clSet').setAttribute('aria-label',L('Impostazioni','الإعدادات'));$('clRefresh').setAttribute('aria-label',L('Aggiorna','تحديث'));
+  var sq=$('bpwcSearch'),sp=L('Nome, numero o n° ordine','اسم أو رقم تليفون أو رقم أوردر');if(sq&&sq.placeholder!==sp)sq.placeholder=sp;
+  var list=filt==='do'?todo:filt==='noord'?noord:filt==='missed'?missed:filt==='in'?recv:filt==='out'?out:all,lb=$('clList');
+  var EM={noord:L('Ogni chiamata ha il suo ordine 👍','كل مكالمة ليها أوردر 👍'),missed:L('Nessuna chiamata persa 👍','مفيش ولا مكالمة فايتة 👍'),'in':L('Nessuna chiamata con risposta.','مفيش مكالمات رديت عليها.'),out:L('Quando tocchi 📞 nel programma, la chiamata finisce qui.','أي مكالمة تعملها من زرار 📞 في البرنامج بتتسجّل هنا.')};
+  /* اللي مستنيك فوق (المتأخر الأول)، والباقي بالأيام */
+  var P={};if(filt==='all')todo.forEach(function(r){P[r.id]=1});
+  var top=list.filter(function(r){return P[r.id]||LATE[r.id]}).sort(function(a,b){return (LATE[b.id]?1:0)-(LATE[a.id]?1:0)}),low=list.filter(function(r){return !P[r.id]&&!LATE[r.id]}),dl='';
+  var C1=function(r){return card(r,ST[r.id],ctx,!!LATE[r.id])},hd4=function(x){return '<h4 class="cl-day">'+x+'</h4>'};
+  var html=list.length?(top.length&&low.length&&filt==='all'?hd4('🔔 '+L('Da seguire','مستنياك')):'')+top.map(C1).join('')+low.map(function(r){var n=dayN(new Date(r.called_at)),g=n!==dl&&(days>1||top.length&&filt==='all')?hd4(n):'';dl=n;return g+C1(r)}).join(''):'<div class="cl-empty">'+(EM[filt]||L('Nessuna chiamata in questo periodo.','مفيش مكالمات في الفترة دي.'))+'</div>';
   /* ridisegna solo se cambia qualcosa: la lista non salta sotto il dito */
   var sig=filt+'|'+html;if(sig===lastHtml&&lb.firstElementChild){tick();return}lastHtml=sig;
   lb.innerHTML=html;tick();
@@ -286,9 +288,10 @@ try{(function(){
    var since=days<=1?(function(){var d=new Date();d.setHours(0,0,0,0);return d})():new Date(Date.now()-days*864e5);
    var r=await c.from(TABLE).select('*').gte('called_at',since.toISOString()).order('called_at',{ascending:false}).limit(500);
    if(r.error)throw r.error;DATA=r.data||[];await loadCtx(c,since);render();
-  }catch(e){lastHtml='';var t=ensure(),lb=t&&$('clList');if(lb)lb.innerHTML='<div class="cl-empty">⚠️ Impossibile leggere le chiamate.<br><small>Hai eseguito lo script SQL registro_chiamate.sql?</small></div>'}
+  }catch(e){lastHtml='';var t=ensure(),lb=t&&$('clList');if(lb)lb.innerHTML='<div class="cl-empty">⚠️ '+L('Non riesco a leggere le chiamate. Controlla la rete.','مش قادر أجيب المكالمات. بص على النت.')+'</div>'}
   finally{loading=false}
  }
+ document.addEventListener('bplang',function(){lastHtml='';if(tabOpen())render()});
  window.__bpClRender=function(){try{render()}catch(e){}};
  /* b38.191: la lista «da chiudere» (346) usa la stessa logica del registro */
  window.__bpClCore={merged:merged,stateOf:stateOf,key:key,kv:kv,byKey:byKey,cfg:cfg,newOrder:newOrder,nameOf:nameOf,inq:function(ph){var a=window.__bpAuto,k=key(ph);if(!a||!a.kvSet||k.length<6)return Promise.resolve(false);lateAt=0;return a.kvSet('inq',function(o){o=o||{};var cut=Date.now()-31*864e5;Object.keys(o).forEach(function(x){if(o[x]<cut)delete o[x]});o[k]=Date.now();return o})},refresh:function(){lateAt=0;try{badge();if(tabOpen())load()}catch(e){}}};

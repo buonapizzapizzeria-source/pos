@@ -39,10 +39,10 @@
   endpoint().then(function(ep){
    return rpc('bp_vault_sec_get', {p_endpoint: ep}).then(function(d){
     if(!c.isConnected) return;
-    var fail = function(){ alert('ما اتحفظش. اقفل الخزنة وافتحها تاني.'); redraw(); };
+    var fail = function(){ alert(bpTrS('ما اتحفظش. اقفل الخزنة وافتحها تاني.')); redraw(); };
     c.appendChild(h('div', 'vm', d.devices ? 'أجهزة بتستقبل: ' + d.devices : '⚠️ مفيش جهاز بيستقبل لسه'));
     if(!ep) c.appendChild(h('div', 'vm', 'الجهاز ده مش مفعّل عليه الإشعارات. فعّلها من زرار 📲 فوق، وارجع هنا.'));
-    else c.appendChild(toggle('استقبل على الجهاز ده', d.here, function(v){ rpc('bp_vault_sec_device', {p_endpoint: ep, p_on: v}).then(function(r){ if(!r.ok) alert('فعّل 📲 من جديد على الجهاز ده'); redraw(); }, fail); }));
+    else c.appendChild(toggle('استقبل على الجهاز ده', d.here, function(v){ rpc('bp_vault_sec_device', {p_endpoint: ep, p_on: v}).then(function(r){ if(!r.ok) alert(bpTrS('فعّل 📲 من جديد على الجهاز ده')); redraw(); }, fail); }));
     [['new_device', 'دخول من جهاز جديد'], ['vault_fail', 'كلمة سر خزنة غلط'], ['password', 'تغيير كلمة سر'], ['roles', 'تغيير دور أو صلاحيات']].forEach(function(k){
      c.appendChild(toggle(k[1], d[k[0]], function(v){ rpc('bp_vault_sec_set', {p_key: k[0], p_on: v}).then(redraw, fail); }));
     });
@@ -58,7 +58,7 @@
    if(on.length){
     c.appendChild(h('div', 'vm', '🟢 مفعّل. الكود بيتطلب عند فتح الخزنة.'));
     c.appendChild(btn('btn sec', 'اطفي التحقق بخطوتين', function(){
-     if(!confirm('تطفي التحقق بخطوتين؟')) return;
+     if(!confirm(bpTrS('تطفي التحقق بخطوتين؟'))) return;
      Promise.all(on.map(function(f){ return mfa(sb.auth.mfa.unenroll({factorId: f.id})); })).then(redraw, function(){ err.textContent = 'ما اتطفاش. اقفل الخزنة وافتحها بالكود وجرّب تاني.'; });
     }));
     c.appendChild(err); return;
@@ -78,7 +78,7 @@
      var ok = btn('btn', 'تأكيد التفعيل', function(){
       var code = inp.value.trim(); if(!/^\d{6}$/.test(code)){ err.textContent = 'اكتب الـ6 أرقام'; return; }
       err.textContent = '…';
-      mfa(sb.auth.mfa.challengeAndVerify({factorId: d.id, code: code})).then(function(){ alert('✅ التحقق بخطوتين اتفعّل'); redraw(); }, function(){ inp.value = ''; err.textContent = 'الكود غلط، جرّب الكود الجديد'; });
+      mfa(sb.auth.mfa.challengeAndVerify({factorId: d.id, code: code})).then(function(){ alert(bpTrS('✅ التحقق بخطوتين اتفعّل')); redraw(); }, function(){ inp.value = ''; err.textContent = 'الكود غلط، جرّب الكود الجديد'; });
      });
      [a, h('div', 'vm', 'أو صوّر الـQR من موبايل تاني:'), img, inp, ok].forEach(function(x){ c.insertBefore(x, err); });
     }).catch(function(e){ go.disabled = false; err.textContent = 'ما اتفعّلش: ' + ((e && e.message) || 'مفيش اتصال'); });

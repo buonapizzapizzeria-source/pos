@@ -3073,7 +3073,9 @@
     "css/432-bpbuonicss.css",
     "css/433-bppnsetcss.css",
     "css/434-bpspesecss.css",
-    "css/435-bpsetpagcss.css"
+    "css/435-bpsetpagcss.css",
+    "css/436-bptnrepcss.css",
+    "css/438-bpvaultcss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3198,6 +3200,7 @@
     "js/431-bpvoti.js",
     "js/432-bpbuoni.js",
     "js/434-bpspese.js",
+    "js/437-bptr.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

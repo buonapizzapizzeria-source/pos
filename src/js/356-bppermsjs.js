@@ -76,7 +76,7 @@
     open.disabled = false;
     if(r.error){ alert(why(r.error)); return; }
     editor(r.data || {});
-   }, function(){ open.disabled = false; alert('مفيش اتصال'); });
+   }, function(){ open.disabled = false; alert(bpTrS('مفيش اتصال')); });
   });
   function editor(P){
    var f = el('div', 'margin-top:8px;border-top:1px dashed #ddd6cb;padding-top:8px;display:flex;flex-direction:column;gap:8px'), sel = [];
@@ -116,7 +116,7 @@
    var save = button('حفظ الصلاحيات', 'padding:12px;font-size:15px', function(){
     var v = {}; sel.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s.value === 'true'; });
     extras.forEach(function(s){ if(s.value === '') return; (v[s._i] = v[s._i] || {})[s._a] = s._a === 'on' ? true : Number(s.value); });
-    if(!confirm('تحفظ صلاحيات ' + account + '؟')) return;
+    if(!confirm(bpTrS('تحفظ صلاحيات ') + account + '?')) return;
     save.disabled = true; out.textContent = '…';
     Promise.resolve(sb.rpc('bp_vault_perms_set', {p_email: account, p_perms: v})).then(function(r){
      save.disabled = false;
@@ -143,14 +143,14 @@
   }, function(){});
   s.onchange = function(){
    var n = Number(s.value);
-   if(n && !confirm(account + ': الحد ' + n + '. أي جهاز زيادة (الأقدم) هيخرج دلوقتي. تمام؟')){ s.value = cur; return; }
+   if(n && !confirm(account + bpTrS(': الحد ' + n + '. أي جهاز زيادة (الأقدم) هيخرج دلوقتي. تمام؟'))){ s.value = cur; return; }
    s.disabled = true;
    Promise.resolve(sb.rpc('bp_vault_devlimit_set', {p_email: account, p_n: n})).then(function(r){
     s.disabled = false;
-    if(r.error || !r.data || !r.data.ok){ s.value = cur; alert(r.error ? why(r.error) : 'ما اتحفظش'); return; }
+    if(r.error || !r.data || !r.data.ok){ s.value = cur; alert(r.error ? why(r.error) : bpTrS('ما اتحفظش')); return; }
     cur = s.value;
-    if(r.data.out) alert('خرج ' + r.data.out + ' (خلال دقيقة)');
-   }, function(){ s.disabled = false; s.value = cur; alert('مفيش اتصال'); });
+    if(r.data.out) alert(bpTrS('خرج ' + r.data.out + ' (خلال دقيقة)'));
+   }, function(){ s.disabled = false; s.value = cur; alert(bpTrS('مفيش اتصال')); });
   };
  }
 })();

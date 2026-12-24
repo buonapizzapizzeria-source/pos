@@ -747,12 +747,12 @@ el('kitchenTab').addEventListener('click', function(e){
  recalc(true);
  };
  /* v36: integrazione Acquisti -> uscita di cassa (upsert per riferimento) */
- window.bpCassaSpesa = function(date, ref, amount, reason, note){
+ window.bpCassaSpesa = function(date, ref, amount, reason, note, type){ /* b38.489: type = 'versamento' لتحصيل حساب قديم (174) */
  var D, live = (CS.date === date && CS.D);
  D = live ? CS.D : (allDays()[date] ? Object.assign(emptyDay(), allDays()[date]) : emptyDay());
  if(D.closed) return 'closed';
  D.moves = (D.moves || []).filter(function(m){ return m.ref !== ref; });
- if(amount > 0) D.moves.push({ id: Date.now() + Math.floor(Math.random() * 1000), ref: ref, type: 'spesa', amount: r2(amount), reason: reason || 'Acquisti', note: note || '', ts: new Date().toISOString(), by: 'Acquisti' });
+ if(amount > 0) D.moves.push({ id: Date.now() + Math.floor(Math.random() * 1000), ref: ref, type: type || 'spesa', amount: r2(amount), reason: reason || 'Acquisti', note: note || '', ts: new Date().toISOString(), by: type ? String((el('userEmail') || {}).textContent || '').trim() || '—' : 'Acquisti' });
  if(live){ try{ renderMoves(); recalc(false); }catch(e){ warn(e); } clearTimeout(CS.timer); CS.timer = null; }
  save(date, D);
  return 'ok';

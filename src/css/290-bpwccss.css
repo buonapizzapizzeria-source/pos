@@ -16,18 +16,6 @@
 #bpWc .bpwc-f{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #ead9bf}
 #bpWc .bpwc-f button{min-height:50px;border-radius:14px;border:0;font-weight:900;font-size:16px}
 #bpWc .bpwc-f .go{flex:2;background:#16a34a;color:#fff}#bpWc .bpwc-f .x{flex:1;background:#eee;color:#222}
-#callsTab .bpwc-ord{margin-top:4px;font-size:12.5px;font-weight:800;color:#175cd3;cursor:pointer}
-#callsTab .bpwc-ord.late{color:#b42318}
-#callsTab .bpwc-it{font-weight:600;color:#333;margin-top:2px}
-#callsTab .bpwc-tag{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:900}
-#callsTab .bpwc-tag .ok{color:#16794b}#callsTab .bpwc-tag .todo{color:#b42318}
-#callsTab .bpwc-cb{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid #16794b;background:#fff;color:#16794b;font-weight:900;font-size:12.5px}
-#callsTab .cl-row.bpwc-todo{box-shadow:0 0 0 2px #f04438 inset}
-#callsTab .bpwc-sw{margin:6px 0}
-#callsTab .bpwc-sw input{width:100%;min-height:44px;border-radius:12px;border:1.5px solid #d0d5dd;padding:0 12px;font-size:16px;box-sizing:border-box}
-#callsTab .bpwc-x{margin-top:4px;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #175cd3;background:#fff;color:#175cd3;font-weight:900;font-size:12.5px}
-#callsTab .cl-row.bpwc-sub{margin-inline-start:18px;opacity:.85}
-#callsTab .cl-main b{cursor:pointer;text-decoration:underline dotted}
 #bpWp{position:fixed;inset:0;z-index:2147483300;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,10,3,.6);font-family:inherit}
 #bpWp .bpwc-box{width:min(100%,560px);max-height:92vh;display:flex;flex-direction:column;background:#fffaf3;color:#1d1209;border-radius:22px 22px 0 0;overflow:hidden}
 @media(min-width:700px){#bpWp{align-items:center}#bpWp .bpwc-box{border-radius:22px}}
@@ -55,8 +43,5 @@
 #bpWq .bpwc-f{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #ead9bf}
 #bpWq .bpwc-f button{min-height:50px;border-radius:14px;border:0;font-weight:900;font-size:16px}
 #bpWq .bpwc-f .go{flex:2;background:#16a34a;color:#fff}#bpWq .bpwc-f .x{flex:1;background:#eee;color:#222}
-#callsTab .bpwc-pb{margin-inline-start:6px;min-height:30px;padding:0 10px;border-radius:999px;border:1.5px solid #b54708;background:#fff;color:#b54708;font-weight:900;font-size:12px}
-#callsTab .bpwc-pr{margin-top:4px;font-size:12.5px;font-weight:800;color:#b54708}
-#callsTab .bpwc-pr>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
-#callsTab .bpwc-pr button,#bpWp .bpwp-rs{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #16794b;background:#fff;color:#16794b;font-weight:900;font-size:12.5px}
+#bpWp .bpwp-rs{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #16794b;background:#fff;color:#16794b;font-weight:900;font-size:12.5px}
 #bpWp .bpwp-pb{margin-top:8px;min-height:44px;border-radius:12px;border:1.5px solid #b54708;background:#fff;color:#b54708;font-weight:900;font-size:15px}

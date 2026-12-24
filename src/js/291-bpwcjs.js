@@ -236,7 +236,7 @@ try{(function(){
  function ensureSearch(){
   var list=$('clList'); if(!list||$('bpwcSearch')) return;
   var w=document.createElement('div'); w.className='bpwc-sw';
-  w.innerHTML='<input id="bpwcSearch" type="search" placeholder="🔍 Nome, numero o #ordine" autocomplete="off">';
+  w.innerHTML='<input id="bpwcSearch" type="search" placeholder="'+(window.bpL?bpL('Nome, numero o n° ordine','اسم أو رقم تليفون أو رقم أوردر'):'')+'" autocomplete="off">';
   list.parentNode.insertBefore(w,list);
   w.firstChild.addEventListener('input',function(e){QV=String(e.target.value||'').trim().toLowerCase();refine()});
  }
@@ -264,7 +264,7 @@ try{(function(){
    }else if(g.length>1){
     if(r!==head){ hide=!OPENG[gk]; if(badge) badge.remove() }
     else{
-     var miss=g.filter(function(x){return x._bi.miss}).length,h='×'+g.length+(miss?' · '+miss+' perse':'')+(OPENG[gk]?' ▴':' ▾');
+     var miss=g.filter(function(x){return x._bi.miss}).length,h=(window.bpL?bpL(g.length+' chiamate',g.length+' مكالمات'):'×'+g.length)+(miss?' · '+miss+(window.bpL?bpL(' perse',' فايتة'):' perse'):'')+(OPENG[gk]?' ▴':' ▾');
      if(!badge){ badge=document.createElement('button'); badge.type='button'; badge.className='bpwc-x'; var mn=r.querySelector('.cl-main'); if(mn) mn.appendChild(badge) }
      badge.setAttribute('data-g',gk); if(badge.textContent!==h) badge.textContent=h;
     }
@@ -274,7 +274,7 @@ try{(function(){
    if(!hide) shown++;
   });
   var em=$('bpwcEmpty');
-  if(QV&&!shown&&rows.length){ if(!em){ em=document.createElement('div'); em.id='bpwcEmpty'; em.className='cl-empty'; em.textContent='Nessun risultato'; list.appendChild(em) } }
+  if(QV&&!shown&&rows.length){ if(!em){ em=document.createElement('div'); em.id='bpwcEmpty'; em.className='cl-empty'; em.textContent=window.bpL?bpL('Nessun risultato','مفيش نتيجة'):'Nessun risultato'; list.appendChild(em) } }
   else if(em) em.remove();
  }
 
@@ -364,10 +364,7 @@ try{(function(){
    if(pr.getAttribute('data-h')!==h){ pr.setAttribute('data-h',h); pr.innerHTML=h }
   });
   ensureSearch(); refine();
-  /* le perse non gestite in cima */
-  var todo=rows.filter(function(r){return r.classList.contains('bpwc-todo')&&r.style.display!=='none'});
-  var ref=list.firstElementChild;
-  todo.forEach(function(r){ if(r!==ref){ list.insertBefore(r,ref) } else { ref=r.nextElementSibling } });
+  /* b38.489: الترتيب كله من 280 */
  }
  async function showItems(el,o){
   var box=el.querySelector('.bpwc-it'); if(!box) return;
