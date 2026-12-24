@@ -396,6 +396,9 @@
   var P=buildPlan(); updateBadge(P); paintCard(P);
   var box=$('bpPn'); if(!box || !openFlag) return;
   var C=P.C, sc=box.scrollTop, hadSet=($('bpPnSet')&&$('bpPnSet').open);
+  /* b38.480: الشكل الجديد من 427-bppiano2.js (لو رجّع null = القديم) */
+  var nv=null; if(window.bpPnView){ try{ nv=bpPnView(P); }catch(e){ console.warn('[bpPiano] vista',e); } }
+  box.classList.toggle('p2',nv!=null);
   var due=P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; });
   var h='<div class="pn-top"><b>🧭 Piano<small> · خطة الشغل</small></b><span class="pn-clk">'+hm(P.now)+'</span><button class="pn-rain" data-a="help" title="Guida · دليل">❓</button><button class="pn-rain'+(C.rain?' on':'')+'" data-a="rain">🌧 '+(C.rain?'ON':'OFF')+'</button><button class="pn-x" data-a="close">✕</button></div>';
   var dn=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][new Date().getDay()];
@@ -422,6 +425,7 @@
   if(P.batches.length){ P.batches.slice(0,8).forEach(function(b){ var over=b.slots>b.cap; h+='<div class="pn-row" style="grid-template-columns:62px 1fr auto"><div class="pn-t">'+b.t+'</div><div>'+b.list.map(function(r){ return '<span class="pn-chip">#'+esc(r.id)+' '+esc(itemsTxt(r))+'</span>'; }).join('')+'</div><div class="pn-chip '+(over?'r':'g')+'">'+Math.round(b.slots*10)/10+'/'+b.cap+'</div></div>'; }); }
   else h+='<div class="pn-sub">Nessuna infornata pianificata.</div>';
   h+='</div>';
+    if(nv!=null) h=nv;
     h+='<div id="bpPnSheet" class="pn-sheet'+(setOpen?' on':'')+'"><div class="pn-sheet-in"><div class="pn-sheet-h"><button class="pn-back" data-a="setclose">‹ Indietro · رجوع</button><b>⚙️ Impostazioni piano · إعدادات الخطة</b><button class="pn-x" data-a="setclose">✕</button></div>'+settingsHtml(C,P)+'<div class="pn-sheet-ft"><button class="pn-done" data-a="setclose">✔ Fatto · تم</button></div></div></div>';
   var _key=h.replace(/<span class="pn-clk">[^<]*<\/span>/,'');
   if(box.__key===_key && box.firstChild){ var _c=box.querySelector('.pn-clk'); if(_c) _c.textContent=hm(P.now); return; }
@@ -516,5 +520,6 @@
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };
  window.bpPiano={open:openPn,close:closePn,plan:buildPlan,cfg:cfg};
+ window.bpPnApi={hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; }};
 })();
 

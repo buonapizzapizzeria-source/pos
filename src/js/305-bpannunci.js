@@ -298,5 +298,5 @@
  }
  setInterval(function(){ try{ check(false); checkC(false); }catch(e){ console.warn('[annunci]', e); } }, 10000);
  if(anyOn()) setTimeout(function(){ check(true); if(ST.c) checkC(true); wake(); }, 4000);
- window.bpAnnunci = {on: function(){ setOn(true); }, off: function(){ setOn(false); }, test: testAnn, cfg: openCfg};
+ window.bpAnnunci = {isOn: function(){ return !!on; }, on: function(){ setOn(true); }, off: function(){ setOn(false); }, test: testAnn, cfg: openCfg};
 })();
