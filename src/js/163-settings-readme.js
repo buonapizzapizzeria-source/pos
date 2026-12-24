@@ -88,8 +88,9 @@
   if(!g){var d=c.querySelector('.bp-set-desc'),h=c.querySelector('h3');g={ic:'📖',t:h?h.textContent.trim():'Readme',sub:'',what:d?esc(d.textContent.trim()):'قسم من الإعدادات.',steps:['اضبط الخيارات المتاحة في القسم، وبعدين اضغط زر الحفظ لو موجود.'],it:{t:h?h.textContent.trim():'Readme',sub:'',what:d?esc(d.textContent.trim()):'Una sezione delle Impostazioni.',steps:['Regola le opzioni disponibili nella sezione, poi premi il pulsante di salvataggio se presente.']}};}
   show(g,col);
  }
- function lang(){try{return localStorage.getItem('bpRmLang')==='it'?'it':'ar';}catch(e){return 'ar';}}
- function setLang(l){try{localStorage.setItem('bpRmLang',l);}catch(e){}}
+ var LG='';document.addEventListener('bplang',function(){LG='';}); /* b38.485: الدليل بلغة البرنامج، والزرار جوّاه للمرة دي بس */
+ function lang(){return LG||(window.bpL?bpL('it','ar'):'it');}
+ function setLang(l){LG=l;}
  var LB={ar:{what:'ما فائدة هذا القسم؟',steps:'كيف تستخدمه خطوة بخطوة',tip:'نصيحة',warn:'انتبه',ok:'فهمت · Ho capito ✔'},it:{what:'A cosa serve questa sezione?',steps:'Come si usa, passo dopo passo',tip:'Consiglio',warn:'Attenzione',ok:'Ho capito ✔'}};
  function show(g,col){
   col=col||g.col||'#7c3aed';
@@ -114,7 +115,7 @@
  function mount(){
   document.querySelectorAll('#settingsTab .bp-set-card').forEach(function(c){
    if(c.querySelector(':scope>.bp-rm'))return;
-   var b=document.createElement('button');b.type='button';b.className='bp-rm';b.innerHTML='📖 Readme';b.title='دليل استخدام القسم';
+   var b=document.createElement('button');b.type='button';b.className='bp-rm';b.innerHTML='📖 Readme';b.title=window.bpL?bpL('Guida di questa sezione','دليل استخدام القسم'):'Guida';
    b.onclick=function(e){e.stopPropagation();open(c);};
    c.insertBefore(b,c.firstChild);
   });

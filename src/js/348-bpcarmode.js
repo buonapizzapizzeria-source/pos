@@ -222,7 +222,7 @@
  function paintBtn(){
   var b = $('bpCarBtn');
   if(!canCar() || $('bpCarScr')){ if(b) b.remove(); return; }
-  if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = 'وضع العربية'; b.onclick = openScr; document.body.appendChild(b); }
+  if(!b){ b = document.createElement('button'); b.id = 'bpCarBtn'; b.type = 'button'; b.className = 'no-print'; b.setAttribute('data-noar', '1'); b.textContent = '🚗'; b.title = window.bpL ? bpL('Modalità auto', 'وضع العربية') : 'Modalità auto'; b.onclick = openScr; document.body.appendChild(b); }
  }
  var st = document.createElement('style');
  st.textContent = '#bpCarScr .cm-l{padding-bottom:40px}#bpCarScr .cm-bag{margin:8px 0;border:3px solid #fff;border-radius:12px;overflow:hidden}#bpCarScr .cm-bh{background:#fff;color:#0b1220;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0}#bpCarScr .cm-bt{font-size:19px;font-weight:950;line-height:1.35;text-align:center;padding:6px 8px}#bpCarScr .cm-bag.ok{border-color:#12b76a;background:#12b76a22}#bpCarScr .cm-bag.ok .cm-bh{background:#12b76a;color:#fff}#bpCarScr .cm-bs{text-align:center;font-size:12px;color:#98a2b3;padding:0 8px 6px}#bpCarScr .cm-note2{margin:6px 0;padding:8px 10px;border-radius:12px;background:#fef0c7;color:#7a2e0e;font-weight:900;font-size:17px;border:2px solid #f79009}#bpCarScr .cm-it{font-size:13px;color:#98a2b3}' +

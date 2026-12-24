@@ -98,7 +98,7 @@ function build(){
     var t = e.target;
     if(t === ov || t.closest('.g-x')){ close(); return; }
     if(t.closest('.g-secbtn')){ navOpen(!ov.querySelector('.g-box').classList.contains('nav-open')); return; }
-    var l = t.closest('[data-l]'); if(l){ lang = l.getAttribute('data-l'); try{ localStorage.setItem(LK, lang); }catch(x){} render(); return; }
+    var l = t.closest('[data-l]'); if(l){ lang = l.getAttribute('data-l'); render(); return; }
     var tb = t.closest('.g-tbtn'); if(tb){ var wrap = tb.closest('.g-tabs'), ix = tb.getAttribute('data-i'); [].forEach.call(wrap.children[0].children, function(x){ x.classList.toggle('on', x === tb); }); [].forEach.call(wrap.children[1].children, function(pn){ pn.hidden = pn.getAttribute('data-i') !== ix; }); return; }
     var g = t.closest('[data-gs]'); if(g){ e.preventDefault(); var hadQ = !!q; q = ''; ov.querySelector('.g-q').value = ''; if(hadQ) render(); navOpen(false); scrollTo(g.getAttribute('data-gs')); return; }
     var go = t.closest('[data-gotab]'); if(go){ var tab = go.getAttribute('data-gotab'); close(); try{ if(typeof switchTab === 'function') switchTab(tab); }catch(x){} }
@@ -139,6 +139,7 @@ function vpHold(on){
   }catch(e){}
 }
 function open(id){
+  if(window.bpL) lang = bpL('it', 'ar'); /* b38.485: لغة البرنامج، والزرار جوّاه للمرة دي */
   build(); vpHold(true); q = ''; ov.querySelector('.g-q').value = ''; navOpen(false); curSec = null; render(); ov.hidden = false; document.body.style.overflow = 'hidden';
   try{ localStorage.setItem(SK, D.version); }catch(e){}
   setTimeout(function(){ scrollTo(id, 1); }, 80); fab();
@@ -164,9 +165,9 @@ function settingsCard(){
   var grid = document.querySelector('#settingsTab .bp-set-grid');
   if(!grid || document.getElementById('bpGuideCard')) return;
   var c = document.createElement('div'); c.id = 'bpGuideCard'; c.className = 'bp-set-card'; c.setAttribute('data-noar', ''); c.style.borderTopColor = '#175cd3';
-  c.innerHTML = '<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">📖</span><h3>Guida · دليل الاستخدام</h3></div>' +
-    '<p class="bp-set-desc">Spiegazione completa di ogni sezione, in italiano e arabo. · شرح كامل لكل قسم بالعربي والإيطالي.</p>' +
-    '<button type="button" class="blue" id="bpGuideOpenBtn">📖 Apri la guida · افتح الدليل</button>';
+  c.innerHTML = '<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">📖</span><h3>' + (window.bpL ? bpL('Guida', 'دليل الاستخدام') : 'Guida') + '</h3></div>' +
+    '<p class="bp-set-desc">' + (window.bpL ? bpL('Spiegazione completa di ogni sezione.', 'شرح كامل لكل قسم.') : '') + '</p>' +
+    '<button type="button" class="blue" id="bpGuideOpenBtn">📖 ' + (window.bpL ? bpL('Apri la guida', 'افتح الدليل') : 'Apri la guida') + '</button>';
   grid.insertBefore(c, grid.firstChild);
   c.querySelector('#bpGuideOpenBtn').addEventListener('click', function(){ open('start'); });
 }

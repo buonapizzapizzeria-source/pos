@@ -123,7 +123,7 @@
   o.querySelector('.eo-day').textContent = nice(S.day);
   if(!S.loaded){ bd.innerHTML = '<div class="eo-wait"><div class="eo-spin"></div>Preparo la serata…</div>'; return; }
   var dough = doughItems(), saved = closings()[S.day];
-  h += '<p class="eo-hello">Respira 😌 — pochi numeri e hai finito.<br><small dir="rtl" class="bp-arh">خدّ نفس، كام رقم وخلصت.</small></p>';
+  h += '<p class="eo-hello">' + (window.bpL ? bpL('Respira 😌 pochi numeri e hai finito.', 'خدّ نفس 😌 كام رقم وخلصت.') : 'Respira 😌') + '</p>';
   if(isPartial(saved)) h += '<div class="eo-note ok">☀️ Conta del mattino salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Stasera conta i rimasti e salva la chiusura.</div>';
   else if(saved) h += '<div class="eo-note">✅ Chiusura già salvata (' + X(new Date(saved.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})) + '). Puoi correggere e salvare di nuovo.</div>';
   try{ if(localStorage.getItem('bp_eod_draft_' + S.day)) h += '<div class="eo-note">📝 Bozza salvata in automatico: i tuoi numeri restano anche se esci. Premi «Salva chiusura» per aggiornare il magazzino.</div>'; }catch(e){}

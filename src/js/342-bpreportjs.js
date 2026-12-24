@@ -715,7 +715,7 @@
   if(!g || c){ if(c) c.style.display = role() === 'manager' ? '' : 'none'; return; }
   if(role() !== 'manager') return;
   c = document.createElement('div'); c.id = 'bpRepCard'; c.className = 'bp-set-card'; c.setAttribute('data-noar', '1'); c.style.borderTopColor = '#1e7f4f';
-  c.innerHTML = '<h3>📊 التقارير واليوميات</h3><button type="button" data-r="build">🎛️ صمّم تقريرك (Excel)</button><button type="button" data-r="att">👷 سجّل يوميات النهارده</button>';
+  c.innerHTML = '<h3>📊 ' + bpL('Report e presenze', 'التقارير واليوميات') + '</h3><button type="button" data-r="build">🎛️ ' + bpL('Componi il tuo report (Excel)', 'صمّم تقريرك (Excel)') + '</button><button type="button" data-r="att">👷 ' + bpL('Segna le presenze di oggi', 'سجّل يوميات النهارده') + '</button>';
   c.addEventListener('click', function(e){ var t = e.target.closest ? e.target.closest('[data-r]') : null; if(t) window.bpReportOpen(t.getAttribute('data-r')); });
   g.appendChild(c);
  }

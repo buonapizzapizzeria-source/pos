@@ -67,7 +67,7 @@
    return '<div class="c g' + (sel[o.id] ? '' : ' off') + '" data-id="' + esc(String(o.id)) + '"><label class="top"><span><input type="checkbox" data-sel="1"' + (sel[o.id] ? ' checked' : '') + '> ' + label(o) + '</span><strong>' + euro(o.total) + '</strong></label>'
     + '<p>' + (who9(o) ? '👤 <b>' + esc(who9(o).split('@')[0]) + '</b> · ' : '') + esc(o.delivery_address || o.address || '') + '</p>'
     + (lock ? '<p><b>' + (kind(o) === 'app' ? '📲 ' + L('Pagato in app', 'مدفوع من التطبيق') : '✅ ' + L('Già pagato', 'مدفوع خلاص') + ' · ' + payName(kind(o))) + '</b></p>'
-      : '<div class="pm"><button type="button" data-k="cash" class="' + (k === 'cash' ? 'on' : '') + '">💶 CONTANTI</button><button type="button" data-k="card" class="' + (k === 'card' ? 'on' : '') + '">💳 CARTA</button>' + (kind(o) === 'due' ? '<button type="button" data-k="due" class="' + (k === 'due' ? 'on' : '') + '">🕓 ' + L('Non paga', 'لسه') + '</button>' : '') + '</div>')
+      : '<div class="pm"><button type="button" data-k="cash" class="' + (k === 'cash' ? 'on' : '') + '">💶 ' + (window.bpL ? bpL('CONTANTI', 'نقدي') : 'CONTANTI') + '</button><button type="button" data-k="card" class="' + (k === 'card' ? 'on' : '') + '">💳 ' + (window.bpL ? bpL('CARTA', 'بطاقة') : 'CARTA') + '</button>' + (kind(o) === 'due' ? '<button type="button" data-k="due" class="' + (k === 'due' ? 'on' : '') + '">🕓 ' + L('Non paga', 'لسه') + '</button>' : '') + '</div>')
     + '</div>';
   }
   function draw(){

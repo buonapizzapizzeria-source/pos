@@ -51,6 +51,13 @@
    if(hv.error) throw new Error('driver_handovers: ' + (hv.error.message || hv.error));
    var got = {};
    (hv.data || []).forEach(function(h){ var d = String(h.driver || '').toLowerCase() || '—'; (got[d] = got[d] || []).push(h); if(!per[d]) per[d] = {n: 0, open: 0, cash: 0, cashOpen: 0, card: 0, app: 0, due: 0, dueN: 0, tot: 0}; });
+   /* b38.485: اليوم اللي خلص = اتورد لوحده، إلا لو كتبت بإيدك مبلغ أقل. واللي قبل «ops.drvSettledUntil» (إعدادات الفرع) اتورد كله */
+   var cut = 0; try{ cut = +new Date(window.TemplateConfig.get('ops.drvSettledUntil', '') || 0) || 0; }catch(e){} var past = day < workDay();
+   Object.keys(per).forEach(function(k){
+    var h = got[k] || [], rec = h.reduce(function(a, x){ return a + Number(x.amount || 0); }, 0), old = 0;
+    orders.forEach(function(o){ if(+new Date(o.created_at) <= cut && st(o) === 'Completato' && kind(o) === 'cash' && (String(o.route_driver || ev[o.id] || '').toLowerCase() || '—') === k) old += Number(o.total) || 0; });
+    var want = past && !h.length ? per[k].cash : old, add = Math.round((want - rec) * 100) / 100; if(add > 0) (got[k] = h).push({id: '', auto: 1, driver: k, amount: add});
+   });
    var keys = Object.keys(per).sort(function(a, b){ return per[b].n - per[a].n; });
    return {per: per, got: got, keys: keys};
  }
@@ -69,9 +76,9 @@
      '<div class="ds-big">💵 ' + LL('Contanti da riconsegnare', 'كاش المفروض يسلّمه') + ' <b>' + X(eur(p.cash)) + '</b></div>' +
      '<div class="ds-sub">' + LL('Carta ', 'بطاقة ') + X(eur(p.card)) + LL(' · App ', ' · تطبيقات ') + X(eur(p.app)) + (p.dueN ? ' · <i>' + LL('Da pagare ', 'لسه ما اتدفعش ') + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
      (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + LL(' ancora in corso', ' لسه في الطريق') + (p.cashOpen ? LL(' · contanti previsti ', ' · كاش متوقع ') + X(eur(p.cashOpen)) : '') + '</div>' : '') +
-     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2" data-amt="' + X(h.amount) + '" data-drv="' + X(h.driver || '') + '"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="' + LL('Annulla', 'تراجع') + '">↩️ ' + LL('Annulla', 'تراجع') + '</button></div>'; }).join('') +
+     hs.map(function(h){ if(h.auto) return '<div class="ds-h2"><span>✅ ' + LL('Riconsegnati (automatico)', 'اتورّد لوحده') + ' · <b>' + X(eur(h.amount)) + '</b></span></div>'; var t = new Date(h.created_at); return '<div class="ds-h2" data-amt="' + X(h.amount) + '" data-drv="' + X(h.driver || '') + '"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="' + LL('Annulla', 'تراجع') + '">↩️ ' + LL('Annulla', 'تراجع') + '</button></div>'; }).join('') +
      '<div class="ds-left ' + (left > 0 ? 'ds-bad' : 'ds-okc') + '">' + (left > 0 ? LL('Mancano ', 'فاضل عليه ') + X(eur(left)) : left < 0 ? LL('In più ', 'زيادة ليه ') + X(eur(-left)) : (rec > 0 ? LL('Tutto riconsegnato ✅', 'سلّم كله ✅') : LL('Ancora niente', 'لسه مفيش'))) + LL(' · ricevuti ', ' · استلمت ') + X(eur(rec)) + '</div>' +
-     '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ ' + LL('Ricevuto', 'استلمت منه') + '</button></div></div>';
+     '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0) || (hs.some(function(h){ return h.auto; }) ? p.cash : 0)) + '">' + (hs.some(function(h){ return h.auto; }) ? '✏️ ' + LL('Ha dato meno? Scrivi quanto', 'سلّم أقل؟ اكتب كام') : '＋ ' + LL('Ricevuto', 'استلمت منه')) + '</button></div></div>';
    }).join('') + '<div class="ds-tot">' + LL('Da riconsegnare', 'المفروض') + ' <b>' + X(eur(sum.cash)) + '</b> · ' + LL('ricevuti', 'استلمت') + ' <b>' + X(eur(sum.got)) + '</b> · ' + LL('restano', 'الباقي') + ' <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
    '<div class="ds-note">' + LL('Ogni «Ricevuto» è una consegna di contanti: puoi farne più d’una al giorno. Carta e App non contano.', 'كل «استلمت منه» = مرة سلّم فيها كاش، وممكن أكتر من مرة في اليوم. البطاقة والتطبيقات مش محسوبين.') + '</div>';
    try{ var ss = document.getElementById('bpDsSum'); if(ss) ss.textContent = '· ' + eur(Math.max(sum.cash - sum.got, 0)) + LL(' da riconsegnare', ' لسه ما اتسلمش'); }catch(e){}

@@ -180,8 +180,8 @@
   [].slice.call(f.querySelectorAll('.mic-btn')).forEach(function(n){ if(!n.hasAttribute('data-bpaddr')) n.remove(); });
   inp.setAttribute('data-bpmic', '1'); inp.setAttribute('data-bpaddr', '1'); inp.classList.remove('has-mic'); inp.classList.add('has-mic2');
   var b = document.createElement('button'); b.type = 'button'; b.className = 'mic-btn'; b.setAttribute('data-bpaddr', '1'); b.textContent = '🎤';
-  b.title = 'Indirizzo a voce (italiano) · إملاء العنوان بالإيطالي'; b.setAttribute('aria-label', b.title);
-  var x = document.createElement('button'); x.type = 'button'; x.className = 'mic-btn clr'; x.setAttribute('data-bpaddr', '1'); x.textContent = '✖'; x.title = 'Cancella · مسح';
+  b.title = (window.bpL ? bpL('Indirizzo a voce (italiano)', 'إملاء العنوان بالإيطالي') : 'Indirizzo a voce (italiano)'); b.setAttribute('aria-label', b.title);
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'mic-btn clr'; x.setAttribute('data-bpaddr', '1'); x.textContent = '✖'; x.title = (window.bpL ? bpL('Cancella', 'امسح') : 'Cancella');
   var rec = null;
   b.onclick = function(){
    if(rec){ try{ rec.stop(); }catch(e){ console.warn(e); } return; }

@@ -10,7 +10,8 @@ B38275["bozza salvata in automatico: i tuoi numeri restano anche se esci. premi 
 Object.keys(B38275).forEach(function(k){ if(!(k in D)) D[k] = B38275[k]; });
 function ORD(n){ n = +n; return n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : (n >= 3 && n <= 10) ? n + ' طلبات' : n + ' طلبًا'; }
 function CT(x){ return x === 'Seriale' ? 'تسلسلي' : x; }
-window.bpL = function(it, ar){ try{ return (window.BPAR && BPAR.isOn && BPAR.isOn()) ? ar : it; }catch(e){ return it; } }; /* b38.15: testo in una sola lingua (IT/AR) */
+var PAR = Object.create(null), PIT = Object.create(null); /* b38.485: كل جملة اتقالت باللغتين بتتحفظ، عشان اللي اترسم قبل قلب اللغة يتقلب معاها */
+window.bpL = function(it, ar){ try{ if(typeof it === 'string' && PIT[it] !== ar && typeof ar === 'string' && it !== ar && it.length < 260 && it.indexOf('<') < 0){ PIT[it] = ar; PAR[ar] = it; } return (window.BPAR && BPAR.isOn && BPAR.isOn()) ? ar : it; }catch(e){ return it; } }; /* b38.15: testo in una sola lingua (IT/AR) */
 function MT(t){ return t; } /* v60: menu, ingredienti e categorie restano in italiano */
 
 /* ---------- MOTORE ---------- */
@@ -289,7 +290,27 @@ function TI(s){
  var lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0];
  var it = ITD[t] || rxFix(t, 1); if(it) return lead + it + trail;
  var bi = biPick(t, false); if(bi !== null) return lead + bi + trail;
+ it = PAR[t] || revIt(t); if(it) return lead + it + trail;
  return s;
+}
+/* عربي ← طلياني من نفس القاموس بالعكس (للجمل الكاملة بس) */
+var REV = null, REVN = 0;
+function revIt(t){ var n = 0; if(!REV || Date.now() - REVN > 60000){ REV = Object.create(null); REVN = Date.now(); Object.keys(DICT).forEach(function(k){ var a = DICT[k]; if(typeof a !== 'string') return; a = norm(a); if(a.length > 2 && HAS_AR.test(a) && !(a in REV)) REV[a] = k; }); } var x = REV[t] || REV[t.replace(/^[^\u0621-\u064A]+/, '')]; if(!x) return ''; var ld = REV[t] ? '' : t.match(/^[^\u0621-\u064A]+/)[0]; return ld + x.replace(/[a-zà-ù]/, function(c){ return c.toUpperCase(); }); }
+/* اللي اترسم مرة واحدة (كروت الإعدادات والزراير والشاشات المفتوحة) بيتقلب من الأزواج المحفوظة. أسماء الزباين والأصناف جوه bdi ما بتتلمسش */
+function swapPairs(){
+ var M = on ? PIT : PAR, KS = null;
+ function sw(v){
+  var t = norm(v); if(!t || (on ? HAS_AR.test(t) || !/[a-zà-ù]{3}/i.test(t) : !HAS_AR.test(t))) return v; var lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0], x = M[v.trim()] || M[t]; if(x) return lead + x + trail;
+  if(!on){ x = TI(v); if(x !== v && !HAS_AR.test(x)) return x; }
+  KS = KS || Object.keys(M).filter(function(k){ return k.trim().length >= (on ? 7 : 4); }).sort(function(a, b){ return b.length - a.length; });
+  x = v; for(var i = 0; i < KS.length; i++){ if(KS[i].length <= x.length && x.indexOf(KS[i]) >= 0){ x = x.split(KS[i]).join(M[KS[i]]); if(on ? !/[a-zà-ù]{3}/i.test(x) : !HAS_AR.test(x)) break; } } return x;
+ }
+ stopObs();
+ try{
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, l = []; while((n = w.nextNode())) l.push(n);
+  l.forEach(function(n){ var p = n.parentElement; if(!p || SKIP.test(p.nodeName) || p.closest('bdi,.bpar-btn,[contenteditable=true],[data-lang-fix]') || (on && !p.closest('[data-noar]'))) return; var x = sw(n.nodeValue); if(x !== n.nodeValue) n.nodeValue = x; });
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(e){ if(e.closest('.bpar-btn,[data-lang-fix]') || (on && !e.closest('[data-noar]'))) return; ATTRS.forEach(function(a){ var v = e.getAttribute(a), x; if(v && (x = sw(v)) !== v) e.setAttribute(a, x); }); });
+ }catch(e){ console.warn('[lingua]', e); }finally{ startObs(); }
 }
 function fromAr(s){
  return String(s).replace(/[٠-٩]/g, function(d){ return AD.indexOf(d); }).replace(/[٫]/g, '.').replace(/[٬]/g, '');
@@ -529,6 +550,7 @@ function set(v){
  try{ localStorage.setItem('bp_lang', on ? 'ar' : 'it'); }catch(e){}
  if(on){ stopObs(); itRestore(); applyAll(); } else { stopObs(); pend = []; DEF.clear(); restoreAll(); itStarted = true; itApply(); startObs(); }
  syncBtns();
+ try{ document.dispatchEvent(new CustomEvent('bplang')); }catch(e){} swapPairs(); setTimeout(swapPairs, 900); /* b38.485 */
 }
 function reapply(){ if(!on) return; stopObs(); restoreAll(); applyAll(); }
 function missing(){
