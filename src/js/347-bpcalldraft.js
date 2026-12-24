@@ -353,11 +353,12 @@
   var base = 20; try{ base = Number(TemplateConfig.get('ops.prepMinutes', 20)) || 20; }catch(e){}
   var pl = plGet(), min;
   if(pl){ min = Math.max(8, Math.round(pl.a + pl.b * mine + pl.b * 0.5 * ahead)); } else min = Math.max(10, Math.round(Math.min(base, 12) + (ahead + mine) * 1.5));
-  var at = new Date(Date.now() + min * 60000);
+  var t0 = Date.now(), shut = !!window.bpAperto && !bpAperto.at(t0); if(shut) t0 = bpAperto.next(t0); /* b38.505: المحل مقفول = الحساب من أول الفتح */
+  var at = new Date(t0 + min * 60000); if(shut) min = Math.round((at - Date.now()) / 60000);
   var hh = ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
   var warn = '', t = b.parsed.deliveryTime;
   if(t){ var m = /^(\d{1,2}):(\d{2})$/.exec(t), d = new Date(); if(m){ d.setHours(+m[1], +m[2], 0, 0); if(d.getTime() < Date.now() - 6 * 3600000) d.setDate(d.getDate() + 1); if(d.getTime() >= Date.now() && d.getTime() < at.getTime() - 5 * 60000) warn = '⚠️ الوقت المطلوب (' + t + ') أسرع من المتوقع'; } }
-  return {orders:open.length, pizzas:ahead, min:min, hh:hh, warn:warn, learned:pl ? (pl.n + ' أوردر · ' + pl.a + ' + ' + pl.b + '×بيتزا') : ''};
+  return {shut:shut, orders:open.length, pizzas:ahead, min:min, hh:hh, warn:warn, learned:pl ? (pl.n + ' أوردر · ' + pl.a + ' + ' + pl.b + '×بيتزا') : ''};
  }
 
  /* ---------- الشاشة ---------- */

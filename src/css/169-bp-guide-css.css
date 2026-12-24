@@ -151,3 +151,6 @@ html.bp-dark #bpGuide,body.dark-mode #bpGuide{--g-head:#0e0805;--g-head2:#170e08
 #bpGuideFab[hidden]{display:none!important}
 #bpGuideFab.new::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:12px;height:12px;border-radius:50%;background:#facc15;border:2px solid #fff}
 #bpGuide .g-old{margin:14px 0 0;border-top:1px solid #e4d9c4;padding-top:6px}#bpGuide .g-old>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14.5px;color:#7a6a55}
+/* b38.505: بالعرض الشريط الجانبي على الشمال في اللغتين، فالزرار دايمًا يمين */
+@media (orientation:landscape){html body #bpGuideFab{left:auto;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+html body #bpGuideFab{min-height:0;height:46px}

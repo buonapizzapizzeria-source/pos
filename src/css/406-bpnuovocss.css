@@ -293,3 +293,5 @@ html body #bpNv .nv-act .dl:not(#_):not(#_){background:#ffd5cc!important;color:#
 
 /* b38.498 · زرار السلة الصغير وهي فاضية */
 html body #bpNv .nv-c0:not(#_){position:absolute;bottom:12px;inset-inline-start:12px;z-index:4;display:flex;align-items:center;gap:7px;width:auto!important;min-width:0!important;height:52px!important;min-height:0!important;margin:0!important;padding:0 17px 0 13px!important;border:2px solid #fffdf6!important;border-radius:26px!important;background:#1f6b43!important;color:#fff!important;font-size:16.5px!important;font-weight:850!important;box-shadow:0 6px 18px rgba(20,50,30,.38)!important}html body #bpNv .nv-c0[hidden]:not(#_),html body #bpNv.item .nv-c0:not(#_){display:none!important}#bpNv .nv-c0 i{font-style:normal;font-size:22px}
+/* b38.505: 🚗 جنب 🎧 على التليفون الرأسي، كانت راكبة على 🔍 */
+@media (orientation:portrait) and (max-width:599px){html.bp-nv body:has(#newTab:not(.hidden)) #bpCarBtn:not([data-fd]):not(#_):not(#_){left:66px!important;right:auto!important}}
