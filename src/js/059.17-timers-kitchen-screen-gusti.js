@@ -635,7 +635,9 @@
  var i = catPos[c]; return i == null ? 1000 + _catRank(c) : i;
  };
  catIcon = function(c){ return ['🍕', '🥟', '🥙', '🫓', '🍱', '🍟', '🥗', '🍽️', '🍰', '🥤'][_catRank(c)]; };
- function prodMode(cat){ return C.prodMode[cat] || C.prodMode['*'] || 'default'; }
+ /* b38.475: من غير اختيار = أبجدي، واللي المدير رتبه يفضل زي ما هو. صفحة الأونلاين بتاعة الزبون (publishOrder) على ترتيبها القديم */
+ var DEF = 'az';
+ function prodMode(cat){ return C.prodMode[cat] || C.prodMode['*'] || DEF; }
  function sortInCat(list, cat, f, skipPins){
  var mode = prodMode(cat), arr = list.slice();
  var byN = function(a, b){ return BY(a.name, b.name); };
@@ -659,7 +661,7 @@
  return arr;
  }
  function isDefaultOrder(){
- return C.catMode === 'default' && !Object.keys(C.prodMode).length && !(C.pinsOn && C.pins.length);
+ return DEF === 'default' && C.catMode === 'default' && !Object.keys(C.prodMode).length && !(C.pinsOn && C.pins.length);
  }
  function sortMenu(list){
  list = list || [];
@@ -679,7 +681,7 @@
  if(!list || !list.length) return;
  var cats = orderedCats(list), f = salesFreq(), g = {}, prods = {};
  list.forEach(function(p){ var c = p.category || 'Menu'; (g[c] = g[c] || []).push(p); });
- cats.forEach(function(c){ if(g[c]) prods[c] = sortInCat(g[c], c, f).map(function(p){ return [String(p.id), String(p.name || '')]; }); });
+ DEF = 'default'; try{ cats.forEach(function(c){ if(g[c]) prods[c] = sortInCat(g[c], c, f).map(function(p){ return [String(p.id), String(p.name || '')]; }); }); }finally{ DEF = 'az'; }
  var sig = JSON.stringify([cats, prods]);
  if(sig === lastOrderSig) return;
  if(remote !== 'on') return;
@@ -716,7 +718,7 @@
  var used = null;
  secs = secs.map(function(s){ return Object.assign({}, s, {items: s.items.filter(function(x){ return !(C.ingHide && C.ingHide[ingNorm(x)]); })}); });
  secs.forEach(function(s){
- var m = C.ingMode[s.key] || 'default'; if(m === 'default') return;
+ var m = C.ingMode[s.key] || 'az'; if(m === 'default') return;
  var base = s.items.slice();
  if(m === 'az') s.items.sort(BY);
  else if(m === 'za') s.items.sort(function(a, b){ return BY(b, a); });
@@ -783,8 +785,8 @@
  return '<select class="bp36-in" ' + attr + '>' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select>';
  }
  var M_CAT = [['default', '⭐ Predefinito (pizze, panini, bibite…)'], ['manual', '✋ Manuale (trascina)'], ['az', '🔤 A → Z'], ['za', '🔤 Z → A'], ['sales', '🔥 Più vendute'], ['count', '📊 Più prodotti']];
- var M_PROD = [['default', '⭐ Predefinito'], ['manual', '✋ Manuale (trascina)'], ['az', '🔤 A → Z'], ['za', '🔤 Z → A'], ['priceAsc', '💶 Prezzo ↑'], ['priceDesc', '💶 Prezzo ↓'], ['sales', '🔥 Più venduti']];
- var M_ING = [['default', '⭐ Predefinito (popolari prima)'], ['manual', '✋ Manuale (trascina)'], ['az', '🔤 A → Z'], ['za', '🔤 Z → A'], ['priceAsc', '💶 Prezzo ↑'], ['priceDesc', '💶 Prezzo ↓'], ['used', '📈 Più usate']];
+ var M_PROD = [['az', '🔤 A → Z (predefinito)'], ['manual', '✋ Manuale (trascina)'], ['default', '⭐ Come nel database'], ['za', '🔤 Z → A'], ['priceAsc', '💶 Prezzo ↑'], ['priceDesc', '💶 Prezzo ↓'], ['sales', '🔥 Più venduti']];
+ var M_ING = [['az', '🔤 A → Z (predefinito)'], ['manual', '✋ Manuale (trascina)'], ['default', '⭐ Popolari prima'], ['za', '🔤 Z → A'], ['priceAsc', '💶 Prezzo ↑'], ['priceDesc', '💶 Prezzo ↓'], ['used', '📈 Più usate']];
  var M_GRP = [['default', '⭐ Predefinito'], ['manual', '✋ Manuale (trascina)'], ['az', '🔤 A → Z']];
  function rowHtml(id, label, sub, extra, dim){
  return '<div class="bp36-row' + (dim ? ' bp-hid' : '') + '" data-id="' + E(id) + '"><span class="bp36-h" title="Trascina">⠿</span><div class="bp36-t"><b>' + E(label) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</div>' + (extra || '') +
@@ -828,7 +830,7 @@
  if(!OS.grp || !secs.some(function(s){ return s.key === OS.grp; })) OS.grp = secs.length ? secs[0].key : null;
  var sec = secs.filter(function(s){ return s.key === OS.grp; })[0];
  h += '<div class="bp36-lb">Gruppo</div><select class="bp36-in" data-pg>' + secs.map(function(s){ return '<option value="' + E(s.key) + '"' + (s.key === OS.grp ? ' selected' : '') + '>' + E(s.short || s.key) + '</option>'; }).join('') + '</select>';
- h += '<div class="bp36-lb">Come ordinare le aggiunte</div>' + modeSel(C.ingMode[OS.grp] || 'default', M_ING, 'data-cm="ing"');
+ h += '<div class="bp36-lb">Come ordinare le aggiunte</div>' + modeSel(C.ingMode[OS.grp] || 'az', M_ING, 'data-cm="ing"');
  h += '<div class="bp36-list" data-list="ing">' + (sec ? sec.items.map(function(n){ return rowHtml(ingNorm(n), n, '+ ' + eur(ingPrice(n))); }).join('') : '') + '</div>';
  if(sec && !sec.items.length) h += '<div class="bp36-empty">Nessuna aggiunta in questo gruppo</div>';
  }
