@@ -6,6 +6,9 @@
  var D = document, W = window, R = D.documentElement; if(W.bpPic) return;
  /* صور أصناف مخزن مش موجودة في المنيو: الاسم بحروف صغيرة ← ملف في img/ */
  var EX = W.BP_MG_IMG = W.BP_MG_IMG || {};
+ [['alluminio rotolo', 'alluminio'], ['farina 00', 'farina'], ['impasto pizza', 'impasto-pizza'], ['impasto pane', 'impasto-pane'], ['pane burger', 'pane-burger'], ['burger', 'burger'], ['olio di semi di girasole', 'olio-semi'], ['cheddar', 'cheddar'], ['panna', 'panna'], ['scatole aperte normale', 'aperta'], ['scatole chiusa normale', 'chiusa'], ['scatole pizza maxi', 'maxi'], ['scatole calzone', 'calzone']].forEach(function(x){ if(!EX[x[0]]) EX[x[0]] = 'img/mg/' + x[1] + '.webp'; });
+ /* الصورة العامة لـCheddar (كانت بري) وPanna (كانت تلات صوصات) تتصلح في كل الشاشات */
+ ['bpPh', 'ingIcon'].forEach(function(k){ var o = W[k]; if(typeof o === 'function') W[k] = function(n){ var x = n0(n); return x === 'cheddar' || x === 'panna' ? '<img class="ing-real" alt="" decoding="async" src="' + EX[x] + '">' : o.apply(this, arguments); }; });
  var AL = {'vaschetta piccola': 'vaschetta kebab (piccola)', 'vaschette piccole': 'vaschetta kebab (piccola)', 'vaschette grande': 'vaschetta kebab (grande)', 'vaschetta grande': 'vaschetta kebab (grande)', 'patatine': 'patatine fritte', 'donner box': 'doner box', 'cheddar sticks': 'cheddar stikes'};
  var NOT = {cheddar: 1, panna: 1}; /* صورة المكوّن العامة ليهم غلط (بري / تلات صوصات) */
  var OK = /bevand|fritt|dolc|bustin|snack|vaschett/i;
