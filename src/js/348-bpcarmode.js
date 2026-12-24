@@ -64,6 +64,7 @@
   var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
   var tot = Number(o.total) || 0;
   if(k === 'app' || paid) parts.push('Risulta già pagato.');
+  else if(bnT && !(tot > 0)) parts.push('Paga con i buoni pasto.');
   else if(tot > 0) parts.push('Totale da pagare: ' + eur2(tot) + (k === 'card' ? ' (con carta)' : ', se può prepari l\'importo') + '.');
   if(parts.length) parts.push('Se qualcosa non torna mi scriva o mi chiami.');
   return parts.join(' ');
@@ -80,8 +81,9 @@
    L.push('🛵 *' + br + '* · il suo ordine è in arrivo', '', 'Buonasera! Sono il fattorino di ' + br + ' e sto arrivando con il suo ordine, tra pochi minuti.');
    var ia = itemsArr(o); if(ia.length){ L.push('', '🍕 *Il suo ordine*'); ia.forEach(function(x){ L.push('• ' + x); }); }
    var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
-   var tot = Number(o.total) || 0;
+   var tot = bpNet(o), bnT = bpBn(o);
    if(k === 'app' || paid) L.push('', '✅ *Già pagato*');
+   else if(bnT && !(tot > 0)) L.push('', '🎫 *Paga con i buoni pasto*');
    else if(tot > 0) L.push('', '💶 *Totale da pagare:* ' + eur2(tot), k === 'card' ? '_(pagamento con carta)_' : '_Se può, prepari l\'importo esatto._');
    var tu = ''; try{ if(typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
    if(tu) L.push('', '📍 *Mi segua in tempo reale:*', tu, '👉 Apra il link e tocchi *«Sono qui»*: così trovo la sua porta esatta.');
@@ -140,7 +142,7 @@
  function giroTally(list){
   var t = {cash:0, nc:0, pos:0, np:0, paid:0, np2:0};
   list.forEach(function(o){
-   var tot = Number(o.total) || 0, k = ''; try{ k = bpPayKind(o.payment_method); }catch(e){}
+   var tot = bpNet(o), k = ''; try{ k = bpPayKind(o.payment_method); }catch(e){}
    var paid = false; try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
    if(k === 'app' || paid){ t.paid += tot; t.np2++; }
    else if(k === 'card'){ t.pos += tot; t.np++; }

@@ -1017,7 +1017,7 @@
  var catOf = {};
  try{ (allMenu || []).forEach(function(m){ catOf[String(m.name || '').trim().toLowerCase()] = m.category || 'Altro'; }); }catch(e){}
  var S = { total: list.length, n: 0, canc: 0, cancV: 0, rev: 0,
- cash: { n: 0, v: 0 }, card: { n: 0, v: 0 }, app: { n: 0, v: 0 }, due: { n: 0, v: 0 }, deliv: { n: 0, v: 0 }, asp: { n: 0, v: 0 },
+ cash: { n: 0, v: 0 }, card: { n: 0, v: 0 }, app: { n: 0, v: 0 }, due: { n: 0, v: 0 }, bn: { n: 0, v: 0, pz: 0 }, deliv: { n: 0, v: 0 }, asp: { n: 0, v: 0 },
  fees: 0, pieces: 0, types: {}, pays: {}, status: {}, hours: [], days: {}, prods: {}, cats: {}, sizes: {}, ops: {}, cust: {}, streets: {} };
  var h, d;
  for(h = 0; h < 24; h++) S.hours.push({ n: 0, v: 0 });
@@ -1031,12 +1031,12 @@
 
  S.n++; S.rev += tot;
  day.n++; day.v += tot;
- var cash = isCash(o);
- if(cash){ S.cash.n++; S.cash.v += tot; day.cash += tot; } else if(bpIsApp(o)){ S.app.n++; S.app.v += tot; day.app += tot; } else if(bpIsDue(o)){ S.due.n++; S.due.v += tot; } else { S.card.n++; S.card.v += tot; day.card += tot; }
+ var cash = isCash(o), bn = bpBn(o), net = bpNet(o); if(bn){ S.bn.n++; S.bn.v += bn.tot; S.bn.pz += bn.n; day.bn = (day.bn || 0) + bn.tot; bump(S.pays, 'Buoni pasto', bn.tot); }
+ if(cash){ S.cash.n++; S.cash.v += net; day.cash += net; } else if(bpIsApp(o)){ S.app.n++; S.app.v += tot; day.app += tot; } else if(bpIsDue(o)){ S.due.n++; S.due.v += tot; } else { S.card.n++; S.card.v += net; day.card += net; }
  var dl = isDeliv(o);
  if(dl){ S.deliv.n++; S.deliv.v += tot; } else { S.asp.n++; S.asp.v += tot; }
  bump(S.types, o.order_type || 'Altro', tot);
- bump(S.pays, o.payment_method || 'Contanti', tot);
+ if(!bn || net > 0) bump(S.pays, o.payment_method || 'Contanti', net);
  bump(S.ops, o.created_by_email || 'Non indicato', tot);
  var hr = dt.getHours(); S.hours[hr].n++; S.hours[hr].v += tot;
 
@@ -1232,7 +1232,7 @@
  var rows = v.orders.slice(0, 600).map(function(o){
  var st = normStatus(o.status), dt = new Date(bpEffTs(o));
  var when = mode === 'day' ? dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
- return '<tr class="' + (st === 'Annullato' ? 'cancelled' : '') + '"><td>' + when + '</td><td>#' + esc(o.id) + '</td><td>' + esc(o.customer_name || '—') + '</td><td>' + esc(o.order_type || '') + '</td><td>' + esc(bpPayLabel(o.payment_method || '')) + '</td><td><span class="rp-pill" style="background:' + STATUS_COLOR[st] + '">' + esc(st) + '</span></td><td>' + esc(o.created_by_email || '') + '</td><td class="num"><b>' + euro(o.total) + '</b></td></tr>';
+ return '<tr class="' + (st === 'Annullato' ? 'cancelled' : '') + '"><td>' + when + '</td><td>#' + esc(o.id) + '</td><td>' + esc(o.customer_name || '—') + '</td><td>' + esc(o.order_type || '') + '</td><td>' + esc(bpBn(o) ? bpPayTx(o) : bpPayLabel(o.payment_method || '')) + '</td><td><span class="rp-pill" style="background:' + STATUS_COLOR[st] + '">' + esc(st) + '</span></td><td>' + esc(o.created_by_email || '') + '</td><td class="num"><b>' + euro(o.total) + '</b></td></tr>';
  }).join('');
  var listHtml = '<div class="rp-panel"><details class="rp-details"' + (mode === 'day' ? ' open' : '') + '><summary>🧾 Elenco ordini del periodo (' + v.orders.length + ')</summary><div class="rp-tablewrap"><table class="rp-table"><thead><tr><th>' + (mode === 'day' ? 'Ora' : 'Data e ora') + '</th><th>N°</th><th>Cliente</th><th>Tipo</th><th>Pagamento</th><th>Stato</th><th>Operatore</th><th class="num">Totale</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
  (v.orders.length > 600 ? '<div class="rp-muted" style="margin-top:8px">Mostrati i primi 600 ordini. Usa «Esporta CSV» per l\'elenco completo.</div>' : '') + '</details></div>';

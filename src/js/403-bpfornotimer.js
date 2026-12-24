@@ -9,17 +9,18 @@
  function L(a, b){ return window.bpL ? bpL(a, b) : a; }
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
  function js(k, d){ try{ return JSON.parse(localStorage.getItem(k) || '') || d; }catch(e){ return d; } } function sv(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
- function vib(p){ try{ ((window.__bpRaw || {}).vibrate || navigator.vibrate.bind(navigator))(p); }catch(e){} }
+ function mute(){ return !!(window.bpDnd && bpDnd.ex && !bpDnd.ex('forno')); } /* b38.487: شالها من الاستثناءات */
+ function vib(p){ if(mute() && p) return; try{ ((window.__bpRaw || {}).vibrate || navigator.vibrate.bind(navigator))(p); }catch(e){} }
  function def(k){ return Number(js(KD, {})[k]) || 5; } function inf(k){ return P.filter(function(p){ return p[0] === k; })[0] || P[5]; }
  function mmss(ms){ var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
  function name(t){ return t.nm || L(inf(t.k)[2], inf(t.k)[3]); }
 
  /* ---------- صوت ---------- */
  function ctx(){ try{ if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); g.gain.value = .0004; o.frequency.value = 40; o.connect(g); out(g); o.start(); } if(ac.state !== 'running') ac.resume(); }catch(e){} return ac; }
- function out(n){ var R = window.__bpRaw; if(R && R.out) R.out(n, ac); else n.connect(ac.destination); }
+ function out(n){ var R = window.__bpRaw; if(R && R.out && !mute()) R.out(n, ac); else n.connect(ac.destination); }
  function siren(at, sec){ var c = ctx(); if(!c) return null; var g = c.createGain(), k = c.createDynamicsCompressor(), t0 = c.currentTime + Math.max(.02, at), N = []; k.threshold.value = -10; k.ratio.value = 12; g.connect(k); out(k); g.gain.value = 1; [0, 1].forEach(function(v){ var o = c.createOscillator(), e = c.createGain(); o.type = v ? 'square' : 'sawtooth'; for(var i = 0; i < sec; i += .5){ o.frequency.setValueAtTime((v ? 1 : 1.5) * (i % 1 ? 1320 : 1980), t0 + i); e.gain.setValueAtTime(.0001, t0 + i); e.gain.linearRampToValueAtTime(.55, t0 + i + .02); e.gain.setValueAtTime(.55, t0 + i + .36); e.gain.linearRampToValueAtTime(.0001, t0 + i + .44); } o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + sec); N.push(o); }); return {stop: function(){ try{ g.gain.value = 0; }catch(e){} N.forEach(function(o){ try{ o.stop(); }catch(e){} }); }}; }
  function plan(t){ unplan(t.id); if(t.end > Date.now()) sch[t.id] = siren((t.end - Date.now()) / 1000, 90); } function unplan(i){ if(sch[i]) sch[i].stop(); delete sch[i]; }
- function speak(t){ try{ var ar = false; try{ ar = bpLettura.cfg.lang === 'ar'; }catch(e){} var i = inf(t.k), u = new SpeechSynthesisUtterance(ar ? 'طلّع ' + (t.nm || i[3]) + ' من الفرن! بسرعة!' : 'Attenzione! Togli ' + (t.nm || i[2]) + ' dal forno!'); u.lang = ar ? 'ar-EG' : 'it-IT'; u.volume = 1; speechSynthesis.cancel(); ((window.__bpRaw || {}).speak || speechSynthesis.speak.bind(speechSynthesis))(u); }catch(e){} }
+ function speak(t){ if(mute()) return; try{ var ar = false; try{ ar = bpLettura.cfg.lang === 'ar'; }catch(e){} var i = inf(t.k), u = new SpeechSynthesisUtterance(ar ? 'طلّع ' + (t.nm || i[3]) + ' من الفرن! بسرعة!' : 'Attenzione! Togli ' + (t.nm || i[2]) + ' dal forno!'); u.lang = ar ? 'ar-EG' : 'it-IT'; u.volume = 1; speechSynthesis.cancel(); ((window.__bpRaw || {}).speak || speechSynthesis.speak.bind(speechSynthesis))(u); }catch(e){} }
 
  /* ---------- شغل ---------- */
  function app(){ if(window.bpApp && bpApp.v >= 103) bpApp.send({t: 'oven', lang: L('it', 'ar'), list: T.map(function(t){ return {id: t.id, end: t.end, name: name(t), icon: inf(t.k)[1]}; })}); } /* b38.455: l'app suona anche con lo schermo bloccato */

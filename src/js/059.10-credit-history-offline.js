@@ -66,13 +66,13 @@ var payF='all', dayList=[];
  }
  if(my!==dSeq) return;
  var valid=list.filter(function(o){return normStatus(o.status)!=='Annullato';});
- var pay={cash:[0,0],card:[0,0],other:[0,0],due:[0,0]};
+ var pay={cash:[0,0],card:[0,0],other:[0,0],due:[0,0],bn:[0,0]};
  valid.forEach(function(o){
  var pm=String(o.payment_method||'').toLowerCase(), b=pm.indexOf('da pagare')>=0?'due':(pm.indexOf('contanti')>=0?'cash':(pm.indexOf('carta')>=0?'card':'other'));
- pay[b][0]+=Number(o.total||0); pay[b][1]+=1;
+ pay[b][0]+=bpNet(o); pay[b][1]+=1; var bn=bpBn(o); if(bn){ pay.bn[0]+=bn.tot; pay.bn[1]+=1; }
  });
  function pl(ic,nm,a){ return ic+' '+nm+': <b>'+euro(a[0])+'</b> <small>('+a[1]+')</small>'; }
- tot.innerHTML='📅 '+new Date(k+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'2-digit',month:'long'})+'<br>🧾 Totale ordini: <span style="font-size:1.4em">'+list.length+'</span> · ❌ annullati: '+(list.length-valid.length)+'<br>'+pl('💵','Contanti',pay.cash)+' · '+pl('💳','Carta',pay.card)+(pay.other[1]?' · '+pl('📲','App Delivery',pay.other):'')+(pay.due[1]?' · '+pl('🕓','Da pagare',pay.due):'');
+ tot.innerHTML='📅 '+new Date(k+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'2-digit',month:'long'})+'<br>🧾 Totale ordini: <span style="font-size:1.4em">'+list.length+'</span> · ❌ annullati: '+(list.length-valid.length)+'<br>'+pl('💵','Contanti',pay.cash)+' · '+pl('💳','Carta',pay.card)+(pay.bn[1]?' · '+pl('🎫','Buoni pasto',pay.bn):'')+(pay.other[1]?' · '+pl('📲','App Delivery',pay.other):'')+(pay.due[1]?' · '+pl('🕓','Da pagare',pay.due):'');
  window.__storDayCount=list.length;
  dayList=list; drawPayF(); showList();
  }
@@ -323,7 +323,7 @@ try{
  "\n*" + (idx+1) + ") #" + o.id + " - " + (o.customer_name||"Cliente") + " (⏰ " + p.time + ")*" +
  "\n📍 " + (o.address||"") +
  (o.phone ? "\n📞 " + o.phone : "") +
- "\n💰 *" + euro(o.total) + "* (" + bpPayLabel(o.payment_method||"Contanti") + ")" +
+ "\n💰 *" + euro(o.total) + "* (" + bpPayTx(o) + ")" +
  (p.cashInfo ? " · " + p.cashInfo : "") +
  (p.cleanNotes ? "\n📝 " + p.cleanNotes : "") +
  (function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []); var pay = bpGiroPay(o).replace(/<[^>]+>/g, ''); return (g.length ? "\n🛍️ " + g.join(' + ') : "") + (pay ? "\n" + pay : ""); }catch(e){ return ""; } })() +
@@ -651,7 +651,7 @@ try{
  selectedRouteOrderIds.forEach(function(id){
  var o = orders.find(function(x){ return x.id === id; });
  if(!o) return;
- var tot = Number(o.total || 0);
+ var tot = bpNet(o);
  var pay = String(o.payment_method || 'Contanti').toLowerCase(); if(BP_PAID_RE.test(String(o.notes || ''))) return; /* già pagato: niente da incassare né POS */
  if(pay.includes('contanti')){
  cashTotal += tot;

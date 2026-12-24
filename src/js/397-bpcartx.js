@@ -46,11 +46,11 @@
  }
  function tile(k, ic, tx, col, cls){ var b = $('[data-cx="' + k + '"]', top); set(b, '<i>' + ic + '</i><b>' + esc(tx) + '</b>'); b.style.setProperty('--k', col); b.className = 'cx-t' + (cls ? ' ' + cls : '') + (tx.length > 9 ? ' long' : ''); }
  function paint(){
-  if(!live() || !build()) return; zoom(); var ty = cur('type') || 'Asporto', py = cur('payment') || 'Contanti', T = TY[ty] || TY.Asporto, Y = PY[py] || PY.Contanti, n = count(), t = total(), given = 0;
+  if(!live() || !build()) return; zoom(); var ty = cur('type') || 'Asporto', py = cur('payment') || 'Contanti', T = TY[ty] || TY.Asporto, Y = PY[py] || PY.Contanti, n = count(), t = total(), nt = bpCartNet(t), bn = bpBnOf(val('notes'), t), given = 0;
   try{ given = bpCashGiven(t); }catch(e){}
   top.dir = dock.dir = L('ltr', 'rtl');
   tile('type', I[ty], ty === 'Tavolo' && val('customer') && /tavolo/i.test(val('customer')) ? val('customer').replace(/tavolo/i, 'T.') : L(T[0], T[1]), T[2]);
-  tile('pay', I[py], py === 'Contanti' && given > t && t > 0 ? L('Resto ', 'باقي ') + Number(given - t).toFixed(2).replace('.', ',') : L(Y[0], Y[1]), Y[2]);
+  tile('pay', bn ? '🎫' : I[py], bn ? (nt > 0 ? '+ ' + Number(nt).toFixed(2).replace('.', ',') : L('Buoni', 'بونات')) : py === 'Contanti' && given > nt && nt > 0 ? L('Resto ', 'باقي ') + Number(given - nt).toFixed(2).replace('.', ',') : L(Y[0], Y[1]), Y[2]);
   var h = tm(), late = h !== 'Subito'; tile('time', I.time, late ? h : L('Subito', 'حالاً'), late ? '#a93226' : '#7a694b', late ? 'set' : '');
   var nm = val('customer') || val('phone'), miss = ty === 'Consegna' && n > 0 && !val('address'); tile('cust', I.cust, miss ? L('Indirizzo?', 'العنوان؟') : (nm || L('Cliente', 'الزبون')), miss ? '#b54708' : (nm ? '#1f6b43' : '#7a694b'), miss ? 'miss' : (nm ? 'set' : ''));
   var P0 = id('p64Bar'), dots = P0 ? $$('[data-w=note].dot,[data-w=extra].dot', P0).length : 0; try{ if(id('bpCartPaid') && /on/.test((($('#bpCartPaid button.on') || {}).className) || '')) dots++; }catch(e){}
@@ -121,6 +121,7 @@
  var ACT = [
   ['note', '📝', 'Note', 'ملاحظات', function(){ win('note'); }, '#p64Bar [data-w=note]'], ['extra', '➕', 'Extra e sconto', 'زيادة وخصم وتوصيل', function(){ win('extra'); }, '#p64Bar [data-w=extra]'],
   ['cash', '💶', 'Resto', 'الباقي', function(){ win('cash'); }, '#p64Bar [data-w=cash]'], ['paid', '✅', 'Già pagato', 'مدفوع', function(){ click($('#p64Bar [data-bpcp=paid]')); }, '#p64Bar [data-bpcp=paid]'],
+  ['buoni', '🎫', 'Buoni pasto', 'بونات أكل', function(){ if(window.bpBuoni) bpBuoni.cart(); }, ''],
   ['vou', '🎟️', 'Codice sconto', 'كود خصم', function(){ click($('#p64Bar [data-bpcp=vou]')); }, '#p64Bar [data-bpcp=vou]'], ['rep', '🔁', 'Ripeti un ordine', 'كرّر أوردر', function(){ click($('#p64Bar [data-bpcp=rep]')); }, '#p64Bar [data-bpcp=rep]'],
   ['plan', '🗓️', 'Piano orari', 'خطة المواعيد', function(){ click(id('bpPlanBtn')); }, '#bpPlanBtn'], ['show', '🔄', 'Mostra al cliente', 'وريها للزبون', function(){ showCust(); }, ''],
   ['solo', '🧍', 'Da solo', 'لوحدي', function(){ click($('#bpSoloBar [data-t]')); }, '#bpSoloBar [data-t]'], ['view', '🎛️', 'Vista carrello', 'شكل السلة', function(){ click(id('bpcpGear')); }, '#bpcpGear'],
@@ -131,14 +132,14 @@
  }
  function totals(){
   var sb = id('subtotalsBox'), t = total(), g = 0; try{ g = bpCashGiven(t); }catch(e){}
-  var li = []; cart.forEach(function(i){ li.push('<div><span>' + i.qty + ' × ' + esc(i.name) + '</span><b>' + eu(i.price * i.qty) + '</b></div>'); });
-  open(L('Totale', 'الإجمالي'), '<div class="cx-li">' + li.join('') + '</div><div class="cx-sub">' + (sb ? sb.innerHTML : '') + '</div><div class="cx-gt"><span>' + L('Totale', 'الإجمالي') + '</span><b>' + eu(t) + '</b></div>' + (g > t && t ? '<div class="cx-re"><span>' + L('Paga con ', 'هيدفع ') + eu(g) + '</span><b>' + L('Resto ', 'الباقي ') + eu(g - t) + '</b></div>' : '') + '<div class="cx-end"><button type="button" class="go" data-cxg="show">' + I.flip + L('Gira verso il cliente', 'لفّها للزبون') + '</button></div>', 'tall');
+  var bn = bpBnOf(val('notes'), t), nt = bpCartNet(t), li = []; cart.forEach(function(i){ li.push('<div><span>' + i.qty + ' × ' + esc(i.name) + '</span><b>' + eu(i.price * i.qty) + '</b></div>'); });
+  open(L('Totale', 'الإجمالي'), '<div class="cx-li">' + li.join('') + '</div><div class="cx-sub">' + (sb ? sb.innerHTML : '') + '</div><div class="cx-gt"><span>' + L('Totale', 'الإجمالي') + '</span><b>' + eu(t) + '</b></div>' + (bn ? '<div class="cx-re"><span>🎫 ' + L('Buoni pasto ', 'بونات ') + bn.n + ' × ' + eu(bn.v) + '</span><b>' + L('Restano ', 'فاضل ') + eu(nt) + '</b></div>' : '') + (g > nt && nt ? '<div class="cx-re"><span>' + L('Paga con ', 'هيدفع ') + eu(g) + '</span><b>' + L('Resto ', 'الباقي ') + eu(g - nt) + '</b></div>' : '') + '<div class="cx-end"><button type="button" class="go" data-cxg="show">' + I.flip + L('Gira verso il cliente', 'لفّها للزبون') + '</button></div>', 'tall');
  }
  function numpad(k){ var it = cart.get(k); if(!it) return; open(L('Quanti?', 'كام؟') + ' <small>' + esc(it.name) + '</small>', '<div class="cx-num" data-k="' + esc(k) + '">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30].map(function(n){ return '<button type="button" data-cxn="' + n + '" class="' + (it.qty === n ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>'); }
  function showCust(){
   if(show) return; var t = total(), g = 0; try{ g = bpCashGiven(t); }catch(e){} var li = [], nmS = ''; try{ nmS = window.bpShop.cfg().name || ''; }catch(e){}
   cart.forEach(function(i){ li.push('<div><em>' + i.qty + '</em><span>' + esc(i.name) + (/^(maxi|baby)/i.test(i.size || '') ? ' ' + esc(i.size) : '') + ((i.removedIngs || []).concat(i.addedIngs || []).length ? '<small>' + esc((i.removedIngs || []).map(function(x){ return 'senza ' + x; }).concat((i.addedIngs || []).map(function(x){ return '+ ' + x; })).join(', ')) + '</small>' : '') + '</span><b>' + eu(i.price * i.qty) + '</b></div>'); });
-  show = document.createElement('div'); show.id = 'cxShow'; show.className = 'no-print flip'; show.setAttribute('data-noar', '1'); show.innerHTML = '<div class="cs-in"><h2>' + esc(nmS || 'Il tuo ordine') + '</h2><div class="cs-l">' + li.join('') + '</div><div class="cs-t"><span>Totale</span><b>' + eu(t) + '</b></div>' + (g > t && t ? '<p>Resto ' + eu(g - t) + '</p>' : '') + '</div><div class="cs-b"><button type="button" data-cxg="turn">' + I.flip + L('Gira', 'لفّ') + '</button><button type="button" data-cxg="closeshow">' + L('Chiudi', 'اقفل') + '</button></div>';
+  show = document.createElement('div'); show.id = 'cxShow'; show.className = 'no-print flip'; show.setAttribute('data-noar', '1'); show.innerHTML = '<div class="cs-in"><h2>' + esc(nmS || 'Il tuo ordine') + '</h2><div class="cs-l">' + li.join('') + '</div><div class="cs-t"><span>Totale</span><b>' + eu(t) + '</b></div>' + (g > bpCartNet(t) && bpCartNet(t) ? '<p>Resto ' + eu(g - bpCartNet(t)) + '</p>' : '') + '</div><div class="cs-b"><button type="button" data-cxg="turn">' + I.flip + L('Gira', 'لفّ') + '</button><button type="button" data-cxg="closeshow">' + L('Chiudi', 'اقفل') + '</button></div>';
   document.body.appendChild(show); try{ navigator.wakeLock.request('screen').then(function(w){ wake = w; if(!show) w.release(); }).catch(function(){}); }catch(e){}
  }
  function shutShow(){ if(!show) return false; show.remove(); show = null; try{ if(wake) wake.release(); }catch(e){} wake = null; return true; }
@@ -148,7 +149,7 @@
   var c = e.target.closest ? e.target : null, b; if(!c || !H.classList.contains('bp-cx')) return;
   if((b = c.closest('[data-cx]'))){
    var k = b.getAttribute('data-cx');
-   if(k === 'back') click(id('p64Back')); else if(k === 'type') open(L('Tipo di ordine', 'نوع الأوردر'), big('type', TY)); else if(k === 'pay') open(L('Come paga?', 'هيدفع إزاي؟'), big('payment', PY) + (total() ? '<div class="cx-end"><button type="button" data-cxg="cash">💶 ' + L('Calcola il resto', 'احسب الباقي') + '</button><button type="button" data-cxg="paid">✅ ' + L('Già pagato', 'مدفوع') + '</button></div>' : ''));
+   if(k === 'back') click(id('p64Back')); else if(k === 'type') open(L('Tipo di ordine', 'نوع الأوردر'), big('type', TY)); else if(k === 'pay') open(L('Come paga?', 'هيدفع إزاي؟'), big('payment', PY) + (total() ? '<div class="cx-end"><button type="button" data-cxg="buoni">🎫 ' + L('Buoni pasto', 'بونات أكل (Buoni pasto)') + '</button></div>' : '') + (total() ? '<div class="cx-end"><button type="button" data-cxg="cash">💶 ' + L('Calcola il resto', 'احسب الباقي') + '</button><button type="button" data-cxg="paid">✅ ' + L('Già pagato', 'مدفوع') + '</button></div>' : ''));
    else if(k === 'time') win('time'); else if(k === 'cust') win('cust'); else if(k === 'more') more(); else if(k === 'total') totals();
    else if(k === 'save'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('saveOrder')); } else if(k === 'print'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('savePrintOrderBtn')); }
    return;

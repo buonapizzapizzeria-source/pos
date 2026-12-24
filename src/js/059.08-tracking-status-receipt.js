@@ -80,9 +80,9 @@ function bpAskPayment(o){
   var old = document.getElementById('bpPayAsk'); if(old) old.__close(null);
   var cur = bpPayKind(o.payment_method), L = function(it, ar){ try{ return bpL(it, ar); }catch(e){ return it; } };
   var w = document.createElement('div'); w.id = 'bpPayAsk'; w.setAttribute('data-noar', '1');
-  function btn(m, kind, ic){ return '<button type="button" data-m="' + m + '" class="m ' + kind + (cur === kind ? ' on' : '') + '"><b>' + ic + ' ' + m.toUpperCase() + '</b><small>' + (cur === kind ? L('✓ registrato così', '✓ المتسجّل دلوقتي') : L('cambia', 'غيّر')) + '</small></button>'; }
-  w.innerHTML = '<div class="box"><div class="hd"><span>#' + esc(String(o.id)) + ' · ' + esc(o.customer_name || '') + '</span><strong>' + euro(o.total) + '</strong></div>'
-   + '<div class="q">' + L('Come ha pagato?', 'الزبون دفع إزاي؟') + '</div><div class="r">' + btn('Contanti', 'cash', '💶') + btn('Carta', 'card', '💳') + '</div>'
+  function btn(m, kind, ic){ return '<button type="button" data-m="' + m + '" class="m ' + kind + (cur === kind ? ' on' : '') + '"><b>' + ic + ' ' + (kind === 'card' ? L('CARTA', 'بطاقة') : L('CONTANTI', 'كاش')) + '</b><small>' + (cur === kind ? L('✓ registrato così', '✓ المتسجّل دلوقتي') : L('cambia', 'غيّر')) + '</small></button>'; }
+  w.innerHTML = '<div class="box"><div class="hd"><span>#' + esc(String(o.id)) + ' · ' + esc(o.customer_name || '') + '</span><strong>' + euro(bpNet(o)) + '</strong></div>' + (bpBn(o) ? '<div class="bn">🎫 ' + L('Buoni pasto già segnati: ', 'بونات متسجّلة: ') + '<bdi>' + bpBnTx(bpBn(o)) + '</bdi> · ' + L('qui sopra resta da pagare', 'اللي فوق ده الباقي بس') + '</div>' : '')
+   + '<div class="q">' + L('Come ha pagato?', 'الزبون دفع إزاي؟') + '</div><div class="r">' + btn('Contanti', 'cash', '💶') + btn('Carta', 'card', '💳') + '</div>' + (window.bpBuoni && !bpBn(o) ? '<button type="button" class="bnb" data-bn="1">🎫 ' + L('Buoni pasto', 'بونات أكل (Buoni pasto)') + '</button>' : '')
    + '<button type="button" class="no">' + L('Annulla (non completare)', 'إلغاء (ما تقفلش الأوردر)') + '</button></div>';
   w.__close = function(v){ w.remove(); done(v); };
   var t0 = Date.now();
@@ -90,6 +90,7 @@ function bpAskPayment(o){
    e.stopPropagation();
    if(Date.now() - t0 < 300) return; /* il doppio tocco su «Completato» non sceglie da solo */
    var b = e.target.closest('button');
+   if(b && b.hasAttribute('data-bn')){ bpBuoni.order(o, function(m){ w.__close(m); }); return; }
    if(b) w.__close(b.getAttribute('data-m')); else if(e.target === w) w.__close(null);
   });
   document.body.appendChild(w);
@@ -103,7 +104,7 @@ bpAddStatusLayer(25, async function(id, st, next){
  var same = function(x){ return String(x.id) === String(id); };
  var live = (orders || []).find(same), o = live || (window.__storList || []).find(same);
  var kind = o ? bpPayKind(o.payment_method) : '';
- if(!o || (kind !== 'cash' && kind !== 'card') || bpIsApp(o) || normStatus(o.status) === 'Completato') return next();
+ if(!o || (kind !== 'cash' && kind !== 'card') || (bpBn(o) && !(bpNet(o) > 0)) || bpIsApp(o) || normStatus(o.status) === 'Completato') return next();
  var m = await bpAskPayment(o);
  if(!m){ renderOrders(); try{ window.__storReload && window.__storReload(); }catch(e){} return false; }
  if(bpPayKind(m) !== kind){
@@ -545,7 +546,7 @@ function buildCompactReceiptHtml(o, items){
  SV.extra.forEach(function(x){ h += row('Extra' + (x.why ? ' (' + esc(x.why) + ')' : '') + ':', '+ ' + euro(x.v)); });
  SV.disc.forEach(function(x){ h += row('Sconto' + (x.why ? ' (' + esc(x.why) + ')' : '') + ':', '- ' + euro(x.v)); });
  var tot = Number(o.total || 0), posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
- var pay = 'CONTANTI'; try{ pay = bpPayLabel(o.payment_method || 'Contanti').toUpperCase(); }catch(e){}
+ var pay = 'CONTANTI'; try{ pay = bpPayTx(o).toUpperCase(); }catch(e){}
  var bx = 'margin:6px;border:3px solid #000;padding:5px 4px;' + C;
  if(pn.paid){
   h += '<div style="' + bx + '"><div style="font-size:40px;font-weight:950;line-height:1.1">PAGATO</div><div style="font-size:18px;font-weight:950">TOTALE ' + euro(tot) + ' · ' + totalQty + ' pz</div></div>';
@@ -776,7 +777,7 @@ function buildReceiptHtml(o, items){
  </div>
  <div class="rc-summary-row">
  <span>Metodo di Pagamento:</span>
- <strong>${bpPayIcon(payMethod)} ${esc(bpPayLabel(payMethod).toUpperCase())}${parsedNotes.paid ? ' · PAGATO' : (bpPosDue(o) ? ' · DA INCASSARE' : '')}</strong>
+ <strong>${bpPayIcon(payMethod)} ${esc(bpPayTx(o).toUpperCase())}${parsedNotes.paid ? ' · PAGATO' : (bpPosDue(o) ? ' · DA INCASSARE' : '')}</strong>
  </div>
  ${parsedNotes.cashInfo ? `<div class="rc-resto-highlight"><span>💶 CALCOLO RESTO:</span><span>${esc(parsedNotes.cashInfo)}</span></div>` : ''}
  </div>

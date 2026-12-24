@@ -105,6 +105,7 @@ function bpBellWav(){
 }
 function bpBellFallback(){ try{ const a = bpBellWav(); a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
 function playOnlineBell(){
+ try{ window.bpDnd && bpDnd.pass && bpDnd.pass('web', 10000); }catch(e){}
  let c = null; try{ c = bpBellCtx(); }catch(e){}
  const go = function(){
  try{
@@ -170,7 +171,7 @@ function triggerNewOrderNotification(ord){
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
  try{ if(window.bpAppNotify) bpAppNotify(ord); }catch(e){ bpWarn(e); }
  if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
- if(!__q) playOrderChime(false);
+ if(!__q){ try{ window.bpDnd && bpDnd.pass && bpDnd.pass('neu'); }catch(e){} playOrderChime(false); }
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
  el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
  el('liveOrderToast').classList.remove('hidden');

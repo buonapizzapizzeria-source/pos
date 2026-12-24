@@ -43,7 +43,7 @@
  function pay(o,p){
   if(p.paid)return '✅ Pagato';
   if(bpPosDue(o))return '💳 PORTA IL POS';
-  var lab=String(bpPayLabel(o.payment_method)||''),c=String(p.cashInfo||''),m=c.match(/Resto:?\s*([^·\]]+)/i);
+  var lab=String(bpPayTx(o)||''),c=String(p.cashInfo||''),m=c.match(/Resto:?\s*([^·\]]+)/i);
   if(bpPayKind(o.payment_method)==='cash'){if(m)return lab+' · Resto '+m[1].trim();if(/^Giusto/i.test(c))return lab+' · Giusto'}
   var k=bpPayKind(o.payment_method);return (k==='card'?'💳':k==='app'?'📲':k==='due'?'🕓':'💶')+' '+lab;
  }

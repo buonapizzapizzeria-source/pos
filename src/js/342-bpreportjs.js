@@ -19,7 +19,7 @@
  var L = {
   ar: {wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
    dash:'📊 اللوحة', daily:'📅 اليومية', pur:'🛒 المشتريات', staff:'👷 الموظفين', emp:'👤 ', pizza:'🍕 البيتزا', items:'🧆 الأصناف', one:'🔎 الصنف', hours:'⏰ ساعات الزحمة', orders:'🧾 الطلبات', close:'🔒 تقفيل الكاش',
-   report:'تقرير', from:'من', to:'إلى', days:'يوم', day:'اليوم', cash:'كاش 💵', card:'بوس 💳', app:'أبلكيشن 📱', due:'دين (لم يُدفع)', bar:'الشريط', tot:'إجمالي اليوم', purCash:'مشتريات كاش', purBank:'مشتريات بنكومات', purOther:'مشتريات أخرى', wages:'سحب الموظفين', netCash:'صافي الكاش', netBank:'صافي البنكومات', net:'صافي اليوم', n:'طلبات', total:'الإجمالي',
+   report:'تقرير', from:'من', to:'إلى', days:'يوم', day:'اليوم', cash:'كاش 💵', card:'بوس 💳', app:'أبلكيشن وبونات 📱', due:'دين (لم يُدفع)', bar:'الشريط', tot:'إجمالي اليوم', purCash:'مشتريات كاش', purBank:'مشتريات بنكومات', purOther:'مشتريات أخرى', wages:'سحب الموظفين', netCash:'صافي الكاش', netBank:'صافي البنكومات', net:'صافي اليوم', n:'طلبات', total:'الإجمالي',
    income:'💰 إجمالي الدخل', orders_n:'🧾 عدد الطلبات', avgDay:'📈 متوسط اليوم', purT:'🛒 المشتريات', earnedT:'👷 يوميات الموظفين', profit:'✨ الصافي', profitNote:'الدخل − المشتريات − اليوميات', avgOrder:'متوسط الطلب', best:'أحسن يوم', paidNote:'السحب',
    date:'التاريخ', item:'البند', supplier:'المورد', amount:'المبلغ', via:'دفعت من', vCash:'كاش', vBank:'بنكومات', vPocket:'من جيبي', vCredit:'آجل', drawer:'من الدرج',
    name:'الموظف', earned:'يوميات', withdrawn:'سحب', paid:'دفع / أخدت', owed:'الصافي له', state:'الحالة', sPlus:'🟢 له عندي', sMinus:'🔴 عليه لي', sZero:'⚪ متصفّي', sheet:'كشف', opening:'رصيد سابق', balance:'الرصيد', notes:'ملاحظات',
@@ -28,7 +28,7 @@
    chDaily:'الدخل يوم بيوم', chWeek:'الدخل أسبوع بأسبوع', chPay:'الدخل جه إزاي؟', chWd:'متوسط الدخل حسب اليوم (€)', chHour:'ساعات الزحمة (عدد الطلبات)', chType:'توصيل · ترابيزة · استلام (عدد)', filtered:'⚠️ فيه فلتر على الطلبات', allStaff:'كل الموظفين'},
   it: {wd:['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'],
    dash:'📊 Riepilogo', daily:'📅 Giornaliero', pur:'🛒 Acquisti', staff:'👷 Personale', emp:'👤 ', pizza:'🍕 Pizze', items:'🧆 Prodotti', one:'🔎 Prodotto', hours:'⏰ Ore di punta', orders:'🧾 Ordini', close:'🔒 Chiusure',
-   report:'Report', from:'dal', to:'al', days:'giorni', day:'Giorno', cash:'Contanti 💵', card:'Carta 💳', app:'App 📱', due:'Da pagare', bar:'Andamento', tot:'Totale', purCash:'Acquisti cassa', purBank:'Acquisti carta', purOther:'Acquisti altro', wages:'Prelievi staff', netCash:'Netto contanti', netBank:'Netto carta', net:'Netto', n:'Ordini', total:'TOTALE',
+   report:'Report', from:'dal', to:'al', days:'giorni', day:'Giorno', cash:'Contanti 💵', card:'Carta 💳', app:'App e buoni 📱', due:'Da pagare', bar:'Andamento', tot:'Totale', purCash:'Acquisti cassa', purBank:'Acquisti carta', purOther:'Acquisti altro', wages:'Prelievi staff', netCash:'Netto contanti', netBank:'Netto carta', net:'Netto', n:'Ordini', total:'TOTALE',
    income:'💰 Incasso', orders_n:'🧾 Ordini', avgDay:'📈 Media giorno', purT:'🛒 Acquisti', earnedT:'👷 Paghe maturate', profit:'✨ Netto', profitNote:'incasso − acquisti − paghe', avgOrder:'media ordine', best:'giorno migliore', paidNote:'prelevato',
    date:'Data', item:'Descrizione', supplier:'Fornitore', amount:'Importo', via:'Pagato da', vCash:'Cassa', vBank:'Carta/Banca', vPocket:'Mia tasca', vCredit:'Da pagare', drawer:'dal cassetto',
    name:'Nome', earned:'Maturato', withdrawn:'Prelevato', paid:'Dato / Preso', owed:'Saldo', state:'Stato', sPlus:'🟢 da dare', sMinus:'🔴 da avere', sZero:'⚪ in pari', sheet:'Scheda', opening:'Saldo precedente', balance:'Saldo', notes:'Note',
@@ -160,7 +160,7 @@
 
   var days = keys.map(function(k){
    var os = orders.filter(function(o){ return o.day === k; }), x = {d:k, n:os.length};
-   ['cash','card','app','due'].forEach(function(p){ x[p] = sum(os.filter(function(o){ return o.pk === p; }), function(o){ return o.total; }); });
+   ['cash','card','app','due'].forEach(function(p){ x[p] = sum(os.filter(function(o){ return o.pk === p; }), function(o){ return bpNet(o); }); }); x.app = r2(x.app + sum(os, function(o){ return (bpBn(o) || {}).tot || 0; })); /* b38.486: البونات بتتحصّل بعدين زي التطبيقات */
    x.tot = r2(x.cash + x.card + x.app + x.due);
    var ps = pur.filter(function(p){ return p.day === k; });
    x.purCash = sum(ps.filter(function(p){ return p.via === 'vCash'; }), function(p){ return p.amt; });

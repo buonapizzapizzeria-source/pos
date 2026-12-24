@@ -3069,7 +3069,8 @@
     "css/427-bppiano2css.css",
     "css/428-bpstrumcss.css",
     "css/429-bpcar2css.css",
-    "css/431-bpvoticss.css"
+    "css/431-bpvoticss.css",
+    "css/432-bpbuonicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3192,6 +3193,7 @@
     "js/429-bpcar2.js",
     "js/430-bpdisc.js",
     "js/431-bpvoti.js",
+    "js/432-bpbuoni.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

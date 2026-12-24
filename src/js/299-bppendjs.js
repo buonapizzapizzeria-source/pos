@@ -12,7 +12,7 @@
    if(!OPEN[st]) return;
    if(!String(o.payment_method||'').toLowerCase().includes('contanti')) return;
    if(BP_PAID_RE.test(String(o.notes||''))) return; /* b38.33: già PAGATO = incassato */
-   var t=Number(o.total||0); r.n++; r.tot+=t;
+   var t=bpNet(o); if(!t) return; r.n++; r.tot+=t;
    if(isDel(o)){r.dn++;r.dt+=t}else{r.on++;r.ot+=t}
    r.rows.push({o:o,t:t,d:isDel(o),st:st});
   });

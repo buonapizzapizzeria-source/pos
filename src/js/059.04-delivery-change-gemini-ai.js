@@ -53,7 +53,9 @@ function bpRestoShow(t){
  return bpRestoOpts(t);
 }
 function bpCashRaw(){ return String((el('cashGivenInput') || {}).value || '').trim(); }
+function bpCartNet(t){ return Math.max(0, Math.round(((Number(t) || 0) - ((bpBnOf((el('notes') || {}).value, t) || {}).tot || 0)) * 100) / 100); } /* b38.486 */
 function bpCashGiven(total){
+ total = bpCartNet(total);
  if(!el('payment') || el('payment').value !== 'Contanti') return 0;
  var raw = bpCashRaw();
  if(raw !== '') return Number(raw) || 0;
@@ -64,13 +66,13 @@ function bpCashGiven(total){
 function bpCashTagFor(total){
  if(!el('payment') || el('payment').value !== 'Contanti') return '';
  if(bpCashRaw() === '0') return '[💶 Giusto, nessun resto]';
- var g = bpCashGiven(total);
+ var g = bpCashGiven(total); total = bpCartNet(total);
  return g > total + 0.001 ? '[💶 Paga con ' + euro(g) + ' · Resto: ' + euro(Math.round((g - total) * 100) / 100) + ']' : '';
 }
 
 /* resto sulla scheda ordine (pagina Ordini) */
 function bpCardResto(o, p){
- var st = String(o.status || ''), t = Number(o.total || 0);
+ var st = String(o.status || ''), t = bpNet(o);
  if(bpPayKind(o.payment_method) !== 'cash' || p.paid || st === 'Completato' || st === 'Annullato' || !(t > 0) || String(o.id).indexOf('OFF-') === 0) return '';
  var m = p.cashInfo && p.cashInfo.match(/Paga con\s*[^\d]*(\d+(?:[.,]\d+)?)/i);
  var saved = m ? Number(m[1].replace(',', '.')) : null, exact = /^Giusto/i.test(p.cashInfo || '');
@@ -84,7 +86,7 @@ function bpCardResto(o, p){
  return '<div class="bp-cardresto">' + h + '</div>';
 }
 async function bpSaveCardCash(o, v, box){
- var t = Number(o.total || 0), old = String(o.notes || '');
+ var t = bpNet(o), old = String(o.notes || '');
  var tag = v > 0 && v > t + 0.001 ? '[💶 Paga con ' + euro(v) + ' · Resto: ' + euro(Math.round((v - t) * 100) / 100) + ']' : '[💶 Giusto, nessun resto]';
  var rest = old.replace(/\s*\[💶[^\]]*\]/g, '').trim();
  var tm = rest.match(/^\[⏰[^\]]*\]/);
@@ -105,7 +107,7 @@ async function bpSaveCardCash(o, v, box){
 
 function updateRestoUI(grandTotal){
  let banner = el('restoResultBanner');
- let valIn = bpCashGiven(grandTotal);
+ let valIn = bpCashGiven(grandTotal); grandTotal = bpCartNet(grandTotal);
  if(!banner || el('payment')?.value !== 'Contanti' || !valIn || grandTotal <= 0){
  if(banner) banner.classList.add('hidden');
  return;

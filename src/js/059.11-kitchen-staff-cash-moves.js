@@ -403,13 +403,13 @@ el('kitchenTab').addEventListener('click', function(e){
   var pm = String(o.payment_method || '').toLowerCase();
   return !pm.includes('contanti') && !pm.includes('altro') && !pm.includes('da pagare') && normStatus(o.status) !== 'Completato' && !BP_PAID_RE.test(String(o.notes || ''));
  });
- return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + Number(o.total || 0); }, 0)) };
+ return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + bpNet(o); }, 0)) };
  }
  function cashOpen(st){
  var rows = (st.validOrders || []).filter(function(o){
   return String(o.payment_method || '').toLowerCase().includes('contanti') && normStatus(o.status) !== 'Completato' && !BP_PAID_RE.test(String(o.notes || ''));
  });
- return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + Number(o.total || 0); }, 0)) };
+ return { rows: rows, n: rows.length, tot: r2(rows.reduce(function(a, o){ return a + bpNet(o); }, 0)) };
  }
  function cardOpenBox(c){
  var host = el('csPosExp'); if(!host) return;
@@ -632,8 +632,9 @@ el('kitchenTab').addEventListener('click', function(e){
  // pagamenti & operatori
  var pays = {}, ops = {};
  st.validOrders.forEach(function(o){
- var t = Number(o.total || 0), p = o.payment_method || 'Contanti', u = o.created_by_email || 'Non indicato';
- (pays[p] = pays[p] || { n: 0, v: 0 }).n++; pays[p].v += t;
+ var t = Number(o.total || 0), p = o.payment_method || 'Contanti', u = o.created_by_email || 'Non indicato', bn = bpBn(o);
+ if(bn){ (pays['Buoni pasto'] = pays['Buoni pasto'] || { n: 0, v: 0 }).n++; pays['Buoni pasto'].v += bn.tot; }
+ if(!bn || bpNet(o) > 0){ (pays[p] = pays[p] || { n: 0, v: 0 }).n++; pays[p].v += bpNet(o); }
  (ops[u] = ops[u] || { n: 0, v: 0 }).n++; ops[u].v += t;
  });
  el('csPays').innerHTML = rows(pays, st.totalRevenue, 'var(--blue)');
@@ -787,7 +788,7 @@ el('kitchenTab').addEventListener('click', function(e){
  };
  function snapshot(){
  var c = calc(), st = CS.st;
- return { rev: st.totalRevenue, cash: st.cashTotal, card: st.cardTotal, app: st.appTotal, deliv: st.delivTotal, asp: st.aspTotal, n: st.validCount, canc: st.cancelledCount,
+ return { rev: st.totalRevenue, cash: st.cashTotal, card: st.cardTotal, app: st.appTotal, bn: st.bnTotal, deliv: st.delivTotal, asp: st.aspTotal, n: st.validCount, canc: st.cancelledCount,
  float: c.fl, in: c.mv.in, out: r2(c.mv.spesa + c.mv.prel), spesa: c.mv.spesa, prel: c.mv.prel, expected: c.expected, counted: CS.D.counted, diff: c.diff,
  tomorrow: c.tom, deposit: c.deposit, pos: CS.D.pos, posDiff: c.posDiff };
  }
@@ -849,7 +850,7 @@ el('kitchenTab').addEventListener('click', function(e){
  '<div><strong>Stato:</strong> ' + (D.closed ? 'CHIUSA il ' + fmtTime(D.closed.at) + ' · ' + esc(D.closed.by) : 'PROVVISORIO (non chiusa)') + '</div>' +
  '<div><strong>Ordini validi:</strong> ' + st.validCount + ' (annullati: ' + st.cancelledCount + ')</div></div>' +
  '<div class="rc-items-section">' +
- H('INCASSI') + L('💵 Contanti (' + st.cashCount + ')', euro(st.cashTotal)) + L('💳 Carta (' + st.cardCount + ')', euro(st.cardTotal)) + L('📲 App Delivery (' + st.appCount + ')', euro(st.appTotal)) +
+ H('INCASSI') + L('💵 Contanti (' + st.cashCount + ')', euro(st.cashTotal)) + L('💳 Carta (' + st.cardCount + ')', euro(st.cardTotal)) + L('📲 App Delivery (' + st.appCount + ')', euro(st.appTotal)) + (st.bnCount ? L('🎫 Buoni pasto (' + st.bnPz + ')', euro(st.bnTotal)) : '') +
  L('🛵 Consegne (' + st.delivCount + ')', euro(st.delivTotal)) + L('🛍️ Asporto (' + st.aspCount + ')', euro(st.aspTotal)) +
  H('CASSETTO CONTANTI') + L('Fondo iniziale', euro(c.fl)) + L('＋ Incassi contanti', euro(c.cashIn)) + L('＋ Versamenti', euro(c.mv.in)) +
  L('－ Spese', euro(c.mv.spesa)) + L('－ Prelievi', euro(c.mv.prel)) + L('= Atteso nel cassetto', euro(c.expected), true) + (c.cashOpen.n ? L('Contanti da incassare (' + c.cashOpen.n + ')', euro(c.cashOpen.tot)) : '') +

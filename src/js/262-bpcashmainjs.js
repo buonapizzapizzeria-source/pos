@@ -3,8 +3,8 @@
  function E(i){return document.getElementById(i);}
  function eur(n){return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' €';}
  var DEN=[10,20,30,40,50,100], sig='';
- function total(){try{return getGrandTotal();}catch(e){return 0;}}
- function given(){return bpCashGiven(total());}
+ function total(){try{return bpCartNet(getGrandTotal());}catch(e){return 0;}}
+ function given(){try{return bpCashGiven(getGrandTotal());}catch(e){return 0;}}
  function ensure(){
   var a=E('cashCalcArea');if(!a)return null;
   var m=E('bpCashMain');
