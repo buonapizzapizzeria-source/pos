@@ -83,9 +83,11 @@ function bpCardResto(o, p){
   var cls = saved === v ? 'on' : (!p.cashInfo && v === sugV ? 'sug' : '');
   h += '<button type="button" data-cashpick="' + v + '" class="' + cls + '"><b>' + v + ' €</b><small>resto ' + euro(Math.round((v - t) * 100) / 100) + '</small></button>';
  });
+ if(window.bpRestoUI) h += '<button type="button" data-cashpick="-1"><b>✏️ ' + bpL('Altro', 'مبلغ تاني') + '</b><small>5–100</small></button>'; /* b38.511 */
  return '<div class="bp-cardresto">' + h + '</div>';
 }
 async function bpSaveCardCash(o, v, box){
+ if(v === -1){ bpRestoUI.order(o, box); return; }
  var t = bpNet(o), old = String(o.notes || '');
  var tag = v > 0 && v > t + 0.001 ? '[💶 Paga con ' + euro(v) + ' · Resto: ' + euro(Math.round((v - t) * 100) / 100) + ']' : '[💶 Giusto, nessun resto]';
  var rest = old.replace(/\s*\[💶[^\]]*\]/g, '').trim();

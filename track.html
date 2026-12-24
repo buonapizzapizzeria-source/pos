@@ -1010,20 +1010,20 @@ window.addEventListener('focus', load);
    Il link Google resta visibile per tutti: questo si aggiunge, non lo sostituisce. */
 (function(){
   var box=document.getElementById('ccBox'); if(!box||!token) return;
-  var info=null, open=false, sel='', area='', sent=false, busy=false, sig='';
+  var info=null, open=false, sel=[], area='', sent=false, busy=false, sig='';
   var AREAS=[['pizza','🍕','Pizza','img/cc-pizza.jpg'],['kebab','🌯','Kebab','img/cc-kebab.jpg'],['panino','🥙','Panino / Piadina','img/cc-panino.jpg'],['box','🥡','Box','img/cc-box.jpg'],['fritti','🍟','Fritti','img/cc-fritti.jpg'],['altro','🛵','Consegna / altro','']];
   function aimg(a){return a[3]?'<img src="'+a[3]+'" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+a[1]+'\'))">':'<b class="ar-e">'+a[1]+'</b>'}
   function areaOf(r){ var m=String(r.code||'').match(/^(pizza|kebab|panino|piadina|box|fritti)_/); if(m) return m[1]==='piadina'?'panino':m[1]; var k={cold:'pizza',burnt_raw:'pizza',damaged_box:'box'}[r.code]; return k||(/pizza/i.test(r.label||'')?'pizza':'altro'); }
-  function chipsOf(rs){ return rs.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join(''); }
+  function chipsOf(rs){ return rs.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(sel.indexOf(r.code)>=0?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join(''); }
   /* b38.251: prima «dove» (un tocco: pizza, kebab, panino, box, fritti), poi «cosa»; con poche voci resta l'elenco unico */
   function pick(rs,cls){
     var g={}; rs.forEach(function(r){ var a=areaOf(r); (g[a]=g[a]||[]).push(r); });
     var ar=AREAS.filter(function(a){return g[a[0]]});
     if(ar.length<2||rs.length<5) return '<div class="'+cls+'">'+chipsOf(rs)+'</div>';
     if(!g[area]) area='';
-    if(!area) return '<div class="ar-g s1">'+ar.map(function(a){return '<button type="button" class="ar-t ar-a" data-ar="'+a[0]+'">'+aimg(a)+'<em>'+a[2]+'</em></button>'}).join('')+'</div>';
+    if(!area) return '<div class="ar-g s1">'+ar.map(function(a){var n=g[a[0]].filter(function(r){return sel.indexOf(r.code)>=0}).length;return '<button type="button" class="ar-t ar-a'+(n?' on':'')+'" data-ar="'+a[0]+'">'+aimg(a)+'<em>'+a[2]+(n?' ('+n+')':'')+'</em></button>'}).join('')+'</div>';
     var cur=AREAS.filter(function(a){return a[0]===area})[0];
-    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">←</button><span class="ar-c">'+aimg(cur)+'<em>'+cur[2]+'</em></span></div><div class="ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-t ar-p'+(r.code===sel?' on':'')+'" data-ccr="'+esc(r.code)+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(r.label)+'</button>'}).join('')+'</div>';
+    return '<div class="ar-h"><button type="button" class="ar-b" data-ar="">←</button><span class="ar-c">'+aimg(cur)+'<em>'+cur[2]+'</em></span></div><div class="ar-g">'+g[area].map(function(r){return '<button type="button" class="ar-t ar-p'+(sel.indexOf(r.code)>=0?' on':'')+'" data-ccr="'+esc(r.code)+'"><span>'+esc(r.emoji||'•')+'</span>'+esc(r.label)+'</button>'}).join('')+'</div>';
   }
 
   /* b38.121: foto del cliente (funzione cc-photo). Il riquadro compare solo se la funzione risponde. */
@@ -1053,13 +1053,17 @@ window.addEventListener('focus', load);
       msg.textContent='Preparo la foto…';
       shrink(f).then(function(x){ pic=x; img.src=x; img.hidden=false; msg.textContent=''; },function(){ msg.textContent='Foto non leggibile, prova un\'altra.'; }); });
   }
+  var nota=''; function sendTx(){ return 'Invia segnalazione'+(sel.length>1?' ('+sel.length+' problemi)':''); }
+  /* b38.511: più problemi = una sola segnalazione: il primo è il motivo, tutti gli altri scritti nella nota */
+  function tutti(){ var l=info.reasons.filter(function(r){return sel.indexOf(r.code)>=0}), m={}, o=[]; if(l.length<2) return ''; l.forEach(function(r){ var a=areaOf(r), n=(AREAS.filter(function(x){return x[0]===a})[0]||[])[2]||''; if(!m[n]){m[n]=[];o.push(n)} m[n].push(r.label); }); return o.map(function(n){return n+': '+m[n].join(', ')}).join(' · '); }
   function paint(){
+    var nn=document.getElementById('ccNote'); if(nn) nota=nn.value;
     if(sent){ box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">🙏</div><strong>Grazie, abbiamo ricevuto la tua segnalazione.</strong>'+(photoFail?'<p class="sub">La foto non è partita: puoi mostrarcela al banco.</p>':'')+'<p class="sub">Ci scusiamo: la stiamo guardando subito e ti ricontattiamo.</p></div>'; return; }
     if(!info||!info.show){ box.innerHTML=''; return; }
     if(!info.can_send){ box.innerHTML='<div class="card" style="text-align:center">✅ Segnalazione ricevuta, ce ne stiamo occupando.</div>'; return; }
     if(!open){ box.innerHTML='<button type="button" class="cc-cta" data-cca="open">🆘 Qualcosa non va con il tuo ordine?<br>Dillo prima a noi: rimediamo subito</button>'; return; }
-    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong>'+pick(info.reasons,'cc-r')+
-      '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">Invia segnalazione</button></div>';
+    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong><p class="sub" style="margin:4px 0 0">Puoi scegliere più di un problema'+(info.reasons.length>4&&area?', anche negli altri reparti (←)':'')+'.</p>'+pick(info.reasons,'cc-r')+
+      '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)" value="'+esc(nota)+'"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">'+sendTx()+'</button></div>';
     if(canPhoto) addPhoto();
   }
   async function check(){
@@ -1069,18 +1073,18 @@ window.addEventListener('focus', load);
   }
   box.addEventListener('click',async function(e){
     var b=e.target.closest('button'); if(!b) return;
-    if(b.getAttribute('data-cca')==='open'){ open=true; area=''; sel=info.reasons.length===1?info.reasons[0].code:''; paint(); return; }
-    if(b.hasAttribute('data-ar')){ area=b.getAttribute('data-ar'); if(!area) sel=''; paint(); return; }
-    if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); box.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
+    if(b.getAttribute('data-cca')==='open'){ open=true; area=''; sel=info.reasons.length===1?[info.reasons[0].code]:[]; paint(); return; }
+    if(b.hasAttribute('data-ar')){ area=b.getAttribute('data-ar'); paint(); return; }
+    if(b.hasAttribute('data-ccr')){ var c0=b.getAttribute('data-ccr'), i0=sel.indexOf(c0); i0>=0?sel.splice(i0,1):sel.push(c0); b.classList.toggle('on',i0<0); var sb0=box.querySelector('[data-cca=send]'); if(sb0) sb0.textContent=sendTx(); return; }
     if(b.getAttribute('data-cca')!=='send'||busy) return;
     var msg=document.getElementById('ccMsg');
-    if(!sel){ msg.textContent='Scegli cosa è successo.'; return; }
+    if(!sel.length){ msg.textContent='Scegli cosa è successo.'; return; }
     busy=true; b.disabled=true; msg.textContent='Invio…';
     try{
-      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:document.getElementById('ccNote').value||null});
+      var tt=tutti(), nt=document.getElementById('ccNote').value.trim(), r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel[0],p_note:tt+(tt&&nt?' — ':'')+nt||null});
       if(r.error||!r.data||!r.data.ok) throw 0;
       if(pic&&canPhoto){ msg.textContent='Invio la foto…';
-        try{ var f=await sb.functions.invoke('cc-photo',{body:{token:token,reason:sel,image:pic}}); photoFail=!(f&&f.data&&f.data.ok); }catch(_){ photoFail=true; } }
+        try{ var f=await sb.functions.invoke('cc-photo',{body:{token:token,reason:sel[0],image:pic}}); photoFail=!(f&&f.data&&f.data.ok); }catch(_){ photoFail=true; } }
       sent=true; paint();
     }catch(_){ b.disabled=false; msg.textContent='Invio non riuscito. Riprova o chiamaci.'; }
     busy=false;
