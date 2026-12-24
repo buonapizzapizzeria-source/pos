@@ -12,7 +12,7 @@
   notte: {l: '✨ Notte e oro', v: {bg: '#0b1230', card: '#131c45', ink: '#fff6dd', mut: '#aab4e0', accent: '#f5b301', rad: 3, tycol: false, qstyle: 'outline', qbg: '#f5b301', qink: '#f5b301', prStyle: 'badge', prbg: '#f5b301', prink: '#0b1230', rcol: '#ff8787', acol: '#69db7c', ncol: '#ffe066', sep: 'solid'}},
   basilico: {l: '🌿 Basilico', v: {bg: '#e9f5e1', card: '#ffffff', ink: '#12331a', mut: '#4f6f55', accent: '#2f9e44', rad: 2.6, tycol: false, qstyle: 'pill', qbg: '#2f9e44', qink: '#ffffff', prStyle: 'plain', prbg: '#2f9e44', prink: '#ffffff', rcol: '#c92a2a', acol: '#1b7a30', ncol: '#8a5a00', sep: 'dashed'}}
  };
- var DEF = {on: false, code: '', title: '', logo: true, mods: true, unit: true, thanks: 'Grazie e buon appetito! 🍕', thanksSecs: 8, idle: 'Benvenuti!\nChiedi pure le nostre pizze del giorno', note: '',
+ var DEF = {on: false, code: '', title: '', logo: true, mods: true, photo: true, ask: true, unit: true, thanks: 'Grazie e buon appetito! 🍕', thanksSecs: 8, idle: 'Benvenuti!\nChiedi pure le nostre pizze del giorno', note: '',
   font: 'poppins', scale: 100, nmScale: 100, prScale: 100, totScale: 100, qScale: 100, rsize: 100, asize: 100, rstyle: 'chip', astyle: 'chip',
   nl: 'pop', totAnim: 'pulse', logoAnim: 'none', okAnim: 'pulse',
   shp: 'none', shpSet: 'pizza', shpCustom: '🍕🍅🧀', shpN: 14, shpOp: 18, shpSize: 7, shpSpeed: 16};
@@ -23,7 +23,7 @@
   ['🔤 Carattere e dimensioni', [['font', 'select', 'Carattere', OPT_FONT], ['scale', 'range', 'Tutto il testo', 80, 160, 5, '%'], ['nmScale', 'range', 'Nome del prodotto', 70, 180, 5, '%'], ['prScale', 'range', 'Prezzi', 70, 180, 5, '%'], ['totScale', 'range', 'Totale', 60, 180, 5, '%']]],
   ['🔢 Quantità (1×)', [['qstyle', 'select', 'Stile', [['pill', 'Capsula piena'], ['circle', 'Cerchio pieno'], ['outline', 'Contorno'], ['plain', 'Solo numero']]], ['qbg', 'color', 'Colore sfondo'], ['qink', 'color', 'Colore numero'], ['qScale', 'range', 'Grandezza', 70, 180, 5, '%']]],
   ['💶 Prezzo di riga', [['prStyle', 'select', 'Stile', [['plain', 'Solo testo'], ['badge', 'In etichetta colorata']]], ['prbg', 'color', 'Sfondo etichetta'], ['prink', 'color', 'Colore etichetta'], ['unit', 'check', 'Mostra il prezzo di ogni pezzo (2× …)']]],
-  ['➕ Modifiche ed extra', [['mods', 'check', 'Mostra senza / extra / metà'], ['rcol', 'color', '«SENZA» colore'], ['rstyle', 'select', '«SENZA» stile', [['chip', 'Etichetta'], ['text', 'Testo semplice']]], ['rsize', 'range', '«SENZA» grandezza', 60, 160, 5, '%'], ['acol', 'color', '«+ Extra» colore'], ['astyle', 'select', '«+ Extra» stile', [['chip', 'Etichetta'], ['text', 'Testo semplice']]], ['asize', 'range', '«+ Extra» grandezza', 60, 160, 5, '%'], ['ncol', 'color', 'Note colore']]],
+  ['➕ Modifiche ed extra', [['mods', 'check', 'Mostra senza / extra / metà'], ['photo', 'check', 'Mostra la foto del prodotto'], ['ask', 'check', 'Il cliente conferma dal suo schermo (pulsante grande)'], ['rcol', 'color', '«SENZA» colore'], ['rstyle', 'select', '«SENZA» stile', [['chip', 'Etichetta'], ['text', 'Testo semplice']]], ['rsize', 'range', '«SENZA» grandezza', 60, 160, 5, '%'], ['acol', 'color', '«+ Extra» colore'], ['astyle', 'select', '«+ Extra» stile', [['chip', 'Etichetta'], ['text', 'Testo semplice']]], ['asize', 'range', '«+ Extra» grandezza', 60, 160, 5, '%'], ['ncol', 'color', 'Note colore']]],
   ['✨ Animazioni', [['nl', 'select', 'Nuova riga', [['pop', 'Rimbalzo'], ['flash', 'Lampo di colore'], ['slide', 'Scorre dentro'], ['none', 'Nessuna']]], ['totAnim', 'select', 'Totale', [['pulse', 'Pulsa quando cambia'], ['glow', 'Alone luminoso'], ['none', 'Fermo']]], ['logoAnim', 'select', 'Logo', [['none', 'Fermo'], ['pulse', 'Pulsa'], ['wiggle', 'Dondola']]], ['okAnim', 'select', 'Frase «Confermiamo!»', [['pulse', 'Pulsa'], ['none', 'Ferma']]]]],
   ['🍕 Sfondo animato (figure che vanno e vengono)', [['shp', 'select', 'Movimento', [['none', 'Nessuno'], ['float', 'Salgono come bolle'], ['drift', 'Scivolano in diagonale'], ['beat', 'Pulsano (battito)'], ['spin', 'Ruotano lente']]], ['shpSet', 'select', 'Figure', [['pizza', '🍕 🍅 🧀 🌿'], ['fuoco', '🔥 🍕 🌶️'], ['stelle', '✨ ⭐ 💫'], ['cuori', '❤️ 🧡 💛'], ['custom', 'Scegli tu (sotto)']]], ['shpCustom', 'text', 'Le tue figure (emoji o lettere)'], ['shpN', 'range', 'Quante', 4, 40, 1], ['shpOp', 'range', 'Trasparenza (visibilità)', 5, 60, 1, '%'], ['shpSize', 'range', 'Grandezza', 3, 14, 1], ['shpSpeed', 'range', 'Durata del giro (secondi)', 4, 40, 1]]],
   ['📝 Testi', [['title', 'text', 'Titolo in alto (vuoto = nome del locale)'], ['logo', 'check', 'Mostra il logo'], ['thanks', 'text', 'Messaggio di ringraziamento'], ['thanksSecs', 'range', 'Durata ringraziamento (secondi)', 3, 30, 1], ['idle', 'area', 'Schermata a riposo (una riga = una frase)'], ['note', 'text', 'Nota fissa in basso']]]
@@ -43,6 +43,7 @@
    chCode = cfg.code;
    ch = c.channel('bp-cd-' + chCode, {config: {broadcast: {self: false}}});
    ch.on('broadcast', {event: 'hello'}, function(){ if(last) push(last); else send(); });
+   ch.on('broadcast', {event: 'cust'}, function(p){ custSaid(p && p.payload); }); /* b38.499: الزبون بيأكد من شاشته */
    ch.subscribe();
   }catch(e){ console.warn('[bp] schermo cliente', e); ch = null; }
   return ch;
@@ -78,7 +79,7 @@
  function send(){
   if(!cfg || !cfg.on) return;
   var n = 0; try{ n = cart.size; }catch(e){}
-  var m = (cfOn && n) ? confirmState() : build(n ? 'cart' : 'idle'); last = m; prevLines = n; push(m);
+  var m = (cfOn && n) ? confirmState() : build(n ? 'cart' : 'idle'); if(cfOn && last && last.st === 'confirm' && last.tot === m.tot && last.lines.length === m.lines.length) m.ts = last.ts; last = m; prevLines = n; push(m);
  }
  function sendSoon(){ if(!cfg || !cfg.on) return; clearTimeout(tm); tm = setTimeout(send, 140); }
  var cfOn = false;
@@ -95,12 +96,25 @@
    var mo = new MutationObserver(function(){
     var r = document.getElementById('bpCf'); if(!r) return;
     var vis = r.className.indexOf('hide') < 0;
-    if(vis === cfOn) return; cfOn = vis;
+    if(vis === cfOn) return; cfOn = vis; cs = '';
     if(!cfg || !cfg.on) return;
     if(vis){ var m = confirmState(); last = m; push(m); } else sendSoon();
    });
    mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
   }catch(e){ console.warn('[bp] schermo cliente: confirm', e); }
+ }
+ /* b38.499: رد الزبون بيبان فوق شاشة التأكيد عند الكاشير. مفيش حفظ لوحده: الكاشير هو اللي بيدوس */
+ function LL(a, b){ return window.bpL ? bpL(a, b) : a; }
+ var cs = '';
+ function strip(){
+  var r = document.getElementById('bpCf'), b = r && r.querySelector('.cf-bd'); if(!b) return; var e = b.querySelector('.cd-say'); if(!cs || !cfOn){ if(e) e.remove(); return; }
+  if(!e){ e = document.createElement('div'); e.className = 'cd-say'; e.setAttribute('data-noar', '1'); b.insertBefore(e, b.firstChild); }
+  var t = cs === 'ok' ? ['#1f6b43', '#fff', '✅ ' + LL('Il cliente ha confermato', 'الزبون راجع وأكّد')] : cs === 'fix' ? ['#c0261a', '#fff', '✋ ' + LL('Il cliente dice che c’è un errore: chiedigli cosa', 'الزبون بيقول فيه حاجة غلط: اسأله')] : ['#fff0b8', '#4a3300', '👀 ' + LL('Il cliente sta controllando sul suo schermo…', 'الزبون بيراجع على شاشته…')];
+  e.style.cssText = 'margin:0 0 9px;padding:12px 15px;border-radius:16px;font-size:18px;font-weight:850;background:' + t[0] + ';color:' + t[1]; e.dir = LL('ltr', 'rtl'); e.textContent = t[2];
+ }
+ function custSaid(m){
+  if(!m || !cfg || !cfg.on || !cfOn || cfg.ask === false || !/^(see|ok|fix)$/.test(m.a) || (last && m.ts && m.ts !== last.ts && m.a !== 'see')) return; if(m.a === 'see' && cs) return; cs = m.a; strip();
+  if(m.a !== 'see'){ try{ navigator.vibrate && navigator.vibrate(m.a === 'ok' ? [20, 50, 20] : [120, 60, 120]); }catch(e){} try{ bpFlash(m.a === 'ok' ? '✅ ' + LL('Il cliente ha confermato', 'الزبون أكّد') : '✋ ' + LL('Il cliente vuole correggere', 'الزبون عايز يصلّح حاجة'), m.a === 'fix'); }catch(e){} }
  }
  function thanks(total){ if(!cfg || !cfg.on) return; var m = build('thanks', {tot: total}); last = m; push(m); }
  function hook(){
