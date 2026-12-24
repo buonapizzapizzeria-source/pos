@@ -3081,7 +3081,8 @@
     "css/448-bpchiamatecss.css",
     "css/450-bpradarcss.css",
     "css/453-bpgiro2css.css",
-    "css/455-bpchiudicss.css"
+    "css/455-bpchiudicss.css",
+    "css/457-bpallergenicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3217,6 +3218,7 @@
     "js/451-bpnow.js",
     "js/452-bpgiro2.js",
     "js/454-bpchiudi.js",
+    "js/456-bpallergeni.js",
     "js/439-bpofferte.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
