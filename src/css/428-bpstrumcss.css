@@ -1,0 +1,20 @@
+/* ===== b38.481 · الأدوات ===== */
+#bpTl2{display:none}
+html.pos64.bp-tl2:not(.bp-shut) header #bpHdrR:has(#bpTl2)>*:not(#bpTl2):not(#_){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important}
+html.pos64.bp-tl2:not(.bp-shut) header #bpTl2:not(#_){display:block!important;max-width:860px;margin:0 auto;padding:2px 0 4px;color:#21140a;font-family:system-ui,Roboto,sans-serif}
+#bpTl2 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bpTl2 [data-tl2]:not(#_){box-sizing:border-box;cursor:pointer;color:#21140a;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .13s cubic-bezier(.3,.1,.2,1)}#bpTl2 [data-tl2]:active:not(#_){transform:scale(.96)}#bpTl2 [data-tl2]:focus-visible:not(#_){outline:3px solid #21140a;outline-offset:2px}
+#bpTl2 .g [data-tl2]:not(#_){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px;padding:9px 5px;border-radius:24px;background:#f6ecd8;text-align:center}#bpTl2 .g i{position:relative;font-style:normal;font-size:30px;line-height:1.15}#bpTl2 .g b{font-size:15px;font-weight:800;line-height:1.2}#bpTl2 .g small{font-size:13.5px;font-weight:750;color:#6b5232}#bpTl2 u{position:absolute;top:-4px;inset-inline-end:-16px;min-width:21px;height:21px;border-radius:11px;background:#a93226;color:#fff;font-size:13px;font-weight:900;line-height:21px;text-align:center;text-decoration:none}
+#bpTl2 .g .on:not(#_){background:#1f6b43;color:#fff}#bpTl2 .g .on small{color:#d4f0dc}#bpTl2 .g .of i{filter:grayscale(1);opacity:.6}
+#bpTl2 .f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}#bpTl2 .f [data-tl2]:not(#_){height:54px;line-height:1.15;display:grid;place-items:center;border-radius:18px;background:#efe4cb;font-size:16px;font-weight:800;text-align:center}#bpTl2 .f .s:not(#_){grid-column:1/-1;background:#21140a;color:#fffdf6;font-size:17px}#bpTl2 .f .x:not(#_){background:#fbdcd7;color:#8c1c12}
+@media (max-width:699px){#bpTl2 .f [data-tl2]:not(.s):not(#_){font-size:15px}}
+#bpTl2 .v{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 6px 0;font-size:14px;font-weight:650;color:#5b4522}#bpTl2 .v [data-tl2]:not(#_){padding:9px 13px;border-radius:13px;background:#dff0e0;color:#14602f;font-size:14.5px;font-weight:800}#bpTl2 .v .up:not(#_){background:#e08a1e;color:#21140a}
+@media (min-width:700px){#bpTl2 .g{grid-template-columns:repeat(6,minmax(0,1fr))}#bpTl2 .f{display:flex}#bpTl2 .f [data-tl2]:not(#_){flex:1}}
+/* 🎧 و🚗 والجرس ما يركبوش على رأس الأدوات وهي مفتوحة */
+html.pos64.bp-tl2:not(.bp-shut):has(#bpTl2) body :is(#bpCtr,#bpCarBtn,#bpBell):not(#_){visibility:hidden!important}
+.sh-r em{flex:none;font-style:normal;font-size:14px;font-weight:800;color:#14602f}
+.sh-t b{font-size:16.5px}.sh-t small{font-size:14px;color:#6b5232}
+/* Rubrica = نفس دفتر «العملاء» (413)، فمرة واحدة بس */
+html.bp-rbx body :is(#rbMore,#bpRbNav):not(#_){display:none!important}
+/* رأس الأتمتة والعروض والحملة بنفس لون باقي الشاشات */
+html body .au-box>h2:not(#_),html body #bpRvc .rv-h:not(#_){background:#21140a!important;color:#fffdf6!important}html body #bpRvc .rv-h:not(#_)::after{content:none!important}

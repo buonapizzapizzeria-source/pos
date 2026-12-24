@@ -93,7 +93,7 @@ try{(function(){
  +'#bpRvc .rv-h{position:relative;padding:max(16px,env(safe-area-inset-top)) 18px 18px;background:linear-gradient(135deg,#c8102e 0%,#e8590c 70%,#f5a524 130%);color:#fff;overflow:hidden}'
  +'#bpRvc .rv-h:after{content:"🍕";position:absolute;right:56px;top:-6px;font-size:90px;opacity:.16;transform:rotate(18deg)}'
  +'#bpRvc .rv-h b{display:block;font-size:22px;letter-spacing:-.2px}#bpRvc .rv-h small{display:block;opacity:.9;margin-top:3px;font-size:14px}'
- +'#bpRvc .rv-x{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));border:0;background:#ffffff38;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;z-index:2}'
+ +'#bpRvc .rv-x{position:absolute;inset-inline-end:14px;top:max(14px,env(safe-area-inset-top));border:0;background:#ffffff38;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;z-index:2}'
  +'#bpRvc .rv-b{flex:1;overflow:auto;padding:14px 14px 10px;-webkit-overflow-scrolling:touch}'
  +'#bpRvc .rv-f{padding:10px 14px max(12px,env(safe-area-inset-bottom));background:#fffdfa;border-top:1px solid #eadfd2;box-shadow:0 -8px 24px #0000000f}'
  +'#bpRvc .rv-card{background:#fff;border-radius:22px;padding:16px 14px;margin-bottom:14px;box-shadow:0 6px 22px #7a4a1c14}'
@@ -150,12 +150,12 @@ try{(function(){
   +(noLink?'<div class="rv-warn">⚠️ '+L('Manca l’indirizzo pubblico del sito: imposta «Cartella pubblica» in ⚙️ Automazioni, altrimenti il link non funziona fuori dal locale.','عنوان الموقع العام غير مضبوط: حدّد «المجلد العام» في ⚙️ الأتمتة وإلا لن يعمل الرابط خارج المحل.')+'</div>':'')
   +'<div class="rv-card"><div class="rv-st"><i>1</i><b>'+L('Chi','لمن')+'</b><small>'+(S.loading?L('Carico…','جارٍ التحميل…'):n+' / '+S.rows.length)+'</small></div>'
   +seg('day',[['today',L('Oggi','اليوم')],['yesterday',L('Ieri','أمس')],['3d',L('3 giorni','٣ أيام')]],cfg.day)
-  +'<div class="rv-pl">'+chip('type','all',L('Tutti','الكل'),cfg.type)+chip('type','del','🛵 Consegna',cfg.type)+chip('type','tak','🥡 Asporto',cfg.type)+chip('type','tav','🍽️ Tavolo',cfg.type)+'</div>'
+  +'<div class="rv-pl">'+chip('type','all',L('Tutti','الكل'),cfg.type)+chip('type','del','🛵 '+L('Consegna','توصيل'),cfg.type)+chip('type','tak','🥡 '+L('Asporto','استلام'),cfg.type)+chip('type','tav','🍽️ '+L('Tavolo','طاولة'),cfg.type)+'</div>'
   +'<button type="button" class="rv-sw'+(cfg.done?' on':'')+'" data-a="done">'+L('Solo ordini completati','الطلبات المكتملة فقط')+'<span></span></button>'
   +'<div class="rv-tools"><b>'+L('Clienti','العملاء')+'</b><button type="button" data-a="all">'+L('Tutti','الكل')+'</button><button type="button" data-a="none">'+L('Nessuno','لا أحد')+'</button></div>'
   +(S.err?'<div class="rv-warn">'+esc(S.err)+'</div>':'')+(!S.loading&&!S.rows.length&&!S.err?'<p class="rv-note">'+L('Nessun cliente con questi filtri.','لا يوجد عملاء بهذه الفلاتر.')+'</p>':'')
   +S.rows.map(function(g){var tag=g.voted?'<span class="rv-tag g">⭐ '+L('ha votato','قيّم')+'</span>':g.sent?'<span class="rv-tag">✓ '+L('inviato','أُرسل')+'</span>':'';
-   return '<div class="rv-row'+(S.sel[g.k]?' on':'')+'"><label><input type="checkbox" data-k="'+esc(g.k)+'"'+(S.sel[g.k]?' checked':'')+'><span class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</span><span class="t"><b>'+esc(g.name||g.phone)+'</b><small>'+bpOrd(g.o.id)+(g.n>1?' +'+(g.n-1):'')+' · '+esc(g.o.order_type||'')+' · '+hhmm(g.o.created_at)+'</small></span>'+tag+'</label><button type="button" class="rv-one" data-a="one" data-k2="'+esc(g.k)+'" title="'+L('Invia solo a questo cliente','أرسل لهذا العميل فقط')+'">📲</button></div>'}).join('')
+   return '<div class="rv-row'+(S.sel[g.k]?' on':'')+'"><label><input type="checkbox" data-k="'+esc(g.k)+'"'+(S.sel[g.k]?' checked':'')+'><span class="av">'+esc((g.name||'#').charAt(0).toUpperCase())+'</span><span class="t"><b>'+esc(g.name||g.phone)+'</b><small>'+bpOrd(g.o.id)+(g.n>1?' +'+(g.n-1):'')+' · '+(/consegna|domicilio/i.test(g.o.order_type||'')?L('Consegna','توصيل'):/tavolo/i.test(g.o.order_type||'')?L('Tavolo','طاولة'):L('Asporto','استلام'))+' · '+hhmm(g.o.created_at)+'</small></span>'+tag+'</label><button type="button" class="rv-one" data-a="one" data-k2="'+esc(g.k)+'" title="'+L('Invia solo a questo cliente','أرسل لهذا العميل فقط')+'">📲</button></div>'}).join('')
   +'</div>'
   +'<div class="rv-card"><div class="rv-st"><i>2</i><b>'+L('Messaggio','الرسالة')+'</b></div>'
   +'<div class="rv-styles">'+PRESETS.map(function(p){return '<button type="button" class="rv-sty'+(cfg.msg===p.t?' on':'')+'" data-p="'+p.k+'"><b>'+L(p.it,p.ar)+'</b><small>'+L(p.d_it||'',p.d_ar||'')+'</small></button>'}).join('')+'</div>'

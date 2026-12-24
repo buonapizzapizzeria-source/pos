@@ -1,0 +1,68 @@
+/* ===== b38.481 · «الأدوات» (Strumenti) والإعدادات من غير تكرار =====
+   الأدوات = اللي بيتلمس وسط الشغل بس (صوت، طباعة تلقائية، تنبيه التأخير، طاولات، ليل/نهار، لغة، تغيير المستخدم، خروج).
+   الصلاحيات والعروض والأتمتة وشكل السلة وApp = صفوف في الإعدادات (bpSetHub.extra). الطابعات والإشعارات والدليل كانوا موجودين هناك أصلًا.
+   اللي مالوش تاب إعدادات بيشوف كل أدواته هنا زي الأول. الأزرار القديمة في #userBar زي ما هي ومخفية بس، والدوسة بتروح لها. (role=switch بيفضّل اللوحة مفتوحة بعد الدوسة. span مش button عشان ستايل الهيدر القديم ما يمسكهاش)
+   الرجوع على الجهاز: localStorage.bp_tl_ui='0' */
+(function(){
+ 'use strict';
+ var D = document, W = window, R = D.documentElement; if(W.bpStrum) return;
+ try{ if(localStorage.getItem('bp_tl_ui') === '0') return; }catch(e){}
+ function id(x){ return D.getElementById(x); }
+ function L(a, b){ return W.bpL ? bpL(a, b) : a; }
+ function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+ function q(s){ return s.charAt(0) === '#' ? id(s.slice(1)) : (id('userBar') || D).querySelector(s); }
+ function vis(b){ return !!b && !b.classList.contains('hidden') && getComputedStyle(b).display !== 'none'; }
+ function off(c){ return function(b){ return !b.classList.contains(c); }; }
+ /* [المفتاح، الزرار الأصلي، أيقونة، طلياني، عربي، الحالة، في الإعدادات؟] */
+ var A = [
+  ['snd', '#bpQuietBtn', '🔔', 'Suoni e avvisi', 'الصوت والتنبيه', function(){ return !(W.bpIsQuiet && bpIsQuiet()); }],
+  ['apr', '#autoPrintToggleBtn', '🖨️', 'Stampa da sola', 'طباعة لوحدها', off('ap-off')],
+  ['late', '#bp35LateBtn', '🚨', 'Allarme ritardi', 'تنبيه التأخير', off('off')],
+  ['tav', '#resOpenBtn', '🍽️', 'Tavoli', 'حجز الطاولات'],
+  ['thm', '#bpThemeBtn', '🌙', 'Modo notte', 'وضع الليل', function(){ return R.classList.contains('bp-dark') || D.body.classList.contains('dark-mode'); }],
+  ['lng', '#bpLangBtn', '🌐', 'العربية', 'Italiano'],
+  ['acc', '#bpAccBtn', '🛡️', 'Accessi staff', 'صلاحيات الحسابات', null, 1],
+  ['pro', '#promoBtn', '🏷️', 'Promo', 'العروض', null, 1],
+  ['aut', '#autoBtn', '🤖', 'Automazioni', 'الأتمتة', null, 1],
+  ['psh', '#pushBtn', '📲', 'Notifiche', 'الإشعارات', null, 1],
+  ['thr', '#thermalToggleBtn', '🧾', 'Termica RawBT', 'حراري RawBT', off('ap-off'), 1],
+  ['dir', '#directPrintBtn', '🔌', 'Diretta ESC/POS', 'مباشر ESC/POS', off('dp-off'), 1],
+  ['cpt', '#bpCpTog', '🛒', 'Aspetto carrello', 'شكل السلة', null, 1],
+  ['app', '#bpAppBtn', '📦', 'App', 'التطبيق', null, 1],
+  ['gui', '#bpStrRm', '📖', 'Guida', 'الدليل', null, 1]
+ ], KN = '#soundToggleBtn,#bpVerBtn,#pkExitBtn,#pkUiMinus,#pkUiPlus,[onclick*="doLogout"],[onclick*="playOrderChime"],' + A.map(function(a){ return a[1]; }).join(',');
+ function hasSet(){ var t = W.BP_TABS && BP_TABS[W.BP_ROLE]; return !!t && t.indexOf('settings') >= 0 && !!W.bpSetHub && !!id('settingsTab'); }
+ /* من غير ما نلمس class لو زي ما هو: classList.add بيصحّي الـobserver حتى لو مفيش تغيير */
+ function cls(c, v){ if(R.classList.contains(c) !== v) R.classList.toggle(c, v); }
+ function open(){ var u = id('userBar'); return !!u && R.classList.contains('pos64') && !R.classList.contains('bp-shut') && !u.classList.contains('hidden') && id('app') && !id('app').classList.contains('hidden'); }
+ function tile(a){ var b = q(a[1]), s = a[5] ? a[5](b) : null, n = b.querySelector('.rb'), k = n && n.style.display !== 'none' ? n.textContent.trim() : ''; return '<span role="' + (s == null || a[0] === 'snd' ? 'button' : 'switch') + '" tabindex="0" data-tl2="' + a[0] + '" class="' + (s ? 'on' : s === false ? 'of' : '') + '"' + (s == null ? '' : a[0] === 'snd' ? ' aria-pressed="' + s + '"' : ' aria-checked="' + s + '"') + '><i>' + a[2] + (k ? '<u>' + E(k) + '</u>' : '') + '</i><b>' + L(a[3], a[4]) + '</b>' + (s == null ? '' : '<small>' + (s ? L('acceso', 'شغال') : L('spento', 'مقفول')) + '</small>') + '</span>'; }
+ function paint(){
+  var u = id('userBar'); if(!u) return; cls('bp-tl2', true); cls('bp-rbx', ((W.BP_TABS && BP_TABS[W.BP_ROLE]) || []).indexOf('loyalty') >= 0); var p = id('bpTl2'); if(!open()) return;
+  if(!p){ p = D.createElement('div'); p.id = 'bpTl2'; p.setAttribute('data-noar', '1'); p.addEventListener('click', tap); u.parentNode.insertBefore(p, u.nextSibling); p.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.hasAttribute('data-tl2')){ e.preventDefault(); e.target.click(); } }); }
+  var st = hasSet(), h = '<div class="g">' + A.filter(function(a){ return (!a[6] || !st) && vis(q(a[1])); }).map(tile).join('');
+  [].forEach.call(u.children, function(b, i){ if(b.tagName === 'BUTTON' && !b.matches(KN) && vis(b)) h += '<span role="button" tabindex="0" data-tl2="n:' + i + '"><i>🔧</i><b>' + E(b.title || b.textContent.trim()) + '</b></span>'; });
+  h += '</div>'; var v = id('bpVerBtn'), lo = q('[onclick*="doLogout"]'), ex = id('pkExitBtn'), ch = q('[onclick*="playOrderChime"]'), m = id('userEmail'), old = v && !/✓/.test(v.title);
+  h += '<div class="f">' + (st ? '<span role="button" tabindex="0" class="s" data-tl2="set">⚙️ ' + L('Impostazioni', 'الإعدادات') + '</span>' : '') + (ch ? '<span role="button" tabindex="0" data-tl2="chm">🔊 ' + L('Prova', 'جرّب الصوت') + '</span>' : '') + (vis(lo) ? '<span role="button" tabindex="0" data-tl2="usr">👥 ' + L('Cambia utente', 'غيّر المستخدم') + '</span>' : '') + (vis(ex) ? '<span role="button" tabindex="0" class="x" data-tl2="exi">🚪 ' + L('Esci', 'خروج') + '</span>' : '') + '</div>';
+  h += '<div class="v"><span><bdi>' + E(String(m && (m.getAttribute('data-base') || m.textContent) || '').split(' · ')[0]) + '</bdi></span>' + (v ? '<span role="button" tabindex="0" data-tl2="ver" class="' + (old ? 'up' : '') + '"><bdi>' + E(v.textContent.trim()) + '</bdi> ' + (old ? '⬆️ ' + L('Aggiorna', 'حدّث') : '✓') + '</span>' : '') + '</div>';
+  var dr = L('ltr', 'rtl'); if(p.dir !== dr) p.dir = dr; if(p.__h !== h){ p.__h = h; p.innerHTML = h; }
+ }
+ function shut(){ var c = id('bpCollapseBtn'); if(c && open()) c.click(); }
+ function tap(e){
+  var b = e.target.closest('[data-tl2]'); if(!b) return; e.stopPropagation(); var k = b.getAttribute('data-tl2'), a = A.filter(function(x){ return x[0] === k; })[0]; try{ navigator.vibrate && navigator.vibrate(8); }catch(z){}
+  if(k === 'set'){ shut(); switchTab('settings'); return; }
+  var o = a ? q(a[1]) : k === 'chm' ? q('[onclick*="playOrderChime"]') : k === 'usr' ? q('[onclick*="doLogout"]') : k === 'exi' ? id('pkExitBtn') : k === 'ver' ? id('bpVerBtn') : id('userBar').children[+k.slice(2)];
+  if(o) o.click(); [60, 500, 1400].forEach(function(t){ setTimeout(paint, t); });
+ }
+ function click(s){ return function(){ var b = q(s); if(b) b.click(); }; }
+ function has(s){ return function(){ var b = q(s); return !!b && b.style.display !== 'none' && !b.classList.contains('hidden'); }; }
+ function rows(){ if(W.bpSetHub && bpSetHub.extra) bpSetHub.extra([
+  {id: 'acc', g: 'sys', ic: '🛡️', k: '#b42318', t: 'Accessi staff', a: 'صلاحيات الحسابات', d: 'Giorni, orari e permessi di ognuno', da: 'أيام كل واحد وساعاته واللي مسموح له', run: click('#bpAccBtn'), show: has('#bpAccBtn')},
+  {id: 'aut', g: 'ord', ic: '🤖', k: '#5925dc', t: 'Automazioni', a: 'الأتمتة', d: 'Messaggi che partono da soli', da: 'رسايل بتطلع لوحدها للزباين', run: click('#autoBtn'), show: has('#autoBtn')},
+  {id: 'pro', g: 'ord', ic: '🏷️', k: '#e8590c', t: 'Promo', a: 'العروض', d: 'Sconti e offerte automatiche', da: 'الخصومات والعروض اللي بتتحسب لوحدها', run: click('#promoBtn'), show: has('#promoBtn')},
+  {id: 'app', g: 'sys', ic: '📦', k: '#1d4ed8', t: 'App', a: 'التطبيق', d: 'Allarme forno, blocco schermo, file', da: 'منبه الفرن وقفل الشاشة والملفات', run: click('#bpAppBtn'), show: has('#bpAppBtn')},
+  {id: 'cpt', g: 'loc', ic: '🛒', k: '#0f766e', t: 'Aspetto del carrello', a: 'شكل السلة', d: 'Pro o classico', da: 'Pro أو الكلاسيك', run: click('#bpCpTog'), show: has('#bpCpTog')}
+ ]); }
+ new MutationObserver(function(){ setTimeout(paint, 0); }).observe(R, {attributes: true, attributeFilter: ['class']});
+ setInterval(function(){ if(!D.hidden) paint(); }, 1000); if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ rows(); paint(); }); else { rows(); paint(); }
+ W.bpStrum = {paint: paint};
+})();
