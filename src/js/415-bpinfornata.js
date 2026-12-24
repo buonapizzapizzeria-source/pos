@@ -33,19 +33,19 @@
   its.forEach(function(i){
    var w; try{ if(bpIsSvc(i.product_name)) return; w = bpWorkCat(i); }catch(e){ return; } if(w.k === 'servizio') return;
    var q = Number(i.quantity || 1), f = info(i), fd = {}; try{ fd = bpItemFD(i); }catch(e){}
-   var x = {q: q, t: String(f.title || '').replace(/^men[uù]\s+/i, ''), tag: f.tag || '', rem: f.rem.map(cap), add: [], note: (f.notes || []).concat(f.other || []).map(cap), solo: f.solo, menu: w.menu > 0 || fd.menu > 0, o: o, sau: []};
+   var x = {id: i.id, base: f.gusti ? [] : (f.base || []).concat(), q: q, t: String(f.title || '').replace(/^men[uù]\s+/i, ''), tag: f.tag || '', rem: f.rem.map(cap), add: [], note: (f.notes || []).concat(f.other || []).map(cap), solo: f.solo, menu: w.menu > 0 || fd.menu > 0, o: o, sau: []};
    (f.add || []).map(cap).forEach(function(a){ if(DOUGH.test(a)) x.tag = (x.tag + ' ' + a.toUpperCase()).trim(); else x.add.push(a); });
    if(f.gusti) f.gusti.parts.forEach(function(g){ (g.mods || []).forEach(function(m){ x.note.push(g.name + ': ' + cap(m)); }); });
    try{ (String(i.product_name).match(new RegExp(BP_ALG_RE.source, 'ig')) || []).forEach(function(t){ R.alg.push({x: x, t: t.toUpperCase()}); }); }catch(e){}
    if(w.k === 'pizza'){
     x.fam = /maxi/i.test(i.size || '') || /famigli|familia/i.test(i.product_name); x.fries = w.fries || 0; x.keb = w.kebabPizza; if(x.fries) x.add = x.add.filter(function(a){ return !/^patatin/i.test(a); }); if(x.fam && !/MAXI/.test(x.tag)) x.tag = ('MAXI ' + x.tag).trim(); R.p.push(x); R.n.p += q; if(x.keb){ R.kebab += q; R.n.k += q; }
-    if(x.fries) R.f.push({q: w.fries, on: 1, fam: x.fam, t: x.t, o: o}), R.n.f += w.fries;
+    if(x.fries) R.f.push({id: i.id, q: w.fries, on: 1, fam: x.fam, t: x.t, o: o}), R.n.f += w.fries;
    } else if(w.k === 'panino'){
     var b = (f.base || []).concat(x.add), no = x.rem.map(function(r){ return r.toLowerCase(); }); if(!x.solo) x.sau = b.filter(function(s, n){ return SAU.test(s) && b.indexOf(s) === n && !no.some(function(r){ return r.indexOf(s.toLowerCase()) >= 0 || s.toLowerCase().indexOf(r) >= 0; }); }); x.add = x.add.filter(function(a){ return x.sau.indexOf(a) < 0; });
     x.noS = !x.solo && !x.sau.length && (f.base || []).length > 0 && x.rem.some(function(q0){ return SAU.test(q0); }); x.box = w.box; if(x.add.some(function(a){ return /^patatin/i.test(a); })) x.inFr = 1; R.k.push(x); R.n.k += q;
-   } else if(w.k === 'fritto'){ var s1 = false; try{ s1 = krIsSingleFries(i); }catch(e){} R.f.push({q: fd.f > 0 ? fd.f : q, t: x.t, one: s1, x: x, o: o}); R.n.f += fd.f > 0 ? fd.f : q; }
+   } else if(w.k === 'fritto'){ var s1 = false; try{ s1 = krIsSingleFries(i); }catch(e){} R.f.push({id: i.id, q: fd.f > 0 ? fd.f : q, t: x.t, one: s1, x: x, o: o}); R.n.f += fd.f > 0 ? fd.f : q; }
    else { R.d.push(x); R.n.d += q; }
-   if(fd.menu > 0){ R.f.push({q: fd.menu, menu: 1, t: x.t, o: o}); R.n.f += fd.menu; R.d.push({q: fd.menu, t: f.drink || L('Bibita del menu', 'مشروب المنيو'), tag: '', rem: [], add: [], note: [], o: o}); R.n.d += fd.menu; }
+   if(fd.menu > 0){ R.f.push({id: i.id, q: fd.menu, menu: 1, t: x.t, o: o}); R.n.f += fd.menu; R.d.push({q: fd.menu, t: f.drink || L('Bibita del menu', 'مشروب المنيو'), tag: '', rem: [], add: [], note: [], o: o}); R.n.d += fd.menu; }
   });
   return R;
  }
@@ -149,5 +149,5 @@
  }
  W.__bpBack && W.__bpBack.push(function(){ if(!ov || D.getElementById('bpOs')) return false; if(step === 'pick' && S.ids.length){ step = 'work'; draw(1); } else shut(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  setInterval(function(){ if(D.hidden) return; if(ov) draw(); else entry(); }, 2000); D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(entry, 60); });
- W.bpGruppo = {open: open, parse: parse, count: function(){ return live().length; }};
+ W.bpGruppo = {ui: {group: group, order1: order1, line: line, fry: fry, md: md, num: num, who: who}, open: open, parse: parse, count: function(){ return live().length; }};
 })();

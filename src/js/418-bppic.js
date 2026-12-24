@@ -38,7 +38,7 @@
  }
  watch(); setInterval(watch, 3000); D.addEventListener('scroll', function(){ if(out) set(); }, {passive: true});
  var TABS = ['new', 'orders'];
- function tab(){ var b = D.querySelector('.tabs button.active[data-tab]'); R.classList.toggle('bp-noctr', !!b && TABS.indexOf(b.getAttribute('data-tab')) < 0); R.classList.toggle('bp-ctrh', !!b && b.getAttribute('data-tab') === 'orders'); }
+ function tab(){ var b = D.querySelector('.tabs button.active[data-tab]'); R.classList.toggle('bp-noctr', !!b && TABS.indexOf(b.getAttribute('data-tab')) < 0); R.classList.toggle('bp-ctrh', !!b && TABS.indexOf(b.getAttribute('data-tab')) >= 0); }
  tab(); setInterval(tab, 1500); D.addEventListener('click', function(){ setTimeout(tab, 30); });
  var o = W.switchTab; if(typeof o === 'function') W.switchTab = function(){ var r = o.apply(this, arguments); try{ tab(); }catch(e){} return r; };
 })();

@@ -200,5 +200,5 @@
  direct(); setInterval(direct, 1500);
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(140, function(t, next){ var r = next(t); if(t === 'kitchen' && !bk && P() && solo() !== 'pizza' && window.BP_ROLE !== 'driver' && kitchen()) open('cucina'); return r; });
  window.bpOpenKitchenScreen = function(){ open('cucina'); };
- window.bpBanco = {open: open, close: close, isOpen: function(){ return !!bk; }, want: function(){ return !old(); }, pzGone: function(){}, list: list, paint: paint, openO: openO};
+ window.bpBanco = {stn: function(){ return stn; }, sum: sum, open: open, close: close, isOpen: function(){ return !!bk; }, want: function(){ return !old(); }, pzGone: function(){}, list: list, paint: paint, openO: openO};
 })();
