@@ -127,8 +127,9 @@
  var box = null, SK = [], CA = {};
  function cur(){ return SK[SK.length - 1]; }
  function open(v){
+  if(box && !box.isConnected){ box = null; SK = []; } /* b38.473: لو حد شالها من برّه */
   if(!box){
-   box = D.createElement('div'); box.id = 'bpOs'; box.className = 'no-print'; box.setAttribute('data-noar', '1'); box.innerHTML = '<div class="bx" role="dialog" aria-modal="true"><div class="gr"></div><div class="hd"></div><div class="bd"></div></div>'; D.body.appendChild(box); R.classList.add('bp-os');
+   box = D.createElement('div'); box.id = 'bpOs'; box.className = 'no-print'; box.setAttribute('data-noar', '1'); box.innerHTML = '<div class="bx" role="dialog" aria-modal="true"><div class="gr"></div><div class="hd"></div><div class="bd"></div></div>'; if(id('bpCcAdm')) box.classList.add('ov'); D.body.appendChild(box); R.classList.add('bp-os');
    box.addEventListener('click', onTap); drag();
   }
   SK.push(v); draw(1);
@@ -240,7 +241,7 @@
    else if(a === 'csol'){ var l = v.d.l.filter(function(z){ return st(z) !== 'Annullato'; })[0]; if(l){ shut(); repeatOrderIntoCart(l, itemsByOrder.get(l.id) || [], true); switchTab('new'); } }
    return;
   }
-  if(a === 'recs'){ var oid = o && o.id; return W.bpCcAdm ? bpCcAdm('all', oid) : toast(L('Reclami non disponibili', 'الشكاوى مش متاحة'), true); }
+  if(a === 'recs'){ var oid = o && o.id; if(box.classList.contains('ov')) shut(); return W.bpCcAdm ? bpCcAdm('all', oid) : toast(L('Reclami non disponibili', 'الشكاوى مش متاحة'), true); }
   if(!o) return;
   if(a === 'pay' || a === 'st' || a === 'rate') return open({v: a, id: o.id});
   if(a === 'cust') return open({v: 'cust', phone: o.phone, name: o.customer_name});
@@ -272,7 +273,7 @@
  W.addEventListener('click', function(e){ var r = e.target.closest && e.target.closest('.sx-r[data-os]'); if(!r) return; e.preventDefault(); e.stopPropagation(); buzz(); go(r.getAttribute('data-os')); }, true);
  W.bpOrdSheet = {h: {st: st, kind: kind, KI: KI, kn: kn, eur: eur, PI: PI, pn: pn, payk: payk, paid: paid, items: itemsOf, pieces: pieces, next: nextSt, maps: maps, sar: sar, full: full, rc: function(i){ return RC[i]; }}, reloadCustomer: function(n, p){ var v = cur(); if(v && v.v === 'cust'){ v.name = n; v.phone = p; v.ld = 0; v.d = null; if(box) draw(); } }, push: open, top: function(){ return box ? cur() : null; }, back: back, draw: function(){ if(box) draw(); }, replace: function(v){ SK.pop(); open(v); }, open: go, close: shut, customer: function(p, n){ open({v: 'cust', phone: p, name: n || ''}); }};
  var oldP = W.bpCustProfile; W.bpCustProfile = function(p, n){ if(!staff()) return oldP && oldP(p, n); W.bpOrdSheet.customer(p, n); };
- W.__bpBack && W.__bpBack.push(function(){ if(!box) return false; if(id('bpWc') || id('bpCcModal') || id('bpVm') || id('bpCcAdm')) return false; back(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
+ W.__bpBack && W.__bpBack.push(function(){ if(!box) return false; if(id('bpWc') || id('bpCcModal') || id('bpVm') || (id('bpCcAdm') && !box.classList.contains('ov'))) return false; back(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  /* الأوردرات المفتوحة: زرار ⋯ على كل كارت يفتح نفس الشاشة */
  function dots(){ if(!staff()) return; $$('#openOrders>.order').forEach(function(c){ var k = bpOrderKey(c); if(!k || !find(k)) return; var l = $(':scope>.ocf-sum .ocf-l3', c), b = $(':scope>.ocf-sum .sx-dt', c); if(l && !b){ b = D.createElement('button'); b.type = 'button'; b.className = 'ocf-chip sx-dt'; b.setAttribute('data-noar', '1'); b.setAttribute('aria-label', L('Schermata ordine', 'شاشة الأوردر')); b.textContent = '⋯'; b.addEventListener('click', function(e){ e.stopPropagation(); go(k); }); l.appendChild(b); } }); }
  function tick(){ if(D.hidden) return; if(vis()){ paint(); rows(); } var t = id('ordersTab'); if(t && !t.classList.contains('hidden')) dots(); }

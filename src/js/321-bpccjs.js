@@ -469,11 +469,18 @@ try{(function(){
   /* aperti e in attesa si vedono sempre, anche se vecchi */
   if(adm.order)q=q.eq('order_id',adm.order);
   else if(adm.days)q=q.or('created_at.gte.'+new Date(Date.now()-adm.days*86400000).toISOString()+',status.in.(open,compensated_pending)');
-  q.then(function(r){adm.loading=false;adm.err=r.error?r.error.message:'';adm.rows=r.data||[];admPaint()},function(e){adm.loading=false;adm.err=String(e&&e.message||e);admPaint()});
+  q.then(function(r){adm.loading=false;adm.err=r.error?r.error.message:'';adm.rows=r.data||[];if(adm.order&&adm.rows.length===1)adm.openId=adm.rows[0].id;admPaint();names()},function(e){adm.loading=false;adm.err=String(e&&e.message||e);admPaint()});
  }
  function reasonOf(c){return c.complaint_reasons||reasons.filter(function(r){return r.id===c.reason_id})[0]||{label_it:'?',label_ar:'؟'}}
+ function who(c){var o=null;try{o=(orders||[]).concat(window.__storList||[]).filter(function(x){return String(x.id)===String(c.order_id)})[0]}catch(e){}return (o&&o.customer_name)||(adm.names||{})[key(c.phone)]||''}
+ function names(){var ks=[];adm.rows.forEach(function(c){var k=key(c.phone);if(k&&k.length>5&&ks.indexOf(k)<0&&!(adm.names||{})[k])ks.push(k)});if(!ks.length)return;
+  Promise.resolve(sb.from('customers').select('phone_key,name').in('phone_key',ks.slice(0,300))).then(function(r){if(r.error)return;adm.names=adm.names||{};(r.data||[]).forEach(function(x){if(x.name)adm.names[x.phone_key]=x.name});admPaint()},function(){})}
  function card(c){
-  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · <button type="button" class="cc-oid" data-cc="gostor" data-oid-cc="'+esc(c.order_id)+'" title="'+L('Apri nello Storico','افتح في السجل')+'">#'+esc(c.order_id)+' ↗</button>':'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
+  /* b38.473: صف مضغوط، والدوسة تفتح التفاصيل في مكانها */
+  var p=key(c.phone),op=adm.openId===c.id,nm=who(c),rs=reasonOf(c);
+  var h='<div class="cc-card cr st-'+c.status+(op?' op':'')+'"><button type="button" class="cr-r" data-cr="'+c.id+'" aria-expanded="'+op+'"><i>'+esc(rs.emoji||'⚠️')+'</i><span><b>'+esc(L(rs.label_it,rs.label_ar||rs.label_it))+'</b><small><bdi>'+esc(nm||c.phone||L('Cliente','زبون'))+'</bdi> · '+date(c.created_at)+'</small></span><em>'+esc({open:L('Aperto','مفتوحة'),compensated_pending:L('Attende omaggio','مستنية تعويض'),resolved:L('Risolto','اتحلّت'),rejected_abuse:L('Respinto','مرفوضة')}[c.status]||stLabel(c.status))+'</em></button>';
+  if(!op)return h+'</div>';
+  h+='<div class="cr-l">'+(c.order_id?'<button type="button" data-ccl="o:'+esc(c.order_id)+'">🧾 '+L('Ordine','الأوردر')+' #'+esc(c.order_id)+'</button>':'')+(p.length>=6?'<button type="button" data-ccl="p:'+c.id+'">👤 '+L('Scheda cliente','ملف الزبون')+'</button>':'')+'</div><div class="cc-sub">'+[c.phone?'<bdi>'+esc(c.phone)+'</bdi>':'',c.source==='track_online'?'🌐 online':'',esc(c.delivery_zone||'')].filter(Boolean).join(' · ')+'</div>';
   if(c.note)h+='<div>«'+esc(c.note)+'»</div>';
   if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → '+bpOrd(c.comp_order_id):'')+'</div>';
   if(window.bpCcPhoto)h+=window.bpCcPhoto.cardThumb(c);
@@ -561,6 +568,8 @@ try{(function(){
  function admClick(e){
   e.stopPropagation();
   var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-cr')){var ci=Number(b.getAttribute('data-cr'));adm.openId=adm.openId===ci?null:ci;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}return admPaint()}
+  if(b.hasAttribute('data-ccl')&&window.bpOrdSheet){var cv=b.getAttribute('data-ccl').split(':');if(cv[0]==='o')return bpOrdSheet.open(cv[1]);var cc=adm.rows.filter(function(x){return String(x.id)===cv[1]})[0];return cc&&bpOrdSheet.customer(cc.phone,who(cc))}
   if(b.hasAttribute('data-t')){adm.tab=b.getAttribute('data-t');adm.editing=null;if(adm.order){adm.order=null;admLoad()}admPaint();if(adm.tab==='reasons')loadAllReasons();return}
   var a=b.getAttribute('data-a'),id=Number(b.getAttribute('data-id'));
   if(a==='x')return admClose();
