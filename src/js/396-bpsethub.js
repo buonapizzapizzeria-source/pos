@@ -58,7 +58,7 @@
  function list(force){
   var C = cards(), q = (ui.querySelector('input').value || '').trim().toLowerCase(), s = C.map(function(c){ return c.id || head(c).slice(0, 12); }).join('|') + '|' + q + '|' + L('i', 'a') + xs().map(function(x){ return x.id + (x.st ? x.st() : ''); }).join() + (window.bpRcStudio ? 1 : 0); if(!force && s === sig) return; sig = s;
   C.forEach(function(c){ if(!c.__shS){ c.__shS = 1; c.scrollIntoView = function(o){ var t = T(); if(t && t.classList.contains('sh') && cur !== c) open(c); return Element.prototype.scrollIntoView.call(c, o); }; } });
-  var mgr = document.body.getAttribute('data-role') === 'manager', dz = {ic: '🎨', k: '#a93226', t: 'Disegna la ricevuta', a: 'صمّم الوصل', d: 'Font, misure, ordine delle parti', da: 'الخطوط والأحجام وترتيب الأجزاء'};
+  var mgr = document.body.getAttribute('data-role') === 'manager', dz = {ic: '🎨', k: '#a93226', t: 'Disegna lo scontrino', a: 'صمّم الوصل', d: 'Quanti fogli, cosa c’è in ognuno, caratteri', da: 'كام ورقة، وإيه في كل ورقة، والخطوط'};
   var hit = function(c){ var i = info(c); return !q ? !dup(c) : (i.t + ' ' + i.a + ' ' + i.d + ' ' + i.da).toLowerCase().indexOf(q) >= 0 || c.textContent.toLowerCase().indexOf(q) >= 0; }, h = '';
   GR.forEach(function(g){ var r = ''; if(g[0] === 'st' && mgr && window.bpRcStudio && (!q || (dz.t + dz.a + dz.d + dz.da).toLowerCase().indexOf(q) >= 0)) r += rowH('rc', dz); C.map(function(c, n){ return [c, n]; }).filter(function(x){ return info(x[0]).g === g[0] && hit(x[0]); }).sort(function(a, b){ return ord(a[0]) - ord(b[0]); }).forEach(function(x){ r += rowH(x[1], info(x[0])); }); xs().forEach(function(x){ if(x.g === g[0] && (!q || (x.t + ' ' + x.a + ' ' + x.d + ' ' + x.da).toLowerCase().indexOf(q) >= 0)) r = rowH('x:' + x.id, x) + r; }); if(r) h += '<h4>' + L(g[1], g[2]) + '</h4><div class="sh-g">' + r + '</div>'; });
   ui.querySelector('.sh-l').innerHTML = h || '<p class="sh-n">' + L('Nessuna impostazione trovata', 'مفيش إعداد بالاسم ده') + '</p>'; ui.__c = C;
@@ -75,7 +75,7 @@
   var t = T(); if(!t || ui) return; ui = document.createElement('div'); ui.className = 'sh-ui'; ui.setAttribute('data-noar', '1');
   ui.innerHTML = '<div class="sh-top"><button type="button" class="sh-back" aria-label="Indietro">‹</button><div class="sh-b"></div></div><label class="sh-q"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input type="search" autocomplete="off"></label><div class="sh-l"></div>';
   t.insertBefore(ui, t.firstChild); t.classList.add('sh');
-  ui.addEventListener('click', function(e){ if(e.target.closest('.sh-back')) return shut(); var r = e.target.closest('[data-sh]'); if(!r) return; var n = r.getAttribute('data-sh'); if(n === 'rc') return bpRcStudio.open(); if(n.slice(0, 2) === 'x:'){ XT.filter(function(x){ return x.id === n.slice(2); })[0].run(); setTimeout(function(){ if(!cur) list(1); }, 500); return; } if(ui.__c[n]) open(ui.__c[n]); });
+  ui.addEventListener('click', function(e){ if(e.target.closest('.sh-back')) return shut(); var r = e.target.closest('[data-sh]'); if(!r) return; var n = r.getAttribute('data-sh'); if(n === 'rc') return (window.bpUno || bpRcStudio).open(); /* b38.513: مصمّم واحد */ if(n.slice(0, 2) === 'x:'){ XT.filter(function(x){ return x.id === n.slice(2); })[0].run(); setTimeout(function(){ if(!cur) list(1); }, 500); return; } if(ui.__c[n]) open(ui.__c[n]); });
   ui.querySelector('input').addEventListener('input', function(){ list(); });
   list(1);
  }
@@ -86,7 +86,7 @@
  window.bpSetHub = {find: function(q){ /* b38.492: للبحث الموحد (442) */
   q = String(q || '').trim().toLowerCase(); if(q.length < 2) return []; var tx = function(i){ return (i.t + ' ' + i.a + ' ' + i.d + ' ' + i.da).toLowerCase(); }, r = [];
   cards().forEach(function(c){ var i = info(c); if(!dup(c) && tx(i).indexOf(q) >= 0) r.push({ic: i.ic, t: i.t, a: i.a, d: i.d, da: i.da, run: function(){ switchTab('settings'); mount(); open(c); }}); });
-  var dz = {ic: '🎨', t: 'Disegna la ricevuta', a: 'صمّم الوصل', d: 'Font, misure, ordine delle parti', da: 'الخطوط والأحجام وترتيب الأجزاء'}; if(window.bpRcStudio && document.body.getAttribute('data-role') === 'manager' && tx(dz).indexOf(q) >= 0){ dz.run = function(){ bpRcStudio.open(); }; r.push(dz); }
+  var dz = {ic: '🎨', t: 'Disegna lo scontrino', a: 'صمّم الوصل', d: 'Quanti fogli, cosa c’è in ognuno, caratteri', da: 'كام ورقة، وإيه في كل ورقة، والخطوط'}; if(window.bpRcStudio && document.body.getAttribute('data-role') === 'manager' && tx(dz).indexOf(q) >= 0){ dz.run = function(){ (window.bpUno || bpRcStudio).open(); }; r.push(dz); }
   xs().forEach(function(x){ if(tx(x).indexOf(q) >= 0) r.push({ic: x.ic, t: x.t, a: x.a, d: x.d, da: x.da, run: x.run}); }); return r;
  }, extra: function(a){ XT = a; if(ui && !cur) list(1); }, open: function(id){ var c = document.getElementById(id); mount(); if(c) open(c); }, close: shut};
 })();

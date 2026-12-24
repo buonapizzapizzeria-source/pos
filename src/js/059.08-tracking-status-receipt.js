@@ -159,7 +159,7 @@ function bpMenuByName(){
 }
 function splitPMR(raw){ var r = raw; try{ if(window.bpON) r = window.bpON(raw); }catch(e){} return splitProductAndMods(r); }
 /* b38.333: bibita del menu diversa da Coca («+ Sprite/Fanta/Coca Zero» nel nome: lo legge anche il magazzino) = riga piccola a parte, non tra i extra/note */
-window.BP_DRINKS = 'coca zero|fanta|sprite|(?:acqua|t[e\u00e8]|birra|succo|aranciata|chinotto|gassosa|lemonsoda|pepsi|red bull)(?![a-z\u00e0-\u00f9])[^+(),]*';
+window.BP_DRINKS = 'coca zero|coca(?: ?cola)? grande[^+(),]*|monster[^+(),]*|estath[e\u00e8\u00e9][^+(),]*|fanta|sprite|(?:acqua|t[e\u00e8]|birra|succo|aranciata|chinotto|gassosa|lemonsoda|pepsi|red bull)(?![a-z\u00e0-\u00f9])[^+(),]*';
 window.bpDrinkOf = function(mods){ var d = '', r = []; (mods || []).forEach(function(m){ var x = new RegExp('^\\+\\s*(' + BP_DRINKS + ')$', 'i').exec(String(m).trim()); if(x) d = x[1].trim().replace(/\b\w/g, function(c){ return c.toUpperCase(); }); else r.push(m); }); return {drink: d, mods: r}; };
 
 /* v72: scontrino — ingredienti originali + senza + extra + note */
