@@ -298,18 +298,27 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .lgift button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;background:#16794b;color:#fff;cursor:pointer}
 .lgift .lx{background:transparent;color:inherit;padding:4px 8px;font-size:16px}
 .lgift .lsel{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(22,121,75,.12);font-weight:700}
+.algb{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;margin:14px 0 6px;padding:9px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:750;text-align:left;cursor:pointer}.algb span{flex:1;min-width:0}.algb u{text-decoration:none;color:var(--acc);font-weight:900;flex:none}.algb.on{border-color:#b42318;background:#ffe9e5;color:#7a1a10}
+.alt{margin-top:6px;padding:4px 8px;border-radius:9px;font-size:12.5px;font-weight:850;line-height:1.3}.alt.no{background:#b42318;color:#fff}.alt.q{background:var(--soft);color:var(--ink)}
+.alr{display:block;width:100%;margin:12px 0 4px;padding:10px 13px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer}.alr u{text-decoration:none;color:var(--acc);font-weight:900}
+.alc{margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:var(--soft);border:2px solid #e8a33d;font-size:14.5px;line-height:1.45}.alc p{margin:7px 0 0}.alc.no{background:#ffe9e5;border-color:#b42318;color:#7a1a10}.alc button{border:0;background:none;padding:4px;color:inherit;font:inherit;font-weight:900;text-decoration:underline;cursor:pointer}.alc a,.gbox .gnote a{display:block;margin-top:8px;color:inherit;font-weight:900}
+.alg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.alg button{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 11px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:800;text-align:left;cursor:pointer}.alg i{font-style:normal;font-size:21px}.alg .on{background:#b42318;border-color:#b42318;color:#fff}
+.ft0{margin:30px 0 10px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.7}.ft0 a{color:inherit;font-weight:800}
+@media(prefers-color-scheme:dark){.algb.on,.alc.no{background:#3a1512;color:#ffd0c8}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pzs" viewBox="0 0 64 64"><path d="M6 13Q32 3 58 13L32 61Z" fill="#f8c24a"/><path d="M4 9Q32-2 60 9L58 16Q32 7 6 16Z" fill="#d9893b"/><circle cx="23" cy="26" r="5.5" fill="#c0392b"/><circle cx="41" cy="26" r="5.5" fill="#c0392b"/><circle cx="32" cy="41" r="5" fill="#c0392b"/><circle cx="32" cy="21" r="2.6" fill="#2e8b3d"/><circle cx="27" cy="35" r="2" fill="#2e8b3d"/></symbol></svg>
 <div class="hero"><img class="logo" alt="" data-tpl-alt="restaurant.name" data-tpl-src="restaurant.logoUrl"><h1 data-tpl="restaurant.name"></h1><p>Scegli, personalizza e ordina in un tocco</p></div>
 <div class="wrap">
-  <button type="button" class="gbtn" id="gBtn"><span class="gi">❓</span><span>Guida · الدليل<small>Come ordinare e prenotare · طريقة الطلب والحجز</small></span></button>
   <div id="tv" class="hide" style="margin-top:28px"></div>
   <div id="note" class="card hide" style="margin-top:28px"></div>
   <div id="promoBn" class="pbn hide"></div>
+  <button type="button" class="algb" id="algB" data-al="1">⚠️ <span>Allergie o intolleranze?</span><u>Dillo qui</u></button>
   <div class="stk"><div class="srch" id="srch"><span class="si">🔍</span><input id="sq" type="search" placeholder="Cerca una pizza o un ingrediente…" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Cerca nel menu"><button type="button" id="sqx" class="hide" aria-label="Cancella">✕</button><button type="button" id="sqm" class="mic hide" aria-label="Cerca con la voce" title="Parla in italiano">🎤</button></div><div class="chrow"><div id="chips" class="chips"></div><button type="button" id="catAll" class="catall" aria-label="Tutte le categorie">☰<small>Tutte</small></button></div></div>
   <div id="list"><div class="card mut">Caricamento menu…</div></div>
+  <button type="button" class="gbtn" id="gBtn"><span class="gi">❓</span><span>Guida · الدليل<small>Come ordinare e prenotare · طريقة الطلب والحجز</small></span></button>
+  <footer class="ft0" id="ft0"></footer>
 </div>
 <div id="bar" class="bar hide"><button class="btn" id="barBtn"></button></div>
 <div id="catSheet"><div class="cs"><h3><span>Categorie</span><button type="button" id="catX" aria-label="Chiudi">✕</button></h3><div class="cg" id="catGrid"></div></div></div>
@@ -317,6 +326,7 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 <div id="ov" class="ov hide"><div class="box" id="box"></div></div>
 <div id="sov" class="ov hide" style="z-index:30"><div class="box" id="sbox"></div></div>
 
+<div id="aov" class="ov hide" style="z-index:40"><div class="box gbox" id="abox"></div></div>
 <div id="gov" class="ov hide" style="z-index:28"><div class="box gbox" id="gbox"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
@@ -415,7 +425,31 @@ function noteList(p){var K=kind(p),L;
   if(xk(p)==='pizza')return nget('pizza');
   return (NOTES&&NOTES.altro)||[]}
 function notePr(n){var N=NOTES||NDEF,ks=Object.keys(N);if(NOTES)ks=ks.concat(Object.keys(NDEF).filter(function(k){return ks.indexOf(k)<0}));N=Object.assign({},NDEF,NOTES||{});for(var a=0;a<ks.length;a++){var L=N[ks[a]]||[];for(var b=0;b<L.length;b++){if(String(L[b][0]).toLowerCase()===String(n).toLowerCase())return Number(L[b][2])||0}}return null}
-async function loadNotes(){try{var r=await sb.from('extras_config').select('data').eq('id',4).maybeSingle();var d=r&&r.data&&r.data.data;if(d&&d.notes){var j=JSON.stringify(d.notes);if(j!==_nj){_nj=j;NOTES=d.notes;return true}}}catch(_){}return false}
+/* ====== ALLERGENI (b38.500) ====== solo quello che il locale ha confermato (extras_config 5, scritto da 456-bpallergeni.js). algSig = sg() del programma: si cambiano insieme */
+var ALG=null,ALN=[['G','🌾','Glutine'],['L','🥛','Latte'],['U','🥚','Uova'],['P','🐟','Pesce'],['C','🦐','Crostacei'],['M','🦑','Molluschi'],['N','🌰','Frutta a guscio'],['A','🥜','Arachidi'],['S','🫘','Soia'],['Z','🫓','Sesamo'],['E','🟡','Senape'],['D','🥬','Sedano'],['X','🍷','Solfiti'],['K','🌼','Lupini']],ALM=[],ALO='';
+try{var am0=JSON.parse(localStorage.getItem('bp_alg_me')||'null');if(am0){ALM=(am0.a||[]).filter(function(x){return ALN.some(function(y){return y[0]===x})});ALO=String(am0.o||'').slice(0,60)}}catch(_){}
+function alNm(x){var y=ALN.filter(function(z){return z[0]===x})[0];return y?y[2]:x}
+function algSig(p){return String(p.description||'').split(/[,;·•+]+/).map(function(x){x=norm(x);return x==='salsa yogurt'?'salsa bianca':x}).filter(Boolean).sort().join('|')}
+function algP(p){var r=p&&ALG&&ALG.p&&ALG.p[p.id];return r&&r.d===algSig(p)?r.a:null}
+function algL(ps,add){var o=[],ok=true;function u(a){if(!a){ok=false;return}a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)})}ps.forEach(function(p){u(algP(p))});(add||[]).forEach(function(i){var k=norm(i);if(k==='salsa yogurt')k='salsa bianca';u(ALG&&ALG.c&&ALG.c[k])});return{a:ALN.map(function(x){return x[0]}).filter(function(x){return o.indexOf(x)>=0}),ok:ok}}
+function algLine(l){return algL(l.hhd?l.hhd.map(function(h){return prod(h.id)}):[prod(l.id)],l.hhd?[].concat.apply([],l.hhd.map(function(h){return h.add||[]})):l.add.concat(hasMenu(l.nt)?['bibita','patatine']:[]))}
+function algMe(){return ALM.map(alNm).concat(ALO?[ALO]:[])}
+function algNote(){var m=algMe();return m.length?'ALLERGIA: '+m.join(', ').toLowerCase():''}
+function algTag(p){if(!ALM.length)return'';var r=algP(p);if(!r)return'<div class="alt q">❓ Allergeni: chiedi a noi</div>';var h=ALM.filter(function(x){return r.indexOf(x)>=0});return h.length?'<div class="alt no">⚠️ Contiene '+esc(h.map(alNm).join(', ').toLowerCase())+'</div>':''}
+function algRow(r,n){return '<button type="button" class="alr" data-al="1">'+(r.a.length?'<b>Contiene:</b> '+esc(r.a.map(alNm).join(', ')):r.ok?'<b>Allergeni:</b> nessuno dei 14 tra gli ingredienti':'')+(r.ok?'':(r.a.length?' · ':'')+'<b>Allergeni '+(r.a.length?'degli altri ingredienti':'')+':</b> chiedi a noi')+' <u>ⓘ</u></button>'}
+function algCart(){if(!algMe().length)return'<button type="button" class="alr" data-al="1">⚠️ <b>Allergie o intolleranze?</b> Dillo qui <u>›</u></button>';var bad=[],q=[];lines().forEach(function(l){var r=algLine(l),h=ALM.filter(function(x){return r.a.indexOf(x)>=0});if(h.length)bad.push(l.name+' ('+h.map(alNm).join(', ').toLowerCase()+')');else if(!r.ok||ALO)q.push(l.name)});
+  return '<div class="alc'+(bad.length?' no':'')+'"><b>⚠️ '+esc(algNote())+'</b><div>Lo scriviamo in grande sull’ordine. <button type="button" data-al="1">Cambia</button></div>'+(bad.length?'<p>Nel tuo ordine lo contiene: <b>'+esc(bad.join('; '))+'</b>. Togliere un ingrediente può non bastare.</p>':'')+(q.length?'<p>Chiedi a noi per: '+esc(q.join('; '))+'</p>':'')+algTel()+'</div>'}
+function algTel(){var t=String(TPL.get('restaurant.phone','')||'');return t?'<a href="tel:'+esc(t.replace(/[^\d+]/g,''))+'">📞 Chiamaci prima di ordinare: '+esc(t)+'</a>':''}
+function algOpen(){var s={};ALM.forEach(function(x){s[x]=1});var b=$('abox');
+  function dr(){b.innerHTML='<div class="gtop"><h2>⚠️ Allergie e intolleranze</h2><button type="button" class="gx" data-x="1" aria-label="Chiudi">✖</button></div><p class="mut">Tocca quello che devi evitare: ti segnaliamo i prodotti e lo scriviamo sull’ordine.</p><div class="alg">'+ALN.map(function(x){return '<button type="button" class="'+(s[x[0]]?'on':'')+'" aria-pressed="'+!!s[x[0]]+'" data-k="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div><label>Altro (facoltativo)</label><input id="alo" maxlength="60" value="'+esc(ALO)+'" placeholder="Es. pomodoro">'+
+    '<div class="gnote">In cucina lavoriamo farina, latte, uova, pesce e altri allergeni: <b>non possiamo garantire l’assenza di tracce</b>. Se la tua allergia è grave, chiamaci prima di ordinare.'+algTel()+'</div><button type="button" class="btn g" data-s="1">✅ Fatto</button><p class="mut" style="font-size:12.5px;margin:8px 2px 0">La scelta resta su questo telefono e arriva a noi solo quando invii l’ordine.</p>'}
+  dr();$('aov').classList.remove('hide');b.scrollTop=0;$('aov').scrollTop=0;
+  b.onclick=function(e){var k=e.target.closest('[data-k]');if(k){ALO=$('alo').value.trim();k=k.getAttribute('data-k');if(s[k])delete s[k];else s[k]=1;var st=b.scrollTop;dr();b.scrollTop=st;return}
+    if(e.target.closest('[data-s]')||e.target.closest('[data-x]')){if(e.target.closest('[data-s]')){ALM=ALN.map(function(x){return x[0]}).filter(function(x){return s[x]});ALO=$('alo').value.replace(/[\[\]|]/g,' ').trim();try{if(ALM.length||ALO)localStorage.setItem('bp_alg_me',JSON.stringify({a:ALM,o:ALO}));else localStorage.removeItem('bp_alg_me')}catch(_){}}$('aov').classList.add('hide');b.onclick=null;algBtn();if(M)paintList();if(!$('ov').classList.contains('hide')&&$('ls'))upd();if(!$('sov').classList.contains('hide')&&typeof S!=='undefined'&&S&&S.p)drawCustom()}}}
+function algBtn(){var b=$('algB'),m=algMe();if(b){b.classList.toggle('on',!!m.length);b.innerHTML=m.length?'⚠️ <span>Evito: <b>'+esc(m.join(', ').toLowerCase())+'</b></span><u>Cambia</u>':'⚠️ <span>Allergie o intolleranze?</span><u>Dillo qui</u>'}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-al]');if(b){e.preventDefault();e.stopPropagation();algOpen()}},true);
+async function loadAlg(){try{var r=await sb.from('extras_config').select('data').eq('id',5).maybeSingle();if(r.error)return;var d=(r.data&&r.data.data)||null,j=JSON.stringify(d);if(j===JSON.stringify(ALG))return;ALG=d;if(M&&$('list').children.length&&cat!=='__hh')paintList()}catch(_){}}
+async function loadNotes(){loadAlg();try{var r=await sb.from('extras_config').select('data').eq('id',4).maybeSingle();var d=r&&r.data&&r.data.data;if(d&&d.notes){var j=JSON.stringify(d.notes);if(j!==_nj){_nj=j;NOTES=d.notes;return true}}}catch(_){}return false}
 function buildCats(){var seen=[];M.menu.forEach(function(p){var c=p.category||'Altro';if(seen.indexOf(c)<0)seen.push(c)});
   CATS=seen.slice().sort(function(a,b){return rank(a)-rank(b)||String(a).localeCompare(String(b),'it')});
   var hhChip=(canOrder&&TPL.feature('splitPizza')&&M.menu.filter(hhOkP).length>1)?'<button data-c="__hh" class="hhc"><span>🍕</span>Metà e metà</button>':'';
@@ -517,7 +551,7 @@ function paintList(){
     }
     return '<div class="pt" data-id="'+id+'" style="--bc:'+BC[rank(p.category)]+'">'+
       '<div class="pt-img"'+a1+'>'+picH(p)+'<span class="pt-pr">'+euro(p.pn)+'</span>'+(canOrder?'<div class="pt-st z"><button type="button" class="mn" data-sm="'+id+'" aria-label="Togli una">−</button><b>0</b><button type="button" class="pl" data-sp="'+id+'" aria-label="Aggiungi una">+</button></div>':'')+'</div>'+
-      '<div class="pt-body"'+a1+'><div class="pt-name">'+esc(p.name)+'</div>'+(p.description?'<div class="pt-d">'+esc(p.description)+'</div>':'')+(!canOrder&&p.pm>0?'<div class="pt-mx">Maxi '+euro(p.pm)+'</div>':'')+'</div>'+act+'</div>';
+      '<div class="pt-body"'+a1+'><div class="pt-name">'+esc(p.name)+'</div>'+(p.description?'<div class="pt-d">'+esc(p.description)+'</div>':'')+(!canOrder&&p.pm>0?'<div class="pt-mx">Maxi '+euro(p.pm)+'</div>':'')+algTag(p)+'</div>'+act+'</div>';
   }).join('')||(sr?'<div class="card mut">Nessun risultato per «'+esc(SQ)+'». Prova con un’altra parola.</div>':'<div class="card mut">Nessun prodotto.</div>');
   updBadges();
 }
@@ -717,6 +751,7 @@ function drawCustom(){
     h+=items.length?'<div class="pkg">'+items.map(function(i){var dbl=bn.indexOf(norm(i))>=0,pr=xp(i,K);if(isOff(i))return tileH('','data-off="'+esc(i)+'"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false);return tileH('','data-e="'+esc(i)+'"',ico(i),i+(dbl?' (doppio)':''),'<span class="pr'+(pr?'':' f')+'">'+(pr?'+'+euro(pr):'gratis')+'</span>',S.add[i])}).join('')+'</div>':'<div class="pke mut">Nessuna aggiunta in questo gruppo.</div>';
   }
   if(hm&&S.tab!=='__hh') h+='<div class="hhs">🍕 '+esc(hhText())+'</div>';
+  try{h+=algRow(hm?algL(hhGroup(),hhAdds()):algL([p],Object.keys(S.add).concat(S.nt[MENU_NT]?['bibita','patatine']:[])))}catch(_){}
   h+='<div class="pkf"><div class="tot g"><span>Totale</span><span>'+euro(price)+'</span></div>';
   h+='<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="q2"><button data-q="-1">−</button><b>'+S.qty+'</b><button data-q="1">+</button></div><button class="btn g" id="sadd" style="flex:1">'+(S.hmode?'✔ Fatto':'✅ Aggiungi all\'ordine')+'</button></div></div>';
   var bx=$('sbox'),st=bx.scrollTop,po=bx.querySelector('.pkt'),psl=po?po.scrollLeft:0; bx.innerHTML=h; bx.scrollTop=S.rs?0:st; S.rs=false;
@@ -979,7 +1014,7 @@ function openSheet(){
    '<div id="ftb" class="hide"><label>Numero del tavolo</label><select id="fx"></select><div id="fxn" class="mut" style="font-size:13px;margin-top:6px"></div></div>'+
    '<div id="fa" class="hide"><label>Indirizzo di consegna</label><input id="fd" autocomplete="street-address" value="'+esc(sv.a||'')+'" placeholder="Via, numero civico, citofono"></div>'+
    '<label>Orario</label><select id="fh">'+slots()+'</select>'+
-   '<label>Note (facoltative)</label><textarea id="fo" rows="2" maxlength="200"></textarea>'+
+   '<div id="alc"></div><label>Note (facoltative)</label><textarea id="fo" rows="2" maxlength="200"></textarea>'+
    '<div id="enc"></div><div id="er"></div><button class="btn g" id="go" style="margin-top:12px'+(WA?';background:#157347':'')+'">'+goTx()+'</button>'+(WA?'<p class="mut" style="margin:8px 2px 0">Si apre WhatsApp con l’ordine già scritto: premi solo Invia.</p>':'')+
    '<button class="btn sec" id="cl" style="margin-top:8px;padding:12px">Continua con il menu</button>';
   if(TV){
@@ -999,6 +1034,7 @@ function upd(){
   var del=$('ft')&&$('ft').value==='Consegna'&&!TV,disc=pvDisc(),net=Math.max(0,sub()-disc),fee=del&&net<Number(M.free_from||0)?Number(M.fee||0):0;
   var dl=(disc>0&&PV&&PV.discount_lines||[]).map(function(x){return '<div class="tot pvl"><span>🏷️ '+esc(pvLabel(x.name))+'</span><span>− '+euro(Math.abs(Number(x.price||0)))+'</span></div>'}).join('');
   $('tt').innerHTML='<div class="tot"><span>Prodotti</span><span>'+euro(sub())+'</span></div>'+dl+(fee>0?'<div class="tot"><span>Consegna</span><span>'+euro(fee)+'</span></div>':'')+'<div class="tot g"><span>Totale</span><span>'+euro(net+fee)+'</span></div>'+(fee>0?'<div class="offb" style="margin-top:10px"><b>Perché '+euro(fee)+' di consegna?</b><br>Per ordini sotto '+euro(M.free_from)+' la consegna costa '+euro(fee)+'. Ti mancano <b>'+euro(Number(M.free_from)-net)+'</b> per averla gratis. Il ritiro in pizzeria è sempre gratuito.</div>':'');
+  if($('alc'))$('alc').innerHTML=algCart();
   pvSched();pgPaint();encPaint();
   paintBar();updBadges();
 }
@@ -1099,7 +1135,7 @@ function waText(o){
 }
 async function sendWa(){
   if(busy)return;var er=$('er');er.innerHTML='';
-  var o={n:$('fn').value.trim(),ph:$('fp').value.trim(),ty:$('ft').value,ad:$('fd').value.trim(),tm:$('fh').value,nt:$('fo').value.trim()};
+  var o={n:$('fn').value.trim(),ph:$('fp').value.trim(),ty:$('ft').value,ad:$('fd').value.trim(),tm:$('fh').value,nt:[algNote(),$('fo').value.trim()].filter(Boolean).join(' · ')};
   if(o.n.length<2)return er.innerHTML='<div class="err">'+ERR.BAD_NAME+'</div>';
   if(o.ph.replace(/\D/g,'').length<8)return er.innerHTML='<div class="err">'+ERR.BAD_PHONE+'</div>';
   if(o.ty==='Consegna'&&o.ad.length<5)return er.innerHTML='<div class="err">'+ERR.BAD_ADDRESS+'</div>';
@@ -1117,7 +1153,7 @@ async function sendWa(){
 }
 async function send(){
   if(busy)return; var er=$('er'); er.innerHTML='';
-  var n=$('fn').value.trim(),ph=$('fp').value.trim(),ty=$('ft').value,ad=$('fd').value.trim(),n0=n,tm=$('fh').value,nt=$('fo').value.trim();
+  var n=$('fn').value.trim(),ph=$('fp').value.trim(),ty=$('ft').value,ad=$('fd').value.trim(),n0=n,tm=$('fh').value,nt=[algNote(),$('fo').value.trim()].filter(Boolean).join(' · ');
   if(TV){ty='Asporto';ad='';tm='';n='Tavolo '+TV+(n?' · '+n:'');nt='TAVOLO '+TV+(nt?' · '+nt:'')}
   else if(n.length<2&&ty!=='Tavolo') n='Cliente online';
   var tn=0;
@@ -1407,6 +1443,8 @@ async function refreshExtras(){
   refBusy=false;
 }
 setInterval(refreshExtras,30000);
+setInterval(function(){if(!document.hidden)loadAlg()},180000);
+algBtn();(function(){var g=function(k){return esc(String(TPL.get('restaurant.'+k,'')||''))},t=g('phone'),a=g('address'),v=g('vatNumber'),h=g('hours');$('ft0').innerHTML='<b>'+esc(BRAND)+'</b>'+(a?'<br>📍 '+a:'')+(h?'<br>🕒 '+h:'')+(t?'<br>📞 <a href="tel:'+t.replace(/[^\d+]/g,'')+'">'+t+'</a>':'')+(v?'<br>P.IVA '+v:'')})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshExtras()});
 </script>
 <script>
@@ -1662,7 +1700,7 @@ it:{
   ], note:'Se ordini dal QR del tavolo non serve prenotare online.'}
  ]
 }};
-var lang='ar';try{lang=localStorage.getItem('bp_lang')||'ar'}catch(_){}
+var lang=/^ar/i.test(navigator.language||'')?'ar':'it';try{lang=localStorage.getItem('bp_lang')||lang}catch(_){}
 function render(){
  var L=C[lang],box=document.getElementById('gbox');
  box.setAttribute('dir',lang==='ar'?'rtl':'ltr');
@@ -1682,8 +1720,7 @@ function open(){render();document.getElementById('gov').classList.remove('hide')
 function close(){document.getElementById('gov').classList.add('hide');try{localStorage.setItem('bp_guide_seen','1')}catch(_){}}
 document.getElementById('gBtn').onclick=open;if(WA)document.getElementById('gBtn').classList.add('hide');
 document.getElementById('gov').addEventListener('click',function(e){if(e.target===this)close()});
-/* si apre da solo alla prima visita; poi resta il pulsante ❓ */
-try{if(!WA&&!localStorage.getItem('bp_guide_seen'))open()}catch(_){open()}
+/* b38.500: non si apre piu' da sola (copriva il menu, in arabo, a ogni cliente nuovo): resta il pulsante in fondo, nella lingua del telefono */
 })();
 </script>
 </body>
