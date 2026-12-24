@@ -91,7 +91,7 @@
    if(z.split && it.gusti) (it.nt = it.nt || []).push('Metà separate');
   }
   items.forEach(function(it){
-   it.added = it.added.filter(function(a){ return !/^\s*complet[oaie]\s*$/i.test(a); }).map(function(a){ return V[st(a)] || a; }); if(!it.note) return; if(it.gusti && pairs(it.note).length) it.note = it.note.replace(/[^,;]*met[aà][^,;]*/i, '').trim();
+   it.added = it.added.filter(function(a){ return !/^\s*complet[oaie]\s*$/i.test(a); }).map(function(a){ a = String(a).replace(/^\s*(?:caccia|ciaccia|caccio|con l[ao]|con il|con|più|piu)\s+/i, ''); return V[st(a)] || a; }); if(!it.note) return; if(it.gusti && pairs(it.note).length) it.note = it.note.replace(/[^,;]*met[aà][^,;]*/i, '').trim();
    var z = many(it.note, kind(find(it.name)), V); put(it, z); it.note = z.rest.join(', ');
   });
   /* ملاحظة الأوردر: جملة فيها اسم صنف = بتروح للصنف؛ «ben cotte» لوحدها = لكل البيتزا */

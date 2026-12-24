@@ -15,7 +15,8 @@
   ['دوس على الأوردر: الحالة، الزبون، السواق، الطباعة، كود خصم، شكوى. الرجوع بيرجّعك خطوة.','Tocca l’ordine: stato, cliente, fattorino, stampa, codice sconto, reclamo. Indietro torna di un passo.'],
   ['تحت التوصيلة مكتوب «من 20 ← اديله 6»: ده الباقي اللي ياخده السواق معاه.','Sotto la consegna leggi «da 20 → dai 6»: è il resto che il fattorino porta con sé.'],
   ['🔍 جنب الجرس بيدوّر في كل حاجة: أوردر، زبون، صنف، إعداد.','🔍 accanto alla campanella cerca ovunque: ordini, clienti, prodotti, impostazioni.'],
-  ['🔔 فيه المكالمات والمسودات والجاهز والشكاوى. من جواه تختار كل نوع: ساكت، صوت، ولا كلام.','🔔 raccoglie chiamate, bozze, pronti e reclami. Da lì scegli per ogni tipo: muto, suono o voce.']]],
+  ['🔔 فيه المكالمات والمسودات والجاهز والشكاوى. من جواه تختار كل نوع: ساكت، صوت، ولا كلام.','🔔 raccoglie chiamate, bozze, pronti e reclami. Da lì scegli per ogni tipo: muto, suono o voce.'],
+  ['⭐ تقييم أقل من 4 نجوم بيطلع للمدير على الشاشة أول ما ييجي: «افتح» أو «كلّمه».','⭐ Un voto sotto le 4 stelle appare subito al responsabile: «Apri» o «Scrivigli».']]],
  ['gruppo','👨‍🍳','#a85a00','orders','الدفعة','Il gruppo','تعلّم على اللي هيطلع دلوقتي، والبرنامج يقولك تقول إيه لمين','Scegli gli ordini che escono adesso e il programma ti dice cosa dire a chi',[
   ['علّم الأوردرات ودوس «اجمعهم»: يتقسموا بيتزايولو، كباب، بطاطس، مشروبات. «خلي بالك» فوق بالأحمر.','Segna gli ordini e premi «Raggruppa»: pizzaiolo, kebab, fritti, bibite. «Attenzione» è in alto, in rosso.'],
   ['🔊 بيقراها بصوت. «✓ اتقال» تقفل الجزء. لو زوّدت أوردر، بيقولك الزيادة بس.','🔊 la legge ad alta voce. «✓ Detto» chiude la parte. Se aggiungi un ordine ti dice solo le novità.'],
@@ -53,7 +54,8 @@
   ['🎫 Buoni pasto بتتكتب مع الدفع، والباقي كاش أو بطاقة بيتحسب لوحده.','🎫 I buoni pasto si segnano al pagamento: il resto in contanti o carta si calcola da solo.']]],
  ['magazzino','📦','#1c6b45','inventory','المخزون والمشتريات','Magazzino e acquisti','ناقص إيه النهارده، وتشتري منين','Cosa manca oggi e dove comprarlo',[
   ['دوس على الصنف: الرصيد، آخر سعر شرا، المورد، وفي أنهي وصفات.','Tocca l’articolo: giacenza, ultimo prezzo, fornitore e ricette che lo usano.'],
-  ['«محتاج جرد» معناها الرصيد نزل تحت الصفر: عدّه واكتب الحقيقي.','«Da contare» vuol dire che la giacenza è andata sotto zero: conta e scrivi il numero vero.']]],
+  ['«محتاج جرد» معناها الرصيد نزل تحت الصفر: عدّه واكتب الحقيقي.','«Da contare» vuol dire che la giacenza è andata sotto zero: conta e scrivi il numero vero.'],
+  ['الإضافات والشيل («+ Brie»، «senza Cipolla»، «Doppia») بيتحسبوا في المخزون، وفي النص ونص بنص الكمية.','Aggiunte e senza («+ Brie», «senza Cipolla», «Doppia») contano nel magazzino; su una metà, mezza quantità.']]],
  ['menu','🍕','#c8281e','menu','المنيو','Menu','البحث الأول، وملف لكل صنف','Prima cerca, poi una scheda per prodotto',[
   ['دوس على الصنف: السعر، المكونات، الوصفة والتكلفة، الاسم الصوتي. مفيش حاجة تتغيّر غير لما تدوس «احفظ».','Tocca il prodotto: prezzo, ingredienti, ricetta e costo, nome a voce. Non cambia niente finché non premi «Salva».'],
   ['«خلصان النهارده» بيقفله في البرنامج وفي صفحة الزبون.','«Esaurito oggi» lo segna nel programma e nella pagina clienti.']]],
@@ -72,7 +74,8 @@
   ['الشكوى سطر، والدوسة تفتح التفاصيل والأوردر وملف الزبون.','Il reclamo è una riga: toccala e trovi dettagli, ordine e cliente.'],
   ['صفحة التقييم بتسأل عن كل قسم لوحده: بيتزا، كباب، توصيل.','La pagina di valutazione chiede di ogni reparto: pizza, kebab, consegna.']]],
  ['report','📊','#6941c6','analytics','التقارير','Report','فترة واحدة فوق، وكل رقم يفتح أصله','Un periodo in alto, ogni numero apre la sua origine',[
-  ['اختار اليوم أو الأسبوع أو الشهر أو تاريخ. المقارنة بنفس الوقت من الفترة اللي قبلها.','Scegli giorno, settimana, mese o data. Il confronto è alla stessa ora del periodo prima.']]],
+  ['اختار اليوم أو الأسبوع أو الشهر أو تاريخ. المقارنة بنفس الوقت من الفترة اللي قبلها.','Scegli giorno, settimana, mese o data. Il confronto è alla stessa ora del periodo prima.'],
+  ['«الشهر» ثم «بونات الشهر»: كام بون وبكام، يوم بيوم، وتطبعه أو تبعته.','«Mese», poi «Buoni pasto del mese»: quanti, di che valore, giorno per giorno, da stampare o inviare.']]],
  ['autisti','🛵','#1a5fb4','drivers','السائقين','Autisti','الخريطة فوق، وسطر لكل سواق','Mappa in alto, una riga per fattorino',[
   ['دوس على السواق: معاه إيه، حسابه، اتصل بيه.','Tocca il fattorino: cosa porta, il suo conto, chiamalo.']]],
  ['stampa','🖨️','#475467','settings','الطباعة','Stampa','طابعة افتراضية ثابتة لكل جهاز','Una stampante predefinita per dispositivo',[
