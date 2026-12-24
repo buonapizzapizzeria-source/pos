@@ -779,10 +779,12 @@ el('kitchenTab').addEventListener('click', function(e){
  renderMoves(); recalc(false); clearTimeout(CS.timer); CS.timer = null; save(CS.date, D);
  }finally{ CS.adding = false; }
  };
+ /* b38.487: شيل حركة من غير سؤال (التعديل من 434 بيسجّل الجديدة الأول) */
+ window.csDropMove = function(id){ var D = CS.D; if(!D || D.closed) return; D.moves = D.moves.filter(function(x){ return x.id !== id; }); renderMoves(); recalc(false); clearTimeout(CS.timer); CS.timer = null; save(CS.date, D); };
  window.csDelMove = function(id){
  var D = CS.D; if(D.closed) return;
  var m = D.moves.filter(function(x){ return x.id === id; })[0];
- if(!m || !confirm('Eliminare il movimento «' + m.reason + '» da ' + euro(m.amount) + '?')) return;
+ if(!m || !confirm(bpL('Eliminare «', 'تمسح «') + m.reason + '» ' + euro(m.amount) + bpL('?', '؟'))) return;
  D.moves = D.moves.filter(function(x){ return x.id !== id; });
  renderMoves(); recalc(false); clearTimeout(CS.timer); CS.timer = null; save(CS.date, D);
  };

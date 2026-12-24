@@ -344,9 +344,9 @@
    var grid=document.querySelector('#settingsTab .bp-set-grid');
    if(grid && !$('bpPlanCard')){
     var c=document.createElement('div'); c.className='bp-set-card'; c.id='bpPlanCard'; c.style.borderTopColor='#175cd3';
-    c.innerHTML='<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">🧭</span><h3>Piano di lavoro · خطة الشغل</h3></div>'
-     +'<p class="bp-set-desc">Le stesse impostazioni della schermata Piano: se le cambi qui o là restano uguali.</p>'
-     +'<button type="button" id="bpPlanOpenPn" style="min-height:44px;font-weight:900;width:100%;margin-bottom:8px">🧭 Apri il Piano · افتح الخطة</button>'
+    c.innerHTML='<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">🧭</span><h3>'+LS('Piano di lavoro','خطة الشغل')+'</h3></div>'
+     +'<p class="bp-set-desc">'+LS('Le stesse impostazioni della schermata Piano: se le cambi qui o là restano uguali.','نفس إعدادات شاشة الخطة: لو غيّرت هنا أو هناك بيتغيّروا مع بعض.')+'</p>'
+     +'<button type="button" id="bpPlanOpenPn" style="min-height:44px;font-weight:900;width:100%;margin-bottom:8px">🧭 '+LS('Apri il Piano','افتح الخطة')+'</button>'
      +'<div id="bpPlanCardBody"></div>';
     grid.appendChild(c); $('bpPlanOpenPn').onclick=function(){ openPn(); };
     c.addEventListener('click',onClick); c.addEventListener('change',onChange);
@@ -363,7 +363,7 @@
  function fridayAsk(){
   var C=cfg(); if(new Date().getDay()!==5) return;
   var k=new Date().toISOString().slice(0,10); if(jget(FK,'')===k) return;
-  jset(FK,k); setTimeout(function(){ flash('Venerdì: controlla il personale e i forni in Impostazioni piano · الجمعة: راجع الأشخاص والأفران'); setOpen=true; try{ paint(); }catch(e){} },300);
+  jset(FK,k); setTimeout(function(){ flash(LS('Venerdì: controlla chi lavora e i forni','النهارده الجمعة: راجع مين شغال والأفران')); setOpen=true; try{ paint(); }catch(e){} },300);
  }
 
  function itemsTxt(r){
@@ -426,7 +426,7 @@
   else h+='<div class="pn-sub">Nessuna infornata pianificata.</div>';
   h+='</div>';
     if(nv!=null) h=nv;
-    h+='<div id="bpPnSheet" class="pn-sheet'+(setOpen?' on':'')+'"><div class="pn-sheet-in"><div class="pn-sheet-h"><button class="pn-back" data-a="setclose">‹ Indietro · رجوع</button><b>⚙️ Impostazioni piano · إعدادات الخطة</b><button class="pn-x" data-a="setclose">✕</button></div>'+settingsHtml(C,P)+'<div class="pn-sheet-ft"><button class="pn-done" data-a="setclose">✔ Fatto · تم</button></div></div></div>';
+    h+='<div id="bpPnSheet" class="pn-sheet'+(setOpen?' on':'')+'"><div class="pn-sheet-in"><div class="pn-sheet-h"><button class="pn-back" data-a="setclose">'+LS('‹ Indietro','› رجوع')+'</button><b>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</b><button class="pn-x" data-a="setclose">✕</button></div>'+settingsHtml(C,P)+'<div class="pn-sheet-ft"><button class="pn-done" data-a="setclose">✔ '+LS('Fatto','تمام')+'</button></div></div></div>';
   var _key=h.replace(/<span class="pn-clk">[^<]*<\/span>/,'');
   if(box.__key===_key && box.firstChild){ var _c=box.querySelector('.pn-clk'); if(_c) _c.textContent=hm(P.now); return; }
   box.__key=_key;
@@ -436,30 +436,38 @@
   if($('bpPnSet')) $('bpPnSet').open=true;
   box.scrollTop=sc;
  }
- function num(k,lab,C,step){ return '<label><span>'+lab+'</span><input type="number" min="0" step="'+(step||1)+'" data-k="'+k+'" value="'+C[k]+'"></label>'; }
+ /* b38.487 · إعدادات الخطة بالشكل الجديد: مربعات بـ − و +، اختيار اليوم، ونسخ اليوم لباقي الأسبوع. نفس الخانات ونفس الحفظ */
+ var SD=-1; /* اليوم اللي بيتعدّل: -1 = النهارده */
+ function sDay(){ return SD<0?new Date().getDay():SD; }
+ function LS(a,b){ return window.bpL?bpL(a,b):a; }
+ function num(k,ic,it,ar,C,step,sub){ return '<div class="ps-n"><i>'+ic+'</i><span><b>'+LS(it,ar)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><button type="button" data-a="st" data-d="-'+(step||1)+'" aria-label="−">−</button><input type="text" inputmode="decimal" data-k="'+k+'" value="'+String(C[k]).replace('.',',')+'" aria-label="'+LS(it,ar)+'"><button type="button" data-a="st" data-d="'+(step||1)+'" aria-label="+">+</button></div>'; }
+ function tf2(attrs,lab,val){ return '<label class="ps-t"><small>'+lab+'</small><input type="time" '+attrs+' value="'+esc(val||'')+'"></label>'; }
  function settingsHtml(C,P,did){
-  var s='<details class="pn-sec pn-set" id="'+(did||'bpPnSet')+'"><summary style="font-weight:900;font-size:15px;min-height:36px">⚙️ Impostazioni piano · إعدادات الخطة</summary>';
-  s+='<h3 style="margin-top:10px">Tempi (minuti) · الأزمنة</h3>';
-  s+=num('benchPizza','Pizza: banco · بنك',C)+num('ovenPizza','Pizza: forno · فرن',C,0.5)+num('benchFam','Famiglia: banco',C)+num('ovenFam','Famiglia: forno',C,0.5)
-   +num('panino','Panino/piadina',C)+num('meat','Carne (extra)',C)+num('paninoExtra','+min per panino dopo il 4°',C)+num('fritti','Fritti',C);
-  s+='<h3 style="margin-top:10px">Margini · الهوامش</h3>';
-  s+=num('readyBefore','Pronto prima di (min) · جاهز قبل',C)+num('margin','Margine extra · هامش',C)+num('travel','Viaggio consegna · وقت الطريق',C)+num('rainExtra','Pioggia: minuti extra 🌧',C)+num('asap','«Prima possibile» = ora +',C);
-  s+='<h3 style="margin-top:10px">Forni e autisti · الأفران والسواقين</h3>';
-  s+=num('ovenCap','Pizze per forno (di solito 6, max 8)',C)+num('famPerOven','Famiglia per forno',C)+num('perDriver','Ordini per autista (2-3)',C);
-  s+='<h3 style="margin-top:10px">Forni di oggi · أفران اليوم</h3><div class="pn-sub">Dalle / Alle vuoti = acceso tutto il giorno · لو فاضيين = شغال طول اليوم</div>';
-  (P.ovens||[]).forEach(function(o,i){
-   s+='<div class="pn-st"><input type="text" data-ovi="'+i+'" data-ovf="n" value="'+esc(o.n)+'">'+tfield('data-ovi="'+i+'" data-ovf="from"','Acceso dalle · يشتغل من',o.from)+tfield('data-ovi="'+i+'" data-ovf="to"','Spento alle · يطفي',o.to)+'<button type="button" class="pn-del" data-a="ovdel" data-i="'+i+'">🗑</button></div>';
-  });
-  s+='<div class="pn-act"><button class="pn-sm" data-a="ovadd">➕ Aggiungi forno · زوّد فرن</button></div>';
-  s+='<h3 style="margin-top:10px">Persone di oggi e ruoli · الأشخاص والأدوار</h3><div class="pn-sub">Dalle / Alle vuoti = tutto il giorno · لو فاضيين = طول اليوم</div>';
-  P.staff.forEach(function(p,i){
-   s+='<div class="pn-st"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'">'+tfield('data-sti="'+i+'" data-stf="from"','Dalle · من',p.from)+tfield('data-sti="'+i+'" data-stf="to"','Alle · إلى',p.to);
-   ROLES.forEach(function(R){ s+='<button type="button" class="pn-rc'+((p.r||[]).indexOf(R[0])>=0?' on':'')+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'">'+(window.bpL?bpL(R[1],R[2]):R[1])+'</button>'; });
+  var today=new Date().getDay(), d=sDay(), DN=[['Dom','الأحد'],['Lun','الاتنين'],['Mar','التلات'],['Mer','الأربع'],['Gio','الخميس'],['Ven','الجمعة'],['Sab','السبت']], M=LS('min','دقيقة');
+  var staff=d===today?P.staff:(C.staff[d]||[]), ovens=d===today?(P.ovens||[]):((C.ovensL&&C.ovensL[d])||[]);
+  var s='<details class="pn-sec pn-set ps" id="'+(did||'bpPnSet')+'" data-noar="1"><summary>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</summary>';
+  s+='<div class="ps-d" role="tablist">'+[1,2,3,4,5,6,0].map(function(x){ return '<button type="button" role="tab" aria-selected="'+(x===d)+'" data-a="sday" data-i="'+x+'" class="'+(x===d?'on':'')+'"><b>'+LS(DN[x][0],DN[x][1])+'</b><small>'+(x===today?LS('oggi','النهارده'):((C.staff[x]||[]).length||'·'))+'</small></button>'; }).join('')+'</div>';
+  s+='<section><h4>👥 '+LS('Chi lavora','مين شغال')+'</h4><p>'+LS('Tocca cosa fa ognuno. Orario vuoto = tutto il giorno.','دوس على شغل كل واحد. من غير ميعاد = طول اليوم.')+'</p>';
+  staff.forEach(function(p,i){
+   s+='<div class="ps-p"><div class="ps-h"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'" aria-label="'+LS('Nome','الاسم')+'"><button type="button" class="pn-del" data-a="del" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-r">'+
+    ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>';
    if((p.r||[]).indexOf('consegne')>=0){ var gs=(typeof window.__bpGiriState==='function')?window.__bpGiriState():null;
-    if(gs&&gs.slots){ s+='<select data-sd="'+i+'" style="height:34px;border-radius:10px;border:1px solid #d0d5dd"><option value="">🛵 giro? · لفة؟</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
-   s+='<button type="button" class="pn-del" data-a="del" data-i="'+i+'">🗑</button></div>';
+    if(gs&&gs.slots){ s+='<select data-sd="'+i+'"><option value="">🛵 '+LS('Quale giro?','أنهي لفة؟')+'</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
+   s+='</div>';
   });
-  s+='<div class="pn-act"><button class="pn-sm" data-a="add">➕ Aggiungi persona · زوّد شخص</button><button class="pn-sm" data-a="reset">↺ Valori iniziali</button></div></details>';
+  if(!staff.length) s+='<p class="ps-e">'+LS('Nessuno segnato per questo giorno.','مفيش حد متسجّل في اليوم ده.')+'</p>';
+  s+='<button type="button" class="ps-a" data-a="add">＋ '+LS('Aggiungi persona','زوّد شخص')+'</button></section>';
+  s+='<section><h4>🔥 '+LS('Forni accesi','الأفران الشغالة')+'</h4><p>'+LS('Orario vuoto = acceso tutto il giorno.','من غير ميعاد = شغال طول اليوم.')+'</p>';
+  ovens.forEach(function(o,i){ s+='<div class="ps-p"><div class="ps-h"><input type="text" data-ovi="'+i+'" data-ovf="n" value="'+esc(o.n)+'" aria-label="'+LS('Nome del forno','اسم الفرن')+'"><button type="button" class="pn-del" data-a="ovdel" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-w">'+tf2('data-ovi="'+i+'" data-ovf="from"',LS('Si accende alle','يشتغل الساعة'),o.from)+tf2('data-ovi="'+i+'" data-ovf="to"',LS('Si spegne alle','يطفي الساعة'),o.to)+'</div></div>'; });
+  s+='<button type="button" class="ps-a" data-a="ovadd">＋ '+LS('Aggiungi forno','زوّد فرن')+'</button><button type="button" class="ps-a ps-cp" data-a="copyw">📋 '+LS('Copia questo giorno su tutta la settimana','انسخ اليوم ده لباقي الأسبوع')+'</button></section>';
+  s+='<section><h4>🍕 '+LS('Quanto ci vuole','بياخد وقت قد إيه')+'</h4><p>'+LS('In minuti. Il Piano calcola da qui quando iniziare.','بالدقايق. الخطة بتحسب منها إمتى تبدأ.')+'</p>'+
+   num('benchPizza','🫓','Pizza sul banco','البيتزا على الرخامة',C)+num('ovenPizza','🔥','Pizza in forno','البيتزا في الفرن',C,.5)+num('benchFam','🫓','Famiglia sul banco','العائلية على الرخامة',C)+num('ovenFam','🔥','Famiglia in forno','العائلية في الفرن',C,.5)+num('panino','🥙','Panino o piadina','سندوتش أو بيادينا',C)+num('meat','🥩','Carne in più','لحمة زيادة',C)+num('paninoExtra','➕','Per ogni panino dopo il 4°','لكل سندوتش بعد الرابع',C)+num('fritti','🍟','Fritti','المقلي',C)+
+   '<div class="ps-x">💡 '+LS('Una pizza: ','بيتزا واحدة: ')+'<b>'+(C.benchPizza+C.ovenPizza)+' '+M+'</b> · '+LS('una famiglia: ','عائلية: ')+'<b>'+(C.benchFam+C.ovenFam)+' '+M+'</b></div></section>';
+  s+='<section><h4>⏱️ '+LS('Anticipo e strada','الاحتياطي والطريق')+'</h4>'+
+   num('readyBefore','✅','Pronto prima dell’orario','يجهز قبل الميعاد بـ',C)+num('margin','🛟','Margine di sicurezza','احتياطي أمان',C)+num('travel','🛵','Strada per la consegna','طريق التوصيل',C)+num('rainExtra','🌧','In più se piove','زيادة لو بتمطر',C)+num('asap','⚡','«Subito» vuol dire tra','«حالًا» يعني بعد',C)+
+   '<div class="ps-x">💡 '+LS('Consegna alle 20:00 con una pizza: si inizia alle ','توصيلة الساعة 20:00 فيها بيتزا: تبدأ الساعة ')+'<b><bdi>'+hm(1200-C.travel-C.readyBefore-C.margin-C.benchPizza-C.ovenPizza)+'</bdi></b></div></section>';
+  s+='<section><h4>📦 '+LS('Quanto ci sta','السعة')+'</h4>'+num('ovenCap','🍕','Pizze in un forno','بيتزا في الفرن الواحد',C,1,LS('di solito 6, massimo 8','المعتاد 6، والأقصى 8'))+num('famPerOven','👨‍👩‍👧','Famiglia in un forno','عائلية في الفرن الواحد',C)+num('perDriver','🛵','Ordini per giro','أوردرات في اللفة',C,1,LS('di solito 2 o 3','المعتاد 2 أو 3'))+'</section>';
+  s+='<button type="button" class="ps-a ps-rz" data-a="reset">↺ '+LS('Torna ai valori iniziali','رجّع الأرقام الأصلية')+'</button></details>';
   return s;
  }
  function updateBadge(P){
@@ -468,13 +476,16 @@
   bpW.txt(b,n); bpW.cn(b,'bpPnB'+(n?' hot':''));
  }
 
- function setStaff(fn){ var C=cfg(), d=new Date().getDay(); var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; save(C); paint(); }
- function setOvens(fn){ var C=cfg(), d=new Date().getDay(); var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; save(C); paint(); }
+ function setStaff(fn){ var C=cfg(), d=sDay(); var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; save(C); paint(); }
+ function setOvens(fn){ var C=cfg(), d=sDay(); var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; save(C); paint(); }
  function onClick(e){
   var t=e.target.closest('button'); if(!t) return; var a=t.getAttribute('data-a'); if(!a) return;
   var id=t.getAttribute('data-id');
   if(a==='close'){ closePn(); return; }
-  if(a==='gear'){ setOpen=true; paint(); return; }
+  if(a==='gear'){ setOpen=true; SD=-1; paint(); return; }
+  if(a==='st'){ var inp=t.parentNode.querySelector('input'); inp.value=String(Math.max(0,Math.round(((parseFloat(String(inp.value).replace(',','.'))||0)+Number(t.getAttribute('data-d')))*10)/10)); try{ navigator.vibrate&&navigator.vibrate(6); }catch(z){} inp.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  if(a==='sday'){ SD=+t.getAttribute('data-i'); if(SD===new Date().getDay()) SD=-1; paint(); return; }
+  if(a==='copyw'){ if(!confirm(LS('Copiare persone e forni di questo giorno su tutti gli altri?','تنسخ ناس وأفران اليوم ده لكل الأيام التانية؟'))) return; var C9=cfg(), d9=sDay(); if(!C9.ovensL) C9.ovensL={}; for(var q9=0;q9<7;q9++) if(q9!==d9){ C9.staff[q9]=JSON.parse(JSON.stringify(C9.staff[d9]||[])); C9.ovensL[q9]=JSON.parse(JSON.stringify(C9.ovensL[d9]||[])); } save(C9); flash('✅ '+LS('Copiato su tutta la settimana','اتنسخ لكل الأسبوع')); paint(); return; }
   if(a==='setclose'){ setOpen=false; paint(); return; }
   if(a==='help'){ try{ window.bpGuideOpen('piano'); }catch(er){} return; }
   if(a==='assign'){ assignGroup(t.getAttribute('data-s'),String(t.getAttribute('data-ids')||'').split(',').filter(Boolean).map(function(x){ return isNaN(+x)?x:+x; })); return; }
@@ -487,7 +498,7 @@
   if(a==='add'){ setStaff(function(L){ L.push({n:'Persona '+(L.length+1),r:[],d:'',from:'',to:''}); }); return; }
   if(a==='ovadd'){ setOvens(function(L){ L.push({n:'Forno '+(L.length+1),from:'',to:''}); }); return; }
   if(a==='ovdel'){ var jo=+t.getAttribute('data-i'); setOvens(function(L){ L.splice(jo,1); }); return; }
-  if(a==='reset'){ if(confirm('Ripristinare tutti i valori del piano?\nرجّع كل الأرقام للأصل؟')){ try{ localStorage.removeItem(CK); localStorage.removeItem(SK); }catch(er){} paint(); } return; }
+  if(a==='reset'){ if(confirm(LS('Ripristinare tutti i valori del piano?','ترجّع كل الأرقام للأصل؟'))){ try{ localStorage.removeItem(CK); localStorage.removeItem(SK); }catch(er){} paint(); } return; }
  }
  function onChange(e){
   var t=e.target; var k=t.getAttribute&&t.getAttribute('data-k');
