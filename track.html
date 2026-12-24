@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Il tuo ordine</title>
+<!-- anteprima del link su WhatsApp: cartolina delle feste (togliere dopo il 6 gennaio) -->
+<meta property="og:title" content="🎄 Buone feste! Segui il tuo ordine">
+<meta property="og:description" content="Guarda in tempo reale a che punto è la tua pizza">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://buonapizzapizzeria-source.github.io/pos/config/brand/auguri/feste.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <script src="config/template.config.js" data-mode="public"></script>
 <script src="config/tenant.js"></script>
 <script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
@@ -127,6 +133,7 @@ h1{font-size:22px;margin:0 0 4px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pzs" viewBox="0 0 64 64"><path d="M6 13Q32 3 58 13L32 61Z" fill="#f8c24a"/><path d="M4 9Q32-2 60 9L58 16Q32 7 6 16Z" fill="#d9893b"/><circle cx="23" cy="26" r="5.5" fill="#c0392b"/><circle cx="41" cy="26" r="5.5" fill="#c0392b"/><circle cx="32" cy="41" r="5" fill="#c0392b"/><circle cx="32" cy="21" r="2.6" fill="#2e8b3d"/><circle cx="27" cy="35" r="2" fill="#2e8b3d"/></symbol></svg>
 <div class="wrap">
   <div class="brand">🍕 <span data-tpl="restaurant.name"></span></div>
+  <div id="augT"></div>
   <div id="root"><div class="card err">Caricamento…</div></div>
   <div id="ccBox"></div>
   <div class="phr tw" id="phr"></div>
@@ -141,6 +148,16 @@ h1{font-size:22px;margin:0 0 4px}
 <script>
 /* connessione e dati del locale: config/template.config.js + config/tenant.js */
 var TPL = window.TemplateConfig;
+/* b38.469 · cartolina delle feste sopra l'ordine, con neve leggera. Si chiude con un tocco e resta chiusa per oggi */
+(function(){
+  var d = new Date(Date.now() - 3 * 36e5), x = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), k = x >= '12-08' && x <= '12-26' ? 'natale' : (x >= '12-27' || x <= '01-06') ? 'anno' : ''; if(!k) return;
+  try{ if(localStorage.getItem('bp_aug_x') === k + x) return; }catch(e){}
+  var h = document.getElementById('augT'), im = new Image(); im.alt = k === 'natale' ? 'Buon Natale!' : 'Felice anno nuovo!'; im.onerror = function(){ h.remove(); };
+  im.onload = function(){ var s = document.createElement('style'); s.textContent = '#augT{position:relative;border-radius:22px;overflow:hidden;margin:0 0 14px;box-shadow:0 8px 26px rgba(0,0,0,.18);animation:augI .5s cubic-bezier(.2,.8,.2,1)}#augT img{display:block;width:100%}#augT button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px}#augT i{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85;animation:augS linear infinite;pointer-events:none}@keyframes augI{from{opacity:0;transform:translateY(-14px) scale(.97)}}@keyframes augS{to{transform:translate(24px,420px)}}@media (prefers-reduced-motion:reduce){#augT,#augT i{animation:none}#augT i{display:none}}'; document.head.appendChild(s); h.appendChild(im);
+    for(var i = 0; i < 16; i++){ var f = document.createElement('i'); f.style.cssText = 'left:' + (i * 6.3 % 100) + '%;animation-duration:' + (5 + i % 5) + 's;animation-delay:-' + (i * 1.3 % 7) + 's;transform:scale(' + (.6 + i % 4 * .25) + ')'; h.appendChild(f); }
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '✕'; b.setAttribute('aria-label', 'Chiudi'); b.onclick = function(){ try{ localStorage.setItem('bp_aug_x', k + x); }catch(e){} h.remove(); }; h.appendChild(b); };
+  im.src = 'config/brand/auguri/' + k + '.jpg';
+})();
 var sb = TPL.supabase();
 var BRAND = TPL.brand('');
 var TPL_REVIEW = String(TPL.get('restaurant.reviewUrl','')||'');

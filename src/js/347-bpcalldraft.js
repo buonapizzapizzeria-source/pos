@@ -254,6 +254,7 @@
  async function trkBtn(oid, phone){
   try{
    if(key(phone).length < 9 || ls('bp_cd_trk') === '0') return;
+   if(window.bpAug) return void bpAug.offer({id: oid});
    var old = $('bpCdTrk'); if(old) old.remove();
    var q = await sb.from('orders').select('id,phone,customer_name,track_token').eq('id', oid).maybeSingle(); var o = q && q.data; if(!o || !o.phone) return;
    var bt = document.createElement('button'); bt.id = 'bpCdTrk'; bt.type = 'button'; bt.className = 'no-print'; bt.setAttribute('data-noar', '1'); bt.setAttribute('dir', L('ltr', 'rtl'));

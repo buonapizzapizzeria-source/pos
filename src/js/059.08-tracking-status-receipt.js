@@ -25,6 +25,7 @@ function waPhone(raw){
  return '39' + d.replace(/^0+(?=3)/,'');
 }
 async function sendTrackingLink(o){
+ if(window.bpAug) return bpAug.sendOrder(o); /* b38.469: un solo messaggio con prodotti, prezzi, totale e link */
  if(!o.track_token){
  let r = await sb.from('orders').select('track_token').eq('id', o.id).maybeSingle();
  if(r.data && r.data.track_token) o.track_token = r.data.track_token;
