@@ -47,7 +47,7 @@ try{(function(){
  }
  function itemLine(it){
   var q=Number(it.quantity||1),nm=String(it.product_name||it.name||'').trim(),sz=it.size&&it.size!=='normale'?' ('+it.size+')':'';
-  return q+'× '+nm+sz;
+  var v=Number(it.line_total||0); return q+'× '+nm+sz+(v>0?' — *'+fmt(v)+'*':''); /* b38.469: con il prezzo */
  }
 
  /* ---------- testo del messaggio ---------- */
@@ -69,6 +69,7 @@ try{(function(){
   }
   if(s.link){ var lk=onlineLink(); if(lk) L.push('🌐 Ordina online: '+lk) }
   if(s.offers&&M.offerText) L.push(M.offerText);
+  if(window.bpAug&&bpAug.line()&&!(S.preset&&S.preset.k==='ritardo')) L.push(bpAug.line());
   L.push(''+bpBrandName()+' 🍕');
   return L.join('\n\n');
  }

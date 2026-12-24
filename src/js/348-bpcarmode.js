@@ -97,6 +97,7 @@
   if(tu) tx += ' Può seguirmi qui: ' + tu + ' (tocchi «Sono qui» nella pagina così trovo la sua porta esatta)';
   return 'sms:' + String(o.phone || '').replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent(tx);
  }
+ smsUrl = (function(f){ return function(o, k){ var u = f(o, k); return window.bpAug ? bpAug.url(u) : u; }; })(smsUrl); /* b38.469: auguri */
  function nextText(d){ var o = d.o; return 'Prossima consegna: ' + (o.customer_name || 'cliente') + ', ' + o.address + (d.t !== 'subito' ? ', alle ' + d.t : ', subito') + '.'; }
 
  /* ---------- الشاشة ---------- */
