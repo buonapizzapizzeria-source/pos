@@ -1,0 +1,93 @@
+/* ===== b38.503 · الدليل على الشكل الجديد =====
+   الكلام الجديد (مصري قصير / طلياني) بيتحط أول كل قسم، والشرح القديم بيفضل كامل تحته مقفول (t:'old' في 171). أي شاشة تتغيّر: عدّل سطرها هنا.
+   الصيغة: [id، أيقونة، لون، تاب، عربي، طلياني، ملخص عربي، ملخص طلياني، [ [عربي، طلياني] … ]، تنبيه؟ [عربي، طلياني]] */
+(function(){
+ 'use strict';
+ var G = window.BP_GUIDE_DATA; if(!G || G.nuova) return; G.nuova = 1;
+ var N = [
+ ['nuovo','🛒','#b42318','new','أوردر جديد','Nuovo ordine','من أول الصنف لحد الحفظ','Dal prodotto al salvataggio',[
+  ['دوس على صورة الصنف يفتح ملفه: شيل مكوّن، زوّد، اكتب ملاحظة. مش بينزل السلة غير لما تدوس «ضيف».','Tocca la foto: si apre la scheda. Togli, aggiungi, scrivi una nota. Va nel carrello solo quando premi «Aggiungi».'],
+  ['＋ على الصورة = يتضاف على طول من غير ما يفتح.','＋ sulla foto = lo aggiunge subito, senza aprire.'],
+  ['🎧 = زبون قدامك أو على التليفون: البرنامج يسمع ويكتب الأوردر، وإنت تراجعه.','🎧 = cliente al banco o al telefono: il programma ascolta e scrive l’ordine, tu controlli.'],
+  ['🛒 تحت: السلة. وهي فاضية بيبقى زرار صغير على التليفون.','🛒 in basso: il carrello. Se è vuoto, sul telefono è un pulsante piccolo.'],
+  ['قبل الحفظ بتطلع شاشة مراجعة. دوس «تأكيد».','Prima di salvare c’è il controllo finale. Premi «Conferma».']]],
+ ['ordini','📋','#175cd3','orders','الطلبات وشاشة الأوردر','Ordini e scheda ordine','كل أوردر سطر، والدوسة تفتح كل حاجة عنه','Ogni ordine è una riga: toccala e c’è tutto',[
+  ['دوس على الأوردر: الحالة، الزبون، السواق، الطباعة، كود خصم، شكوى. الرجوع بيرجّعك خطوة.','Tocca l’ordine: stato, cliente, fattorino, stampa, codice sconto, reclamo. Indietro torna di un passo.'],
+  ['تحت التوصيلة مكتوب «من 20 ← اديله 6»: ده الباقي اللي ياخده السواق معاه.','Sotto la consegna leggi «da 20 → dai 6»: è il resto che il fattorino porta con sé.'],
+  ['🔍 جنب الجرس بيدوّر في كل حاجة: أوردر، زبون، صنف، إعداد.','🔍 accanto alla campanella cerca ovunque: ordini, clienti, prodotti, impostazioni.'],
+  ['🔔 فيه المكالمات والمسودات والجاهز والشكاوى. من جواه تختار كل نوع: ساكت، صوت، ولا كلام.','🔔 raccoglie chiamate, bozze, pronti e reclami. Da lì scegli per ogni tipo: muto, suono o voce.']]],
+ ['gruppo','👨‍🍳','#a85a00','orders','الدفعة','Il gruppo','تعلّم على اللي هيطلع دلوقتي، والبرنامج يقولك تقول إيه لمين','Scegli gli ordini che escono adesso e il programma ti dice cosa dire a chi',[
+  ['علّم الأوردرات ودوس «اجمعهم»: يتقسموا بيتزايولو، كباب، بطاطس، مشروبات. «خلي بالك» فوق بالأحمر.','Segna gli ordini e premi «Raggruppa»: pizzaiolo, kebab, fritti, bibite. «Attenzione» è in alto, in rosso.'],
+  ['🔊 بيقراها بصوت. «✓ اتقال» تقفل الجزء. لو زوّدت أوردر، بيقولك الزيادة بس.','🔊 la legge ad alta voce. «✓ Detto» chiude la parte. Se aggiungi un ordine ti dice solo le novità.'],
+  ['📦 «رتّب الأوردرات»: بعد الفرن، علّم اللي حطيته في كل أوردر.','📦 «Componi gli ordini»: dopo il forno segna quello che hai messo in ognuno.'],
+  ['الدفعة واحدة على كل الأجهزة: اللي تعلّمه هنا يبان على التابلت والمطبخ.','Il gruppo è lo stesso su tutti i dispositivi: quello che segni qui si vede sul tablet e in cucina.']]],
+ ['banco','🍕','#b3261e','kitchen','شاشة البيتزايولو والكباب','Schermo pizzaiolo e kebab','اللي عليه دلوقتي، واللي جاي','Cosa fare adesso e cosa arriva',[
+  ['«دلوقتي» بيجمع لوحده اللي وقته جه: كام بالينة، كام بانينو، كام بطاطس.','«Adesso» raccoglie da solo quello che è ora di fare: palline, panini, patatine.'],
+  ['الرادار: كام حاجة جاية النهارده، شفت النهار لوحده وشفت بالليل لوحده.','Il radar: quanta roba arriva oggi, turno di giorno e turno di sera separati.'],
+  ['الحساسية ومن غير جلوتين بيطلعوا فوق في «خلي بالك».','Allergie e senza glutine compaiono in alto in «Attenzione».']]],
+ ['piano','🧭','#0f766e',0,'الخطة والفرن','Piano e forno','تبدأ إيه الأول عشان كله يطلع في وقته','Da cosa iniziare perché tutto esca in orario',[
+  ['«ابدأ دلوقتي» فوق: اللي لازم يبدأ في اللحظة دي.','«Inizia adesso» in alto: quello che va iniziato in questo momento.'],
+  ['الفرن التاني بيتحسب لوحده في الأيام والساعة اللي إنت محددها في إعدادات الخطة.','Il secondo forno conta da solo nei giorni e nell’ora che hai scelto nelle impostazioni del piano.']]],
+ ['giro','🛵','#1a5fb4','orders','قفل الشنطة والجيرو','Chiudi la borsa e giro','من الشنطة لحد باب الزبون، وإنت اللي بتوزّع','Dalla borsa alla porta del cliente: distribuisci tu',[
+  ['👜 على التوصيلة: علّم اللي جوه الشنطة، المشروبات بلون. «مقفولة وجاهزة» بتبلّغ باقي الأجهزة.','👜 sulla consegna: segna cosa c’è dentro, le bibite sono colorate. «Chiusa e pronta» avvisa gli altri dispositivi.'],
+  ['زرار «الجيرو والخروج»: علّم على التوصيلات واختار مين ياخدها. مفيش توزيع لوحده.','Pulsante «Giro e uscite»: segna le consegne e scegli chi le porta. Niente assegnazioni automatiche.'],
+  ['«رتّبهم بجوجل» بيرتب الطريق بمفتاحك، و«افتح على مابس» بيفتح المشوار كله.','«Ordina con Google» sistema il percorso con la tua chiave, «Apri su Maps» apre tutto il giro.'],
+  ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.']],
+  ['مفتاح جوجل محفوظ على كل جهاز لوحده: التطبيق وكروم كل واحد محتاج يتكتب فيه.','La chiave Google resta su ogni dispositivo: va inserita sia nell’app sia in Chrome.']],
+ ['auto','🚗','#14602f',0,'وضع العربية والصوت','Modalità auto e voce','كارت واحد: اعمل ده دلوقتي','Una scheda sola: fai questo adesso',[
+  ['الكارت الكبير بالأولوية: مسودة مكالمة، مكالمة فايتة، التوصيلة اللي معاك، وبعدها الجاية.','La scheda grande segue la priorità: bozza da telefonata, chiamata persa, consegna in corso, la prossima.'],
+  ['🎤 دوسة واحدة وقول: الجاية · سلّمت · خرجت · اتصل · وصّلني · الباقي · العنوان · المحل · ميعاد · المسودة.','🎤 un tocco e di’: prossima · consegnato · parto · chiama · portami · resto · indirizzo · negozio · quanto tempo · bozza.'],
+  ['اللي بيغيّر حاجة (سلّمت، خرجت، ابعته للمحل) بيسألك الأول. من غير «أيوه» مش بيعمل حاجة.','Quello che cambia qualcosa (consegnato, parto, manda in negozio) chiede conferma. Senza un «sì» non fa niente.']],
+  ['اللمس وإنت واقف بس.','Tocca lo schermo solo da fermo.']],
+ ['chiamate','📞','#5925dc','orders','المكالمات','Chiamate','مفيش مكالمة تضيع','Nessuna chiamata persa',[
+  ['«مكالمات مستنية قرارك»: كل مكالمة من غير أوردر كارت. كلّمه، ابعتله المنيو، أو قول كان بيسأل على إيه.','«Chiamate da decidere»: una scheda per ogni chiamata senza ordine. Richiama, manda il menu o segna cosa chiedeva.'],
+  ['المكالمة المسجّلة بتتحول مسودة أوردر. الخضرا واضحة، الصفرا راجعها الأول.','La chiamata registrata diventa una bozza d’ordine. Verde: chiara. Gialla: controllala prima.']]],
+ ['clienti','👥','#7a4a12',0,'الزباين','Clienti','دفتر واحد، وملف لكل زبون','Una rubrica sola, una scheda per cliente',[
+  ['دوس على الزبون: أوردراته، حسابه، شكاويه، كود خصم، واتساب.','Tocca il cliente: ordini, conto aperto, reclami, codice sconto, WhatsApp.'],
+  ['«منيو الواتساب»: لينك يختار منه ويبعتلك الرسالة. الصقها في الأوردر الذكي وتتقري بالظبط.','«Menu WhatsApp»: un link dove sceglie e ti manda il messaggio. Incollalo nell’ordine smart: viene letto esatto.'],
+  ['حساب ما اتدفعش: لما يدفع، الفلوس تدخل درج النهارده.','Conto non pagato: quando paga, i soldi entrano nella cassa di oggi.']]],
+ ['cassa','💰','#067647','cassa','الكاسا','Cassa','5 خطوات من الفتح للقفل','5 passi dall’apertura alla chiusura',[
+  ['الفكة بتيجي من آخر قفلة. عدّل لو غلط.','Il fondo arriva dall’ultima chiusura. Correggilo se è sbagliato.'],
+  ['كل رقم بتدوس عليه بيفتح الأوردرات اللي عاملاه.','Ogni numero che tocchi apre gli ordini che lo compongono.'],
+  ['المصاريف بلوحة أرقام، والعدّ بالورق والفكة.','Le spese si scrivono col tastierino, il conteggio è per banconote e monete.'],
+  ['🎫 Buoni pasto بتتكتب مع الدفع، والباقي كاش أو بطاقة بيتحسب لوحده.','🎫 I buoni pasto si segnano al pagamento: il resto in contanti o carta si calcola da solo.']]],
+ ['magazzino','📦','#1c6b45','inventory','المخزون والمشتريات','Magazzino e acquisti','ناقص إيه النهارده، وتشتري منين','Cosa manca oggi e dove comprarlo',[
+  ['دوس على الصنف: الرصيد، آخر سعر شرا، المورد، وفي أنهي وصفات.','Tocca l’articolo: giacenza, ultimo prezzo, fornitore e ricette che lo usano.'],
+  ['«محتاج جرد» معناها الرصيد نزل تحت الصفر: عدّه واكتب الحقيقي.','«Da contare» vuol dire che la giacenza è andata sotto zero: conta e scrivi il numero vero.']]],
+ ['menu','🍕','#c8281e','menu','المنيو','Menu','البحث الأول، وملف لكل صنف','Prima cerca, poi una scheda per prodotto',[
+  ['دوس على الصنف: السعر، المكونات، الوصفة والتكلفة، الاسم الصوتي. مفيش حاجة تتغيّر غير لما تدوس «احفظ».','Tocca il prodotto: prezzo, ingredienti, ricetta e costo, nome a voce. Non cambia niente finché non premi «Salva».'],
+  ['«خلصان النهارده» بيقفله في البرنامج وفي صفحة الزبون.','«Esaurito oggi» lo segna nel programma e nella pagina clienti.']]],
+ ['allergeni','⚠️','#b42318','menu','الحساسية','Allergeni','الزبون بيشوف اللي إنت أكّدته بس','Il cliente vede solo quello che confermi tu',[
+  ['الإعدادات ← الحساسية (أو المنيو ← ⋯). كل مكوّن عليه اقتراح: اقرا الملصق وأكّده أو صلّحه.','Impostazioni → Allergeni (o Menu → ⋯). Ogni ingrediente ha una proposta: leggi l’etichetta e conferma o correggi.'],
+  ['الصنف بيبان للزبون لما كل مكوناته تتأكد. قبل كده الصفحة بتقول «اسألنا».','Il prodotto compare al cliente quando tutti i suoi ingredienti sono confermati. Prima la pagina dice «chiedi a noi».'],
+  ['الزبون اللي يكتب حساسيته: بتطلع كبيرة على ورقة المطبخ.','Se il cliente scrive la sua allergia, esce in grande sul foglio della cucina.']],
+  ['غيّرت مورد أو نوع؟ راجع الملصق وأكّد من جديد.','Hai cambiato fornitore o marca? Rileggi l’etichetta e conferma di nuovo.']],
+ ['online','🌐','#1d4ed8','settings','الأوردر الأونلاين','Ordini online','اللي الزبون بيشوفه، واللي بيوصلك','Cosa vede il cliente e cosa arriva a te',[
+  ['الفتح والقفل والساعات من الإعدادات ← الأتمتة.','Accensione e orari: Impostazioni → Automazioni.'],
+  ['الأوردر بيوصل مستني موافقتك، ومش بيتعمل قبل ما تأكده.','L’ordine arriva in attesa: non parte finché non lo confermi.']]],
+ ['schermo','🖥️','#0b7285','settings','شاشة الزبون','Schermo cliente','جهاز قدام الزبون يراجع عليه ويأكد','Un dispositivo davanti al cliente, per controllare e confermare',[
+  ['الإعدادات ← شاشة الزبون: افتح اللينك أو صوّر الكود من الجهاز التاني.','Impostazioni → Schermo cliente: apri il link o inquadra il codice dall’altro dispositivo.'],
+  ['وقت المراجعة الزبون يدوس «Va bene, confermo» أو «C’è un errore»، ورده بيبان عندك. الحفظ إنت اللي بتدوسه.','Al controllo il cliente preme «Va bene, confermo» o «C’è un errore» e lo vedi subito. Il salvataggio resta a te.']]],
+ ['voti','⭐','#b7791f','orders','الشكاوى وآراء الزباين','Reclami e recensioni','كل رأي مربوط بأوردره','Ogni parere è legato al suo ordine',[
+  ['الشكوى سطر، والدوسة تفتح التفاصيل والأوردر وملف الزبون.','Il reclamo è una riga: toccala e trovi dettagli, ordine e cliente.'],
+  ['صفحة التقييم بتسأل عن كل قسم لوحده: بيتزا، كباب، توصيل.','La pagina di valutazione chiede di ogni reparto: pizza, kebab, consegna.']]],
+ ['report','📊','#6941c6','analytics','التقارير','Report','فترة واحدة فوق، وكل رقم يفتح أصله','Un periodo in alto, ogni numero apre la sua origine',[
+  ['اختار اليوم أو الأسبوع أو الشهر أو تاريخ. المقارنة بنفس الوقت من الفترة اللي قبلها.','Scegli giorno, settimana, mese o data. Il confronto è alla stessa ora del periodo prima.']]],
+ ['autisti','🛵','#1a5fb4','drivers','السائقين','Autisti','الخريطة فوق، وسطر لكل سواق','Mappa in alto, una riga per fattorino',[
+  ['دوس على السواق: معاه إيه، حسابه، اتصل بيه.','Tocca il fattorino: cosa porta, il suo conto, chiamalo.']]],
+ ['stampa','🖨️','#475467','settings','الطباعة','Stampa','طابعة افتراضية ثابتة لكل جهاز','Una stampante predefinita per dispositivo',[
+  ['من التطبيق: مباشر على الطابعة. من كروم: عن طريق RawBT.','Dall’app: diretta alla stampante. Da Chrome: tramite RawBT.'],
+  ['«الطباعة وقت البداية» مقفولة في الأول. لو فتحتها، الورقة بتطلع لما ييجي وقت الأوردر.','«Stampa all’ora di inizio» parte spenta. Se l’accendi, il foglio esce quando è ora di iniziare.']]],
+ ['permessi','🛡️','#b42318','settings','الموظفين والصلاحيات','Staff e permessi','كل واحد يشوف شغله بس','Ognuno vede solo il suo lavoro',[
+  ['الإعدادات ← صلاحيات الحسابات: الأيام والساعات والمسموح لكل واحد. الحفظ لكل واحد لوحده.','Impostazioni → Accessi staff: giorni, orari e permessi. Si salva uno alla volta.'],
+  ['خزنة المالك: كود لكل حساب، وأقصى خصم للكاشير.','Cassaforte del titolare: codice per ogni account e sconto massimo del cassiere.']]]
+ ];
+ var by = {}; G.sections.forEach(function(s){ by[s.id] = s; });
+ var out = N.map(function(x){
+  var s = by[x[0]], b = [{t: 'steps', items: x[8].map(function(i){ return {ar: i[0], it: i[1]}; })}]; if(x[9]) b.push({t: 'warn', ar: x[9][0], it: x[9][1]}); if(s){ b.push({t: 'old', blocks: s.blocks}); delete by[x[0]]; }
+  return {id: x[0], icon: x[1], color: x[2], tab: x[3] || null, title: {ar: x[4], it: x[5]}, summary: {ar: x[6], it: x[7]}, blocks: b};
+ });
+ G.sections.forEach(function(s){ if(by[s.id]) out.push(Object.assign({}, s, {blocks: [{t: 'old', blocks: s.blocks}]})); });
+ G.sections = out; G.version = '3.0'; G.updated = '2026-12-24';
+ G.changelog.push({date: '2026-12-24', ver: '3.0', ar: 'الدليل على الشكل الجديد: كلام قصير لكل شاشة، والشرح القديم بتفاصيله تحت كل قسم.', it: 'Guida sul nuovo aspetto: poche righe per ogni schermata, con i dettagli precedenti in fondo a ogni sezione.', sections: []});
+})();
