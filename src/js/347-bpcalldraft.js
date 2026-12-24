@@ -64,6 +64,23 @@
   return '<div class="cd-live">🍕 عنده أوردر ' + (o.order_number ? '#' + esc(o.order_number) + ' ' : '') + '<b>' + (LIVE_ST[String(o.status)] || esc(o.status)) + '</b> · من ' + age(new Date(o.created_at).getTime()) + ' د</div>';
  }
 
+ /* b38.461 · مسودة محلية: وضع الزبون بيحلل على الجهاز ويحط النتيجة هنا فورًا. لما نسخة السيرفر توصل (sid) بتستخبى وراها، وأي قرار بيتسجل عليها أول ما تخلص */
+ var LOC = [];
+ function every(){ return ROWS.filter(function(x){ return !LOC.some(function(l){ return l.sid && String(l.sid) === String(x.id); }); }).concat(LOC.filter(function(l){ return !l.gone && Date.now() - l.t0 < 4 * 36e5; })); }
+ function loc(id){ return LOC.filter(function(l){ return String(l.id) === String(id); })[0]; }
+ async function dbSet(id, patch){
+  var l = loc(id); if(!l) return sb.from('call_drafts').update(patch).eq('id', id);
+  l.want = patch; l.gone = patch.status !== 'new'; if(l.go) return; l.go = 1;
+  try{ for(var i = 0; i < 60; i++){ if(!l.want) break;
+   if(l.sid){ var q = await sb.from('call_drafts').select('draft,status').eq('id', l.sid).maybeSingle(), d = q && q.data; if(d && (d.draft || d.status === 'error' || i > 40)){ var w = l.want; await sb.from('call_drafts').update(w).eq('id', l.sid); if(l.want === w) break; continue; } }
+   await new Promise(function(r){ setTimeout(r, 2000); }); } }catch(e){ console.warn('[calldraft] loc', e); }
+  l.go = 0;
+ }
+ function addLocal(d, phone, t){
+  var r = {id: 'L' + Date.now(), t0: Date.now(), created_at: new Date().toISOString(), called_at: new Date(t || Date.now()).toISOString(), phone: phone || null, caller_label: 'banco-locale', status: 'new', confidence: d.confidence, draft: d}; LOC.push(r); seen[r.id] = 1; paint();
+  return {id: r.id, link: function(sid){ r.sid = sid; seen[sid] = 1; hideId(sid); }};
+ }
+
  /* ---------- قراءة المسودات ---------- */
  async function load(){
   if(loading || !mgr()) return; loading = true; lastLoad = Date.now();
@@ -77,7 +94,7 @@
     /* b38.210 · الرقم الحقيقي = الرقم اللي في اسم ملف التسجيل (Registrazione_chiamata__39…_يومشهر_وقت) لو الدالة سجّلت رقم تاني (مكالمتين ورا بعض) */
     ROWS.forEach(function(x){ var m = /(\d{9,13})_\d{6}_\d{6}/.exec(String(x.file_path || '')); if(m && key(m[1]) !== key(x.phone)){ x.phone_raw = x.phone; x.phone = '+' + m[1]; } });
     /* السيرفر هو المرجع: لو مسودة لسه «new» في الداتابيز وعدّى على «تجاهل» المحلي أكتر من دقيقة (يعني اتعاد تحليلها)، نرجّعها */
-    try{ var hh = hidden(), ch = false, nw = Date.now(); ROWS.forEach(function(x){ if(hh[x.id] && nw - hh[x.id] > 60000){ delete hh[x.id]; ch = true; } }); if(ch) ls(HIDE, JSON.stringify(hh)); }catch(e){}
+    try{ var hh = hidden(), ch = false, nw = Date.now(); ROWS.forEach(function(x){ if(hh[x.id] && nw - hh[x.id] > 60000 && !LOC.some(function(l){ return String(l.sid) === String(x.id); })){ delete hh[x.id]; ch = true; } }); if(ch) ls(HIDE, JSON.stringify(hh)); }catch(e){}
    }
   }catch(e){ /* من غير نت: نسيب آخر قايمة */ }
   finally{ loading = false; paint(); try{ autoRetry(); }catch(e){} }
@@ -117,7 +134,7 @@
  function coveredIds(){
   var res = {}, by = {};
   try{
-   ROWS.forEach(function(r){ var k = key(r.phone); if(k.length >= 6) (by[k] = by[k] || []).push(r); });
+   every().forEach(function(r){ var k = key(r.phone); if(k.length >= 6) (by[k] = by[k] || []).push(r); });
    Object.keys(by).forEach(function(k){
     var os = (orders || []).filter(function(o){ return key(o.phone) === k && o.created_at && !/annull/i.test(String(o.status || '')); })
      .map(function(o){ return {t:new Date(o.created_at).getTime(), used:false}; }).sort(function(a, b){ return a.t - b.t; });
@@ -133,8 +150,8 @@
  /* b38.212 · المسودة اللي اتحمّلت في الفورم (لسه ما اتحفظتش) ما تفضلش تظهر في العدّاد؛ لو الفورم اتفضّى من غير حفظ ترجع لوحدها */
  var LOADED = '';
  function formActive(){ try{ var p = $('phone'); return !!(cart && cart.size) || !!(p && p.value.trim()); }catch(e){ return false; } }
- function nonOrders(){ var h = hidden(); return ROWS.filter(function(r){ return !h[r.id] && isNonOrder(r); }); }
- function open(){ var h = hidden(), c = coveredIds(), f = forced(), busy = formActive(); return ROWS.filter(function(r){ return !h[r.id] && !isNonOrder(r) && (!c[r.id] || f[r.id]) && !(busy && LOADED && String(r.id) === LOADED); }); }
+ function nonOrders(){ var h = hidden(); return every().filter(function(r){ return !h[r.id] && isNonOrder(r); }); }
+ function open(){ var h = hidden(), c = coveredIds(), f = forced(), busy = formActive(); return every().filter(function(r){ return !h[r.id] && !isNonOrder(r) && (!c[r.id] || f[r.id]) && !(busy && LOADED && String(r.id) === LOADED); }); }
  /* المسودة جاية من مكالمة مستقلة: تحذير «ordine duplicato / Possibile doppione» ما يوقفش حفظها (بيتفعّل وقت التثبيت/المراجعة بس) */
  var FLOW = {k:'', t:0};
  window.bpCdFlowOk = function(phone){ try{ return !!FLOW.t && Date.now() - FLOW.t < 15 * 60000 && key(phone) === FLOW.k; }catch(e){ return false; } };
@@ -211,7 +228,7 @@
     gemCommitOrder(b.parsed, b.rows.map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, menu:false}; }), []);
     var id = await doSaveOrder();
     var oid = id || window.__lastSavedOrderId || null;
-    if(oid && typeof oid !== 'object'){ await sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', b.r.id); trkBtn(oid, b.r.phone); }
+    if(oid && typeof oid !== 'object'){ dbSet(b.r.id, {status:'confirmed', order_id:oid}); trkBtn(oid, b.r.phone); }
    }catch(e){ console.warn('[calldraft]', e); }
    FLOW = {k:'', t:0};
   }else{
@@ -223,7 +240,7 @@
  async function toCart(b){
   if(busyForm(b.r)){ try{ switchTab('new'); if(window.bpPar && window.bpPar.free) window.bpPar.free(); }catch(e){ console.warn('[calldraft]', e); } }
   if(busyForm(b.r)){ alert(L('C’è già un ordine aperto e nessuna scheda libera. Chiudine uno e riprova: la bozza resta qui.', 'فيه طلب مفتوح ومفيش تاب فاضي. خلّص واحد وارجع للمسودة، هي محفوظة.')); if(window.bpBozze) bpBozze.open('new'); return; }
-  close(); FLOW = {k:key(b.r.phone), t:Date.now()}; freshForm(); LOADED = String(b.r.id); if(!ROWS.some(function(x){ return String(x.id) === LOADED; })) ROWS.push(b.r);
+  close(); FLOW = {k:key(b.r.phone), t:Date.now()}; freshForm(); LOADED = String(b.r.id); if(!every().some(function(x){ return String(x.id) === LOADED; })) ROWS.push(b.r);
   try{ switchTab('new'); }catch(e){}
   try{
    if(b.lvl === 'g' && b.rows.length && b.rows.every(function(x){ return x.prod; })){
@@ -249,7 +266,7 @@
  }
  async function dismiss(b){
   hideId(b.r.id); paint();
-  try{ await sb.from('call_drafts').update({status:'dismissed'}).eq('id', b.r.id); }catch(e){}
+  try{ var pz = dbSet(b.r.id, {status:'dismissed'}); if(!loc(b.r.id)) await pz; }catch(e){}
  }
  async function listen(b, host){
   var box = host.querySelector('.cd-au'); if(!box) return;
@@ -524,10 +541,10 @@
  }
  setInterval(mountLog, 900);
  setInterval(mountOld, 1500);
- async function restore(id){ try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; lastLoad = 0; await load(); return true; }catch(e){ return false; } }
+ async function restore(id){ try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); var lx = loc(id); if(lx){ lx.gone = false; lx.want = null; paint(); return true; } forceId(id); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; lastLoad = 0; await load(); return true; }catch(e){ return false; } }
  async function logRows(){ await loadNames(); var r = await bq(sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path,order_id')).gte('created_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('created_at', {ascending:false}).limit(300); if(r.error) throw r.error; return r.data || []; }
  async function recUrl(f){ var u = await sb.storage.from('call-recordings').createSignedUrl(f, 600); return (u && u.data && u.data.signedUrl) || ''; }
- window.__bpCdApi = {non:nonOrders, isNon:isNonOrder, toCart:toCart, restore:restore, log:logRows, url:recUrl, redo:redo, live:liveOrder, eta:etaInfo, nameFor:nameFor, hm:hm, busy:busyRow, failed:failedRow, isOpen:isOpenNow, sheet:function(){ try{ if(window.bpBozze) return bpBozze.open('new'); return sheet(); }catch(e){} }, open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
+ window.__bpCdApi = {addLocal:addLocal, non:nonOrders, isNon:isNonOrder, toCart:toCart, restore:restore, log:logRows, url:recUrl, redo:redo, live:liveOrder, eta:etaInfo, nameFor:nameFor, hm:hm, busy:busyRow, failed:failedRow, isOpen:isOpenNow, sheet:function(){ try{ if(window.bpBozze) return bpBozze.open('new'); return sheet(); }catch(e){} }, open:open, build:build, confirm:confirmDraft, dismiss:dismiss, listen:listen, load:function(){ lastLoad = 0; return load(); }, mgr:mgr};
  /* التنبيه بتاع «مكالمة من غير طلب» يسكت لو في مسودة مستنية لنفس الرقم (المسودة هي التنبيه) */
  window.__bpCdHas = function(k){ try{ return open().some(function(r){ return key(r.phone) === k; }); }catch(e){ return false; } };
 
@@ -599,11 +616,11 @@
   try{ phone = key(($('phone') || {}).value); }catch(e){}
   var res = await next();
   try{
-   var r = ROWS.filter(function(x){ return String(x.id) === id; })[0];
+   var r = every().filter(function(x){ return String(x.id) === id; })[0], bn = r && !key(r.phone) && /^banco/.test(String(r.caller_label || '')); /* b38.461: زبون الكاونتر من غير رقم: المسودة تتقفل بالأوردر بتاعها */
    var oid = window.__lastSavedOrderId;
-   if(r && !wasEdit && oid && cart.size === 0 && phone && phone === key(r.phone)){
+   if(r && !wasEdit && oid && cart.size === 0 && (bn || phone && phone === key(r.phone))){
     LOADED = '';
-    sb.from('call_drafts').update({status:'confirmed', order_id:oid}).eq('id', r.id).then(function(){}, function(){});
+    dbSet(r.id, {status:'confirmed', order_id:oid});
    }
   }catch(e){ console.warn('[calldraft]', e); }
   return res;

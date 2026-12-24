@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  if(window.bpCartX) return;
- var H = document.documentElement, mq = window.matchMedia('(max-width:899px) and (orientation:portrait)'), mw = window.matchMedia('(min-width:900px) and (orientation:landscape) and (min-height:561px)');
+ var H = document.documentElement, mq = window.matchMedia('(max-width:899px) and (orientation:portrait),(orientation:landscape) and (max-height:560px)'), mw = window.matchMedia('(min-width:900px) and (orientation:landscape) and (min-height:561px)');
  function off(){ return false; } /* b38.439: il carrello nuovo e' l'unico */
  function $(s, r){ return (r || document).querySelector(s); }
  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
