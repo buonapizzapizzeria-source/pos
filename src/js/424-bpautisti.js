@@ -77,6 +77,7 @@
   if(a === ':r'){ api().load(); loadAcc(true); } else open(a);
  }
  W.bpDrHook = function(){ loadPh(); loadAcc(); paint(); };
+ (window.__bpNow = window.__bpNow || []).push([/^drivers$/, paint]); /* b38.497: يترسم في نفس لحظة فتح القسم */
  W.bpAutisti = {open: open, paint: paint};
  setInterval(function(){ if(!D.hidden && shown()) paint(); }, 3000);
 })();

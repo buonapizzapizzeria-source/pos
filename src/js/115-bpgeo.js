@@ -510,13 +510,15 @@ function matchIn(q, names, aliases){
   i = document.createElement('div'); i.id = 'bpRouteInfo'; i.style.cssText = 'margin:8px 0;padding:8px 10px;border-radius:10px;font-size:13px;display:none';
   l.parentNode.insertBefore(i, l); return i;
  }
- function say(kind, html){ var i = info(); if(!i) return; var c = {ok: ['#ecfdf3', '#067647'], warn: ['#fffaeb', '#b54708'], info: ['#eff8ff', '#175cd3']}[kind]; i.style.display = 'block'; i.style.background = c[0]; i.style.color = c[1]; i.innerHTML = html; }
+ function say0(kind, html){ var i = info(); if(!i) return; var c = {ok: ['#ecfdf3', '#067647'], warn: ['#fffaeb', '#b54708'], info: ['#eff8ff', '#175cd3']}[kind]; i.style.display = 'block'; i.style.background = c[0]; i.style.color = c[1]; i.innerHTML = html; }
  var optRunning = false;
- async function optimize(){
+ /* b38.497: optimize([ids]) = نفس الحساب من غير ما يلمس جيرو الشاشة القديمة، وبيرجّع {ids, km, min, how, howAr, warn, missing, err} (452-bpgiro2) */
+ async function optimize(own){
+  if(!Array.isArray(own)) own = null; var out = null, say = own ? function(k, t){ out = {ids: own, warn: k === 'warn', msg: t}; } : say0;
   if(optRunning) return;
   optRunning = true;
   try{
-   var ids = selectedRouteOrderIds.slice(), startKey = ids.slice().sort().join(',');
+   var ids = own ? own.slice() : selectedRouteOrderIds.slice(), startKey = ids.slice().sort().join(',');
    var stops = ids.map(function(id){ return orders.find(function(o){ return o.id === id; }); }).filter(function(o){ return o && o.address; });
    var noAddr = ids.filter(function(id){ return !stops.some(function(o){ return o.id === id; }); });
    if(stops.length < 2){ say('warn', bi('Servono almeno 2 consegne con indirizzo per ottimizzare il giro.', 'يلزم توصيلتان على الأقل بعنوان لترتيب خط التوصيل.')); return; }
@@ -540,11 +542,12 @@ function matchIn(q, names, aliases){
      try{ res = await freeOpt(h, pts); how = '🛣️ strade reali e sensi unici'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة'; free = 1; }catch(e3){
      var ord = tsp(h, pts), tot = 0, last = h; ord.forEach(function(ix){ tot += hav(last, pts[ix]); last = pts[ix]; }); tot += hav(last, h);
      res = {order: ord, km: tot * 1.3, min: tot * 1.3 / 30 * 60}; how = '⚠️ stima in linea d\'aria (Routes API non risponde: ' + esc2(err1) + ')'; howAr = '⚠️ تقدير بخط مستقيم (Routes API لا تستجيب: ' + esc2(err1) + ')';
-     err1 = ''; }
+     if(own) res.err = err1; err1 = ''; }
     }
    }
-   if(selectedRouteOrderIds.slice().sort().join(',') !== startKey){ say('info', bi('Il giro è cambiato durante il calcolo: tocca di nuovo «Ottimizza».', 'الخط اتغير أثناء الحساب: دوس «ترتيب» تاني.')); return; }
+   if(!own && selectedRouteOrderIds.slice().sort().join(',') !== startKey){ say('info', bi('Il giro è cambiato durante il calcolo: tocca di nuovo «Ottimizza».', 'الخط اتغير أثناء الحساب: دوس «ترتيب» تاني.')); return; }
    var newIds = res.order.map(function(ix){ return pts[ix].o.id; }).concat(missing.map(function(o){ return o.id; }), noAddr);
+   if(own) return {ids: newIds, km: res.km, min: res.min, how: how, howAr: howAr, warn: how.indexOf('⚠️') === 0, free: free, err: err1 || res.err || '', missing: missing.map(function(o){ return o.id; }).concat(noAddr)};
    selectedRouteOrderIds = newIds;
    try{ renderOrders(); }catch(e){}
    say(how.indexOf('⚠️') === 0 ? 'warn' : 'ok', bi('⚡ Giro ottimizzato: <b>' + res.km.toFixed(1).replace('.', ',') + ' km</b> · circa <b>' + Math.round(res.min) + ' min</b> (andata e ritorno, senza soste) · ' + how, '⚡ تم ترتيب الجولة: <b>' + res.km.toFixed(1).replace('.', ',') + ' كم</b> · حوالي <b>' + Math.round(res.min) + ' دقيقة</b> (ذهاب وعودة بدون توقف) · ' + howAr)
@@ -553,11 +556,12 @@ function matchIn(q, names, aliases){
     + '<br><span style="opacity:.8">' + bpL('Ordinato per percorso, non per orario di consegna. Ora «Apri Giro su Google Maps» usa questo ordine.', 'الترتيب حسب المسار وليس حسب موعد التسليم. سيستخدم زر «افتح الجولة في خرائط Google» هذا الترتيب الآن.') + '</span>');
   }catch(e){ console.warn('[bp] ottimizza', e); var em = String(e && e.message || e), eb = errBi(em); say('warn', bi('⚠️ Ottimizzazione non riuscita: ' + esc2(em), '⚠️ تعذّر ترتيب خط التوصيل: ' + esc2(em)) + (eb.indexOf('Controllo non riuscito') < 0 ? '<br>' + eb : '')); }
   finally{ optRunning = false; }
+  return out;
  }
  window.bpOptimizeRoute = optimize;
  /* Apri su Google Maps: giro completo con l'ordine attuale (dopo l'ottimizzazione), partenza e ritorno dal locale */
- window.openGoogleMapsMultiRoute = function(){
-  var stops = selectedRouteOrderIds.map(function(id){ return orders.find(function(x){ return x.id === id; }); }).filter(function(o){ return o && o.address; }).map(function(o){
+ window.openGoogleMapsMultiRoute = function(own){
+  var stops = (Array.isArray(own) ? own : selectedRouteOrderIds).map(function(id){ return orders.find(function(x){ return x.id === id; }); }).filter(function(o){ return o && o.address; }).map(function(o){
    var nd = null; try{ nd = bpNavDest(o); }catch(e){} if(nd && nd.pin) return nd.q;
    var q = normAddr(canon(o.address)), c = cache[q.toLowerCase()];
    return (c && c[0] && c[0].street) ? short(c[0].formatted) : q;
@@ -573,7 +577,7 @@ function matchIn(q, names, aliases){
  function mount(){
   var box = $('routeBuilderBox'); if(!box || $('bpOptBtn')) return;
   var open = box.querySelector('[onclick*="openGoogleMapsMultiRoute"]'); if(!open) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpOptBtn'; b.className = 'blue btn-sm'; b.textContent = '⚡ Ottimizza giro · ترتيب الخط'; b.onclick = optimize;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'bpOptBtn'; b.className = 'blue btn-sm'; b.textContent = '⚡ Ottimizza giro · ترتيب الخط'; b.onclick = function(){ optimize(); };
   open.parentNode.insertBefore(b, open); /* il pulsante 🔑 non c'e' piu': si apre con pressione prolungata sul titolo + codice */
  }
  setInterval(mount, 1500); mount();

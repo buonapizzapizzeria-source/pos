@@ -545,6 +545,6 @@
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };
  window.bpPiano={open:openPn,close:closePn,plan:buildPlan,cfg:cfg};
- window.bpPnApi={hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; }};
+ window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; }};
 })();
 

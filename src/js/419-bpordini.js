@@ -97,7 +97,7 @@
   var q = $('.tl-q'); q.hidden = !S.find; var i = $('input'), ph = L('Nome, via, telefono, numero, pizza…', 'اسم، شارع، تليفون، رقم، صنف…'); if(i.placeholder !== ph) i.placeholder = ph; if(D.activeElement !== i && i.value !== S.q) i.value = S.q;
   A.forEach(function(o){ var u = urg(o), sc = sect(o, u, P), s = X.st(o), r = P[o.id]; if(s === 'Nuovo' && sc !== 'fut'){ var G = parse(o); if(G) ['p', 'k', 'f'].forEach(function(z){ C[z] += G.n[z]; }); if(r && r.start != null && r.start <= P.now) due++; } if(sc === 'late') late++; if(match(o)) (B[sc] = B[sc] || []).push([o, u]); });
   var bt = 0; try{ bt = bpGruppo.count(); }catch(e){} var cs = [['p', '🍕'], ['k', '🥙'], ['f', '🍟']].filter(function(z){ return C[z[0]]; }).map(function(z){ return z[1] + ' ' + C[z[0]]; }).join('  ');
-  set($('.tl-b'), (W.bpGruppo && (bt || n.Nuovo) ? '<button type="button" class="gr" data-tl="grp"><i>👨‍🍳</i><span><b>' + (bt ? L('Infornata aperta: ' + bt, 'دفعة شغالة: ' + bt) : L('Raggruppa', 'اجمعهم')) + '</b><small>' + (cs || L('scegli gli ordini', 'علّم على الأوردرات')) + '</small></span></button>' : '') + (W.bpPiano ? '<button type="button" class="pl' + (due ? ' w' : '') + '" data-tl="plan"><i>🧭</i><span><b>' + L('Piano', 'الخطة') + '</b><small>' + (due ? L(due + ' da iniziare', due + ' لازم يبدأوا') : L('tutto in tempo', 'كله في وقته')) + '</small></span></button>' : ''));
+  set($('.tl-b'), (W.bpGruppo && (bt || n.Nuovo) ? '<button type="button" class="gr" data-tl="grp"><i>👨‍🍳</i><span><b>' + (bt ? L('Infornata aperta: ' + bt, 'دفعة شغالة: ' + bt) : L('Raggruppa', 'اجمعهم')) + '</b><small>' + (cs || L('scegli gli ordini', 'علّم على الأوردرات')) + '</small></span></button>' : '') + (W.bpGiro2 && bpGiro2.can().length ? '<button type="button" class="gi" data-tl="giro"><i>🛵</i><span><b>' + L('Fai un giro', 'اعمل جيرو') + '</b><small>' + bpGiro2.can().length + ' ' + L('consegne', 'توصيلة') + '</small></span></button>' : '') + (W.bpPiano ? '<button type="button" class="pl' + (due ? ' w' : '') + '" data-tl="plan"><i>🧭</i><span><b>' + L('Piano', 'الخطة') + '</b><small>' + (due ? L(due + ' da iniziare', due + ' لازم يبدأوا') : L('tutto in tempo', 'كله في وقته')) + '</small></span></button>' : ''));
   if(S.sort === 'via') SEC.forEach(function(s){ (B[s[0]] || []).sort(function(a, b){ var f = function(o){ return X.kind(o) === 'd' ? n0(o.address).replace(/^\s*(via|viale|piazza|corso|vicolo|largo|strada)\s+/, '') : '~'; }; return f(a[0]) < f(b[0]) ? -1 : 1; }); });
   else SEC.forEach(function(s){ (B[s[0]] || []).sort(S.sort === 'ins' ? function(a, b){ return new Date(b[0].created_at) - new Date(a[0].created_at); } : function(a, b){ return a[1].sortMinutes - b[1].sortMinutes; }); });
   list($('.tl-l'), B, P, A.length); undoBar();
@@ -125,7 +125,7 @@
   if(k === 'open') return bpOrdSheet.open(v); if(k === 'pay') return bpOrdSheet.push({v: 'pay', id: Number(v) || v});
   if(k === 'nx'){ o = byId(v); var n = o && next(o); if(n) go(o, n[0]); return; }
   if(k === 'full') return full(v); if(k === 'bag'){ bpBag.toggle(v); return paint(); }
-  if(k === 'ret') return void id('bpGiroBack').click(); if(k === 'undo') return undo(); if(k === 'grp') return bpGruppo.open(); if(k === 'plan') return bpPiano.open(); if(k === 'more') return more();
+  if(k === 'ret') return void id('bpGiroBack').click(); if(k === 'undo') return undo(); if(k === 'grp') return bpGruppo.open(); if(k === 'plan') return bpPiano.open(); if(k === 'giro') return bpGiro2.open(); if(k === 'more') return more();
   if(k === 'st') S.st = S.st === v ? '' : v; else if(k === 'k') S.k = S.k === v ? '' : v; else if(k === 'fut') S.open.fut = !S.open.fut; else if(k === 'reset'){ S.st = S.k = S.q = ''; S.find = false; }
   else if(k === 'find'){ S.find = !S.find; S.q = ''; paint(); if(S.find) box.querySelector('input').focus(); return; } else if(k === 'old') return old(false);
   paint();
@@ -150,6 +150,7 @@
  W.bpOrdXTap = function(a, o){ if(a === 'xplan'){ bpOrdSheet.close(); bpPiano.open(); return true; } if(a === 'xbag'){ bpBag.toggle(o.id); bpOrdSheet.draw(); paint(); return true; } return false; };
  W.bpOrdini = {paint: paint, old: old, full: full, state: S, on: function(){ return R.classList.contains('bp-tl'); }};
  function tick(){ if(!D.hidden && vis()) paint(); }
+ (window.__bpNow = window.__bpNow || []).push([/^orders$/, tick]); /* b38.497: يترسم في نفس لحظة فتح القسم */
  on(); setInterval(tick, 1500); W.addEventListener('bp-bag-change', tick);
  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(function(){ on(); tick(); }, 40); });
  var o0 = W.switchTab; if(typeof o0 === 'function') W.switchTab = function(t){ if(t !== 'orders' && S.old) S.old = false; var r = o0.apply(this, arguments); try{ on(); tick(); }catch(e){} return r; };

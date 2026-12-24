@@ -197,6 +197,7 @@
  /* التقرير القديم كان بيفضل فاضي لحد ما تدوس حاجة: دلوقتي بيحمّل أول ما يتفتح، وبيتحدّث لو عدّت دقيقة */
  var at = 0; function fresh(){ if(!api() || !W.loadAnalyticsData || R.classList.contains('bp-nototals') || Date.now() - at < 60000) return; at = Date.now(); loadAnalyticsData(); }
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(15, function(n, next){ var r = next(n); if(n === 'analytics') setTimeout(fresh, 0); return r; });
+ (window.__bpNow = window.__bpNow || []).push([/^analytics$/, function(){ if(shown()) paint(); }]); /* b38.497: يترسم في نفس لحظة فتح القسم */
  W.__bpBack && W.__bpBack.push(function(){ if(!shown() || id('bpOs')) return false; if(S.cal){ S.cal = false; paint(); return true; } if(S.old){ S.old = false; paint(); return true; } return false; });
  setInterval(function(){ if(D.hidden || !shown()) return; if(!S.range) fresh(); if(S.lang !== L('it', 'ar') || !R.classList.contains(S.old ? 'bp-rpo' : 'bp-rp')) paint(); }, 1500);
  paint();

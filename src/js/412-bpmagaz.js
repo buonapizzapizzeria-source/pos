@@ -200,6 +200,7 @@
  }
  function tick(){ if(D.hidden) return; if(on()) paint(); }
  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(tick, 40); });
+ (window.__bpNow = window.__bpNow || []).push([/^(inventory|purchases)$/, tick]); /* b38.497: يترسم في نفس لحظة فتح القسم */
  setInterval(tick, 1200); tick();
  W.bpMagaz = {item: item, bill: bill, supplier: sup, buy: buyOpen, more: more};
 })();

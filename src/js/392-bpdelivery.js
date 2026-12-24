@@ -94,6 +94,7 @@
   if(rest.length) h+='<div class="bpd-h">👥 '+L('Consegne degli altri','توصيلات الباقي')+' ('+rest.length+')</div>'+(all?rest.map(bpDelCard).join(''):'')+'<button type="button" class="dv-all" data-dv="all">'+(all?'▲ '+L('Nascondi','اخفي'):'▼ '+L('Mostra','اعرض'))+'</button>';
   return '<div data-noar="1">'+h+'</div>';
  };
+ window.bpGiroGo=function(ids){ pick=ids.slice(); return go(); }; /* b38.497: خارج بيهم بالترتيب ده (452) */
  async function setGiro(id,patch){ var q=sb.from('orders').update(patch).eq('id',id); if(role()==='driver') q=q.or('route_driver.is.null,route_driver.eq.'+me); var r=await q.select('id'); if(r.error) throw r.error; if(!r.data||!r.data.length) throw new Error(L('Ordine già preso da un altro','الأوردر أخده حد تاني')); var o=(orders||[]).find(function(x){ return x.id===id; }); if(o) for(var k in patch) o[k]=patch[k]; }
  async function go(){
   if(going||!pick.length) return; if(!me) await whoami(); if(!me) return;

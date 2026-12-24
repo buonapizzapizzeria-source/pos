@@ -1,0 +1,77 @@
+/* ===== b38.497 · «الجيرو»: المدير يوزّع التوصيلات بإيده =====
+   1) علّم على التوصيلات  2) دوس على اسم اللي هياخدهم (أنا / عمر / …)  3) لكل واحد: «رتّبهم بجوجل»، «افتح على جوجل مابس»، «خرج بيهم».
+   مفيش حاجة أوتوماتيك: لا اختيار ولا ترتيب من غير دوسة.
+   مفيش حساب جديد: التوزيع في orders.route_driver / route_pos (نفس أعمدة 200 و392 وشاشة السواق)، الترتيب من bpOptimizeRoute (115)، الفتح من openGoogleMapsMultiRoute، والأسماء من جيرو السواقين المحفوظ (200). */
+(function(){
+ 'use strict';
+ var W = window; if(W.bpGiro2) return; var S = {pick: [], r: {}, b: ''}, V = null, CO = ['#a93226', '#1a5fb4', '#1f6b43', '#8a4b08', '#6b21a8', '#0f6e78'];
+ function L(a, b){ return W.bpL ? bpL(a, b) : a; }
+ function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+ function bd(s){ return '<bdi>' + E(s) + '</bdi>'; }
+ function lc(s){ return String(s || '').trim().toLowerCase(); }
+ function st(o){ try{ return normStatus(o.status); }catch(e){ return o.status; } }
+ function by(i){ return (orders || []).filter(function(o){ return String(o.id) === String(i); })[0]; }
+ function due(o){ try{ return getOrderUrgencyMeta(o); }catch(e){ return {sortMinutes: 0, timeLabel: ''}; } }
+ function own(o){ try{ return lc(bpWho(o)); }catch(e){ return lc(o.route_driver); } }
+ function me(){ try{ return lc(bpDrv.me()); }catch(e){ return ''; } }
+ function can(){ try{ return (orders || []).filter(function(o){ return o.address && !o.online_pending && /consegna|domicilio/i.test(String(o.order_type || '')) && /^(Nuovo|In preparazione|Pronto|In consegna)$/.test(st(o)); }).sort(function(a, b){ return due(a).sortMinutes - due(b).sortMinutes; }); }catch(e){ return []; } }
+ function pos(o){ return o.route_pos == null ? 999 : +o.route_pos; }
+ function of(e, C){ return (C || can()).filter(function(o){ return own(o) === e; }).sort(function(a, b){ return pos(a) - pos(b) || due(a).sortMinutes - due(b).sortMinutes; }); }
+ function dn(e){ var n = ''; try{ __bpGiriState().slots.forEach(function(s){ if(lc(s.email) === e && s.name) n = s.name; }); }catch(x){} return n || e.split('@')[0]; }
+ function people(C){ var m = {}, o = []; function add(e){ e = lc(e); if(e && !m[e]){ m[e] = 1; o.push(e); } } add(me()); try{ __bpGiriState().slots.forEach(function(s){ add(s.email); }); }catch(e){} C.forEach(function(x){ add(own(x)); }); return o; }
+ function col(e, P){ return CO[Math.max(0, P.indexOf(e)) % CO.length]; }
+ function sh(a){ return String(a || '').replace(/,?\s*\b\d{5}\b.*$/, ''); }
+ function row(o, n){
+  var u = due(o), s = st(o), t = u.timeLabel && /\d/.test(u.timeLabel) ? u.timeLabel : L('Subito', 'حالاً'), on = S.pick.indexOf(o.id) >= 0;
+  return '<div class="g2' + (on ? ' on' : '') + '"><button type="button" class="g2-m" data-os-a="g2-p" data-v="' + E(o.id) + '" aria-pressed="' + on + '"><i>' + (on ? '✓' : n || '') + '</i><span><b>' + bd(o.customer_name || '#' + o.id) + '</b><small>📍 ' + bd(sh(o.address)) + '</small></span><em><b>' + bd(t) + '</b><small>' + (s === 'Pronto' ? '✅ ' + L('pronto', 'جاهز') : s === 'In consegna' ? '🛵 ' + L('in viaggio', 'في الطريق') : s === 'Nuovo' ? '🕒 ' + L('da iniziare', 'لسه') : '👨‍🍳 ' + L('in cucina', 'بيتعمل')) + '</small></em></button>' + (n > 1 ? '<button type="button" class="g2-u" data-os-a="g2-u" data-v="' + E(o.id) + '" aria-label="' + L('Prima', 'قدّمه') + '">⬆️</button>' : '') + '</div>';
+ }
+ function why(r){ var m = String(r.err || ''); if(m === 'nokey') return L('la chiave Google non è su questo dispositivo', 'مفتاح جوجل مش محطوط على الجهاز ده'); if(/quota|esaurita/i.test(m)) return L('quota Google di oggi finita', 'حصة جوجل بتاعة النهارده خلصت'); if(/blocked|permission|not been used|not enabled|disabled|403/i.test(m)) return L('la chiave non è abilitata a «Routes API»', 'المفتاح مش مسموح له بـ«Routes API»'); if(/referer/i.test(m)) return L('la chiave non accetta questo sito', 'المفتاح مش قابل الموقع ده'); return m.slice(0, 90); }
+ function res(r){
+  if(r.km == null) return '<div class="g2-r w">' + r.msg + '</div>'; var g = !r.warn && !r.free;
+  return '<div class="g2-r' + (g ? '' : ' w') + '"><b>⚡ ' + bd(r.km.toFixed(1).replace('.', ',') + ' km') + ' · ' + L('circa ', 'حوالي ') + Math.round(r.min) + ' ' + L('min', 'دقيقة') + '</b><small>' + (g ? '✅ ' + L('ordinato da Google', 'مترتب بجوجل') : '⚠️ ' + (r.warn ? L('ordine stimato in linea d’aria', 'ترتيب تقديري') : L('ordinato sulle strade, ma non da Google', 'مترتب على الشوارع، بس مش بجوجل')) + ': ' + bd(why(r))) + '</small>' + (g ? '' : '<button type="button" data-os-a="g2-k">🔑 ' + L('Metti la chiave Google', 'حط مفتاح جوجل') + '</button>') + (r.missing && r.missing.length ? '<small>⚠️ ' + L('Indirizzo non trovato, in fondo: ', 'عنوانه مش متلاقي، في الآخر: ') + bd(r.missing.map(function(i){ return '#' + i; }).join(' ')) + '</small>' : '') + '</div>';
+ }
+ function html(){
+  var C = can(), P = people(C), ids = C.map(function(o){ return o.id; }), F = C.filter(function(o){ return !own(o); }), h = ''; S.pick = S.pick.filter(function(i){ return ids.indexOf(i) >= 0; }); var n = S.pick.length;
+  if(!C.length) return [ti(0), '<p class="mu g2-0">👍 ' + L('Nessuna consegna aperta', 'مفيش توصيلات مفتوحة') + '</p>'];
+  h += '<div class="g2-t' + (n ? ' on' : '') + '"><p>' + (n ? L('Do ' + n + ' a:', n + ' ' + 'هياخدهم مين؟') : L('Scegli le consegne, poi tocca chi le porta', 'علّم على التوصيلات، وبعدين دوس على اللي هياخدهم')) + '</p><div>' + P.map(function(e){ var k = of(e, C).length; return '<button type="button" data-os-a="g2-a" data-v="' + E(e) + '" style="--c:' + col(e, P) + '"' + (n ? '' : ' disabled') + '><b>' + bd(dn(e)) + (e === me() ? '<small>' + L('io', 'أنا') + '</small>' : '') + '</b><u>' + k + '</u></button>'; }).join('') + (n && S.pick.some(function(i){ return own(by(i)); }) ? '<button type="button" class="x" data-os-a="g2-f"><b>↩️ ' + L('Togli dal giro', 'شيلهم من الجيرو') + '</b></button>' : '') + '</div></div>';
+  if(F.length) h += '<h4 class="hh4">' + L('Da assegnare', 'لسه من غير حد') + ' · ' + F.length + '</h4>' + F.map(function(o){ return row(o, 0); }).join('');
+  P.forEach(function(e){
+   var l = of(e, C); if(!l.length) return; var Q = l.filter(function(o){ return st(o) !== 'In consegna'; }), r = S.r[e], k = l.map(function(o){ return o.id; }).sort().join(); if(r && r.k !== k) r = null;
+   h += '<section class="g2-s" style="--c:' + col(e, P) + '"><header class="g2-h"><b>🛵 ' + bd(dn(e)) + (e === me() ? ' <small>(' + L('io', 'أنا') + ')</small>' : '') + '</b><u>' + l.length + '</u></header>' + l.map(function(o, i){ return row(o, i + 1); }).join('') + (r ? res(r) : '');
+   if(W.bpRestoSum) try{ h += bpRestoSum(l); }catch(x){}
+   h += '<div class="g2-2">' + (l.length > 1 ? '<button type="button" class="o" data-os-a="g2-o" data-v="' + E(e) + '"' + (S.b ? ' disabled' : '') + '>' + (S.b === e ? '⏳ ' + L('Calcolo…', 'بيترتبوا…') : '⚡ ' + L('Ordina con Google', 'رتّبهم بجوجل')) + '</button>' : '') + '<button type="button" class="m" data-os-a="g2-g" data-v="' + E(e) + '">🗺️ ' + L('Apri su Maps', 'افتح على مابس') + '</button>' + (Q.length ? '<button type="button" class="v" data-os-a="g2-x" data-v="' + E(e) + '">🛵 ' + (e === me() ? L('Parto con ', 'أنا خارج بـ ') : L('È partito con ', 'خرج بـ ')) + Q.length + '</button>' : '') + '</div></section>';
+  });
+  return [ti(C.length), h.replace(/<header/g, '<div').replace(/<\/header>/g, '</div>')];
+ }
+ function ti(n){ return '<div class="ti0"><b>🛵 ' + L('Giro', 'الجيرو') + '</b><small>' + (n ? n + ' ' + L('consegne aperte', 'توصيلة مفتوحة') : '') + '</small></div>'; }
+ function draw(top){ if(!V || bpOrdSheet.top() !== V) return; var b = document.querySelector('#bpOs .bd'), y = b && !top ? b.scrollTop : 0; bpOrdSheet.draw(); b = document.querySelector('#bpOs .bd'); if(b) b.scrollTop = y; }
+ function bz(p){ try{ navigator.vibrate && navigator.vibrate(p || 10); }catch(e){} }
+ /* الحفظ: كل أوردر لوحده، ولو واحد فشل بيرجع زي ما كان */
+ async function put(L_){
+  var bad = []; for(var i = 0; i < L_.length; i++){ var o = by(L_[i].id), p = L_[i].p, was = {}; if(!o) continue; Object.keys(p).forEach(function(k){ was[k] = o[k]; o[k] = p[k]; }); L_[i].w = was; }
+  draw(); for(i = 0; i < L_.length; i++){ var e = null; try{ var r = await sb.from('orders').update(L_[i].p).eq('id', L_[i].id).select('id'); e = r.error || (!r.data || !r.data.length ? 1 : null); }catch(x){ e = x; } if(e){ bad.push(L_[i].id); var q = by(L_[i].id); if(q) Object.assign(q, L_[i].w); console.warn('[giro2]', e); } }
+  if(bad.length) alert(L('Non salvato: ', 'ما اتحفظش: ') + bad.map(function(b){ return '#' + b; }).join(' ')); draw(); try{ bpOrdini.paint(); }catch(e){} return !bad.length;
+ }
+ function give(e){ var n = of(e).filter(function(o){ return S.pick.indexOf(o.id) < 0; }).length, l = S.pick.slice(); S.pick = []; bz([10, 30, 16]); return put(l.map(function(i, k){ return {id: i, p: {route_driver: e || null, route_pos: e ? n + k + 1 : null}}; })); }
+ async function sort(e){
+  if(S.b) return; S.b = e; draw(); var l = of(e).map(function(o){ return o.id; }), r = null; try{ r = await bpOptimizeRoute(l.slice()); }catch(x){ console.warn('[giro2]', x); } S.b = ''; if(!r) r = {msg: L('Non riuscito: riprova.', 'ما نفعش، جرّب تاني.')}; r.k = l.slice().sort().join(); S.r[e] = r; bz([12, 40, 18]);
+  if(r.km != null) await put(r.ids.map(function(i, k){ return {id: i, p: {route_pos: k + 1}}; }).filter(function(x){ return +by(x.id).route_pos !== x.p.route_pos; })); draw();
+ }
+ async function leave(e){
+  var Q = of(e).filter(function(o){ return st(o) !== 'In consegna'; }), l = Q.filter(function(o){ return W.bpBag && !bpBag.ok(o.id) && W.bpCarX && bpCarX.bagLine && bpCarX.bagLine(o); });
+  if(!confirm((l.length ? '⚠️ ' + L('Borsa non controllata: ', 'شنطة ما اتراجعتش: ') + l.length + '\n' : '') + L(dn(e) + ' parte con ' + Q.length + '?', dn(e) + ' خارج بـ ' + Q.length + '؟'))) return;
+  for(var i = 0; i < Q.length; i++) try{ await updateOrderStatus(Q[i].id, 'In consegna'); }catch(x){ console.warn('[giro2]', x); } if(e === me()) try{ W.bpDriverShareAuto && bpDriverShareAuto(); }catch(x){} draw(); try{ bpOrdini.paint(); }catch(x){}
+ }
+ function open(ids){
+  if(!W.bpOrdSheet) return; S.pick = (ids || []).slice();
+  V = {v: 'x', html: html, tap: function(a, v){
+   if(String(a).slice(0, 3) !== 'g2-') return false; var o = v && by(v), i;
+   if(a === 'g2-p'){ i = S.pick.indexOf(o.id); if(i < 0) S.pick.push(o.id); else S.pick.splice(i, 1); bz(); return draw(); }
+   if(a === 'g2-u'){ var l = of(own(o)).map(function(x){ return x.id; }); i = l.indexOf(o.id); if(i > 0){ l.splice(i, 1); l.splice(i - 1, 0, o.id); delete S.r[own(o)]; } return void put(l.map(function(x, k){ return {id: x, p: {route_pos: k + 1}}; }).filter(function(x){ return +by(x.id).route_pos !== x.p.route_pos; })); }
+   if(a === 'g2-a') return void give(v); if(a === 'g2-f') return void give(''); if(a === 'g2-o') return void sort(v); if(a === 'g2-x') return void leave(v);
+   if(a === 'g2-g') return openGoogleMapsMultiRoute(of(v).map(function(x){ return x.id; })); if(a === 'g2-k') return void Promise.resolve(bpSetMapsKey()).then(function(){ draw(); });
+  }}; bpOrdSheet.push(V);
+ }
+ W.bpGiro2 = {open: open, can: can, state: S};
+ setInterval(function(){ if(!document.hidden && !S.b) draw(); }, 15000);
+})();
