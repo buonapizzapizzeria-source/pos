@@ -59,7 +59,9 @@
  foodRows(rows).forEach(function(it){
  var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale', isBaby = /^baby$/i.test(sz), rsz = isBaby ? 'Normale' : sz; /* b38.350: Baby = ricetta Normale x 0.85 (scatole/bibite/patatine invariate) */
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
- var gD = false, gF = false;
+ var gD = false, gF = false, cmb = false;
+ /* b38.504: «Menu X» senza ricetta propria = ricetta di X + bibita + patatine (la pizza del menu e' «Margherita») */
+ if(!parts && /^men[uù]\s+/i.test(base) && !(list[0] && (R[rkey(list[0].id, rsz)] || {}).lines)){ var bn = base.replace(/^men[uù]\s+/i, ''), bm = menuByName(bn) || menuByName(bn.replace(/^pizza\s+/i, '')); if(bm){ list = [bm]; cmb = true; } }
  list.forEach(function(m){
  var rc = m ? R[rkey(m.id, rsz)] : null;
  if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
@@ -84,8 +86,8 @@
  });
  /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
  var cn2 = String(it.product_name || '');
- if(!gD && /\+\s*bibita/i.test(cn2)){ var dn2 = window.bpMenuDrink ? bpMenuDrink(cn2) : '', dv2 = (dn2 && !/^coca$/i.test(dn2)) ? drinkStock(dn2) : invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
- if(!gF && /\+\s*patatine/i.test(cn2) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
+ if(!gD && (cmb ? !/senza\s+bibita/i.test(cn2) : /\+\s*bibita/i.test(cn2))){ var dn2 = window.bpMenuDrink ? bpMenuDrink(cn2) : '', dv2 = (dn2 && !/^coca$/i.test(dn2)) ? drinkStock(dn2) : invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
+ if(!gF && (cmb || /\+\s*patatine/i.test(cn2)) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
