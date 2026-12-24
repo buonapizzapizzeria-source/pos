@@ -101,9 +101,9 @@
    if(e.target === m || e.target.closest('[data-x]')) return close();
    var b = e.target.closest('[data-ren]'); if(!b) return;
    var d = b.getAttribute('data-ren'), cur = rows.filter(function(r){ return r.device_id === d; })[0];
-   var n = prompt('Nome del dispositivo · اسم الجهاز', (cur && cur.name) || '');
+   var n = prompt(bpTrS('Nome del dispositivo · اسم الجهاز'), (cur && cur.name) || '');
    if(n === null) return;
-   sb.rpc('bp_device_rename', {p_id: d, p_name: n}).then(function(r){ if(r.error) alert('Non salvato · لم يتم الحفظ'); load(); });
+   sb.rpc('bp_device_rename', {p_id: d, p_name: n}).then(function(r){ if(r.error) alert(bpTrS('Non salvato · لم يتم الحفظ')); load(); });
   });
   document.body.appendChild(m);
   setTimeout(load, 600); poll = setInterval(load, 20000);

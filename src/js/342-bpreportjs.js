@@ -93,7 +93,7 @@
   for(var i = 0; i < 100; i++){
    var rows = must(await bpOrdersInRange(cols, colsB, s, e, {asc:true, range:[i * size, i * size + size - 1]}));
    rows.forEach(function(o){ if(!seen[o.id]){ seen[o.id] = 1; out.push(o); } });
-   say('بجيب الطلبات… ' + out.length);
+   say(LW('Leggo gli ordini… ', 'بجيب الطلبات… ') + out.length);
    if(rows.length < size) break;
   }
   return out;
@@ -103,7 +103,7 @@
  async function collect(say){
   await meta();
   var rg = range(), a = rg[0], b = rg[1], keys = allDays(a, b), inSet = {}; keys.forEach(function(k){ inSet[k] = 1; });
-  if(!keys.length) throw new Error('مفيش أيام في الاختيار ده');
+  if(!keys.length) throw new Error(LW('Nessun giorno in questa scelta', 'مفيش أيام في الاختيار ده'));
   var has = function(s){ return O.secs.indexOf(s) >= 0; };
   var needOrders = has('dash') || has('daily') || has('pizza') || has('items') || has('hours') || has('orders') || !!O.q;
   var needItems = has('pizza') || has('items') || has('orders') || !!O.q || O.cats.length > 0;
@@ -112,7 +112,7 @@
    o.day = ymd(bpEffTs(o)); o.pk = payKey(o); o.tk = typeKey(o);
    return inSet[o.day] && normStatus(o.status) !== 'Annullato' && (!O.pay.length || O.pay.indexOf(o.pk) >= 0) && (!O.type.length || O.type.indexOf(o.tk) >= 0);
   });
-  say('بجيب المشتريات واليوميات…');
+  say(LW('Leggo acquisti e presenze…', 'بجيب المشتريات واليوميات…'));
   var pr = must(await sb.from('bp36_data').select('data').eq('key', 'purchases'));
   var from = META.cutoff && META.cutoff < a ? META.cutoff : a;
   var cash = await paged(function(){ return sb.from('cash_days').select('day,data').gte('day', from).lte('day', b).order('day'); });
@@ -194,19 +194,19 @@
  var EUR = '#,##0.00 "€";[Red]-#,##0.00 "€";"–"';
  function lib(){
   if(window.ExcelJS) return Promise.resolve();
-  return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = XLSX_URL; s.onload = ok; s.onerror = function(){ s.remove(); no(new Error('مكتبة Excel محتاجة نت · جرّب تاني')); }; document.head.appendChild(s); });
+  return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = XLSX_URL; s.onload = ok; s.onerror = function(){ s.remove(); no(new Error(LW('Serve la rete per Excel · riprova', 'مكتبة Excel محتاجة نت · جرّب تاني'))); }; document.head.appendChild(s); });
  }
  function col(n){ var s = ''; while(n > 0){ n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; }
 
  function build(R){
-  var T_ = Object.assign({}, L[O.lang] || L.ar), rtl = O.lang === 'ar', has = function(s){ return O.secs.indexOf(s) >= 0; };
+  var SHOP = (function(){ try{ return (window.bpBrandName && window.bpBrandName()) || ''; }catch(e){ return ''; } })() || 'Pizzeria'; var T_ = Object.assign({}, L[O.lang] || L.ar), rtl = O.lang === 'ar', has = function(s){ return O.secs.indexOf(s) >= 0; };
   if(O.wd.length < 7){ T_.owed = O.lang === 'it' ? 'Saldo giorni scelti' : 'صافي الأيام المختارة'; }
   var wb = new ExcelJS.Workbook(), used = {};
   var fill = function(c){ return {type:'pattern', pattern:'solid', fgColor:{argb:'FF' + c}}; };
   var thin = {style:'thin', color:{argb:'FF' + C.line}}, F = function(f, r){ return {formula:f, result:r}; };
   var dm = function(s){ return +s.slice(8) + '/' + +s.slice(5, 7); };
   var label = function(s){ return T_.wd[d0(s).getDay()] + ' ' + dm(s) + (R.a.slice(0, 4) !== R.b.slice(0, 4) ? '/' + s.slice(0, 4) : ''); };
-  var period = 'Buona Pizza · ' + (R.a === R.b ? label(R.a) + '/' + R.a.slice(0, 4) : T_.from + ' ' + dm(R.a) + ' ' + T_.to + ' ' + dm(R.b) + '/' + R.b.slice(0, 4)) + (O.wd.length < 7 ? ' · ' + O.wd.map(function(i){ return T_.wd[i]; }).join('، ') : '') + (O.pay.length || O.type.length ? ' · ' + T_.filtered : '');
+  var period = SHOP + ' · ' + (R.a === R.b ? label(R.a) + '/' + R.a.slice(0, 4) : T_.from + ' ' + dm(R.a) + ' ' + T_.to + ' ' + dm(R.b) + '/' + R.b.slice(0, 4)) + (O.wd.length < 7 ? ' · ' + O.wd.map(function(i){ return T_.wd[i]; }).join('، ') : '') + (O.pay.length || O.type.length ? ' · ' + T_.filtered : '');
   function cell(ws, a, v, o){
    o = o || {}; var c = ws.getCell(a); c.value = v;
    c.font = {name:'Arial', size:o.size || 11, bold:!!o.bold, color:{argb:'FF' + (o.color || C.navy)}};
@@ -257,7 +257,7 @@
   /* اللوحة */
   if(has('dash')){
    var s1 = sheet(T_.dash, [2,17,17,3,17,17,3,17,17,2], C.red);
-   banner(s1, 10, '🍕 ' + T_.report + ' Buona Pizza', period + ' · ' + R.days.length + ' ' + T_.days, C.gold);
+   banner(s1, 10, '🍕 ' + T_.report + ' ' + SHOP, period + ' · ' + R.days.length + ' ' + T_.days, C.gold);
    var card = function(c1, r, lab, val, note, color, bg, fmt){
     var c2 = String.fromCharCode(c1.charCodeAt(0) + 1); [r, r + 1, r + 2].forEach(function(i){ s1.mergeCells(c1 + i + ':' + c2 + i); });
     cell(s1, c1 + r, lab, {bold:true, color:C.white, fill:color}); cell(s1, c1 + (r + 1), val, {size:20, bold:true, color:color, fill:bg, fmt:fmt || EUR}); cell(s1, c1 + (r + 2), note, {size:9, color:C.grey, fill:bg, wrap:true});
@@ -433,18 +433,18 @@
   if(busy) return; busy = true;
   var say = function(t){ var m = $('bpRepMsg'); if(m) m.textContent = t; };
   try{
-   if(!O.secs.length && !O.q.trim()) throw new Error('اختار قسم واحد على الأقل');
-   say('بجهّز…'); await lib();
+   if(!O.secs.length && !O.q.trim()) throw new Error(LW('Scegli almeno una parte', 'اختار قسم واحد على الأقل'));
+   say(LW('Preparo…', 'بجهّز…')); await lib();
    try{ await Promise.all(['700 14px Cairo','900 18px Cairo'].map(function(f){ return document.fonts.load(f, 'تقرير'); })); }catch(e){}
    var R = await collect(say);
-   say('برسم الملف…');
+   say(LW('Creo il file…', 'برسم الملف…'));
    var buf = await build(R).xlsx.writeBuffer();
-   var fname = 'BuonaPizza ' + (O.emps.length === 1 ? O.emps[0] + ' ' : '') + R.a + (R.a === R.b ? '' : ' ' + R.b) + '.xlsx';
+   var fname = SHOP.replace(/[^\w\u0600-\u06FF-]+/g, '') + ' ' + (O.emps.length === 1 ? O.emps[0] + ' ' : '') + R.a + (R.a === R.b ? '' : ' ' + R.b) + '.xlsx';
    var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
    if(share){
     var file = new File([blob], fname, {type:blob.type});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-     try{ await navigator.share({files:[file], title:fname}); say('✅ تم'); }catch(e){ if(e.name !== 'AbortError') save(blob, fname, say); else say(''); }
+     try{ await navigator.share({files:[file], title:fname}); say('✅ ' + LW('Fatto', 'تم')); }catch(e){ if(e.name !== 'AbortError') save(blob, fname, say); else say(''); }
     } else save(blob, fname, say);
    } else save(blob, fname, say);
   }catch(e){ console.warn('[report]', e); say('⚠️ ' + (e && e.message || e)); }
@@ -453,12 +453,13 @@
  function save(blob, name, say){
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 60000);
-  say('✅ نزل الملف: ' + name);
+  say('✅ ' + LW('File scaricato: ', 'نزل الملف: ') + name);
  }
 
  /* ---------- الشاشة ---------- */
+ var IT = {'📊 اللوحة والرسومات':'📊 Riepilogo e grafici', '📅 اليومية':'📅 Giorno per giorno', '🛒 المشتريات':'🛒 Acquisti', '👷 ملخص الموظفين':'👷 Riepilogo personale', '👤 كشف لكل موظف':'👤 Scheda di ognuno', '🍕 البيتزا':'🍕 Pizze', '🧆 باقي الأصناف والأقسام':'🧆 Altri prodotti e categorie', '⏰ ساعات الزحمة':'⏰ Ore di punta', '🔒 تقفيلات الكاش':'🔒 Chiusure di cassa', '🧾 قائمة الطلبات':'🧾 Elenco ordini', 'كاش':'Contanti', 'بوس':'Carta', 'أبلكيشن':'App e buoni', 'دين':'Da pagare', 'شريط':'Barra', 'إجمالي':'Totale', 'مشتريات كاش':'Acquisti in contanti', 'مشتريات بنك':'Acquisti con carta', 'مشتريات أخرى':'Altri acquisti', 'سحب الموظفين':'Prelievi personale', 'صافي الكاش':'Netto contanti', 'صافي البنك':'Netto carta', 'صافي اليوم':'Netto del giorno', 'عدد الطلبات':'N° ordini', 'النهارده':'Oggi', 'امبارح':'Ieri', 'الأسبوع ده':'Questa settimana', 'آخر ٧ أيام':'Ultimi 7 giorni', 'الشهر ده':'Questo mese', 'الشهر اللي فات':'Mese scorso', 'من أول يوم':'Dal primo giorno', 'يوم معيّن':'Un giorno preciso', 'من … إلى':'Da … a', '📅 تقفيل اليومية':'📅 Chiusura giornaliera', '👤 الموظفين بس':'👤 Solo personale', '🛒 المشتريات بس':'🛒 Solo acquisti', '🍕 البيتزا بس':'🍕 Solo pizze', '⭐ كله':'⭐ Tutto', 'توصيل':'Consegna', 'ترابيزة':'Tavolo', 'استلام':'Asporto', 'الكل':'Tutti', 'عربي':'Arabo'};
  var tab = 'build', att = {day:'', rows:[], moves:{}, bal:{}};
- function chip(group, val, label, on){ return '<button type="button" class="c' + (on ? ' on' : '') + '" data-g="' + group + '" data-v="' + esc(val) + '">' + esc(label) + '</button>'; }
+ function chip(group, val, label, on){ return '<button type="button" class="c' + (on ? ' on' : '') + '" data-g="' + group + '" data-v="' + esc(val) + '">' + esc(LW(IT[label] || label, label)) + '</button>'; }
  function group(title, html, hint){ return '<div class="g"><h4>' + title + '</h4>' + (hint ? '<small>' + hint + '</small>' : '') + '<div class="cs">' + html + '</div></div>'; }
  function paint(){
   var b = $('bpRepBody'); if(!b || !META) return;
@@ -466,22 +467,22 @@
   $('bpRepModal').querySelectorAll('[data-tabr]').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tabr') === tab); });
   if(tab === 'att'){ paintAtt(b); return; }
   var has = function(a, v){ return a.indexOf(v) >= 0; }, rg = range(), tpls = load(TKEY, []);
-  var h = group('⚡ جاهز بضغطة', QUICK.map(function(q, i){ return chip('quick', i, q[0], false); }).join('') + tpls.map(function(t, i){ return chip('tpl', i, '💾 ' + t.name, false); }).join(''));
-  h += group('📆 الفترة', PERIODS.map(function(p){ return chip('period', p[0], p[1], O.period === p[0]); }).join('') +
-   (O.period === 'one' ? '<label>اليوم <input type="date" data-in="day" value="' + esc(O.day || ymd()) + '"></label>' : '') +
-   (O.period === 'range' ? '<label>من <input type="date" data-in="from" value="' + esc(O.from || META.start) + '"></label><label>إلى <input type="date" data-in="to" value="' + esc(O.to || ymd()) + '"></label>' : ''), rg[0] + (rg[0] === rg[1] ? '' : ' ← ' + rg[1]));
-  h += group('🗓️ أيام الأسبوع', [1,2,3,4,5,6,0].map(function(i){ return chip('wd', i, L.ar.wd[i], has(O.wd, i)); }).join(''));
-  h += group('📑 التقرير فيه إيه', SECS.map(function(s){ return chip('secs', s[0], s[1], has(O.secs, s[0])); }).join(''));
-  h += group('👷 مين من الموظفين', chip('allEmps', '', 'الكل', !O.emps.length) + META.workers.map(function(w){ return chip('emps', w.name, w.name, has(O.emps, w.name)); }).join(''), 'اختار واحد بس لو عايز تقريره لوحده');
-  if(has(O.secs, 'daily')) h += group('📅 أعمدة اليومية', COLS.map(function(c){ return chip('cols', c[0], c[1], has(O.cols, c[0])); }).join(''));
-  h += '<details' + (O.cats.length || O.q || O.pay.length || O.type.length ? ' open' : '') + '><summary>🔎 فلاتر أدق (صنف، قسم، طريقة الدفع…)</summary>' +
-   group('صنف معيّن', '<input type="text" data-in="q" placeholder="مثلاً: margherita" value="' + esc(O.q) + '">', 'هيطلع لك شيت بيبيعه كل يوم كام') +
-   group('الأقسام', META.cats.map(function(c){ return chip('cats', c, c, has(O.cats, c)); }).join(''), 'فاضي = الكل') +
-   group('طريقة الدفع', [['cash','كاش'],['card','بوس'],['app','أبلكيشن'],['due','دين']].map(function(p){ return chip('pay', p[0], p[1], has(O.pay, p[0])); }).join(''), 'فاضي = الكل') +
-   group('نوع الطلب', [['Consegna','توصيل'],['Tavolo','ترابيزة'],['Asporto','استلام']].map(function(p){ return chip('type', p[0], p[1], has(O.type, p[0])); }).join(''), 'فاضي = الكل') + '</details>';
-  h += group('🌐 لغة الملف', chip('lang', 'ar', 'عربي', O.lang === 'ar') + chip('lang', 'it', 'Italiano', O.lang === 'it'));
-  h += '<div class="go"><button type="button" class="big" data-act="dl">📊 نزّل Excel</button><button type="button" data-act="share">📤 ابعته</button></div><div id="bpRepMsg"></div>' +
-   '<div class="more"><button type="button" data-act="savetpl">💾 احفظ الاختيارات دي</button>' + (tpls.length ? '<button type="button" data-act="deltpl">🗑️ امسح قالب</button>' : '') + '<button type="button" data-act="reset">↺ من الأول</button><button type="button" data-act="csv">CSV القديم</button></div>';
+  var h = group(LW('⚡ Pronti con un tocco', '⚡ جاهز بضغطة'), QUICK.map(function(q, i){ return chip('quick', i, q[0], false); }).join('') + tpls.map(function(t, i){ return chip('tpl', i, '💾 ' + t.name, false); }).join(''));
+  h += group(LW('📆 Periodo', '📆 الفترة'), PERIODS.map(function(p){ return chip('period', p[0], p[1], O.period === p[0]); }).join('') +
+   (O.period === 'one' ? '<label>' + LW('Giorno', 'اليوم') + ' <input type="date" data-in="day" value="' + esc(O.day || ymd()) + '"></label>' : '') +
+   (O.period === 'range' ? '<label>' + LW('Dal', 'من') + ' <input type="date" data-in="from" value="' + esc(O.from || META.start) + '"></label><label>' + LW('Al', 'إلى') + ' <input type="date" data-in="to" value="' + esc(O.to || ymd()) + '"></label>' : ''), rg[0] + (rg[0] === rg[1] ? '' : ' ← ' + rg[1]));
+  h += group(LW('🗓️ Giorni della settimana', '🗓️ أيام الأسبوع'), [1,2,3,4,5,6,0].map(function(i){ return chip('wd', i, LW(L.it, L.ar).wd[i], has(O.wd, i)); }).join(''));
+  h += group(LW('📑 Cosa mettere nel file', '📑 التقرير فيه إيه'), SECS.map(function(s){ return chip('secs', s[0], s[1], has(O.secs, s[0])); }).join(''));
+  h += group(LW('👷 Quali dipendenti', '👷 مين من الموظفين'), chip('allEmps', '', 'الكل', !O.emps.length) + META.workers.map(function(w){ return chip('emps', w.name, w.name, has(O.emps, w.name)); }).join(''), LW('scegline uno per avere solo il suo report', 'اختار واحد بس لو عايز تقريره لوحده'));
+  if(has(O.secs, 'daily')) h += group(LW('📅 Colonne della pagina giornaliera', '📅 أعمدة اليومية'), COLS.map(function(c){ return chip('cols', c[0], c[1], has(O.cols, c[0])); }).join(''));
+  h += '<details' + (O.cats.length || O.q || O.pay.length || O.type.length ? ' open' : '') + '><summary>' + LW('🔎 Filtri (prodotto, categoria, pagamento…)', '🔎 فلاتر أدق (صنف، قسم، طريقة الدفع…)') + '</summary>' +
+   group(LW('Un prodotto preciso', 'صنف معيّن'), '<input type="text" data-in="q" placeholder="' + LW('es. margherita', 'مثلاً: margherita') + '" value="' + esc(O.q) + '">', LW('un foglio con quanto si vende ogni giorno', 'هيطلع لك شيت بيبيعه كل يوم كام')) +
+   group(LW('Categorie', 'الأقسام'), META.cats.map(function(c){ return chip('cats', c, c, has(O.cats, c)); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) +
+   group(LW('Pagamento', 'طريقة الدفع'), [['cash','كاش'],['card','بوس'],['app','أبلكيشن'],['due','دين']].map(function(p){ return chip('pay', p[0], p[1], has(O.pay, p[0])); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) +
+   group(LW('Tipo di ordine', 'نوع الطلب'), [['Consegna','توصيل'],['Tavolo','ترابيزة'],['Asporto','استلام']].map(function(p){ return chip('type', p[0], p[1], has(O.type, p[0])); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) + '</details>';
+  h += group(LW('🌐 Lingua del file', '🌐 لغة الملف'), chip('lang', 'ar', 'عربي', O.lang === 'ar') + chip('lang', 'it', 'Italiano', O.lang === 'it'));
+  h += '<div class="go"><button type="button" class="big" data-act="dl">' + LW('📊 Scarica Excel', '📊 نزّل Excel') + '</button><button type="button" data-act="share">' + LW('📤 Invia', '📤 ابعته') + '</button></div><div id="bpRepMsg"></div>' +
+   '<div class="more"><button type="button" data-act="savetpl">' + LW('💾 Salva queste scelte', '💾 احفظ الاختيارات دي') + '</button>' + (tpls.length ? '<button type="button" data-act="deltpl">' + LW('🗑️ Elimina modello', '🗑️ امسح قالب') + '</button>' : '') + '<button type="button" data-act="reset">' + LW('↺ Ricomincia', '↺ من الأول') + '</button><button type="button" data-act="csv">' + LW('CSV di prima', 'CSV القديم') + '</button></div>';
   var msg = $('bpRepMsg') ? $('bpRepMsg').textContent : '';
   b.innerHTML = h; if($('bpRepMsg')) $('bpRepMsg').textContent = msg; box.scrollTop = y;
  }
@@ -494,8 +495,8 @@
   if(act === 'share') return void run(true);
   if(act === 'csv'){ if(window.csHistoryCsv) window.csHistoryCsv(); return; }
   if(act === 'reset'){ O = defaults(); }
-  else if(act === 'savetpl'){ var n = prompt('اسم القالب:'); if(!n || !n.trim()) return; var l = load(TKEY, []).filter(function(x){ return x.name !== n.trim(); }); l.push({name:n.trim(), o:O}); keep(TKEY, l); }
-  else if(act === 'deltpl'){ var l2 = load(TKEY, []), d = prompt('اكتب اسم القالب اللي يتمسح:\n' + l2.map(function(x){ return x.name; }).join('\n')); if(!d) return; keep(TKEY, l2.filter(function(x){ return x.name !== d.trim(); })); }
+  else if(act === 'savetpl'){ var n = prompt(LW('Nome del modello:', 'اسم القالب:')); if(!n || !n.trim()) return; var l = load(TKEY, []).filter(function(x){ return x.name !== n.trim(); }); l.push({name:n.trim(), o:O}); keep(TKEY, l); }
+  else if(act === 'deltpl'){ var l2 = load(TKEY, []), d = prompt(LW('Scrivi il nome del modello da eliminare:\n', 'اكتب اسم القالب اللي يتمسح:\n') + l2.map(function(x){ return x.name; }).join('\n')); if(!d) return; keep(TKEY, l2.filter(function(x){ return x.name !== d.trim(); })); }
   else if(act === 'saveatt') return void saveAtt();
   else if(act === 'addw') return void addWorker();
   else if(g === 'quick') Object.assign(O, JSON.parse(JSON.stringify(QUICK[+v][1])));
@@ -530,16 +531,16 @@
   }catch(e){ if(b) b.innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; }
  }
  function paintAtt(b){
-  var h = '<div class="g"><h4>📆 اليوم</h4><input type="date" id="bpAttDay" value="' + esc(att.day) + '"></div><small>علّم على اللي حضر، واليومية بتتكتب لوحدها. السحب من الدرج بيتسجل من الكاسا زي ما انت متعود.</small>';
+  var h = '<div class="g"><h4>' + LW('📆 Giorno</h4>', '📆 اليوم</h4>') + '<input type="date" id="bpAttDay" value="' + esc(att.day) + '"></div><small>' + LW('Segna chi è venuto: la paga si scrive da sola. I prelievi dal cassetto si registrano dalla Cassa, come sempre.', 'علّم على اللي حضر، واليومية بتتكتب لوحدها. السحب من الدرج بيتسجل من الكاسا زي ما انت متعود.') + '</small>';
   h += META.workers.filter(function(w){ return w.active; }).map(function(w){
    var r = att.rows.filter(function(x){ return x.worker === w.name; })[0], on = !!(r && +r.earned), bal = att.bal[w.name] || 0;
    var inp = function(k, lab, v){ return '<label>' + lab + ' <input type="number" inputmode="decimal" step="any" data-k="' + k + '" value="' + (v ? +v : '') + '"></label>'; };
-   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 له ' : bal < 0 ? '🔴 عليه ' : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (split(bal, att.adv[w.name] || 0, +w.rate) ? '<small>' + split(bal, att.adv[w.name] || 0, +w.rate) + '</small>' : '') + '</span></div>' +
-    '<div class="f">' + inp('earned', 'اليومية', on ? r.earned : w.rate) + inp('paid', 'دفع / أخدت', r && r.paid) + inp('withdrawn', 'سحب بره الدرج', r && r.withdrawn) + '</div>' +
-    (att.moves[w.name] ? '<small>💵 سحب من الدرج النهارده: ' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
+   return '<div class="w" data-w="' + esc(w.name) + '" data-rate="' + w.rate + '"><div class="h"><label class="chk"><input type="checkbox" data-k="on"' + (on ? ' checked' : '') + '> <b>' + esc(w.name) + '</b></label><span>' + (bal > 0 ? '🟢 ' + LW('da avere ', 'له ') : bal < 0 ? '🔴 ' + LW('deve ', 'عليه ') : '⚪ ') + Math.abs(bal).toFixed(2) + ' €' + (split(bal, att.adv[w.name] || 0, +w.rate, LW(true, false)) ? '<small>' + split(bal, att.adv[w.name] || 0, +w.rate, LW(true, false)) + '</small>' : '') + '</span></div>' +
+    '<div class="f">' + inp('earned', LW('Paga', 'اليومية'), on ? r.earned : w.rate) + inp('paid', LW('Dato / preso', 'دفع / أخدت'), r && r.paid) + inp('withdrawn', LW('Preso fuori cassa', 'سحب بره الدرج'), r && r.withdrawn) + '</div>' +
+    (att.moves[w.name] ? '<small>' + LW('💵 Preso dal cassetto oggi: ', '💵 سحب من الدرج النهارده: ') + '' + att.moves[w.name].toFixed(2) + ' €</small>' : '') + '</div>';
   }).join('');
-  if(att.moves[UNK]) h += '<p>⚠️ سحب من الدرج من غير اسم معروف: ' + att.moves[UNK].toFixed(2) + ' €</p>';
-  h += '<div class="go"><button type="button" class="big" data-act="saveatt">💾 احفظ اليوم</button></div><div id="bpRepMsg"></div><div class="more"><button type="button" data-act="addw">➕ موظف جديد</button></div>';
+  if(att.moves[UNK]) h += '<p>' + LW('⚠️ Prelievi dal cassetto senza nome: ', '⚠️ سحب من الدرج من غير اسم معروف: ') + '' + att.moves[UNK].toFixed(2) + ' €</p>';
+  h += '<div class="go"><button type="button" class="big" data-act="saveatt">' + LW('💾 Salva il giorno', '💾 احفظ اليوم') + '</button></div><div id="bpRepMsg"></div><div class="more"><button type="button" data-act="addw">' + LW('➕ Nuovo dipendente', '➕ موظف جديد') + '</button></div>';
   b.innerHTML = h;
   $('bpAttDay').addEventListener('change', function(){ if(this.value) loadAtt(this.value); });
  }
@@ -555,13 +556,13 @@
    if(up.length) must(await sb.from('staff_ledger').upsert(up, {onConflict:'day,worker'}));
    if(del.length) must(await sb.from('staff_ledger').delete().eq('day', att.day).in('worker', del));
    await loadAtt(att.day);
-   if($('bpRepMsg')) $('bpRepMsg').textContent = '✅ اتحفظ';
-  }catch(e){ if(m) m.textContent = '⚠️ ما اتحفظش: ' + (e.message || e); }
+   if($('bpRepMsg')) $('bpRepMsg').textContent = '✅ ' + LW('Salvato', 'اتحفظ');
+  }catch(e){ if(m) m.textContent = '⚠️ ' + LW('Non salvato: ', 'ما اتحفظش: ') + (e.message || e); }
   busy = false;
  }
  async function addWorker(){
-  var n = prompt('اسم الموظف:'); if(!n || !n.trim()) return;
-  var rate = parseFloat(String(prompt('يوميته كام (€)؟', '40') || '').replace(',', '.')) || 0;
+  var n = prompt(LW('Nome del dipendente:', 'اسم الموظف:')); if(!n || !n.trim()) return;
+  var rate = parseFloat(String(prompt(LW('Quanto prende al giorno (€)?', 'يوميته كام (€)؟'), '40') || '').replace(',', '.')) || 0;
   var r = await sb.from('staff_workers').insert({name:n.trim(), rate:rate, sort:META.workers.length});
   if(r.error){ alert('⚠️ ' + r.error.message); return; }
   loadAtt(att.day);
@@ -644,7 +645,7 @@
   try{
    var I = null;
    try{ I = await Promise.race([wageInfo(cur, no.value.trim()), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 6000); })]); }
-   catch(e){ try{ bpFlash('⚠️ اليومية ما اتسجلتش (النت) · سجلها من «يوميات النهارده»', true); }catch(_){} }
+   catch(e){ try{ bpFlash(LW('⚠️ Giornata non salvata (rete) · segnala da «Presenze»', '⚠️ اليومية ما اتسجلتش (النت) · سجلها من «يوميات النهارده»'), true); }catch(_){} }
    if(!I) return await addOrig.apply(this, arguments);
    var res = await askWage(I, amt, /h ×/.test(no.value));
    if(!res){ window.bpTwinOk = 0; return false; }
@@ -652,9 +653,9 @@
     var one = null;
     try{ one = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'}); }catch(e){ one = {error:e}; }
     window.bpTwinOk = 0;
-    if(one.error){ alert('⚠️ اليومية ما اتسجلتش: ' + (one.error.message || one.error)); return false; }
+    if(one.error){ alert(LW('⚠️ Giornata non salvata: ', '⚠️ اليومية ما اتسجلتش: ') + (one.error.message || one.error)); return false; }
     a.value = ''; re.value = ''; no.value = '';
-    try{ bpFlash('✅ يومية ' + I.name + ' اتسجلت ' + res.earned + ' € · من غير سحب'); }catch(_){}
+    try{ bpFlash(LW('✅ Giornata di ' + I.name + ' segnata: ' + res.earned + ' € · senza prelievo', '✅ يومية ' + I.name + ' اتسجلت ' + res.earned + ' € · من غير سحب')); }catch(_){}
     return false;
    }
    a.value = res.amt;
@@ -662,7 +663,7 @@
    if(a.value !== '') return false; /* الحركة ما اتسجلتش */
    if(res.earned != null){
     var up = await sb.from('staff_ledger').upsert([{day:I.day, worker:I.name, earned:res.earned, updated_at:new Date().toISOString()}], {onConflict:'day,worker'});
-    if(up.error) alert('⚠️ السحب اتسجل بس اليومية لأ: ' + up.error.message + '\nسجلها من «يوميات النهارده».');
+    if(up.error) alert(LW('⚠️ Prelievo registrato, giornata no: ', '⚠️ السحب اتسجل بس اليومية لأ: ') + up.error.message + LW('\nSegnala da «Presenze».', '\nسجلها من «يوميات النهارده».'));
    }
    return r;
   } finally{ asking = false; }
@@ -673,8 +674,8 @@
   if(!tot){ if(!att) return; which = 'att'; }
   else if(role() !== 'manager' && !att) return;
   var m = $('bpRepModal'); if(m) m.remove();
-  m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', 'rtl');
-  m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">🎛️ صمّم تقريرك</button><button type="button" data-tabr="att">👷 اليوميات</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';
+  m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', LW('ltr', 'rtl'));
+  m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">' + LW('🎛️ Componi il report', '🎛️ صمّم تقريرك') + '</button><button type="button" data-tabr="att">' + LW('👷 Presenze', '👷 اليوميات') + '</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';
   m.addEventListener('click', onClick); m.addEventListener('input', onInput); m.addEventListener('change', onInput);
   document.body.appendChild(m);
   tab = which === 'att' ? 'att' : 'build';
@@ -693,22 +694,7 @@
   '#bpWage .sum .tot{border-top:1.5px solid #e7dfcf;font-size:18px;font-weight:900}#bpWage .sum b{text-align:left}#bpWage .sum b small{display:block;font-size:13px;color:#6b7280}' +
   '#bpWage .bt{display:flex;gap:8px}#bpWage button{min-height:50px;border-radius:14px;border:1.5px solid #e7dfcf;background:#fff;color:#1b2440;font-weight:900;margin:0;box-shadow:none;width:auto;padding:0 16px}' +
   '#bpWage button[data-yes]{flex:1;background:#1e7f4f;border-color:#1e7f4f;color:#fff;font-size:18px}' +
-  'body:not([data-role="manager"]) .bp-rep-only{display:none!important}' +
-  '#bpRepModal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:stretch}' +
-  '#bpRepModal .in{background:#fbf7ef;color:#1b2440;width:100%;max-width:640px;overflow:auto;padding:0 12px 24px;box-sizing:border-box}' +
-  '#bpRepModal .top{position:sticky;top:0;background:#fbf7ef;display:flex;gap:6px;padding:10px 0;z-index:2}' +
-  '#bpRepModal button{min-height:40px;border-radius:12px;border:1.5px solid #e7dfcf;background:#fff;color:#1b2440;font-weight:800;padding:0 12px;margin:0;width:auto;box-shadow:none}' +
-  '#bpRepModal .top button{flex:1}#bpRepModal .top button:last-child{flex:0 0 48px}' +
-  '#bpRepModal .top button.on{background:#1b2440;border-color:#1b2440;color:#fff}' +
-  '#bpRepModal .g{margin:12px 0}#bpRepModal h4{margin:0 0 6px;font-size:15px}#bpRepModal small{display:block;color:#6b7280;margin:0 0 6px}' +
-  '#bpRepModal .cs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
-  '#bpRepModal button.c.on{background:#1e7f4f;border-color:#1e7f4f;color:#fff}' +
-  '#bpRepModal input[type=date],#bpRepModal input[type=text],#bpRepModal input[type=number]{min-height:40px;border-radius:10px;border:1.5px solid #e7dfcf;padding:0 8px;background:#fff;color:#1b2440;width:auto;margin:0;font-size:16px}' +
-  '#bpRepModal summary{font-weight:800;padding:10px 0}' +
-  '#bpRepModal .go{display:flex;gap:8px;margin-top:16px}#bpRepModal .go .big{flex:1;background:#1e7f4f;border-color:#1e7f4f;color:#fff;font-size:18px;min-height:52px}' +
-  '#bpRepMsg{font-weight:800;margin:8px 0;min-height:20px}#bpRepModal .more{display:flex;flex-wrap:wrap;gap:6px}' +
-  '#bpRepModal .w{background:#fff;border:1.5px solid #e7dfcf;border-radius:14px;padding:10px;margin-top:8px}#bpRepModal .w .h{display:flex;justify-content:space-between;align-items:center;gap:8px}' +
-  '#bpRepModal .w .f{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#bpRepModal .w .f label{font-size:13px}#bpRepModal .w .f input{width:90px}#bpRepModal .chk input{width:22px;height:22px;vertical-align:middle;margin:0}';
+  'body:not([data-role="manager"]) .bp-rep-only{display:none!important}';
  document.head.appendChild(st);
 
  function mount(){

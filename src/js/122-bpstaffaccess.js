@@ -176,16 +176,16 @@
   b.onclick = function(){
    if(window.BP_ROLE === 'manager'){ if(window.bpAccessi) bpAccessi.open(); else openPanel(); return; } /* b38.476 */
    /* مش manager — طلب PIN */
-   var pin = prompt('🔐 PIN المدير · PIN responsabile:');
+   var pin = prompt(bpTrS('🔐 PIN المدير · PIN responsabile:'));
    if(pin === null) return;
    /* جرّب تسجيل دخول بالـ PIN عن طريق staff_profiles */
    if(typeof sb !== 'undefined' && sb){
     Promise.resolve(sb.from('staff_profiles').select('role').ilike('pin', pin).limit(1)).then(function(r){
      var role = r && r.data && r.data[0] && r.data[0].role;
      if(role === 'manager'){ openPanel(); }
-     else { alert('❌ PIN غلط'); }
+     else { alert(bpTrS('❌ PIN غلط')); }
     });
-   } else { alert('❌ لا يوجد اتصال'); }
+   } else { alert(bpTrS('❌ لا يوجد اتصال')); }
   };
   bar.insertBefore(b, bar.firstChild);
  }
@@ -293,7 +293,7 @@
    save.onclick = function(){
     if(i.value.length < 8){ out.textContent = PASS_ERR.LENGTH; return; }
     if(!v.value){ out.textContent = 'اكتب كلمة سر الخزنة'; return; }
-    if(!confirm('تغيّر كلمة سر ' + email + '؟')) return;
+    if(!confirm(bpTrS('تغيّر كلمة سر ' + email + '؟'))) return;
     save.disabled = true; out.textContent = '…';
     var end = function(t){ save.disabled = false; out.textContent = t; };
     sb.functions.invoke('vault-admin', {body: {email: email, password: i.value, vault: v.value}}).then(function(r){
@@ -332,7 +332,7 @@
  function outBox(w, email, mine){
   var b = el2('button', 'margin-top:8px;width:100%;padding:8px 12px', mine ? '🚪 خروج من أجهزتي التانية' : '🚪 خروج من كل الأجهزة'); b.type = 'button'; b.className = 'secondary';
   b.onclick = function(){
-   if(!confirm(mine ? 'تخرّج حسابك من كل الأجهزة غير ده؟' : 'تخرّج ' + email + ' من كل الأجهزة؟')) return;
+   if(!confirm(bpTrS(mine ? 'تخرّج حسابك من كل الأجهزة غير ده؟' : 'تخرّج ' + email + ' من كل الأجهزة؟'))) return;
    b.disabled = true;
    Promise.resolve(sb.rpc('bp_vault_signout', {p_email: email})).then(function(r){
     b.disabled = false;
@@ -352,13 +352,13 @@
    var line = el2('div', 'display:flex;gap:8px;align-items:center');
    var s = pick(r.role); s.disabled = mine;
    s.onchange = function(){
-    var v = s.value; if(!confirm('تخلي ' + r.email + ' = ' + roleName(v) + '؟')){ s.value = r.role; return; }
+    var v = s.value; if(!confirm(bpTrS('تخلي ' + r.email + ' = ' + roleName(v) + '؟'))){ s.value = r.role; return; }
     write(sb.from('staff_profiles').update({role: v}).eq('email', r.email), '✅ اتغيّر الدور');
    };
    line.appendChild(s);
    if(!mine){
     var d = el2('button', 'flex:0 0 auto;padding:8px 12px', '🗑️'); d.type = 'button'; d.className = 'secondary'; d.title = 'شيل الصلاحية';
-    d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
+    d.onclick = function(){ if(!confirm(bpTrS('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.'))) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
     line.appendChild(d);
    }
    w.appendChild(line); if(!mine){ if(window.bpPermsBox) window.bpPermsBox(w, r.email, r.role); passBox(w, r.email); showBox(w, r.email); } outBox(w, r.email, mine); box.appendChild(w);
@@ -368,7 +368,7 @@
    w.appendChild(el2('div', 'font-weight:900;font-size:12px;color:#92400e', '🆕 حساب من غير وظيفة' + (u.confirmed ? '' : ' · الإيميل لسه ما اتأكدش')));
    w.appendChild(el2('div', 'font-weight:800;font-size:13px;overflow-wrap:anywhere;direction:ltr;color:#111827', u.email));
    var s = pick('cashier'), b = el2('button', 'padding:10px;font-weight:900', 'إضافة · Aggiungi'); b.type = 'button'; b.className = 'green';
-   b.onclick = function(){ if(!confirm('تضيف ' + u.email + ' = ' + roleName(s.value) + '؟')) return; write(sb.from('staff_profiles').insert({email: u.email, role: s.value}), '✅ اتضاف'); };
+   b.onclick = function(){ if(!confirm(bpTrS('تضيف ' + u.email + ' = ' + roleName(s.value) + '؟'))) return; write(sb.from('staff_profiles').insert({email: u.email, role: s.value}), '✅ اتضاف'); };
    w.appendChild(s); w.appendChild(b); box.appendChild(w);
   });
   var add = el2('div', 'border:1.5px dashed #c4b5fd;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0');
@@ -377,9 +377,9 @@
   var ns = pick('cashier'), b = el2('button', 'padding:10px;font-weight:900', 'إضافة · Aggiungi'); b.type = 'button'; b.className = 'green';
   b.onclick = function(){
    var v = em.value.trim().toLowerCase();
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ alert('اكتب الإيميل كامل'); return; }
-   if(rows.some(function(r){ return String(r.email).toLowerCase() === v; })){ alert('الحساب ده موجود فوق، غيّر دوره من القايمة'); return; }
-   if(!confirm('تضيف ' + v + ' = ' + roleName(ns.value) + '؟')) return;
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ alert(bpTrS('اكتب الإيميل كامل')); return; }
+   if(rows.some(function(r){ return String(r.email).toLowerCase() === v; })){ alert(bpTrS('الحساب ده موجود فوق، غيّر دوره من القايمة')); return; }
+   if(!confirm(bpTrS('تضيف ' + v + ' = ' + roleName(ns.value) + '؟'))) return;
    write(sb.from('staff_profiles').insert({email: v, role: ns.value}), '✅ اتضاف');
   };
   add.appendChild(em); add.appendChild(ns); add.appendChild(b); box.appendChild(add);
