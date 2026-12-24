@@ -1015,7 +1015,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  });
 
  d.querySelector('[data-dettagli]').onclick=()=>showDetails(o);
- let __oa=d.querySelector('[data-oacc]'); if(__oa) __oa.onclick=async()=>{ __oa.disabled=true; let r=await sb.from('orders').update({online_pending:false}).eq('id',o.id); if(r.error){alert('Errore: '+r.error.message);__oa.disabled=false;return;} await loadOrders(); };
+ let __oa=d.querySelector('[data-oacc]'); if(__oa) __oa.onclick=async()=>{ __oa.disabled=true; let u={online_pending:false}; if(/PAGA CON CARTA/.test(String(o.notes||''))&&bpPayKind(o.payment_method)==='cash') u.payment_method='Carta'; /* b38.507: scelto dal cliente in order.html */ let r=await sb.from('orders').update(u).eq('id',o.id); if(r.error){alert('Errore: '+r.error.message);__oa.disabled=false;return;} await loadOrders(); };
  let __or=d.querySelector('[data-orej]'); if(__or) __or.onclick=async()=>{ if(!confirm('Rifiutare l\'ordine online #'+o.id+'?'))return; let r=await sb.from('orders').update({online_pending:false,status:'Annullato'}).eq('id',o.id); if(r.error){alert('Errore: '+r.error.message);return;} await loadOrders(); };
  let __tb=d.querySelector('[data-track]'); if(__tb) __tb.onclick=()=>sendTrackingLink(o);
  box.appendChild(d);
