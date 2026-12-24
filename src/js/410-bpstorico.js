@@ -142,9 +142,9 @@
   b.addEventListener('touchend', function(){ if(!on) return; on = false; b.style.transform = ''; if(dy > 110) shut(); });
  }
  function draw(top){
-  if(!box) return; var v = cur(), o = v.id ? find(v.id, CA) : null, P = v.v === 'cust' ? cust(v) : !o ? ['…', '<p class="mu">' + L('Carico…', 'بيحمّل…') + '</p>'] : v.v === 'pay' ? payV(o) : v.v === 'rate' ? rateV(o, v) : v.v === 'st' ? stV(o) : ordV(o, v);
+  if(!box) return; var v = cur(), o = v.id ? find(v.id, CA) : null, P = v.v === 'x' ? v.html(v) : v.v === 'cust' ? cust(v) : !o ? ['…', '<p class="mu">' + L('Carico…', 'بيحمّل…') + '</p>'] : v.v === 'pay' ? payV(o) : v.v === 'rate' ? rateV(o, v) : v.v === 'st' ? stV(o) : ordV(o, v);
   $('.bx', box).dir = L('ltr', 'rtl');
-  set($('.hd', box), '<button type="button" class="x" data-os-a="back" aria-label="' + (SK.length > 1 ? L('Indietro', 'رجوع') : L('Chiudi', 'اقفل')) + '">' + (SK.length > 1 ? ic(L('n', 'p')) : '✕') + '</button>' + P[0]); set($('.bd', box), P[1]); if(top) $('.bd', box).scrollTop = 0;
+  set($('.hd', box), '<button type="button" class="x" data-os-a="back" aria-label="' + (SK.length > 1 ? L('Indietro', 'رجوع') : L('Chiudi', 'اقفل')) + '">' + (SK.length > 1 ? ic(L('n', 'p')) : '✕') + '</button>' + P[0]); set($('.bd', box), P[1]); if(top) $('.bd', box).scrollTop = 0; if(v.after) v.after(box, v);
  }
  function tile(a, i, t, s, cl){ return '<button type="button" class="ti ' + (cl || '') + '" data-os-a="' + a + '"><i>' + i + '</i><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>'; }
  function line(a, i, t, s, cl){ return '<button type="button" class="li ' + (cl || '') + '" data-os-a="' + a + '"><i>' + i + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span><u>' + ic(L('p', 'n')) + '</u></button>'; }
@@ -158,8 +158,8 @@
   if(o.online_pending && S) b += '<button type="button" class="go" data-os-a="full">🌐 ' + L('Ordine online da confermare', 'أوردر أونلاين مستني تأكيدك') + '</button>';
   else if(n && S) b += '<button type="button" class="go" data-os-a="set" data-v="' + n[0] + '">' + n[1] + ' ' + n[2] + '</button>';
   if(S){
-   var W1 = ph ? tile('wa', '💬', 'WhatsApp', '', 'g') : '', call = ph ? '<a class="ti" href="tel:' + esc(o.phone) + '"><i>📞</i><b>' + L('Chiama', 'اتصل') + '</b></a>' : '', cu = ph ? tile('cust', '👤', L('Cliente', 'الزبون'), x.n > 1 ? x.n + ' ' + L('ordini', 'أوردر') : '') : '', rc = tile('rec', '⚠️', L('Reclamo', 'شكوى'), RC[o.id] ? L('già aperto', 'متسجّلة') : '', RC[o.id] ? 'w' : ''), rp = tile('rep', '🔁', L('Ripeti', 'كرّر'), ''), pr = tile('print', '🧾', L('Ricevuta', 'الوصل'), ''), nav = k === 'd' && o.address ? '<a class="ti" target="_blank" rel="noopener" href="' + esc(maps(o)) + '"><i>🧭</i><b>' + L('Mappa', 'الخريطة') + '</b></a>' : '', ed = tile('edit', '✏️', L('Modifica', 'عدّل'), ''), rt = ph ? tile('rate', '⭐', L('Voto', 'التقييم'), x.fb ? '<span class="st">' + stars(x.fb.rating) + '</span>' : '') : '', vo = W.bpVoucher ? tile('vou', '🎟️', L('Buono', 'كود خصم'), '') : '', tr = ph ? tile('trk', '🔗', L('Segui ordine', 'لينك التتبع'), '') : '';
-   b += '<div class="tg">' + (ann ? [W1, call, rp, cu, pr, rc] : done ? [W1, rt, rc, vo, cu, rp, pr, call] : [W1, call, nav, tr, ed, pr, cu, rc]).join('') + '</div>';
+   var W1 = ph ? tile('wa', '💬', 'WhatsApp', '', 'g') : '', call = ph ? '<a class="ti" href="tel:' + esc(o.phone) + '"><i>📞</i><b>' + L('Chiama', 'اتصل') + '</b></a>' : '', cu = ph ? tile('cust', '👤', L('Cliente', 'الزبون'), x.n > 1 ? x.n + ' ' + L('ordini', 'أوردر') : '') : '', rc = tile('rec', '⚠️', L('Reclamo', 'شكوى'), RC[o.id] ? L('già aperto', 'متسجّلة') : '', RC[o.id] ? 'w' : ''), rp = tile('rep', '🔁', L('Ripeti', 'كرّر'), ''), pr = tile('print', '🧾', L('Ricevuta', 'الوصل'), ''), nav = k === 'd' && o.address ? '<a class="ti" target="_blank" rel="noopener" href="' + esc(maps(o)) + '"><i>🧭</i><b>' + L('Mappa', 'الخريطة') + '</b></a>' : '', ed = tile('edit', '✏️', L('Modifica', 'عدّل'), ''), rt = ph ? tile('rate', '⭐', L('Voto', 'التقييم'), x.fb ? '<span class="st">' + stars(x.fb.rating) + '</span>' : '') : '', vo = W.bpBuono ? tile('vou', '🎟️', L('Buono', 'كود خصم'), '') : '', tr = ph ? tile('trk', '🔗', L('Segui ordine', 'لينك التتبع'), '') : '';
+   b += '<div class="tg">' + (ann ? [W1, call, rp, cu, pr, rc] : done ? [W1, rt, rc, vo, cu, rp, pr, call] : [W1, call, nav, vo, ed, pr, cu, rc, tr]).join('') + '</div>';
    if(!ph) b += '<p class="mu">' + L('Senza numero: WhatsApp, voto e scheda cliente non sono disponibili.', 'الأوردر من غير رقم تليفون، فمفيش واتساب ولا تقييم ولا ملف زبون.') + '</p>';
   }
   b += '<div class="cd"><h4>' + L('Cosa ha ordinato', 'طلب إيه') + '<span>' + eur(o.total) + '</span></h4>' + (it.length ? it.map(function(i){ var p; try{ p = splitProductAndMods(clean(i.product_name)); }catch(e){ p = {baseName: i.product_name, mods: []}; } return '<div class="it"><b>' + (Number(i.quantity) || 1) + '×</b><span>' + bd(p.baseName) + (/^(maxi|baby)$/i.test(i.size || '') ? ' <em>' + esc(i.size) + '</em>' : '') + ((p.mods || []).length ? '<small>' + bd(p.mods.join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') : '<p class="mu">' + L('Nessun articolo caricato', 'الأصناف مش محمّلة') + '</p>') + (nt ? '<p class="nt">📝 ' + bd(nt) + '</p>' : '') + (o.address ? '<p class="nt">📍 ' + bd(o.address) + '</p>' : '') + '</div>';
@@ -205,7 +205,7 @@
   if(d.addr) b += '<p class="mu">📍 ' + bd(d.addr) + '</p>'; if(d.note) b += '<p class="mu">📝 ' + bd(d.note) + '</p>';
   d.pr.forEach(function(p){ b += '<div class="li w"><i>🚩</i><span><b>' + bd(p.label || p.name || L('Nota', 'ملحوظة')) + '</b>' + (p.notes ? '<small>' + bd(p.notes) + '</small>' : '') + '</span></div>'; });
   d.rc.forEach(function(c){ b += '<button type="button" class="li w" data-os-a="' + (c.order_id ? 'go' : 'recs') + '" data-v="' + (c.order_id || '') + '"><i>⚠️</i><span><b>' + bd(c.complaint_reasons ? L(c.complaint_reasons.label_it, c.complaint_reasons.label_ar || c.complaint_reasons.label_it) : L('Reclamo', 'شكوى')) + '</b><small>' + (c.status === 'open' ? L('aperto', 'مفتوحة') : c.status === 'resolved' ? L('risolto', 'اتحلّت') : L('in compensazione', 'مستنية تعويض')) + ' · ' + new Date(c.created_at).toLocaleDateString('it-IT') + (c.order_id ? ' · #' + c.order_id : '') + (c.note ? ' · ' + bd(c.note) : '') + '</small></span></button>'; });
-  d.vo.forEach(function(x){ b += '<div class="li"><i>🎟️</i><span><b><bdi>' + esc(x.code) + '</bdi></b><small>' + (x.discount_type === 'percent' ? Number(x.value) + '%' : x.value ? eur(x.value) : '') + ' · ' + (x.uses_count >= (x.max_uses || 1) ? L('usato', 'اتستعمل') : L('ancora valido', 'لسه ساري')) + (x.valid_until ? ' · ' + x.valid_until.split('-').reverse().join('/') : '') + '</small></span></div>'; });
+  d.vo.forEach(function(x, n){ b += '<button type="button" class="li" data-os-a="cvo" data-v="' + n + '"><i>🎟️</i><span><b><bdi>' + esc(x.code) + '</bdi></b><small>' + (x.discount_type === 'percent' ? Number(x.value) + '%' : x.value ? eur(x.value) : '') + ' · ' + (x.uses_count >= (x.max_uses || 1) ? L('usato', 'اتستعمل') : L('ancora valido', 'لسه ساري')) + (x.valid_until ? ' · ' + x.valid_until.split('-').reverse().join('/') : '') + '</small></span></button>'; });
   d.fb.forEach(function(f){ b += '<button type="button" class="li" data-os-a="go" data-v="' + f.order_id + '"><i>⭐</i><span><b class="st">' + stars(f.rating) + '</b><small>' + (f.comment ? bd('“' + f.comment + '”') : '') + ' #' + f.order_id + '</small></span></button>'; });
   if(d.l.length) b += '<h4 class="hh4">' + L('I suoi ordini', 'كل أوردراته') + '</h4>' + d.l.map(function(o){ return '<button type="button" class="sx-r k-' + kind(o) + (st(o) === 'Annullato' ? ' x' : '') + '" data-os-a="go" data-v="' + o.id + '"><span class="t"><b>' + new Date(o.created_at).toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) + '</b><small>#' + o.id + '</small></span><span class="m"><small class="h">' + bd(itemsOf(o).map(function(i){ var n; try{ n = splitProductAndMods(i.product_name).baseName; }catch(e){ n = i.product_name; } return i.quantity + '× ' + n; }).join(' · ')) + '</small></span><span class="e"><b>' + eur(o.total) + '</b></span></button>'; }).join(''); else if(!d.err) b += '<p class="mu">' + L('Nessun ordine con questo numero.', 'مفيش أوردرات بالرقم ده.') + '</p>';
   return [hd, b];
@@ -226,11 +226,12 @@
  function reload(o){ rcAt = 0; Promise.resolve(vis() && W.__storReload ? W.__storReload() : 0).then(function(){ if(box) draw(); rows(); }); }
  function onTap(e){
   if(e.target === box){ shut(); return; } var b = e.target.closest('[data-os-a]'); if(!b) return; var a = b.getAttribute('data-os-a'), v = cur(), o = v.id ? find(v.id, CA) : null, x = b.getAttribute('data-v'); buzz();
-  if(a === 'back') return back(); if(a === 'go') return go(x);
+  if(a === 'back') return back(); if(a === 'go') return go(x); if(v.tap && v.tap(a, x, b, v) !== false) return;
   if(a.charAt(0) === 'c' && v.v === 'cust'){
    if(a === 'cwa') W.bpWaCompose && bpWaCompose({phone: v.phone, name: v.name || ''});
    else if(a === 'crec') bpCc.open({phone: v.phone, source: 'pos_manual'});
-   else if(a === 'cvou') bpVoucher.open('new', {phone: v.phone, customer_name: v.name || ''});
+   else if(a === 'cvou') bpBuono.open({phone: v.phone, name: v.name || ''});
+   else if(a === 'cvo') bpBuono.show(v.d.vo[Number(x)]);
    else if(a === 'cprob') bpProblem(v.phone, v.name || '', v.d && v.d.l[0] && v.d.l[0].id);
    else if(a === 'csol'){ var l = v.d.l.filter(function(z){ return st(z) !== 'Annullato'; })[0]; if(l){ shut(); repeatOrderIntoCart(l, itemsByOrder.get(l.id) || [], true); switchTab('new'); } }
    return;
@@ -241,7 +242,7 @@
   if(a === 'cust') return open({v: 'cust', phone: o.phone, name: o.customer_name});
   if(a === 'wa') return W.bpWaCompose && bpWaCompose({phone: o.phone, name: o.customer_name || '', orderId: o.id});
   if(a === 'rec') return bpCc.open({order: o, source: 'pos_manual'});
-  if(a === 'vou') return bpVoucher.open('new', {phone: o.phone || '', customer_name: o.customer_name || '', source_order_id: o.id, complaint_id: RC[o.id] ? RC[o.id].id : undefined});
+  if(a === 'vou') return bpBuono.open({phone: o.phone || '', name: o.customer_name || '', order_id: o.id, complaint_id: RC[o.id] ? RC[o.id].id : null, live: st(o) !== 'Completato' && st(o) !== 'Annullato'});
   if(a === 'trk') return sendTrackingLink(o);
   if(a === 'print'){ shut(); return showDetails(o); }
   if(a === 'edit'){ shut(); return startEditOrder(o); }
@@ -263,7 +264,7 @@
 
  /* ---------- الربط ---------- */
  W.addEventListener('click', function(e){ var r = e.target.closest && e.target.closest('.sx-r[data-os]'); if(!r) return; e.preventDefault(); e.stopPropagation(); buzz(); go(r.getAttribute('data-os')); }, true);
- W.bpOrdSheet = {open: go, close: shut, customer: function(p, n){ open({v: 'cust', phone: p, name: n || ''}); }};
+ W.bpOrdSheet = {push: open, back: back, draw: function(){ if(box) draw(); }, replace: function(v){ SK.pop(); open(v); }, open: go, close: shut, customer: function(p, n){ open({v: 'cust', phone: p, name: n || ''}); }};
  var oldP = W.bpCustProfile; W.bpCustProfile = function(p, n){ if(!staff()) return oldP && oldP(p, n); W.bpOrdSheet.customer(p, n); };
  W.__bpBack && W.__bpBack.push(function(){ if(!box) return false; if(id('bpWc') || id('bpCcModal') || id('bpVm') || id('bpCcAdm')) return false; back(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
  /* الأوردرات المفتوحة: زرار ⋯ على كل كارت يفتح نفس الشاشة */

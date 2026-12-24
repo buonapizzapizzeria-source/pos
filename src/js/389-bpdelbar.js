@@ -16,7 +16,7 @@
  document.head.appendChild(st);
  window.bpDelBar = function(o, op){
   var x = X(); if(!x || !o) return ''; var T = x.T, id = esc(o.id);
-  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">' + T('way') + '</button><button type="button" data-bpd="here">' + T('here') + '</button><button type="button" data-bpd="honk">📣 ' + (x.lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button><button type="button" data-bpd="pin">📌 ' + (o.dest_lat != null ? '✅' : (x.lang() === 'it' ? 'Posizione' : 'الموقع')) + '</button>' + (op && op.nodone ? '' : '<button type="button" class="ok" data-bpd="done">' + T('done') + '</button>') + '</div>';
+  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">' + T('way') + '</button><button type="button" data-bpd="here">' + T('here') + '</button><button type="button" data-bpd="honk">📣 ' + (x.lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button><button type="button" data-bpd="pin">📌 ' + (o.dest_lat != null ? '✅' : (x.lang() === 'it' ? 'Posizione' : 'الموقع')) + '</button>' + (window.bpBuono ? bpBuono.btn(o) : '') + (op && op.nodone ? '' : '<button type="button" class="ok" data-bpd="done">' + T('done') + '</button>') + '</div>';
  };
  window.bpDelBag = function(o){
   var x = X(); if(!x || !o) return ''; var g = x.bagLine(o); if(!g) return '';

@@ -3155,6 +3155,7 @@
     "js/408-bpapp.js",
     "js/409-bpconta.js",
     "js/410-bpstorico.js",
+    "js/411-bpbuono.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",

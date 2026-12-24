@@ -332,8 +332,23 @@ try{(function(){
   if(window.BP_ROLE==='manager')tabs.push(['set','⚙️ '+L('Impostazioni','الإعدادات')]);
   return '<div class="v-head"><b>🎟️ '+esc(title)+'</b><button type="button" data-bpv="close">✕</button></div><div class="v-tabs">'+tabs.map(function(t){return '<button type="button" data-bpv="tab" data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div class="v-body">'+body+'</div>';
  }
- var ctx={};
+ var ctx={},scanCb=null;
+ /* b38.465: buono in un tocco (411). Stessa tabella, stesse regole, stesso codice: cambia solo che non c'e' un modulo da compilare */
+ async function quick(o){
+  if(!allowed())throw new Error(L('Solo cassa o responsabile','للكاشير أو المدير فقط'));
+  if(!navigator.onLine||!await check())throw new Error(L('Serve internet','لازم نت'));
+  await loadCfg();var t=TEMPLATES.filter(function(x){return x.id===o.tpl})[0]||TEMPLATES[TEMPLATES.length-1],th=THEMES[t.th]||THEMES.gold,until=new Date();until.setDate(until.getDate()+(Number(settings().def.days)||60));
+  var row={discount_type:o.type,value:r2(o.value),min_order:0,max_uses:1,valid_from:today(),valid_until:iso(until),customer_name:String(o.name||'').slice(0,80)||null,phone:o.phone||null,bind_phone:key(o.phone).length>=9,kind:t.cat==='comp'?'compensation':t.cat==='vip'?'vip':'gift',template_key:t.id,complaint_id:o.complaint_id||null,source_order_id:o.order_id||null,
+   design:{th:t.th,c1:t.c1||th.c1,c2:t.c2||th.c2,c3:t.c3||th.c3,orn:t.icon,title:t.title,gift:t.gift,invite:t.invite,terms:t.terms}};
+  var r,n=0;do{row.code=newCode();r=await sb.from('vouchers').insert(row).select('*')}while(r.error&&r.error.code==='23505'&&++n<3);
+  if(r.error||!r.data||!r.data.length)throw (r.error||new Error(L('permessi','صلاحيات')));
+  shownKey='';return r.data[0];
+ }
+ /* lettura pura: la fotocamera restituisce il codice a chi l'ha chiesta (autista, scheda ordine) */
+ function scan(cb){scanCb=cb;openScan();var m=$('bpVm'),t=m&&m.querySelector('.v-tabs');if(t)t.remove()}
+ async function setVoid(v,on){var r=await sb.from('vouchers').update({status:on?'void':'active'}).eq('id',v.id).select('*');if(r.error||!r.data||!r.data.length)throw (r.error||new Error('RLS'));refresh();return r.data[0]}
  async function open(tab,o){
+  scanCb=null;
   if(!allowed())return toast(L('Solo cassa o responsabile.','للكاشير أو المدير فقط.'));
   if(!await check())return toast(L('Buoni non ancora attivi (manca l’SQL o la rete).','الأكواد غير مفعّلة بعد (SQL أو الإنترنت).'));
   ctx=o||(tab==='new'?ctx:{});
@@ -592,6 +607,7 @@ try{(function(){
   var code=parseCode(raw);
   var say=function(t){var m=$('vMsg');if(m)m.textContent=t;toast(t)};
   if(!code)return say(L('Codice non valido.','كود غير صحيح.'));
+  if(scanCb){var cb0=scanCb;scanCb=null;close();return cb0(code)}
   if(!navigator.onLine)return say(L('Offline: il buono non può essere verificato.','بدون إنترنت لا يمكن التحقق من الكود.'));
   var v;try{v=await findCode(code)}catch(e){return say(L('Errore: ','خطأ: ')+(e.message||e))}
   if(!v)return say(errText('NOT_FOUND')+' '+code);
@@ -729,6 +745,7 @@ try{(function(){
  function cardHtml(c){return ready?'<button type="button" data-a="voucher" data-id="'+c.id+'">🎟️ '+L('Buono','كود خصم')+'</button>':''}
  function click(a,c){
   if(a!=='voucher')return false;
+  if(window.bpBuono){bpBuono.open({complaint_id:c.id,phone:c.phone||'',name:c.customer_name||'',order_id:c.order_id||null});return true}
   ctx={complaint_id:c.id,phone:c.phone||'',source_order_id:c.order_id||null};
   open('new',ctx);return true;
  }
@@ -766,7 +783,7 @@ try{(function(){
   if(a==='sc')return scOpen();
   if(a==='remove')return drop(true);
   if(a==='usecode')return useCode(b.getAttribute('data-code'));
-  if(a==='close'){ctx={};return close()}
+  if(a==='close'){ctx={};scanCb=null;return close()}
   if(a==='tab')return open(t,t==='new'?{}:null);
   if(a==='tpl'){var tp=allTemplates().filter(function(x){return String(x.id)===id})[0];return tp&&openForm(tp)}
   if(a==='theme'){var th=THEMES[t];m._th=t;$('vC1').value=th.c1;$('vC2').value=th.c2;$('vC3').value=th.c3;return paintPrev()}
@@ -889,5 +906,5 @@ try{(function(){
 
  bpOnShowApp(function(){check()},1800);
 
- window.bpVoucher={open:open,check:check,cardHtml:cardHtml,click:click,decorateComplaints:decorateComplaints,useCode:useCode,parseCode:parseCode,templates:allTemplates,nextDate:nextDate,dateFor:dateFor,parseIcs:parseIcs,draw:drawCard};
+ window.bpVoucher={open:open,check:check,cardHtml:cardHtml,click:click,decorateComplaints:decorateComplaints,useCode:useCode,parseCode:parseCode,templates:allTemplates,quick:quick,scan:scan,setVoid:setVoid,share:share,print:printCard,state:state,label:vLabel,err:errText,ready:check,nextDate:nextDate,dateFor:dateFor,parseIcs:parseIcs,draw:drawCard};
 })()}catch(e){console.error('[v]',e)}
