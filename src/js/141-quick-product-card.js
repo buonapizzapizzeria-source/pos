@@ -4,7 +4,7 @@
  var S=null,root=null;
  function $(s,r){return (r||document).querySelector(s);}
  function menuAll(){try{return getActiveMenu()||[];}catch(e){return [];}}
- function pic(p){var t=$('#bpmGrid .bpm-tile[data-id="'+p.id+'"] .bpm-bg img');if(t&&t.src)return t.src;var n=String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim();var u=window.BP_EMB&&window.BP_EMB[n];return u||p.image_url||'';}
+ function pic(p){var t=$('#bpmGrid .bpm-tile[data-id="'+p.id+'"] .bpm-bg img');if(t&&t.src)return t.src;try{var ph=window.bpPhotoSrc&&bpPhotoSrc(p);if(ph)return ph;}catch(e){}var n=String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim();var u=window.BP_EMB&&window.BP_EMB[n];return u||p.image_url||'';}
  function ings(p){try{return parseIngredients(p.description)||[];}catch(e){return [];}}
  function quick(p){try{return bpNoteList(bpQkind(p.name,getProductKind(p)))||[];}catch(e){return [];}}
  var KEB=/kebab|kebap|d[oö]ner|berlinese|bidone/i;

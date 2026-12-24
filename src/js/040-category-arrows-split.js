@@ -21,7 +21,7 @@
 
  /* ---------- frecce barra categorie ---------- */
  function catArrows(){
-  var bar=document.getElementById('bpmCats'); if(!bar||!bar.parentNode) return;
+  var bar=document.getElementById('bpmCats'); if(!bar||!bar.parentNode) return; if(window.bpNuovo&&localStorage.getItem('bp_old_grid')!=='1') return; /* b38.495: شريط الواجهة القديمة مش ظاهر */
   var p=bar.parentNode;
   if(!bar.__arr){
    bar.__arr=1;

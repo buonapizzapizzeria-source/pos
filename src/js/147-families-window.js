@@ -9,7 +9,7 @@
  function colorOf(cat){try{var u=window.bpCatColor&&window.bpCatColor(cat);if(u)return u;}catch(e){}var c=(cat||'').toLowerCase();for(var i=0;i<CR.length;i++)if(CR[i][0].test(c))return CR[i][1];var h=0;for(var j=0;j<c.length;j++)h=(h*31+c.charCodeAt(j))%360;return 'hsl('+h+',60%,42%)';}
  function fams(){var seen=[],all=menuAll();all.forEach(function(p){var c=catOf(p);if(seen.indexOf(c)<0)seen.push(c);});
   try{seen.sort(function(a,b){return catRank(a)-catRank(b)||a.localeCompare(b,'it');});}catch(e){}return seen;}
- function pic(p){var t=$('#bpmGrid .bpm-tile[data-id="'+p.id+'"] .bpm-bg img');if(t&&t.src)return t.src;
+ function pic(p){var t=$('#bpmGrid .bpm-tile[data-id="'+p.id+'"] .bpm-bg img');if(t&&t.src)return t.src;try{var ph=window.bpPhotoSrc&&bpPhotoSrc(p);if(ph)return ph;}catch(e){}
   var n=String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim();var u=window.BP_EMB&&window.BP_EMB[n];return u||p.image_url||'';}
  function icon(c){try{return catIcon(c);}catch(e){return '🍽️';}}
  function qty(p){try{return qtyInCart(p);}catch(e){return 0;}}

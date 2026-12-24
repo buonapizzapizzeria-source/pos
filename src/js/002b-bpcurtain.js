@@ -10,13 +10,9 @@
   try { ls = window.localStorage; } catch(e){}
   function g(k){ try { return ls ? ls.getItem(k) : null; } catch(e){ return null; } }
   if (g('bp_curtain') === '0') return;
-  var MAX = Math.max(600, Math.min(15000, parseInt(g('bp_curtain_max'), 10) || 3500)), QUIET = 160;
+  var MAX = Math.max(600, Math.min(15000, parseInt(g('bp_curtain_max'), 10) || 12000)), QUIET = 220;
   var now = function(){ return (window.performance && performance.now) ? performance.now() : Date.now(); };
   var done = false, lastMut = now(), mo = null, dcl = 0, nReal = 0, lastAt = 0, lastWho = '';
-  /* b38.152: مين آخر تغيير ظاهر أخّر الشيل (للتشخيص في ?curtainlog) */
-  function who(r){ try { var e = r.target && r.target.nodeType === 1 ? r.target : (r.target && r.target.parentElement); var x = (r.addedNodes && r.addedNodes[0] && r.addedNodes[0].nodeType === 1) ? r.addedNodes[0] : null;
-    function nm(n){ if (!n) return ''; var c = (typeof n.className === 'string' && n.className) ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : ''; return (n.id ? '#' + n.id : n.tagName.toLowerCase() + c); }
-    return (r.type === 'attributes' ? '@' + r.attributeName + ' ' : (x ? '+' : '~')) + nm(e) + (x ? '>' + nm(x) : ''); } catch(e){ return '?'; } }
   if (g('bp_dark_mode') === '1') d.classList.add('bp-dark-pre');
   d.style.setProperty('--bp-curtain-max', Math.max(0, (MAX - now()) / 1000).toFixed(2) + 's');
   d.classList.add('bp-curtain');
@@ -63,47 +59,25 @@
   window.bpCurtainLift = lift;
   setTimeout(function(){ lift('max'); }, Math.max(0, MAX - now()));
   function shown(id){ var e = document.getElementById(id); return !!(e && !e.classList.contains('hidden')); }
+  /* b38.495: الستارة ما بتتشالش غير لما الواجهة الجديدة تكون مرسومة فعلاً (كانت بتتشال بعد 3.5 ث على أي حال، فالقديمة كانت بتبان لحظة على الموبايل).
+     صفحة «جديد»: البلاطات الجديدة + شريط الأوردرات + السلة الجديدة على الشاشة العريضة. باقي التابات والدخول زي ما هي. */
+  var okAt = 0;
+  function ready(){
+    if (!shown('app')) return shown('loginScreen');
+    var t = document.getElementById('newTab'); if (!t || t.classList.contains('hidden')) return true;
+    if (!window.bpNuovo) return dcl > 0; /* لو الموديول مش موجود ما نستناش */
+    try { if (window.bpPar && bpPar.build) bpPar.build(); if (window.bpCartX && !d.classList.contains('bp-cx-on') && d.classList.contains('bp-cx-w')) bpCartX.mode(); } catch(e){}
+    if (!document.querySelector('#bpNv [data-p],#bpNv .nv-t') || !document.getElementById('bpPar')) return false;
+    return !d.classList.contains('bp-cx-w') || (d.classList.contains('bp-cx-on') && !!document.getElementById('cxAdd'));
+  }
   function watch(){
     dcl = now(); lastMut = dcl;
-    try {
-      /* b38.144: بنعدّ بس التغيير اللي ممكن يبان: قيمة اتغيرت فعلاً، في عنصر أبوه ظاهر.
-         الكتابة بنفس القيمة (نفس النص/الكلاس) أو جوه شاشة مقفولة ما بتأخرش الشيل.
-         bp_curtain_strict='1' = السلوك القديم (أي تغيير). */
-      var strict = g('bp_curtain_strict') === '1';
-      var vis = function(n){ try { return !!n && (n === document.body || n === d || (n.isConnected && n.getClientRects().length > 0)); } catch(e){ return true; } };
-      var same = function(a, b){
-        if (a.length !== b.length || !a.length) return false;
-        for (var i = 0; i < a.length; i++){
-          var x = a[i], y = b[i]; if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) return false;
-          if (x.nodeType === 3 ? x.data !== y.data : (x.nodeType === 1 && x.outerHTML !== y.outerHTML)) return false;
-        }
-        return true;
-      };
-      var real = function(r){
-        if (r.type === 'attributes'){
-          if (r.oldValue === r.target.getAttribute(r.attributeName)) return false;
-          return vis(r.target.parentElement || r.target);
-        }
-        if (same(r.removedNodes, r.addedNodes)) return false;
-        /* b38.164: إضافة عناصر مخفية بس (شاشات مقفولة زي Piano) مش تغيير ظاهر */
-        if (!r.removedNodes.length && r.addedNodes.length && g('bp_curtain_strict') !== '1'){
-          var anyVis = false;
-          for (var k = 0; k < r.addedNodes.length; k++){ var an = r.addedNodes[k]; if (an.nodeType === 3 ? (an.data.trim() && vis(r.target)) : (an.nodeType === 1 && an.tagName !== 'STYLE' && an.tagName !== 'SCRIPT' && an.tagName !== 'LINK' && vis(an))) { anyVis = true; break; } }
-          if (!anyVis) return false;
-        }
-        return vis(r.target);
-      };
-      mo = new MutationObserver(function(rs){
-        if (strict) { lastMut = now(); return; }
-        for (var i = 0; i < rs.length; i++){ if (real(rs[i])) { lastMut = now(); nReal++; lastAt = lastMut; lastWho = who(rs[i]); window.__bpCurtainLast = rs[i]; return; } }
-      });
-      mo.observe(document.body, {subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden']});
-    } catch(e){ return lift('nomo'); }
+    /* b38.495: الجاهزية بقت من ready() مش من مراقبة كل تغيير في الصفحة (المراقبة نفسها كانت بتاخد حوالي ربع وقت الفتح). bp_curtain_strict مبقاش له تأثير */
     (function tick(){
       if (done) return;
       var t = now();
-      if (t - lastMut >= QUIET && (shown('app') || shown('loginScreen'))) return lift(shown('app') ? 'quiet' : 'login');
-      setTimeout(tick, 40);
+      if (ready()) { if (!okAt) okAt = t; if (t - okAt >= QUIET) return lift(shown('app') ? 'ready' : 'login'); } else okAt = 0;
+      setTimeout(tick, 60);
     })();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();

@@ -43,7 +43,8 @@
  var X858 = {'\u00C0': 0xB7, '\u00C1': 0xB5, '\u00C2': 0xB6, '\u00C8': 0xD4, '\u00CA': 0xD2, '\u00CB': 0xD3, '\u00CC': 0xDE, '\u00CD': 0xD6, '\u00CE': 0xD7, '\u00CF': 0xD8,
  '\u00D2': 0xE3, '\u00D3': 0xE0, '\u00D4': 0xE2, '\u00D9': 0xEB, '\u00DA': 0xE9, '\u00DB': 0xEA, '\u20AC': 0xD5};
  var XB = {'\u00B0': 0xF8, '\u00B1': 0xF1, '\u00DF': 0xE1, '\u00B5': 0xE6};
- Object.keys(X858).forEach(function(k){ T858[k] = X858[k]; });
+ /* b38.495: la stampante del locale resta in CP437: le maiuscole accentate uscivano come segni strani (METÀ). Le minuscole hanno lo stesso byte; le maiuscole escono senza accento */
+ T858['\u20AC'] = X858['\u20AC'];
  Object.keys(XB).forEach(function(k){ T858[k] = XB[k]; T437[k] = XB[k]; });
  T858['\u2514'] = T437['\u2514'] = 0xC0; T858['\u2500'] = T437['\u2500'] = 0xC4; /* v24: └ ─ (INCL. MENU) */
  })();
@@ -1668,6 +1669,8 @@ try{
  function appSet(a){ cfg.app = a; cfg.transport = 'app'; save(); C = {type: 'app', name: appName()}; setEnabled(true); paint(); }
  async function openWifi(ip, port, secure){
  port = port || 9100;
+ /* b38.495: la porta 9100 e' la stampante stessa, non un ponte: il browser le manderebbe la sua richiesta web (GET / HTTP/1.1…) e lei la stampa; in piu' Chrome mostra la barra dell'indirizzo rossa */
+ if(Number(port) === 9100) throw new Error(window.bpL ? bpL('da Chrome la stampante WiFi non si raggiunge: usa la nostra app oppure RawBT', 'من كروم مينفعش يوصل لطابعة الواي فاي: استعمل تطبيقنا أو RawBT') : 'usa la nostra app oppure RawBT');
  if(secure === undefined) secure = location.protocol === 'https:';
  var failed = false;
  return new Promise(function(resolve, reject){
@@ -1855,7 +1858,7 @@ try{
  '<button type="button" id="dpUsb"' + (sup.usb ? '' : ' disabled') + '>USB</button>' +
  '<button type="button" id="dpBle"' + (sup.ble ? '' : ' disabled') + '>Bluetooth</button>' +
  '<button type="button" id="dpSer"' + (sup.serial ? '' : ' disabled') + '>Seriale / COM</button>' +
- '<button type="button" id="dpWifi">WiFi (bridge WS)</button>' +
+ '<button type="button" id="dpWifi"' + (cfg.wifiPort && Number(cfg.wifiPort) !== 9100 ? '' : ' style="display:none"') + '>WiFi (bridge WS)</button>' +
  '<button type="button" id="dpRaw" style="background:#16794b">RawBT (solo testo)</button></div>' +
  (viaApp || sup.usb || sup.ble || sup.serial ? '' : '<div class="dp-err">Questo browser non supporta USB/Bluetooth/Seriale: usa Chrome o Edge (Android o PC) su una pagina HTTPS.</div>') +
  '<label class="dp-c"><input type="checkbox" id="dpOn"' + (enabled() ? ' checked' : '') + '> Usa la stampa diretta</label>' +

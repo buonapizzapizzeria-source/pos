@@ -328,6 +328,8 @@
  if(M.cat !== '__top' && M.cat !== '__all' && cats.indexOf(M.cat) < 0) M.cat = '__top';
  var chips = [['__top', '⭐', 'Top', Math.min(30, all.length)], ['__all', '🍽️', 'Tutti', all.length]].concat(cats.map(function(c){ return [c, catIcon(c), (window.bpCN ? window.bpCN(c) : c), all.filter(function(p){ return (p.category || 'Menu') === c; }).length]; }));
  $('#bpmCats').innerHTML = chips.map(function(c, ci){ return '<button type="button" class="bpm-chip' + (!M.q && M.cat === c[0] ? ' on' : '') + '" data-cat="' + esc(c[0]) + '"><span class="e">' + c[1] + '</span>' + (c[0] === '__top' ? '' : esc(c[2])) + '<i>' + c[3] + '</i></button>' + (ci === 1 ? '<button type="button" class="bpm-gchip" data-gusti="1" title="Pizza a gusti · Metà metà · بيتزا ميتا"><b>½</b><span class="e">🍕</span>Metà</button>' : ''); }).join('');
+ /* b38.495: الواجهة الجديدة (406) هي اللي بترسم الأصناف. القديمة ما بتترسمش خالص (كانت بتتبني مخفية مع كل تغيير في السلة). الرجوع: bp_old_grid='1' */
+ if(window.bpNuovo && localStorage.getItem('bp_old_grid') !== '1'){ var g0 = $('#bpmGrid'); if(g0 && g0.firstChild){ g0.innerHTML = ''; g0.__bpH = ''; } M.pop = null; M.sig = sigNow(); return; }
  var list;
  if(M.q) list = bpLiveSearch(all, M.q);
  else if(M.cat === '__top') list = topList();
