@@ -120,7 +120,7 @@
  function win(k){ click($('#p64Bar [data-w="' + k + '"]')); }
  var ACT = [
   ['note', '📝', 'Note', 'ملاحظات', function(){ win('note'); }, '#p64Bar [data-w=note]'], ['extra', '➕', 'Extra e sconto', 'زيادة وخصم وتوصيل', function(){ win('extra'); }, '#p64Bar [data-w=extra]'],
-  ['cash', '💶', 'Resto', 'الباقي', function(){ win('cash'); }, '#p64Bar [data-w=cash]'], ['paid', '✅', 'Già pagato', 'مدفوع', function(){ click($('#p64Bar [data-bpcp=paid]')); }, '#p64Bar [data-bpcp=paid]'],
+  ['cash', '💶', 'Resto', 'الباقي', function(){ if(window.bpRestoUI) bpRestoUI.cart(); else win('cash'); }, '#p64Bar [data-w=cash]'], ['paid', '✅', 'Già pagato', 'مدفوع', function(){ click($('#p64Bar [data-bpcp=paid]')); }, '#p64Bar [data-bpcp=paid]'],
   ['buoni', '🎫', 'Buoni pasto', 'بونات أكل', function(){ if(window.bpBuoni) bpBuoni.cart(); }, ''],
   ['vou', '🎟️', 'Codice sconto', 'كود خصم', function(){ click($('#p64Bar [data-bpcp=vou]')); }, '#p64Bar [data-bpcp=vou]'], ['rep', '🔁', 'Ripeti un ordine', 'كرّر أوردر', function(){ click($('#p64Bar [data-bpcp=rep]')); }, '#p64Bar [data-bpcp=rep]'],
   ['plan', '🗓️', 'Piano orari', 'خطة المواعيد', function(){ click(id('bpPlanBtn')); }, '#bpPlanBtn'], ['show', '🔄', 'Mostra al cliente', 'وريها للزبون', function(){ showCust(); }, ''],

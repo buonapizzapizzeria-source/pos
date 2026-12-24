@@ -42,6 +42,7 @@ textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:1
 .er{color:var(--red);font-weight:750;margin-top:8px;font-size:15.5px}.ft{text-align:center;color:var(--mut);font-size:14px;margin-top:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1510;--card:#2a2019;--ink:#fbf1e2;--mut:#cbb698;--line:#4a3a2c;--soft:#3a2c21;--red:#e0584a}.ss button{color:#574534}.fc .on{color:#24170c}textarea{background:#1d1510}.th{background:#1d3d2a;color:#cdeed7}.th.lo{background:#4a2c12;color:#ffdcb8}.np .on{background:#fbf1e2;color:#24170c}.sv span{background:#fbf1e2;color:#24170c}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.q .mt{font-weight:650;opacity:.7;font-size:.86em;display:block}
 </style>
 </head>
 <body><main class="w"><div class="br"><img src="config/brand/logo.png" alt="" onerror="this.remove()"><span data-tpl="restaurant.name"></span></div><div id="c"><div class="card"><p class="mut">Caricamento…</p></div></div><div class="ft">🔒 Il tuo voto arriva direttamente a noi</div></main><div class="sv" role="status" aria-live="polite"><span id="sv"></span></div>
@@ -97,11 +98,14 @@ function starsH(k){var v=(cur.a[k]||{}).r||0;return'<div class="ss" role="group"
 /* un motivo che non è di nessun reparto finisce in consegna / servizio: niente si perde */
 function reasons(k){var s=sec(k),last=k===(cur.m.consegna?'consegna':'servizio');return s[6]&&can()?cur.info.reasons.filter(function(r){return s[6].test(r.code)||(last&&!S.some(function(z){return z[6]&&z[6].test(r.code)}))}):[]}
 function can(){return!!(cur.info&&cur.info.show&&cur.info.can_send&&(cur.info.reasons||[]).length)}
+/* b38.511: il cliente può segnare tutti i problemi che vuole, anche in reparti diversi */
+function picks(){var l=[];S.forEach(function(s){var a=cur.a[s[0]];if(!a||a.r>=4||!(a.t||[]).length)return;reasons(s[0]).forEach(function(r){if(a.t.indexOf(r.label)>=0)l.push({k:s[0],c:r.code,l:r.label})})});return l}
+function problems(l){var m={},o=[];l.forEach(function(p){if(!m[p.k]){m[p.k]=[];o.push(p.k)}m[p.k].push(p.l)});return o.map(function(k){return sec(k)[2]+': '+m[k].join(', ')}).join(' · ')}
 function extra(k){
   var a=cur.a[k]||{},s=sec(k);if(!a.r&&!cur.prob)return'';if(!a.r&&!reasons(k).length)return'';
   if(a.r>=4)return'<div class="q">Cosa ti è piaciuto?</div><div class="ch">'+s[4].map(function(t){return'<button type="button" data-g="'+k+':'+esc(t)+'" class="'+((a.t||[]).indexOf(t)>=0?'on':'')+'">'+esc(t)+'</button>'}).join('')+'</div>';
-  var R=reasons(k),h=R.length?R.map(function(r){return'<button type="button" data-c="'+k+':'+esc(r.code)+'" class="'+(cur.cc===r.code?'on':'')+'">'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}):s[5].map(function(t){return'<button type="button" data-g="'+k+':'+esc(t)+'" class="'+((a.t||[]).indexOf(t)>=0?'on':'')+'">'+esc(t)+'</button>'});
-  return'<div class="q">Cosa non andava?</div><div class="ch bad">'+h.join('')+'</div>';
+  var R=reasons(k),h=R.length?R.map(function(r){return'<button type="button" data-c="'+k+':'+esc(r.code)+'" class="'+((a.t||[]).indexOf(r.label)>=0?'on':'')+'" aria-pressed="'+((a.t||[]).indexOf(r.label)>=0)+'">'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}):s[5].map(function(t){return'<button type="button" data-g="'+k+':'+esc(t)+'" class="'+((a.t||[]).indexOf(t)>=0?'on':'')+'">'+esc(t)+'</button>'});
+  return'<div class="q">Cosa non andava? <small class="mt">Puoi sceglierne più di una</small></div><div class="ch bad">'+h.join('')+'</div>';
 }
 function secH(k){var s=sec(k),m=cur.m[k];return'<section class="sc" id="s-'+k+'"><div class="t"><div class="im">'+(s[3]?'<img src="'+s[3]+'" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+s[1]+'\'))">':s[1])+'</div><div class="n"><b>'+esc(s[2])+'</b>'+(m?'<small>'+esc(m.join(', '))+'</small>':'')+'</div></div>'+starsH(k)+'<div class="x">'+extra(k)+'</div></section>'}
 function thanks(){var r=cur.r;return r?'<div class="th'+(r<4?' lo':'')+'">'+(r>=4?'Grazie di cuore! 🧡 Voto salvato.':'Grazie per la sincerità, voto salvato. Tocca il reparto che non andava: rimediamo noi.')+'</div>':''}
@@ -119,9 +123,9 @@ function rest(){
    (GOOGLE?'<a class="bt g" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'')+(navigator.share?'<button type="button" class="bt l" data-a="share">🎁 Consiglia il locale a un amico</button>':'');
 }
 function npsH(){var n=cur.a.nps&&cur.a.nps.r;return'<div class="card" id="nps"><b>Ci consiglieresti a un amico?</b><div class="np">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(i){return'<button type="button" data-n="'+i+'" class="'+(n===i?'on':'')+'" aria-pressed="'+(n===i)+'">'+i+'</button>'}).join('')+'</div><div class="sp"><span>Mai</span><span>Sempre</span></div></div>'}
-function goH(){return cur.sent?'<div class="th">✓ Segnalazione ricevuta. Ti ricontattiamo noi.</div>':cur.cc?'<button type="button" class="bt" data-a="send">Invia la segnalazione</button>':''}
+function goH(){return cur.sent?'<div class="th">✓ Segnalazione ricevuta. Ti ricontattiamo noi.</div>':(function(n){return n?'<button type="button" class="bt" data-a="send">Invia la segnalazione'+(n>1?' ('+n+' problemi)':'')+'</button>':''})(picks().length)}
 function ph(){
-  var p=$('ph');if(!p)return;if(!cur.cc||cur.sent||!canPhoto){p.innerHTML='';return}
+  var p=$('ph');if(!p)return;if(!picks().length||cur.sent||!canPhoto){p.innerHTML='';return}
   p.innerHTML='<div class="ph"><label>📸 Scatta foto<input type="file" accept="image/*" capture="environment"></label><label>🖼️ Dalla galleria<input type="file" accept="image/*"></label></div>'+(cur.pic?'<img class="pv" alt="La tua foto" src="'+cur.pic+'">':'');
   p.onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;$('em').textContent='Preparo la foto…';shrink(f).then(function(x){cur.pic=x;$('em').textContent='';ph()},function(){$('em').textContent='Foto non leggibile, prova un’altra.'})};
 }
@@ -146,11 +150,11 @@ async function save(){
   var r=await saving;saving=null;return r;
 }
 async function complain(){
-  var em=$('em'),b=C.querySelector('[data-a=send]'),o=cur;b.disabled=true;em.textContent='';
+  var em=$('em'),b=C.querySelector('[data-a=send]'),o=cur,pk=picks();if(!pk.length)return;var nt=(o.n||'').trim(),full=(pk.length>1?problems(pk)+(nt?' — ':''):'')+nt;b.disabled=true;em.textContent='';
   try{
     if(o.r)await save();
-    var r=await sb.rpc('submit_track_complaint',{p_token:o.t,p_reason:o.cc,p_note:(o.n||'').trim()||null});if(r.error||!r.data||!r.data.ok)throw 0;
-    var bad=false;if(o.pic&&canPhoto){try{var f=await sb.functions.invoke('cc-photo',{body:{token:o.t,reason:o.cc,image:o.pic}});bad=!(f&&f.data&&f.data.ok)}catch(_){bad=true}}
+    var r=await sb.rpc('submit_track_complaint',{p_token:o.t,p_reason:pk[0].c,p_note:full||null});if(r.error||!r.data||!r.data.ok)throw 0;
+    var bad=false;if(o.pic&&canPhoto){try{var f=await sb.functions.invoke('cc-photo',{body:{token:o.t,reason:pk[0].c,image:o.pic}});bad=!(f&&f.data&&f.data.ok)}catch(_){bad=true}}
     o.sent=true;$('go').innerHTML=goH();ph();if(bad)em.textContent='La foto non è partita: puoi mostrarcela al banco.';buzz([20,40,20]);
   }catch(_){b.disabled=false;em.textContent='Invio non riuscito. Riprova o chiamaci.'}
 }
@@ -159,10 +163,10 @@ function redo(k){var e=$('s-'+k);if(!e)return;e.querySelector('.ss').outerHTML=s
 C.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.r){vote(+d.r)}
-  else if(d.s){var p=d.s.split(':'),a=cur.a[p[0]]=cur.a[p[0]]||{},v=+p[1],side=(a.r>=4)!==(v>=4);a.r=v;if(side){a.t=[];if(v>=4&&cur.cc&&cur.ccs===p[0]){cur.cc='';$('go').innerHTML=goH();ph()}}buzz(12);redo(p[0]);if(v<4)probe();later()}
+  else if(d.s){var p=d.s.split(':'),a=cur.a[p[0]]=cur.a[p[0]]||{},v=+p[1],side=(a.r>=4)!==(v>=4);a.r=v;if(side){a.t=[];$('go').innerHTML=goH();ph()}buzz(12);redo(p[0]);if(v<4)probe();later()}
   else if(d.g){var i=d.g.indexOf(':'),k=d.g.slice(0,i),t=d.g.slice(i+1),A=cur.a[k],x=(A.t=A.t||[]).indexOf(t);x>=0?A.t.splice(x,1):A.t.push(t);b.classList.toggle('on',x<0);buzz(10);later()}
-  else if(d.c){var j=d.c.indexOf(':'),c2=d.c.slice(j+1),k2=d.c.slice(0,j),same=cur.cc===c2;if(cur.sent)return;Object.keys(cur.a).forEach(function(z){if(cur.a[z].cc){cur.a[z].t=[];delete cur.a[z].cc}});cur.cc=same?'':c2;cur.ccs=k2;if(!same){cur.a[k2]=cur.a[k2]||{};cur.a[k2].t=[b.textContent.replace(/^[^\p{L}]+/u,'')];cur.a[k2].cc=1}
-    C.querySelectorAll('[data-c]').forEach(function(z){z.classList.toggle('on',!!cur.cc&&z===b)});$('go').innerHTML=goH();probe();ph();buzz(12);later()}
+  else if(d.c){if(cur.sent)return;var j=d.c.indexOf(':'),k2=d.c.slice(0,j),c2=d.c.slice(j+1),R=reasons(k2).filter(function(z){return z.code===c2})[0];if(!R)return;var B=cur.a[k2]=cur.a[k2]||{},y=(B.t=B.t||[]).indexOf(R.label);
+    y>=0?B.t.splice(y,1):B.t.push(R.label);b.classList.toggle('on',y<0);b.setAttribute('aria-pressed',y<0);$('go').innerHTML=goH();probe();ph();buzz(12);later()}
   else if(d.n!==undefined){cur.a.nps={r:+d.n};$('nps').outerHTML=npsH();buzz(10);later()}
   else if(d.o!==undefined){if(tm)save();cur=L[+d.o];more=false;draw();info(cur);scrollTo(0,0)}
   else if(d.a==='more'){more=true;$('rest').innerHTML=rest();ph()}

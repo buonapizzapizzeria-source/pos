@@ -65,7 +65,7 @@
  var top=$('#bpMenu .bpm-top');
  if(top && !$('#p64Voice')){ var vbn=document.createElement('button'); vbn.type='button'; vbn.id='p64Voice'; vbn.className='bpm-ib'; vbn.innerHTML='<span class="p64v-ic">🤖</span><span class="p64v-tx">Smart</span>'; vbn.title='Foto / vocale / testo'; vbn.onclick=function(){ if(window.bpSmart){ bpSmart.open(); return; } var on=root.classList.toggle('p64-voice'); if(on){ var ra=$('#rdAccVoice'); if(ra) ra.open=true; var vt=$('#voiceOrderBox .voice-top'); if(vt) vt.classList.add('hidden'); } }; top.appendChild(vbn); }
  // eventi
- bar.onclick=function(e){ var b=e.target.closest('[data-w]'); if(!b) return; var k=b.getAttribute('data-w'); if(k==='time'){ closeWin(); safe(function(){ openTimePicker(); }); return; } openWin(k); };
+ bar.onclick=function(e){ var b=e.target.closest('[data-w]'); if(!b) return; var k=b.getAttribute('data-w'); if(k==='time'){ closeWin(); safe(function(){ openTimePicker(); }); return; } if(k==='cash' && window.bpRestoUI){ closeWin(); bpRestoUI.cart(); return; } openWin(k); };
  win.onclick=function(e){ if(e.target.closest('[data-close]')) closeWin(); };
  $('.p64w[data-w="time"]',win).addEventListener('click',function(e){ if(e.target.closest('.bp27-tpill')) setTimeout(closeWin,150); });
  $('#p64Back').onclick=function(){ setScreen('menu'); };
