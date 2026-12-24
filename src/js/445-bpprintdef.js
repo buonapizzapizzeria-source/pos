@@ -29,7 +29,7 @@
  function card(style){
   var n = now(), p = pin(), same = p && p.tr === n.tr && JSON.stringify(p.app) === JSON.stringify(n.app);
   return '<div class="rcz-def' + (same ? ' ok' : '') + '"><b>' + (same ? '📌 ' + L('Stampa predefinita', 'الطباعة الافتراضية') : L('Stampa adesso', 'الطباعة دلوقتي')) + '</b><p><bdi>' + E(nm(n)) + '</bdi></p><p>🧾 ' + L('Modello: ', 'الشكل: ') + '<bdi>' + E(style) + '</bdi></p>' + (same ? '<small>✓ ' + L('Resta così dopo ogni aggiornamento', 'ثابتة بعد أي تحديث') + '</small>' : '<button type="button" class="rcz-go" data-a="pin">📌 ' + L('Rendila predefinita', 'خلّيها الافتراضية') + '</button>') +
-   (droid() && wantApp() ? '<small class="w">⚠️ ' + L('Sei in Chrome, non nella nostra app: da qui si può solo RawBT. Apri l’app Buona Pizza per la stampa diretta.', 'انت فاتح من كروم مش من تطبيقنا: من هنا RawBT بس. افتح التطبيق للطباعة المباشرة.') + '</small>' : '') + '</div>';
+   (droid() && wantApp() ? '<small class="w">⚠️ ' + L('Sei in Chrome, non nella nostra app: da qui si può solo RawBT. Apri l’app ' + E(bpBrandName()) + ' per la stampa diretta.', 'انت فاتح من كروم مش من تطبيقنا: من هنا RawBT بس. افتح التطبيق للطباعة المباشرة.') + '</small>' : '') + '</div>';
  }
  var told = false;
  if(typeof bpAddPrintReceiptLayer === 'function') bpAddPrintReceiptLayer(25, function(f, next){

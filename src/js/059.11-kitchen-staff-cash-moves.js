@@ -887,7 +887,7 @@ el('kitchenTab').addEventListener('click', function(e){
  var L = function(label, val, strong){ var t = strong ? 'strong' : 'span'; return '<div class="rc-item"><div class="rc-item-top"><span>' + label + '</span><' + t + '>' + val + '</' + t + '></div></div>'; };
  var H = function(t){ return '<div class="rc-item" style="background:#f2f4f7;font-weight:900;text-align:center;letter-spacing:.5px">' + t + '</div>'; };
  var moves = (D.moves || []).map(function(m){ var t = MOVE[m.type] || MOVE.spesa; return L(t.icon + ' ' + esc(m.reason), (t.sign > 0 ? '+' : '−') + euro(m.amount)); }).join('');
- var html = '<div class="receipt-card"><div class="rc-header"><div class="rc-brand">BUONA PIZZA</div><div class="rc-sub">REPORT Z · CHIUSURA CASSA</div></div>' +
+ var html = '<div class="receipt-card"><div class="rc-header"><div class="rc-brand">' + esc(bpBrandUp()) + '</div><div class="rc-sub">REPORT Z · CHIUSURA CASSA</div></div>' +
  '<div class="rc-customer-box"><div><strong>Data:</strong> ' + esc(fmtDay(CS.date)) + '</div>' +
  '<div><strong>Stato:</strong> ' + (D.closed ? 'CHIUSA il ' + fmtTime(D.closed.at) + ' · ' + esc(D.closed.by) : 'PROVVISORIO (non chiusa)') + '</div>' +
  '<div><strong>Ordini validi:</strong> ' + st.validCount + ' (annullati: ' + st.cancelledCount + ')</div></div>' +

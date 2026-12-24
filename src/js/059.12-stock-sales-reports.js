@@ -1315,7 +1315,7 @@
  '.rp-panel,.rp-kpi{box-shadow:none;break-inside:avoid}.rp-controls{display:none}.rp-details>summary{font-size:15px}@page{size:A4;margin:12mm}' +
  '.rp-chart{height:190px}.rp-grid{grid-template-columns:1fr 1fr}';
  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report ' + esc(RP.view.label) + '</title><style>' + RP_CSS + printCss + '</style></head><body>' +
- '<div class="ph"><div><b>BUONA PIZZA</b><div>Report ' + MODE_LABEL[RP.view.mode].toLowerCase() + ' · ' + esc(RP.view.label) + '</div></div><div class="rp-muted">Stampato il ' + new Date().toLocaleString('it-IT') + '</div></div>' +
+ '<div class="ph"><div><b>' + esc(bpBrandUp()) + '</b><div>Report ' + MODE_LABEL[RP.view.mode].toLowerCase() + ' · ' + esc(RP.view.label) + '</div></div><div class="rp-muted">Stampato il ' + new Date().toLocaleString('it-IT') + '</div></div>' +
  body.innerHTML.replace(/<details/g, '<details open') + '</body></html>');
  w.document.close(); w.focus();
  setTimeout(function(){ try{ w.print(); }catch(e){} }, 400);

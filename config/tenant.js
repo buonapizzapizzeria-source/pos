@@ -113,6 +113,7 @@
     }
   };
   window.TEMPLATE_TENANT = {
+    push: PACK.push, // b38.506: مفتاح الإشعارات العام للكاشير كمان
   /* index.html: البلاد القريبة (رسوم توصيل أعلى) — مصدر RegExp، وكلمة «lodi» من غير «vecchio» */
   geo: {
     outerTownsRe: "tavazzano|salerano|borgo\\s*san\\s*giovanni|pieve|cornegliano|casalmaiocco|sordio|melegnano|mulazzano|cervignano|zelo|senna|ospedaletto|lodi\\b(?!\\s*vecchio)",

@@ -313,7 +313,7 @@ try{
  waR.innerHTML = "📲 WhatsApp Giro Rider";
  waR.onclick = function(){
  if(!selectedRouteOrderIds.length) return;
- var lines = ["🛵 *GIRO CONSEGNE BUONA PIZZA" + (typeof window.bpGiriName === "function" ? window.bpGiriName() : "") + "*"];
+ var lines = ["🛵 *GIRO CONSEGNE " + bpBrandUp() + (typeof window.bpGiriName === "function" ? window.bpGiriName() : "") + "*"];
  selectedRouteOrderIds.forEach(function(id, idx){
  var o = orders.find(function(x){ return x.id === id; });
  if(!o) return;

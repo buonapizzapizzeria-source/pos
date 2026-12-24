@@ -176,7 +176,7 @@ try{
 /* ---------- Push notifiche nuovi ordini ---------- */
 try{
 (function(){
- var VAPID_PUB = 'BL8fomYxaOFaIEZDQNk4_wFvz1CNlody1eJhWhZIroymNhTqs8Ol2vC05JYtBqbp0faBBbe2af5rStAQJl4dd_U';
+ var VAPID_PUB = ''; try{ VAPID_PUB = String((window.TEMPLATE_TENANT && window.TEMPLATE_TENANT.push || {}).vapidPublicKey || ''); }catch(e){} /* b38.506: من config/tenant.js، فاضي = من غير إشعارات */
  function u8(b64){ var p='='.repeat((4-b64.length%4)%4); var s=atob((b64+p).replace(/-/g,'+').replace(/_/g,'/')); var a=new Uint8Array(s.length); for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i); return a; }
  function label(on){ var b=document.getElementById('pushBtn'); if(b){ b.textContent = on ? '📲 Notifiche ON' : '📲 Notifiche'; b.classList.toggle('on', !!on); } }
  async function getSub(){ var reg = await navigator.serviceWorker.ready; return {reg:reg, sub: await reg.pushManager.getSubscription()}; }
@@ -211,6 +211,7 @@ try{
  await sb.from('push_subscriptions').delete().eq('endpoint', g.sub.endpoint);
  await g.sub.unsubscribe(); label(false); return;
  }
+ if(!VAPID_PUB){ alert(bpL('Notifiche non configurate per questo locale.', 'الإشعارات مش متظبطة للمحل ده.')); return; }
  var perm = await Notification.requestPermission();
  if(perm !== 'granted'){ alert('Permesso notifiche negato. Abilitalo dalle impostazioni del browser.'); return; }
  var sub = await g.reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(VAPID_PUB)});

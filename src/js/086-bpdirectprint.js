@@ -593,7 +593,7 @@
  var grandQty = totalQty;
  try{ var _fd = bpFryDrink(items), _fp = bpFriedPlan(items); grandQty = totalQty + ((_fp.menu && _fp.menu.n) || 0) + (_fd.menu || 0); /* patatine SU pizza = parte della pizza, non pezzi in piu' */ }catch(e){ grandQty = totalQty; }
 
- try{ window.bpShop.docCustHead(d); }catch(e){ d.rule('='); d.p('BUONA PIZZA', {a: 'c', b: 1, w: 2, h: 2}); d.rule('='); }
+ try{ window.bpShop.docCustHead(d); }catch(e){ d.rule('='); d.p(bpBrandUp(), {a: 'c', b: 1, w: 2, h: 2}); d.rule('='); }
  try{ window.bpShop.doc(d, o); }catch(e){}
  try{ if(window.bpCc) window.bpCc.doc(d, o); }catch(e){}
  try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)){ d.bar(' ', '', {c: 1, b: 1}); d.bar('>>> ONLINE <<<', '', {c: 1, b: 1, w: 2, h: 2}); d.bar('ORDINE DAL SITO WEB', '', {c: 1, b: 1}); d.bar(' ', '', {c: 1, b: 1}); } }catch(e){}
@@ -1062,7 +1062,7 @@ try{
  d.words = false; /* nel report le icone si tolgono soltanto: le parole ci sono gia' */
  var br = card.querySelector('.rc-brand'), sb = card.querySelector('.rc-sub');
  d.rule('=');
- d.p(br ? br.textContent : 'BUONA PIZZA', {a: 'c', b: 1, w: 2, h: 2});
+ d.p(br ? br.textContent : bpBrandUp(), {a: 'c', b: 1, w: 2, h: 2});
  if(sb) d.p(sb.textContent, {a: 'c', b: 1});
  d.rule('=');
  Array.prototype.forEach.call(card.children, function(ch){
@@ -1549,7 +1549,7 @@ try{
  function testDoc(){
  var d = newDoc();
  d.rule('=');
- d.p('BUONA PIZZA', {a: 'c', b: 1, w: 2, h: 2});
+ d.p(bpBrandUp(), {a: 'c', b: 1, w: 2, h: 2});
  d.p('Stampa diretta ESC/POS OK', {a: 'c', b: 1});
  d.rule('=');
  d.p('Accenti: \u00E0 \u00E8 \u00E9 \u00EC \u00F2 \u00F9 \u00C0 \u00C8 \u00D2 \u00D9', {});

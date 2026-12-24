@@ -325,7 +325,7 @@
  var nowTxt = ''; try{ nowTxt = new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}); }catch(e){}
  var ticketsHtml =
  '<div style="background:#000;color:#fff;text-align:center;padding:6px 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact">' +
- '<div style="font-size:12px;font-weight:700;letter-spacing:3px">BUONA PIZZA</div>' +
+ '<div style="font-size:12px;font-weight:700;letter-spacing:3px">' + esc(bpBrandUp()) + '</div>' +
  '<div style="font-size:21px;font-weight:900;letter-spacing:1px">COMANDA CUCINA</div></div>' +
  '<div style="display:flex;border:2px solid #000;border-top:0">' +
  '<div style="flex:1;text-align:center;padding:4px 2px;border-right:2px solid #000"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px">ORDINE</div><div style="font-size:34px;font-weight:900;line-height:1.05">#' + E(ord.id) + '</div></div>' +

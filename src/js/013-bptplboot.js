@@ -57,6 +57,7 @@
  window.bpNameKey=function(x){ return String(x==null?'':x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' e ').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(function(w){ return w&&!NK_STOP[w]; }).join(' '); };
  window.bpProdKey=function(x){ return bpNameKey(x).replace(/^pizza /,''); };
  window.bpEscHtml=eh;
+ window.bpBrandUp=function(){ return window.bpBrandName().toUpperCase(); }; /* b38.506: اسم المحل بالحروف الكبيرة للورق والتقارير */
  window.bpBrandName=function(){ return String(g('restaurant.name','')||'').trim()||'Pizzeria'; };
  window.bpBrandHtml=function(){ return eh(bpBrandName()); };
  window.bpBrandFull=function(){ var n=bpBrandName(); return /^pizzeria\b/i.test(n)?n:'Pizzeria '+n; };
