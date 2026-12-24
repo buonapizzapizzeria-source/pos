@@ -79,6 +79,7 @@
  ['autisti','🛵','#1a5fb4','drivers','السائقين','Autisti','الخريطة فوق، وسطر لكل سواق','Mappa in alto, una riga per fattorino',[
   ['دوس على السواق: معاه إيه، حسابه، اتصل بيه.','Tocca il fattorino: cosa porta, il suo conto, chiamalo.']]],
  ['stampa','🖨️','#475467','settings','الطباعة','Stampa','طابعة افتراضية ثابتة لكل جهاز','Una stampante predefinita per dispositivo',[
+  ['«الإيصال الجديد» من الإعدادات: ورقة واحدة للكل، ورقتين، أو تلاتة، ولكل يوم لوحده. جرّبه على الطابعة الأول.','«Il nuovo scontrino» nelle impostazioni: uno, due o tre fogli, giorno per giorno. Prima fai una prova di stampa.'],
   ['من التطبيق: مباشر على الطابعة. من كروم: عن طريق RawBT.','Dall’app: diretta alla stampante. Da Chrome: tramite RawBT.'],
   ['«الطباعة وقت البداية» مقفولة في الأول. لو فتحتها، الورقة بتطلع لما ييجي وقت الأوردر.','«Stampa all’ora di inizio» parte spenta. Se l’accendi, il foglio esce quando è ora di iniziare.']]],
  ['permessi','🛡️','#b42318','settings','الموظفين والصلاحيات','Staff e permessi','كل واحد يشوف شغله بس','Ognuno vede solo il suo lavoro',[

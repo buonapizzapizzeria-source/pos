@@ -770,7 +770,7 @@
  }
 
 /* b38.43 step 2 · ricevuta COMPATTA (ops.receiptStyle = 'compact' | 'legacy'; default compact) */
- function receiptStyle(){ if(window.bpRcDesign && window.bpRcDesign.forced) return 'custom'; try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : v === 'omar' ? 'custom' : 'compact'; }catch(e){ return 'compact'; } }
+ function receiptStyle(){ if(window.bpRcDesign && window.bpRcDesign.forced) return 'custom'; try{ var v = window.TemplateConfig ? window.TemplateConfig.get('ops.receiptStyle', 'compact') : 'compact'; return (v === 'legacy' || v === 'ibrido1' || v === 'ibrido2' || v === 'custom') ? v : v === 'omar' || v === 'uno' ? 'custom' : 'compact'; }catch(e){ return 'compact'; } }
 function bigItem(d, qty, name, price){
   var cols = d.cols, W = Math.floor(cols / 2), pr = String(price).trim();
   var L = wrapText(qty + 'x ' + d.c(String(name)).toUpperCase(), W, W, 3), k, done = false;
@@ -785,6 +785,7 @@ function bigItem(d, qty, name, price){
  function compactAllergy(d, ALG){
   var seen = {}, tags = [];
   ALG.rows.forEach(function(r){ r.tags.forEach(function(t){ var k = String(t).toUpperCase(); if(!seen[k]){ seen[k] = 1; tags.push(k); } }); });
+  try{ var an = ALG.note && window.bpUno ? bpUno.allergy(ALG.note).a.toUpperCase() : ''; if(an && !seen[an]) tags.push(an); }catch(e){} /* b38.512: il nome dell'allergia, non «vedi note» */
   d.bar('ALLERGIA: ' + tags.join(' / '), '', {c: 1, b: 1});
   ALG.rows.forEach(function(r){ d.p(r.q + 'x ' + r.name, {b: 1}, 3); });
   if(ALG.note) d.p('NOTE: ' + ALG.note, {b: 1}, 6);
@@ -976,7 +977,7 @@ try{
     var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
     d.p(inf.qty + 'x ' + head, {b: 1, w: 2, h: 2}, 4); /* stesso stile per tutti gli articoli */
     try{ var ki = bpKebInfo(i); if(ki && ki.ing.length) d.p('  ' + ki.ing.join(', '), {}, 2); }catch(e){} /* b38.493 */
-    compactMods(d, noFry(inf), {b: 1}); /* le patatine stanno SOLO nella sezione FRITTI */
+    compactMods(d, bpFryIn(i) ? inf : noFry(inf), {b: 1}); /* le patatine stanno SOLO nella sezione FRITTI */
    });
    d.rule('-');
   };
@@ -986,7 +987,7 @@ try{
   sec('PIZZA KEBAB', qtyOf(KS.kebabPz), KS.kebabPz);
   if(FP.total){
    d.p('FRITTI x' + FP.total, {b: 1, u: 1});
-   [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
+   [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['PATATINE DENTRO', FP.dentro], ['ALTRI FRITTI', FP.other]].forEach(function(x){
     if(!x[1] || !x[1].n) return; d.p(x[0] + ' x' + x[1].n, BIG, 2);
     (x[1].rows || []).forEach(function(r){ d.p('- ' + r.label + (r.n > 1 ? ' x' + r.n : ''), {b: 1, h: 2}, 4); });
    });
@@ -1164,6 +1165,7 @@ try{
  function ibrAllergy(B, ALG){
   var seen = {}, tags = [];
   ALG.rows.forEach(function(r){ r.tags.forEach(function(t){ var k = String(t).toUpperCase(); if(!seen[k]){ seen[k] = 1; tags.push(k); } }); });
+  try{ var an = ALG.note && window.bpUno ? bpUno.allergy(ALG.note).a.toUpperCase() : ''; if(an && !seen[an]) tags.push(an); }catch(e){} /* b38.512: il nome dell'allergia, non «vedi note» */
   if(IBR2){ B.push({k: 'dng', s: 'ALLERGIA: ' + tags.join(' / ')}); return; }
   var L = ALG.rows.map(function(r){ return {s: r.q + 'x ' + r.name, sz: 'l'}; });
   if(ALG.note) L.push({s: 'NOTE: ' + ALG.note, sz: 'm'});
@@ -1322,19 +1324,21 @@ try{
   var sec = function(title, arr){
    if(!arr.length) return;
    B.push({k: 'sec', title: title, n: qtyOf(arr)});
-   arr.forEach(function(i, k){ if(k) B.push({k: 'dot'}); ibrItem(B, i, {kit: true, noFry: FP.total > 0}); });
+   arr.forEach(function(i, k){ if(k) B.push({k: 'dot'}); ibrItem(B, i, {kit: true}); }); /* b38.512: la riga dice sempre tutto (prima «+ Patatine» nella piadina spariva) */
   };
   sec('PANINI & PIADINE', KS.panino);
   sec('PIZZA KEBAB', KS.kebabPz);
-  if(FP.total){
+  var FU = null; try{ FU = window.bpUno && bpUno.model(o, items, bpUno.DEF).F.rows; }catch(e){} /* b38.512: ogni fritto col suo nome, e le patatine con dove vanno */
+  if(FU && FU.length){ B.push({k: 'sec', title: 'DA FRIGGERE', n: ''}); FU.forEach(function(r){ B.push({k: 'big', s: r.n + ' ' + r.t.toUpperCase()}); if(r.s) B.push({k: 'sub', s: r.s}); }); }
+  else if(FP.total){
    B.push({k: 'sec', title: 'FRITTI', n: FP.total});
-   [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
+   [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['PATATINE DENTRO', FP.dentro], ['ALTRI FRITTI', FP.other]].forEach(function(x){
     if(!x[1] || !x[1].n) return; B.push({k: 'big', s: x[0] + ' x' + x[1].n});
     (x[1].rows || []).forEach(function(r){ B.push({k: 'sub', big: 1, s: '- ' + r.label + (r.n > 1 && r.label.indexOf(r.n + 'x ') !== 0 ? ' x' + r.n : '')}); });
    });
   }
   sec('DOLCI', KS.dolce);
-  B.z = 'dopo'; try{ ibrFornoBox(B, 'DOPO FORNO', window.bpPB ? bpPB.groups(food) : []); }catch(e){}
+  B.z = 'dopo'; try{ ibrFornoBox(B, 'DOPO FORNO', window.bpPB ? bpPB.groups(food).map(function(g){ return Object.assign({}, g, {fr: 0, l: g.l.filter(function(x){ return !(FP.total && /^patatin/i.test(x)); })}); }).filter(function(g){ return g.l.length; }) : []); }catch(e){}
   B.z = 'pezzi'; B.push({k: 'right', s: 'TOT ' + (qtyOf(KS.panino) + qtyOf(KS.kebabPz) + qtyOf(KS.dolce) + (FP.total || 0)) + ' pz'});
   return B;
  }
@@ -1521,6 +1525,7 @@ try{
  /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
  var role = ''; try{ role = window.__bpRcRole || localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;
+ if(window.bpUno && !(window.bpRcDesign && window.bpRcDesign.forced)){ var un = bpUno.order(o, items, !!kitchenOnly, role); if(un) return un; } /* b38.512 */
  var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
  var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1' || receiptStyle() === 'custom') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot, big = receiptStyle() === 'custom' ? bigCap() : 0; if(receiptStyle() === 'custom') tries = [0, 1, 2, 3, 4, 5, 6].map(function(n){ return [11500, false, n]; }).concat([[0, false, 7]]); if(receiptStyle() === 'custom' && window.__bpRcFrom > 0) tries = tries.slice(window.__bpRcFrom); if(big) tries = [[big, false, 0], [60000, false, 2], [60000, false, 4]].concat(tries); /* b38.448: tutto a mano, riga per riga (provato sulla stampante del locale: veloce) */ /* b38.432: collegamento diretto (app, USB, seriale) = niente limite RawBT per le immagini */
  for(ti = 0; ti < tries.length; ti++){

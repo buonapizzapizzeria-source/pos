@@ -66,7 +66,7 @@ function buildCompactKitchenHtml(o, items){
   arr.forEach(function(i){
    var inf = DP.itemInfo(i), lab = ''; try{ lab = bpCompletoLabel(i) || ''; }catch(e){}
    var head = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
-   inf = noFry(inf); h += '<div style="' + P + 'font-size:24px;font-weight:950;line-height:1.1;margin-top:4px">' + inf.qty + '× ' + esc(head) + '</div>';
+   if(!bpFryIn(i)) inf = noFry(inf); h += '<div style="' + P + 'font-size:24px;font-weight:950;line-height:1.1;margin-top:4px">' + inf.qty + '× ' + esc(head) + '</div>';
    try{ var ki = bpKebInfo(i); if(ki && ki.ing.length) h += '<div style="' + P + 'margin-left:4ch;font-size:14px;font-weight:700;line-height:1.25">' + esc(ki.ing.join(', ')) + '</div>'; }catch(e){}
    if(inf.gusti) inf.gusti.parts.forEach(function(pt){ h += mod('·', '1/' + inf.gusti.parts.length + ' ' + String(pt.name).toUpperCase()); (pt.mods || []).forEach(function(t){ t = String(t); h += mod(/^senza\s+/i.test(t) ? '-' : (t.charAt(0) === '+' ? '+' : '!'), t.replace(/^senza\s+/i, '').replace(/^\+\s*/, '')); }); });
    if(inf.solo){ var st = 'SOLO'; try{ st = bpSoloText(inf.soloKeep); }catch(e){} h += mod('!', st); }
@@ -83,7 +83,7 @@ function buildCompactKitchenHtml(o, items){
  sec('PIZZA KEBAB', KS.kebabPz);
  if(FP.total){
   h += '<div style="' + P + 'font-size:14px;font-weight:950;text-decoration:underline">FRITTI ×' + FP.total + '</div>';
-  [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
+  [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['PATATINE DENTRO', FP.dentro], ['ALTRI FRITTI', FP.other]].forEach(function(x){
    if(!x[1] || !x[1].n) return;
    h += '<div style="' + P + 'font-size:20px;font-weight:950">' + x[0] + ' ×' + x[1].n + '</div>';
    (x[1].rows || []).forEach(function(r){ h += mod('-', r.label + (r.n > 1 ? ' ×' + r.n : '')); });

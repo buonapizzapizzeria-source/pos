@@ -286,8 +286,10 @@ window.bpFryDrink = function(items){
  return t;
 };
 /* v95: FRITTI unificati. 1 patatine per pizza normale; pizza MAXI intera = 2; MAXI a gusti con patatine su una meta' = 1 (regola in bpPizzaFries) */
+/* patatine DENTRO il panino o la piadina (non quelle del menu, che vanno a parte) */
+window.bpFryIn = function(i){ try{ var f = bpDirectPrint.itemInfo(i), n = function(t){ return /^patatine( fritte)?$/i.test(String(t).trim()); }; if((f.add || []).some(n)) return true; return !f.menuRow && (f.base || []).some(n) && !(f.rem || []).some(n); }catch(e){ return false; } };
 window.bpFriedPlan = function(items){
- var P = {single: {n: 0, rows: []}, menu: {n: 0, rows: []}, pizza: {n: 0, rows: []}, other: {n: 0, rows: []}, total: 0};
+ var P = {single: {n: 0, rows: []}, menu: {n: 0, rows: []}, pizza: {n: 0, rows: []}, other: {n: 0, rows: []}, dentro: {n: 0, rows: []}, total: 0};
  (items || []).forEach(function(i){
  try{
  if(!i || bpIsSvc(i.product_name)) return;
@@ -295,6 +297,7 @@ window.bpFriedPlan = function(items){
  var w = bpWorkCat(i), fd = bpItemFD(i), maxi = String(i.size || "").toLowerCase() === "maxi";
  var lab = (q > 1 ? q + "x " : "") + nm + (maxi ? " MAXI" : "");
  if(w.k === "pizza" && w.fries > 0){ P.pizza.n += w.fries; P.pizza.rows.push({label: lab, n: w.fries, total: 0}); }
+ if(w.k === "panino" && bpFryIn(i)){ P.dentro.n += q; P.dentro.rows.push({label: lab, n: q, total: 0}); } /* b38.512 */
  if(fd.menu > 0){ P.menu.n += fd.menu; P.menu.rows.push({label: (q > 1 ? q + "x " : "") + "Menu " + nm, n: fd.menu, total: 0}); }
  else if(w.k === "fritto"){
  var single = false; try{ single = krIsSingleFries(i); }catch(e){}
@@ -303,7 +306,7 @@ window.bpFriedPlan = function(items){
  }
  }catch(e){}
  });
- P.total = P.single.n + P.menu.n + P.pizza.n + P.other.n;
+ P.total = P.single.n + P.menu.n + P.pizza.n + P.other.n + P.dentro.n;
  return P;
 };
 function bpFriedHtml(items, noPrice, skipMenu){
@@ -317,6 +320,7 @@ function bpFriedHtml(items, noPrice, skipMenu){
  grp("🍟", "PATATINE SINGOLE", "a parte, fuori menu", P.single, true) +
  grp("🍟🥤", "PATATINE MENU", "incluse nei menu con bibita", P.menu, false) +
  grp("🍕", "PATATINE SU PIZZA", "1 per pizza · MAXI intera 2 · mezza MAXI 1", P.pizza, false) +
+ grp("🥙", "PATATINE DENTRO", "nel panino o nella piadina", P.dentro, false) +
  grp("🍤", "ALTRI FRITTI", "", P.other, true) + '</div>';
 }
 
@@ -389,7 +393,8 @@ window.bpGoSummary = function(items){
     add(panz, 'Panzerotto', 'Panzerotti');
     add(bus, 'Bustina', 'Bustine');
     add(dol, 'Dolce', 'Dolci');
-    add(fries, 'Patatine', 'Patatine');
+    var othF = (FP.other && FP.other.n) || 0, oF = {}; (FP.other && FP.other.rows || []).forEach(function(r){ var t = r.label.replace(/^\d+x\s+/, ''); if(!/panzerott/i.test(t)) oF[t] = (oF[t] || 0) + r.n; }); /* b38.512: ogni fritto col suo nome, non tutto «Patatine» */
+    add(Math.max(0, fries - Object.keys(oF).reduce(function(s, t){ return s + oF[t]; }, 0)), 'Patatine', 'Patatine'); Object.keys(oF).forEach(function(t){ add(oF[t], t, t); });
     add(drinks, 'Bevanda', 'Bevande');
     var dk = {}; list.forEach(function(i){ var d = window.bpMenuDrink(i.product_name); if(d) dk[d] = (dk[d] || 0) + Number(i.quantity || 1); });
     Object.keys(dk).forEach(function(d){ out.push('↳ ' + dk[d] + ' ' + d.toUpperCase() + ' (menu)'); });
