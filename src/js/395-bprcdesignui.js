@@ -277,7 +277,7 @@
 
  /* ---------- الدخول: الإعدادات + نافذة الطابعة ---------- */
  function mgr(){ var r = window.BP_ROLE; try{ if(!r) r = BP_ROLE; }catch(e){} return r === 'manager'; }
- function btn(id){ var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'bp-rcd-open'; b.innerHTML = '<span>🎨</span><b>' + L('Disegna la ricevuta', 'صمّم الوصل بنفسك') + '</b><small>' + L('Font, dimensioni, ordine delle parti, anteprima vera', 'خطوط، أحجام، ترتيب، ومعاينة حقيقية') + '</small>'; b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); var m = document.getElementById('bpDpModal'); if(m) m.remove(); open(); }; return b; }
+ function btn(id){ var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'bp-rcd-open'; b.innerHTML = '<span>🎨</span><b>' + L('Disegna la ricevuta', 'صمّم الوصل بنفسك') + '</b><small>' + L('Font, dimensioni, ordine delle parti, anteprima vera', 'خطوط، أحجام، ترتيب، ومعاينة حقيقية') + '</small>'; b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); var m = document.getElementById('bpDpModal'); if(m) m.remove(); (window.bpUno || {open: open}).open(); }; /* b38.513: مصمّم واحد */ return b; }
  function place(){
   if(!mgr()) return; var s = document.getElementById('bp388RcStyle');
   if(s){ if(!s.querySelector('[value=custom]')){ var o = document.createElement('option'); o.value = 'custom'; o.textContent = L('Disegnata da me', 'تصميمي أنا'); s.appendChild(o); } var l = s.closest('label'); if(l && !document.getElementById('bpRcdSet')) l.insertAdjacentElement('afterend', btn('bpRcdSet')); }
