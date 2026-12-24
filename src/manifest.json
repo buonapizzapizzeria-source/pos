@@ -2104,7 +2104,8 @@
   {
    "type": "script",
    "files": [
-    "js/170-bp-guide-data.js"
+    "js/170-bp-guide-data.js",
+    "js/460-bpguidanuova.js"
    ],
    "open": "<script id=\"bp-guide-data\">",
    "tail": "</script>\n"

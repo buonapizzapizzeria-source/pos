@@ -9,7 +9,7 @@ var UI = {
   ar: {secs: 'الأقسام', title: '📖 دليل الاستخدام', q: '🔍 ابحث في الدليل…', news: '🆕 الجديد', go: '🔗 افتح هذا القسم', none: 'لا توجد نتائج.', ver: 'إصدار الدليل', upd: 'آخر تحديث'},
   it: {secs: 'Sezioni', title: '📖 Guida all\'uso', q: '🔍 Cerca nella guida…', news: '🆕 Novità', go: '🔗 Apri questa sezione', none: 'Nessun risultato.', ver: 'Versione guida', upd: 'Aggiornata il'}
 };
-var TABMAP = {orders: 'giri', cassa: 'cassa', purchases: 'acquisti', analytics: 'report', menu: 'menu', inventory: 'magazzino', settings: 'start'};
+var TABMAP = {orders: 'ordini', cassa: 'cassa', purchases: 'acquisti', analytics: 'report', menu: 'menu', inventory: 'magazzino', settings: 'permessi'};
 var q = '', ov = null;
 function T(o){ return (o && (o[lang] || o.ar || o.it)) || ''; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
@@ -24,6 +24,7 @@ function txtOf(b){
   var a = [];
   if(b.ar || b.it) a.push(T(b));
   if(b.text) a.push(b.text);
+  if(b.t === 'old') b.blocks.forEach(function(x){ a.push(txtOf(x)); });
   (b.items || []).forEach(function(i){ a.push(T(i)); if(i.lbl) a.push(i.lbl); if(i.blocks) i.blocks.forEach(function(x){ a.push(txtOf(x)); }); });
   (b.head || []).forEach(function(h){ a.push(cellTxt(h)); });
   (b.rows || []).forEach(function(r){ r.forEach(function(c){ a.push(cellTxt(c)); }); });
@@ -34,6 +35,7 @@ function blockHtml(b){
   switch(b.t){
     case 'p': return '<p class="g-p">' + rich(T(b)) + '</p>';
     case 'h': return '<h3 class="g-h">' + rich(T(b)) + '</h3>';
+    case 'old': return '<details class="g-old"' + (SEARCHING ? ' open' : '') + '><summary>' + (lang === 'ar' ? 'تفاصيل أكتر (شرح قديم، شكل الزراير ممكن يكون اتغيّر)' : 'Altri dettagli (testo precedente: i pulsanti possono essere cambiati)') + '</summary>' + b.blocks.map(blockHtml).join('') + '</details>'; /* b38.503 */
     case 'tip': return '<div class="g-call g-tip">💡 ' + rich(T(b)) + '</div>';
     case 'warn': return '<div class="g-call g-warn">⚠️ ' + rich(T(b)) + '</div>';
     case 'steps': return '<ol class="g-steps">' + b.items.map(function(i){ return '<li>' + rich(T(i).replace(/^\d+\)\s*/, '')) + '</li>'; }).join('') + '</ol>';
@@ -155,7 +157,7 @@ function fab(){
   var show = !!(app && !app.classList.contains('hidden') && id && !(ov && !ov.hidden));
   if(show && !fb){
     fb = document.createElement('button'); fb.type = 'button'; fb.id = 'bpGuideFab'; fb.setAttribute('data-noar', ''); fb.textContent = '❓';
-    fb.title = 'Guida · دليل'; fb.addEventListener('click', function(){ open(TABMAP[curTab()] || 'start'); });
+    fb.title = 'Guida · دليل'; fb.addEventListener('click', function(){ open(TABMAP[curTab()] || 'nuovo'); });
     document.body.appendChild(fb);
   }
   if(fb){ fb.hidden = !show; var seen = null; try{ seen = localStorage.getItem(SK); }catch(e){} fb.classList.toggle('new', seen !== D.version); }
@@ -169,7 +171,7 @@ function settingsCard(){
     '<p class="bp-set-desc">' + (window.bpL ? bpL('Spiegazione completa di ogni sezione.', 'شرح كامل لكل قسم.') : '') + '</p>' +
     '<button type="button" class="blue" id="bpGuideOpenBtn">📖 ' + (window.bpL ? bpL('Apri la guida', 'افتح الدليل') : 'Apri la guida') + '</button>';
   grid.insertBefore(c, grid.firstChild);
-  c.querySelector('#bpGuideOpenBtn').addEventListener('click', function(){ open('start'); });
+  c.querySelector('#bpGuideOpenBtn').addEventListener('click', function(){ open('nuovo'); });
 }
 setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0) return; try{ fab(); settingsCard(); }catch(e){} }, 800);
 })();
