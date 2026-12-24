@@ -59,6 +59,7 @@
   {id: 'acc', g: 'sys', ic: '🛡️', k: '#b42318', t: 'Accessi staff', a: 'صلاحيات الحسابات', d: 'Giorni, orari e permessi di ognuno', da: 'أيام كل واحد وساعاته واللي مسموح له', run: click('#bpAccBtn'), show: has('#bpAccBtn')},
   {id: 'aut', g: 'ord', ic: '🤖', k: '#5925dc', t: 'Automazioni', a: 'الأتمتة', d: 'Messaggi che partono da soli', da: 'رسايل بتطلع لوحدها للزباين', run: click('#autoBtn'), show: has('#autoBtn')},
   {id: 'pro', g: 'ord', ic: '🏷️', k: '#e8590c', t: 'Promo', a: 'العروض', d: 'Sconti e offerte automatiche', da: 'الخصومات والعروض اللي بتتحسب لوحدها', run: click('#promoBtn'), show: has('#promoBtn')},
+  {id: 'prs', g: 'ord', ic: '🖨️', k: '#7a4a12', t: 'Stampa all’ora di inizio', a: 'الطباعة وقت البداية', d: 'Il foglio esce quando è ora di iniziare', da: 'الورقة تطلع لوحدها لما ييجي وقت الأوردر', run: function(){ W.bpPrintStart && bpPrintStart.sheet(); }, show: function(){ return !!W.bpPrintStart; }},
   {id: 'app', g: 'sys', ic: '📦', k: '#1d4ed8', t: 'App', a: 'التطبيق', d: 'Allarme forno, blocco schermo, file', da: 'منبه الفرن وقفل الشاشة والملفات', run: click('#bpAppBtn'), show: has('#bpAppBtn')},
   {id: 'cpt', g: 'loc', ic: '🛒', k: '#0f766e', t: 'Aspetto del carrello', a: 'شكل السلة', d: 'Pro o classico', da: 'Pro أو الكلاسيك', run: click('#bpCpTog'), show: has('#bpCpTog')}
  ]); }

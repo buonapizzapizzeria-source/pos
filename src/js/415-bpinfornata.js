@@ -34,6 +34,7 @@
    var w; try{ if(bpIsSvc(i.product_name)) return; w = bpWorkCat(i); }catch(e){ return; } if(w.k === 'servizio') return;
    var q = Number(i.quantity || 1), f = info(i), fd = {}; try{ fd = bpItemFD(i); }catch(e){}
    var x = {id: i.id, base: f.gusti ? [] : (f.base || []).concat(), q: q, t: String(f.title || '').replace(/^men[uù]\s+/i, ''), tag: f.tag || '', rem: f.rem.map(cap), add: [], note: (f.notes || []).concat(f.other || []).map(cap), solo: f.solo, menu: w.menu > 0 || fd.menu > 0, o: o, sau: []};
+   try{ var ki = bpKebInfo(i); if(ki){ x.cp = ki.cp; x.ing = ki.ing; } }catch(e){}
    (f.add || []).map(cap).forEach(function(a){ if(DOUGH.test(a)) x.tag = (x.tag + ' ' + a.toUpperCase()).trim(); else x.add.push(a); });
    if(f.gusti) f.gusti.parts.forEach(function(g){ (g.mods || []).forEach(function(m){ x.note.push(g.name + ': ' + cap(m)); }); });
    try{ (String(i.product_name).match(new RegExp(BP_ALG_RE.source, 'ig')) || []).forEach(function(t){ R.alg.push({x: x, t: t.toUpperCase()}); }); }catch(e){}
@@ -71,10 +72,12 @@
  function sig(x){ return [x.t, x.tag, x.solo ? 1 : 0, x.rem.join(), x.add.join(), x.note.join(), (x.sau || []).join(), x.fries ? 1 : 0].join('|').toLowerCase(); }
  function group(l){ var m = {}, o = []; l.forEach(function(x){ var k = sig(x), g = m[k]; if(!g){ g = m[k] = Object.assign({}, x, {q: 0, os: []}); o.push(g); } g.q += x.q; if(g.os.indexOf(x.o) < 0) g.os.push(x.o); }); return o; }
  function md(x){ return x.rem.length + x.add.length + x.note.length + (x.solo ? 1 : 0); }
+ function kin(x){ return x.ing && x.ing.length ? '<span class="kg">' + bd(x.ing.join(' · ')) + '</span>' : ''; }
+ function kcp(x){ return x.cp ? ' <span class="kc">(' + x.cp + ')</span>' : ''; }
  function chips(x){ return (x.solo ? '<em class="a">' + L('solo carne', 'لحمة بس') + '</em>' : '') + x.rem.map(function(r){ return '<em class="r">✕ ' + (W.bpL && bpL('i', 'a') === 'a' ? 'من غير ' : 'senza ') + bd(r) + '</em>'; }).join('') + x.add.map(function(r){ return '<em class="g">＋ ' + bd(r) + '</em>'; }).join('') + x.note.map(function(r){ return '<em class="a">📝 ' + bd(r) + '</em>'; }).join(''); }
  function line(x, k){
   var y = (x.tag ? '<em class="' + (/GLUTIN|LATTOSIO/i.test(x.tag) ? 'r f' : 'v') + '">' + bd(x.tag) + '</em>' : '') + (x.fries ? '<em class="y">🍟 ' + L('sopra', 'عليها بطاطس') + '</em>' : '') + (k === 'k' ? (x.sau.length ? '<em class="y">🥣 ' + bd(x.sau.join(' + ')) + '</em>' : !x.noS ? '' : '<em class="r">🥣 ' + L('senza salse', 'من غير صوص') + '</em>') : '') + chips(x);
-  return '<div class="gp-l' + (md(x) ? ' md' : '') + '"><b class="q">' + x.q + '</b><div><b class="nm">' + bd(x.t) + '</b>' + (y ? '<div class="h">' + y + '</div>' : '') + '</div><small>' + x.os.map(num).join(' ') + '</small></div>';
+  return '<div class="gp-l' + (md(x) ? ' md' : '') + '"><b class="q">' + x.q + '</b><div><b class="nm">' + bd(x.t) + (k !== 'p' ? kcp(x) : '') + '</b>' + (y ? '<div class="h">' + y + '</div>' : '') + (k !== 'p' ? kin(x) : '') + '</div><small>' + x.os.map(num).join(' ') + '</small></div>';
  }
  function fresh(k, Rs){ var sd = S.said[k] || []; return Rs.filter(function(R){ return sd.indexOf(String(R.o.id)) < 0; }); }
  var SEC = {p: ['🍕', 'Pizzaiolo', 'البيتزايولو', '#b3261e'], k: ['🥙', 'Kebab', 'الكباب', '#a85a00'], f: ['🍟', 'Fritti', 'البطاطس والمقلي', '#1c6b45'], d: ['🥤', 'Bibite e dolci', 'مشروبات وحلو', '#1f5f8b']};
@@ -93,7 +96,7 @@
   var N = fresh(k, Rs), l = pick1(N, k), kb = k === 'k' ? N.reduce(function(a, R){ return a + R.kebab; }, 0) : 0, x = SEC[k], done = !l.length && !kb, was = !done && (S.said[k] || []).length > 0, q = sumq(l);
   if(done) return '<button type="button" class="gp-s ok" style="--c:' + x[3] + '" data-gp="un:' + k + '"><i>' + x[0] + '</i><b>' + L(x[1], x[2]) + '</b><span>✓ ' + L('detto', 'اتقال') + ' · ' + (sumq(tot) + kp) + '</span></button>';
   return '<section class="gp-s" style="--c:' + x[3] + '"><div class="hh"><i>' + x[0] + '</i><b>' + L(x[1], x[2]) + (was ? '<small>' + L('solo le novità', 'الزيادة بس') + '</small>' : '') + '</b><u>' + (q + kb) + '</u></div>' + (k === 'f' ? fry(l) : order1(l).map(function(z){ return line(z, k); }).join('')) +
-   (kb ? '<div class="gp-l"><b class="q">' + kb + '</b><div><b class="nm">🍕 ' + L('kebab per pizza', 'كباب على بيتزا') + '</b><div class="h">' + pick1(N, 'p').filter(function(z){ return z.keb; }).map(function(z){ return '<em class="y">' + z.q + ' ' + bd(z.t) + (z.fam ? ' MAXI' : '') + ' ' + num(z.o) + '</em>'; }).join('') + '</div></div></div>' : '') +
+   (kb ? order1(pick1(N, 'p').filter(function(z){ return z.keb; }).map(function(z){ return Object.assign({}, z, {fries: 0}); })).map(function(z){ return line(z, 'b'); }).join('') : '') +
    '<div class="ff"><button type="button" data-gp="say:' + k + '" aria-label="' + L('Leggi', 'اقرا') + '">🔊</button><button type="button" class="ok" data-gp="ok:' + k + '">✓ ' + L('Detto', 'اتقال') + '</button></div></section>';
  }
  function vWork(){

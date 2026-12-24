@@ -33,7 +33,7 @@
     pl.forEach(function(i, n){ var k = x.lineKey(i, n); A.big.push({i: i, k: k, d: dn.indexOf(k) >= 0, kind: 'pz'}); }); its.forEach(function(i){ if(pl.indexOf(i) < 0) A.small.push(i); });
    } else {
     var K = bpCucinaPlan(its); if(!K.has || z.kDone(o)) return; var kd = js('bp_bk_k')[A.id] || [], used = [];
-    [['panino', 'keb'], ['kebabPz', 'kebpz'], ['single', 'fri'], ['otherFr', 'frx'], ['menuFr', 'frm'], ['pzFr', 'frp']].forEach(function(g){ K[g[0]].forEach(function(i){ var k = g[0] + '.' + (i.id != null ? i.id : its.indexOf(i)); A.big.push({i: i, k: k, d: kd.indexOf(k) >= 0, kind: g[1]}); if(!/^(kebpz|frm|frp)$/.test(g[1])) used.push(i); }); });
+    [['panino', 'keb'], ['kebabPz', 'kebpz'], ['single', 'fri'], ['otherFr', 'frx'], ['menuFr', 'frm'], ['pzFr', 'frp']].forEach(function(g){ K[g[0]].forEach(function(i){ var k = g[0] + '.' + (i.id != null ? i.id : its.indexOf(i)); A.big.push({i: i, k: k, d: kd.indexOf(k) >= 0, kind: g[1]}); if(!/^(frm|frp)$/.test(g[1])) used.push(i); /* b38.493: بيتزا الكباب بكل تفاصيلها فوق، ما تتكررش تحت */ }); });
     its.forEach(function(i){ if(used.indexOf(i) < 0) A.small.push(i); });
    }
    var tg = x.targetMs(o), cr = o.created_at ? new Date(o.created_at).getTime() : now, lead = A.ds.k === 'dom' ? 10 : 0; A.sub = isNaN(tg.ms) || tg.ms === null;
@@ -48,11 +48,11 @@
  function chip(c, ic, t){ return '<span class="bk-c ' + c + '">' + ic + ' ' + E(t) + '</span>'; }
  function name(i, r){ if(r.gusti) return E(r.title.replace(/^Pizza /, '')); return E(r.title); }
  function line(A, x, full){
-  var i = x.i, r = info(i), n = r.qty, t = name(i, r), c = [], tag = r.tag, ing = '';
+  var i = x.i, r = info(i), n = r.qty, t = name(i, r), c = [], tag = r.tag, ing = '', ki = null, cp = ''; if(x.kind === 'keb' || x.kind === 'kebpz') try{ ki = bpKebInfo(i); cp = ki && ki.cp || ''; }catch(e){}
   if(x.kind === 'frm'){ try{ n = bpMenuUnits(i) || n; }catch(e){} t = L('Patatine', 'بطاطس') + ' <small>' + L('menu', 'مينيو') + ' ' + name(i, r).replace(/^Menu /i, '') + '</small>'; }
   else if(x.kind === 'frp'){ try{ n = krTopFries(i) || n; }catch(e){} t = L('Patatine', 'بطاطس') + ' <small>' + L('sopra', 'فوق') + ' ' + name(i, r) + '</small>'; }
-  else if(x.kind === 'kebpz'){ t = L('Carne', 'لحمة') + ' <small>' + L('per', 'لبيتزا') + ' ' + name(i, r) + '</small>'; if(tag) c.push(chip('tg', '', tag)); }
   else {
+   if(x.kind === 'kebpz' && !ki) t += ' <small>' + L('carne', 'لحمة') + '</small>';
    if(tag) c.push(chip('tg', '', tag)); var sg = r.add.concat(r.rem, r.other, r.notes).filter(function(m){ return /glutin|lattos/i.test(m); });
    if(r.solo) c.push(chip('no', '🥩', L('SOLO CARNE', 'لحمة بس') + (r.soloKeep && r.soloKeep.length ? ' + ' + up(r.soloKeep.join(', ')) : '')));
    alg([i]).forEach(function(m){ c.push(chip('al', '⚠️', m)); });
@@ -63,11 +63,11 @@
    if(pre.length) c.push(chip('pre', '🔥', L('PRIMA: ', 'قبل: ') + pre.join(', '))); if(post.length) c.push(chip('post', '🌿', L('DOPO: ', 'بعد: ') + post.map(function(m){ return r.add.map(up).indexOf(up(m)) >= 0 ? '➕' + up(m) : m; }).join(', ')));
    var tf = 0; if(x.kind === 'pz') try{ tf = krTopFries(i); }catch(e){} if(tf) c.push(chip('fr', '🍟', L('PATATINE SOPRA', 'بطاطس فوقها') + ' ×' + tf));
    r.notes.concat(r.other).forEach(function(m){ if(!/glutin|lattos/i.test(m)) c.push(chip('nt', '📝', String(m).replace(/^nota:\s*/i, ''))); });
-   ing = r.base && r.base.length && !r.gusti ? r.base.join(' · ') : '';
+   ing = ki ? ki.ing.join(' · ') : r.base && r.base.length && !r.gusti ? r.base.join(' · ') : '';
   }
-  return '<div role="button" class="bk-l' + (x.d ? ' dn' : '') + '" data-b="ln" data-o="' + E(A.id) + '" data-k="' + E(x.k) + '"><em>' + n + '</em><span><b>' + t + '</b>' + (ing && (full || ls('bp_bk_ing') === '1') ? '<small class="bk-i">' + E(ing) + '</small>' : '') + (c.length ? '<span class="bk-cs">' + c.join('') + '</span>' : '') + '</span><i class="bk-ck">✓</i></div>';
+  return '<div role="button" class="bk-l' + (x.d ? ' dn' : '') + '" data-b="ln" data-o="' + E(A.id) + '" data-k="' + E(x.k) + '"><em>' + n + '</em><span><b>' + t + (cp ? ' <span class="bk-cp">(' + cp + ')</span>' : '') + '</b>' + (c.length ? '<span class="bk-cs">' + c.join('') + '</span>' : '') + (ing && (ki || full || ls('bp_bk_ing') === '1') ? '<small class="bk-i">' + E(ing) + '</small>' : '') + '</span><i class="bk-ck">✓</i></div>';
  }
- function rest(A){ if(!A.small.length) return ''; return '<div class="bk-r"><i>＋</i> ' + A.small.map(function(i){ var r = info(i), a = r.rem.map(function(m){ return 'senza ' + m; }).concat(r.add.map(function(m){ return '+' + m; })); return '<span><b>' + r.qty + '</b> ' + E(r.title) + (r.tag ? ' ' + E(r.tag) : '') + (a.length ? ' <small>' + E(a.join(', ')) + '</small>' : '') + '</span>'; }).join(' ') + '</div>'; }
+ function rest(A){ if(!A.small.length) return ''; return '<div class="bk-r"><i>＋</i> ' + '<u>' + L('Il resto dell’ordine', 'باقي الأوردر') + '</u> ' + A.small.map(function(i){ var r = info(i), a = r.rem.map(function(m){ return '<i class="no">senza ' + E(m) + '</i>'; }).concat(r.add.map(function(m){ return '<i class="ex">+ ' + E(m) + '</i>'; })); return '<span><b>' + r.qty + '</b> ' + E(r.title) + (r.tag ? ' ' + E(r.tag) : '') + (a.length ? ' <small>' + a.join(' ') + '</small>' : '') + '</span>'; }).join(' ') + '</div>'; }
  function left(A){ return A.sub ? (A.min < 0 ? '+' + (15 - A.min) : (15 - A.min)) + '′' : (A.min < 0 ? L('tardi ', 'متأخر ') + (-A.min) + '′' : L('tra ', 'بعد ') + (A.min > 90 ? Math.round(A.min / 60) + 'h' : A.min + '′')); }
  function head(A){ var nm = String(A.o.customer_name || '').trim().split(' ')[0]; return '<div class="bk-h"><b>' + A.lab + '</b><span class="bk-m" data-m="' + E(A.id) + '">' + left(A) + '</span><span class="bk-d">' + A.ds.ico + (A.ds.k === 'tav' || A.ds.k === 'plat' ? ' ' + E(A.ds.lab) : '') + '</span><span class="bk-id">' + (A.prio ? '⭐ ' : '') + '#' + E(A.id) + (nm && A.ds.k !== 'tav' && nm !== 'Cliente' ? ' · ' + E(nm) : '') + '</span></div>'; }
  function banner(A){ return A.alg.length ? '<button type="button" class="bk-al' + (A.ok ? ' ok' : '') + '" data-b="alg" data-o="' + E(A.id) + '">' + (A.ok ? '✓' : '⚠️') + ' ' + E(A.alg.join(' · ')) + (A.ok ? '' : '<small>' + L('tocca e conferma', 'دوس وأكّد') + '</small>') + '</button>' : ''; }

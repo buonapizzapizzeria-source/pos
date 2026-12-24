@@ -296,6 +296,7 @@ el('kitchenTab').addEventListener('click', function(e){
  .cs-wrap{overflow-x:auto;max-width:100%}
  .cs-chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:850}
  .cs-chip.ok{background:#ecfdf3;color:#16794b}.cs-chip.over{background:#eff8ff;color:#175cd3}.cs-chip.short{background:#fef3f2;color:#b42318}
+ #csFloatHint .cs-usef{min-height:38px;padding:4px 13px;margin-inline-start:4px;border:0;border-radius:12px;background:#21140a;color:#fffdf6;font-size:14px;font-weight:800}#csFloatHint .cs-yo{margin-top:6px;color:#a32015;font-weight:800}
  .cs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
  .cs-actions button{flex:1;min-width:150px;padding:13px 14px;font-size:15px}
  .cs-locked input,.cs-locked textarea,.cs-locked select{background:#f2f4f7!important;pointer-events:none}
@@ -332,7 +333,8 @@ el('kitchenTab').addEventListener('click', function(e){
  if(D.counted == null){ // migrazione dal vecchio campo "contanti reali"
  try{ var old = localStorage.getItem('bp_counted_cash_' + date); if(old !== null && old !== '') D.counted = num(old); }catch(e){}
  }
- if(D.float == null && !D.closed){ var p = proposedFloat(date); if(p) D.float = p.v; }
+ /* b38.493: فكة البداية = فكة آخر قفلة، وبتتحدّث لوحدها لو القفلة وصلت متأخر من جهاز تاني. لو اتكتبت بالإيد (floatFrom فاضي) ما حدش يلمسها */
+ if(!D.closed && (D.float == null || D.floatFrom)){ var p = proposedFloat(date); if(p){ D.float = p.v; D.floatFrom = p.k; } }
  return D;
  }
  async function who(){
@@ -348,19 +350,48 @@ el('kitchenTab').addEventListener('click', function(e){
  var c = el('csCloud');
  if(c) c.textContent = v === true ? '☁️ Sincronizzato' : (v === false ? '💾 Salvato solo su questo dispositivo' : '');
  }
- async function pushRemote(date, D){
+ /* b38.493: جهازين فاتحين نفس اليوم. قبل الحفظ بنقرا اللي على السحابة، ولو جهاز تاني كتب بعد آخر مرة قرينا بندمج: الحركات كلها بتفضل، وكل خانة بتاخد آخر حد غيّرها. (كان آخر جهاز بيمسح شغل التاني) */
+ var BK = 'bp_cash_base', QP = {}, FLD = ['float', 'floatFrom', 'counts', 'counted', 'pos', 'tomorrow', 'notes', 'closed'];
+ function bases(){ try{ return JSON.parse(localStorage.getItem(BK) || '{}') || {}; }catch(e){ return {}; } }
+ function setBase(date, D){ var b = bases(); b[date] = D; Object.keys(b).sort().slice(0, -4).forEach(function(k){ if(k !== date) delete b[k]; }); try{ localStorage.setItem(BK, JSON.stringify(b)); }catch(e){} }
+ function same(a, b){ return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b); }
+ function merge3(B, M, R){
+ var o = Object.assign(emptyDay(), R); B = Object.assign(emptyDay(), B || {});
+ FLD.forEach(function(k){ if(!same(M[k], B[k]) || (R[k] == null && B[k] == null)) o[k] = M[k] == null ? null : M[k]; });
+ var by = function(l){ var m = {}; (l || []).forEach(function(x){ m[x.id] = x; }); return m; }, b = by(B.moves), m = by(M.moves), r = by(R.moves);
+ o.moves = (R.moves || []).filter(function(x){ return m[x.id] || !b[x.id]; }).map(function(x){ return m[x.id] && b[x.id] && !same(m[x.id], b[x.id]) ? m[x.id] : x; }).concat((M.moves || []).filter(function(x){ return !r[x.id] && !b[x.id]; }));
+ var seen = {}; o.log = (R.log || []).concat(M.log || []).filter(function(x){ var k = x.at + x.what; return seen[k] ? false : (seen[k] = 1); }).sort(function(x, y){ return x.at < y.at ? -1 : 1; });
+ o._u = Math.max(M._u || 0, R._u || 0) + 1; return o;
+ }
+ function put(date, D){ var a = allDays(); a[date] = D; try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){ warn(e); } }
+ function pushRemote(date){ return (QP[date] = (QP[date] || Promise.resolve()).then(function(){ return push1(date); })); }
+ async function push1(date){
  try{
  if(typeof sb === 'undefined' || !sb) throw new Error('no-db');
+ var D = allDays()[date]; if(!D) return;
+ var q = await sb.from('cash_days').select('data').eq('day', date).maybeSingle(); if(q.error) throw q.error;
+ var R = q.data && q.data.data, B = bases()[date]; D = allDays()[date] || D;
+ if(R && (R._u || 0) !== ((B && B._u) || 0) && (R._u || 0) !== (D._u || 0)){
+ var M0 = D; D = merge3(B, M0, R); put(date, D); adopt(date, M0, D);
+ }
  var r = await sb.from('cash_days').upsert({ day: date, data: D, updated_at: new Date().toISOString() });
  if(r.error) throw r.error;
- setCloud(true);
+ setBase(date, D); setCloud(true);
  }catch(e){ setCloud(false); }
  }
+ /* اليوم المفتوح قدامك ياخد نتيجة الدمج من غير ما يضيّع اللي بتكتبه دلوقتي */
+ function adopt(date, M0, N){
+ if(CS.date !== date || !CS.D) return; var u = CS.D._u, live = merge3(M0, CS.D, N), f = document.activeElement; if(!CS.timer) live._u = N._u; else live._u = Math.max(u || 0, N._u);
+ Object.keys(live).forEach(function(k){ CS.D[k] = live[k]; });
+ [['csFloat', 'float'], ['csCounted', 'counted'], ['csTomorrow', 'tomorrow'], ['csPos', 'pos'], ['csNotes', 'notes']].forEach(function(x){ var i = el(x[0]); if(i && i !== f) i.value = CS.D[x[1]] == null ? '' : CS.D[x[1]]; });
+ if(CS.st) paint(false);
+ }
+ function busyIn(){ var a = document.activeElement, sh = el('csShell'); return !!(a && sh && sh.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); }
  function save(date, D){
  D._u = Date.now();
  var a = allDays(); a[date] = D;
  try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){ warn(e); alert('⚠️ Impossibile salvare i dati della cassa su questo dispositivo (memoria piena?).'); }
- pushRemote(date, D);
+ pushRemote(date);
  }
  function schedule(){
  clearTimeout(CS.timer);
@@ -372,8 +403,9 @@ el('kitchenTab').addEventListener('click', function(e){
  if(CS.timer){ clearTimeout(CS.timer); CS.timer = null; if(CS.D && CS.timerDate) save(CS.timerDate, CS.D); }
  }
  async function pullRemote(date){
- if(CS.pulled[date]) return;
- CS.pulled[date] = true;
+ /* b38.493: كانت مرة واحدة في اليوم، فالجهاز المفتوح من امبارح ما كانش بيشوف قفلة جهاز تاني. دلوقتي كل ما الكاسا تتفتح أو البرنامج يرجع قدامك */
+ if(Date.now() - (CS.pulled[date] || 0) < 8000) return;
+ CS.pulled[date] = Date.now();
  try{
  if(typeof sb === 'undefined' || !sb) throw new Error('no-db');
  var r = await sb.from('cash_days').select('day,data').order('day', { ascending: false }).limit(90);
@@ -381,11 +413,14 @@ el('kitchenTab').addEventListener('click', function(e){
  var a = allDays(), curChanged = false;
  (r.data || []).forEach(function(row){
  var rd = row.data || {}, ld = a[row.day];
- if(!ld || (rd._u || 0) > (ld._u || 0)){ a[row.day] = rd; if(row.day === CS.date) curChanged = true; }
+ var cur = row.day === CS.date; if(cur && CS.timer) return; /* بيكتب دلوقتي: الدمج وقت الحفظ */
+ if(!ld || (rd._u || 0) > (ld._u || 0)){ a[row.day] = rd; if(cur){ if(busyIn()){ a[row.day] = ld; CS.pulled[date] = 0; return; } curChanged = true; setBase(row.day, rd); } }
+ else if(cur && (rd._u || 0) === (ld._u || 0)) setBase(row.day, rd);
  });
  try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){ warn(e); }
  setCloud(true);
- if(curChanged && !CS.timer){ CS.D = getDay(CS.date); paint(true); } else renderHistory();
+ if(CS.D && !CS.timer && !CS.D.closed && !curChanged && (CS.D.float == null || CS.D.floatFrom)){ var nf = proposedFloat(CS.date); if(nf && (nf.v !== CS.D.float || nf.k !== CS.D.floatFrom)) curChanged = true; } /* قفلة امبارح وصلت دلوقتي */
+ if(curChanged && !CS.timer){ if(busyIn()) CS.pulled[date] = 0; else { CS.D = getDay(CS.date); paint(true); } } else renderHistory();
  }catch(e){ setCloud(false); }
  }
 
@@ -668,7 +703,11 @@ el('kitchenTab').addEventListener('click', function(e){
  BANKNOTES.concat(COINS).forEach(function(d){ var i = el('csDen_' + d); if(i) i.value = D.counts && D.counts[d] ? D.counts[d] : ''; });
  }
  var p = proposedFloat(CS.date);
- el('csFloatHint').textContent = p ? 'Proposto dalla chiusura del ' + fmtShort(p.k) : 'Contanti presenti all\'apertura';
+ var T = function(i, a){ try{ return bpL(i, a); }catch(e){ return i; } }, fh = el('csFloatHint'), pc = p && allDays()[p.k], yd = d0(CS.date); yd.setDate(yd.getDate() - 1); yd = toLocalDateStr(yd); var yo = allDays()[yd];
+ fh.setAttribute('data-noar', '1');
+ fh.innerHTML = !p ? T('Contanti presenti all’apertura', 'الكاش اللي في الدرج أول اليوم') : T('Dalla chiusura di ', 'من قفلة ') + '<bdi>' + fmtShort(p.k) + ' ' + (pc.closed.at ? new Date(pc.closed.at).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '') + '</bdi> · ' + esc(String(pc.closed.by || '').split('@')[0]) + ': <b><bdi>' + euro(p.v) + '</bdi></b>'
+ + (!D.closed && D.float != null && Math.abs(D.float - p.v) > .005 ? ' <button type="button" class="cs-usef" onclick="csUseFloat()">' + T('Usa questo', 'استعمله') + '</button>' : '')
+ + (!D.closed && yo && !yo.closed && (yo.counted != null || (yo.moves || []).length) ? '<div class="cs-yo">⚠️ ' + T('Ieri non è stato chiuso', 'يوم امبارح لسه ما اتقفلش') + ' <button type="button" class="cs-usef" onclick="csOpenDay(\'' + yd + '\')">' + T('Aprilo', 'افتحه') + '</button></div>' : '');
  el('csLog').innerHTML = (D.log || []).slice(-3).map(function(l){ return '↻ ' + fmtTime(l.at) + ' · ' + esc(l.by) + ' · ' + esc(l.what); }).join('<br>');
  var lock = !!D.closed;
  ['csDrawer', 'csMovesPanel', 'csCountPanel', 'csClosePanel'].forEach(function(id){ var n = el(id); if(n) n.classList.toggle('cs-locked', lock); });
@@ -697,7 +736,7 @@ el('kitchenTab').addEventListener('click', function(e){
  var D = CS.D;
  if(!D || D.closed) return;
  var v = function(id){ var s = el(id).value; return s === '' ? null : num(s); };
- D.float = v('csFloat'); D.counted = v('csCounted'); D.tomorrow = v('csTomorrow'); D.pos = v('csPos'); D.notes = el('csNotes').value;
+ var f0 = v('csFloat'); if(f0 !== D.float) D.floatFrom = null; D.float = f0; D.counted = v('csCounted'); D.tomorrow = v('csTomorrow'); D.pos = v('csPos'); D.notes = el('csNotes').value;
  }
  function recalc(doSave){
  var D = CS.D, st = CS.st;
@@ -817,6 +856,7 @@ el('kitchenTab').addEventListener('click', function(e){
  save(CS.date, D);
  paint(true);
  };
+ window.csUseFloat = function(){ var p = proposedFloat(CS.date); if(!p || !CS.D || CS.D.closed) return; CS.D.float = p.v; CS.D.floatFrom = p.k; el('csFloat').value = p.v; recalc(true); paint(true); };
  window.csShiftDay = function(dir){
  var i = el('cassaDate'), d = d0(i.value || toLocalDateStr(new Date()));
  d.setDate(d.getDate() + dir); i.value = toLocalDateStr(d); renderCassaReport();
@@ -898,7 +938,10 @@ el('kitchenTab').addEventListener('click', function(e){
  pullRemote(date);
  };
  window.addEventListener('beforeunload', flush);
- document.addEventListener('visibilitychange', function(){ if(document.hidden) flush(); });
+ document.addEventListener('visibilitychange', function(){ if(document.hidden) flush(); else fresh(); });
+ /* الكاسا مفتوحة قدامك = تتحدّث كل دقيقة */
+ function fresh(){ var uv = el('cassaUnlockedView'); if(CS.date && CS.D && uv && uv.offsetHeight && !document.hidden) pullRemote(CS.date); }
+ setInterval(fresh, 60000);
 })();
 
 // (avviso ordine duplicato: ora bpConfirmDuplicateOrder(), chiamata da doSaveOrder)

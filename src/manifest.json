@@ -3205,6 +3205,9 @@
     "js/437-bptr.js",
     "js/441-bpwaorder.js",
     "js/442-bpcerca.js",
+    "js/444-bpbozzafix.js",
+    "js/445-bpprintdef.js",
+    "js/446-bpprintstart.js",
     "js/439-bpofferte.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"

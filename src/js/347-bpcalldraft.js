@@ -167,16 +167,19 @@
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
-  var d = r.draft || {}, m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
+  var d = r.draft || {}; if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
   its.forEach(function(it){
    if(!it || !String(it.name || '').trim()) return;
+   if(it.gusti){ var gz = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale', gq = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), so = it.gusti.map(function(g){ return g.p; }).filter(function(p){ try{ return bpIsSoldOut(p); }catch(e){ return false; } }); so.forEach(function(p){ offs.push(p.name); });
+    rows.push({prod:it.gusti[0].p, gusti:it.gusti, size:gz, qty:gq, rem:[], add:[], note:it.note || '', ai:it.name});
+    lines.push({q:gq, name:it.name + (gz === 'Maxi' ? ' (Maxi)' : ''), rem:[], add:it.gusti.reduce(function(a, g){ return a.concat(g.add.map(function(x){ return x + ' (½ ' + g.p.name + ')'; }), g.rem.map(function(x){ return 'senza ' + x + ' (½ ' + g.p.name + ')'; })); }, []), note:it.note || '', bad:false, fz:false, off:!!so.length}); return; }
    var mi = {prod:null, sure:false}; try{ mi = gemMatchInfo(it.name, m) || mi; }catch(e){}
    var isOffItem = false; if(!mi.prod){ try{ var mo = gemMatchInfo(it.name, allMenu.filter(function(x){ return x.active === false; })); if(mo && mo.prod){ isOffItem = true; offs.push(mo.prod.name); } }catch(e){} }
    var q = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), size = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale';
    var rem = Array.isArray(it.removed) ? it.removed : [], add = Array.isArray(it.added) ? it.added : [];
-   var nt = String(it.note || '').replace(/[(),\[\]]/g, ' ').trim(), adN = add; if(nt){ if(window.bpIsPrepNote && bpIsPrepNote(nt)) adN = add.concat([nt.charAt(0).toUpperCase() + nt.slice(1)]); else xn.push((mi.prod ? mi.prod.name : it.name) + ': ' + nt); } /* b38.454: la nota del prodotto entra nell'ordine */
+   var nt = String(it.note || '').replace(/[(),\[\]]/g, ' ').trim(), adN = add; if(nt){ if(window.bpIsPrepNote && bpIsPrepNote(nt)) { adN = add.concat([nt.charAt(0).toUpperCase() + nt.slice(1)]); nt = ''; } else xn.push((mi.prod ? mi.prod.name : it.name) + ': ' + nt); } /* b38.454: la nota del prodotto entra nell'ordine */
    if(!mi.prod) unm++; else if(!mi.sure) fuzzy++;
-   rows.push({prod:mi.prod, size:size, qty:q, rem:rem.slice(), add:adN.slice(), menu:false, ai:it.name});
+   rows.push({prod:mi.prod, size:size, qty:q, rem:rem.slice(), add:adN.slice(), note:nt, menu:false, ai:it.name});
    lines.push({q:q, name:(mi.prod ? mi.prod.name : it.name) + (size === 'Maxi' ? ' (Maxi)' : ''), rem:rem, add:add, note:it.note || '', bad:!mi.prod, fz:!!mi.prod && !mi.sure, off:isOffItem});
   });
   var type = /^(Consegna|Asporto|Tavolo)$/.test(String(d.type || '')) ? d.type : '';
@@ -185,14 +188,15 @@
   var spoken = String(d.address || '').trim(), addr = spoken, addrAuto = false;
   if(!addr && type === 'Consegna'){ addr = addrFor(r.phone); addrAuto = !!addr; }
   var tno = '', tAuto = false; if(type === 'Tavolo'){ tno = Number(d.table) > 0 ? Number(d.table) : ''; if(!tno){ tno = freeTable(); tAuto = !!tno; } }
-  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:addr, orderType:type || (spoken ? 'Consegna' : 'Asporto'), tableNo:tno, deliveryTime:dayTime(d.time), paymentMethod:pay, notes:[String(d.notes || '').trim()].concat(xn).filter(Boolean).join(' · '), transcript:String(d.transcript || ''),
-   items:rows.map(function(x){ return {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
+  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:addr, orderType:type || (spoken ? 'Consegna' : 'Asporto'), tableNo:tno, deliveryTime:dayTime(d.time), paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
+   items:rows.map(function(x){ return x.gusti ? {name:x.gusti.length === 2 ? 'Pizza metà metà' : 'Pizza ' + x.gusti.length + ' gusti', quantity:x.qty, size:x.size, removed:[], added:[], note:x.note, confidence:'high', gustiN:x.gusti.length, gusti:x.gusti.map(function(g){ return {quarti:1, nome:g.p.name, nel_menu:true, modifiche:g.rem.map(function(y){ return '-' + y; }).concat(g.add.map(function(y){ return '+' + y; })).join(', ')}; })} : {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
   var lvl = 'g', why = [];
   if(!rows.length){ lvl = 'r'; why.push(L('Nessun prodotto', 'مفيش أصناف')); }
   if(unm){ lvl = 'r'; why.push(unm + L(' non trovati nel menu', ' صنف مش لاقيه في المنيو')); }
   if(conf < 0.6){ lvl = 'r'; why.push(L('Audio poco chiaro', 'الصوت مش واضح')); }
   if(offs.length){ lvl = 'r'; why.unshift('⛔ ' + L('Esaurito: ', 'خلصان: ') + offs.join(', ')); }
   if(lvl !== 'r'){
+   if(d.__chk){ lvl = 'y'; why.push('½ ' + L('Forse c’è una pizza metà e metà: controlla', 'يمكن فيه بيتزا نص ونص: راجعها')); }
    if(addrAuto){ lvl = 'y'; why.push(L('Indirizzo dell’ultima volta: controllalo', 'العنوان بتاع المرة اللي فاتت: راجعه')); }
    if(fuzzy){ lvl = 'y'; why.push(L('Un prodotto è incerto', 'فيه صنف مش متأكد منه')); }
    if(conf < 0.85){ lvl = 'y'; why.push(L('Audio così così', 'الصوت نص نص')); }
@@ -201,6 +205,7 @@
    if(type === 'Tavolo' && tno && !tAuto && tableBusy(tno)){ lvl = 'y'; why.push(L('Tavolo ' + tno + ' occupato', 'طاولة ' + tno + ' مشغولة')); }
    if(parsed.orderType === 'Consegna' && !parsed.address){ lvl = 'y'; why.push(L('Manca l’indirizzo', 'مفيش عنوان')); }
   }
+  if(lvl !== 'g' && xn.length) parsed.notes = [parsed.notes].concat(xn).filter(Boolean).join(' · '); /* في المراجعة ملاحظة الصنف بتفضل في الملاحظات */
   return {r:r, parsed:parsed, rows:rows, lines:lines, lvl:lvl, why:why, name:parsed.customerName, offs:offs};
  }
 
@@ -215,6 +220,10 @@
   var f = $('phone'), c = false; try{ c = !!(cart && cart.size); }catch(e){}
   return c || (f && f.value.trim() && key(f.value) !== key(r.phone));
  }
+ function commit(b){
+  gemCommitOrder(b.parsed, b.rows.filter(function(x){ return !x.gusti; }).map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, note:x.note, menu:false}; }), []);
+  b.rows.forEach(function(x){ if(x.gusti) bpBozzaHalf(x); });
+ }
  async function confirmDraft(b){
   /* b38.243 · طلب تاني مفتوح: بنفتح تاب فاضي ونسيب المفتوح زي ما هو */
   if(busyForm(b.r)){ try{ switchTab('new'); if(window.bpPar && window.bpPar.free) window.bpPar.free(); }catch(e){ console.warn('[calldraft]', e); } }
@@ -225,7 +234,7 @@
   try{ switchTab('new'); }catch(e){}
   if(b.lvl === 'g' && b.rows.every(function(x){ return x.prod; })){
    try{
-    gemCommitOrder(b.parsed, b.rows.map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, menu:false}; }), []);
+    commit(b);
     var id; window.bpSendClear = key(b.r.phone).length >= 6 ? key(b.r.phone) : ''; try{ id = await doSaveOrder(); } finally{ window.bpSendClear = ''; } /* b38.482: الواضحة بدوسة واحدة */
     var oid = id || window.__lastSavedOrderId || null;
     if(oid && typeof oid !== 'object'){ dbSet(b.r.id, {status:'confirmed', order_id:oid}); trkBtn(oid, b.r.phone); }
@@ -244,7 +253,7 @@
   try{ switchTab('new'); }catch(e){}
   try{
    if(b.lvl === 'g' && b.rows.length && b.rows.every(function(x){ return x.prod; })){
-    gemCommitOrder(b.parsed, b.rows.map(function(x){ return {prod:x.prod, size:x.size, qty:x.qty, rem:x.rem, add:x.add, menu:false}; }), []);
+    commit(b);
     setTimeout(function(){ try{ var S = window.bpNuovo && bpNuovo.state; if(S && !document.documentElement.classList.contains('bp-cx-w')){ S.done = true; S.key = ''; bpNuovo.draw({still: true}); var cb = $('p64CartBar'); if(cb) cb.click(); } }catch(e){} }, 180);
    }else applyExtractedOrderObject(b.parsed);
   }catch(e){ console.warn('[calldraft]', e); alert(L('Non riesco ad aprirla: inserisci l’ordine a mano.', 'ما قدرتش أفتحها. اعمل الطلب يدوي.')); }

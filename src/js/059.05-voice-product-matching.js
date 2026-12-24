@@ -699,11 +699,13 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  let add = (Array.isArray(r.add) ? r.add : []).map(cleanIng).filter(Boolean);
  try{ if(window.bpSmartExtras){ let __rr = window.bpSmartExtras([...rem.map(x => 'senza ' + x), ...add].join(' '), prod, rem, add); rem = __rr.removed; add = __rr.added; } }catch(_e){}
  add = gemDedupeBaseExtras(prod.name, add);
- try{ const __rs = window.bpRecipeSwap && window.bpRecipeSwap(prod, isMaxi ? 'Maxi' : 'Normale', rem, add); if(__rs && !/baby/i.test(String(r.size || ''))){ prod = __rs; rem = []; add = []; price = isMaxi ? Number(prod.price_maxi) : Number(prod.price_normal || 0); } }catch(_e){} /* b38.75: ricetta uguale a un'altra pizza = quella pizza */
+ try{ const __rs = window.bpRecipeFit && window.bpRecipeFit(prod, isMaxi ? 'Maxi' : 'Normale', rem, add); if(__rs && !/baby/i.test(String(r.size || ''))){ prod = __rs.p; rem = __rs.rem; add = __rs.add; price = isMaxi ? Number(prod.price_maxi) : Number(prod.price_normal || 0); } }catch(_e){} /* b38.75: ricetta uguale a un'altra pizza = quella pizza */
  const __before = new Map(); cart.forEach((v, k) => __before.set(k, v.qty));
 addVoiceItemToCart(prod, size, price, qty, rem, add);
 // chiave REALE della riga nel carrello (con extra a pagamento la chiave cambia: ingredienti canonici + "ext2"), cosi' Menu/Baby si applicano alla riga giusta
 let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__before.has(k) || v.qty > __before.get(k))) __realKey = k; });
+ /* b38.493: nota libera della riga (es. «meno sale») sotto il suo prodotto; se la riga esisteva gia' si separa */
+ try{ const __nt = String(r.note || '').trim(), __v = __nt && __realKey && cart.get(__realKey); if(__v){ if(__before.has(__realKey)){ __v.qty -= qty; __realKey += '|n:' + __nt.toLowerCase(); cart.set(__realKey, Object.assign({}, __v, { qty: qty, itemNote: __nt })); } else __v.itemNote = __nt; } }catch(_e){}
  // formato "Menu" (is_menu): attiva il flag +Bibita +Patatine (supplemento a listino) su ogni unità, tranne se il prodotto è già un "Menu ..." a listino
  const asMenu = !!r.menu && size === 'Normale' && !/baby|maxi/i.test(String(r.size || '')) && !/^\s*men[uù]/i.test(String(prod.category || '')) && !/^men[uù]\b/i.test(String(prod.name || ''));
  const isBaby = /baby/i.test(String(r.size || ''));

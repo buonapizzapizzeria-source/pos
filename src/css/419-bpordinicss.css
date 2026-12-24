@@ -37,7 +37,7 @@ html body #bpTl .a .ic:not(#_){position:relative;flex:none;width:48px;height:46p
 @media (orientation:landscape){#bpTl .tl-u>div{bottom:14px}}
 @media (min-width:700px){#bpTl .tl-s,#bpTl .tl-k{max-width:none}#bpTl .tl-s small{font-size:14px}}
 @media (orientation:landscape) and (max-height:560px){html body #bpTl .tl-s button:not(#_){height:50px;flex-direction:row;gap:7px}#bpTl .tl-s b{font-size:20px}}
-@media (max-width:370px){#bpTl .tl-k span{display:none}}
+@media (max-width:480px){#bpTl .tl-k span{display:none}}
 @media (prefers-reduced-motion:reduce){#bpTl *{animation:none!important;transition:none!important}}
 html.bp-tl body #bpUR.ou-none{display:none!important}
 /* المتأخر باين جوه الصفحة: الشريط الأحمر ما يغطيش الحالات */

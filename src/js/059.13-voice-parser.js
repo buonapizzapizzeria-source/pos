@@ -659,9 +659,50 @@ window.bpRecipeSwap = function(p, size, rem, add){
   return hit;
  }catch(e){ return null; }
 };
+/* b38.493 · القاعدة الواحدة: بيتزا + زيادات = أقرب بيتزا في المنيو + الباقي (Prosciutto + Funghi + Brie = Regina + Brie). بتمشي على السلة والصوت والذكاء والمكالمات (155 على السلة كلها)، ونفسها في order.html (recipeSwap): أي تعديل هنا يتعمل هناك.
+   ما بتضيّعش حاجة: الملاحظات والدوبل و«senza» اللي لسه ليها معنى بيفضلوا، ومكوّن أساسي ما بيتحوّلش لزيادة مدفوعة. */
+window.bpRecipeFit = function(p, size, rem, add){
+ try{
+  if(!p || !((rem && rem.length) || (add && add.length))) return null;
+  var isPz = function(x){ try{ return window.arIsPizza ? !!window.arIsPizza(x) : getProductKind(x) === 'pizza'; }catch(e){ return /pizz/i.test(String((x && x.category) || '')); } };
+  var skip = function(x){ return /calzon|focacc|^men[uù]\b/i.test(String(x.category || '') + ' ' + String(x.name || '')); };
+  if(skip(p) || !isPz(p)) return null;
+  /* b38.79: forma canonica come nel listino reale (Pom/mozz = Pomodoro/Mozzarella, prosciutto cotto = prosciutto, würstel = wurstel; origano/olio/basilico... non contano) */
+  var FREE = {origano: 1, olio: 1, peperoncino: 1, basilico: 1, sale: 1, pepe: 1};
+  var canon = function(x){
+   var k = ingNorm(x).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+   if(/^pom(odoro)?$|^salsa di pomodoro$|^passata$/.test(k)) return 'pomodoro';
+   if(/^mozz(arella)?$|^fior ?di ?latte$/.test(k)) return 'mozzarella';
+   if(/^prosciutto( cotto)?$|^cotto$/.test(k)) return 'prosciutto';
+   if(/^w[uü]rstel$|^wurstel$|^wuerstel$/.test(k)) return 'wurstel';
+   if(/^patat/.test(k)) return 'patatine';
+   if(/^funghi$|^fungo$|^champignon$/.test(k)) return 'funghi';
+   if(/^peperon[ie]$/.test(k)) return 'peperoni';
+   if(/^melanzan[ae]$/.test(k)) return 'melanzane';
+   if(/^olive( nere| verdi)?$/.test(k)) return 'olive';
+   if(/^uov[ao]$/.test(k)) return 'uova';
+   return k;
+  };
+  var setOf = function(list){ var o = {}; (list || []).forEach(function(x){ var c = canon(x); if(c && !FREE[c]) o[c] = 1; }); return o; };
+  var P0 = setOf(parseIngredients(p.description)), R = {}, A = {}, W = {}, maxi = size === 'Maxi', best = null; if(!Object.keys(P0).length) return null;
+  (rem || []).forEach(function(x){ R[canon(x)] = x; }); (add || []).forEach(function(x){ var c = canon(x); if(c && !FREE[c] && !P0[c]) A[c] = x; });
+  Object.keys(P0).forEach(function(k){ if(!R[k]) W[k] = 1; }); Object.keys(A).forEach(function(k){ W[k] = 1; });
+  var n0 = Object.keys(A).length + Object.keys(P0).filter(function(k){ return R[k]; }).length; if(!n0) return null;
+  (getActiveMenu() || []).forEach(function(q){
+   if(!q || String(q.id) === String(p.id) || skip(q) || !isPz(q) || (maxi && !(Number(q.price_maxi) > 0))) return;
+   var Q = setOf(parseIngredients(q.description)), k; if(!Object.keys(Q).length) return;
+   for(k in P0) if(!R[k] && !Q[k]) return; /* لازم فيها كل اللي باقي من البيتزا الأصلية */
+   var miss = Object.keys(Q).filter(function(x){ return !W[x]; }); if(miss.some(function(x){ return !R[x]; })) return;
+   var left = Object.keys(A).filter(function(x){ return !Q[x]; }), n = miss.length + left.length; if(n >= n0) return;
+   var pr = Number(maxi ? q.price_maxi : q.price_normal) || 0; if(!best || n < best.n || (n === best.n && pr < best.pr)) best = {p: q, n: n, pr: pr, Q: Q};
+  });
+  if(!best) return null;
+  return {p: best.p, rem: (rem || []).filter(function(x){ var c = canon(x); return best.Q[c] || !P0[c]; }), add: (add || []).filter(function(x){ var c = canon(x); return P0[c] || !best.Q[c]; })};
+ }catch(e){ return null; }
+};
 function ssCartAdd(p, size, qty, rem, add, menu){
  rem = ssUniqNorm(rem); add = ssUniqNorm(add);
- try{ var __rs = window.bpRecipeSwap(p, size, rem, add); if(__rs){ p = __rs; rem = []; add = []; try{ bpFlash('✨ ' + __rs.name); }catch(e0){} } }catch(e1){}
+ try{ var __rs = window.bpRecipeFit(p, size, rem, add); if(__rs){ p = __rs.p; rem = __rs.rem; add = __rs.add; try{ bpFlash('✨ ' + p.name); }catch(e0){} } }catch(e1){}
  var isM = size === "Maxi" && p.price_maxi != null && Number(p.price_maxi) > 0, sz = isM ? "Maxi" : "Normale", base = pkSizePrice(p, sz), ex = 0;
  add.forEach(function(a){ ex += ingPrice(a); }); ex = Math.round(ex * 100) / 100;
  var sig = [].concat(rem, add, ex > 0 ? "ext" + ex : "").filter(Boolean).join("_") || "base", key = p.id + "-" + sz + "-" + sig, e = cart.get(key);
@@ -755,7 +796,7 @@ window.bpGustiFromAI = function(it){
   }
   if(!parts.length || parts.screen){ window.bpGustiScreen(N); return; }
   parts.size = size;
-  if(it.size === "Baby") parts.extraNote = "BABY";
+  if(it.size === "Baby") parts.extraNote = "BABY"; if(it.note) parts.extraNote = [parts.extraNote, it.note].filter(Boolean).join(", "); /* b38.493 */
   var item = {half: true, parts: parts, qty: qty, size: size};
   if(parts.some(function(x){ return x.unres; })){ window.bpHalfAsk(item); return; }
   var ok = false; try{ ok = window.bpSplitAdd(parts, qty, size); }catch(e){ bpWarn(e); }
