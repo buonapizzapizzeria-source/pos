@@ -3063,7 +3063,8 @@
     "css/421-bpreport2css.css",
     "css/422-bpadessocss.css",
     "css/423-bpaccessicss.css",
-    "css/424-bpautisticss.css"
+    "css/424-bpautisticss.css",
+    "css/425-bpmenu2css.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3179,6 +3180,7 @@
     "js/422-bpadesso.js",
     "js/423-bpaccessi.js",
     "js/424-bpautisti.js",
+    "js/425-bpmenu2.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

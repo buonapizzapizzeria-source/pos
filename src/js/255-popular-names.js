@@ -5,6 +5,17 @@
   var BLOCK = /^(?:annulla|togli|elimina|cancella|rimuovi|cambia|sostituisci|metti|aggiungi|senza|uguale|uguali|come prima|altre|altri|ancora|undo)$/;
   function $(x, r){ return (r || document).querySelector(x); }
   function kind(v){ v = String(v); return v.indexOf("ing:") === 0 ? "ing" : v.indexOf("txt:") === 0 ? "txt" : "prod"; }
+  /* b38.478: نفس الفحص والحفظ من هنا ومن شاشة الصنف (425) */
+  function LL(a, b){ return window.bpL ? bpL(a, b) : a; }
+  function check(key, menu){
+    var k = gemNorm(key);
+    if(!k || k.length < 2) return LL("Scrivi come lo dici (almeno 2 lettere)", "اكتب بتقوله إزاي (حرفين على الأقل)");
+    if(BLOCK.test(k)) return LL("«" + key + "» è una parola di comando: scegline un'altra", "«" + key + "» كلمة أمر، اختار غيرها");
+    if(!k.split(" ").some(function(w){ return w.length >= 3 && !GEM_STOP.has(w); })) return LL("Nome troppo generico: usa almeno una parola vera", "اسم عام قوي، استعمل كلمة واضحة");
+    if(menu.some(function(p){ return gemNorm(p.name) === k; })) return LL("«" + key + "» è già il nome di un prodotto", "«" + key + "» اسم صنف موجود");
+    return "";
+  }
+  window.bpNomiAdd = function(key, pid){ var bad = check(String(key || "").trim(), getActiveMenu()); if(bad) return bad; var a = gemAliasRaw(); a[gemNorm(key)] = {p: String(pid), u: Date.now()}; gemAliasSaveRaw(a); gemAliasSync(); return ""; };
   window.bpNomiOpen = function(){
     var old = document.getElementById("bpNomiBack"); if(old) old.remove();
     var menu = []; try{ menu = getActiveMenu(); }catch(e){}
@@ -36,10 +47,7 @@
     function err(m){ $("#bpNomiErr", back).textContent = m || ""; }
     $("#bpNomiSave", back).onclick = function(){
       var key = $("#bpNomiKey", back).value.trim(), k = gemNorm(key), v = typ.value, val = "";
-      if(!k || k.length < 2){ err("Scrivi come lo dici (almeno 2 lettere)"); return; }
-      if(BLOCK.test(k)){ err("«" + key + "» è una parola di comando: scegline un'altra"); return; }
-      if(!k.split(" ").some(function(w){ return w.length >= 3 && !GEM_STOP.has(w); })){ err("Nome troppo generico: usa almeno una parola vera"); return; }
-      if(menu.some(function(p){ return gemNorm(p.name) === k; })){ err("«" + key + "» è già il nome di un prodotto"); return; }
+      var bad = check(key, menu); if(bad){ err(bad); return; }
       if(v === "prod"){ val = $("#bpNomiProd", back).value; if(!val){ err("Scegli il prodotto"); return; } }
       else if(v === "ing"){ var ig = $("#bpNomiIng", back).value.trim(); if(!ig){ err("Scrivi l'ingrediente"); return; } val = "ing:" + ig; }
       else { var tx = $("#bpNomiTxt", back).value.trim(); if(tx.length < 3){ err("Scrivi la frase"); return; } if(gemNorm(tx).indexOf(k) >= 0){ err("La frase non può contenere il nome stesso"); return; } val = "txt:" + tx; }
