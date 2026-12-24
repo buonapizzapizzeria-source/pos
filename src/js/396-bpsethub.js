@@ -82,5 +82,10 @@
  function tick(){ var t = T(); if(!t || t.classList.contains('hidden') || document.hidden) return; mount(); if(ui.parentNode.firstChild !== ui) t.insertBefore(ui, t.firstChild); ui.dir = L('ltr', 'rtl'); var i = ui.querySelector('input'), p = L('Cerca un’impostazione', 'دوّر على إعداد'); if(i.placeholder !== p) i.placeholder = p; if(cur && !cur.isConnected) shut(); if(!cur) list(); }
  try{ bpAddTabLayer(6, function(name, next){ if(cur) shut(); var r = next(name); if(name === 'settings') setTimeout(tick, 0); return r; }); }catch(e){}
  setInterval(tick, 900); if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
- window.bpSetHub = {extra: function(a){ XT = a; if(ui && !cur) list(1); }, open: function(id){ var c = document.getElementById(id); mount(); if(c) open(c); }, close: shut};
+ window.bpSetHub = {find: function(q){ /* b38.492: للبحث الموحد (442) */
+  q = String(q || '').trim().toLowerCase(); if(q.length < 2) return []; var tx = function(i){ return (i.t + ' ' + i.a + ' ' + i.d + ' ' + i.da).toLowerCase(); }, r = [];
+  cards().forEach(function(c){ var i = info(c); if(!dup(c) && tx(i).indexOf(q) >= 0) r.push({ic: i.ic, t: i.t, a: i.a, d: i.d, da: i.da, run: function(){ switchTab('settings'); mount(); open(c); }}); });
+  var dz = {ic: '🎨', t: 'Disegna la ricevuta', a: 'صمّم الوصل', d: 'Font, misure, ordine delle parti', da: 'الخطوط والأحجام وترتيب الأجزاء'}; if(window.bpRcStudio && document.body.getAttribute('data-role') === 'manager' && tx(dz).indexOf(q) >= 0){ dz.run = function(){ bpRcStudio.open(); }; r.push(dz); }
+  xs().forEach(function(x){ if(tx(x).indexOf(q) >= 0) r.push({ic: x.ic, t: x.t, a: x.a, d: x.d, da: x.da, run: x.run}); }); return r;
+ }, extra: function(a){ XT = a; if(ui && !cur) list(1); }, open: function(id){ var c = document.getElementById(id); mount(); if(c) open(c); }, close: shut};
 })();
