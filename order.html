@@ -345,6 +345,7 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .seg.dg button{flex:1 1 40%;font-size:15px;padding:8px 4px;border-radius:17px;min-height:52px}.seg.dg button small{font-size:13px}
 .inr{display:flex;flex-wrap:wrap;gap:8px}.inr button{display:flex;align-items:center;gap:8px;min-height:48px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 14px 4px 5px;font-weight:750;font-size:15px;text-align:left}.inr .ic{width:36px;height:36px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:24px;flex:none}.inr .ic img{width:100%;height:100%;object-fit:cover;border-radius:12px}.inr .sel{background:var(--sel);border-color:#e2a493;color:#a3341f;text-decoration:line-through}.inr .out{border-color:#e8a33d}.inr .out small{color:#a3341f;font-weight:800;text-decoration:none}
 @media(prefers-color-scheme:dark){.inr .sel{color:#ffb8a8;border-color:#a3513f}.inr .out small{color:#ffb8a8}}
+.dg2{display:grid;gap:8px;margin-top:16px}.dg2.n2{grid-template-columns:1fr 1fr}.dg2 .dgr{margin-top:0}.dg2.n2 .dgr{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:62px}.dg2.n2 .dgr span{flex:none}.mzn{margin:8px 2px 0;font-size:14px;line-height:1.4;font-weight:600;color:var(--mut)}
 .dgr{display:flex;align-items:center;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:17px;min-height:54px;padding:6px 15px;margin-top:16px;font-size:16px;font-weight:850;text-align:left}.dgr span{flex:1}.dgr i{font-style:normal;color:var(--mut);font-weight:650;font-size:15px}
 .mnu{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:17px;margin-top:10px;font-size:16px}.mnu .mc{border-color:var(--line);border-radius:10px;width:30px;height:30px}.mnu.on{border-color:var(--ok)}@media(prefers-color-scheme:dark){.mnu:not(.on){background:var(--card);color:var(--ink)}}
 .pkt{position:static;padding:0 0 9px}.pkt button,.pkt button.nt{border:0;background:var(--soft);color:var(--ink);border-radius:15px;min-height:44px;padding:0 15px;font-size:15px}.pkt button.on,.pkt button.nt.on{background:var(--ok);color:#fff}
@@ -819,8 +820,15 @@ function drawCustom(){
     var cands=[],coff=[];secs.forEach(function(s2){s2[1].forEach(function(i){if(bn.indexOf(norm(i))>=0||cands.indexOf(i)>=0||coff.indexOf(i)>=0)return;if(isOff(i))coff.push(i);else cands.push(i)})});
     h+='<div id="swp" class="offb"><b>'+esc(S.swo)+'</b> è esaurito. Scegli cosa mettere al suo posto: <b>gratis</b>. <button type="button" data-swb="1">Indietro</button></div><div class="pkg">'+cands.map(function(i){return tileH('','data-swp="'+esc(i)+'"',ico(i),i,'<span class="pr f">gratis</span>',(S.sw||{})[S.swo]===i)}).join('')+coff.map(function(i){return tileH('','data-off="'+esc(i)+'"',ico(i),i,'<span class="pr">⛔ esaurito</span>',false)}).join('')+'</div>';
   }
-  if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza'){var DG=[['n','Normale',0],['i','Integrale',2],['g','Senza Glutine',5],['l','Senza Lattosio',2]],dn=DG.filter(function(d){return doughOn(d[0])}).map(function(d){return d[1]}).join(' + ');
-    h+=S.dgo||dn!=='Normale'?'<div class="hq">Impasto</div><div class="seg dg">'+DG.map(function(d){return '<button type="button" data-do="'+d[0]+'" class="'+(doughOn(d[0])?'on':'')+'">'+d[1]+(d[2]?'<small>+ '+euro(d[2])+'</small>':'')+'</button>'}).join('')+'</div>':'<button type="button" class="dgr" data-dgo="1"><span>Impasto</span><i>Normale ›</i></button>'}
+  /* b38.510: la mozzarella e' una scelta a parte (Normale / Senza lattosio), non piu' dentro l'impasto. Il nome che arriva in cucina resta «Mozzarella senza lattosio» */
+  if(K==='pizza'&&!S.hmode&&kind(cp)==='pizza'){
+    var sg=function(l,at,on){return '<div class="seg dg">'+l.map(function(d){var pr=d[2]?xp(DOUGH[d[0]],K):0;return '<button type="button" '+at+'="'+d[0]+'" aria-pressed="'+!!on(d[0])+'" class="'+(on(d[0])?'on':'')+'">'+d[1]+(pr?'<small>+ '+euro(pr)+'</small>':'')+'</button>'}).join('')+'</div>'},
+      dO=S.dgo||!doughOn('n'),mz=mozIn(cp)||doughOn('l'),mO=mz&&(S.mzo||doughOn('l')),cl=[];
+    if(!dO)cl.push('<button type="button" class="dgr" data-dgo="1"><span>Impasto</span><i>Normale ›</i></button>');
+    if(mz&&!mO)cl.push('<button type="button" class="dgr" data-mzo="1"><span>Mozzarella</span><i>Normale ›</i></button>');
+    if(cl.length)h+='<div class="dg2 n'+cl.length+'">'+cl.join('')+'</div>';
+    if(dO)h+='<div class="hq">Impasto</div>'+sg([['n','Normale'],['i','Integrale',1],['g','Senza Glutine',1]],'data-do',doughOn);
+    if(mO)h+='<div class="hq">Mozzarella</div>'+sg([['mn','Normale'],['l','Senza lattosio',1]],'data-do',function(c){return c==='l'?doughOn('l'):!doughOn('l')})+(doughOn('l')?MZ_NOTE:'')}
   if(!S.hmode&&canMenu(p,S.size)) h+='<button type="button" class="mnu'+(S.nt[MENU_NT]?' on':'')+'" data-mn="1"><span class="mi">🍟🥤</span><span class="mt">Bibita e patatine<small>solo + '+euro(MENU_PRICE)+'</small></span><span class="mc">'+(S.nt[MENU_NT]?'✓':'')+'</span></button>';
   /* schede */
   var noteN=nl.filter(function(x){return noteOn(cp,x[0])}).length;
@@ -869,7 +877,12 @@ function hhTab(){
 }
 var DOUGH={i:'Integrale',g:'Senza glutine',l:'Mozzarella senza lattosio'};
 function doughOn(c){if(c==='n')return !S.add[DOUGH.i]&&!S.add[DOUGH.g];return !!S.add[DOUGH[c]]}
+var MZ_NOTE='<p class="mzn">⚠️ Senza lattosio contiene comunque latte: non va bene per chi è <b>allergico</b> al latte.</p>';
+function mozOf(cp){return ings(cp).filter(function(i){return /^mozz/.test(norm(i))})}
+function mozIn(cp){return mozOf(cp).length>0}
 function doughSet(c){
+  if(c==='mn'){delete S.add[DOUGH.l];return}
+  if(c==='l'&&!S.add[DOUGH.l])mozOf(prod(S.cur)||S.p).forEach(function(i){delete S.rem[i]}); /* l'ha scelta: quindi la vuole */
   if(c==='n'){delete S.add[DOUGH.i];delete S.add[DOUGH.g];return}
   if(S.add[DOUGH[c]]){delete S.add[DOUGH[c]];return}
   S.add[DOUGH[c]]=1;
@@ -911,6 +924,7 @@ $('sbox').onclick=function(e){
   var t;
   if((t=e.target.closest('[data-t]'))){S.tab=t.getAttribute('data-t');drawCustom();return}
   if(e.target.closest('[data-dgo]')){S.dgo=1;drawCustom();return}
+  if(e.target.closest('[data-mzo]')){S.mzo=1;drawCustom();return}
   if((t=e.target.closest('[data-hn]'))){S.hn=Number(t.getAttribute('data-hn'));S.hh=S.hh.slice(0,Math.max(0,S.hn-1));pruneSm();drawCustom();return}
   if((t=e.target.closest('[data-hg]'))){var gi=String(t.getAttribute('data-hg')),ix=S.hh.indexOf(gi);
     if(ix>=0)S.hh.splice(ix,1);
@@ -925,7 +939,7 @@ $('sbox').onclick=function(e){
   if((t=e.target.closest('[data-swp]'))){var so=S.swo,sn=t.getAttribute('data-swp');S.sw=S.sw||{};var sp=S.sw[so];if(sp===sn){delete S.sw[so];delete S.add[sn];delete S.rem[so]}else{if(sp)delete S.add[sp];S.sw[so]=sn;S.rem[so]=1;S.add[sn]=1}S.tab='senza';drawCustom();return}
   if((t=e.target.closest('[data-swx]'))){var xo=t.getAttribute('data-swx'),xn=(S.sw||{})[xo];if(xn)delete S.add[xn];delete S.rem[xo];if(S.sw)delete S.sw[xo];drawCustom();return}
   if((t=e.target.closest('[data-swb]'))){S.tab='senza';drawCustom();return}
-  if((t=e.target.closest('[data-r]'))){var r=t.getAttribute('data-r');if(S.rem[r])delete S.rem[r];else S.rem[r]=1;drawCustom();return}
+  if((t=e.target.closest('[data-r]'))){var r=t.getAttribute('data-r');if(S.rem[r])delete S.rem[r];else{S.rem[r]=1;if(!S.hmode&&/^mozz/.test(norm(r)))delete S.add[DOUGH.l]}drawCustom();return}
   if((t=e.target.closest('[data-e]'))){var x=t.getAttribute('data-e');if(S.add[x])delete S.add[x];else S.add[x]=1;drawCustom();return}
   if((t=e.target.closest('[data-do]'))){doughSet(t.getAttribute('data-do'));drawCustom();return}
   if((t=e.target.closest('[data-n]'))){var nn=t.getAttribute('data-n'),cq=prod(S.cur)||S.p;if(actOn(cq,nn)!==null){if(actTap(cq,nn)&&String(nn).toLowerCase()!=='fuori cottura')drawCustom();return}noteToggle(nn);drawCustom();return}
@@ -972,7 +986,8 @@ function hhView(){
   h+='<div class="hhi mut">Scegli in quante parti dividere la pizza e il gusto di ogni parte. Prezzo: media dei prezzi dei gusti + '+euro(HH_SUP)+'. Ogni parte si personalizza a parte (Senza / Extra).</div>';
   h+='<div class="hh-lbl">Tipo</div><div class="hh-types">'+[2,3,4].map(function(k){return '<button type="button" data-xn="'+k+'" class="'+(H.hn===k?'on':'')+'"><span class="hh-big">'+(k===2?'½':FR[k]+'×'+k)+'</span><small>'+(k===2?'Metà metà':k+' gusti')+'</small></button>'}).join('')+'</div>';
   if(maxi)h+='<div class="hh-lbl">Formato</div><div class="seg"><button type="button" data-xs="Normale" class="'+(H.size==='Normale'?'on':'')+'">🍕 Normale</button><button type="button" data-xs="Maxi" class="'+(H.size==='Maxi'?'on':'')+'">🍕 Maxi</button></div>';
-  h+='<div class="hh-lbl">🥖 Impasto · per tutta la pizza</div><div class="seg dg">'+[['n','Normale'],['i','Integrale'],['g','Senza Glutine'],['l','Senza Lattosio']].map(function(d){var pr=d[0]==='n'?0:xp(DOUGH[d[0]],hhDgK());return '<button type="button" data-xd="'+d[0]+'" class="'+(hhDgOn(d[0])?'on':'')+'">'+d[1]+(pr?'<small>+'+euro(pr)+'</small>':'')+'</button>'}).join('')+'</div>';
+  var xg=function(l){return '<div class="seg dg">'+l.map(function(d){var pr=DOUGH[d[0]]?xp(DOUGH[d[0]],hhDgK()):0,on=d[0]==='mn'?!H.dg.l:hhDgOn(d[0]);return '<button type="button" data-xd="'+d[0]+'" aria-pressed="'+!!on+'" class="'+(on?'on':'')+'">'+d[1]+(pr?'<small>+'+euro(pr)+'</small>':'')+'</button>'}).join('')+'</div>'};
+  h+='<div class="hh-lbl">🥖 Impasto · per tutta la pizza</div>'+xg([['n','Normale'],['i','Integrale'],['g','Senza Glutine']])+'<div class="hh-lbl">🧀 Mozzarella · per tutta la pizza</div>'+xg([['mn','Normale'],['l','Senza lattosio']])+(H.dg.l?MZ_NOTE:'');
   h+='<div class="hh-lbl">Gusti · tocca una parte, poi scegli la pizza</div><div class="hh-slots">'+H.slots.map(function(i,ix){
     var x=i&&prod(i),on=H.act===ix?' on':'';
     if(!x)return '<div class="hh-sc"><div class="hh-slot empty'+on+'" data-xslot="'+ix+'"><span class="hh-n">'+f+'</span><span class="hh-nm">Scegli il gusto '+(ix+1)+'</span><span class="hh-plus">+</span></div><div class="hh-ing">&nbsp;</div></div>';
@@ -1025,8 +1040,8 @@ function hhListClick(e){
   if(!canOrder)return;
   if((t=e.target.closest('[data-xclr]'))){var cx=Number(t.getAttribute('data-xclr'));H.slots[cx]=null;H.act=cx;hhPruneH();hhRedraw();return}
   if((t=e.target.closest('[data-xsm]'))){var sx=Number(t.getAttribute('data-xsm'));if(!H.slots[sx])return;hhPrep(sx);$('sov').classList.remove('hide');drawCustom();return}
-  if((t=e.target.closest('[data-xd]'))){var dk=t.getAttribute('data-xd');
-    if(dk==='n'){H.dg={}}
+  if((t=e.target.closest('[data-xd]'))){var dk=t.getAttribute('data-xd');if(dk==='mn'){delete H.dg.l;hhRedraw();return}
+    if(dk==='n'){delete H.dg.i;delete H.dg.g}
     else if(H.dg[dk]){delete H.dg[dk]}
     else{H.dg[dk]=1;if(dk==='i')delete H.dg.g;if(dk==='g'){delete H.dg.i;if(H.size==='Maxi'){H.size='Normale';H.slots=H.slots.map(function(i){var x=i&&prod(i);return x&&hhP(x)>0?i:null});hhPruneH()}}}
     hhRedraw();return}
@@ -1052,7 +1067,7 @@ function hhListClick(e){
     var nt=[],pp=hhPayer(),hd=hhGroup().map(function(x){var m=smOf(x.id);return{id:String(x.id),rem:Object.keys(m.rem),add:Object.keys(m.add),sw:swList(m)}}),nm=S.hn===2?'Pizza metà e metà':'Pizza '+S.hn+' gusti';
     nt.unshift(HHP+hhText());
     var dgn=hhDgNames();
-    if(dgn.length){hd[0].add=hd[0].add.concat(dgn);nt.push('Impasto '+dgn.map(function(x){return x==='Mozzarella senza lattosio'?'senza lattosio':x.toLowerCase()}).join(' + ')+' su tutta la pizza')}
+    if(dgn.length){hd[0].add=hd[0].add.concat(dgn);var im=dgn.filter(function(x){return x!==DOUGH.l});nt.push([im.length?'Impasto '+im.map(function(x){return x.toLowerCase()}).join(' + '):'',dgn.length>im.length?DOUGH.l:''].filter(Boolean).join(' + ')+' su tutta la pizza')}
     put(pp,S.size,S.qty,[],hhAdds().concat(dgn),nt,nm,hhR(hhBase()+hhDgPrice()),hd);
     S.hmode=0;hhReset();paintList();toast('✓ '+nm+' aggiunta');
     if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}
@@ -1722,7 +1737,7 @@ ar:{
  secs:[
   {h:'🛒 طلب أونلاين', ol:[
    'اختار القسم من فوق (Pizze, Calzoni, ...).',
-   'اضغط على البيتزا عشان تفتحها: دوسة على مكوّن من <b>Cosa c’è dentro</b> تشيله، و<b>Aggiungi</b> تزوّد مكوّن أو ملاحظة زي "ben cotta"، و<b>Impasto</b> لنوع العجينة.',
+   'اضغط على البيتزا عشان تفتحها: دوسة على مكوّن من <b>Cosa c’è dentro</b> تشيله، و<b>Aggiungi</b> تزوّد مكوّن أو ملاحظة زي "ben cotta"، و<b>Impasto</b> لنوع العجينة، و<b>Mozzarella</b> عادية أو senza lattosio.',
    'اختار <b>Normale</b> أو <b>Baby</b> أو <b>Maxi</b>، وحدد الكمية، واضغط <b>Aggiungi</b>.',
    'زرار <b>+</b> جنب البيتزا بيضيفها بسرعة من غير تخصيص، و<b>−</b> بيشيلها.',
    'جوه البيتزا، <b>Bibita e patatine</b> بتضيف مشروب وبطاطس بزيادة '+G_MENU+' (للحجم Normale بس).',
@@ -1766,7 +1781,7 @@ it:{
  secs:[
   {h:'🛒 Ordinare online', ol:[
    'Scegli la categoria in alto (Pizze, Calzoni, ...).',
-   'Tocca la pizza per aprirla: un tocco su un ingrediente in <b>Cosa c’è dentro</b> lo toglie, <b>Aggiungi</b> mette un ingrediente o una nota (es. ben cotta), <b>Impasto</b> cambia l’impasto.',
+   'Tocca la pizza per aprirla: un tocco su un ingrediente in <b>Cosa c’è dentro</b> lo toglie, <b>Aggiungi</b> mette un ingrediente o una nota (es. ben cotta), <b>Impasto</b> cambia l’impasto, <b>Mozzarella</b> la mette normale o senza lattosio.',
    'Scegli <b>Normale</b>, <b>Baby</b> o <b>Maxi</b>, imposta la quantità e tocca <b>Aggiungi</b>.',
    'Il pulsante <b>+</b> accanto alla pizza aggiunge subito la pizza senza personalizzarla, <b>−</b> la toglie.',
    'Dentro la pizza, <b>Bibita e patatine</b> aggiunge il menu con +'+G_MENU+' (solo formato Normale).',
