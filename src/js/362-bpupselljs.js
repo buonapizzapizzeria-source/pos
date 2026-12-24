@@ -85,21 +85,23 @@
   var c = document.createElement('div'); c.id = 'bpUpCfg'; c.className = 'bp-set-card'; c.setAttribute('data-noar', '1'); c.dir = 'rtl';
   host.insertBefore(c, host.firstChild); draw(c);
  }
- function draw(c, form){
+ function LU(a, b){ return window.bpL ? bpL(a, b) : a; }
+ document.addEventListener('bplang', function(){ var c = document.getElementById('bpUpCfg'); if(c) draw(c); });
+ function draw(c, form){ c.dir = LU('ltr', 'rtl');
   var u = U(), rules = Array.isArray(u.rules) ? u.rules : [], names = menu().map(function(p){ return p.name; }).sort();
-  var h = '<b style="display:block;font-size:17px">💡 اقتراحات البيع · Suggerimenti di vendita</b>' +
-   '<div class="up-note">بعد ما الكاشير يضيف صنف، بيظهر تحت السلة اقتراح (لحد 3 أزرار) بلمسة واحدة. كله مقفول لحد ما تشغّله.</div>' +
-   '<button type="button" class="secondary" data-a="on">' + (u.on ? '✅ شغّال' : '⛔ مقفول') + ' · دوس للتبديل</button>';
+  var h = '<b style="display:block;font-size:17px">💡 ' + LU('Suggerimenti di vendita', 'اقتراحات البيع') + '</b>' +
+   '<div class="up-note">' + LU('Quando il cassiere aggiunge un prodotto, sotto il carrello compaiono fino a 3 proposte da aggiungere con un tocco.', 'بعد ما الكاشير يضيف صنف، بيظهر تحت السلة اقتراح (لحد 3 زراير) بدوسة واحدة.') + '</div>' +
+   '<button type="button" class="secondary" data-a="on">' + (u.on ? '✅ ' + LU('Accesi, tocca per spegnere', 'شغّالة، دوس تقفلها') : '⛔ ' + LU('Spenti, tocca per accendere', 'مقفولة، دوس تشغّلها')) + '</button>';
   h += rules.map(function(r, i){
-   return '<div class="up-rule' + (r.on === false ? ' off' : '') + '"><span>' + (r.kind === 'prod' ? '🍕 ' : '🗂️ ') + X(r.value) + ' ← ' + X((r.suggest || []).join(' · ')) + '</span><button type="button" class="secondary" data-a="tg" data-i="' + i + '">' + (r.on === false ? 'تشغيل' : 'إيقاف') + '</button><button type="button" class="secondary" data-a="rm" data-i="' + i + '">🗑️</button></div>';
-  }).join('') || '<div class="up-note">مفيش قواعد لسه.</div>';
+   return '<div class="up-rule' + (r.on === false ? ' off' : '') + '"><span>' + (r.kind === 'prod' ? '🍕 ' : '🗂️ ') + X(r.value) + LU(' → ', ' ← ') + X((r.suggest || []).join(' · ')) + '</span><button type="button" class="secondary" data-a="tg" data-i="' + i + '">' + (r.on === false ? LU('Accendi', 'شغّل') : LU('Spegni', 'اقفل')) + '</button><button type="button" class="secondary" data-a="rm" data-i="' + i + '">🗑️</button></div>';
+  }).join('') || '<div class="up-note">' + LU('Ancora nessuna regola.', 'مفيش قواعد لسه.') + '</div>';
   if(form){
-   h += '<div class="up-form"><label>لو في السلة<select data-f="kind"><option value="cat">قسم</option><option value="prod">صنف</option></select></label>' +
-    '<label>القسم / الصنف<select data-f="val">' + opts(form.kind === 'prod' ? names : cats(), form.val) + '</select></label>' +
-    [1, 2, 3].map(function(n){ return '<label>اقتراح ' + n + '<select data-f="s' + n + '"><option value="">—</option>' + opts(names, form['s' + n]) + '</select></label>'; }).join('') +
-    '<button type="button" data-a="ok">حفظ القاعدة</button><button type="button" class="secondary" data-a="no">إلغاء</button></div>';
+   h += '<div class="up-form"><label>' + LU('Se nel carrello c’è', 'لو في السلة') + '<select data-f="kind"><option value="cat">' + LU('Categoria', 'قسم') + '</option><option value="prod">' + LU('Prodotto', 'صنف') + '</option></select></label>' +
+    '<label>' + LU('Categoria o prodotto', 'القسم أو الصنف') + '<select data-f="val">' + opts(form.kind === 'prod' ? names : cats(), form.val) + '</select></label>' +
+    [1, 2, 3].map(function(n){ return '<label>' + LU('Proposta', 'اقتراح') + ' ' + n + '<select data-f="s' + n + '"><option value="">—</option>' + opts(names, form['s' + n]) + '</select></label>'; }).join('') +
+    '<button type="button" data-a="ok">' + LU('Salva la regola', 'احفظ القاعدة') + '</button><button type="button" class="secondary" data-a="no">' + LU('Annulla', 'إلغاء') + '</button></div>';
   } else {
-   h += '<button type="button" data-a="new">＋ قاعدة جديدة</button><button type="button" class="secondary" data-a="rec">✨ قواعد مقترحة (كباب/بيتزا/مقليات)</button>';
+   h += '<button type="button" data-a="new">＋ ' + LU('Nuova regola', 'قاعدة جديدة') + '</button><button type="button" class="secondary" data-a="rec">✨ ' + LU('Regole consigliate (kebab, pizza, fritti)', 'قواعد مقترحة (كباب وبيتزا ومقلي)') + '</button>';
   }
   c.innerHTML = h;
   c.onclick = function(e){
@@ -107,13 +109,13 @@
    var a = b.getAttribute('data-a'), i = +b.getAttribute('data-i'), uu = U(); uu = {on: !!uu.on, rules: (uu.rules || []).slice()};
    if(a === 'on'){ uu.on = !uu.on; save(uu); draw(c); }
    else if(a === 'tg'){ uu.rules[i] = Object.assign({}, uu.rules[i], {on: uu.rules[i].on === false}); save(uu); draw(c); }
-   else if(a === 'rm'){ if(confirm('مسح القاعدة دي؟')){ uu.rules.splice(i, 1); save(uu); draw(c); } }
+   else if(a === 'rm'){ if(confirm(LU('Eliminare questa regola?', 'تمسح القاعدة دي؟'))){ uu.rules.splice(i, 1); save(uu); draw(c); } }
    else if(a === 'new'){ draw(c, {kind: 'cat', val: cats()[0] || ''}); }
    else if(a === 'no'){ draw(c); }
-   else if(a === 'rec'){ var rr = recommended(); if(!rr.length){ alert('ما لقيتش أقسام/أصناف مناسبة في المنيو'); return; } uu.rules = uu.rules.concat(rr); save(uu); draw(c); }
+   else if(a === 'rec'){ var rr = recommended(); if(!rr.length){ alert(LU('Nel menu non ho trovato prodotti adatti', 'ما لقيتش أصناف مناسبة في المنيو')); return; } uu.rules = uu.rules.concat(rr); save(uu); draw(c); }
    else if(a === 'ok'){
     var g = function(k){ var s = c.querySelector('[data-f="' + k + '"]'); return s ? s.value : ''; };
-    var sug = [g('s1'), g('s2'), g('s3')].filter(Boolean); if(!g('val') || !sug.length){ alert('اختار القسم/الصنف واقتراح واحد على الأقل'); return; }
+    var sug = [g('s1'), g('s2'), g('s3')].filter(Boolean); if(!g('val') || !sug.length){ alert(LU('Scegli la categoria o il prodotto e almeno una proposta', 'اختار القسم أو الصنف، واقتراح واحد على الأقل')); return; }
     uu.rules.push({id: 'r' + Date.now(), on: true, kind: g('kind'), value: g('val'), suggest: sug}); save(uu); draw(c);
    }
   };

@@ -115,7 +115,7 @@
  function mount(){
   document.querySelectorAll('#settingsTab .bp-set-card').forEach(function(c){
    if(c.querySelector(':scope>.bp-rm'))return;
-   var b=document.createElement('button');b.type='button';b.className='bp-rm';b.innerHTML='📖 Readme';b.title=window.bpL?bpL('Guida di questa sezione','دليل استخدام القسم'):'Guida';
+   var b=document.createElement('button');b.type='button';b.className='bp-rm';b.innerHTML='📖 '+(window.bpL?bpL('Spiegazione','الشرح'):'Spiegazione');b.title=window.bpL?bpL('Guida di questa sezione','دليل استخدام القسم'):'Guida';
    b.onclick=function(e){e.stopPropagation();open(c);};
    c.insertBefore(b,c.firstChild);
   });

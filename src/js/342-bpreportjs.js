@@ -596,15 +596,16 @@
   return {name:name, day:cur.day, rate:rateOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
    bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn), adv:sum(led, function(r){ return r.paid; })};
  }
+ function LW(a, b){ return window.BPAR && BPAR.isOn() ? b : a; }
  function askWage(I, amt, hourly){
   return new Promise(function(done){
    var rate = hourly ? amt : I.rate;
-   var o = document.createElement('div'); o.id = 'bpWage'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
+   var o = document.createElement('div'); o.id = 'bpWage'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', LW('ltr', 'rtl'));
    o.innerHTML = '<div class="in"><h3>👷 ' + esc(I.name) + ' <small>' + esc(I.day.slice(8) + '/' + I.day.slice(5, 7)) + '</small></h3>' +
-    (I.has ? '<p class="ok">✅ يومية اليوم ده متسجلة: ' + I.earned + ' €' + (I.taken ? ' · أخد منها قبل كده ' + I.taken + ' €' : '') + '</p>'
-           : '<label class="row"><span><input type="checkbox" data-on checked> يومية النهارده</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
-    '<label class="row"><span>بياخد دلوقتي</span><input type="number" inputmode="decimal" step="any" data-a value="' + amt + '"> €</label>' +
-    '<div class="sum" data-s></div><div class="bt"><button type="button" data-no>إلغاء</button><button type="button" data-yes>✔ تأكيد السحب</button></div></div>';
+    (I.has ? '<p class="ok">✅ ' + LW('Giornata già segnata: ', 'يومية اليوم ده متسجلة: ') + I.earned + ' €' + (I.taken ? LW(' · già presi ', ' · أخد منها قبل كده ') + I.taken + ' €' : '') + '</p>'
+           : '<label class="row"><span><input type="checkbox" data-on checked> ' + LW('Giornata di oggi', 'يومية النهارده') + '</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
+    '<label class="row"><span>' + LW('Prende adesso', 'بياخد دلوقتي') + '</span><input type="number" inputmode="decimal" step="any" data-a value="' + amt + '"> €</label>' +
+    '<div class="sum" data-s></div><div class="bt"><button type="button" data-no>' + LW('Annulla', 'إلغاء') + '</button><button type="button" data-yes>✔ ' + LW('Conferma', 'تأكيد السحب') + '</button></div></div>';
    document.body.appendChild(o);
    var q = function(s){ return o.querySelector(s); };
    var val = function(){
@@ -613,17 +614,17 @@
    };
    var upd = function(){
     var v = val(), today = I.has ? I.earned : v.en, due = Math.max(0, r2(today - I.taken)), old = Math.max(0, r2(v.amt - due)), rest = Math.max(0, r2(due - v.amt)), after = r2(I.bal + v.en - v.amt);
-    var h = '<div><span>من يومية النهارده</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
-    if(old) h += '<div><span>من الأيام القديمة</span><b>' + old + ' €</b></div>';
-    if(rest) h += '<div><span>فاضل من النهارده</span><b>' + rest + ' €</b></div>';
-    var days = r2(after - I.adv), d = daysTxt(Math.abs(days), I.rate);
-    h += '<div class="tot"><span>' + (days < 0 ? '🔴 أخد مقدم' : '🟢 أيام باقية له') + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
-    if(I.adv) h += '<div><span>' + (I.adv > 0 ? 'سلفة له (لوحدها)' : 'سلفة عليه (لوحدها)') + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>الإجمالي</span><b>' + (after < 0 ? 'عليه ' : 'له ') + Math.abs(after) + ' €</b></div>';
+    var h = '<div><span>' + LW('Dalla giornata di oggi', 'من يومية النهارده') + '</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
+    if(old) h += '<div><span>' + LW('Dai giorni passati', 'من الأيام القديمة') + '</span><b>' + old + ' €</b></div>';
+    if(rest) h += '<div><span>' + LW('Resta di oggi', 'فاضل من النهارده') + '</span><b>' + rest + ' €</b></div>';
+    var days = r2(after - I.adv), d = daysTxt(Math.abs(days), I.rate, LW(true, false));
+    h += '<div class="tot"><span>' + (days < 0 ? '🔴 ' + LW('Ha preso in anticipo', 'أخد مقدم') : '🟢 ' + LW('Giorni ancora da avere', 'أيام باقية له')) + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
+    if(I.adv) h += '<div><span>' + (I.adv > 0 ? LW('Prestito da ridargli', 'سلفة له (لوحدها)') : LW('Prestito da restituire', 'سلفة عليه (لوحدها)')) + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>' + LW('Totale', 'الإجمالي') + '</span><b>' + (after < 0 ? LW('deve ', 'عليه ') : LW('ha da avere ', 'له ')) + Math.abs(after) + ' €</b></div>';
     q('[data-s]').innerHTML = h;
     /* b38.230: صفر + يومية متعلّمة = تتسجل «له» من غير أي حركة درج */
     var only = v.amt === 0 && v.en > 0;
     q('[data-yes]').disabled = !(v.amt > 0 || only);
-    q('[data-yes]').textContent = only ? '✔ سجّل اليومية بس' : '✔ تأكيد السحب';
+    q('[data-yes]').textContent = only ? '✔ ' + LW('Segna solo la giornata', 'سجّل اليومية بس') : '✔ ' + LW('Conferma', 'تأكيد السحب');
    };
    o.addEventListener('input', upd); o.addEventListener('change', upd);
    o.addEventListener('click', function(e){
