@@ -500,7 +500,10 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  F.manual = false; F.total = ''; drawP(); return true;
  }
  /* ---------- API pubblica ---------- */
- window.bp36 = { isIva: isIva,
+ function purGet(id){ return purLive().filter(function(x){ return x.id === id; })[0]; }
+ window.bp36 = { isIva: isIva, catOf: catOf, payOf: payOf, canBuy: isMgr,
+ payPur: function(id, how){ var p = purGet(id); if(!p || !isMgr()) return false; p.pay = how; p.paid = how !== 'credito'; p.paidOn = p.paid ? today() : null; upsert(p); renderPurchases(); return true; },
+ delPur: async function(id){ var p = purGet(id); if(!p || !isMgr()) return false; await revertInv(p); p._del = true; upsert(p); renderPurchases(); return true; },
  sortMenu: sortMenu, openOrder: openOrd, openGusti: openG, startGusti: startG, editGusti: openGEdit, renderPurchases: function(){ var t = ensureTab(); if(t){ t.setAttribute('data-force', '1'); renderPurchases(); t.removeAttribute('data-force'); } },
  openForm: openForm, fillScan: fillScan, saveScan: saveScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,

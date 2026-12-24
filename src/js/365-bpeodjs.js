@@ -24,8 +24,10 @@
  function st(o){ try{ return normStatus(o.status); }catch(e){ return String(o.status || ''); } }
  function num(v){ var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
  function r1(n){ return Math.round(n * 10) / 10; }
+ function L(a, b){ return window.bpL ? bpL(a, b) : a; }
+ var WDA = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
  function isGlu(i){ return /^senza glutine$/i.test(String(i.name || '').trim()); }
- function doughItems(){ return inv().filter(function(i){ return /^impasto\b/i.test(String(i.name || '')) || isGlu(i); }); }
+ function doughItems(){ return inv().filter(function(i){ return /^impasto\b/i.test(String(i.name || '')) || isGlu(i); }).sort(function(a, b){ var f = function(x){ return /pizza/i.test(x.name) ? 0 : /integral/i.test(x.name) ? 2 : 1; }; return f(a) - f(b); }); }
  function closings(){ var c = cfg(); return c.closings && typeof c.closings === 'object' ? c.closings : {}; }
  function prevClosing(day){ var C = closings(), ks = Object.keys(C).filter(function(k){ return k < day; }).sort(); return ks.length ? C[ks[ks.length - 1]] : null; }
  function isPartial(rec){ return !!(rec && rec.partial); }
@@ -107,8 +109,8 @@
   h += '<div class="eo-r"><span>Previsti dalle vendite</span><b>' + r1(sold) + '</b></div>';
   var cls = Math.abs(diff) < 0.5 ? 'ok' : diff < 0 ? 'bad' : 'warn';
   h += '<div class="eo-d ' + cls + '">' + (Math.abs(diff) < 0.5 ? '✅ Tutto torna' : diff < 0 ? '🔻 Mancano ' + r1(-diff) + ' panetti (scarto, bruciati o non registrati)' : '🔺 Ne hai ' + r1(diff) + ' in più del previsto (vendite non registrate?)') + '</div>';
-  if(tm != null){ var want = Math.ceil(tm * 1.1), more = Math.max(0, want - num(v.left)); h += '<div class="eo-tip">💡 Domani impasta circa <b>' + more + '</b> panetti <small>(servono ~' + want + ' = media ' + (tomorrow.same ? 'dei ' + tomorrow.n + ' ' + tomorrow.day + ' passati' : 'ultimi giorni') + ' ' + r1(tm) + ' +10% − rimasti ' + r1(num(v.left)) + ')</small></div>'; }
-  var w0 = week(k, 0), w1 = week(k, 1); if(w0 || w1){ h += '<div class="eo-tip">📅 Settimana (lun→dom): ' + (w0 ? 'impastati <b>' + r1(w0.kn) + '</b> · consumati <b>' + r1(w0.so) + '</b>' : '—') + (w1 ? ' <small>(scorsa: ' + r1(w1.kn) + ' / ' + r1(w1.so) + ')</small>' : '') + '</div>'; }
+  if(tm != null){ var want = Math.ceil(tm * 1.1), more = Math.max(0, want - num(v.left)); h += '<div class="eo-tip">💡 Domani impasta circa <b>' + more + '</b> panetti <small data-noar="1">(' + L('servono ~' + want + ' = media ' + (tomorrow.same ? 'dei ' + tomorrow.n + ' ' + tomorrow.day + ' passati' : 'ultimi giorni') + ' ' + r1(tm) + ' +10% − rimasti ' + r1(num(v.left)), 'محتاج حوالي ' + want + ': متوسط ' + (tomorrow.same ? 'آخر ' + tomorrow.n + ' مرات ' + WDA[WDN.indexOf(tomorrow.day)] : 'آخر كام يوم') + ' ' + r1(tm) + ' وزيادة 10%، ناقص الفاضل ' + r1(num(v.left))) + ')</small></div>'; }
+  var w0 = week(k, 0), w1 = week(k, 1); if(w0 || w1){ h += '<div class="eo-tip" data-noar="1">📅 ' + L('Settimana (lun→dom): ', 'الأسبوع ده: ') + (w0 ? L('impastati', 'اتعجن') + ' <b>' + r1(w0.kn) + '</b> · ' + L('consumati', 'اتستهلك') + ' <b>' + r1(w0.so) + '</b>' : '—') + (w1 ? ' <small>(' + L('scorsa', 'اللي فات') + ': ' + r1(w1.kn) + ' / ' + r1(w1.so) + ')</small>' : '') + '</div>'; }
   return h;
  }
  function paintRes(){ [].forEach.call(document.querySelectorAll('#' + ID + ' [data-res]'), function(el){ el.innerHTML = resultFor(el.getAttribute('data-res')); }); }

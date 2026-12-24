@@ -118,5 +118,11 @@
   if(t.firstChild !== b) t.insertBefore(b, t.firstChild);
  }
  setInterval(function(){ if(!D.hidden) mount(); }, 1200);
- window.bpConta = {open: open, close: close};
+ /* b38.466: usato anche dalla scheda articolo (412): stesso salvataggio, stesso storico */
+ async function saveOne(x, v){
+  var old = Number(x.stock) || 0, ok = false; try{ ok = await bpInvApi.count(x.id, v); }catch(e){ console.warn('[bp] conta', e); } if(!ok) return false;
+  try{ var r = await sb.from('stock_counts').insert({counted_at: new Date().toISOString(), item_id: x.id, item_name: x.name, unit: x.unit, theoretical: old, counted: v, diff: r3(v - old), unit_cost: x.unit_cost == null ? null : x.unit_cost}); if(r && r.error) console.warn('[bp] conta: storico', r.error.message); }catch(e){}
+  return true;
+ }
+ window.bpConta = {open: open, close: close, cat: cat, CAT: CAT, unit: un, saveOne: saveOne};
 })();
