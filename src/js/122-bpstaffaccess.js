@@ -166,6 +166,7 @@
     .then(function(r){ if(r && !r.error && r.data) staff = r.data.filter(function(x){ return x.role !== 'manager'; }).map(function(x){ return x.email; }); draw(); });
   }
  }
+ window.bpAccPanel = openPanel;
  function addBtn(){
   var bar = document.getElementById('userBar'); if(!bar) return;
   if(document.getElementById('bpAccBtn')) return;
@@ -173,7 +174,7 @@
   b.id = 'bpAccBtn'; b.type = 'button'; b.className = 'secondary btn-sm';
   b.innerHTML = '🛡️'; b.title = 'Accessi staff · صلاحيات الحسابات';
   b.onclick = function(){
-   if(window.BP_ROLE === 'manager'){ openPanel(); return; }
+   if(window.BP_ROLE === 'manager'){ if(window.bpAccessi) bpAccessi.open(); else openPanel(); return; } /* b38.476 */
    /* مش manager — طلب PIN */
    var pin = prompt('🔐 PIN المدير · PIN responsabile:');
    if(pin === null) return;

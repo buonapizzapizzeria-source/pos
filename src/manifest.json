@@ -3061,7 +3061,8 @@
     "css/419-bpordinicss.css",
     "css/420-bpreclamicss.css",
     "css/421-bpreport2css.css",
-    "css/422-bpadessocss.css"
+    "css/422-bpadessocss.css",
+    "css/423-bpaccessicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3175,6 +3176,7 @@
     "js/419-bpordini.js",
     "js/421-bpreport2.js",
     "js/422-bpadesso.js",
+    "js/423-bpaccessi.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],
