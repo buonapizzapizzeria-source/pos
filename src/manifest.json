@@ -3054,7 +3054,8 @@
     "css/410-bpstoricocss.css",
     "css/412-bpmagazcss.css",
     "css/413-bpclienticss.css",
-    "css/414-bpavvisicss.css"
+    "css/414-bpavvisicss.css",
+    "css/415-bpinfornatacss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3162,6 +3163,8 @@
     "js/412-bpmagaz.js",
     "js/413-bpclienti.js",
     "js/414-bpavvisi.js",
+    "js/415-bpinfornata.js",
+    "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],
    "open": "<script id=\"bpCustomerDisplayJs\">",

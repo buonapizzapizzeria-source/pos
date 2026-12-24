@@ -1,6 +1,6 @@
 /* b38.467 · Clienti = rubrica */
 #loyaltyTab.cl-on>:not(#bpCl){display:none!important}#bpCl{padding:6px 0 calc(150px + env(safe-area-inset-bottom,0px))}
-#bpClO{position:fixed;inset:0;z-index:99940;background:#f4ecdb;overflow-y:auto;overscroll-behavior:contain}#bpClO.pik{z-index:2147483600}#bpClO>div{max-width:1100px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(40px + env(safe-area-inset-bottom,0px))}
+#bpClO{position:fixed;inset:0;z-index:99940;background:#f4ecdb;overflow-y:auto;overscroll-behavior:contain}#bpClO.pik{z-index:2147483600}#bpClO>div{max-width:1100px;margin:0 auto;padding:calc(10px + max(env(safe-area-inset-top,0px),var(--bp-safe-top,0px))) 12px calc(40px + env(safe-area-inset-bottom,0px))}
 .cbx{color:#21140a}html body .cbx button:not(#_){box-shadow:none!important;margin:0;min-height:0;font-family:inherit;text-shadow:none}
 .cb-h{display:flex;align-items:center;gap:7px}.cb-h>b{flex:1;font-size:22px;font-weight:800;min-width:0;white-space:nowrap}.cb-h small{font-size:15px;font-weight:700;color:#7a6342}
 html body .cb-h button:not(#_){height:50px;border-radius:16px!important;font-size:17px!important;font-weight:800;border:1.5px solid #e6dac0!important;background:#fff!important;color:#21140a!important}html body .cb-h .nw:not(#_){padding:0 16px!important;background:#1c7a3e!important;border-color:#1c7a3e!important;color:#fff!important}html body .cb-h .ib:not(#_){width:50px;padding:0!important;font-size:20px!important}

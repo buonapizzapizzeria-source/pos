@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b460'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b468'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -118,12 +118,16 @@
   $('drTools').insertAdjacentElement('afterend',box); custPaint();
  }
  function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); drLabels(); if(on&&$('drCustBox')) $('drCustBox').remove(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
+ /* b38.468: si apre subito la mappa scelta (Google/Mapbox). La mappa 2D gratuita si disegna solo se quella non parte */
+ function glOk(){ if(glOk.v==null) try{ var c=document.createElement('canvas'); glOk.v=!!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ glOk.v=false; } return glOk.v; }
+ function cover(mb){ if(mb.querySelector('.dr-wait')) return; var d=document.createElement('div'); d.className='dr-wait'; d.setAttribute('data-noar','1'); d.style.cssText='position:absolute;inset:0;z-index:900;display:grid;place-items:center;background:#e9e3d3;color:#5b4522;font:800 18px system-ui;border-radius:inherit'; d.textContent='🗺️ '+LL('Apro la mappa…','بفتح الخريطة…'); mb.appendChild(d); setTimeout(uncover,15000); }
+ function uncover(){ var d=document.querySelector('#drMap .dr-wait'); if(!d) return; d.remove(); if(!tl&&map&&!(window.BPMap3D&&BPMap3D.isOpen())) tiles(map); }
  function auto3d(){
   if(a3dBusy||!lastList.length||Date.now()<a3dBlock||(window.BPMap3D&&BPMap3D.isOpen())) return;
   var mb=$('drMap'); if(!mb||mb.offsetParent===null) return;
   a3dBusy=true; var dg=$('drDiag');
-  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:mb,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng]}); })
-   .then(function(){ send3d(); }).catch(function(e){ a3dBlock=Date.now()+30000; if(dg) dg.textContent='3D non disponibile: '+(e&&e.message||'errore'); }).then(function(){ a3dBusy=false; });
+  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:mb,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng],onShow:uncover}); })
+   .then(function(){ send3d(); }).catch(function(e){ a3dBlock=Date.now()+30000; uncover(); if(dg) dg.textContent='3D non disponibile: '+(e&&e.message||'errore'); }).then(function(){ a3dBusy=false; });
  }
  function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=(l?'🌙':'☀️')+' <span></span>'; drLabels(); }
  /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
@@ -564,7 +568,7 @@
   var mb=$('drMap'); if(!mb) return;
   if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tl=null; if(Date.now()<a3dBlock||!glOk()) tiles(map); else cover(mb); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
    map.on('dragstart',setFree); map.on('dragend',endFree); mb.addEventListener('wheel',function(){ setFree(); endFree(); },{passive:true}); mb.addEventListener('touchstart',setFree,{passive:true}); mb.addEventListener('touchend',function(e){ if(!e.touches.length) endFree(); },{passive:true}); mb.addEventListener('touchcancel',endFree,{passive:true});
    var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drCust">👥 <span></span></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
    $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider({free:'mapbox',mapbox:'google',google:'free'}[BPMap3D.providerName()]); setTimeout(updProv,1500); }; $('drCust').onclick=custMap; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
@@ -586,6 +590,7 @@
  window.__bpDrRender=function(){ drOrd(true); };
  function render(){
   var t=ensure(); if(!t) return;
+  if(!t.__warm&&t.offsetParent!==null){ t.__warm=1; bp3dLoad().then(function(){ if(BPMap3D.warm) BPMap3D.warm(); }).catch(function(){}); }
   var now=Date.now();
   var list=DATA.filter(function(d){ return d.active && d.lat!=null && d.lng!=null && now-new Date(d.updated_at).getTime()<GONE; });
   var lb=$('drList');
