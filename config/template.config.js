@@ -35,7 +35,7 @@
   var authProvider = null;
   // قوايم عناصرها objects (مش نصوص): المسار ← الحقول المسموحة وطولها
   // b38.447: عناصر طويلة (JSON تصميم الوصل): كانت بتتقص على 120 حرف بعد إعادة الفتح فيرجع الشكل الكلاسيك
-  var LONG_LISTS = { 'ops.receiptDesign': 30000, 'ops.receiptSaved': 30000 };
+  var LONG_LISTS = { 'ops.receiptDesign': 30000, 'ops.receiptSaved': 30000, 'ops.receiptUno': 3000 };
   var OBJ_LISTS = { 'voice.custom': { id: 40, phrase: 200, kind: 20, value: 120, note: 200 } };
 
   var DEFAULTS = {
@@ -76,6 +76,7 @@
       receiptQr: true,              // b38.43: QR خرائط جوه إيصال التوصيل (false = بدون)
       receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'ibrido1' (هجين نص) · 'ibrido2' (هجين بخط القلم) · 'legacy' (القديم)
       receiptDesign: [],            // b38.432: تصميم الوصل الشخصي (receiptStyle: 'custom'): عنصر واحد = JSON من «مصمّم الوصل»
+      receiptUno: [],               // b38.512: خيارات الإيصال الجديد (receiptStyle: 'uno'): عنصر واحد = JSON من شاشة «الإيصال الجديد»
       receiptSaved: [],             // b38.432: تصميمات محفوظة بالاسم (كل عنصر JSON)
       forno: '',                    // b38.493: أفران الفرع (JSON): {cap: بيتزا في الفرن، q1/q2: بيتزا في الربع ساعة بفرن/بفرنين، two: {days:[0..6], from:'18:00', to:''}}، فاضي = الافتراضي
       drvSettledUntil: '',          // b38.485: كاش السواقين قبل الوقت ده محسوب متورّد (ISO)، فاضي = من غير

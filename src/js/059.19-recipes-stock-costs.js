@@ -89,7 +89,7 @@
  function applyMods(loc, m, size, mods, f, whole){
  if(!window.bpIngMap || !mods.length) return; var ctx = sandwich(m) ? 's' : 'p';
  mods.forEach(function(x){
- if(whole && x.s && /^patatine( fritte)?$/i.test(x.n)) return; /* «+ Patatine» = porzione di patatine, contata sotto */
+ if(whole === 2 && x.s && /^patatine( fritte)?$/i.test(x.n)) return; /* menu (+ Bibita + Patatine) = porzione a parte, contata sotto; da sola e' una manciata sopra la pizza o dentro il panino (b38.512) */
  var w = x.n.replace(/^pom$/i, 'pomodoro').replace(/^parmigiano.*/i, 'grana'), k = bpIngMap.key(w, ctx), inv = k ? bpIngMap.inv(k) : null; if(!inv) return;
  var id = inv.id, had = loc[id] || 0;
  if(!x.s){ delete loc[id]; return; } /* «+ senza lattosio, senza Mozzarella» = scambio: quella senza lattosio resta */
@@ -129,13 +129,13 @@
  if(rep){ loc[rep.id] = (loc[rep.id] || 0) + (raw ? raw : toInv(l.a, l.u, rep.unit)) * lf; return; }
  loc[l.inv] = (loc[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * lf;
  });
- applyMods(loc, m, rsz, parts ? modList((parts.m[gi] || []).map(function(x){ return x.trim().replace(/^\+\s*/, '+ '); })).concat(wm) : wm, f * (isBaby ? babyRatio() : 1), !parts);
+ applyMods(loc, m, rsz, parts ? modList((parts.m[gi] || []).map(function(x){ return x.trim().replace(/^\+\s*/, '+ '); })).concat(wm) : wm, f * (isBaby ? babyRatio() : 1), parts ? 0 : cmb || /\+\s*bibita/i.test(it.product_name) ? 2 : 1);
  Object.keys(loc).forEach(function(k){ if(loc[k] > 0) map[k] = (map[k] || 0) + loc[k] * q; });
  });
  /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
  var cn2 = String(it.product_name || '');
  if(!gD && (cmb ? !/senza\s+bibita/i.test(cn2) : /\+\s*bibita/i.test(cn2))){ var dn2 = window.bpMenuDrink ? bpMenuDrink(cn2) : '', dv2 = (dn2 && !/^coca$/i.test(dn2)) ? drinkStock(dn2) : invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
- if(!gF && (cmb || /\+\s*patatine/i.test(cn2)) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
+ if(!gF && (cmb || (/\+\s*patatine/i.test(cn2) && /\+\s*bibita/i.test(cn2))) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
