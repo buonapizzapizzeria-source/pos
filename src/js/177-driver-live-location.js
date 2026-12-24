@@ -16,7 +16,7 @@
  function role(){ try{ return BP_ROLE; }catch(e){ return ''; } }
  function cl(){ try{ return sb; }catch(e){ return null; } }
  function appOn(){ var a=$('app'); return !!a && !a.classList.contains('hidden'); }
- function ago(ms){ var s=Math.max(0,Math.round(ms/1000)); return s<60 ? s+' s' : Math.round(s/60)+' min'; }
+ function ago(ms){ var s=Math.max(0,Math.round(ms/1000)); return s<60 ? s+LL(' s',' ثانية') : s<5400 ? Math.round(s/60)+LL(' min',' دقيقة') : Math.round(s/3600)+LL(' h',' ساعة'); }
 
  /* ---------- Leaflet caricato solo quando serve (non pesa all'avvio) ---------- */
  var lfP=null;
@@ -201,7 +201,7 @@
  function paint(){
   if(!box) return;
   box.classList.toggle('live',sharing);
-  btnEl.textContent = sharing ? '🟢 Sto condividendo la mia posizione · ferma' : '📡 Condividi la mia posizione';
+  btnEl.textContent = sharing ? LL('🟢 La mia posizione è visibile · ferma','🟢 مكاني ظاهر · وقّف') : LL('📡 Condividi la mia posizione','📡 شارك مكاني');
  }
  /* b38.381: filtro GPS (Kalman) + aggancio alla strada (OSRM nearest): il motorino sta sulla carreggiata, senza saltelli dentro i palazzi */
  var KF=null, snapLast=null, snapBusy=false, snapAt=0, hdLast=null;
@@ -248,9 +248,9 @@
    row.lat=la; row.lng=ln; row.accuracy=cc.accuracy; row.heading=hd; row.speed=cc.speed; }
   try{
    var r=await c.from('driver_locations').upsert(row,{onConflict:'email'});
-   if(r&&r.error){ setMsg('⚠️ '+(r.error.message||'errore invio posizione')); return false; }
+   if(r&&r.error){ setMsg('⚠️ '+LL('Posizione non inviata','المكان ما اتبعتش')+(r.error.message?': '+r.error.message:'')); return false; }
    lastSent=Date.now(); return true;
-  }catch(e){ setMsg('⚠️ Offline: riprovo…'); return false; }
+  }catch(e){ setMsg(LL('⚠️ Offline: riprovo…','⚠️ مفيش نت: بجرّب تاني…')); return false; }
  }
  async function getWake(){ try{ if(navigator.wakeLock && !wake){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',function(){ wake=null; }); } }catch(e){} }
  function relWake(){ try{ if(wake){ wake.release(); wake=null; } }catch(e){} }
@@ -263,23 +263,23 @@
    if(Date.now()-lastSent<900) return;
    /* b38.460 · batteria: fermo (semaforo, locale) = un invio ogni 8 s; appena si muove torna 1 al secondo */
    var cc=pos.coords, me=[cc.latitude,cc.longitude]; if(sentAt&&mdist(sentAt,me)<4&&!(cc.speed>.6)&&Date.now()-lastSent<8000) return; sentAt=me;
-   push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
+   push(pos,true).then(function(ok){ if(ok) setMsg(LL('📡 Inviata alle ','📡 اتبعت الساعة ')+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
-   if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
-   else setMsg('⚠️ Segnale GPS debole…');
+   if(err && err.code===1){ setMsg(LL('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser','⚠️ إذن المكان مقفول: افتحه من إعدادات المتصفح')); stop(true); }
+   else setMsg(LL('⚠️ Segnale GPS debole…','⚠️ إشارة GPS ضعيفة…'));
   },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
  }
  function start(){
   if(sharing) return;
-  if(!navigator.geolocation){ setMsg('GPS non disponibile su questo dispositivo'); return; }
+  if(!navigator.geolocation){ setMsg(LL('GPS non disponibile su questo dispositivo','الجهاز ده مفيهوش GPS')); return; }
   sharing=true; try{ localStorage.setItem(LKEY,'1'); }catch(e){}
   /* b38.430: dentro l'app Android la posizione la manda il servizio nativo, anche con Google Maps davanti */
-  if(window.BPNative){ getWake(); paint(); setMsg('Attivazione GPS…'); bpNativeTrack(true).then(function(ok){ if(!ok) setMsg('⚠️ App: accedi di nuovo e riprova'); }); return; }
+  if(window.BPNative){ getWake(); paint(); setMsg(LL('Attivazione GPS…','بشغّل الـGPS…')); bpNativeTrack(true).then(function(ok){ if(!ok) setMsg(LL('⚠️ App: accedi di nuovo e riprova','⚠️ ادخل بحسابك تاني وجرّب')); }); return; }
   watchGps();
   /* se l'autista sta fermo il GPS non scatta: rinvio periodico dell'ultima posizione */
   hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>8000) push(lastPos,true); },3000);
   window.__bpDrvResume=function(){ if(!sharing) return; getWake(); watchGps(); if(lastPos) push(lastPos,true); };
-  getWake(); paint(); setMsg('Attivazione GPS…');
+  getWake(); paint(); setMsg(LL('Attivazione GPS…','بشغّل الـGPS…'));
  }
  function stop(silent){
   if(!sharing && !silent) return;
@@ -301,7 +301,7 @@
   box.appendChild(msgEl); box.appendChild(btnEl); document.body.appendChild(box); paint();
  }
  var hiddenAt=0;
- window.__bpAppLoc=function(ok,msg){ if(sharing) setMsg(ok?'📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠️ '+(msg||'Offline: riprovo…')); };
+ window.__bpAppLoc=function(ok,msg){ if(sharing) setMsg(ok?LL('📡 Inviata alle ','📡 اتبعت الساعة ')+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠️ '+(msg||LL('Offline: riprovo…','مفيش نت: بجرّب تاني…'))); };
  window.bpDrvShare={on:function(){ return sharing; },start:start,stop:function(){ stop(); }};
  function resumeShare(){
   if(!sharing||window.BPNative) return;
@@ -309,7 +309,7 @@
   getWake(); watchGps();
   try{
    navigator.geolocation.getCurrentPosition(function(pos){ lastPos=pos; push(pos,true).then(function(ok){
-    if(ok) setMsg(away>30000 ? '✅ Posizione ripresa dopo '+ago(away)+' in background' : '📡 Posizione attiva'); }); },
+    if(ok) setMsg(away>30000 ? LL('✅ Posizione ripresa dopo ','✅ المكان رجع بعد ')+ago(away) : LL('📡 Posizione attiva','📡 المكان شغّال')); }); },
     function(){}, {enableHighAccuracy:true,maximumAge:0,timeout:15000});
   }catch(e){}
   if(lastPos) push(lastPos,true);
@@ -365,7 +365,7 @@
  /* statistiche dai log order_events: "In consegna" -> "Completato" per ogni ordine */
  async function loadStats(){
   var box=$('drStats'); if(!box || statBusy) return; statBusy=true;
-  box.innerHTML='<div class="dr-empty">Caricamento…</div>';
+  box.innerHTML='<div class="dr-empty">'+LL('Carico…','بيحمّل…')+'</div>';
   try{
    var since=new Date(); since.setHours(0,0,0,0); since.setDate(since.getDate()-(statDays-1));
    var r=await sb.from('order_events').select('order_id,to_status,by_email,at').in('to_status',['In consegna','Completato']).gte('at',since.toISOString()).order('at',{ascending:true}).limit(5000);
@@ -384,14 +384,14 @@
     p.n++; p.sum+=m; if(m>p.max) p.max=m;
    });
    var rows=Object.keys(per).sort(function(a,b){ return per[b].n-per[a].n; });
-   if(!rows.length){ box.innerHTML='<div class="dr-empty">Nessuna consegna completata nel periodo.</div>'; }
+   if(!rows.length){ box.innerHTML='<div class="dr-empty">'+LL('Nessuna consegna completata nel periodo','مفيش توصيلات خلصت في الفترة دي')+'</div>'; }
    else{
-    box.innerHTML='<table class="dr-st"><tr><th>Autista</th><th>Consegne</th><th>Media</th><th>Max</th></tr>'+rows.map(function(k){
-     var p=per[k]; return '<tr><td>'+esc(dn(k))+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+' min</td><td>'+Math.round(p.max)+' min</td></tr>';
-    }).join('')+'</table><div class="dr-sub" style="margin-top:6px">Tempo = da «In consegna» a «Completato». Esclusi tempi oltre 3 ore.</div>';
+    box.innerHTML='<table class="dr-st"><tr><th>'+LL('Autista','السواق')+'</th><th>'+LL('Consegne','توصيلات')+'</th><th>'+LL('Media','المتوسط')+'</th><th>'+LL('Max','الأطول')+'</th></tr>'+rows.map(function(k){
+     var p=per[k]; return '<tr><td>'+esc(dn(k))+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+LL(' min',' د')+'</td><td>'+Math.round(p.max)+LL(' min',' د')+'</td></tr>';
+    }).join('')+'</table><div class="dr-sub" style="margin-top:6px">'+LL('Tempo dalla partenza alla consegna. Esclusi i tempi oltre 3 ore.','الوقت من الخروج لحد التسليم. اللي فوق 3 ساعات مش محسوب.')+'</div>';
    }
   }catch(e){
-   box.innerHTML='<div class="dr-empty">⚠️ Impossibile leggere lo storico ordini.<br><small>'+esc((e&&e.message)||'errore')+'</small></div>';
+   box.innerHTML='<div class="dr-empty">⚠️ '+LL('Storico non leggibile.','السجل ما اتقراش.')+'<br><small>'+esc((e&&e.message)||'errore')+'</small></div>';
   }finally{ statBusy=false; }
  }
  document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.dr-ren'); if(!b) return; var em=b.getAttribute('data-em'), v=prompt('Nome da mostrare per questo autista (vuoto = ripristina):',dn(em)); if(v===null) return; dnSet(em,v); render(); });
@@ -399,7 +399,7 @@
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
   t=document.createElement('div'); t.id=TAB; t.className='hidden';
-  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><div id="drOrd"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
+  t.innerHTML='<div class="dr-h"><h2>🛵 '+LL('Autisti','السواقين')+'</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><div id="drOrd"></div><details class="dr-det" id="drStatsDet"><summary>📊 '+LL('Tempi di consegna','وقت التوصيل')+'</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">'+LL('Oggi','النهارده')+'</button><button type="button" data-d="7">'+LL('7 giorni','7 أيام')+'</button></div></div><div id="drStats"></div></details>';
   app.appendChild(t);
   $('drRefresh').onclick=function(){ load(true); loadStats(); };
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
@@ -595,16 +595,18 @@
   var list=DATA.filter(function(d){ return d.active && d.lat!=null && d.lng!=null && now-new Date(d.updated_at).getTime()<GONE; });
   var lb=$('drList');
   if(!list.length){
-   lb.innerHTML='<div class="dr-empty">Nessuno sta condividendo la posizione. <small>L’autista (o tu, qui sopra) tocca «Condividi posizione».</small></div>';
+   lb.innerHTML='<div class="dr-empty">'+LL('Nessuno condivide la posizione adesso.','محدش مشارك مكانه دلوقتي.')+'</div>';
   }else{
    lb.innerHTML=list.map(function(d){
     var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=dn(d.email);
-    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
+    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?LL('⚠️ segnale vecchio · ','⚠️ إشارة قديمة · '):'🟢 ')+LL(ago(age)+' fa','من '+ago(age))+'</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
    }).join('');
   }
-  drOrd();
-  loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">Mappa non disponibile (connessione?)</div>'; } });
+  drOrd(); try{ if(window.bpDrHook) bpDrHook(DATA,sharing); }catch(e){ console.warn('[bp] drivers',e); }
+  loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">'+LL('Mappa non disponibile: controlla la rete','الخريطة مش متاحة: اتأكد من النت')+'</div>'; } });
  }
+ /* b38.477 · 424-bpautisti.js */
+ window.bpDrApi={dn:dn,dnSet:dnSet,ago:ago,data:function(){ return DATA; },stale:STALE,load:function(){ load(true); },focus:function(em){ var m=markers[em]; if(!m||!map) return; setFree(); endFree(); map.flyTo(m.getLatLng(),16,{duration:.6}); }};
  async function load(showErr){
   if(loading) return; loading=true;
   try{
@@ -613,7 +615,7 @@
    DATA=r.data||[]; render();
   }catch(e){
    var t=ensure();
-   if(t && showErr){ var lb=$('drList'); if(lb) lb.innerHTML='<div class="dr-empty">⚠️ Impossibile leggere le posizioni.<br><small>Hai eseguito lo script SQL 02_driver_tracking.sql?</small></div>'; }
+   if(t && showErr){ var lb=$('drList'); if(lb) lb.innerHTML='<div class="dr-empty">⚠️ '+LL('Posizioni non leggibili: controlla la rete','الأماكن ما اتقرتش: اتأكد من النت')+'</div>'; }
   }finally{ loading=false; }
  }
  if(typeof bpAddTabLayer==='function'){

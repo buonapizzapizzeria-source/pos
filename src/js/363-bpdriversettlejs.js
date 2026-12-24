@@ -23,10 +23,9 @@
  function paidTag(o){ try{ return BP_PAID_RE.test(String(o.notes || '')); }catch(e){ return /\[✅\s*PAGATO\]/i.test(String(o.notes || '')); } }
  function kind(o){ try{ return bpPayKind(o.payment_method); }catch(e){ return 'cash'; } }
 
- async function load(box){
-  if(busy) return; busy = true;
-  box.innerHTML = '<div class="dr-empty">Caricamento…</div>';
-  try{
+ /* b38.477: الحساب لوحده هنا، والعرض (هنا وفي 424) بيقرا منه */
+ function LL(a, b){ return window.bpL ? bpL(a, b) : a; }
+ async function calc(day){
    var w = win(day);
    var r = await sb.from('orders').select('id,order_type,payment_method,status,total,notes,route_driver,created_at,order_number')
     .ilike('order_type', 'Consegna%').gte('created_at', w[0].toISOString()).lt('created_at', w[1].toISOString()).order('created_at', {ascending: true}).limit(1000);
@@ -53,22 +52,31 @@
    var got = {};
    (hv.data || []).forEach(function(h){ var d = String(h.driver || '').toLowerCase() || '—'; (got[d] = got[d] || []).push(h); if(!per[d]) per[d] = {n: 0, open: 0, cash: 0, cashOpen: 0, card: 0, app: 0, due: 0, dueN: 0, tot: 0}; });
    var keys = Object.keys(per).sort(function(a, b){ return per[b].n - per[a].n; });
-   if(!keys.length){ box.innerHTML = '<div class="dr-empty">Nessuna consegna in questa giornata.</div>'; return; }
+   return {per: per, got: got, keys: keys};
+ }
+ window.bpDrvAcc = {day: workDay, calc: calc, add: function(d, k, n){ return Promise.resolve(sb.from('driver_handovers').insert({day: d, driver: k === '—' ? '' : k, amount: n}).select()); }, del: function(id){ return Promise.resolve(sb.from('driver_handovers').delete().eq('id', id).select()); }, reload: function(){ var b = document.getElementById('bpDsBox'); if(b) load(b); }};
+ function nm(k){ return k === '—' ? LL('Senza autista', 'من غير سواق') : window.bpDrApi ? bpDrApi.dn(k) : k.split('@')[0]; }
+ async function load(box){
+  if(busy) return; busy = true;
+  box.innerHTML = '<div class="dr-empty">' + LL('Carico…', 'بيحمّل…') + '</div>';
+  try{
+   var R0 = await calc(day), per = R0.per, got = R0.got, keys = R0.keys;
+   if(!keys.length){ box.innerHTML = '<div class="dr-empty">' + LL('Nessuna consegna in questa giornata', 'مفيش توصيلات في اليوم ده') + '</div>'; return; }
    var sum = {n: 0, cash: 0, got: 0};
    box.innerHTML = keys.map(function(k){
     var p = per[k], hs = got[k] || [], rec = hs.reduce(function(a, h){ return a + Number(h.amount || 0); }, 0), left = Math.round((p.cash - rec) * 100) / 100; sum.n += p.n; sum.cash += p.cash; sum.got += rec;
-    return '<div class="ds-row"><div class="ds-h"><b>' + X(k === '—' ? 'Senza autista' : k.split('@')[0]) + '</b><span>' + p.n + ' consegne</span></div>' +
-     '<div class="ds-big">💵 Da riconsegnare <b>' + X(eur(p.cash)) + '</b></div>' +
-     '<div class="ds-sub">Carta ' + X(eur(p.card)) + ' · App ' + X(eur(p.app)) + (p.dueN ? ' · <i>Da pagare ' + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
-     (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + ' ancora in corso' + (p.cashOpen ? ' · contanti previsti ' + X(eur(p.cashOpen)) : '') + '</div>' : '') +
-     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2" data-amt="' + X(h.amount) + '" data-drv="' + X(h.driver || '') + '"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="Annulla">↩️ Annulla</button></div>'; }).join('') +
-     '<div class="ds-left ' + (left > 0 ? 'ds-bad' : 'ds-okc') + '">' + (left > 0 ? 'Mancano ' + X(eur(left)) : left < 0 ? 'In più (a credito) ' + X(eur(-left)) : (rec > 0 ? 'Tutto riconsegnato ✅' : 'Ancora niente')) + ' · ricevuti ' + X(eur(rec)) + '</div>' +
-     '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ Ricevuto</button></div></div>';
-   }).join('') + '<div class="ds-tot">Da riconsegnare <b>' + X(eur(sum.cash)) + '</b> · ricevuti <b>' + X(eur(sum.got)) + '</b> · restano <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
-   '<div class="ds-note">Ogni «Ricevuto» è una consegna di contanti (puoi farne più d’una al giorno). Carta e App non sono dovuti; i contanti «[✅ PAGATO]» sì (li segna l’autista quando incassa).</div>';
-   try{ var ss = document.getElementById('bpDsSum'); if(ss) ss.textContent = '· ' + eur(Math.max(sum.cash - sum.got, 0)) + ' da riconsegnare'; }catch(e){}
+    return '<div class="ds-row"><div class="ds-h"><b>' + X(nm(k)) + '</b><span>' + p.n + LL(' consegne', ' توصيلة') + '</span></div>' +
+     '<div class="ds-big">💵 ' + LL('Contanti da riconsegnare', 'كاش المفروض يسلّمه') + ' <b>' + X(eur(p.cash)) + '</b></div>' +
+     '<div class="ds-sub">' + LL('Carta ', 'بطاقة ') + X(eur(p.card)) + LL(' · App ', ' · تطبيقات ') + X(eur(p.app)) + (p.dueN ? ' · <i>' + LL('Da pagare ', 'لسه ما اتدفعش ') + p.dueN + ' (' + X(eur(p.due)) + ')</i>' : '') + '</div>' +
+     (p.open ? '<div class="ds-sub ds-warn">⏳ ' + p.open + LL(' ancora in corso', ' لسه في الطريق') + (p.cashOpen ? LL(' · contanti previsti ', ' · كاش متوقع ') + X(eur(p.cashOpen)) : '') + '</div>' : '') +
+     hs.map(function(h){ var t = new Date(h.created_at); return '<div class="ds-h2" data-amt="' + X(h.amount) + '" data-drv="' + X(h.driver || '') + '"><span>✅ ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · <b>' + X(eur(Number(h.amount))) + '</b></span><button type="button" class="ds-clr" data-dc="' + X(h.id) + '" aria-label="' + LL('Annulla', 'تراجع') + '">↩️ ' + LL('Annulla', 'تراجع') + '</button></div>'; }).join('') +
+     '<div class="ds-left ' + (left > 0 ? 'ds-bad' : 'ds-okc') + '">' + (left > 0 ? LL('Mancano ', 'فاضل عليه ') + X(eur(left)) : left < 0 ? LL('In più ', 'زيادة ليه ') + X(eur(-left)) : (rec > 0 ? LL('Tutto riconsegnato ✅', 'سلّم كله ✅') : LL('Ancora niente', 'لسه مفيش'))) + LL(' · ricevuti ', ' · استلمت ') + X(eur(rec)) + '</div>' +
+     '<div class="ds-act"><button type="button" data-ds="' + X(k) + '" data-v="' + X(Math.max(left, 0)) + '">＋ ' + LL('Ricevuto', 'استلمت منه') + '</button></div></div>';
+   }).join('') + '<div class="ds-tot">' + LL('Da riconsegnare', 'المفروض') + ' <b>' + X(eur(sum.cash)) + '</b> · ' + LL('ricevuti', 'استلمت') + ' <b>' + X(eur(sum.got)) + '</b> · ' + LL('restano', 'الباقي') + ' <b>' + X(eur(Math.max(sum.cash - sum.got, 0))) + '</b></div>' +
+   '<div class="ds-note">' + LL('Ogni «Ricevuto» è una consegna di contanti: puoi farne più d’una al giorno. Carta e App non contano.', 'كل «استلمت منه» = مرة سلّم فيها كاش، وممكن أكتر من مرة في اليوم. البطاقة والتطبيقات مش محسوبين.') + '</div>';
+   try{ var ss = document.getElementById('bpDsSum'); if(ss) ss.textContent = '· ' + eur(Math.max(sum.cash - sum.got, 0)) + LL(' da riconsegnare', ' لسه ما اتسلمش'); }catch(e){}
   }catch(err){
-   box.innerHTML = '<div class="dr-empty">⚠️ Impossibile leggere gli ordini.<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
+   box.innerHTML = '<div class="dr-empty">⚠️ ' + LL('Ordini non leggibili', 'الأوردرات ما اتقرتش') + '<br><small>' + X((err && err.message) || 'errore') + '</small></div>';
   }finally{ busy = false; }
  }
  function mount(){
@@ -76,28 +84,28 @@
   var t = document.getElementById('driversTab'); if(!t || t.classList.contains('hidden') || t.offsetParent === null || document.getElementById(ID)) return;
   day = day || workDay();
   var c = document.createElement('div'); c.id = ID; c;
-  c.innerHTML = '<details class="dr-det" id="bpDsDet"><summary>🧾 Resa conti autisti <span id="bpDsSum"></span></summary><div class="dr-st-h"><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div></details>';
+  c.innerHTML = '<details class="dr-det" id="bpDsDet"><summary>🧾 ' + LL('Conti degli autisti', 'حساب السواقين') + ' <span id="bpDsSum"></span></summary><div class="dr-st-h"><input type="date" id="bpDsDay" value="' + X(day) + '"></div><div id="bpDsBox"></div></details>';
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');
   c.querySelector('#bpDsDay').onchange = function(){ if(this.value){ day = this.value; load(box); } };
   c.onclick = function(e){
    var b = e.target.closest && e.target.closest('button'); if(!b) return;
    if(b.hasAttribute('data-ds')){
-    var k = b.getAttribute('data-ds'), v = prompt('Contanti ricevuti da ' + (k === '—' ? 'Senza autista' : k.split('@')[0]) + ' (€):', Number(b.getAttribute('data-v')).toFixed(2).replace('.', ','));
-    if(v == null) return; var n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; if(!isFinite(n) || n <= 0) return alert('Importo non valido');
+    var k = b.getAttribute('data-ds'), v = prompt(LL('Contanti ricevuti da ', 'استلمت كاش كام من ') + (nm(k)) + ' (€):', Number(b.getAttribute('data-v')).toFixed(2).replace('.', ','));
+    if(v == null) return; var n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; if(!isFinite(n) || n <= 0) return alert(LL('Importo non valido', 'المبلغ مش مظبوط'));
     b.disabled = true;
-    Promise.resolve(sb.from('driver_handovers').insert({day: day, driver: k === '—' ? '' : k, amount: n})).then(function(r){ if(r && r.error) alert('Errore: ' + (r.error.message || r.error)); load(box); });
+    Promise.resolve(sb.from('driver_handovers').insert({day: day, driver: k === '—' ? '' : k, amount: n})).then(function(r){ if(r && r.error) alert(LL('Errore: ', 'حصل خطأ: ') + (r.error.message || r.error)); load(box); });
    }
    else if(b.hasAttribute('data-dc')){
     var row = b.closest('.ds-h2'), saved = {day: day, driver: row ? row.getAttribute('data-drv') : '', amount: Number(row ? row.getAttribute('data-amt') : 0)}; b.disabled = true;
     Promise.resolve(sb.from('driver_handovers').delete().eq('id', b.getAttribute('data-dc'))).then(function(r){
-     if(r && r.error){ alert('Errore: ' + (r.error.message || r.error)); load(box); return; }
+     if(r && r.error){ alert(LL('Errore: ', 'حصل خطأ: ') + (r.error.message || r.error)); load(box); return; }
      load(box);
      setTimeout(function(){
       var old = c.querySelector('.ds-snack'); if(old) old.remove();
-      var sn = document.createElement('div'); sn.className = 'ds-snack'; sn.innerHTML = '<span>↩️ Consegna di ' + X(eur(saved.amount)) + ' annullata</span><button type="button" data-rs="1">Ripristina</button>'; c.appendChild(sn);
+      var sn = document.createElement('div'); sn.className = 'ds-snack'; sn.innerHTML = '<span>↩️ ' + X(eur(saved.amount)) + LL(' annullati', ' اتلغوا') + '</span><button type="button" data-rs="1">' + LL('Ripristina', 'رجّعهم') + '</button>'; c.appendChild(sn);
       var tm = setTimeout(function(){ sn.remove(); }, 12000);
-      sn.querySelector('button').onclick = function(){ clearTimeout(tm); sn.remove(); Promise.resolve(sb.from('driver_handovers').insert(saved)).then(function(r2){ if(r2 && r2.error) alert('Errore: ' + (r2.error.message || r2.error)); load(box); }); };
+      sn.querySelector('button').onclick = function(){ clearTimeout(tm); sn.remove(); Promise.resolve(sb.from('driver_handovers').insert(saved)).then(function(r2){ if(r2 && r2.error) alert(LL('Errore: ', 'حصل خطأ: ') + (r2.error.message || r2.error)); load(box); }); };
      }, 400);
     });
    }
