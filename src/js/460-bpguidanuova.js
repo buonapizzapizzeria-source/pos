@@ -46,6 +46,7 @@
   ['«رتّبهم بجوجل» بيرتب الطريق بمفتاحك، و«افتح على مابس» بيفتح المشوار كله.','«Ordina con Google» sistema il percorso con la tua chiave, «Apri su Maps» apre tutto il giro.'],
   ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.'],
   ['اللي في الطريق في جزء لوحده، والترتيب والمابس للي لسه جوه بس. لو زوّدت عن العدد المسموح بيسألك.','Le consegne in viaggio stanno a parte: ordine e Maps valgono solo per quelle ancora dentro. Se superi il massimo, chiede conferma.'],
+  ['🔔 «أنا تحت»: وإنت عند الباب، دوسة تبلّغ الزبون على صفحة التتبع. هو يرد: نازل، دقيقتين، أو رن الجرس.','🔔 «Sono qui»: quando arrivi, un tocco avvisa il cliente sulla pagina di tracciamento. Lui risponde: scendo, due minuti o suona.'],
   ['📋 «رحلات النهارده»: كل خروجة برقمها، خرج إمتى وآخر تسليم إمتى. بتتسجل لوحدها.','📋 «Giri di oggi»: ogni uscita col suo numero, ora di partenza e ultima consegna. Si segna da solo.']],
   ['مفتاح جوجل محفوظ على كل جهاز لوحده: التطبيق وكروم كل واحد محتاج يتكتب فيه.','La chiave Google resta su ogni dispositivo: va inserita sia nell’app sia in Chrome.']],
  ['auto','🚗','#14602f',0,'وضع العربية والصوت','Modalità auto e voce','كارت واحد: اعمل ده دلوقتي','Una scheda sola: fai questo adesso',[
@@ -55,6 +56,7 @@
   ['اللمس وإنت واقف بس.','Tocca lo schermo solo da fermo.']],
  ['chiamate','📞','#5925dc','orders','المكالمات','Chiamate','مفيش مكالمة تضيع','Nessuna chiamata persa',[
   ['«مكالمات مستنية قرارك»: كل مكالمة من غير أوردر كارت. كلّمه، ابعتله المنيو، أو قول كان بيسأل على إيه.','«Chiamate da decidere»: una scheda per ogni chiamata senza ordine. Richiama, manda il menu o segna cosa chiedeva.'],
+  ['الإعدادات ← «سمع إيه واتحفظ إيه»: كل أوردر بالصوت أو بالصورة، والكلمة اللي تصلّحها البرنامج يفتكرها على كل الأجهزة.','Impostazioni → «Cosa ha capito»: ogni ordine a voce o da foto; la parola che correggi resta imparata su tutti i dispositivi.'],
   ['المكالمة المسجّلة بتتحول مسودة أوردر. الخضرا واضحة، الصفرا راجعها الأول.','La chiamata registrata diventa una bozza d’ordine. Verde: chiara. Gialla: controllala prima.']]],
  ['clienti','👥','#7a4a12',0,'الزباين','Clienti','دفتر واحد، وملف لكل زبون','Una rubrica sola, una scheda per cliente',[
   ['«دليل التليفون» من «أخرى»: دوّر بالاسم أو الشارع، أو دوس على زرار الأرقام الأخضر واكتب الرقم. الدوسة على الزبون بتفتح ملفه: آخر أوردر، اللي عليه، حساسيته، وكل حاجة تخصه.','«Rubrica» da Altro: cerca per nome o via, oppure tocca il tastierino verde e scrivi il numero. Tocca il cliente per la sua scheda: ultimo ordine, conti aperti, allergie e tutto il resto.'],
@@ -92,6 +94,7 @@
   ['صفحة التقييم بتسأل عن كل قسم لوحده: بيتزا، كباب، توصيل.','La pagina di valutazione chiede di ogni reparto: pizza, kebab, consegna.']]],
  ['report','📊','#6941c6','analytics','التقارير','Report','فترة واحدة فوق، وكل رقم يفتح أصله','Un periodo in alto, ogni numero apre la sua origine',[
   ['اختار اليوم أو الأسبوع أو الشهر أو تاريخ. المقارنة بنفس الوقت من الفترة اللي قبلها.','Scegli giorno, settimana, mese o data. Il confronto è alla stessa ora del periodo prima.'],
+  ['⏱️ «المواعيد والسرعة»: كام توصيلة وصلت في ميعادها، أصعب ساعة، المتأخر واحد واحد، والسواق بياخد قد إيه. أول كل أسبوع الجرس يفكّرك بيها.','⏱️ «Puntualità e velocità»: quante consegne in orario, l’ora più difficile, i ritardi uno per uno e quanto dura il viaggio. A inizio settimana te lo ricorda la campanella.'],
   ['«الشهر» ثم «بونات الشهر»: كام بون وبكام، يوم بيوم، وتطبعه أو تبعته.','«Mese», poi «Buoni pasto del mese»: quanti, di che valore, giorno per giorno, da stampare o inviare.']]],
  ['autisti','🛵','#1a5fb4','drivers','السائقين','Autisti','الخريطة فوق، وسطر لكل سواق','Mappa in alto, una riga per fattorino',[
   ['دوس على السواق: معاه إيه، حسابه، اتصل بيه.','Tocca il fattorino: cosa porta, il suo conto, chiamalo.']]],
@@ -109,6 +112,6 @@
   return {id: x[0], icon: x[1], color: x[2], tab: x[3] || null, title: {ar: x[4], it: x[5]}, summary: {ar: x[6], it: x[7]}, blocks: b};
  });
  G.sections.forEach(function(s){ if(by[s.id]) out.push(Object.assign({}, s, {blocks: [{t: 'old', blocks: s.blocks}]})); });
- G.sections = out; G.version = '3.0'; G.updated = '2026-12-24';
+ G.sections = out; G.version = '3.0'; G.updated = '2026-12-25';
  G.changelog.push({date: '2026-12-24', ver: '3.0', ar: 'الدليل على الشكل الجديد: كلام قصير لكل شاشة، والشرح القديم بتفاصيله تحت كل قسم.', it: 'Guida sul nuovo aspetto: poche righe per ogni schermata, con i dettagli precedenti in fondo a ogni sezione.', sections: []});
 })();

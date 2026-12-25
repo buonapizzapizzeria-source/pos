@@ -3083,6 +3083,7 @@
     "css/478-bpimparacss.css",
     "css/479-bpportacss.css",
     "css/480-bpsala2css.css",
+    "css/481-bpserviziocss.css",
     "css/433-bppnsetcss.css",
     "css/434-bpspesecss.css",
     "css/435-bpsetpagcss.css",
@@ -3246,6 +3247,7 @@
     "js/478-bpimpara.js",
     "js/479-bpporta.js",
     "js/480-bpsala2.js",
+    "js/481-bpservizio.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

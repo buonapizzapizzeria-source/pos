@@ -111,7 +111,7 @@
   if(saving || !cart.size) return;
   var tbl = el('type').value === 'Tavolo' && el('tableNo') && el('tableNo').value.trim();
   if(k === 'dopo') k = tbl ? 'later' : 'ex';
-  if(k === 'ex' && !(el('customer').value.trim().length >= 2)){ var nm = (prompt(L('Nome del cliente (paga al ritiro)', 'اسم الزبون (يدفع وقت الاستلام)')) || '').trim(); if(nm.length < 2) return; el('customer').value = nm; }
+  if(k === 'ex' && !(el('customer').value.trim().length >= 2)){ var nm = (await bpScrivi({t: L('Nome del cliente', 'اسم الزبون'), s: L('paga al ritiro', 'يدفع وقت الاستلام'), min: 2})) || ''; if(nm.length < 2) return; el('customer').value = nm; }
   saving = true;
   try{
    if(!tbl){ el('type').value = 'Asporto'; toggleAddress(); }
@@ -198,8 +198,8 @@
    else if(b.hasAttribute('data-cat')){ var c = b.getAttribute('data-cat'), ids = menu().filter(function(p){ return String(p.category || '') === c; }).map(function(p){ return p.id; });
      var every = ids.every(function(i){ return md.items.indexOf(i) >= 0; });
      ids.forEach(function(i){ var at = md.items.indexOf(i); if(every){ if(at >= 0) md.items.splice(at, 1); } else if(at < 0) md.items.push(i); }); }
-   else if(a === 'new'){ var n = (prompt(L('Nome del modo', 'اسم الوضع')) || '').trim(); if(!n) return; cur = 'm' + Date.now().toString(36); list.push({id: cur, n: n.slice(0, 30), items: allIds(), pr: {}, tv: {menu: 1, fun: 1}}); }
-   else if(a === 'name'){ var nn = (prompt(L('Nome del modo', 'اسم الوضع'), md.n) || '').trim(); if(nn) md.n = nn.slice(0, 30); }
+   else if(a === 'new'){ var n = (await bpScrivi({t: L('Nome del modo', 'اسم الوضع'), min: 1, max: 30})) || ''; if(!n) return; cur = 'm' + Date.now().toString(36); list.push({id: cur, n: n.slice(0, 30), items: allIds(), pr: {}, tv: {menu: 1, fun: 1}}); }
+   else if(a === 'name'){ var nn = (await bpScrivi({t: L('Nome del modo', 'اسم الوضع'), v: md.n, min: 1, max: 30})) || ''; if(nn) md.n = nn.slice(0, 30); }
    else if(a === 'all') md.items = allIds();
    else if(a === 'none') md.items = [];
    else if(a === 'tvm') md.tv.menu = md.tv.menu ? 0 : 1;
