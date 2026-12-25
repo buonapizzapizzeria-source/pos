@@ -134,6 +134,7 @@
  }
  /* لباقي الشاشات: الزبون ده عليه كام؟ */
  W.bpDebito = function(p){ var k = key(p); if(k.length < 6) return null; var g = byKey('p' + k); if(!g) return null; var l = g.orders.filter(function(o){ return !live(o); }); return l.length ? {k: g.k, n: l.length, tot: sum(l), d: g.d} : null; };
+ W.bpDebitoAll = function(){ var r = {n: 0, tot: 0, k: {}}; group(DATA).forEach(function(g){ var l = g.orders.filter(function(o){ return !live(o); }); if(l.length && String(g.k).charAt(0) === 'p'){ r.n++; r.tot += sum(l); r.k[String(g.k).slice(1)] = 1; } }); return r; }; /* b38.514 */
  W.bpDebitoOpen = sheet;
  W.bpDebitoOrd = function(i){ var g = group(DATA).filter(function(x){ return x.orders.some(function(o){ return String(o.id) === String(i); }); })[0]; return g ? g.k : ''; };
  W.bpCreditRefresh = function(){ load(false); };

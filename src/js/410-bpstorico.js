@@ -198,6 +198,7 @@
  /* ---------- ملف الزبون ---------- */
  function cust(v){
   if(!v.ld){ v.ld = 1; loadC(v); }
+  if(W.bpCustPage) try{ return bpCustPage(v, {bd: bd, esc: esc, eur: eur, st: st, kind: kind, KI: KI, kn: kn, PI: PI, pn: pn, payk: payk, items: itemsOf, maps: maps, line: line, stars: stars, pm: pm}); }catch(e){ console.error('[cust]', e); }
   var d = v.d, nm = v.name || (d && d.l[0] && d.l[0].customer_name) || v.phone, hd = '<div class="ti0"><b>' + bd(nm) + '</b><small><bdi>' + esc(v.phone) + '</bdi></small></div>';
   var fx = W.bpClienti && bpClienti.fee({n: nm, p: v.phone}), b = '<div class="tg c9">' + (W.bpClienti ? tile('cnew', '🛒', L('Nuovo ordine', 'أوردر جديد'), '', 'g') : '') + tile('cwa', '💬', 'WhatsApp', '', 'g') + '<a class="ti" href="tel:' + esc(v.phone) + '"><i>📞</i><b>' + L('Chiama', 'اتصل') + '</b></a>' + (W.bpWaOrder && bpWaOrder.link() ? tile('cmnu', '📖', L('Manda il menu', 'ابعت المنيو'), '', 'g') : '') + (d && d.l.length ? tile('csol', '🔁', L('Il solito', 'المعتاد'), '') : '') + tile('crec', '⚠️', L('Reclamo', 'شكوى'), '') + (W.bpVoucher ? tile('cvou', '🎟️', L('Buono', 'كود خصم'), '') : '') + (W.bpProblem ? tile('cprob', '🚩', L('Problema', 'ملحوظة مشكلة'), '') : '') + (W.bpClienti ? tile('cedit', '✏️', L('Modifica dati', 'عدّل البيانات'), '') + tile('cfee', '🛵', L('Consegna gratis', 'معفي من التوصيل'), fx ? '✅ ' + L('attiva', 'شغّال') : '') : '') + '</div>';
   if(!d) return [hd, b + '<p class="mu">' + L('Carico la storia del cliente…', 'بجيب تاريخ الزبون…') + '</p>'];
@@ -233,6 +234,7 @@
   if(e.target === box){ shut(); return; } var b = e.target.closest('[data-os-a]'); if(!b) return; var a = b.getAttribute('data-os-a'), v = cur(), o = v.id ? find(v.id, CA) : null, x = b.getAttribute('data-v'); buzz();
   if(a === 'back') return back(); if(a === 'go') return go(x); if(v.tap && v.tap(a, x, b, v) !== false) return;
   if(a.charAt(0) === 'c' && v.v === 'cust'){
+   if(a === 'call0'){ v.all = 1; draw(); return; }
    if(a === 'cwa') W.bpWaCompose && bpWaCompose({phone: v.phone, name: v.name || ''});
    else if(a === 'cdeb') bpDebitoOpen('p' + normalizePhoneKey(v.phone));
    else if(a === 'cmnu') bpWaOrder.send(v.phone, v.name || '');

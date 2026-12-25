@@ -44,6 +44,7 @@
   ['«مكالمات مستنية قرارك»: كل مكالمة من غير أوردر كارت. كلّمه، ابعتله المنيو، أو قول كان بيسأل على إيه.','«Chiamate da decidere»: una scheda per ogni chiamata senza ordine. Richiama, manda il menu o segna cosa chiedeva.'],
   ['المكالمة المسجّلة بتتحول مسودة أوردر. الخضرا واضحة، الصفرا راجعها الأول.','La chiamata registrata diventa una bozza d’ordine. Verde: chiara. Gialla: controllala prima.']]],
  ['clienti','👥','#7a4a12',0,'الزباين','Clienti','دفتر واحد، وملف لكل زبون','Una rubrica sola, una scheda per cliente',[
+  ['«دليل التليفون» من «أخرى»: دوّر بالاسم أو الشارع، أو دوس على زرار الأرقام الأخضر واكتب الرقم. الدوسة على الزبون بتفتح ملفه: آخر أوردر، اللي عليه، حساسيته، وكل حاجة تخصه.','«Rubrica» da Altro: cerca per nome o via, oppure tocca il tastierino verde e scrivi il numero. Tocca il cliente per la sua scheda: ultimo ordine, conti aperti, allergie e tutto il resto.'],
   ['دوس على الزبون: أوردراته، حسابه، شكاويه، كود خصم، واتساب.','Tocca il cliente: ordini, conto aperto, reclami, codice sconto, WhatsApp.'],
   ['«منيو الواتساب»: لينك يختار منه ويبعتلك الرسالة. الصقها في الأوردر الذكي وتتقري بالظبط.','«Menu WhatsApp»: un link dove sceglie e ti manda il messaggio. Incollalo nell’ordine smart: viene letto esatto.'],
   ['حساب ما اتدفعش: لما يدفع، الفلوس تدخل درج النهارده.','Conto non pagato: quando paga, i soldi entrano nella cassa di oggi.']]],
