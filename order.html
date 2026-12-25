@@ -452,9 +452,13 @@ function xp(i,k){var L=xlist(k),n=String(i).toLowerCase();var np=notePr(i);if(np
 /* b38.355: ingredienti esauriti (M.off dal server) + sostituzione gratuita di un ingrediente base esaurito: sw = {esaurito: sostituto}, il server la valida e non fa pagare il sostituto */
 function al(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function isOff(n){var o=M&&M.off;if(!o||!o.length)return false;var k=al(n);return o.some(function(x){return al(x)===k})}
-function offLeft(p,rem){if(!p||!M||!M.off||!M.off.length)return[];var r=(rem||[]).map(norm);return ings(p).filter(function(i){return isOff(i)&&r.indexOf(norm(i))<0})}
+/* b38.535: l'impasto e' finito -> pizze e calzoni chiusi */
+function noImp(p){return !!p&&isOff('Impasto pizza')&&/pizz|calzon|focacc/i.test((p.category||'')+' '+(p.name||''))}
+function npzShow(){var on=isOff('Impasto pizza'),e=$('npz');if(on&&!e){e=document.createElement('div');e.id='npz';e.className='offb';e.style.cssText='margin:8px 12px;font-weight:700';e.textContent='🍕 Per oggi le pizze sono finite. Tutto il resto è disponibile!';var l=$('list');if(l)l.parentNode.insertBefore(e,l)}else if(!on&&e)e.remove()}
+setInterval(function(){try{npzShow()}catch(_){}} ,1500);
+function offLeft(p,rem){if(!p||!M||!M.off||!M.off.length)return[];if(noImp(p))return['Impasto pizza'];var r=(rem||[]).map(norm);return ings(p).filter(function(i){return isOff(i)&&r.indexOf(norm(i))<0})}
 function lineOff(l){var o=[];if(l.hhd){l.hhd.forEach(function(h){offLeft(prod(h.id),h.rem).forEach(function(n){if(o.indexOf(n)<0)o.push(n)})})}else offLeft(prod(l.id),l.rem).forEach(function(n){if(o.indexOf(n)<0)o.push(n)});return o}
-function offGo(p,names){toast('⛔ '+names.join(', ')+' esaurito: sostituiscilo o toglilo');openCustom(p.id)}
+function offGo(p,names){if(noImp(p)){toast('🍕 Per oggi le pizze sono finite: scegli altro');return}toast('⛔ '+names.join(', ')+' esaurito: sostituiscilo o toglilo');openCustom(p.id)}
 function swV(sw){var o={};Object.keys(sw||{}).forEach(function(k){if(isOff(k)&&!isOff(sw[k]))o[k]=sw[k]});return o}
 function swList(l){var v=swV(l&&l.sw),k=Object.keys(v);return k.length?k.map(function(o){return{o:o,i:v[o]}}):undefined}
 function xsumS(a,k,sw){var v=swV(sw),fr={};Object.keys(v).forEach(function(o){fr[al(v[o])]=1});return a.reduce(function(s,i){return s+(fr[al(i)]?0:xp(i,k))},0)}
@@ -791,7 +795,7 @@ $('barBtn').onclick=openSheet;
 
 /* ---- personalizzazione ingredienti (⚙️) ---- */
 function openCustom(id,size){
-  var p=prod(id); if(!p) return;
+  var p=prod(id); if(!p) return; if(noImp(p)){toast('🍕 Per oggi le pizze sono finite: scegli altro');return}
   var r0={},a0={};S={p:p,size:(size==='Maxi'&&p.pm>0)?'Maxi':'Normale',qty:1,rem:r0,add:a0,nt:{},tab:'',rs:true,hn:1,hh:[],sm:{},sw:{},warn:0,cur:String(p.id)};S.sm[S.cur]={rem:r0,add:a0};
   $('sov').classList.remove('hide'); drawCustom();
 }

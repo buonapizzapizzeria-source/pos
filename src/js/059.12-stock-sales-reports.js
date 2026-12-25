@@ -277,7 +277,7 @@
  window.bpInvApi = {
  list: function(){ return cache.slice(); },
  adjust: adjQuiet,
- count: async function(id, n){ if(!sharedOk) return false; var r = await setCounted(id, Math.max(0, r3(Number(n) || 0))); if(r.error){ console.warn('[bp] conta', r.error.message); return false; } return (r.data || []).length > 0; },
+ count: async function(id, n){ if(!sharedOk) return false; var r = await setCounted(id, Math.max(0, r3(Number(n) || 0))); if(r.error){ console.warn('[bp] conta', r.error.message); return false; } var okC = (r.data || []).length > 0; if(okC) try{ var ic = cache.filter(function(x){ return Number(x.id) === Number(id); })[0]; if(ic && bpScorte.kindOf(ic.name)){ var mc = {}; mc[id] = Number(n) || 0; await bpScorte.set(mc, true); } }catch(e){ console.warn('[scorte]', e); } return okC; },
  reload: function(){ return loadInventoryData(false); },
  create: async function(name, unit, stock, minAlert){
  name = String(name || '').trim(); if(!name) return null;

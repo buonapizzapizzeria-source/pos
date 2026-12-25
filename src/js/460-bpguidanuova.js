@@ -31,6 +31,9 @@
  ['banco','🍕','#b3261e','kitchen','شاشة البيتزايولو والكباب','Schermo pizzaiolo e kebab','اللي عليه دلوقتي، واللي جاي','Cosa fare adesso e cosa arriva',[
   ['«دلوقتي» بيجمع لوحده اللي وقته جه: كام بالينة، كام بانينو، كام بطاطس.','«Adesso» raccoglie da solo quello che è ora di fare: palline, panini, patatine.'],
   ['الرادار: كام حاجة جاية النهارده، شفت النهار لوحده وشفت بالليل لوحده.','Il radar: quanta roba arriva oggi, turno di giorno e turno di sera separati.'],
+  ['«كله مع بعض»: لما البيتسايولو يدخّل آخر بيتزا في الأوردر، الكباب يتقال له «نزّل البطاطس دلوقتي» عشان يطلعوا مع بعض، والعكس. تقفلها من ⏲️ ← ✏️.','«Tutto insieme»: quando entra l’ultima pizza dell’ordine, il kebab sente «butta giù le patatine adesso» così escono insieme, e viceversa. Si spegne da ⏲️ → ✏️.'],
+  ['«فاضل كام بالينة»: عدّ الصبح وبالليل من 📋، والبرنامج ينقّص لوحده مع كل أوردر (الماكسي بـ3) وينبّهك لما يقل.','«Restano»: conta i panetti mattina e sera da 📋, poi scala da solo a ogni ordine (la maxi vale 3) e avvisa quando sono pochi.'],
+  ['🛢️ الزيت: كل ▶ مقليات = نزلة. بيفكّرك تصفّي كل 7 أيام أو 90 نزلة، وتغيّر كل 14 يوم أو 180. الأرقام بتتعدل من جوه.','🛢️ Olio: ogni ▶ di fritti = un cestello. Ricorda di filtrare ogni 7 giorni o 90 cestelli e di cambiare ogni 14 giorni o 180. I numeri si cambiano lì dentro.'],
   ['الحساسية ومن غير جلوتين بيطلعوا فوق في «خلي بالك».','Allergie e senza glutine compaiono in alto in «Attenzione».']]],
  ['piano','🧭','#0f766e',0,'الخطة والفرن','Piano e forno','تبدأ إيه الأول عشان كله يطلع في وقته','Da cosa iniziare perché tutto esca in orario',[
   ['«ابدأ دلوقتي» فوق: اللي لازم يبدأ في اللحظة دي.','«Inizia adesso» in alto: quello che va iniziato in questo momento.'],

@@ -3098,7 +3098,8 @@
     "css/453-bpgiro2css.css",
     "css/455-bpchiudicss.css",
     "css/457-bpallergenicss.css",
-    "css/459-bpcarvocecss.css"
+    "css/459-bpcarvocecss.css",
+    "css/486-bpinsiemecss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3254,6 +3255,8 @@
     "js/483-bprotta.js",
     "js/484-bpposto.js",
     "js/485-bpvoce2.js",
+    "js/486-bpinsieme.js",
+    "js/487-bpscorte.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

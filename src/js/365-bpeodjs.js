@@ -153,6 +153,7 @@
    }
    if(!c.closings || typeof c.closings !== 'object') c.closings = {};
    c.closings[S.day] = rec;
+   try{ var bm = {}; list.forEach(function(d){ if(bpScorte.kindOf(d.name)) bm[d.id] = rec.dough[String(d.id)].left; }); bpScorte.set(bm, true).catch(function(){}); }catch(e){} /* b38.535: العدّاد الحي */
    Object.keys(c.closings).sort().slice(0, -45).forEach(function(k){ delete c.closings[k]; });
    if(!b.saveCfg()) throw new Error('Salvataggio non riuscito (serve il responsabile)'); clearDraft();
    try{ api.reload(); }catch(e){}
@@ -169,7 +170,7 @@
    for(var i = 0; i < list.length; i++){
     var d = list[i], k = String(d.id), v = S.vals[k], target = num(v.start) + num(v.knead) - (S.usage[k] || 0), cur = Number(invById(k).stock) || 0;
     target = Math.max(0, Math.round(target * 100) / 100);
-    if(Math.abs(target - cur) > 0.0001) await api.adjust(d.id, target - cur);
+    if(Math.abs(target - cur) > 0.0001) await api.adjust(d.id, target - cur); try{ if(bpScorte.kindOf(d.name)){ var b1 = {}; b1[d.id] = target; bpScorte.set(b1, true).catch(function(){}); } }catch(e){}
     var old = rec.dough[k] || {}; rec.dough[k] = {start: num(v.start), knead: num(v.knead), left: old.left == null ? null : old.left, sold: old.sold};
     if(rec.dough[k].left == null) delete rec.dough[k].sold;
    }
