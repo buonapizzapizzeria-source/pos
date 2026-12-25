@@ -115,6 +115,7 @@ body.isfs #fsb{display:none}
 #ask{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;z-index:5;padding:4vmin;text-align:center}
 #ask input{font:700 3vmin system-ui;padding:1.6vmin 2vmin;border-radius:1.4vmin;border:.3vmin solid var(--line);background:var(--card);color:var(--ink);text-align:center;width:min(80vw,40ch)}
 #ask button{font:800 3vmin system-ui;padding:1.4vmin 4vmin;border:0;border-radius:1.4vmin;background:var(--acc);color:#fff}
+.sal .sn small{display:block;font-size:5vmin;font-weight:800;opacity:.8}.sal .sn b{display:block;font-size:30vmin;line-height:1;font-weight:900}.sal .sq svg{width:44vmin;height:44vmin;background:#fff;border-radius:3vmin}.sal p{font-size:4.2vmin;margin:0}.sal{gap:2vmin}@media(orientation:landscape){.sal{display:grid!important;grid-template-columns:1fr auto;column-gap:7vw;align-content:center}.sal p{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -185,6 +186,7 @@ body.isfs #fsb{display:none}
  function bump(){var b=document.querySelector('.tot b,.cf-b .tt b');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
  function paint(){
   var mn=$('mn');if(!st){mn.innerHTML='<div class="big"><div class="t">In attesa dell\'ordine…</div></div>';return}
+  if(st.st==='thanks'&&st.sala){mn.innerHTML='<div class="big fade sal"><div class="sn"><small>'+(st.sala.t?'Il tuo tavolo':'Il tuo numero')+'</small><b>'+esc(st.sala.n)+'</b></div><div class="sq">'+qrH(st.sala.u)+'</div><p>Inquadra il codice: <b>il telefono suona quando è pronto</b></p></div>';lastTot=null;return}
   if(st.st==='thanks'){mn.innerHTML='<div class="big fade"><div class="t">'+esc(cfg.thanks||'Grazie!')+'</div>'+(st.tot>0?'<div class="a">Totale '+eur.format(st.tot)+'</div>':'')+'</div>';lastTot=null;return}
   if(st.st==='confirm'){
    var ic=st.ty==='Consegna'?'🛵':st.ty==='Tavolo'?'🍽️':'🛍️',ty=st.ty==='Consegna'?'Consegna a domicilio':st.ty==='Tavolo'?'Al tavolo'+(st.tbl?' '+esc(st.tbl):''):'Da asporto';
@@ -207,9 +209,11 @@ body.isfs #fsb{display:none}
   mn.innerHTML=h;prev=nk;var ls=$('list');if(ls)ls.scrollTop=atEnd?ls.scrollHeight:sc;
   if(lastTot!==null&&lastTot!==st.tot)bump();lastTot=st.tot;
  }
+ /* b38.522: numero della sala + QR. Resta almeno 12 secondi anche se la cassa inizia un altro ordine */
+ var qrL=0,salaT=0,salaW=0;function qrH(u){if(!/^https?:/.test(u))return'';if(!window.qrcode){if(!qrL){qrL=1;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=function(){paint()};document.head.appendChild(s)}return''}var q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:12,scalable:true})}
  function onState(m){
-  if(!m||m.v!==1)return;last=Date.now();applyCfg(m.cfg);
-  if(m.st==='thanks'){clearTimeout(thTm);st=m;paint();thTm=setTimeout(function(){st={st:'idle',lines:[],tot:0};prev={};paint()},Math.max(3,Number(cfg.thanksSecs)||8)*1000);return}
+  if(!m||m.v!==1)return;last=Date.now();applyCfg(m.cfg);clearTimeout(salaW);if(m.sala)salaT=Date.now()+12000;else if(st&&st.sala&&Date.now()<salaT){salaW=setTimeout(function(){onState(m)},salaT-Date.now()+20);return}
+  if(m.st==='thanks'){clearTimeout(thTm);st=m;paint();thTm=setTimeout(function(){st={st:'idle',lines:[],tot:0};prev={};paint()},m.sala?45000:Math.max(3,Number(cfg.thanksSecs)||8)*1000);return}
   clearTimeout(thTm);st=m;if(m.st!=='cart'&&m.st!=='confirm')prev={};paint()}
  function start(){
   $('ask').style.display='none';try{localStorage.setItem('bp_cd_code',code)}catch(e){}

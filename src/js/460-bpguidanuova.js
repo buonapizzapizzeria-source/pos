@@ -23,6 +23,11 @@
   ['🔊 بيقراها بصوت. «✓ اتقال» تقفل الجزء. لو زوّدت أوردر، بيقولك الزيادة بس.','🔊 la legge ad alta voce. «✓ Detto» chiude la parte. Se aggiungi un ordine ti dice solo le novità.'],
   ['📦 «رتّب الأوردرات»: بعد الفرن، علّم اللي حطيته في كل أوردر.','📦 «Componi gli ordini»: dopo il forno segna quello che hai messo in ognuno.'],
   ['الدفعة واحدة على كل الأجهزة: اللي تعلّمه هنا يبان على التابلت والمطبخ.','Il gruppo è lo stesso su tutti i dispositivi: quello che segni qui si vede sul tablet e in cucina.']]],
+ ['sala2','📣','#c2410c','new','الصالة ونداء الأرقام','Sala e numeri','الزبون ياخد رقم وQR، وإنت تناديه بدوسة','Il cliente riceve numero e QR, tu lo chiami con un tocco',[
+  ['📣 ← ⚙️: اختار الأيام والساعات اللي الصالة تشتغل فيها لوحدها (ويك إند، يوم عروض، أو ليلة واحدة لحد 3 الفجر).','📣 → ⚙️: scegli giorni e orari in cui la sala si accende da sola (fine settimana, giorno di offerte, o una sera fino alle 3).'],
+  ['«خفيف»: الأوردر زي كل يوم من غير سؤال. «مناسبة»: بيسأل دفع ولا لأ مع كل أوردر.','«Leggera»: ordini come sempre, senza domande. «Evento»: chiede se ha pagato a ogni ordine.'],
+  ['الأرقام فوق الأصناف في «جديد»: دوسة تنادي بعد ثانيتين، ودوسة تانية تلغي. الأخضر جاهز، دوس عليه يتسلّم أو يتنده تاني.','I numeri sono sopra i prodotti in «Nuovo»: un tocco chiama dopo 2 secondi, un altro annulla. Verde = pronto: tocca per consegnare o richiamare.'],
+  ['التلفزيون: افتح sala.html ودوس «Avvia schermo» مرة. الأرقام بتفضل ظاهرة جنب العروض.','TV: apri sala.html e premi «Avvia schermo» una volta. I numeri restano sempre visibili accanto alle offerte.']]],
  ['banco','🍕','#b3261e','kitchen','شاشة البيتزايولو والكباب','Schermo pizzaiolo e kebab','اللي عليه دلوقتي، واللي جاي','Cosa fare adesso e cosa arriva',[
   ['«دلوقتي» بيجمع لوحده اللي وقته جه: كام بالينة، كام بانينو، كام بطاطس.','«Adesso» raccoglie da solo quello che è ora di fare: palline, panini, patatine.'],
   ['الرادار: كام حاجة جاية النهارده، شفت النهار لوحده وشفت بالليل لوحده.','Il radar: quanta roba arriva oggi, turno di giorno e turno di sera separati.'],

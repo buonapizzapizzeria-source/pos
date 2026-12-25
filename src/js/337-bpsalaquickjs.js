@@ -72,7 +72,7 @@
  function busyTables(){ var b = {}; try{ (orders || []).forEach(function(o){ var s = normStatus(o.status); if(o.table_no && s !== 'Completato' && s !== 'Annullato') b[o.table_no] = 1; }); }catch(e){} return b; }
  function bar(){
   var w = document.getElementById('bpSalaBar'), tab = document.getElementById('newTab'), app = document.getElementById('app');
-  var show = on() && !editing() && tab && !tab.classList.contains('hidden') && app && !app.classList.contains('hidden')
+  var show = on() && !S().easy() && !editing() && tab && !tab.classList.contains('hidden') && app && !app.classList.contains('hidden')
    && !document.documentElement.classList.contains('p64-ticket') && !(el('address') && el('address').value.trim());
   if(!show){ if(w) w.remove(); return; }
   if(!w){
@@ -131,6 +131,10 @@
   if(active().items.length){ var all = document.querySelector('#bpmCats [data-cat="__all"]'); if(all) all.click(); }
   decorate(); bar();
  };
+ /* b38.522: سعر الوضع والمنيو المختصرة في «جديد» الجديدة (406) */
+ window.bpSalaPr = function(p){ try{ if(!on() || editing()) return null; var v = active().pr[p.id]; return v == null || v === '' ? null : Number(v); }catch(e){ return null; } };
+ window.bpSalaShort = function(){ try{ return on() ? active().items : []; }catch(e){ return []; } };
+ window.bpSalaModeList = modes;
  setInterval(function(){
   if(document.hidden || !S()) return;
   try{
