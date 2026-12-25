@@ -361,7 +361,7 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 #who input,#fo{min-height:54px;border-width:2px;border-color:var(--line);border-radius:17px;margin-bottom:8px;padding:12px 15px}#who label,#fnl{font-size:14.5px;margin:4px 0 4px}
 .fam{border:0;background:var(--soft);color:var(--ink);border-radius:15px;font-weight:600}@media(prefers-color-scheme:dark){.fam,.enc,.sap{background:var(--soft);color:var(--ink)}}
 #tt{margin-top:14px}.tot{font-size:16px}.tot.g{font-size:24px;font-weight:880}.gob{position:sticky;bottom:-16px;margin:12px -14px -16px;padding:10px 14px max(16px,env(safe-area-inset-bottom));background:var(--bg);z-index:3}
-.tms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.tms button,.wys button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:52px;font-weight:800;font-size:16px}.tms .on,.wys .on{border-color:var(--acc);background:var(--sel)}.tms .w{grid-column:1/-1}.wys{display:grid;gap:9px}.wys button{text-align:left;padding:12px 16px;font-size:17px;font-weight:850}.wys small{display:block;color:var(--mut);font-size:14.5px;font-weight:600}
+.tms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.tms button,.wys button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:52px;font-weight:800;font-size:16px}.tms .on,.wys .on{border-color:var(--acc);background:var(--sel)}.tms .w{grid-column:1/-1}.tms .fl{opacity:.5;line-height:1.1}.tms .fl small{display:block;font-size:12.5px;font-weight:700;color:var(--mut)}.wys{display:grid;gap:9px}.wys button{text-align:left;padding:12px 16px;font-size:17px;font-weight:850}.wys small{display:block;color:var(--mut);font-size:14.5px;font-weight:600}
 .okh{text-align:center;padding:18px 0 4px}.okh i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;border-radius:30px;background:var(--ok);color:#fff;font-size:44px;margin:0 auto 12px}.okh h2{font-size:26px;font-weight:880}
 #swp{padding-right:66px;scroll-margin-top:10px}#sadd{white-space:nowrap;padding:12px 8px}#cele{width:max-content}#sq:focus-visible{outline:0!important}
 #list .pt-st button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1c6fd0;outline-offset:2px}
@@ -521,24 +521,32 @@ function sigOf(rem,add,nt){return rem.slice().sort().join(',')+'#'+add.slice().s
 
 function menuSig(){return JSON.stringify([M.menu,M.extras,M.fee,M.free_from,NOTES])}
 /* b38.507 · «Come» و«Quando»: اختيار واحد للصفحة كلها، بيتحفظ على تليفون الزبون (النوع بس) */
+/* b38.519 · أول ميعاد حقيقي من المحل (get_online_eta): الفرن والناس. null = المحل ما بعتش، والصفحة زي الأول */
+var ETA=null;
+function etaMin(){var v=ETA&&(ORD.ty==='Consegna'?ETA.delivery:ETA.pickup);if(!/^\d\d:\d\d$/.test(v||'')||!M||!M.now)return null;var d=(mins(v)-mins(M.now)+1440)%1440;return d>600?null:d}
+function etaTx(){return etaMin()==null?'':(ORD.ty==='Consegna'?ETA.delivery:ETA.pickup)}
+function isFull(h){return !!(ETA&&ETA.full&&ETA.full.indexOf(h)>=0)}
+/* المواعيد في التأكيد تتحدّث؛ true لو الميعاد اللي كان مختاره بقى مش موجود */
+function fhFix(){var f=$('fh');if(!f)return false;var v=f.value;f.innerHTML=slots();f.value=v;if(f.value===v&&!isFull(v))return false;f.value='';ORD.tm='';return !!v}
+async function etaLoad(){if(document.hidden)return false;var n=null;try{var r=await sb.rpc('get_online_eta');if(!r.error&&r.data)n=r.data}catch(_){}var ch=JSON.stringify(n)!==JSON.stringify(ETA),lost=false;ETA=n;if(ch&&M&&M.menu){var was=ORD.tm;howPaint();if($('ft')&&!$('ov').classList.contains('hide')){lost=fhFix()||!!was&&!ORD.tm;chkPaint()}}return lost}
 var ORD={ty:'Asporto',tm:'',pay:'Contanti'};try{var o0=JSON.parse(localStorage.getItem('bp_cust')||'{}');if(o0.ty==='Consegna')ORD.ty='Consegna';if(o0.pay==='Carta')ORD.pay='Carta'}catch(_){}
 function custSave(n,p,a){try{var o=JSON.parse(localStorage.getItem('bp_cust')||'{}');o.n=n;o.p=p;if(a||!o.a)o.a=a;o.ty=ORD.ty==='Tavolo'?'Asporto':ORD.ty;o.pay=ORD.pay;localStorage.setItem('bp_cust',JSON.stringify(o))}catch(_){}}
 function tyName(t){return t==='Consegna'?'Consegna':t==='Tavolo'?'Al tavolo':'Ritiro'}
 function howPaint(open,close,now){
   var h=$('how');if(h)h.classList.toggle('hide',!canOrder||!!TV);
-  if(ORD.tm&&typeof slotList==='function'&&slotList().indexOf(ORD.tm)<0)ORD.tm='';
-  if($('hwT')){$('hwT').textContent=tyName(ORD.ty);$('hwH').textContent=ORD.tm?'Alle '+ORD.tm:'Prima possibile'}
+  if(ORD.tm&&typeof slotList==='function'&&(slotList().indexOf(ORD.tm)<0||isFull(ORD.tm)))ORD.tm='';
+  if($('hwT')){$('hwT').textContent=tyName(ORD.ty);$('hwH').textContent=ORD.tm?'Alle '+ORD.tm:etaTx()?'Verso le '+etaTx():'Prima possibile'}
   if(open!=null&&$('hst'))$('hst').textContent=!M.enabled&&!WA?'Ordini online chiusi':(now<open||now>=close)?'Apriamo alle '+M.open:close-open>=1200?'Ordini aperti':'Aperto fino alle '+M.close;
 }
 function feeTx(){return Number(M.fee||0)>0?(Number(M.free_from||0)>0?euro(M.fee)+' · gratis da '+euro(M.free_from):euro(M.fee)):'gratis'}
 function povOpen(k){
   var b=$('pbox'),x='<div class="gtop"><h2>'+(k==='ty'?'Come lo vuoi?':'A che ora?')+'</h2><button type="button" class="gx" data-px="1" aria-label="Chiudi">✕</button></div>';
   if(k==='ty')x+='<div class="wys" style="margin-top:12px">'+[['Asporto','Ritiro','Passi tu in pizzeria, sempre gratis'],['Consegna','Consegna','Te lo portiamo noi · '+feeTx()]].concat(!WA&&TPL.feature('tableReservation')?[['Tavolo','Al tavolo','Mangi in pizzeria, scegli il tavolo']]:[]).map(function(t){return '<button type="button" data-pty="'+t[0]+'" class="'+(ORD.ty===t[0]?'on':'')+'">'+t[1]+'<small>'+esc(t[2])+'</small></button>'}).join('')+'</div>';
-  else x+='<div class="tms"><button type="button" class="w'+(ORD.tm?'':' on')+'" data-ptm="">Prima possibile</button>'+slotList().map(function(h){return '<button type="button" data-ptm="'+h+'" class="'+(ORD.tm===h?'on':'')+'">'+h+'</button>'}).join('')+'</div>';
+  else x+='<div class="tms"><button type="button" class="w'+(ORD.tm?'':' on')+'" data-ptm="">Prima possibile'+(etaTx()?' · verso le '+etaTx():'')+'</button>'+slotList().map(function(h){var z=isFull(h);return '<button type="button" data-ptm="'+h+'" class="'+(z?'fl':ORD.tm===h?'on':'')+'"'+(z?' disabled':'')+'>'+h+(z?'<small>pieno</small>':'')+'</button>'}).join('')+'</div>';
   b.innerHTML=x;$('pov').classList.remove('hide');
 }
 function ordSet(k,v){ORD[k]=v;howPaint();paintBar();
-  if(!$('ov').classList.contains('hide')&&$('ft')){var e=$(k==='ty'?'ft':'fh');if(e.value!==v){e.value=v;e.onchange&&e.onchange()}chkPaint()}}
+  if(!$('ov').classList.contains('hide')&&$('ft')){var e=$(k==='ty'?'ft':'fh');if(e.value!==v){e.value=v;e.onchange&&e.onchange()}if(k==='ty')fhFix();chkPaint()}}
 document.addEventListener('click',function(e){var c=e.target.closest?function(q){return e.target.closest(q)}:function(){},b;
   if((b=c('[data-pov]')))povOpen(b.getAttribute('data-pov'));
   else if((b=c('[data-pty]'))){$('pov').classList.add('hide');ordSet('ty',b.getAttribute('data-pty'))}
@@ -1099,7 +1107,7 @@ function brkHtml(l){
 }
 function slotList(){var d=document.createElement('select');d.innerHTML=slots();return [].map.call(d.options,function(o){return o.value}).filter(Boolean)}
 function slots(){
-  var open=mins(M.open),close=mins(M.close),nw=mins(M.now);if(close<=open){close+=1440;if(nw<open)nw+=1440}var start=Math.max(Math.ceil((nw+20)/15)*15,open),o='<option value="">Prima possibile</option>';
+  var open=mins(M.open),close=mins(M.close),nw=mins(M.now);if(close<=open){close+=1440;if(nw<open)nw+=1440}var et=etaMin(),start=Math.max(Math.ceil((nw+Math.max(20,et==null?0:et-5))/15)*15,open),o='<option value="">Prima possibile</option>';
   for(var m=start;m<=close-15;m+=15) o+='<option value="'+hm(m)+'">'+hm(m)+'</option>';
   return o;
 }
@@ -1140,10 +1148,10 @@ function whoPaint(){
 }
 function chkPaint(){
   var b=function(k,v,t,s,on){return '<button type="button" data-ck="'+k+'" data-v="'+esc(v)+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'">'+t+(s?'<small>'+esc(s)+'</small>':'')+'</button>'};
-  if(!$('ft'))return;var ty=$('ft').value,tm=$('fh').value,L=slotList(),q=L.slice(0,2);if(tm&&q.indexOf(tm)<0)q[1]=tm;
+  if(!$('ft'))return;var ty=$('ft').value,tm=$('fh').value,L=slotList().filter(function(h){return !isFull(h)}),q=L.slice(0,2);if(tm&&q.indexOf(tm)<0)q[1]=tm;
   var net=Math.max(0,sub()-pvDisc()),free=!(Number(M.fee||0)>0)||net>=Number(M.free_from||0);
   $('cTy').innerHTML=b('ty','Consegna','Consegna',free?'gratis':euro(M.fee),ty==='Consegna')+b('ty','Asporto','Ritiro','in pizzeria',ty==='Asporto')+(!WA&&TPL.feature('tableReservation')?b('ty','Tavolo','Tavolo','mangi qui',ty==='Tavolo'):'');
-  $('cTm').innerHTML=b('tm','','Subito','',!tm)+q.map(function(h){return b('tm',h,h,'',tm===h)}).join('')+(L.length>2?'<button type="button" data-pov="tm">Altro</button>':'');
+  $('cTm').innerHTML=b('tm','','Subito',etaTx()&&ty!=='Tavolo'?'verso le '+etaTx():'',!tm)+q.map(function(h){return b('tm',h,h,'',tm===h)}).join('')+(L.length>2?'<button type="button" data-pov="tm">Altro</button>':'');
   if($('cPy'))$('cPy').innerHTML=b('pay','Contanti','Contanti','',ORD.pay!=='Carta')+b('pay','Carta','Carta',ty==='Consegna'?'portiamo il POS':'',ORD.pay==='Carta');
 }
 function upd(){
@@ -1188,6 +1196,7 @@ async function checkFresh(){
   if(!(await pullMenu(v)))return 'Non riesco a controllare i prezzi: controlla la connessione e riprova.';
   clearTimeout(PVTM);PVSIG=JSON.stringify([pvLines(),pvType()]);await pvRun();
   if(!canOrder)return !M.enabled?ERR.ONLINE_OFF:ERR.CLOSED;
+  if(await etaLoad()){chkPaint();return 'L’orario scelto non è più disponibile: scegline un altro.'}
   if(timePassed()){var fh=$('fh');fh.innerHTML=slots();return 'L’orario scelto non è più disponibile: scegline un altro.'}
   var lo=[];lines().forEach(function(l){lineOff(l).forEach(function(n){if(lo.indexOf(n)<0)lo.push(n)})});if(lo.length)return '⛔ '+lo.join(', ')+' è esaurito: toglilo dall’ordine o riaggiungi la pizza scegliendo un’alternativa.';
   if(lines().some(function(l){return l.gone}))return 'Un prodotto o un extra del tuo ordine non è più disponibile: toglilo e riprova.';
@@ -1553,6 +1562,7 @@ async function pullMenu(v){
   if(sig!==_mj||was!==canOrder){_mj=sig;applyMenu()}
   return true;
 }
+setTimeout(etaLoad,300);setInterval(etaLoad,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)etaLoad()});
 var refBusy=false;
 async function refreshExtras(){
   if(!M||refBusy||document.hidden||typeof sb==='undefined')return;

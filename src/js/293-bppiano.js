@@ -49,16 +49,16 @@
   if(S){ if(S.q1) d.q1=S.q1; if(S.q2) d.q2=S.q2; if(S.cap){ d.ovenCap=S.cap; if(!r.ovV&&r.ovenCap===6) r.ovenCap=S.cap; } }
   Object.keys(d).forEach(function(k){ if(k==='staff') return; if(typeof d[k]==='number'){ if(typeof r[k]==='number'&&r[k]>=0) d[k]=r[k]; } else if(typeof d[k]==='boolean'){ if(typeof r[k]==='boolean') d[k]=r[k]; } });
   if(r.staff && typeof r.staff==='object'){ Object.keys(r.staff).forEach(function(k){ if(Array.isArray(r.staff[k])) d.staff[k]=r.staff[k]; }); }
-  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)}; if(p&&p.off) q.off=1; if(p&&(p.from2||p.to2)){ q.from2=fixT(p.from2); q.to2=fixT(p.to2); } if(p&&p.sub) q.sub=String(p.sub);
+  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)}; if(p&&p.off) q.off=1; if(p&&(p.from2||p.to2)){ q.from2=fixT(p.from2); q.to2=fixT(p.to2); } if(p&&p.sub) q.sub=String(p.sub); pmFix(q);
    if(!q.from && !q.to){ var m=/\s*\(\s*(\d{1,2})[:.](\d{2})\s*[-\u2013]\s*(\d{1,2})[:.](\d{2})\s*\)\s*$/.exec(q.n); if(m){ q.from=fixT(m[1]+':'+m[2]); q.to=fixT(m[3]+':'+m[4]); q.n=q.n.replace(m[0],'').trim()||q.n; } }
    return q; }); };
-  var SS=stUntouched(r)?shopStaff():null; if(SS) for(var s7=0;s7<7;s7++) d.staff[s7]=SS[Object.keys(SS).filter(function(k){ return k.split(',').indexOf(String(s7))>=0; })[0]||'all'];
+  var SS=stUntouched(r)?shopStaff():null; if(SS) for(var s7=0;s7<7;s7++) d.staff[s7]=(SS[Object.keys(SS).filter(function(k){ return k.split(',').indexOf(String(s7))>=0; })[0]||'all']).map(function(p){ return Array.isArray(p.days)&&p.days.indexOf(s7)<0?Object.assign({},p,{off:1}):p; });
   d.stV=r.stV?1:0; Object.keys(d.staff).forEach(function(k){ d.staff[k]=nz(d.staff[k]); });
   d.stDay=r.stDay&&r.stDay.d===ymd(Date.now())&&Array.isArray(r.stDay.l)?{d:r.stDay.d,l:nz(r.stDay.l)}:null; /* «النهارده بس» */
   var leg=(typeof r.ovens==='number'&&r.ovens>=0)?Math.min(6,Math.round(r.ovens)):d.ovens;
   var mk=function(n){ var a=[]; for(var i=0;i<Math.max(1,n);i++) a.push({n:'Forno '+(i+1),from:'',to:''}); return a; };
   d.ovensL={};
-  for(var dd=0;dd<7;dd++){ var src=(r.ovensL&&Array.isArray(r.ovensL[dd]))?r.ovensL[dd]:mk(leg); d.ovensL[dd]=src.map(function(o,i){ return {n:String((o&&o.n)||('Forno '+(i+1))),from:fixT(o&&o.from),to:fixT(o&&o.to)}; }); }
+  for(var dd=0;dd<7;dd++){ var src=(r.ovensL&&Array.isArray(r.ovensL[dd]))?r.ovensL[dd]:mk(leg); d.ovensL[dd]=src.map(function(o,i){ return pmFix({n:String((o&&o.n)||('Forno '+(i+1))),from:fixT(o&&o.from),to:fixT(o&&o.to)}); }); }
   if(S&&un) for(dd=0;dd<7;dd++) d.ovensL[dd]=shopDay(S,dd);
   d.ovV=r.ovV?1:0; d.ovDay=r.ovDay&&r.ovDay.d===ymd(Date.now())?r.ovDay:null; /* «النهارده بس» */
   return d;
@@ -87,7 +87,7 @@
   }catch(e){} return res;
  }
  function away(C,p,t){ if(ymd(t)!==ymd(Date.now())) return false; var d=new Date(t), m=d.getHours()*60+d.getMinutes(); return outNow(C).some(function(x){ return x.n===p.n&&m<x.ret; }); }
- function ovensOn(C,t){ var d=new Date(t), L=(C.ovensL&&(C.ovensL[d.getDay()]||C.ovensL[0]))||[]; if(!C.ovDay||C.ovDay.d!==ymd(t)) return L; var a=[]; for(var i=0;i<C.ovDay.n;i++) a.push({n:(L[i]||{}).n||('Forno '+(i+1)),from:'',to:''}); return a; }
+ function ovensOn(C,t){ var d=new Date(t), L=(C.ovensL&&(C.ovensL[d.getDay()]||C.ovensL[0]))||[]; if(!C.ovDay||C.ovDay.d!==ymd(t)){ var M=ovMan(C,t); if(!M.any) return L; if(!M.on.length) return L.slice(0,1); return L.length>1?L:L.concat(M.on.slice(0,1).map(function(p){ return {n:'Forno 2',from:p.from,to:p.to,from2:p.from2,to2:p.to2}; })); } /* b38.519: الفرن التاني بييجي ويمشي مع اللي ماسكه */ var a=[]; for(var i=0;i<C.ovDay.n;i++) a.push({n:(L[i]||{}).n||('Forno '+(i+1)),from:'',to:''}); return a; }
  function todayOvens(C){ return ovensOn(C,Date.now()); }
  /* b38.493 · المصدر الوحيد لسعة الفرن (242 و241 و247 و401 و404 بيقروا من هنا). الفرن التاني من غير حد تاني على البيتزا ما بيزوّدش السعة */
  function ovenAt(t,C){ C=C||cfg(); var d=new Date(t), m=d.getHours()*60+d.getMinutes(), L=ovensOn(C,t), n=L.length?L.filter(function(o){ return inWin(o,m); }).length:1,
@@ -105,6 +105,21 @@
  function fixT(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); if(!m) return ''; var h=+m[1], mi=+m[2]; if(h>23||mi>59) return ''; return pad(h)+':'+pad(mi); }
  function t2m(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); return m?(+m[1])*60+(+m[2]):null; }
  /* persona/forno attivo al minuto m (vuoto = tutto il giorno; fine < inizio = oltre la mezzanotte) */
+ /* b38.519 · «06:00» و«10:00» بنظام 12 ساعة: لو الميعاد صباحي وما ينفعش غير بالليل بيتحسب بالليل (18:00–10:00 = 18:00–22:00، 10:00–03:00 = 10:00–15:00) */
+ function pmFix(p){
+  if(!p) return p; var f=function(m){ return pad(Math.floor(m/60))+':'+pad(m%60); }, a=t2m(p.from), b=t2m(p.to), c=t2m(p.from2), e=t2m(p.to2);
+  if(a!=null&&a>=60&&a<420){ a+=720; p.from=f(a); } if(a!=null&&b!=null&&b<a&&b>=60&&b<720&&b+720>a){ b+=720; p.to=f(b); }
+  if(c!=null&&b!=null&&c<b&&c<720&&c+720>=b){ c+=720; p.from2=f(c); } if(c!=null&&e!=null&&e<c&&e>=60&&e<720&&e+720>c) p.to2=f(e+720); return p;
+ }
+ /* الأيام الثابتة: الشخص موجود في كل الأيام، واللي مش بييجي فيه عليه off (وساعتها شغله بيروح لـsub) */
+ function wFind(C,n,w){ return (C.staff[w]||[]).filter(function(q){ return String(q.n).toLowerCase()===String(n).toLowerCase(); })[0]; }
+ function wOn(C,n){ return [0,1,2,3,4,5,6].filter(function(w){ var q=wFind(C,n,w); return q&&!q.off; }); }
+ function wSet(C,p,w,on){
+  for(var i=0;i<7;i++){ var L=C.staff[i]=(C.staff[i]||[]).slice(), q=wFind(C,p.n,i), k=q?L.indexOf(q):L.length, x={n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||'',from2:p.from2||'',to2:p.to2||'',sub:p.sub||''}; if(i===w?!on:!q||q.off) x.off=1; L[k]=x; }
+  C.stV=1; return C;
+ }
+ /* اللي شغله الفرن بس (خالد): هو اللي بيشغّل الفرن التاني */
+ function ovMan(C,t){ var L=staffAll(C,t).filter(function(p){ return (p.r||[]).indexOf('forno')>=0&&(p.r||[]).indexOf('pizza')<0; }); return {any:L.length>0,on:L.filter(function(p){ return !p.off; })}; }
  function inWin(p,m){ return inW1(p,m)||!!(p&&(p.from2||p.to2)&&(p.from||p.to)&&inW1({from:p.from2,to:p.to2},m)); } /* b38.518: وقتين في اليوم (قبل الراحة وبعدها) */
  function inW1(p,m){ var a=t2m(p&&p.from), b=t2m(p&&p.to); if(a==null&&b==null) return true; if(a==null) a=0; if(b==null) b=1439; if(b<a) b+=1440; m=((Math.round(m)%1440)+1440)%1440; return (m>=a&&m<=b)||(m+1440>=a&&m+1440<=b); }
  function tfield(attrs,lab,val){ return '<span class="pn-tf"><span>'+lab+'</span><input type="time" '+attrs+' value="'+esc(val||'')+'"></span>'; }
@@ -273,7 +288,7 @@
   var res=[]; if(!st||!st.slots) return res; var dr=staffAll(C,Date.now()).filter(function(p){ return has(p,'consegne')&&slotOf(p,st); }); /* مين من أصحاب اللفّات شغال النهارده */
   st.slots.forEach(function(sl){
    var em=String(sl.email||'').toLowerCase(), outN=0, t0=1e9, n=0, outIds={};
-   if(em) ordList().forEach(function(o){ if(String(o.route_driver||'').toLowerCase()===em && stat(o)==='In consegna'){ outN++; outIds[o.id]=1; var u=o.updated_at?new Date(o.updated_at):null; if(u&&!isNaN(u)){ var m=u.getHours()*60+u.getMinutes(); if(m<t0) t0=m; } } });
+   if(em) ordList().forEach(function(o){ if(String(o.route_driver||'').toLowerCase()===em && stat(o)==='In consegna'){ outN++; outIds[o.id]=1; var u=o.out_at||o.updated_at?new Date(o.out_at||o.updated_at):null; if(u&&!isNaN(u)){ var m=u.getHours()*60+u.getMinutes(); if(m<t0) t0=m; } } });
    (st.routes[sl.id]||[]).forEach(function(id){ if(!outIds[id]) n++; });
    var ret=null; if(outN){ ret=(t0<1e9?t0:P.now)+2*C.travel+4*outN; if(ret<P.now) ret=P.now+3; }
    res.push({out:outN>0,ret:ret,n:n,off:dr.length>0&&!dr.some(function(p){ return !p.off&&slotOf(p,st)===sl&&inWin(p,P.now); })});
@@ -519,10 +534,11 @@
   var today=new Date().getDay(), d=sDay(), DN=[['Dom','الأحد'],['Lun','الاتنين'],['Mar','التلات'],['Mer','الأربع'],['Gio','الخميس'],['Ven','الجمعة'],['Sab','السبت']], M=LS('min','دقيقة');
   var staff=C.staff[d]||[], ovens=(C.ovensL&&C.ovensL[d])||[];
   var s='<details open class="pn-sec pn-set ps" id="bpPnSet" data-noar="1"><summary>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</summary>';
-  s+='<div class="ps-d" role="tablist">'+[1,2,3,4,5,6,0].map(function(x){ return '<button type="button" role="tab" aria-selected="'+(x===d)+'" data-a="sday" data-i="'+x+'" class="'+(x===d?'on':'')+'"><b>'+LS(DN[x][0],DN[x][1])+'</b><small>'+(x===today?LS('oggi','النهارده'):((C.staff[x]||[]).length||'·'))+'</small></button>'; }).join('')+'</div>';
+  s+='<div class="ps-d" role="tablist">'+[1,2,3,4,5,6,0].map(function(x){ return '<button type="button" role="tab" aria-selected="'+(x===d)+'" data-a="sday" data-i="'+x+'" class="'+(x===d?'on':'')+'"><b>'+LS(DN[x][0],DN[x][1])+'</b><small>'+(x===today?LS('oggi','النهارده'):((C.staff[x]||[]).filter(function(p){ return !p.off; }).length||'·'))+'</small></button>'; }).join('')+'</div>';
   s+='<section><h4>👥 '+LS('Chi lavora','مين شغال')+'</h4><p>'+LS('Tocca cosa fa ognuno. Orario vuoto = tutto il giorno.','دوس على شغل كل واحد. من غير ميعاد = طول اليوم.')+'</p>'+(d===today&&C.stDay?'<p class="ps-e">'+LS('Oggi hai cambiato le persone solo per oggi: questo è lo schema di ogni settimana.','النهارده إنت مغيّر الناس «للنهارده بس». ده الجدول الثابت بتاع كل أسبوع.')+'</p>':'');
   staff.forEach(function(p,i){
-   s+='<div class="ps-p"><div class="ps-h"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'" aria-label="'+LS('Nome','الاسم')+'"><button type="button" class="pn-del" data-a="del" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-r">'+
+   var wo=wOn(C,p.n), dy='<div class="ps-wd" role="group" aria-label="'+LS('Giorni','الأيام')+'">'+[1,2,3,4,5,6,0].map(function(x){ var y=wo.indexOf(x)>=0; return '<button type="button" class="'+(y?'on':'')+'" aria-pressed="'+y+'" data-a="wd" data-i="'+i+'" data-w="'+x+'">'+LS(DN[x][0],DN[x][1])+'</button>'; }).join('')+'</div>'+(p.off?'<p class="ps-e">'+LS('Questo giorno non viene','مش بييجي في اليوم ده')+(p.sub?LS(': il suo lavoro lo fa ','، وشغله بيروح لـ ')+'<bdi>'+esc(p.sub)+'</bdi>':'')+'</p>':'');
+   s+='<div class="ps-p'+(p.off?' ps-off':'')+'"><div class="ps-h"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'" aria-label="'+LS('Nome','الاسم')+'"><button type="button" class="pn-del" data-a="del" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div>'+dy+'<div class="ps-r">'+
     ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',forno:'🔥',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>'+
     (p.from2||p.to2||W2===i?'<div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from2"',LS('Poi dalle','وبعد الراحة من'),p.from2)+tf2('data-sti="'+i+'" data-stf="to2"',LS('Alle','لحد'),p.to2)+'</div>':'<button type="button" class="ps-a ps-2" data-a="w2" data-i="'+i+'">＋ '+LS('Secondo orario (dopo la pausa)','وقت تاني (بعد الراحة)')+'</button>')+
     (staff.length>1?'<label class="ps-t ps-u"><small>'+LS('Quando non c’è, il suo lavoro lo fa','لما ما يبقاش موجود، شغله يروح لـ')+'</small><select data-ssu="'+i+'"><option value="">'+LS('chi è presente','اللي موجود')+'</option>'+staff.filter(function(q,j){ return j!==i; }).map(function(q){ return '<option'+(p.sub===q.n?' selected':'')+'>'+esc(q.n)+'</option>'; }).join('')+'</select></label>':'');
@@ -532,7 +548,7 @@
   });
   if(!staff.length) s+='<p class="ps-e">'+LS('Nessuno segnato per questo giorno.','مفيش حد متسجّل في اليوم ده.')+'</p>';
   s+='<button type="button" class="ps-a" data-a="add">＋ '+LS('Aggiungi persona','زوّد شخص')+'</button></section>';
-  s+='<section><h4>🔥 '+LS('Forni accesi','الأفران الشغالة')+'</h4><p>'+LS('Orario vuoto = acceso tutto il giorno.','من غير ميعاد = شغال طول اليوم.')+'</p>';
+  s+='<section><h4>🔥 '+LS('Forni accesi','الأفران الشغالة')+'</h4><p>'+LS('Orario vuoto = acceso tutto il giorno.','من غير ميعاد = شغال طول اليوم.')+(staff.some(function(p){ return (p.r||[]).indexOf('forno')>=0&&(p.r||[]).indexOf('pizza')<0; })?' '+LS('Il secondo forno si accende solo nei giorni in cui c’è chi fa solo il forno.','الفرن التاني بيشتغل بس في الأيام اللي فيها حد شغله الفرن وبس.'):'')+'</p>';
   ovens.forEach(function(o,i){ s+='<div class="ps-p"><div class="ps-h"><input type="text" data-ovi="'+i+'" data-ovf="n" value="'+esc(o.n)+'" aria-label="'+LS('Nome del forno','اسم الفرن')+'"><button type="button" class="pn-del" data-a="ovdel" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-w">'+tf2('data-ovi="'+i+'" data-ovf="from"',LS('Si accende alle','يشتغل الساعة'),o.from)+tf2('data-ovi="'+i+'" data-ovf="to"',LS('Si spegne alle','يطفي الساعة'),o.to)+'</div></div>'; });
   s+='<button type="button" class="ps-a" data-a="ovadd">＋ '+LS('Aggiungi forno','زوّد فرن')+'</button><button type="button" class="ps-a ps-cp" data-a="copyw">📋 '+LS('Copia questo giorno su tutta la settimana','انسخ اليوم ده لباقي الأسبوع')+'</button></section>';
   s+='<section><h4>🍕 '+LS('Quanto ci vuole','بياخد وقت قد إيه')+'</h4><p>'+LS('In minuti. Il Piano calcola da qui quando iniziare.','بالدقايق. الخطة بتحسب منها إمتى تبدأ.')+'</p>'+
@@ -552,7 +568,7 @@
  }
 
  var W2=-1;
- function setStaff(fn){ var C=DR, d=sDay(); if(!C) return; var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||'',from2:p.from2||'',to2:p.to2||'',sub:p.sub||''}; }); fn(L); C.staff[d]=L; }
+ function setStaff(fn){ var C=DR, d=sDay(); if(!C) return; var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||'',from2:p.from2||'',to2:p.to2||'',sub:p.sub||'',off:p.off?1:0}; }); fn(L); C.staff[d]=L; }
  function setOvens(fn){ var C=DR, d=sDay(); if(!C) return; var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; }
  function onClick(e){
   var t=e.target.closest('button'); if(!t) return; var a=t.getAttribute('data-a'); if(!a) return;
@@ -573,6 +589,7 @@
   if(a==='later'||a==='sooner'){ var sh=jget(SK,{}); sh[id]=(+sh[id]||0)+(a==='later'?5:-5); jset(SK,sh); paint(); return; }
   if(a==='role'){ var i=+t.getAttribute('data-i'), r=t.getAttribute('data-r'); setStaff(function(L){ var x=L[i]; if(!x) return; var k=x.r.indexOf(r); if(k>=0) x.r.splice(k,1); else x.r.push(r); }); drawSet(); return; }
   if(a==='del'){ var j=+t.getAttribute('data-i'); setStaff(function(L){ L.splice(j,1); }); drawSet(); return; }
+  if(a==='wd'){ var pw=(DR.staff[sDay()]||[])[+t.getAttribute('data-i')], w0=+t.getAttribute('data-w'); if(pw){ wSet(DR,pw,w0,wOn(DR,pw.n).indexOf(w0)<0); drawSet(); } return; }
   if(a==='w2'){ W2=+t.getAttribute('data-i'); drawSet(); return; }
   if(a==='add'){ setStaff(function(L){ L.push({n:LS('Persona ','شخص ')+(L.length+1),r:[],d:'',from:'',to:''}); }); drawSet('[data-sn]'); return; }
   if(a==='ovadd'){ setOvens(function(L){ L.push({n:'Forno '+(L.length+1),from:'',to:''}); }); drawSet('[data-ovf=n]'); return; }
@@ -584,9 +601,9 @@
   if(!DR) return;
   if(k){ var v=parseFloat(String(t.value).replace(',','.')); if(!isFinite(v)||v<0) v=DR[k]; DR[k]=v; t.value=String(v).replace('.',','); hints(); return; }
   var oi=t.getAttribute&&t.getAttribute('data-ovi');
-  if(oi!=null){ var of0=t.getAttribute('data-ovf'); if(of0==='n'||of0==='from'||of0==='to'){ setOvens(function(L){ if(L[+oi]) L[+oi][of0]= of0==='n'?String(t.value||'').slice(0,40):fixT(t.value); }); hints(); } return; }
+  if(oi!=null){ var of0=t.getAttribute('data-ovf'); if(of0==='n'||of0==='from'||of0==='to'){ setOvens(function(L){ if(L[+oi]) { L[+oi][of0]= of0==='n'?String(t.value||'').slice(0,40):fixT(t.value); if(of0!=='n'){ pmFix(L[+oi]); document.querySelectorAll('#bpPnSheet input[type=time][data-ovi="'+oi+'"]').forEach(function(e3){ e3.value=L[+oi][e3.getAttribute('data-ovf')]||''; }); } } }); hints(); } return; }
   var ti=t.getAttribute&&t.getAttribute('data-sti');
-  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(/^(from|to)2?$/.test(tf0)){ setStaff(function(L){ if(L[+ti]) L[+ti][tf0]=fixT(t.value); }); hints(); } return; }
+  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(/^(from|to)2?$/.test(tf0)){ setStaff(function(L){ var x=L[+ti]; if(!x) return; x[tf0]=fixT(t.value); pmFix(x); document.querySelectorAll('#bpPnSheet [data-sti="'+ti+'"]').forEach(function(e2){ e2.value=x[e2.getAttribute('data-stf')]||''; }); }); hints(); } return; }
   var su=t.getAttribute&&t.getAttribute('data-ssu'); if(su!=null){ setStaff(function(L){ if(L[+su]) L[+su].sub=String(t.value||''); }); hints(); return; }
   var sd=t.getAttribute&&t.getAttribute('data-sd');
   if(sd!=null){ setStaff(function(L){ if(L[+sd]) L[+sd].d=String(t.value||''); }); hints(); return; }
@@ -615,6 +632,11 @@
  window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; },openSet:function(){ openPn(true); },
   roles:ROLES,hav:has,inWin:inWin,out:function(){ return outNow(cfg()); },slotOf:function(p){ return slotOf(p,giriState()); },
   day:function(){ var C=cfg(); return {set:!!C.stDay,l:JSON.parse(JSON.stringify(staffAll(C,Date.now())))}; }, week:function(){ return cfg().staff; },
+  days:function(n){ return wOn(cfg(),n); }, ovens:function(){ return ovensOn(cfg(),Date.now()); }, ovMan:function(){ return ovMan(cfg(),Date.now()).on.map(function(p){ return p.n; }); },
+  /* يوم ثابت كل أسبوع: بيحفظ مواعيده وشغله معاه. لو اليوم هو النهارده بيتغيّر النهارده كمان */
+  setWd:function(p,w){ var C=cfg(), on=wOn(C,p.n).indexOf(w)<0, td=new Date().getDay(); wSet(C,p,w,on); if(C.stDay&&w===td) C.stDay.l.forEach(function(q){ if(q.n===p.n){ if(on) delete q.off; else q.off=1; } }); save(C); if(openFlag) paint(); },
+  /* اللي متعدّل النهارده يبقى هو الجدول الثابت (الأيام اللي كل واحد بييجي فيها زي ما هي) */
+  keep:function(){ var C=cfg(), td=new Date().getDay(); if(!C.stDay) return; C.stDay.l.forEach(function(p){ var q=wFind(C,p.n,td); wSet(C,p,td,q?!q.off:!p.off); }); if(!C.stDay.l.some(function(p){ var q=wFind(C,p.n,td); return !!p.off!==!!(q&&q.off); })) C.stDay=null; save(C); if(openFlag) paint(); },
   setDay:function(l){ var C=cfg(); C.stDay=l?{d:ymd(Date.now()),l:l}:null; save(C); if(openFlag) paint(); }};
 })();
 
