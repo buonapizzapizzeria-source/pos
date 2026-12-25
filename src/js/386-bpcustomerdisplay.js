@@ -117,6 +117,8 @@
   if(m.a !== 'see'){ try{ navigator.vibrate && navigator.vibrate(m.a === 'ok' ? [20, 50, 20] : [120, 60, 120]); }catch(e){} try{ bpFlash(m.a === 'ok' ? '✅ ' + LL('Il cliente ha confermato', 'الزبون أكّد') : '✋ ' + LL('Il cliente vuole correggere', 'الزبون عايز يصلّح حاجة'), m.a === 'fix'); }catch(e){} }
  }
  function thanks(total){ if(!cfg || !cfg.on) return; var m = build('thanks', {tot: total}); last = m; push(m); }
+ /* b38.522: رقم الصالة والـQR على شاشة الزبون */
+ window.bpCdSala = function(n, u, tb){ if(!cfg || !cfg.on || !u) return; var m = build('thanks', {tot: 0, sala: {n: String(n), u: String(u), t: tb ? 1 : 0}}); last = m; push(m); };
  function hook(){
   try{ if(typeof bpCartAfter === 'function') bpCartAfter(function(){ sendSoon(); }); }catch(e){}
   try{

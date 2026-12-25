@@ -16,21 +16,37 @@
 
  /* ---------- b38.94: modalità evento unica per tutti i dispositivi (sql/sala_02.sql). MK = copia locale (offline) ---------- */
  var shared = false, setAt = 0, CFG = {};
- function keep(c){
-  if(c) CFG = c;
-  if(!c || c.on === undefined) return;
-  var on = c.on === true && Date.now() - Date.parse(c.at || 0) < 18 * 3600000; /* dimenticata accesa: si spegne da sola il giorno dopo */
-  try{ localStorage.setItem(MK, on ? '1' : '0'); }catch(e){}
- }
- async function pull(){
+ /* b38.522: الوضع الأسبوعي. نفس الدالة بالظبط في sala.html (التلفزيون): أي تعديل هنا يتعمل هناك */
+function salaNow(c, t){
+ c = c || {}; var H = 3600000, hit = null;
+ if(c.on === true && t - Date.parse(c.at || 0) < 18 * H) return {on: true, man: 1, st: c.st === 'easy' ? 'easy' : 'full', m: c.active, txt: ''};
+ (c.sch || []).slice().sort(function(a, b){ return (b.date ? 1 : 0) - (a.date ? 1 : 0); }).some(function(s){
+  if(!s || s.off) return false;
+  return [0, -1].some(function(d){
+   var b = new Date(t); b.setHours(0, 0, 0, 0); b.setDate(b.getDate() + d);
+   var k = b.getFullYear() + '-' + ('0' + (b.getMonth() + 1)).slice(-2) + '-' + ('0' + b.getDate()).slice(-2);
+   if(s.date ? s.date !== k : (s.days || []).indexOf(b.getDay()) < 0) return false;
+   var f = String(s.from || '18:00').split(':'), e = String(s.to || '23:30').split(':'), a = new Date(b), z = new Date(b); a.setHours(+f[0], +f[1] || 0); z.setHours(+e[0], +e[1] || 0); if(z <= a) z.setDate(z.getDate() + 1);
+   if(t < +a || t >= +z) return false; hit = {on: true, id: s.id, st: s.st === 'full' ? 'full' : 'easy', m: s.m || c.active, txt: s.txt || '', n: s.n || '', end: +z}; return true;
+  });
+ });
+ if(hit && Date.parse(c.off_until || 0) > t) return {on: false, st: hit.st, hit: hit, end: hit.end};
+ return hit || {on: false, st: 'easy'};
+}
+var RAW = null, NOW = {on: false, st: 'easy'}; try{ RAW = JSON.parse(localStorage.getItem('bp_sala_cfg_c') || 'null'); }catch(e){}
+function apply(){ if(!RAW) return; NOW = salaNow(RAW, Date.now()); CFG = Object.assign({}, RAW, {active: NOW.on && NOW.m || RAW.active}); try{ var v = NOW.on ? '1' : '0'; if(localStorage.getItem(MK) !== v) localStorage.setItem(MK, v); }catch(e){} }
+function easy(){ return mode() && NOW.st === 'easy'; }
+function keep(c){ if(!c) return; RAW = c; try{ localStorage.setItem('bp_sala_cfg_c', JSON.stringify(c)); }catch(e){} apply(); }
+apply(); setInterval(apply, 15000);
+async function pull(){
   if(Date.now() - setAt < 3000) return;
   try{ var t = Date.now(), r = await sb.rpc('bp_sala_cfg'); if(!r.error && t > setAt){ shared = true; keep(r.data); } }catch(e){}
  }
- async function setMode(on){
+ async function setMode(on, st){
   setAt = Date.now();
   try{ localStorage.setItem(MK, on ? '1' : '0'); }catch(e){}
   render();
-  try{ var r = await sb.rpc('bp_sala_set_cfg', {p: {on: on}}); if(r.error) throw r.error; shared = true; keep(r.data); }
+  try{ var p = {on: on, off_until: !on && NOW.end ? new Date(NOW.end).toISOString() : null}; if(on) p.st = st || 'full'; var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; shared = true; keep(r.data); }
   catch(e){ say(L('Salvato solo su questo dispositivo (nessuna connessione o SQL mancante).', 'اتحفظ على الجهاز ده بس (مفيش نت أو SQL ناقص).')); }
  }
 
@@ -105,21 +121,32 @@
    };
   });
  }
- function isSalaCandidate(){
+ /* الوضع الخفيف: اللي واقف قدامك بس (أسبورتو أو ترابيزة، من غير تليفون، ومش محجوز لبعدين). الباقي أوردر عادي زي كل يوم */
+function easyCan(t){
+ if(t.value !== 'Asporto' && t.value !== 'Tavolo') return false; var ph = el('phone'); if(ph && ph.value.replace(/\D/g, '').length > 5) return false;
+ try{ var m = /^(\d\d?):(\d\d)/.exec(getSelectedDeliveryTime() || ''); if(m){ var n = new Date(), d = (+m[1] * 60 + +m[2]) - (n.getHours() * 60 + n.getMinutes()); if(d < -720) d += 1440; if(d > 60) return false; } if(window.__ov && __ov.selDay){ var z = new Date(); z.setHours(0, 0, 0, 0); if(__ov.selDay() > z.getTime()) return false; } }catch(e){}
+ return true;
+}
+function isSalaCandidate(){
   var t = el('type'), a = el('address');
   var editing = false; try{ editing = !!editingOrderId; }catch(e){}
-  return mode() && !editing && cart.size && t && !(a && a.value.trim());
+ if(!(mode() && !editing && cart.size && t && !(a && a.value.trim()))) return false;
+ return !easy() || easyCan(t);
  }
  if(typeof bpAddSaveLayer === 'function'){
   /* esterno: in modalità evento un ordine senza indirizzo e senza tavolo è un Asporto (niente avvisi «cliente senza dati») */
   bpAddSaveLayer(96, async function(next){
-   if(isSalaCandidate() && el('type').value !== 'Asporto' && el('type').value !== 'Tavolo'){ el('type').value = 'Asporto'; try{ toggleAddress(); }catch(e){} }
+   if(!easy() && isSalaCandidate() && el('type').value !== 'Asporto' && el('type').value !== 'Tavolo'){ el('type').value = 'Asporto'; try{ toggleAddress(); }catch(e){} }
    return next();
   });
   /* interno, subito sopra l'offline (10): aggiunge pagamento e marcatore alle note */
   bpAddSaveLayer(15, async function(next){
    if(!isSalaCandidate()) return next();
-   var k = await askPay();
+   if(easy()){ /* من غير ولا سؤال: الرقم والـQR لوحدهم، والدفع زي الأوردر العادي */
+   var nb = el('notes').value, lc = localCode(); el('notes').value = (nb.replace(TAG_RE, '').trim() + ' [SALA ' + lc + ']').trim();
+   var iz = await next(); if(!iz){ if(cart.size) el('notes').value = nb; return iz; } showNumber(iz, lc, true); return iz;
+  }
+  var k = await askPay();
    if(!k) return null;
    if(k === 'norm') return next();
    var before = el('notes').value, payBefore = el('payment').value, local = localCode();
@@ -146,13 +173,15 @@
   if(!qrLoad) qrLoad = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = function(){ qrLoad = null; ko(); }; document.head.appendChild(s); });
   return qrLoad;
  }
- async function showNumber(id, local){
+ async function showNumber(id, local, soft){
   var offline = String(id).indexOf('OFF-') === 0, o = null;
   if(!offline){
    o = (orders || []).find(function(x){ return String(x.id) === String(id); });
    if(!o || !o.track_token){ try{ var r = await sb.from('orders').select('*').eq('id', id).maybeSingle(); o = r.data || o; }catch(e){} }
   }
   var n = (o && no(o)) || local, tb = o && o.table_no;
+  try{ if(o && o.track_token && window.bpCdSala) setTimeout(function(){ bpCdSala(tb || n, trackingUrl(o), !!tb); }, 900); }catch(e){}
+  if(soft && window.bpSala2) return bpSala2.card(o, n, offline);
   var w = sheet('<div class="bpq-top"><small>' + (tb ? L('TAVOLO', 'ترابيزة') : L('NUMERO', 'رقم النداء')) + '</small><div class="bpq-num">' + esc(tb || n) + '</div></div>'
    + (offline ? '<div class="bpq-off">📴 ' + L('Offline: scrivi il numero per il cliente', 'أوفلاين: قول الرقم للزبون') + '</div>'
      : '<div class="bpq-card"><div class="bpq-qr"><i>…</i></div><div class="bpq-cap">' + L('Inquadra per seguire l’ordine', 'امسح الكود لمتابعة الأوردر') + '<small>' + L('Il telefono suona quando è pronto', 'الموبايل يرنّ لما يجهز') + '</small></div></div>'
@@ -227,13 +256,12 @@
  function card(o){
   var rd = normStatus(o.status) === 'Pronto', m = mins(o);
   return '<div class="bpsl-c' + (rd ? (m >= 5 ? ' late' : ' rd') : '') + (linkFrom === o.id ? ' sel' : '') + '" data-id="' + esc(o.id) + '">'
-   + '<div class="bpsl-t"><span class="bpsl-n">' + (o.table_no ? '<small style="font-size:18px">' + L('Tavolo', 'ترابيزة') + ' </small>' + esc(o.table_no) : esc(no(o))) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : 'DA PAGARE ' + euro(o.total)) + '</span></div>'
+   + '<div class="bpsl-t"><span class="bpsl-n">' + (o.table_no ? '<small style="font-size:18px">' + L('Tavolo', 'ترابيزة') + ' </small>' + esc(o.table_no) : esc(no(o))) + '</span><span class="bpsl-p' + (paid(o) ? '' : easy() ? ' ez' : ' no') + '">' + (paid(o) ? 'PAGATO' : (easy() ? '' : L('DA PAGARE ', 'لسه عليه ')) + euro(o.total)) + '</span></div>'
    + (o.customer_name ? '<b>' + esc(o.customer_name) + '</b>' : '') + (o.sala_group ? '<div><button data-a="unlink" style="min-height:40px">✂️ ' + L('Slega da', 'فك الربط مع') + ' ' + esc(list().filter(function(x){ return x.sala_group === o.sala_group && x.id !== o.id; }).map(label).join(', ')) + '</button></div>' : '')
-   + (rd ? '<div style="font-weight:900">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + ' min</div>' : '')
+   + (rd ? '<div class="bpsl-w1">🔔 ' + L('Chiamato da', 'اتنادى من') + ' ' + m + L(' min', ' د') + '</div>' : '')
    + '<div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b">'
-   + (rd ? '<button data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button><button data-a="back">↩</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button><button data-a="link">🔗</button>')
-   + (String(o.id).indexOf('OFF-') === 0 ? '' : '<button data-a="qr">📱 QR</button>')
-   + '<button class="g" data-a="give">' + (o.table_no ? '🍽️ ' + L('Servito', 'اتقدّم') : '✅ ' + L('Consegnato', 'اتسلّم')) + '</button></div></div>';
+   + (rd ? '<button class="o" data-a="recall">🔁 ' + L('Richiama', 'نادي تاني') + '</button>' : '<button class="o" data-a="call">🔔 ' + L('Chiama', 'نادي') + '</button>')
+   + '<button class="g" data-a="give">' + (o.table_no ? '🍽️ ' + L('Servito', 'اتقدّم') : '✓ ' + L('Consegnato', 'اتسلّم')) + '</button></div><div class="bpsl-b s">' + (rd ? '<button data-a="back">↩ ' + L('Non pronto', 'لسه') + '</button>' : '<button data-a="link">🔗 ' + L('Lega', 'اربط') + '</button>') + (String(o.id).indexOf('OFF-') === 0 ? '' : '<button data-a="qr">📱 QR</button>') + '</div></div>';
  }
  var lastHtml = '';
  function btnPref(){ try{ return localStorage.getItem('bp_sala_btn') || 'auto'; }catch(e){ return 'auto'; } }
@@ -244,7 +272,7 @@
   if(box.getAttribute('data-key') === key) return;
   box.setAttribute('data-key', key);
   box.innerHTML = '<button type="button" class="green" data-s="open">📣 ' + L('Apri la Sala', 'افتح الصالة') + (mode() ? ' · ' + L('evento acceso', 'المناسبة شغالة') : '') + '</button>'
-   + '<button type="button" class="secondary btn-sm" data-s="modes">📋 ' + L('Modi, menu e prezzi', 'الأوضاع والمنيو والأسعار') + '</button>'
+   + (window.bpSala2 ? '<button type="button" class="secondary btn-sm" data-s="set2">🗓️ ' + L('Giorni, orari e TV', 'الأيام والمواعيد والتلفزيون') + '</button>' : '') + '<button type="button" class="secondary btn-sm" data-s="modes">📋 ' + L('Modi, menu e prezzi', 'الأوضاع والمنيو والأسعار') + '</button>'
    + '<div style="font-weight:800;font-size:13px">' + L('Pulsante 📣 in basso (su questo dispositivo):', 'زرار 📣 اللي تحت (على الجهاز ده):') + '</div>'
    + [['auto', L('Solo quando serve (consigliato)', 'وقت اللزوم بس (المقترح)')], ['always', L('Sempre visibile', 'ظاهر دايماً')], ['never', L('Mai', 'مخفي خالص')]].map(function(x){ return '<button type="button" class="' + (p === x[0] ? 'green' : 'secondary') + ' btn-sm" data-s="' + x[0] + '">' + (p === x[0] ? '✔ ' : '') + x[1] + '</button>'; }).join('');
  }
@@ -253,6 +281,7 @@
   var s = b.getAttribute('data-s');
   if(s === 'open') openBoard();
   else if(s === 'modes') window.bpSalaModes();
+  else if(s === 'set2') bpSala2.set();
   else { try{ localStorage.setItem('bp_sala_btn', s); }catch(x){} paintFab(); }
  });
  /* b38.98: nello Storico la sala non disegna niente: lo scorrimento deve restare leggero anche a evento acceso */
@@ -263,7 +292,7 @@
   var can = ready && cfgOn() && logged && role !== 'viewer' && role !== 'pizzaiolo' && role !== 'driver';
   paintSet(can);
   /* di norma nascosto: compare solo con l'evento acceso o con ordini di sala aperti (scelta per dispositivo) */
-  var bar = document.getElementById('bpSalaBar'), pref = btnPref(), show = can && !(bar && bar.offsetParent) && /* la barra sala ha già il suo 📣 */ (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
+  var bar = document.getElementById('bpSalaBar'), pref = btnPref(), show = can && !(bar && bar.offsetParent) && !document.getElementById('bpSl') && /* la barra sala ha già il suo 📣 */ (pref === 'always' || (pref === 'auto' && (mode() || list().length > 0)));
   if(show && quiet()) show = false;
   if(!show){ if(f) f.remove(); return; }
   if(!f){ f = document.createElement('button'); f.id = 'bpSalaFab'; f.type = 'button'; f.setAttribute('data-noar', '1'); f.onclick = openBoard; document.body.appendChild(f); }
@@ -272,15 +301,21 @@
   if(f.innerHTML !== h) f.innerHTML = h;
   var cl = mode() ? 'on' : ''; if(f.className !== cl) f.className = cl;
  }
- function render(){
-  paintFab();
+ function stateTx(){
+ var h = function(t){ var d = new Date(t); return '<bdi dir="ltr">' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</bdi>'; };
+ if(NOW.on) return (NOW.n ? '<bdi>' + esc(NOW.n) + '</bdi> · ' : '') + (NOW.end ? L('si spegne da sola alle ', 'تقفل لوحدها الساعة ') + h(NOW.end) : L('accesa a mano, tocca per spegnere', 'اتشغلت بإيدك، دوس عشان تقفلها'));
+ if(NOW.hit) return L('spenta a mano fino alle ', 'قفلتها بإيدك لحد ') + h(NOW.end) + L(', tocca per riaccendere', '، دوس ترجّعها');
+ return L('tocca per accenderla su tutti i dispositivi', 'دوس عشان تشتغل على كل الأجهزة');
+}
+function render(){
+ paintFab();
   var w = document.getElementById('bpSalaBoard'); if(!w || !open) return;
   var every = list(), all = every.filter(function(o){ return !served(o); }), due = every.filter(served), rd = all.filter(function(o){ return normStatus(o.status) === 'Pronto'; }).sort(function(a, b){ return new Date(a.called_at || 0) - new Date(b.called_at || 0); });
   var wt = all.filter(function(o){ return normStatus(o.status) !== 'Pronto'; }).sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
-  var h = '<div class="bpsl-h"><strong>📣 ' + L('Sala', 'الصالة') + '</strong><button data-a="mode" class="' + (mode() ? 'o' : '') + '">' + (mode() ? '🟠 ' + L('Evento ACCESO (tutti)', 'المناسبة شغالة (الكل)') : '⚪ ' + L('Accendi evento (tutti)', 'شغّل المناسبة (الكل)')) + '</button><button class="b" data-a="quick">⚡ ' + L('Cassa rapida', 'أزرار الأوردر') + '</button><button data-a="set">⚙️</button><button data-a="close">✖</button></div>'
+  var h = '<div class="bpsl-h"><button data-a="close" aria-label="' + L('Chiudi', 'قفل') + '">✕</button><strong>' + L('Sala', 'الصالة') + '</strong><button data-a="set" aria-label="' + L('Impostazioni', 'الإعدادات') + '">⚙️</button></div><button data-a="mode" class="bpsl-m' + (mode() ? ' on' : '') + '"><i></i><span><b>' + (mode() ? (easy() ? L('Accesa, leggera', 'شغالة، خفيفة') : L('Evento acceso', 'المناسبة شغالة')) : L('Spenta', 'مقفولة')) + '</b><small>' + stateTx() + '</small></span></button>'
    + (linkFrom ? '<p style="font-weight:900;color:#175cd3">🔗 ' + L('Tocca 🔗 sul secondo numero (sullo stesso = annulla)', 'دوس 🔗 على الرقم التاني (على نفسه = إلغاء)') + '</p>' : '')
    + (rd.length ? '<h3>🔔 ' + L('Pronti, da ritirare', 'جاهز ومستني') + ' (' + rd.length + ')</h3><div class="bpsl-g">' + rd.map(card).join('') + '</div>' : '')
-   + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p>—</p>') + '</div>';
+   + '<h3>👨‍🍳 ' + L('In preparazione', 'قيد التحضير') + ' (' + wt.length + ')</h3><div class="bpsl-g">' + (wt.map(card).join('') || '<p class="bpsl-e">' + L('Nessun numero in attesa.', 'مفيش أرقام مستنية.') + '</p>') + '</div>';
   if(due.length) h += '<h3>💶 ' + L('Serviti, da incassare', 'اتقدّم ولسه ما دفعش') + ' (' + due.length + ')</h3><div class="bpsl-g">' + due.map(function(o){ return '<div class="bpsl-c late" data-id="' + esc(o.id) + '"><div class="bpsl-t"><span class="bpsl-n">' + esc(label(o)) + '</span><span class="bpsl-p' + (paid(o) ? '' : ' no') + '">' + (paid(o) ? 'PAGATO' : euro(o.total)) + '</span></div><div class="bpsl-i">' + itemsHtml(o) + '</div><div class="bpsl-b"><button class="g" data-a="cash">💶 ' + (paid(o) ? L('Chiudi', 'اقفل') : L('Incassa', 'حصّل')) + '</button></div></div>'; }).join('') + '</div>';
   var dn = done10();
   if(dn.length) h += '<h3>✅ ' + L('Consegnati (annulla)', 'اتسلّموا (رجوع)') + '</h3><div class="bpsl-b" style="flex-wrap:wrap">' + dn.map(function(o){ return '<button data-a="undo" data-id="' + esc(o.id) + '" style="flex:0 0 auto;min-width:80px">↩ ' + esc(no(o)) + '</button>'; }).join('') + '</div>';
@@ -337,6 +372,8 @@
   } else if(a === 'give' && o.table_no && !paid(o)){
    /* al tavolo si può pagare dopo: servito, resta aperto fino all'incasso */
    await move(o, 'Pronto', {notes: (String(o.notes || '') + ' [SERVITO]').trim()});
+  } else if(a === 'give' && !paid(o) && easy() && !o.table_no){ /* الوضع الخفيف: نفس طريق «Completato» العادي (سؤال الدفع بتاع كل يوم) */
+   await updateOrderStatus(o.id, 'Completato'); try{ await loadOrders(); }catch(e){}
   } else if(a === 'give' || a === 'cash'){
    var extra = null;
    if(!paid(o)){
@@ -419,13 +456,13 @@
  function openBoard(){
   var w = document.getElementById('bpSalaBoard');
   if(!w){
-   w = document.createElement('div'); w.id = 'bpSalaBoard'; w.className = 'bpsl-w'; w.setAttribute('data-noar', '1'); document.body.appendChild(w);
+   w = document.createElement('div'); w.id = 'bpSalaBoard'; w.className = 'bpsl-w'; w.dir = L('ltr', 'rtl'); w.setAttribute('data-noar', '1'); document.body.appendChild(w);
    w.addEventListener('click', async function(e){
     var b = e.target.closest('button'); if(!b) return;
     var a = b.getAttribute('data-a');
     if(a === 'close'){ open = false; linkFrom = null; w.remove(); lastHtml = ''; return; }
-    if(a === 'mode'){ var on = !mode(); if(!on && !confirm(L('Spegnere la modalità evento su TUTTI i dispositivi?', 'تقفل وضع المناسبة على كل الأجهزة؟'))) return; await setMode(on); render(); return; }
-    if(a === 'set'){ settings(); return; }
+    if(a === 'mode'){ var on = !mode(); if(!on && !confirm(L('Spegnere la sala su TUTTI i dispositivi?', 'تقفل الصالة على كل الأجهزة؟'))) return; if(on && NOW.hit){ var rr = await sb.rpc('bp_sala_set_cfg', {p: {off_until: null}}); if(rr.error) return say('Errore: ' + rr.error.message); keep(rr.data); render(); return; } if(on && window.bpSala2) return bpSala2.start(); await setMode(on); render(); return; }
+    if(a === 'set'){ if(window.bpSala2) bpSala2.set(); else settings(); return; }
     if(a === 'quick'){ window.bpSalaQuick(); return; }
     var host = b.closest('[data-id]'), o = host && find(host.getAttribute('data-id'));
     if(!o || busy[o.id]) return;
@@ -602,7 +639,7 @@
  window.bpOrderListAfter = window.bpOrderListAfter || [];
  window.bpOrderListAfter.push(function(id){ try{ mark(id); }catch(e){ console.warn('[bp] sala mark', e); } });
  (function(){ var st = document.createElement('style'); st.textContent = 'html body .order>.bp-ev,html body #openOrders .order>.bp-ev.bp-ev.bp-ev{display:block!important;grid-column:1/-1;width:100%;box-sizing:border-box;background:#6d28d9;color:#fff;font-weight:900;font-size:15px;line-height:1.2;text-align:center;border-radius:10px;padding:6px 8px;margin:0 0 8px;order:-1}html body #openOrders>.order.bp-evc,html body #allOrders .order.bp-evc{box-shadow:0 0 0 3px #6d28d9!important;background:#f3ecff!important}'; st.textContent += 'html body .order>.bp-evcall,html body #openOrders .order>.bp-evcall.bp-evcall.bp-evcall{display:block!important;order:97;grid-column:1/-1;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:900;font-size:17px}'; st.textContent += 'html body .order>.bp-evsw{order:99;width:100%;grid-column:1/-1;margin:8px 0 0;padding:11px;border-radius:12px;border:2px solid #6d28d9;background:#fff;color:#5b21b6;font-weight:900;font-size:15px}'; st.textContent += 'html body .order>.bp-evrow,html body #openOrders .order>.bp-evrow.bp-evrow.bp-evrow{display:flex!important;flex-wrap:wrap;gap:6px;order:98;grid-column:1/-1;flex:1 0 100%;width:100%;margin:6px 0 0}html body #openOrders .order>.bp-evrow>button{flex:1 1 30%;min-width:0;min-height:44px;margin:0;padding:6px 4px;border:2px solid #6d28d9;border-radius:12px;background:#fff;color:#5b21b6;font-weight:900;font-size:14px;line-height:1.15;box-shadow:none}html body #openOrders>.order.bp-evsel{outline:5px solid #175cd3!important;outline-offset:4px}#bpEvDone{margin:14px 0 90px;padding:10px;border:2px dashed #6d28d9;border-radius:14px;color:#5b21b6;font-size:14px}#bpEvDone div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#bpEvDone button{min-height:42px;min-width:80px;border:0;border-radius:10px;background:#ede9fe;color:#4c1d95;font-weight:900;font-size:15px}'; document.head.appendChild(st); })();
- window.bpSala = {tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
+ window.bpSala = {list: list, act: act, move: move, label: label, mins: mins, find: find, now: function(){ return NOW; }, raw: function(){ return RAW || {}; }, easy: easy, setMode: setMode, qr: loadQr, songs: songsSheet, render: render, itemsHtml: itemsHtml, stateTx: stateTx, tag: salaTag, count: function(){ return list().filter(function(o){ return !served(o); }).length; }, closeBoard: function(){ open = false; linkFrom = null; lastHtml = ''; var w = document.getElementById('bpSalaBoard'); if(w) w.remove(); }, can: function(){ var r = ''; try{ r = BP_ROLE; }catch(e){} return ready && cfgOn() && !!r && r !== 'viewer' && r !== 'pizzaiolo' && r !== 'driver'; }, cfg: function(){ return CFG; }, setCfg: async function(p){ var r = await sb.rpc('bp_sala_set_cfg', {p: p}); if(r.error) throw r.error; keep(r.data); setAt = Date.now(); }, sheet: sheet, say: say, L: L, mode: mode, no: no, paid: paid, escFoot: escFoot, open: openBoard};
 
  async function probe(){
   if(ready || !cfgOn()) return;
