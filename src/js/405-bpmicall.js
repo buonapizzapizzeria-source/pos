@@ -61,7 +61,7 @@
   e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); if(e.tagName === 'TEXTAREA') e.scrollTop = 1e5; if(last) e.dispatchEvent(new Event('change', {bubbles: true}));
  }
  function start(e){
-  if(cur) stop(true); var k = kind(e), S = window.SpeechRecognition || window.webkitSpeechRecognition, r = new S(), c = cur = {e: e, k: k, old: e.value, base: k === 'text' && e.value.trim() ? e.value.replace(/\s+$/, '') + ' ' : '', r: r, got: null};
+  if(cur) stop(true); var k = kind(e), S = window.bpFieldSR(), r = new S(), c = cur = {e: e, k: k, old: e.value, base: k === 'text' && e.value.trim() ? e.value.replace(/\s+$/, '') + ' ' : '', r: r, got: null};
   r.lang = typeof bpVoiceLang === 'function' ? bpVoiceLang() : 'it-IT'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3; r.bpSilenceMs = type(e) === 'area' ? 2200 : 1500;
   r.onresult = function(ev){ if(cur !== c) return; var a = ['', '', ''], i, j; for(i = 0; i < ev.results.length; i++) for(j = 0; j < 3; j++){ var x = ev.results[i][j] || ev.results[i][0]; a[j] += (a[j] ? ' ' : '') + String(x.transcript || '').trim(); } if(!a[0]) return; c.got = a; var v = clean(k, a, false, e.id); if(v) put(c.base + v); pill(a[0]); };
   r.onerror = function(ev){ if(cur === c && ev && /not-allowed|service-not/.test(ev.error)) c.err = L('Microfono bloccato: permettilo dal lucchetto', 'الميكروفون مقفول: اسمح بيه من القفل فوق'); else if(cur === c && ev && ev.error === 'network') c.err = L('Senza internet non ti sento', 'محتاج نت عشان أسمعك'); };

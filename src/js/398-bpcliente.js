@@ -101,7 +101,7 @@
   buzz([12, 40, 12]); paint();
  }
  function listen(){
-  if(rec){ try{ rec.stop(); }catch(e){} return; } var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ try{ ssToast(L('Dettatura non disponibile qui: usa Chrome', 'الإملاء مش متاح هنا: استخدم كروم'), true); }catch(e){} return; }
+  if(rec){ try{ rec.stop(); }catch(e){} return; } var SR = window.bpFieldSR(); if(!SR){ try{ ssToast(L('Dettatura non disponibile qui: usa Chrome', 'الإملاء مش متاح هنا: استخدم كروم'), true); }catch(e){} return; }
   var r = new SR(), al = []; r.lang = 'it-IT'; r.interimResults = true; r.maxAlternatives = 4; r.continuous = false; r.bpSilenceMs = 2400; heard = '';
   r.onresult = function(e){ var n = 1, k; heard = ''; for(var i = 0; i < e.results.length; i++){ heard += e.results[i][0].transcript + ' '; n = Math.max(n, e.results[i].length); } al = []; for(k = 0; k < n; k++){ var s = ''; for(i = 0; i < e.results.length; i++) s += (e.results[i][k] || e.results[i][0]).transcript + ' '; al.push(s); } paint(); };
   r.onend = function(){ rec = null; if(al.length) apply(al); paint(); }; r.onerror = function(){ rec = null; paint(); };

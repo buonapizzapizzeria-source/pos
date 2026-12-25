@@ -579,7 +579,7 @@
  /* b38.215 · خيارين تجريبيين من «🎙️ Funzioni vocali» (ضغطة طويلة على 🎤): micQuick = سكوتة 1 ثانية بدل 1,7 قبل ما يقرا الأوردر؛
     micCont = بعد القراءة الميكروفون يفضل يسمع لوحده لحد ما تلمس 🎤 تاني. الاتنين مقفولين افتراضيًا. التايمينج بيتسجّل في لوج الصوت (entries[].mic). */
  var quick = false, cont = false; try{ quick = !!(window.bpFeat && window.bpFeat('micQuick')); cont = !!(window.bpFeat && window.bpFeat('micCont')); }catch(e){}
- var pause = quick ? 1000 : 1700, mode = (cont ? 'cont' : 'std') + (quick ? '+q' : ''), t0 = Date.now(), nChunk = 0, lastEnd = 0, quickFails = 0, lastHeard = Date.now();
+ var pause = quick || (window.bpLiveMic && bpLiveMic.on() && bpLiveMic.can()) ? 1000 : 1700, mode = (cont ? 'cont' : 'std') + (quick ? '+q' : ''), t0 = Date.now(), nChunk = 0, lastEnd = 0, quickFails = 0, lastHeard = Date.now();
  /* b38.10: il testo appare subito mentre parli (senza ridisegnare il menu a ogni parola); l'ordine si legge una volta sola,
     dopo la pausa di silenzio o quando tocchi di nuovo 🎤, cosi' «una margherita … una diavola … due coche» resta una frase sola */
  var one = function(){
@@ -600,8 +600,8 @@
  M.q = t; $('#bpmQ').value = t; renderMenu();
  };
  M.rec = pkListen(function(t, fin){
- last = String(t || '').trim(); lastAt = Date.now(); var q = $('#bpmQ'); if(q) q.value = last;
- }, function(on){
+ last = String(t || '').trim(); lastAt = Date.now(); var q = $('#bpmQ'); if(q) q.value = last; try{ bpLive.ghost(last); }catch(e){}
+ }, function(on){ if(!on) try{ bpLive.ghost(''); }catch(e){}
  b.classList.toggle('on', on || (cont && !M.manual));
  if(!on){
   M.rec = null; var had = !!String(last || '').trim(); run(); lastEnd = Date.now();

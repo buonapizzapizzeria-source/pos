@@ -1,0 +1,30 @@
+/* ===== b38.544 · 🧪 شاشة تجربة السمع اللايف =====
+   بتجرّب المحرك اللايف (061.02) من غير ما تلمس السلة: الكلام، والأصناف اللي فهمها، والسرعة بالأرقام. ومنها يتشغّل على الأوردرات أو يتقفل. */
+(function(){
+ 'use strict';
+ var D = document, W = window; if(W.bpLive || !W.bpLiveMic) return; var M = bpLiveMic, r = null, S = {t: '', i: '', l: [], e: ''}, up = false;
+ function L(a, b){ return W.bpL ? bpL(a, b) : a; }
+ function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+ /* قراية من غير تنفيذ: نفس قارئ الأوردر، من غير الشارع والساعة عشان أرقامهم ما تبقاش كميات */
+ function food(t){ return String(t || '').replace(/\b(?:via|viale|piazza|corso|vicolo|largo|cascina)\s+.*?(?=\s(?:una?|due|tre|quattro|cinque)\s|$)/gi, ' ').replace(/\b(?:per|alle)\s+(?:le\s+)?(?:ore\s+)?[\w:]+(?:\s+e\s+(?:mezza|un quarto|\d+))?/gi, function(m){ return /(?:per|alle)\s+(?:le\s+|ore\s+)?(?:\d|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|mezz)/i.test(m) ? ' ' : m; }); }
+ function parse(t){ var a = []; try{ a = arParseOrder(food(t)) || []; }catch(e){} return a.filter(function(x){ return !x.choice && x.p; }).map(function(x){ return {q: x.qty, n: x.p.name, s: x.baby ? 'Baby' : /^normale$/i.test(x.size || '') ? '' : x.size, m: (x.rem || []).map(function(m){ return '− ' + m; }).concat((x.add || []).map(function(m){ return '+ ' + m; }))}; }); }
+ function chips(l, g){ return l.map(function(x){ return '<span class="' + (g ? 'g' : '') + '"><b>' + x.q + '×</b> <bdi>' + E(x.n) + (x.s ? ' ' + E(x.s) : '') + '</bdi>' + (x.m.length ? '<small><bdi>' + E(x.m.join(' ')) + '</bdi></small>' : '') + '</span>'; }).join(''); }
+ function live(){ var b = D.getElementById('lvT'); if(!b) return; b.innerHTML = S.t || S.i ? '<bdi>' + E(S.t) + ' <i>' + E(S.i) + '</i></bdi>' : '<small>' + (r ? L('Ti ascolto… parla come al telefono', 'سامعك… اتكلم زي ما بتاخد أوردر') : L('Es.: due margherita maxi e una diavola senza cipolla', 'مثال: due margherita maxi e una diavola senza cipolla')) + '</small>'; D.getElementById('lvC').innerHTML = chips(S.l) + chips(parse(S.i), 1); D.getElementById('lvG').className = r ? 'on' : ''; D.getElementById('lvG').innerHTML = r ? '■ ' + L('Ferma', 'وقّف') : '🎙️ ' + L('Parla', 'اتكلم'); D.getElementById('lvN').innerHTML = num(); }
+ function num(){ var g = M.log(), z = g[g.length - 1], sec = function(n){ return '<bdi dir="ltr">' + (n / 1000).toFixed(1).replace('.', ',') + ' s</bdi>'; }; if(S.e) return '⚠️ ' + E(S.e); if(!z) return ''; return (z.first != null ? '⚡ ' + L('prima parola dopo ', 'أول كلمة بعد ') + sec(z.first) + ' · ' : '') + L('frase pronta ', 'الجملة خلصت بعد ') + sec(z.last) + L(' dopo che ti fermi', ' من سكوتك'); }
+ function stop(){ if(r) try{ r.stop(); }catch(e){} }
+ function go(){ if(r) return stop(); S.t = S.i = S.e = ''; S.l = []; try{ r = new M.Rec(); }catch(e){ return; } r.lang = 'it-IT'; r.continuous = true; r.interimResults = true;
+  r.onresult = function(e){ var i = ''; for(var k = e.resultIndex; k < e.results.length; k++){ var t = e.results[k][0].transcript; if(e.results[k].isFinal){ S.t = (S.t + ' ' + t).trim(); S.l = S.l.concat(parse(t)); } else i += t; } S.i = i; live(); };
+  r.onerror = function(e){ S.e = M.why() || (e && e.error) || ''; live(); }; r.onend = function(){ r = null; S.i = ''; if(M.why()) S.e = M.why(); live(); }; try{ r.start(); }catch(e){ r = null; } live(); }
+ function open(){
+  if(!W.bpOrdSheet) return; up = true; bpOrdSheet.push({v: 'x', html: function(){ var on = M.on(), k = M.can(); setTimeout(live, 0);
+   return ['<div class="ti0"><b>🧪 ' + L('Ascolto live', 'السمع اللايف') + '</b><small>' + L('prova: non tocca il carrello', 'تجربة: مش بتلمس السلة') + '</small></div>',
+    k ? '<div id="lvT"></div><div id="lvC"></div><button type="button" id="lvG" data-os-a="lv-go"></button><p id="lvN" class="mu"></p><button type="button" class="li sq-l" role="switch" aria-checked="' + on + '" data-os-a="lv-on"><i>🎤</i><span><b>' + L('Usalo negli ordini', 'شغّله على الأوردرات') + '</b><small>' + L('solo su questo dispositivo; se cade, torna da solo al microfono di prima', 'على الجهاز ده بس، ولو وقع بيرجع لوحده للمايك القديم') + '</small></span><s class="' + (on ? 'on' : '') + '"></s></button><p class="mu">🔐 ' + L('Con la chiave gratuita Google può usare l’audio per migliorare i suoi servizi: per l’uso di ogni giorno serve la chiave a pagamento.', 'بالمفتاح المجاني، جوجل ممكن تستعمل الصوت عشان تحسّن خدماتها. للشغل اليومي يفضل المفتاح المدفوع.') + '</p>'
+     : '<p class="mu">' + (M.hasKey() ? L('Questo browser non può usare l’ascolto live.', 'المتصفح ده ما بيدعمش السمع اللايف.') : L('Su questo dispositivo manca la chiave AI di Google: mettila in Impostazioni → AI, poi torna qui.', 'الجهاز ده مش عليه مفتاح جوجل للذكاء الصناعي: حطه من الإعدادات ← AI، وارجع هنا.')) + '</p>'];
+  }, tap: function(a){ if(a === 'lv-go') go(); else if(a === 'lv-on'){ M.set(!M.on()); stop(); bpOrdSheet.draw(); } else return false; }});
+ }
+ function btn(){ var u = D.getElementById('userBar'); if(!u || D.getElementById('bpLvBtn') || !/^(manager|cashier)$/.test(W.BP_ROLE || '')) return; var b = D.createElement('button'); b.type = 'button'; b.id = 'bpLvBtn'; b.className = 'secondary'; b.setAttribute('data-noar', '1'); b.textContent = '🧪 ' + L('Ascolto live', 'السمع اللايف'); b.onclick = open; u.appendChild(b); }
+ setInterval(function(){ btn(); if(up && !D.getElementById('lvT')){ up = !!D.getElementById('bpOs') && up; if(!up) stop(); } }, 1200);
+ /* الأصناف باهتة تحت الكلام وانت لسه بتتكلم، وبتنزل السلة لما الجملة تخلص */
+ var gT = 0, gX = ''; function ghost(t){ gX = String(t || ''); if(gT) return; gT = setTimeout(function(){ gT = 0; var v = D.getElementById('bpVc'), g = D.getElementById('bpGh'); if(!v) return; if(!g){ g = D.createElement('div'); g.id = 'bpGh'; g.setAttribute('data-noar', '1'); v.appendChild(g); } var h = gX ? chips(parse(gX), 1) : ''; if(g.__h !== h){ g.__h = h; g.innerHTML = h; v.classList.toggle('gh', !!h); } }, 130); }
+ W.bpLive = {ghost: ghost, open: open, parse: parse, food: food};
+})();

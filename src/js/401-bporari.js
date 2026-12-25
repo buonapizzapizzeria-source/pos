@@ -56,7 +56,7 @@
  function parse(x){ x = String(x || '').trim(); var m, h, n; if((m = /^(\d{1,2})[:.,h ](\d{1,2})$/.exec(x))){ h = +m[1]; n = +m[2]; } else if(/^\d{3,4}$/.test(x)){ h = +x.slice(0, -2); n = +x.slice(-2); } else if(/^\d{1,2}$/.test(x)){ h = +x; n = 0; } else return null; if(h >= 1 && h <= 10) h += 12; return n > 59 || h < 11 || h > 23 ? null : day + h * 36e5 + n * 6e4; }
  function goTo(t){ cur = {t: Math.floor(t / SL) * SL, fine: t}; paint(); var e = sh.querySelector('.or-dt'); if(e) e.scrollIntoView({block: 'center', behavior: 'smooth'}); }
  function mic(){
-  if(rec){ try{ rec.stop(); }catch(e){} return; } var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) return; var r = new SR(); r.lang = typeof bpVoiceLang === 'function' ? bpVoiceLang() : 'it-IT'; r.maxAlternatives = 4;
+  if(rec){ try{ rec.stop(); }catch(e){} return; } var SR = window.bpFieldSR(); if(!SR) return; var r = new SR(); r.lang = typeof bpVoiceLang === 'function' ? bpVoiceLang() : 'it-IT'; r.maxAlternatives = 4;
   r.onresult = function(e){ var a = e.results[0], i, t, s; for(i = 0; i < a.length; i++){ s = a[i].transcript; if(/subito|adesso|حالا|دلوقتي/i.test(s)){ rec = null; act('asap'); return; } t = parseSpokenTimeSlot(s) || parseSpokenTimeSlot((/^ar/.test(r.lang) ? 'الساعة ' : 'alle ') + s); if(/^\d/.test(t || '')){ rec = null; goTo(day + (+t.slice(0, 2)) * 36e5 + (+t.slice(3)) * 6e4); buzz(15); return; } } }; r.onend = r.onerror = function(){ rec = null; paint(); }; try{ r.start(); rec = r; buzz(12); }catch(e){} paint();
  }
  function act(a, v){

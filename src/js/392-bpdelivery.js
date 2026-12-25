@@ -121,7 +121,7 @@
  var had=false, zero=0;
  setInterval(function(){
   try{ owners(); var S=window.bpDrvShare; if(!appOn()||!S) return; var n=mine().length;
-   if(n){ had=true; zero=0; } else if(had&&S.on()&&opt('autostop')){ if(!zero) zero=Date.now(); else if(Date.now()-zero>180000){ had=false; zero=0; S.stop(); } }
+   if(n){ had=true; zero=0; } else if(had&&S.on()&&opt('autostop')){ if(!zero) zero=Date.now(); else if(Date.now()-zero>180000&&!(window.bpMeta&&bpMeta.hold(zero))){ had=false; zero=0; S.stop(); } }
    app(); }catch(e){}
  },3000);
 
