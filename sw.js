@@ -251,8 +251,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v822';
-const BUILD = 'voice-v2026-12-22-b38.535'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v823';
+const BUILD = 'voice-v2026-12-22-b38.536'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
@@ -341,7 +341,7 @@ self.addEventListener('fetch', (e) => {
   const same = url.origin === location.origin;
   const isDoc = same && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'));
   const isLib = url.hostname === 'cdn.jsdelivr.net';
-  const isAsset = same && !isDoc && !/sw(-order)?\.js$/.test(url.pathname) && /\.(js|json|png|webp|jpg|jpeg|svg|woff2?)$/i.test(url.pathname);
+  const isAsset = same && !isDoc && !/sw(-order)?\.js$/.test(url.pathname) && /\.(js|json|png|webp|jpg|jpeg|svg|woff2?|mp3)$/i.test(url.pathname) && (!/\.mp3$/.test(url.pathname) || /\/sounds\/forno\//.test(url.pathname)); // b38.536: voci del timer anche senza rete
   if (!isDoc && !isLib && !isAsset) return;                       // mai toccare Supabase / Gemini / API
 
   if (same && /\/img\/[0-9a-f]{10}\.(jpg|webp|png)$/.test(url.pathname)) {   // foto: prima la cache
