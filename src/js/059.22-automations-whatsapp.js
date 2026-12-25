@@ -4,7 +4,7 @@
 try{(function(){
 var KEY='auto_settings', LS='bp_auto_cfg', SENT='bp_review_sent';
 var MSGDEF={order:true,items:false,total:true,time:true,status:false,link:false,offers:false,offerText:'🎁 Con la carta fedeltà, ogni 5 pizze la Margherita è in regalo!',presets:[{k:'arrivo',on:true,label:'🛵 In arrivo',text:'Il tuo ordine è in arrivo 🛵'},{k:'ritardo',on:true,label:'⏳ Ritardo',text:'Ci scusiamo per il ritardo 🙏 Arriviamo tra {min} minuti.'},{k:'dimenticato',on:true,label:'➕ Dimenticato',text:'Abbiamo dimenticato qualcosa, te lo portiamo subito!'},{k:'attendi',on:true,label:'📞 Attendi il rider',text:'Attendi la chiamata del nostro rider: ti chiama appena arriva alla consegna 📞'}]};
-var DEF={online:{on:false,promo:false,fee:0,min:0,open:'11:00',close:'23:00'},base:(String(bpTplGet('restaurant.siteUrl','')||'')||(location.protocol==='https:'?location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,''):'')),wa:{on:false,states:{'In preparazione':false,'Pronto':true,'In consegna':true}},review:{on:false,delay:30},msg:JSON.parse(JSON.stringify(MSGDEF))};
+var DEF={online:{on:false,promo:false,fee:0,min:0,open:'11:00',close:'23:00'},base:(String(bpTplGet('restaurant.siteUrl','')||'')||(location.protocol==='https:'?location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,''):'')),wa:{on:false,one:true,states:{'In preparazione':false,'Pronto':true,'In consegna':true}},review:{on:false,delay:30},msg:JSON.parse(JSON.stringify(MSGDEF))};
 var CFG=JSON.parse(JSON.stringify(DEF)), shared=false, inited=false;
 function $q(s,r){return (r||document).querySelector(s)}
 function merge(c){
@@ -12,7 +12,7 @@ function merge(c){
  if(typeof c.base==='string') o.base=cleanBase(c.base);
  if(c.online){var q=c.online; o.online.on=!!q.on; o.online.fee=Math.max(0,Number(q.fee)||0); o.online.min=Math.max(0,Number(q.min)||0); o.online.promo=!!q.promo;
  if(/^\d\d:\d\d$/.test(q.open||'')) o.online.open=q.open; if(/^\d\d:\d\d$/.test(q.close||'')) o.online.close=q.close;}
- if(c.wa){o.wa.on=!!c.wa.on; if(c.wa.states) Object.keys(o.wa.states).forEach(function(k){ if(k in c.wa.states) o.wa.states[k]=!!c.wa.states[k]; });}
+ if(c.wa){o.wa.on=!!c.wa.on; o.wa.one=c.wa.one!==false; /* b38.544: إشعار واحد بس للزبون، لما الأوردر يطلع توصيل */ if(c.wa.states) Object.keys(o.wa.states).forEach(function(k){ if(k in c.wa.states) o.wa.states[k]=!!c.wa.states[k]; });}
  if(c.review){o.review.on=!!c.review.on; var d=Number(c.review.delay); if(d>=5&&d<=600) o.review.delay=d;}
  if(c.msg&&typeof c.msg==='object'){var m=c.msg,om=o.msg;['order','items','total','time','status','link','offers'].forEach(function(k){if(k in m)om[k]=!!m[k]});
   if(typeof m.offerText==='string') om.offerText=m.offerText.slice(0,300);
@@ -160,7 +160,7 @@ function paintPanel(){
  ov.querySelector('.au-box').innerHTML=
  '<h2>⚙️ Automazioni</h2><p class="au-note">Tutto è <b>spento</b> finché non lo accendi tu. Modalità <b>1 tocco</b>: WhatsApp si apre con il messaggio già scritto, la cassa preme solo Invia.</p>'+
  '<div class="au-sec au-s1"><div class="au-sh"><i>⚡</i><span><b>Strumenti rapidi</b><small>Voti dei clienti, clienti che non ordinano da un po’, campagna recensioni</small></span></div><div class="au-tiles"><button type="button" class="au-tile t1" id="auFb"><i>⭐</i><span>Feedback<span id="auFbN"></span></span></button><button type="button" class="au-tile t2" id="auWb"><i>💤</i><span>Clienti inattivi</span></button><button type="button" class="au-tile t3" id="auRc"><i>📣</i><span>Campagna recensioni</span></button></div></div>'+
- '<div class="au-sec au-s2"><div class="au-sh"><i>📲</i><span><b>Avvisi sullo stato</b><small>Messaggio WhatsApp al cliente mentre l’ordine avanza</small></span></div><div class="au-row"><label for="auWa">📲 Messaggio al cliente quando cambia lo stato</label>'+sw('auWa',CFG.wa.on)+'</div>'+
+ '<div class="au-sec au-s2"><div class="au-sh"><i>📲</i><span><b>Avvisi sullo stato</b><small>Messaggio WhatsApp al cliente mentre l’ordine avanza</small></span></div><div class="au-row"><label for="auWa">📲 Messaggio al cliente quando cambia lo stato</label>'+sw('auWa',CFG.wa.on)+'</div>'+'<div class="au-row" data-noar="1"><label for="auOne">☝️ '+(window.bpL?bpL('Un solo avviso: quando parte la consegna (spento = tutti quelli qui sotto e la recensione)','إشعار واحد بس: لما يطلع توصيل (لو قفلته يرجع كل اللي تحت وطلب التقييم)'):'')+'</label>'+sw('auOne',CFG.wa.one)+'</div>'+
  '<div class="au-sub" style="'+(CFG.wa.on?'':'opacity:.45;pointer-events:none')+'">'+
  ['In preparazione','Pronto','In consegna'].map(function(k,i){return '<div class="au-row"><label for="auS'+i+'">'+({'In preparazione':'👨‍🍳 In preparazione','Pronto':'✅ Pronto','In consegna':'🛵 In consegna'})[k]+'</label>'+sw('auS'+i,s[k])+'</div>'}).join('')+'</div></div>'+
  '<div class="au-sec au-s3"><div class="au-sh"><i>⭐</i><span><b>Richiesta recensione</b><small>Dopo la consegna chiediamo il voto in automatico</small></span></div><div class="au-row"><label for="auRv">⭐ Richiesta recensione dopo la consegna</label>'+sw('auRv',CFG.review.on)+'</div>'+
@@ -182,7 +182,7 @@ function paintPanel(){
  bind('auHc',function(e){if(e.value)CFG.online.close=e.value});
  var cp=$q('#auCopy',b); if(cp) cp.onclick=function(){var l=orderLink(); (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(function(){cp.textContent='✅ Copiato'},function(){prompt('Copia il link:',l)})};
  var pr=$q('#auPrint',b); if(pr) pr.onclick=function(){var l=orderLink(),w=window.open('','_blank'); if(!w)return; w.document.write('<title>QR Menu</title><body style="font-family:system-ui;text-align:center;padding:30px"><h1>🍕 '+bpBrandHtml()+'</h1><h2>Ordina online</h2><img src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=10&data='+encodeURIComponent(l)+'" width="380"><p style="font-size:18px">Inquadra il QR code con il telefono<br><small>'+String(l).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'</small></p><script>setTimeout(function(){print()},800)<\/script>'); w.document.close()};
- bind('auWa',function(e){CFG.wa.on=e.checked});
+ bind('auWa',function(e){CFG.wa.on=e.checked}); bind('auOne',function(e){CFG.wa.one=e.checked});
  ['In preparazione','Pronto','In consegna'].forEach(function(k,i){bind('auS'+i,function(e){CFG.wa.states[k]=e.checked})});
  bind('auRv',function(e){CFG.review.on=e.checked});
  bind('auDl',function(e){CFG.review.delay=Number(e.value)});
@@ -221,7 +221,7 @@ function fname(o){return String(o.customer_name||'').split(' ')[0]}
 
 /* ---------- 1) cambio stato -> WhatsApp ---------- */
 async function onStatus(id,newSt,oldSt){
- if(!CFG.wa.on||!CFG.wa.states[newSt]||newSt===oldSt||!canSeeToasts()) return;
+ if(!CFG.wa.on||(CFG.wa.one?newSt!=='In consegna':!CFG.wa.states[newSt])||newSt===oldSt||!canSeeToasts()) return;
  var o=(orders||[]).filter(function(x){return String(x.id)===String(id)})[0]; if(!o||!o.phone) return;
  if(!o.track_token){ try{var r=await sb.from('orders').select('track_token').eq('id',o.id).maybeSingle(); if(r.data&&r.data.track_token) o.track_token=r.data.track_token}catch(e){} }
  var link=trackingUrl(o); if(isPrivateUrl(link)) link=''; var deliv=/consegna|domicilio/i.test(o.order_type||''), n=fname(o), hi='Ciao'+(n?' '+n:'')+'! ';
@@ -244,7 +244,7 @@ else console.error('[bp] bpAddStatusLayer mancante: notifica WhatsApp di stato n
 function sentSet(){try{return JSON.parse(localStorage.getItem(SENT)||'[]')}catch(e){return[]}}
 function markSent(id){var a=sentSet(); if(a.indexOf(String(id))<0){a.push(String(id)); try{localStorage.setItem(SENT,JSON.stringify(a.slice(-300)))}catch(e){}}}
 function reviewTick(){
- if(document.hidden||!CFG.review.on||!canSeeToasts()) return;
+ if(document.hidden||!CFG.review.on||CFG.wa.one||!canSeeToasts()) return;
  var sent=sentSet(), now=Date.now(), min=CFG.review.delay*60000, max=3*3600000;
  (orders||[]).forEach(function(o){
  if(normStatus(o.status)!=='Completato'||!o.phone||sent.indexOf(String(o.id))>=0) return;

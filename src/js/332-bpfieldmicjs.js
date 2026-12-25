@@ -59,7 +59,7 @@
  function toggle(){
   if(rec){ try{ rec.stop(); }catch(e){ W(e); } return; }
   var inp = cur; if(!inp) return;
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ try{ alert('Il riconoscimento vocale non è supportato da questo browser.'); }catch(e){} return; }
+  var SR = window.bpFieldSR(); if(!SR){ try{ alert('Il riconoscimento vocale non è supportato da questo browser.'); }catch(e){} return; }
   var ty = (inp.getAttribute('type') || '').toLowerCase(), im = (inp.getAttribute('inputmode') || '').toLowerCase();
   num = ty === 'tel' || im === 'tel' || im === 'numeric' || im === 'decimal';
   base = (!num && inp.value) ? inp.value.replace(/\s+$/, '') + ' ' : '';

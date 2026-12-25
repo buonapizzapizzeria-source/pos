@@ -157,7 +157,7 @@
   return out;
  }
  function listen(inp, btn, done){
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var SR = window.bpFieldSR();
   if(!SR){ alert('Il riconoscimento vocale non è supportato da questo browser. Usa il microfono 🎤 della tastiera.'); return null; }
   var r = new SR(), fin = null, lastInt = null, handled = false;
   r.lang = LANG; r.interimResults = true; r.continuous = false; r.maxAlternatives = MAX_ALT;
