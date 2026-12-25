@@ -62,13 +62,13 @@
   var e = v.e;
   if(a === 'dqa'){ var n = r2(Number(String(id('dqAmt').value).replace(/\s|€/g, '').replace(',', '.'))); if(!(n > 0)) return toast(L('Scrivi l’importo', 'اكتب المبلغ'), true); if(aBusy) return; act(bpDrvAcc.add(A.day, e, n), b, L('Ricevuti ', 'استلمت ') + n.toFixed(2).replace('.', ',') + ' €'); }
   else if(a === 'dqd'){ if(confirm(L('Annullare questa consegna di contanti?', 'تلغي استلام المبلغ ده؟'))) act(bpDrvAcc.del(x), b, L('Annullato', 'اتلغى')); }
-  else if(a === 'dqn'){ var m = prompt(L('Nome da mostrare', 'الاسم اللي يظهر'), api().dn(e)); if(m != null){ api().dnSet(e, m); bpOrdSheet.draw(); paint(); } }
+  else if(a === 'dqn'){ bpScrivi({t: L('Nome da mostrare', 'الاسم اللي يظهر'), v: api().dn(e)}).then(function(m){ if(m != null){ api().dnSet(e, m); bpOrdSheet.draw(); paint(); } }); }
   else if(a === 'dqp') phone(e);
   else if(a === 'dqo'){ bpOrdSheet.close(); var q = id('bpDsDet'); if(q){ q.open = true; q.scrollIntoView({behavior: 'smooth', block: 'start'}); } }
   else return false;
  }
  async function phone(e){
-  var t = prompt(L('Numero di telefono di ', 'رقم تليفون ') + api().dn(e), PH[e] || ''); if(t == null) return; t = t.replace(/[^\d+]/g, ''); if(t && t.replace(/\D/g, '').length < 8) return toast(L('Numero non valido', 'الرقم مش مظبوط'), true);
+  var t = await bpScrivi({t: L('Numero di telefono di ', 'رقم تليفون ') + api().dn(e), v: PH[e] || '', tel: 1, max: 20}); if(t == null) return; t = t.replace(/[^\d+]/g, ''); if(t && t.replace(/\D/g, '').length < 8) return toast(L('Numero non valido', 'الرقم مش مظبوط'), true);
   try{ var g = await sb.from('bp36_data').select('data').eq('key', 'driver_phones').maybeSingle(); if(g.error) throw g.error; var n = Object.assign({}, g.data && g.data.data); if(t) n[e] = t; else delete n[e]; var r = await sb.from('bp36_data').upsert({key: 'driver_phones', data: n, updated_at: new Date().toISOString()}).select('key'); if(r.error || !r.data || !r.data.length) throw r.error || 0; PH = n; toast('✅ ' + L('Salvato', 'اتحفظ')); bpOrdSheet.draw(); }catch(x){ console.warn('[autisti]', x); toast(L('Non salvato: riprova', 'ما اتحفظش: جرّب تاني'), true); }
  }
  function open(e){ if(e !== '—') api().focus(e); loadAcc(); bpOrdSheet.push({v: 'x', dr: 1, e: e, html: view, tap: vtap}); }

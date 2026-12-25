@@ -33,6 +33,7 @@
   add('comp', '#9c2018', '⚠️', L('Reclami aperti', 'شكاوى مفتوحة'), CP, CP[0] && (CP[0].note ? '«<bdi>' + E(String(CP[0].note).slice(0, 40)) + '</bdi>»' : CP[0].order_id ? '#' + CP[0].order_id : ''), function(){ bpCcAdm('all'); });
   try{ var vl = W.bpVoti && bpVoti.low ? bpVoti.low() : []; add('voto', '#b8720a', '⭐', L('Voti bassi da gestire', 'تقييمات واطية محتاجة حل'), vl, vl[0] && '<bdi>' + E(vl[0].customer_name || '#' + vl[0].order_id) + '</bdi> · ' + vl[0].rating + '★', function(){ bpVoti.openLow(); }); }catch(e){}
   try{ var lq = W.bpImpara ? bpImpara.pending() : []; if(lq.length) add('learn', '#5925dc', '🧠', L('Una domanda per imparare', 'سؤال عشان أتعلم'), lq, '«<bdi>' + E(lq[0].k) + '</bdi>» = <bdi>' + E(lq[0].l) + '</bdi>', function(){ bpImpara.open(); }); }catch(e){}
+  try{ var wk = W.bpServizio ? bpServizio.week() : null; if(wk) add('sett', '#0f766e', '⏱️', L('I numeri della settimana scorsa', 'أرقام الأسبوع اللي فات'), [wk], L('puntualità, ritardi, giri', 'المواعيد والتأخير والخروجات'), function(){ bpRp2.week(wk); }); }catch(e){}
   try{ var bm = W.bpBnRep ? bpBnRep.ready() : null; if(bm) add('bnm', '#7c4a03', '🎫', L('Buoni pasto: riepilogo pronto', 'تقرير البونات جاهز'), [bm.id], bm.t, function(){ bpBnRep.open(bm.id); }); }catch(e){}
   return G;
  }

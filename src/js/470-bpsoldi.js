@@ -16,6 +16,15 @@
   b.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === b) return shut(null); var t = e.target.closest('[data-k]'); if(!t) return; try{ navigator.vibrate && navigator.vibrate(8); }catch(x){} key(t.getAttribute('data-k')); });
   draw(); D.body.appendChild(b); return new Promise(function(r){ end = r; b.__key = key; });
  };
- D.addEventListener('keydown', function(e){ if(!box) return; var k = e.key === '.' ? ',' : e.key === 'Backspace' ? '⌫' : e.key === 'Enter' ? 'ok' : e.key === 'Escape' ? 'x' : e.key; if(/^[0-9,]$/.test(k) || k === '⌫' || k === 'ok' || k === 'x'){ e.preventDefault(); e.stopPropagation(); box.__key(k); } }, true);
+ /* b38.524: سطر كتابة بنفس الشكل بدل prompt. bpScrivi({t, s, v, tel, min}) ← Promise(نص أو null) */
+ W.bpScrivi = function(o){
+  shut(null); var b = D.createElement('div'); box = b; b.id = 'bpSo'; b.className = 'no-print'; b.setAttribute('data-noar', '1');
+  b.innerHTML = '<form class="bx" role="dialog" aria-modal="true" dir="' + L('ltr', 'rtl') + '"><div class="h"><div><b>' + E(o.t) + '</b>' + (o.s ? '<small>' + E(o.s) + '</small>' : '') + '</div><button type="button" data-k="x" aria-label="' + L('Chiudi', 'اقفل') + '">✕</button></div><input class="tx" aria-label="' + E(o.t) + '" autocomplete="off" maxlength="' + (o.max || 60) + '"' + (o.tel ? ' type="tel" inputmode="tel" dir="ltr"' : ' type="text" dir="auto"') + '><button type="submit" class="ok">' + L('Salva', 'احفظ') + '</button></form>';
+  var i = b.querySelector('input'), k = b.querySelector('.ok'), g = function(){ k.disabled = i.value.trim().length < (o.min || 0); }; i.value = o.v || ''; g(); i.addEventListener('input', g);
+  b.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === b || e.target.closest('[data-k]')) shut(null); });
+  b.firstChild.addEventListener('submit', function(e){ e.preventDefault(); e.stopPropagation(); if(!k.disabled) shut(i.value.trim()); });
+  D.body.appendChild(b); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} return new Promise(function(r){ end = r; });
+ };
+ D.addEventListener('keydown', function(e){ if(!box) return; if(!box.__key){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); shut(null); } return; } var k = e.key === '.' ? ',' : e.key === 'Backspace' ? '⌫' : e.key === 'Enter' ? 'ok' : e.key === 'Escape' ? 'x' : e.key; if(/^[0-9,]$/.test(k) || k === '⌫' || k === 'ok' || k === 'x'){ e.preventDefault(); e.stopPropagation(); box.__key(k); } }, true);
  W.__bpBack && W.__bpBack.push(function(){ return shut(null); });
 })();
