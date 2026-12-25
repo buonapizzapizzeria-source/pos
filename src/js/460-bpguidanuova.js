@@ -39,6 +39,9 @@
   ['دوس على الاسم: وقت تاني بعد الراحة، بييجي أنهي أيام، وشغله يروح لمين لما ما يبقاش موجود. اللي شغله الفرن بس بيشغّل الفرن التاني.','Tocca il nome: secondo orario dopo la pausa, i giorni in cui viene e chi fa il suo lavoro quando non c’è. Chi fa solo il forno accende il secondo forno.'],
   ['«قول للزبون» فوق زراير السلة: أول ميعاد يلحق فعلاً. ولو أوردر هيتأخر، «بلّغ الزبون» بتجهّز الرسالة وبتغيّر الميعاد.','«Di’ al cliente» sopra i tasti del carrello: il primo orario possibile davvero. Se un ordine tarda, «Avvisa il cliente» prepara il messaggio e cambia l’orario.'],
   ['لما اللي بيوصّل يخرج، الخطة بتحسب على اللي فاضل جوه، وبتقولك لو أوردر هيتأخر وكام دقيقة.','Quando chi consegna esce, il piano conta solo chi resta dentro e avvisa se un ordine tarda e di quanto.'],
+  ['⏲️ التايمر: دوسة على الصورة تشغّله ويقفل لوحده. كذا واحد مع بعض عادي، وكل واحد له كارت وينطق باسمه. ✏️ تغيّر الاسم والوقت والصورة.','⏲️ Timer: un tocco sulla foto e parte. Anche più insieme: ognuno ha la sua scheda e dice il nome. ✏️ per nome, tempo e foto.'],
+  ['🔔 «أنا تحت» بيرنّ على تليفون الزبون بعد ما الأوردر يخرج. لو لسه ما خرجش، بيقولك السبب ويسألك.','🔔 «Sono qui» fa squillare il telefono del cliente quando l’ordine è in viaggio. Se non è partito, te lo dice.'],
+  ['«إلغاء التعديل» جنب الحفظ: يخرّجك والأوردر زي ما كان.','«Annulla modifica» accanto a Salva: esci e l’ordine resta com’era.'],
   ['إعدادات الخطة: عدّل براحتك، ومفيش حاجة بتتسجل غير لما تدوس «احفظ الكل».','Impostazioni del piano: modifica con calma, si salva solo con «Salva tutto».']]],
  ['giro','🛵','#1a5fb4','orders','قفل الشنطة والجيرو','Chiudi la borsa e giro','من الشنطة لحد باب الزبون، وإنت اللي بتوزّع','Dalla borsa alla porta del cliente: distribuisci tu',[
   ['👜 على التوصيلة: علّم اللي جوه الشنطة، المشروبات بلون. «مقفولة وجاهزة» بتبلّغ باقي الأجهزة.','👜 sulla consegna: segna cosa c’è dentro, le bibite sono colorate. «Chiusa e pronta» avvisa gli altri dispositivi.'],

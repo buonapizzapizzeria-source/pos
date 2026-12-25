@@ -103,11 +103,11 @@
     (function tick(){
       var open = !!document.getElementById("gemReviewBack"); /* schermata di revisione AI ancora aperta: aspetta la tua conferma */
       if(open && n++ < 40){ setTimeout(tick, 1500); return; }
-      try{ var a = load(), x = a.filter(function(z){ return z.id === id; })[0]; if(x && !x.final){ x.parsed = snap(); x.updated = iso(); save(a); dirty(x.capture_id); } }catch(e){}
+      try{ var a = load(), x = a.filter(function(z){ return z.id === id; })[0]; if(x && !x.final){ x.parsed = snap(); x.last = x.parsed; x.updated = iso(); save(a); dirty(x.capture_id); } }catch(e){}
     })();
   }
   function record(text, src, fresh){
-    text = String(text || "").trim(); if(!text) return;
+    if(window.__vlSkip) return; if(src === "voice" && window.__vlFull){ text = window.__vlFull; window.__vlFull = ""; } text = String(text || "").trim(); if(!text) return; /* b38.532: النص زي ما اتقال */
     var a = load(), x = cur(a), now = Date.now(), lang = ""; try{ lang = bpVoiceLang(); }catch(e){}
     if(x && !x.final_order_saved && fresh){ x.status = "abandoned"; x.updated = iso(); dirty(x.capture_id); x = null; pending = null; } /* carrello svuotato = ordine nuovo */
     if(x){
@@ -133,6 +133,11 @@
   };
   /* b38.214 · إضافة زمن معالجة البرنامج (proc) لآخر جملة اتسجّلت، من ميكروفون الإضافة بالصوت */
   window.bpVoiceLogMic = function(p){ try{ var a = load(), x = cur(a); if(!x) return; var le = x.entries[x.entries.length - 1]; if(!le) return; le.mic = Object.assign(le.mic || {}, p); save(a); dirty(x.capture_id); }catch(e){} };
+  /* b38.532: التصليح بالإيد بين جملة وجملة كان بيضيع والتسجيل يتكتب «صح». دلوقتي بيتسجل */
+  window.bpVoiceLogRec = record;
+  window.bpVoiceLogPre = function(){ var a = load(), x = cur(a); if(!x || !x.last || x.final || !cart.size) return; var d = diff(x.last, snap()).filter(function(z){ return z.t === "ing" || z.t === "swap" || z.t === "removed" || z.t === "qty"; }); if(d.length){ x.hand = (x.hand || []).concat(d); save(a); } };
+  try{ var k9 = JSON.parse(sessionStorage.getItem("bp_vl_p") || "null"); if(k9 && Date.now() - k9.t < 36e5) pending = k9.i; }catch(e){}
+  setInterval(function(){ try{ if(pending) sessionStorage.setItem("bp_vl_p", JSON.stringify({i: pending, t: Date.now()})); else sessionStorage.removeItem("bp_vl_p"); }catch(e){} }, 2000);
   function wrap(name, mk){ try{ var o = window[name]; if(typeof o !== "function") return; window[name] = mk(o); }catch(e){} }
   /* punti di ingresso: percorso AI, microfono menu, riquadro assistente */
   try{
@@ -159,7 +164,7 @@
       var a = load(), x = cur(a); if(!x) return;
       if(!x.parsed) x.parsed = snap();
       x.final = snap(); x.saved_at = iso(); x.saved_id_before = window.__lastSavedOrderId || null;
-      x.diff = diff(x.parsed, x.final); x.ok = x.diff.filter(function(d){ return d.t !== "field_filled" && !(d.t === "field" && d.field === "type" && d.from === "Asporto" && d.to === "Consegna" && x.final && String(x.final.address || "").trim()); }).length === 0; /* b38.331: Asporto→Consegna perché il cassiere ha messo l'indirizzo non è un errore di riconoscimento */
+      x.diff = (x.hand || []).concat(diff(x.last || x.parsed, x.final)); x.ok = x.diff.filter(function(d){ return d.t !== "field_filled" && !(d.t === "field" && d.field === "type" && d.from === "Asporto" && d.to === "Consegna" && x.final && String(x.final.address || "").trim()); }).length === 0; /* b38.331: Asporto→Consegna perché il cassiere ha messo l'indirizzo non è un errore di riconoscimento */
       x.updated = iso(); save(a); dirty(x.capture_id);
     }catch(er){}
   }, true);
