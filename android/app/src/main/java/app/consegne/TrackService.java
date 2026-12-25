@@ -164,8 +164,8 @@ public class TrackService extends Service {
     stopForeground(STOP_FOREGROUND_REMOVE); stopSelf();
   }
 
-  /** App chiusa dalla lista delle app recenti: si smette di condividere. */
-  @Override public void onTaskRemoved(Intent i) { finish(); }
+  /** App chiusa dalla lista delle app recenti: con consegne in corso la posizione continua (finche' vale l'accesso, circa un'ora); senza consegne si ferma. */
+  @Override public void onTaskRemoved(Intent i) { if (next.optInt("n") > 0 && exp * 1000 > System.currentTimeMillis() + 60_000) return; finish(); }
   @Override public void onDestroy() { running = false; unlisten(); if (wake != null && wake.isHeld()) wake.release(); net.shutdown(); super.onDestroy(); }
 
   static void refresh(Context c, boolean bad) {

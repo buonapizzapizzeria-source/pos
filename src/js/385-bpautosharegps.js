@@ -5,7 +5,7 @@
    var f = window[name]; if(typeof f !== 'function' || f.__bpAuto) return;
    var w = async function(){
     var r = await f.apply(this, arguments);
-    try{ if(isOk(arguments, r) && window.bpDriverShareAuto) window.bpDriverShareAuto(); }catch(e){}
+    try{ if(isOk(arguments, r) && window.bpDriverShareAuto) window.bpDriverShareAuto(name==='updateOrderStatus'?arguments[0]:null); }catch(e){}
     return r;
    };
    w.__bpAuto = true; window[name] = w;

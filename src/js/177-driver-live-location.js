@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b530'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b541'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -293,8 +293,9 @@
    else setMsg(LL('⚠️ Segnale GPS debole…','⚠️ إشارة GPS ضعيفة…'));
   },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
  }
+ var appOk=0, startAt=0;
  function start(){
-  if(sharing) return;
+  if(sharing) return; startAt=Date.now();
   if(!navigator.geolocation){ setMsg(LL('GPS non disponibile su questo dispositivo','الجهاز ده مفيهوش GPS')); return; }
   sharing=true; try{ localStorage.setItem(LKEY,'1'); }catch(e){}
   /* b38.430: dentro l'app Android la posizione la manda il servizio nativo, anche con Google Maps davanti */
@@ -321,12 +322,12 @@
   box=document.createElement('div'); box.id='bpShareLoc'; box.className='no-print';
   msgEl=document.createElement('small'); msgEl.style.display='none';
   btnEl=document.createElement('button'); btnEl.type='button';
-  btnEl.onclick=function(){ if(sharing){ stop(); } else { start(); } };
+  btnEl.onclick=function(){ if(sharing){ try{ bpGuardia.manual(); }catch(e){} stop(); } else { start(); } };
   box.appendChild(msgEl); box.appendChild(btnEl); document.body.appendChild(box); paint();
  }
  var hiddenAt=0;
- window.__bpAppLoc=function(ok,msg){ if(sharing) setMsg(ok?LL('📡 Inviata alle ','📡 اتبعت الساعة ')+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠️ '+(msg||LL('Offline: riprovo…','مفيش نت: بجرّب تاني…'))); };
- window.bpDrvShare={on:function(){ return sharing; },start:start,stop:function(){ stop(); }};
+ window.__bpAppLoc=function(ok,msg){ if(ok) appOk=Date.now(); if(sharing) setMsg(ok?LL('📡 Inviata alle ','📡 اتبعت الساعة ')+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠️ '+(msg||LL('Offline: riprovo…','مفيش نت: بجرّب تاني…'))); };
+ window.bpDrvShare={on:function(){ return sharing; },start:start,stop:function(){ stop(); },last:function(){ return Math.max(lastSent||0,appOk,startAt); }};
  function resumeShare(){
   if(!sharing||window.BPNative) return;
   var away = hiddenAt ? Date.now()-hiddenAt : 0; hiddenAt=0;
@@ -352,17 +353,20 @@
    if(box && box!==me && box.id==='bpShareLoc') box.classList.remove('on');
    me.innerHTML='<button type="button" id="drShareMe"></button><small id="drShareMsg" style="display:none"></small>';
    box=me; btnEl=$('drShareMe'); msgEl=$('drShareMsg');
-   btnEl.onclick=function(){ if(sharing){ stop(); } else { start(); } };
+   btnEl.onclick=function(){ if(sharing){ try{ bpGuardia.manual(); }catch(e){} stop(); } else { start(); } };
    paint();
   }
   return true;
  }
+ var offAt=0;
  function shareTick(){
   try{
    var r=role(), isDrv = r==='driver' && appOn(), isMgr = r==='manager' && appOn();
    if(isDrv){ ensureShare(); box.classList.add('on'); }
    else if(isMgr){ if(!ensureMgrShare() && !sharing) return; }
-   else { if(box) box.classList.remove('on'); if(sharing) stop(true); return; }
+   else { if(box) box.classList.remove('on'); /* b38.541: uno schermo di accesso o un ruolo riletto per un attimo non spegne la posizione */
+    if(sharing){ if(!offAt) offAt=Date.now(); else if(Date.now()-offAt>90000){ offAt=0; resumed=false; stop(true); } } return; }
+   offAt=0;
    if(!resumed){ resumed=true;
     var was=''; try{ was=localStorage.getItem(LKEY)||''; }catch(e){}
     if(was==='1' && window.BPNative) start();
@@ -374,8 +378,10 @@
  }
  setInterval(shareTick,2000);
  /* b38.342: quando un ordine passa a «In consegna» la condivisione posizione parte da sola (autista/responsabile), se il permesso GPS non e' negato */
- window.bpDriverShareAuto=function(){
+ window.bpDriverShareAuto=function(id){
   try{
+   /* b38.541: se l'ordine e' di un altro autista, parte la SUA posizione (493), non quella di chi tocca il pulsante in negozio */
+   if(id!=null&&window.bpDrv){ var o9=(orders||[]).filter(function(x){ return String(x.id)===String(id); })[0], w9=o9&&String(o9.route_driver||'').toLowerCase(); if(w9&&bpDrv.me()&&w9!==bpDrv.me()) return; }
    var r=role(); if((r!=='driver' && r!=='manager') || !appOn() || sharing) return;
    var go=function(){ if(!sharing) start(); };
    if(window.BPNative) go();
