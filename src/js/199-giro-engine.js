@@ -80,7 +80,7 @@
  }
  function toast(id,g){
   var others=g.filter(function(x){return x.id!==id;}).map(function(x){return '#'+x.id;}).join(' + ');
-  var d=document.createElement('div');
+  var d=document.createElement('div'); d.className='bp-mt no-print'; d.setAttribute('data-noar','1');
   d.style.cssText='position:fixed;left:10px;right:10px;bottom:14px;z-index:99999;background:#101828;color:#fff;border-radius:14px;padding:12px;font-size:15px;box-shadow:0 8px 24px #0006;display:flex;gap:10px;align-items:center;justify-content:space-between';
   d.innerHTML='<span>🛵 '+esc(bi('Nuovo #'+id+': abbinabile con '+others,'طلب جديد #'+id+': يمكن دمجه مع '+others))+'</span><span style="display:flex;gap:6px"><button style="padding:8px 12px;border-radius:10px;border:0;background:#16a34a;color:#fff;font-weight:700">'+esc(bi('Crea giro','اعمل خط'))+'</button><button style="padding:8px 10px;border-radius:10px;border:0;background:#475467;color:#fff">✖</button></span>';
   var b=d.querySelectorAll('button'); b[0].onclick=function(){ makeRoute(g); d.remove(); }; b[1].onclick=function(){ d.remove(); };

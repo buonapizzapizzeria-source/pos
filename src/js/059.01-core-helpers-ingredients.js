@@ -458,6 +458,8 @@ var PKG_POP = {
  altro: []
 };
 function ingGroup(ing){ var l = ingNorm(ing); for(var i=0;i<PKG_RULES.length;i++){ if(PKG_RULES[i][1].test(l)) return PKG_RULES[i][0]; } return "Altro"; }
+/* b38.542: ordine senza nome = si chiama per numero (numero del giorno, poi quello del programma). customer_name non si tocca. */
+window.bpNm = function(o, full){ var n = String(o && o.customer_name || '').trim(), q = ''; if(n && !/^(cliente|cliente al banco|زبون)$/i.test(n)) return n; try{ q = bpShop.seq(o); }catch(e){} return q ? 'N° ' + q + (full ? ' · ' + (full === 'p' ? '' : '‎') + '#' + o.id : '') : '#' + (o && o.id); };
 function ingNorm(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
 function ingUnique(list){
  var seen = {}, out = [];

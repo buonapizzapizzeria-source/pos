@@ -212,7 +212,7 @@ function buildKitchenReceiptHtml(o, items){
 
  <div class="kr-info">
  <span>#${o.id}</span>
- <span>👤 ${esc(o.customer_name||'Cliente')}</span>
+ <span>👤 ${esc(bpNm(o, 'p'))}</span>
  <span>${when}</span>
  </div>
 

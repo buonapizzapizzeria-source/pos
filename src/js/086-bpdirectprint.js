@@ -622,7 +622,7 @@
  if(isCons){
  /* blocco consegna per il fattorino (citofono = quello scritto in nome/indirizzo/telefono) */
  d.bar('CONSEGNA - FATTORINO', '', {c: 1, b: 1, h: 2});
- d.kv('Cliente:', (o.customer_name || 'Cliente') + __regTxt, {b: 1, h: 2});
+ d.kv('Cliente:', (bpNm(o, 'p')) + __regTxt, {b: 1, h: 2});
  if(o.address) d.kv('Indirizzo:', o.address, {b: 1, h: 2, u: 1});
  if(o.phone) d.kv('Telefono:', o.phone, {b: 1, h: 2});
  if(!__topTime) d.kv('Orario:', tm, {b: 1, h: 2});
@@ -633,7 +633,7 @@
  d.p(tm, {a: 'c', b: 1, w: tm.length <= Math.floor(d.cols / 2) ? 2 : 1, h: 2});
  d.rule('-');
  }
- if(!custIsTable) d.kv('Cliente:', (o.customer_name || 'Cliente al banco') + __regTxt, {b: 1, h: 2});
+ if(!custIsTable) d.kv('Cliente:', (bpNm(o, 'p')) + __regTxt, {b: 1, h: 2});
  else if(__regHM) d.p('Reg. ' + __regHM, {f: 'B'});
  var tb = tblNo;
  if(tb) d.bar('TAVOLO ' + tb, '', {c: 1, b: 1, w: 2, h: 2});
@@ -1026,7 +1026,7 @@ try{
  d.bar(isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type||'')) ? 'TAVOLO' : 'RITIRO')), '', {c: 1, b: 1, w: 2, h: 2});
  var tm = d.c(parsedNotes.time), tt = /^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase(), tw = tt.length * 3 <= d.cols ? 3 : (tt.length * 2 <= d.cols ? 2 : 1);
  d.p(tt, {a: 'c', b: 1, w: tw, h: 3});
- d.p('Ordine #' + o.id + ' - ' + (o.customer_name || 'Cliente'), {a: 'c', b: 1});
+ d.p('Ordine #' + o.id + ' - ' + (bpNm(o, 'p')), {a: 'c', b: 1});
  d.p(fmtWhen(o.created_at), {a: 'c', f: 'B'});
  try{ var __pn = bpPromoNames(items); if(__pn.length) d.p('PROMO: ' + __pn.join(' + '), {a: 'c', b: 1}); }catch(e){}
  /* ---- allergie (stesso riquadro della ricevuta cliente) ---- */

@@ -909,6 +909,7 @@ el('kitchenTab').addEventListener('click', function(e){
  el('detailsModal').classList.remove('hidden');
  };
 
+ window.bpCsDays = allDays;
  window.bpCsState = function(){ return CS.D && CS.st ? { date: CS.date, D: CS.D, c: calc(), st: CS.st, orders: cassaDayOrders, items: cassaDayItems, cloud: CS.cloud } : null; };
 
  /* ---------- render principale (sostituisce quello base) ---------- */

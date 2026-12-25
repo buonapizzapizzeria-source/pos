@@ -733,14 +733,14 @@ function buildReceiptHtml(o, items){
  }
  const timeHeroHtml = `<div class="rc-time-hero"><span class="t-lbl">⏰ ORARIO RICHIESTO:</span><span class="t-val">${esc(timeTxt)}</span></div>`;
  const custBoxHtml = `<div class="rc-customer-box">
- ${custIsTable ? '' : `<div class="rc-customer-row"><strong class="lbl">👤 Cliente:</strong> <span style="font-weight:900;font-size:15px">${esc(o.customer_name||'Cliente al banco')}</span>${regSp}</div>`}
+ ${custIsTable ? '' : `<div class="rc-customer-row"><strong class="lbl">👤 Cliente:</strong> <span style="font-weight:900;font-size:15px">${esc(bpNm(o, 'p'))}</span>${regSp}</div>`}
  ${tblNo ? `<div class="rc-customer-row"><strong class="lbl">🍽️ Tavolo:</strong> <span style="font-weight:900;font-size:20px">${esc(tblNo)}</span>${custIsTable ? regSp : ''}</div>` : ''}
  ${o.phone ? `<div class="rc-customer-row"><strong class="lbl">📞 Telefono:</strong> <span style="font-weight:800">${esc(o.phone)}</span></div>` : ''}
  ${o.address ? `<div class="rc-customer-row"><strong class="lbl">📍 Indirizzo:</strong> <span style="font-weight:900;text-decoration:underline">${esc(o.address)}</span></div>` : ''}
  </div>`;
  const delivHtml = `<div class="rc-deliv" style="margin:5px 6px;border:3px solid #000;padding:5px 8px;color:#000">
  <div style="font-size:14px;font-weight:950;border-bottom:2px solid #000;padding-bottom:2px;margin-bottom:3px">🛵 CONSEGNA · PER IL FATTORINO</div>
- <div style="font-size:17px;font-weight:950;line-height:1.2">👤 ${esc(o.customer_name||'Cliente')}${regSp}</div>
+ <div style="font-size:17px;font-weight:950;line-height:1.2">👤 ${esc(bpNm(o, 'p'))}${regSp}</div>
  ${o.address ? `<div style="font-size:19px;font-weight:950;line-height:1.2;margin-top:2px">📍 ${esc(o.address)}</div>` : ''}
  ${o.phone ? `<div style="font-size:18px;font-weight:950;line-height:1.2;margin-top:2px">📞 ${esc(o.phone)}</div>` : ''}
  <div style="font-size:18px;font-weight:950;margin-top:3px;border-top:2px dashed #000;padding-top:2px">⏰ ORARIO: ${esc(timeTxt)}</div>

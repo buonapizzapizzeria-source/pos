@@ -104,7 +104,7 @@
   var wasOpen=strip.open;
   strip.className='';
   strip.innerHTML='<summary>'+tlabel(other)+': '+hid.length+' ordini · '+pz2+' pizze ▾</summary>'+hid.map(function(x){
-   return '<div class="bpsh-row">'+esc2(x.u.timeLabel)+' · '+esc2(x.o.customer_name||'Cliente')+' · '+pizzas(x.o)+' pizze</div>';
+   return '<div class="bpsh-row">'+esc2(x.u.timeLabel)+' · '+esc2(bpNm(x.o))+' · '+pizzas(x.o)+' pizze</div>';
   }).join('');
   strip.open=wasOpen;
  }

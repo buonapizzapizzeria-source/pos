@@ -18,6 +18,7 @@
   ['snd', '#bpQuietBtn', '🔔', 'Suoni e avvisi', 'الصوت والتنبيه', function(){ return !(W.bpIsQuiet && bpIsQuiet()); }],
   ['apr', '#autoPrintToggleBtn', '🖨️', 'Stampa da sola', 'طباعة لوحدها', off('ap-off')],
   ['late', '#bp35LateBtn', '🚨', 'Allarme ritardi', 'تنبيه التأخير', off('off')],
+  ['sqc', '#bpSqBtn', '📣', 'Chiama un collega', 'رن على حد'],
   ['tav', '#resOpenBtn', '🍽️', 'Tavoli', 'حجز الطاولات'],
   ['thm', '#bpThemeBtn', '🌙', 'Modo notte', 'وضع الليل', function(){ return R.classList.contains('bp-dark') || D.body.classList.contains('dark-mode'); }],
   ['lng', '#bpLangBtn', '🌐', 'العربية', 'Italiano'],

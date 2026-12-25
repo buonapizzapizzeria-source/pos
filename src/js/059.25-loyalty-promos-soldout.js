@@ -831,7 +831,7 @@ function openOnlineAlert(o, iss, mode, btn){
  var ov = mkOv('bp58Online');
  var tel = o.phone ? '<a href="tel:' + X(o.phone) + '"><button type="button" class="bp58-b2">📞 Chiama ' + X(o.phone) + '</button></a>' : '';
  ov.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⚠️ Ordine online con articoli esauriti</b><button type="button" data-x>✕</button></div>' +
- '<div class="bp58-note">Ordine #' + X(o.id) + ' · ' + X(o.customer_name || 'Cliente') + '</div><div style="overflow:auto">' +
+ '<div class="bp58-note">Ordine #' + X(o.id) + ' · ' + X(bpNm(o)) + '</div><div style="overflow:auto">' +
  iss.map(function(x){ return '<div class="bp58-it"><b>' + X(x.row.product_name) + '</b><div class="bp58-ing"><div>⛔ ' + X(x.g.name) + ' esaurito</div></div></div>'; }).join('') +
  '</div><div class="bp58-note">Chiama il cliente: può cambiare ingrediente o accettare così com\'è. Poi scegli.</div>' +
  '<div class="bp58-btns">' + tel +

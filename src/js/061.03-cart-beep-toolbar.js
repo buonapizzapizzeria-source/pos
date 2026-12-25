@@ -121,6 +121,7 @@ try{
  if(s.value!==want){s.value=want;try{refreshFeeSeg()}catch(e){}}
  if(free)say('free','✓ Consegna gratuita (da '+eur(FREE_FROM)+' in su) · التوصيل مجاني');
  else say('pay','Spese di consegna minime '+eur(FEE)+' (ordini sotto '+eur(FREE_FROM)+') · da '+eur(FREE_FROM)+' in su la consegna è gratis')}
+ window.__bpFeeManual=function(){manual=true};
  window.__bpFeeResetManual=function(){manual=false};
  /* scelta manuale dell'operatore = vince sulla regola automatica */
  document.addEventListener('change',function(e){if(e.isTrusted&&e.target&&e.target.id==='deliveryFeeSelect')manual=true},true);
@@ -196,7 +197,7 @@ try{
  window.bpAppPush = function(o){ if(appV() >= 102 && appOn()) send(Object.assign({t: 'notify', online: true}, o)); };
  window.bpAppNotify = function(ord){
  if(appV() < 102 || !appOn() || !ord) return; var onl = String(ord.source || '').toLowerCase() === 'online';
- send({t: 'notify', id: String(ord.id), online: onl, title: onl ? LL('🌐 Ordine online #', '🌐 أوردر أونلاين #') + (ord.order_number || ord.id) : LL('🔔 Nuovo ordine #', '🔔 أوردر جديد #') + ord.id, text: [ord.customer_name || LL('Cliente', 'زبون'), ord.order_type || '', euro(ord.total != null ? ord.total : ord.total_amount || 0)].filter(Boolean).join(' · ')});
+ send({t: 'notify', id: String(ord.id), online: onl, title: onl ? LL('🌐 Ordine online #', '🌐 أوردر أونلاين #') + (ord.order_number || ord.id) : LL('🔔 Nuovo ordine #', '🔔 أوردر جديد #') + ord.id, text: [bpNm(ord), ord.order_type || '', euro(ord.total != null ? ord.total : ord.total_amount || 0)].filter(Boolean).join(' · ')});
  };
  if(window.BPNative) (function start(n){ var a = document.getElementById('app'); if(a && !a.classList.contains('hidden')){ if(appV() >= 102 && appOn()) send({t: 'alerts', on: true, lang: LL('it', 'ar')}); label(appV() >= 102 && appOn()); return; } if(n < 600) setTimeout(function(){ start(n + 1); }, 1000); })(0);
  window.bpTogglePush = async function(){
