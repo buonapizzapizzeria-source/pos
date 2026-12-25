@@ -192,7 +192,7 @@
    if(r.s!=='In preparazione') return; var u=r.o.updated_at?new Date(r.o.updated_at):null, m0=u&&!isNaN(u)&&u.getTime()>=d0?(u.getTime()-d0)/60000:nm-60, el=Math.max(0,nm-m0), pd=false, kd=r.o.k_done===true;
    try{ pd=!!(z&&z.reqKeys(r.o).length&&z.allDone(r.o)); }catch(e){}
    var rp=pd||!r.slots?0:Math.max(0,r.occ-el), rk=kd?0:Math.max(0,r.st-el); busy+=rp; busyK+=rk/r.kn;
-   r.rdy=Math.max(nm,pd||!r.slots?nm:Math.max(busy,m0+r.bench)+r.oven,kd||!r.st?nm:busyK);
+   if(r.slots>0) r.fOut=Math.max(nm,Math.max(pd?nm:busy,m0+r.bench)+r.oven); r.rdy=Math.max(nm,pd||!r.slots?nm:Math.max(busy,m0+r.bench)+r.oven,kd||!r.st?nm:busyK);
   });
   if(solo(nm)) busy=busyK=nm+(busy-nm)+(busyK-nm);
   /* من الميعاد لورا: آخر وقت ينفع نبدأ فيه */
@@ -216,7 +216,7 @@
   rows.forEach(function(r){
    if(r.s==='Nuovo'){
     var so=solo(Math.max(t,nm)), pe=nm, ke=nm; if(so) t=tk=Math.max(t,tk);
-    if(r.slots>0){ var fs=Math.max(t,nm,r.benchStart+r.sh); t=fs+r.occ; pe=fs+r.bench+r.oven; r.go=fs; }
+    if(r.slots>0){ var fs=Math.max(t,nm,r.benchStart+r.sh); t=fs+r.occ; pe=fs+r.bench+r.oven; r.go=fs; r.fOut=nm>r.benchStart+r.sh?pe:r.benchStart+r.sh+r.bench+r.oven; }
     if(r.st>0){ var ks=Math.max(so?t:tk,nm,r.stStart+r.sh); ke=ks+r.st; tk=ks+r.st/r.kn; if(so) t=tk=ke; r.go=r.go==null?ks:Math.min(r.go,ks); }
     r.rdy=Math.max(pe,ke);
    }
@@ -228,6 +228,15 @@
   bl.forEach(function(b){ b.cap=capAt(b.m); });
   var q0=oAt(nm);
   return {C:C,staff:staff,ovens:ovL,out:out,outP:outP,solo:solo(nm),benches:Math.max(1,q0.people),kebabW:Math.max(1,ppl(nm,'kebab').length),now:nm,rows:rows,batches:bl,cap:capAt(nm),cap15:q0.cap,alone:q0.alone,ovNow:q0.ovens,benchNow:ppl(nm,'pizza').length,kebabNow:ppl(nm,'kebab').length,drvNow:drv.length,lateN:rows.filter(function(r){ return r.late>2; }).length};
+ }
+
+ /* b38.525 · «Esce dal forno» على الوصل: نفس حساب الخطة. اللي لسه ما بدأش = وقته المخطط، واللي وقت بدايته فات = الوقت المتوقع. اللي ميعاده عدّى أو بره الخطة = الميعاد ناقص الطريق والتجهيز والهامش */
+ function oven(o,items,due){
+  var C=cfg(), now=new Date(), nm=now.getHours()*60+now.getMinutes(), s=stat(o), m=null, d=isDeliv(o);
+  var V=Object.assign({},o,{id:-1,__its:items}), a=V.__an=analyze(V); if(!(a.pz+a.fam)) return null; V.__due=due;
+  if((s==='Nuovo'||s==='In preparazione') && due>=nm && dueOf(o,C)!=null){ if(s!=='Nuovo') V.k_done=o.k_done; var r=buildPlan(V,o.id).rows.filter(function(x){ return x.id===-1; })[0]; if(r&&r.fOut!=null) m=s==='Nuovo'?r.fOut:Math.max(r.fOut,r.target); }
+  if(m==null||isNaN(m)) m=due-(d?C.travel+(C.rain?C.rainExtra:0):0)-C.readyBefore-C.margin;
+  m=((Math.floor(m+.01)%1440)+1440)%1440; return hm(m);
  }
 
  /* b38.518 · «قول للزبون»: أول ميعاد الأوردر ده يخلص فيه فعلاً ومن غير ما يأخّر حد وعدناه. نفس حساب الخطة (الفرن، اللي بيتعمل، مين جوه ومين برّه).
@@ -628,7 +637,7 @@
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen) leaveSet(); else if(openFlag){ closePn(); } };
- window.bpPiano={open:openPn,close:closePn,plan:function(){ return buildPlan(); },cfg:cfg,promise:promise};
+ window.bpPiano={open:openPn,close:closePn,plan:function(){ return buildPlan(); },cfg:cfg,promise:promise,oven:oven};
  window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; },openSet:function(){ openPn(true); },
   roles:ROLES,hav:has,inWin:inWin,out:function(){ return outNow(cfg()); },slotOf:function(p){ return slotOf(p,giriState()); },
   day:function(){ var C=cfg(); return {set:!!C.stDay,l:JSON.parse(JSON.stringify(staffAll(C,Date.now())))}; }, week:function(){ return cfg().staff; },

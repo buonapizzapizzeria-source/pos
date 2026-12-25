@@ -100,6 +100,7 @@
   ['دوس على السواق: معاه إيه، حسابه، اتصل بيه.','Tocca il fattorino: cosa porta, il suo conto, chiamalo.']]],
  ['stampa','🖨️','#475467','settings','الطباعة','Stampa','طابعة افتراضية ثابتة لكل جهاز','Una stampante predefinita per dispositivo',[
   ['«صمّم الوصل» من الإعدادات: من ورقة لـ4 ورقات، ولكل يوم لوحده. كل ورقة تختار أقسامها وترتيبها وخطها، زي المقليات لوحدها أو المشاريب مع المطبخ. جرّبه على الطابعة الأول.','«Disegna lo scontrino» nelle impostazioni: da uno a quattro fogli, giorno per giorno. Per ogni foglio scegli parti, ordine e carattere. Prima fai una prova di stampa.'],
+  ['من نفس الشاشة: كبّر أو صغّر اسم البيتزا، خلّيه عادي أو تقيل أو مايل، ووسّع حروفه، وعناوين الأقسام أبيض على أسود. «Esce dal forno» محسوب من الخطة.','Nella stessa schermata: nome della pizza più grande o più piccolo, normale, grassetto o corsivo, lettere più larghe, titoli bianchi su nero. «Esce dal forno» lo calcola il Piano.'],
   ['من التطبيق: مباشر على الطابعة. من كروم: عن طريق RawBT.','Dall’app: diretta alla stampante. Da Chrome: tramite RawBT.'],
   ['«الطباعة وقت البداية» مقفولة في الأول. لو فتحتها، الورقة بتطلع لما ييجي وقت الأوردر.','«Stampa all’ora di inizio» parte spenta. Se l’accendi, il foglio esce quando è ora di iniziare.']]],
  ['permessi','🛡️','#b42318','settings','الموظفين والصلاحيات','Staff e permessi','كل واحد يشوف شغله بس','Ognuno vede solo il suo lavoro',[
