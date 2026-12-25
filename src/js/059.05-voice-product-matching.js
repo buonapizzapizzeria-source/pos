@@ -134,16 +134,17 @@ async function gemAliasSync(){
  if(__gemAlBusy){ __gemAlAgain = true; return; }
  __gemAlBusy = true;
  try{
- const r = await sb.from('bp36_data').select('data').eq('key', 'menu_aliases');
+ const r = await sb.from('bp36_data').select('key,data').in('key', ['menu_aliases', 'prt_alias']); /* b38.520: prt_alias = نفس القايمة للكاشير كمان (menu_aliases للمدير بس) */
  if(r.error){ __gemAlSt = 'off'; return; }
- const remote = (r.data && r.data[0] && r.data[0].data && r.data[0].data.map) || {};
+ const gm = k => { const x = (r.data || []).find(y => y.key === k); return (x && x.data && x.data.map) || {}; }, rA = gm('menu_aliases'), remote = gm('prt_alias');
  const local = gemAliasRaw();
- const merged = gemAliasMerge(local, remote);
+ const merged = gemAliasMerge(gemAliasMerge(local, rA), remote);
  if(gemAliasCanon(merged) !== gemAliasCanon(local)) gemAliasSaveRaw(merged);
  if(gemAliasCanon(merged) !== gemAliasCanon(remote)){
- const w = await sb.from('bp36_data').upsert({ key: 'menu_aliases', data: { map: merged }, updated_at: new Date().toISOString() });
+ const w = await sb.from('bp36_data').upsert({ key: 'prt_alias', data: { map: merged }, updated_at: new Date().toISOString() });
  if(w.error){ __gemAlSt = 'off'; return; }
  }
+ if(window.BP_ROLE === 'manager' && gemAliasCanon(merged) !== gemAliasCanon(rA)) await sb.from('bp36_data').upsert({ key: 'menu_aliases', data: { map: merged }, updated_at: new Date().toISOString() });
  __gemAlSt = 'on';
  }catch(e){ __gemAlSt = 'off'; bpWarn(e); }
  finally{
@@ -247,7 +248,7 @@ function gemAliasRewrite(text){
  if(typeof sb !== 'undefined' && sb){
  clearInterval(iv);
  gemAliasSync();
- try{ sb.channel('bp-alias').on('postgres_changes', { event: '*', schema: 'public', table: 'bp36_data', filter: 'key=eq.menu_aliases' }, function(){ gemAliasSync(); }).subscribe(); }catch(e){ bpWarn(e); }
+ try{ sb.channel('bp-alias').on('postgres_changes', { event: '*', schema: 'public', table: 'bp36_data', filter: 'key=eq.menu_aliases' }, function(){ gemAliasSync(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'bp36_data', filter: 'key=eq.prt_alias' }, function(){ gemAliasSync(); }).subscribe(); }catch(e){ bpWarn(e); }
  }
  }, 1500);
  document.addEventListener('visibilitychange', function(){ if(!document.hidden) gemAliasSync(); });
