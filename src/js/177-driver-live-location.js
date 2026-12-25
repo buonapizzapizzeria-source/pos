@@ -97,7 +97,7 @@
  }
  /* b38.385: solo 3D (il 2D resta sotto come rete di sicurezza se il 3D non parte) */
  var a3dBusy=false, a3dBlock=0;
- function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent='📍 '+LL('La mia mappa: ','خريطتي: ')+cpName(BPMap3D.providerName())+' ⇄'; }
+ function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent='📍 '+LL('La mia mappa: ','خريطتي: ')+cpName(BPMap3D.providerName())+' ⇄'; dock(); }
  /* b38.418: chiave Google e scelta della mappa che vede il cliente (salvate per tutto il locale) */
  function LL(it,ar){ return window.bpL?window.bpL(it,ar):it; }
  function cpName(v){ return v==='google'?LL('Google','جوجل'):v==='free'?LL('Gratis','المجانية'):'Mapbox'; }
@@ -107,8 +107,10 @@
   setTxt('drRe',LL('Ricentra','رجّعني للنص')); setTxt('drCust',LL('Cliente vede: ','الزبون شايف: ')+cpName(cpNow()));
   var m=$('drMap'); setTxt('drFull',m&&m.classList.contains('dr-full')?LL('Riduci','صغّر الخريطة'):LL('Schermo intero','كبّر على الشاشة'));
   var th=$('drTheme'); if(th){ var l=thGet()==='light'; setTxt('drTheme',l?LL('Mappa scura','خريطة غامقة'):LL('Mappa chiara','خريطة فاتحة')); }
-  if($('drCustBox')) custPaint();
+  if($('drCustBox')) custPaint(); dock();
  }
+ /* b38.540: أيقونة + كلمة واحدة لكل زرار في وضع ملء الشاشة */
+ function dock(){ var lt=thGet()==='light', S={drRe:['🎯',LL('Centra','للنص')],drTheme:[lt?'🌙':'☀️',lt?LL('Scura','غامقة'):LL('Chiara','فاتحة')],drProv:['📍',cpName(window.BPMap3D&&BPMap3D.isOpen()?BPMap3D.providerName():'')],drCust:['👥',LL('Cliente','الزبون')],drFull:['✕',LL('Chiudi','اقفل')],drThree:['🧭','3D']}; Object.keys(S).forEach(function(k){ var e=$(k); if(!e) return; if(e.getAttribute('data-i')!==S[k][0]) e.setAttribute('data-i',S[k][0]); if(e.getAttribute('data-s')!==S[k][1]) e.setAttribute('data-s',S[k][1]); }); }
  function custPaint(msg){
   var box=$('drCustBox'); if(!box) return; var cur=cpNow();
   var h='<b>'+LL('Che mappa vede il cliente?','الزبون يشوف أنهي خريطة؟')+'</b><div class="dr-cp">'+['google','','free'].map(function(v){ return '<button type="button" data-cp="'+v+'" class="'+(v===cur?'on':'')+'" aria-pressed="'+(v===cur)+'">'+(v===cur?'✅ ':'')+cpName(v)+'</button>'; }).join('')+'</div>'+
@@ -130,14 +132,16 @@
  function custMap(){
   var T=window.TemplateConfig; if(!T||!T.set) return;
   var box=$('drCustBox'); if(box){ box.remove(); return; }
-  box=document.createElement('div'); box.id='drCustBox';
+  box=document.createElement('div'); box.id='drCustBox'; if($('drMap')&&$('drMap').classList.contains('dr-full')) box.className='dr-pop';
   box.onclick=function(e){ var t=e.target.closest('button'); if(!t) return;
    if(t.hasAttribute('data-cpk')){ if(cpKey()) cpSave(); return; }
    var v=t.getAttribute('data-cp'); if(v==='google'&&!T.get('maps.googleMapsKey','')&&!cpKey()) return;
    T.set('maps.customerProvider',v); drLabels(); cpSave(); };
   $('drTools').insertAdjacentElement('afterend',box); custPaint();
  }
- function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); drLabels(); if(on&&$('drCustBox')) $('drCustBox').remove(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
+ function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); drLabels(); if($('drCustBox')) $('drCustBox').remove(); setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
+ /* b38.540: زرار الرجوع يقفل ملء الشاشة بس */
+ if(window.__bpBack) window.__bpBack.push(function(){ if(!document.body.classList.contains('dr-fs')) return false; if($('drCustBox')) $('drCustBox').remove(); else toggleFull(); return true; });
  /* b38.468: si apre subito la mappa scelta (Google/Mapbox). La mappa 2D gratuita si disegna solo se quella non parte */
  function glOk(){ if(glOk.v==null) try{ var c=document.createElement('canvas'); glOk.v=!!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ glOk.v=false; } return glOk.v; }
  function cover(mb){ if(mb.querySelector('.dr-wait')) return; var d=document.createElement('div'); d.className='dr-wait'; d.setAttribute('data-noar','1'); d.style.cssText='position:absolute;inset:0;z-index:900;display:grid;place-items:center;background:#e9e3d3;color:#5b4522;font:800 18px system-ui;border-radius:inherit'; d.textContent='🗺️ '+LL('Apro la mappa…','بفتح الخريطة…'); mb.appendChild(d); setTimeout(uncover,15000); }
