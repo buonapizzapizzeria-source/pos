@@ -388,7 +388,7 @@
  var PLT = null;
  function optPic(q, x){
   var n = nz(q[0]), h = '', u = photo(x.p), src = function(t){ return (/src="([^"]+)"/.exec(t || '') || [])[1] || ''; }; try{ h = window.bpPh ? bpPh(q[0]) : ''; if(PLT === null) PLT = src(bpPh('zzqqx')); }catch(e){} if(q[3] && /<img/i.test(h)) return '<span class="op nv-px">' + h + '</span>';
-  var m = {completo: 'nt', tostato: 'bc', 'tagliato a meta': 'tm', 'tagliata a meta': 'tm', 'solo carne': '', 'ben cotta': 'bc', 'poco cotta': 'pc', 'bordo sottile': 'bs', 'doppio impasto': 'di', tagliata: 'tg', 'a quadretti': 'qd', 'non tagliata': 'nt', bianca: 'bi', rossa: 'ro'}[n];
+  var m = {completo: 'nt', completa: 'nt', tostato: 'bc', 'tagliato a meta': 'tm', 'tagliata a meta': 'tm', 'solo carne': '', 'ben cotta': 'bc', 'poco cotta': 'pc', 'bordo sottile': 'bs', 'doppio impasto': 'di', tagliata: 'tg', 'a quadretti': 'qd', 'non tagliata': 'nt', bianca: 'bi', rossa: 'ro'}[n];
   if(u && m) return '<span class="op ' + m + '"><img alt="" src="' + esc(u) + '"></span>';
   if(/<img/i.test(h) && src(h) !== PLT) return '<span class="op nv-px">' + h + '</span>';
   var g = n.replace(/^(poc[oahie]+|doppi[oaie]?|senza|solo) /, '').replace(/ a parte$| ben cott[ao]$/, ''), y = base(x.p).concat(known()).filter(function(k){ return nz(k) === g; })[0] || (/sals/.test(n) ? sauces(x)[0] : /carne|kebab/.test(n) ? 'Carne' : /verdure/.test(n) ? 'Insalata' : ''), v = /^(poc)/.test(n) ? ' lo' : /^doppi/.test(n) ? ' hi' : /^senza/.test(n) ? ' no' : '';
@@ -396,16 +396,16 @@
  }
  function opts(x, s){
   var ing = base(x.p), l = qlist(x.p).filter(function(q){ return !/^(fuori cottura|senza salse)$/.test(nz(q[0])) && (!/2 salse$/.test(nz(q[0])) || sauces(x).length > 1); }), k = kind(x.p), out = [], meat = ing.some(function(y){ return /carne|kebab|falafel|pollo/i.test(y); });
-  if(meat && !pzOk(x.p)){ out.push(['Completo', '🥙']); if(greens(x).length) out.push(['Senza verdure', '🥬']); }
+  if(meat && !pzOk(x.p)){ out.push([/piadin|vaschett|pizz/i.test(x.p.name || '') ? 'Completa' : 'Completo', '🥙']); if(greens(x).length) out.push(['Senza verdure', '🥬']); }
   if(sauces(x).length) out.push(['Senza salse', '🥫']);
   /* b38.531: كل صوص جوّاها ليه «a parte» جاهز، حتى على البيتزا */
   var sc9 = sauces(x), hs = function(v){ return l.concat(out).some(function(q){ return nz(q[0]) === nz(v); }); }; sc9.forEach(function(y){ if(!hs(y + ' a parte')) out.push([y + ' a parte', /picc/i.test(y) ? '🌶️' : '🥛']); }); if(sc9.length > 1 && !hs('Salse a parte')) out.push(['Salse a parte', '🥫']);
   return out.concat(l);
  }
- function optOn(x, s, v){ var n = nz(v); if(n === 'completo') return !x.rem.length && !x.add.some(function(y){ return /^(poc|doppi)/.test(nz(y)); }); if(n === 'senza verdure'){ var g = greens(x); return g.length > 0 && g.every(function(y){ return hasN(x.rem, y); }); } if(n === 'solo carne' && !hasN(x.add, v)){ var o = base(x.p).filter(function(y){ return !/carne|kebab|falafel|pollo|burger/i.test(y); }); return o.length > 0 && o.every(function(y){ return hasN(x.rem, y); }); } return WHOLE.test(n) ? s.parts.every(function(y){ return hasN(y.add, v); }) : qOn(x, v); }
+ function optOn(x, s, v){ var n = nz(v); if(/^complet[oa]$/.test(n)) return !x.rem.length && !x.add.some(function(y){ return /^(poc|doppi)/.test(nz(y)); }); if(n === 'senza verdure'){ var g = greens(x); return g.length > 0 && g.every(function(y){ return hasN(x.rem, y); }); } if(n === 'solo carne' && !hasN(x.add, v)){ var o = base(x.p).filter(function(y){ return !/carne|kebab|falafel|pollo|burger/i.test(y); }); return o.length > 0 && o.every(function(y){ return hasN(x.rem, y); }); } return WHOLE.test(n) ? s.parts.every(function(y){ return hasN(y.add, v); }) : qOn(x, v); }
  function optTap(y){
   buzz(10); edit(function(s){ var x = s.parts[S.side], n = nz(y), on = optOn(x, s, y);
-   if(n === 'completo'){ x.rem = []; x.add = x.add.filter(function(z){ return !/^(poc|doppi)/.test(nz(z)); }); return; }
+   if(/^complet[oa]$/.test(n)){ x.rem = []; x.add = x.add.filter(function(z){ return !/^(poc|doppi)/.test(nz(z)); }); return; }
    if(n === 'senza verdure'){ var g = greens(x); x.rem = x.rem.filter(function(z){ return !hasN(g, z); }); if(!on){ g.forEach(function(z){ wipe(x, z); }); x.rem = x.rem.concat(g); } return; }
    if(n === 'solo carne'){ x.add = dropN(x.add, y); x.rem = on ? [] : base(x.p).filter(function(z){ return !/carne|kebab|falafel|pollo|burger/i.test(z) && !(kind(x.p) === 'menu' && /^(bibita|patatine)$/i.test(z)); }); return; }
    if(WHOLE.test(n)){ s.parts.forEach(function(z){ if(on) z.add = dropN(z.add, y); else addX(z, y); }); return; }
@@ -434,7 +434,7 @@
    var tp = extras(x).filter(function(y){ return kindOf(y, x) === 'a'; }).slice(0, 8); if(tp.length) h += HD(k++, '⭐ ' + L('Più usati', 'الأكتر طلبًا')) + tp.map(T).join('');
    SC.forEach(function(c){ var l = c.items.filter(function(y){ return !qn[nz(y)]; }); if(l.length) h += HD(k++, esc(c.short || c.key), '', pen('data-xedit="' + esc(c.key) + '" data-xkind="' + esc(getProductKind(x.p)) + '"')) + l.map(T).join(''); });
   }
-  function OT(q){ var on = optOn(x, s, q[0]), pr = P(q[0]); return '<button type="button" class="nv-ti op1' + (on && nz(q[0]) !== 'completo' ? ' on k-c' : on ? ' ok1' : '') + '" data-tq="' + esc(q[0]) + '" aria-pressed="' + on + '">' + optPic(q, x) + '<b>' + bd(q[0]) + '</b>' + (pr ? '<small>+' + String(pr).replace('.', ',') + ' €</small>' : '') + '</button>'; }
+  function OT(q){ var on = optOn(x, s, q[0]), pr = P(q[0]); return '<button type="button" class="nv-ti op1' + (on && !/^complet[oa]$/.test(nz(q[0])) ? ' on k-c' : on ? ' ok1' : '') + '" data-tq="' + esc(q[0]) + '" aria-pressed="' + on + '">' + optPic(q, x) + '<b>' + bd(q[0]) + '</b>' + (pr ? '<small>+' + String(pr).replace('.', ',') + ' €</small>' : '') + '</button>'; }
   var u0 = photo(x.p), ch = sum(x).replace('nv-su', 'nv-su cz');
   put('.nv-sht .h1', (u0 ? '<img alt="" src="' + esc(u0) + '">' : '') + '<div><b>' + bd(fr + x.p.name) + '</b><span>' + (x.rem.length + x.add.length ? bd(x.rem.map(function(y){ return 'Senza ' + y; }).concat(x.add).join(' · ')) : bd(ing.join(', '))) + '</span></div><strong>' + eu(it ? it.price * it.qty : 0) + '</strong>' +
    (n > 1 ? '<div class="pt n' + n + '">' + s.parts.map(function(y, i){ return '<button type="button" data-side="' + i + '" class="' + (i === S.side ? 'on' : '') + '">' + fr + bd(y.p.name) + '</button>'; }).join('') + '</div>' : ''));

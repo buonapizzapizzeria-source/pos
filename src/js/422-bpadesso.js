@@ -49,6 +49,7 @@
  function parts(l, t, k){ var a = G().order1(l), p = a.filter(function(x){ return !G().md(x); }), m = a.filter(function(x){ return G().md(x); }), f = function(z){ return z.map(function(x){ return G().line(x, k); }).join(''); }; return l.length ? '<section class="ad-s"><h3>' + t + ' <u>' + sumq(l) + '</u></h3>' + f(p) + (m.length && p.length ? '<h4>' + L('Con modifiche', 'فيها تعديل') + '</h4>' : '') + f(m) + '</section>' : ''; }
  function split(R){ var c = function(x){ return x.box ? 'x' : /piadin|durum/i.test(x.t) ? 'd' : 'p'; }, z = {p: [], d: [], x: []}; R.k.forEach(function(x){ z[c(x)].push(x); }); return z; }
  function fr(R){ var f = R.f, o = f.filter(function(x){ return !x.one && !x.menu && !x.on; }), n = {}; o.forEach(function(x){ n[x.t] = (n[x.t] || 0) + x.q; }); return {one: sumq(f.filter(function(x){ return x.one; })), menu: sumq(f.filter(function(x){ return x.menu; })), on: sumq(f.filter(function(x){ return x.on && !x.fam; })), fam: sumq(f.filter(function(x){ return x.on && x.fam; })), oth: n, all: sumq(f)}; }
+ var BT = [];
  function view(){
   var R = data(), s = R.sum, pz = stn === 'pizza', n = '', b = '', c, F, t;
   if(pz){
@@ -57,10 +58,12 @@
    b = parts(R.p, '🍕 ' + L('Le pizze', 'البيتزات'), 'p');
   } else {
    c = split(R); F = fr(R); t = sumq(R.k) + sumq(R.keb) + F.all;
-   n = big(sumq(c.p), '🥙', L('panini', 'بانينو')) + big(sumq(c.d), '🌯', L('piadine', 'بيادينا')) + big(sumq(c.x), '🥡', L('vaschette', 'فاسكيتا')) + big(sumq(R.keb), '🍕', L('carne per pizza', 'لحمة لبيتزا'), '', 'p') + big(F.one + F.menu, '🧺', L('patatine', 'بطاطس في باسكت'), F.menu ? F.one + L(' sole + ', ' لوحدها + ') + F.menu + L(' menu', ' منيو') : '', 'f') + big(F.on, '🍟', L('patatine su pizza', 'بطاطس على بيتزا'), '', 'f') + big(F.fam, '🍟', L('patatine su MAXI', 'بطاطس على فاميليا'), '', 'f') + Object.keys(F.oth).map(function(k){ return big(F.oth[k], '🍤', bd(k), '', 'f'); }).join('');
+   n = big(sumq(c.p), '🥙', L('panini', 'بانينو')) + big(sumq(c.d), '🌯', L('piadine', 'بيادينا')) + big(sumq(c.x), '🥡', L('vaschette', 'فاسكيتا')) + big(sumq(R.keb), '🍕', L('carne per pizza', 'لحمة لبيتزا'), '', 'p') + big(F.one + F.menu, window.bpVas || '🍟', L('patatine', 'بطاطس'), F.menu ? F.one + L(' sole + ', ' لوحدها + ') + F.menu + L(' menu', ' منيو') : '', 'f') + big(F.on, '🍟', L('patatine su pizza', 'بطاطس على بيتزا'), '', 'f') + big(F.fam, '🍟', L('patatine su MAXI', 'بطاطس على فاميليا'), '', 'f') + Object.keys(F.oth).map(function(k){ return big(F.oth[k], '🍤', bd(k), '', 'f'); }).join('');
    b = parts(c.p, '🥙 ' + L('Panini', 'بانينو'), 'k') + parts(c.d, '🌯 ' + L('Piadine', 'بيادينا'), 'k') + parts(c.x, '🥡 ' + L('Vaschette', 'فاسكيتا'), 'k') + (R.keb.length ? '<section class="ad-s"><h3>🍕 ' + L('Carne per pizza', 'لحمة لبيتزا') + ' <u>' + sumq(R.keb) + '</u></h3>' + rows(R.keb.map(function(x){ return Object.assign({}, x, {fries: 0}); }), 'b') + '</section>' : '') + (R.f.length ? '<section class="ad-s"><h3>🍟 ' + L('Fritti', 'الفريتي') + ' <u>' + F.all + '</u></h3>' + G().fry(R.f) + '</section>' : '');
   }
-  return {R: R, t: t, n: n, w: attention(R), b: b};
+  /* b38.534: كل المقليات (أو البيتزات) اللي مستنية بدوسة واحدة */
+  var bt = ''; try{ BT = bpBanco.batch(R.l.map(function(A){ return A.id; })); bt = BT.map(function(g, i){ return '<button type="button" class="ad-t' + (g.t ? ' on bk-ft' : '') + '" data-ad="ft" data-i="' + i + '">' + bpForno.pic(g.z.ph, 44) + '<span><small>' + g.n + ' × ' + bd(stn === 'pizza' && g.l.length > 1 ? L('Pizze in forno', 'بيتزا في الفرن') : g.z.k === 'alt' ? g.z.nm : (function(x){ return L(x.n, x.a || x.n); })(bpForno.items().filter(function(x){ return x.k === g.z.k; })[0] || {n: ''})) + '</small>' + (g.t ? '<b data-tftt="' + g.t.id + '">⏲️</b>' : '<b>▶ ' + bpForno.tm(g.z.s) + '</b>') + '</span></button>'; }).join(''); }catch(e){ console.warn('[adesso]', e); }
+  return {R: R, t: t, n: n, w: attention(R), b: (bt ? '<div class="ad-ts">' + bt + '</div>' : '') + b};
  }
  function pill(v){ var ic = stn === 'pizza' ? '🍕' : '🥙'; return '<button type="button" class="ad-p" data-ad="open"><i>' + ic + '</i><b>' + L('Adesso', 'دلوقتي') + '</b><u>' + v.t + '</u><small>' + v.R.l.length + ' ' + L('ordini', 'أوردر') + (v.R.alg.length ? ' · ⚠️' : '') + '</small></button>'; }
  function paint(){
@@ -78,13 +81,13 @@
  function speak(){
   if(!W.bpLettura) return; var ar = bpLettura.cfg.lang === 'ar', v = data(), s = v.sum, o = [], a = function(i, r){ o.push({l: ar ? 'ar' : 'it', t: ar ? r : i}); }, it = function(t){ o.push({l: 'it', t: t}); }, l = stn === 'pizza' ? v.p : v.k;
   if(stn === 'pizza'){ if(s.b.nor) a(s.b.nor + ' palline.', s.b.nor + ' بالينة.'); if(s.b.int) a(s.b.int + ' integrali.', s.b.int + ' إنتجرالي.'); if(s.b.sg) a(s.b.sg + ' senza glutine.', s.b.sg + ' من غير جلوتين.'); }
-  else { var c = split(v), F = fr(v); [[sumq(c.p), 'panini', 'بانينو'], [sumq(c.d), 'piadine', 'بيادينا'], [sumq(c.x), 'vaschette', 'فاسكيتا'], [sumq(v.keb), 'carne per pizza', 'لحمة لبيتزا'], [F.one + F.menu, 'patatine nel cestino', 'بطاطس في باسكت'], [F.on, 'patatine sulla pizza', 'بطاطس على بيتزا'], [F.fam, 'patatine sulla maxi', 'بطاطس على فاميليا']].forEach(function(x){ if(x[0]) a(x[0] + ' ' + x[1] + '.', x[0] + ' ' + x[2] + '.'); }); Object.keys(F.oth).forEach(function(k){ it(F.oth[k] + ' ' + k + '.'); }); }
+  else { var c = split(v), F = fr(v); [[sumq(c.p), 'panini', 'بانينو'], [sumq(c.d), 'piadine', 'بيادينا'], [sumq(c.x), 'vaschette', 'فاسكيتا'], [sumq(v.keb), 'carne per pizza', 'لحمة لبيتزا'], [F.one + F.menu, 'patatine in vaschetta', 'بطاطس في الباسكيتة'], [F.on, 'patatine sulla pizza', 'بطاطس على بيتزا'], [F.fam, 'patatine sulla maxi', 'بطاطس على فاميليا']].forEach(function(x){ if(x[0]) a(x[0] + ' ' + x[1] + '.', x[0] + ' ' + x[2] + '.'); }); Object.keys(F.oth).forEach(function(k){ it(F.oth[k] + ' ' + k + '.'); }); }
   G().order1(l).forEach(function(x){ it(x.q + ' ' + x.t + (x.tag ? ' ' + x.tag.toLowerCase() : '') + '.'); x.rem.forEach(function(r){ a('senza', 'من غير'); it(r + '.'); }); }); v.alg.forEach(function(z){ a('Attenzione!', 'خلي بالك!'); it(z.x.t + ', ' + z.t.toLowerCase() + '.'); });
   bpLettura.speak(o);
  }
  function tap(e){
   var b = e.target.closest('[data-ad]'); e.stopPropagation(); if(!b){ if(e.target === el && open){ open = false; paint(); } return; } var a = b.getAttribute('data-ad'); try{ navigator.vibrate && navigator.vibrate(9); }catch(z){}
-  if(a === 'open') open = true; else if(a === 'x'){ open = false; try{ bpLettura.stop(); }catch(z){} } else if(a === 'auto') ls('bp_ad_auto', auto() ? '0' : '1'); else if(a === 'say') return speak(); paint();
+  if(a === 'open') open = true; else if(a === 'x'){ open = false; try{ bpLettura.stop(); }catch(z){} } else if(a === 'ft'){ var g = BT[Number(b.getAttribute('data-i'))]; if(g){ if(g.t) bpForno.open(); else bpBanco.runT(g.l); } } else if(a === 'auto') ls('bp_ad_auto', auto() ? '0' : '1'); else if(a === 'say') return speak(); paint();
  }
  W.__bpBack && W.__bpBack.push(function(){ if(!open || !el || !el.isConnected || D.getElementById('bpOs')) return false; open = false; paint(); return true; });
  setInterval(function(){ if(D.hidden) return; try{ paint(); }catch(e){ console.warn('[adesso]', e); } }, 1000);
