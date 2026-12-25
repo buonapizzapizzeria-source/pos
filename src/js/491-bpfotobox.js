@@ -1,5 +1,5 @@
 /* ===== b38.538 · «صورة قبل القفل» =====
-   للأوردرات من مبلغ معيّن (الأساسي 40 €) زرار 📸 في شاشة قفل الشنطة (454). مش إجباري: القفل من غير صورة شغال عادي.
+   للأوردرات من مبلغ معيّن (الأساسي 80 €) زرار 📸 في شاشة قفل الشنطة (454). مش إجباري: القفل من غير صورة شغال عادي.
    الصورة بتصغر على الجهاز وعليها رقم الأوردر والساعة، وبتتحفظ في مخزن الشكاوى الخاص (reclami-photos، مدير وكاشير بس) تحت b/، وبتتمسح بعد 30 يوم.
    الفهرس: صف bp36_data «prt_box» = {m: المبلغ، p: {رقم الأوردر: [{f, at, by}]}}. من غير أي تغيير في القاعدة. */
 (function(){
@@ -14,7 +14,7 @@
  function doc(){ if(!R){ try{ R = JSON.parse(localStorage.getItem('bp_' + KEY) || 'null'); }catch(e){} R = R || {}; } return R; }
  function take(d){ R = d || {}; try{ localStorage.setItem('bp_' + KEY, JSON.stringify(R)); }catch(e){} }
  function Q(v){ if(v){ try{ localStorage.setItem(QK, JSON.stringify(v)); return true; }catch(e){ return false; } } try{ return JSON.parse(localStorage.getItem(QK) || '[]') || []; }catch(e){ return []; } }
- function lim(){ var n = Number(doc().m); return n > 0 ? n : 40; }
+ function lim(){ var n = Number(doc().m); return n > 0 ? n : 80; }
  function ord(id){ try{ return (orders || []).filter(function(o){ return String(o.id) === String(id); })[0]; }catch(e){ return null; } }
  function shots(id){ return ((doc().p || {})[id] || []).concat(Q().filter(function(x){ return String(x.id) === String(id); }).map(function(x){ return {q: 1, at: x.at, by: x.by, d: x.d}; })); }
  function big(o){ return !!o && Number(o.total) >= lim(); }
