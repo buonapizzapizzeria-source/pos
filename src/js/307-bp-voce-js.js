@@ -60,5 +60,5 @@
  function stop(){ gen++; chain = Promise.resolve(); try{ if(audio && !audio.paused) audio.pause(); }catch(e){} }
  /* come per la voce del dispositivo: un tocco ferma la lettura */
  document.addEventListener('pointerdown', stop, {capture: true, passive: true});
- window.bpVoce = {play: play, stop: stop, error: function(){ return lastError; }};
+ window.bpVoce = {get: fetchAudio, play: play, stop: stop, error: function(){ return lastError; }};
 })();

@@ -65,6 +65,7 @@
   var s = X.st(o), k = X.kind(o), p = pay(o), n = next(o), r = P[o.id], G = parse(o), t = /^\d{1,2}:\d{2}$/.test(u.timeLabel) ? u.timeLabel : '', no = ''; try{ no = String(bpShop.seq(o) || '').replace(/\D+/g, ''); }catch(e){}
   var sub = s === 'In consegna' ? L('in giro', 'في الطريق') : !t ? L('da ', 'من ') + dur(u.waitMins || 0) : u.type === 'future' ? (o.scheduled_at ? new Date(o.scheduled_at).toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) : L('altro turno', 'وردية تانية')) : u.diffMinutes < 0 ? '+' + dur(u.diffMinutes) : L('tra ', 'بعد ') + dur(u.diffMinutes);
   var wh = k === 't' ? L('Tavolo ', 'طاولة ') + (W.bpTableNo && bpTableNo(o) || '') : k === 'd' && o.address ? String(o.address).split(',')[0] : X.kn(k), tg = '';
+  try{ if(W.bpFreddo) tg += bpFreddo.chip(o); }catch(e){}
   if(X.rc(o.id)) tg += '<em class="x">⚠️ ' + L('Reclamo', 'شكوى') + '</em>';
   if(G && G.alg.length) tg += '<em class="x">⚠️ ' + bd(G.alg.map(function(a){ return a.t; }).filter(function(a, i, l){ return l.indexOf(a) === i; }).join(' · ')) + '</em>';
   var due = s === 'Nuovo' && r && r.start != null && r.start <= P.now && sc !== 'fut'; if(s === 'Nuovo' && r && r.start != null && !due && sc !== 'fut') sub += '</small><small class="st">🧭 ' + hm(r.start);

@@ -17,6 +17,7 @@
   ['تحت التوصيلة مكتوب «من 20 ← اديله 6»: ده الباقي اللي ياخده السواق معاه.','Sotto la consegna leggi «da 20 → dai 6»: è il resto che il fattorino porta con sé.'],
   ['🔍 جنب الجرس بيدوّر في كل حاجة: أوردر، زبون، صنف، إعداد.','🔍 accanto alla campanella cerca ovunque: ordini, clienti, prodotti, impostazioni.'],
   ['🔔 فيه المكالمات والمسودات والجاهز والشكاوى. من جواه تختار كل نوع: ساكت، صوت، ولا كلام.','🔔 raccoglie chiamate, bozze, pronti e reclami. Da lì scegli per ogni tipo: muto, suono o voce.'],
+  ['♨️ الأوردر الجاهز مكتوب عليه بقاله كام دقيقة. لو عدّى 12 دقيقة ينادي. تغيّر الرقم من 🔔.','♨️ Sull’ordine pronto leggi da quanti minuti aspetta. Oltre 12 minuti avvisa. Il numero si cambia da 🔔.'],
   ['⭐ تقييم أقل من 4 نجوم بيطلع للمدير على الشاشة أول ما ييجي: «افتح» أو «كلّمه».','⭐ Un voto sotto le 4 stelle appare subito al responsabile: «Apri» o «Scrivigli».']]],
  ['gruppo','👨‍🍳','#a85a00','orders','الدفعة','Il gruppo','تعلّم على اللي هيطلع دلوقتي، والبرنامج يقولك تقول إيه لمين','Scegli gli ordini che escono adesso e il programma ti dice cosa dire a chi',[
   ['علّم الأوردرات ودوس «اجمعهم»: يتقسموا بيتزايولو، كباب، بطاطس، مشروبات. «خلي بالك» فوق بالأحمر.','Segna gli ordini e premi «Raggruppa»: pizzaiolo, kebab, fritti, bibite. «Attenzione» è in alto, in rosso.'],
@@ -31,6 +32,7 @@
  ['banco','🍕','#b3261e','kitchen','شاشة البيتزايولو والكباب','Schermo pizzaiolo e kebab','اللي عليه دلوقتي، واللي جاي','Cosa fare adesso e cosa arriva',[
   ['«دلوقتي» بيجمع لوحده اللي وقته جه: كام بالينة، كام بانينو، كام بطاطس.','«Adesso» raccoglie da solo quello che è ora di fare: palline, panini, patatine.'],
   ['الرادار: كام حاجة جاية النهارده، شفت النهار لوحده وشفت بالليل لوحده.','Il radar: quanta roba arriva oggi, turno di giorno e turno di sera separati.'],
+  ['🔊 جوه ⏲️: الكلام والجرس كل واحد له درجة، ومضخم للكلام، و8 نغمات (تنفع نغمة لكل قسم). الجرس بيوطى لوحده وقت الكلام.','🔊 dentro ⏲️: volume di voce e suoneria separati, amplificatore della voce e 8 suonerie (anche una per reparto). Mentre parla la suoneria si abbassa.'],
   ['«كله مع بعض»: لما البيتسايولو يدخّل آخر بيتزا في الأوردر، الكباب يتقال له «نزّل البطاطس دلوقتي» عشان يطلعوا مع بعض، والعكس. تقفلها من ⏲️ ← ✏️.','«Tutto insieme»: quando entra l’ultima pizza dell’ordine, il kebab sente «butta giù le patatine adesso» così escono insieme, e viceversa. Si spegne da ⏲️ → ✏️.'],
   ['«فاضل كام بالينة»: عدّ الصبح وبالليل من 📋، والبرنامج ينقّص لوحده مع كل أوردر (الماكسي بـ3) وينبّهك لما يقل.','«Restano»: conta i panetti mattina e sera da 📋, poi scala da solo a ogni ordine (la maxi vale 3) e avvisa quando sono pochi.'],
   ['🛢️ الزيت: كل ▶ مقليات = نزلة. بيفكّرك تصفّي كل 7 أيام أو 90 نزلة، وتغيّر كل 14 يوم أو 180. الأرقام بتتعدل من جوه.','🛢️ Olio: ogni ▶ di fritti = un cestello. Ricorda di filtrare ogni 7 giorni o 90 cestelli e di cambiare ogni 14 giorni o 180. I numeri si cambiano lì dentro.'],
