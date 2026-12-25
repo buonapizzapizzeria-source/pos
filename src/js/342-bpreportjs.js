@@ -198,8 +198,10 @@
  }
  function col(n){ var s = ''; while(n > 0){ n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; }
 
+ /* b38.545: كان متعرّف جوه build() بس، واسم الملف برّاها: «SHOP is not defined» */
+ function shopN(){ try{ return (window.bpBrandName && window.bpBrandName()) || 'Pizzeria'; }catch(e){ return 'Pizzeria'; } }
  function build(R){
-  var SHOP = (function(){ try{ return (window.bpBrandName && window.bpBrandName()) || ''; }catch(e){ return ''; } })() || 'Pizzeria'; var T_ = Object.assign({}, L[O.lang] || L.ar), rtl = O.lang === 'ar', has = function(s){ return O.secs.indexOf(s) >= 0; };
+  var SHOP = shopN(), T_ = Object.assign({}, L[O.lang] || L.ar), rtl = O.lang === 'ar', has = function(s){ return O.secs.indexOf(s) >= 0; };
   if(O.wd.length < 7){ T_.owed = O.lang === 'it' ? 'Saldo giorni scelti' : 'صافي الأيام المختارة'; }
   var wb = new ExcelJS.Workbook(), used = {};
   var fill = function(c){ return {type:'pattern', pattern:'solid', fgColor:{argb:'FF' + c}}; };
@@ -439,7 +441,7 @@
    var R = await collect(say);
    say(LW('Creo il file…', 'برسم الملف…'));
    var buf = await build(R).xlsx.writeBuffer();
-   var fname = SHOP.replace(/[^\w\u0600-\u06FF-]+/g, '') + ' ' + (O.emps.length === 1 ? O.emps[0] + ' ' : '') + R.a + (R.a === R.b ? '' : ' ' + R.b) + '.xlsx';
+   var fname = shopN().replace(/[^\w\u0600-\u06FF-]+/g, '') + ' ' + (O.emps.length === 1 ? O.emps[0] + ' ' : '') + R.a + (R.a === R.b ? '' : ' ' + R.b) + '.xlsx';
    var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
    if(share){
     var file = new File([blob], fname, {type:blob.type});
@@ -467,32 +469,56 @@
   $('bpRepModal').querySelectorAll('[data-tabr]').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tabr') === tab); });
   if(tab === 'att'){ paintAtt(b); return; }
   var has = function(a, v){ return a.indexOf(v) >= 0; }, rg = range(), tpls = load(TKEY, []);
-  var h = group(LW('⚡ Pronti con un tocco', '⚡ جاهز بضغطة'), QUICK.map(function(q, i){ return chip('quick', i, q[0], false); }).join('') + tpls.map(function(t, i){ return chip('tpl', i, '💾 ' + t.name, false); }).join(''));
-  h += group(LW('📆 Periodo', '📆 الفترة'), PERIODS.map(function(p){ return chip('period', p[0], p[1], O.period === p[0]); }).join('') +
-   (O.period === 'one' ? '<label>' + LW('Giorno', 'اليوم') + ' <input type="date" data-in="day" value="' + esc(O.day || ymd()) + '"></label>' : '') +
-   (O.period === 'range' ? '<label>' + LW('Dal', 'من') + ' <input type="date" data-in="from" value="' + esc(O.from || META.start) + '"></label><label>' + LW('Al', 'إلى') + ' <input type="date" data-in="to" value="' + esc(O.to || ymd()) + '"></label>' : ''), rg[0] + (rg[0] === rg[1] ? '' : ' ← ' + rg[1]));
-  h += group(LW('🗓️ Giorni della settimana', '🗓️ أيام الأسبوع'), [1,2,3,4,5,6,0].map(function(i){ return chip('wd', i, LW(L.it, L.ar).wd[i], has(O.wd, i)); }).join(''));
-  h += group(LW('📑 Cosa mettere nel file', '📑 التقرير فيه إيه'), SECS.map(function(s){ return chip('secs', s[0], s[1], has(O.secs, s[0])); }).join(''));
-  h += group(LW('👷 Quali dipendenti', '👷 مين من الموظفين'), chip('allEmps', '', 'الكل', !O.emps.length) + META.workers.map(function(w){ return chip('emps', w.name, w.name, has(O.emps, w.name)); }).join(''), LW('scegline uno per avere solo il suo report', 'اختار واحد بس لو عايز تقريره لوحده'));
-  if(has(O.secs, 'daily')) h += group(LW('📅 Colonne della pagina giornaliera', '📅 أعمدة اليومية'), COLS.map(function(c){ return chip('cols', c[0], c[1], has(O.cols, c[0])); }).join(''));
-  h += '<details' + (O.cats.length || O.q || O.pay.length || O.type.length ? ' open' : '') + '><summary>' + LW('🔎 Filtri (prodotto, categoria, pagamento…)', '🔎 فلاتر أدق (صنف، قسم، طريقة الدفع…)') + '</summary>' +
-   group(LW('Un prodotto preciso', 'صنف معيّن'), '<input type="text" data-in="q" placeholder="' + LW('es. margherita', 'مثلاً: margherita') + '" value="' + esc(O.q) + '">', LW('un foglio con quanto si vende ogni giorno', 'هيطلع لك شيت بيبيعه كل يوم كام')) +
+  /* b38.545: تلات خطوات قدامك (إيه، إمتى، مين)، والباقي جوه «تفاصيل أكتر»، وزراير الملف ثابتة تحت */
+  var same = function(a, c){ return a.length === c.length && a.every(function(x){ return c.indexOf(x) >= 0; }); }, qi = -1; KIND.forEach(function(k){ if(qi < 0 && same(QUICK[k[0]][1].secs, O.secs)) qi = k[0]; }); if(qi < 0 && O.emps.length && O.secs.every(function(x){ return x === 'staff' || x === 'emp'; })) qi = 1;
+  var step = function(n, t, x){ return '<section class="st"><h4><i>' + n + '</i>' + t + '</h4>' + x + '</section>'; }, per = function(p){ return chip('period', p, PERIODS.filter(function(x){ return x[0] === p; })[0][1], O.period === p); }, ppl = O.secs.indexOf('staff') >= 0 || O.secs.indexOf('emp') >= 0;
+  var h = step(1, LW('Che report ti serve?', 'عايز تقرير إيه؟'), '<div class="kd">' + KIND.map(function(k){ return '<button type="button" class="k' + (qi === k[0] ? ' on' : '') + '" data-g="quick" data-v="' + k[0] + '" aria-pressed="' + (qi === k[0]) + '"><i>' + k[1] + '</i><b>' + LW(k[2], k[3]) + '</b><small>' + LW(k[4], k[5]) + '</small></button>'; }).join('') + tpls.map(function(t, x){ return '<button type="button" class="k" data-g="tpl" data-v="' + x + '"><i>💾</i><b><bdi>' + esc(t.name) + '</bdi></b><small>' + LW('salvato da te', 'محفوظ منك') + '</small></button>'; }).join('') + '</div>');
+  h += step(2, LW('Quale periodo?', 'عن أنهي فترة؟'), '<div class="pd">' + ['today', 'yest', 'week', 'd7', 'month', 'pmonth', 'all', 'one', 'range'].map(per).join('') + '</div>' +
+   (O.period === 'one' ? '<div class="dt"><label>' + LW('Giorno', 'اليوم') + '<input type="date" data-in="day" value="' + esc(O.day || ymd(new Date())) + '"></label></div>' : '') +
+   (O.period === 'range' ? '<div class="dt"><label>' + LW('Dal', 'من') + '<input type="date" data-in="from" value="' + esc(O.from || META.start) + '"></label><label>' + LW('Al', 'إلى') + '<input type="date" data-in="to" value="' + esc(O.to || ymd(new Date())) + '"></label></div>' : '') +
+   '<p class="rg">📆 <bdi>' + dmy(rg[0]) + '</bdi>' + (rg[0] === rg[1] ? '' : (LW(1, 0) ? ' → ' : ' ← ') + '<bdi>' + dmy(rg[1]) + '</bdi>') + '</p>');
+  if(ppl) h += step(3, LW('Chi?', 'مين؟'), '<div class="pp">' + chip('allEmps', '', 'الكل', !O.emps.length) + META.workers.filter(function(w){ return w.active !== false || has(O.emps, w.name); }).map(function(w){ return chip('emps', w.name, w.name, has(O.emps, w.name)); }).join('') + '</div>');
+  h += '<div id="bpRepPv">' + PV + '</div>';
+  h += '<details class="mo"' + (MO ? ' open' : '') + '><summary data-act="mo">⚙️ ' + LW('Altri dettagli', 'تفاصيل أكتر') + (O.wd.length < 7 || O.cats.length || O.q || O.pay.length || O.type.length ? ' <u>' + LW('filtri attivi', 'فيه فلتر شغال') + '</u>' : '') + '</summary>' +
+   group(LW('📑 Pagine del file', '📑 صفحات الملف'), SECS.map(function(s){ return chip('secs', s[0], s[1], has(O.secs, s[0])); }).join('')) +
+   (has(O.secs, 'daily') ? group(LW('📅 Colonne della pagina giornaliera', '📅 أعمدة صفحة اليومية'), COLS.map(function(c){ return chip('cols', c[0], c[1], has(O.cols, c[0])); }).join('')) : '') +
+   group(LW('🗓️ Solo questi giorni', '🗓️ أيام معيّنة بس'), [1,2,3,4,5,6,0].map(function(i){ return chip('wd', i, LW(L.it, L.ar).wd[i], has(O.wd, i)); }).join('')) +
+   group(LW('🔎 Un prodotto preciso', '🔎 صنف معيّن'), '<input type="text" data-in="q" placeholder="' + LW('es. margherita', 'مثلاً: margherita') + '" value="' + esc(O.q) + '">') +
    group(LW('Categorie', 'الأقسام'), META.cats.map(function(c){ return chip('cats', c, c, has(O.cats, c)); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) +
    group(LW('Pagamento', 'طريقة الدفع'), [['cash','كاش'],['card','بوس'],['app','أبلكيشن'],['due','دين']].map(function(p){ return chip('pay', p[0], p[1], has(O.pay, p[0])); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) +
-   group(LW('Tipo di ordine', 'نوع الطلب'), [['Consegna','توصيل'],['Tavolo','ترابيزة'],['Asporto','استلام']].map(function(p){ return chip('type', p[0], p[1], has(O.type, p[0])); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) + '</details>';
-  h += group(LW('🌐 Lingua del file', '🌐 لغة الملف'), chip('lang', 'ar', 'عربي', O.lang === 'ar') + chip('lang', 'it', 'Italiano', O.lang === 'it'));
-  h += '<div class="go"><button type="button" class="big" data-act="dl">' + LW('📊 Scarica Excel', '📊 نزّل Excel') + '</button><button type="button" data-act="share">' + LW('📤 Invia', '📤 ابعته') + '</button></div><div id="bpRepMsg"></div>' +
-   '<div class="more"><button type="button" data-act="savetpl">' + LW('💾 Salva queste scelte', '💾 احفظ الاختيارات دي') + '</button>' + (tpls.length ? '<button type="button" data-act="deltpl">' + LW('🗑️ Elimina modello', '🗑️ امسح قالب') + '</button>' : '') + '<button type="button" data-act="reset">' + LW('↺ Ricomincia', '↺ من الأول') + '</button><button type="button" data-act="csv">' + LW('CSV di prima', 'CSV القديم') + '</button></div>';
+   group(LW('Tipo di ordine', 'نوع الطلب'), [['Consegna','توصيل'],['Tavolo','ترابيزة'],['Asporto','استلام']].map(function(p){ return chip('type', p[0], p[1], has(O.type, p[0])); }).join(''), LW('vuoto: tutto', 'فاضي = الكل')) +
+   '<div class="more"><button type="button" data-act="savetpl">' + LW('💾 Salva queste scelte', '💾 احفظ الاختيارات دي') + '</button>' + (tpls.length ? '<button type="button" data-act="deltpl">' + LW('🗑️ Elimina modello', '🗑️ امسح قالب') + '</button>' : '') + '<button type="button" data-act="reset">' + LW('↺ Ricomincia', '↺ من الأول') + '</button><button type="button" data-act="csv">' + LW('CSV di prima', 'CSV القديم') + '</button></div></details>';
+  h += '<div class="ft"><div id="bpRepMsg" role="status"></div><div class="fr"><button type="button" class="ln" data-g="lang" data-v="' + (O.lang === 'ar' ? 'it' : 'ar') + '" aria-label="' + LW('Lingua del file', 'لغة الملف') + '"><small>' + LW('file in', 'لغة الملف') + '</small>' + (O.lang === 'ar' ? 'عربي' : 'Italiano') + ' ⇄</button><button type="button" data-act="see">👁️ ' + LW('Vedi', 'شوف') + '</button><button type="button" data-act="share" aria-label="' + LW('Invia', 'ابعته') + '">📤</button><button type="button" class="big" data-act="dl">📊 Excel</button></div></div>';
   var msg = $('bpRepMsg') ? $('bpRepMsg').textContent : '';
   b.innerHTML = h; if($('bpRepMsg')) $('bpRepMsg').textContent = msg; box.scrollTop = y;
  }
+ var KIND = [[1, '👷', 'Paghe', 'اليوميات', 'giornate, prelievi, saldo', 'أيام وسحب والباقي'], [0, '📅', 'Giornaliero', 'تقفيل اليومية', 'incassi e chiusure', 'الدخل والقفلات'], [2, '🛒', 'Acquisti', 'المشتريات', 'spese e fornitori', 'المصاريف والموردين'], [3, '🍕', 'Pizze', 'البيتزا', 'le più vendute', 'اتباع منها كام'], [4, '⭐', 'Tutto', 'كله', 'tutte le pagine', 'كل الصفحات']], PV = '', MO = false;
+ function dmy(d){ return d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4); }
+ function eu(n){ return '<bdi dir="ltr">' + (n < 0 ? '−' : '') + Math.abs(+n || 0).toFixed(2).replace('.', ',') + ' €</bdi>'; }
+ /* الأرقام على الشاشة من غير ملف: نفس collect() بتاعة الـExcel */
+ async function see(){
+  if(busy) return; busy = true; var say = function(t){ var m = $('bpRepMsg'); if(m) m.textContent = t; };
+  try{
+   say(LW('Preparo…', 'بجهّز…')); var R = await collect(say), h = '', on = function(s){ return O.secs.indexOf(s) >= 0; }, one = R.emps.length === 1 && O.emps.length === 1, t = function(k){ return sum(R.days, function(d){ return d[k]; }); };
+   if(on('dash') || on('daily')) h += '<div class="pv"><h4>💰 ' + LW('Incasso', 'الدخل') + '</h4><div class="tt"><b>' + eu(t('tot')) + '</b><span>' + R.orders.length + ' ' + LW('ordini', 'أوردر') + ' · ' + R.days.length + ' ' + LW('giorni', 'يوم') + '</span></div>' + [['💵', LW('Contanti', 'كاش'), t('cash')], ['💳', LW('Carta', 'بطاقة'), t('card')], ['📱', LW('App e buoni', 'تطبيقات وبونات'), t('app')], ['🕓', LW('Da pagare', 'لسه ما اتدفعش'), t('due')]].filter(function(x){ return x[2]; }).map(function(x){ return '<p><span>' + x[0] + ' ' + x[1] + '</span><b>' + eu(x[2]) + '</b></p>'; }).join('') + '</div>';
+   if(on('staff') || on('emp')) h += R.emps.length ? R.emps.map(function(e){ var n = e.rows.filter(function(r){ return r.earned; }).length; return '<div class="pv"><h4>👷 <bdi>' + esc(e.name === UNK ? LW('Senza nome', 'من غير اسم') : e.name) + '</bdi><em class="' + (e.owed > 0 ? 'p' : e.owed < 0 ? 'm' : '') + '">' + (e.owed > 0 ? LW('da avere ', 'له ') : e.owed < 0 ? LW('deve ', 'عليه ') : LW('in pari ', 'متصفّي ')) + eu(Math.abs(e.owed)) + '</em></h4>' +
+      (e.opening ? '<p><span>' + LW('Saldo di prima', 'رصيد من قبل الفترة') + '</span><b>' + eu(e.opening) + '</b></p>' : '') + '<p><span>📅 ' + LW('Giornate', 'اليوميات') + ' · ' + n + '</span><b>' + eu(e.earned) + '</b></p><p><span>💵 ' + LW('Prelevato', 'سحب') + '</span><b>' + eu(e.withdrawn) + '</b></p>' + (e.paid ? '<p><span>↔️ ' + LW('Dato / preso', 'دفع / أخد') + '</span><b>' + eu(e.paid) + '</b></p>' : '') +
+      (one && e.rows.length ? '<div class="dl"><div class="hd"><span>' + LW('Giorno', 'اليوم') + '</span><span>' + LW('Paga', 'يومية') + '</span><span>' + LW('Preso', 'سحب') + '</span></div>' + e.rows.slice().reverse().map(function(r){ return '<div><span>' + LW(L.it, L.ar).wd[d0(r.day).getDay()] + ' <bdi>' + r.day.slice(8) + '/' + r.day.slice(5, 7) + '</bdi></span><b>' + (r.earned ? eu(r.earned) : '—') + '</b><b>' + (r.withdrawn ? eu(r.withdrawn) : '—') + '</b></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') : '<div class="pv"><p>' + LW('Nessuna giornata in questo periodo.', 'مفيش يوميات في الفترة دي.') + '</p></div>';
+   if(on('pur')){ var tp = sum(R.pur, function(p){ return p.amt; }); h += '<div class="pv"><h4>🛒 ' + LW('Acquisti', 'المشتريات') + '<em>' + eu(tp) + '</em></h4>' + R.pur.slice(-12).reverse().map(function(p){ return '<p><span><bdi>' + p.day.slice(8) + '/' + p.day.slice(5, 7) + '</bdi> · <bdi>' + esc(p.sup || p.item || '—') + '</bdi></span><b>' + eu(p.amt) + '</b></p>'; }).join('') + (R.pur.length > 12 ? '<small>' + LW('le ultime 12: le altre nel file', 'آخر 12 بس، والباقي في الملف') + '</small>' : '') + '</div>'; }
+   if((on('pizza') || on('items')) && R.items.length) h += '<div class="pv"><h4>🏆 ' + LW('Più venduti', 'الأكتر مبيعاً') + '</h4>' + R.items.filter(function(x){ return on('items') || /pizz|calzon/i.test(x.cat); }).slice(0, 12).map(function(x){ return '<p><span><bdi>' + esc(x.name) + '</bdi></span><b><bdi>×' + x.qty + '</bdi> · ' + eu(x.rev) + '</b></p>'; }).join('') + '</div>';
+   PV = h; say(''); paint(); var v = $('bpRepPv'); if(v) v.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }catch(e){ console.warn('[report]', e); say('⚠️ ' + (e && e.message || e)); }
+  busy = false;
+ }
  function onClick(e){
+  var sm = e.target.closest && e.target.closest('summary[data-act="mo"]'); if(sm){ MO = !sm.parentNode.open; return; }
   var t = e.target.closest ? e.target.closest('button') : null; if(!t) return;
   var g = t.getAttribute('data-g'), v = t.getAttribute('data-v'), act = t.getAttribute('data-act');
   if(t.getAttribute('data-tabr')){ tab = t.getAttribute('data-tabr'); if(tab === 'att') loadAtt(att.day || ymd()); else paint(); return; }
   if(act === 'close'){ $('bpRepModal').remove(); return; }
   if(act === 'dl') return void run(false);
   if(act === 'share') return void run(true);
+  if(act === 'see') return void see();
   if(act === 'csv'){ if(window.csHistoryCsv) window.csHistoryCsv(); return; }
   if(act === 'reset'){ O = defaults(); }
   else if(act === 'savetpl'){ var n = prompt(LW('Nome del modello:', 'اسم القالب:')); if(!n || !n.trim()) return; var l = load(TKEY, []).filter(function(x){ return x.name !== n.trim(); }); l.push({name:n.trim(), o:O}); keep(TKEY, l); }
@@ -510,12 +536,12 @@
   else if(g){ var val = g === 'wd' ? +v : v, arr = O[g], i = arr.indexOf(val); if(i >= 0) arr.splice(i, 1); else arr.push(val);
    if(g === 'emps' && arr.length){ O.secs = O.secs.filter(function(s){ return s === 'staff' || s === 'emp'; }); if(!O.secs.length) O.secs = ['staff','emp']; } }
   else return;
-  if($('bpRepMsg')) $('bpRepMsg').textContent = '';
+  if($('bpRepMsg')) $('bpRepMsg').textContent = ''; PV = '';
   keep(OKEY, O); paint();
  }
  function onInput(e){
   var k = e.target.getAttribute && e.target.getAttribute('data-in'); if(!k) return;
-  O[k] = e.target.value; keep(OKEY, O);
+  O[k] = e.target.value; PV = ''; keep(OKEY, O);
   if(e.type === 'change' && k !== 'q') paint();
  }
 
