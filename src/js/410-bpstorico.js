@@ -163,7 +163,7 @@
    b += '<div class="tg">' + (ann ? [W1, call, rp, cu, pr, rc] : done ? [W1, rt, rc, vo, cu, rp, pr, call] : [W1, call, nav, vo, ed, pr, cu, rc, tr]).join('') + '</div>';
    if(!ph) b += '<p class="mu">' + L('Senza numero: WhatsApp, voto e scheda cliente non sono disponibili.', 'الأوردر من غير رقم تليفون، فمفيش واتساب ولا تقييم ولا ملف زبون.') + '</p>';
   }
-  if(S && W.bpOrdX) b += bpOrdX(o);
+  if(S && W.bpOrdX) b += bpOrdX(o); if(W.bpDoor) b += bpDoor.line(o);
   b += '<div class="cd"><h4>' + L('Cosa ha ordinato', 'طلب إيه') + '<span>' + eur(o.total) + '</span></h4>' + (it.length ? it.map(function(i){ var p; try{ p = splitProductAndMods(clean(i.product_name)); }catch(e){ p = {baseName: i.product_name, mods: []}; } return '<div class="it"><b>' + (Number(i.quantity) || 1) + '×</b>' + pm(p.baseName) + '<span>' + bd(p.baseName) + (/^(maxi|baby)$/i.test(i.size || '') ? ' <em>' + esc(i.size) + '</em>' : '') + ((p.mods || []).length ? '<small>' + bd(p.mods.join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') : '<p class="mu">' + L('Nessun articolo caricato', 'الأصناف مش محمّلة') + '</p>') + (nt ? '<p class="nt">📝 ' + bd(nt) + '</p>' : '') + (o.address ? '<p class="nt">📍 ' + bd(o.address) + '</p>' : '') + '</div>';
   b += (S && !ann ? line('pay', PI[payk(o)], pn(payk(o)) + (paid(o) ? ' · ' + L('pagato', 'مدفوع') : ''), k === 'd' && W.bpResto && !done && bpResto(o) ? bpRestoTx(o) : L('Cambia il pagamento', 'غيّر طريقة الدفع')) : '');
   if(RC[o.id] && S) b += line('recs', '⚠️', RC[o.id].status === 'open' ? L('Reclamo aperto su questo ordine', 'شكوى مفتوحة على الأوردر ده') : L('Reclamo già gestito', 'شكوى اتحلّت'), '', 'w');
