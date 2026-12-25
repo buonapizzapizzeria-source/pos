@@ -416,7 +416,8 @@ function applyExtractedOrderObject(parsed){
  const __gItems = items.filter(it => it && it.gustiN);
  if(__gItems.length){ /* v122: le pizze a gusti vanno nel carrello come UNA riga (voce/AI), il resto passa dalla revisione */
  items = items.filter(it => !(it && it.gustiN)); parsed.items = items;
- __gItems.forEach(it => { try{ window.bpGustiFromAI(it); }catch(e){ bpWarn(e); } });
+ if(parsed.platform) parsed.__gusti = __gItems; /* b38.517: أنصاف المنصة بتدخل مع باقي أصنافها بعد قرار السلة، مش قبله */
+ else __gItems.forEach(it => { try{ window.bpGustiFromAI(it); }catch(e){ bpWarn(e); } });
  if(!items.length){ gemCommitOrder(parsed, [], []); return; }
  }
  items.forEach(it => {
@@ -432,7 +433,7 @@ function applyExtractedOrderObject(parsed){
  parsed.__unc = Array.from(unc);
  const dup = gemDupCheck(parsed.phone, parsed.customerName, rows.map(r => ({ prod: r.prod, size: r.it.size, qty: r.it.quantity })));
  parsed.__dup = dup ? gemDupText(dup) : '';
- const allOk = rows.length > 0 && rows.every(r => r.prod && !r.fuzzy && !r.low) && !unc.size && !dup && !(parsed.platform && !(parsed.platformTotal > 0));
+ const allOk = rows.length > 0 && rows.every(r => r.prod && !r.fuzzy && !r.low) && !unc.size && !dup && !(parsed.platform && !(parsed.platformTotal > 0)) && !(parsed.platform && cart.size); /* b38.517: السلة فيها أوردر تاني = لازم سؤال */
  if(localStorage.getItem('bp_gem_autoconfirm') === '1' && allOk){
  gemCommitOrder(parsed, rows.map(r => ({
  prod: r.prod, size: r.it.size, qty: r.it.quantity,
@@ -641,6 +642,14 @@ function gemShowReview(parsed, rows, menu){
 
 /* Scrive davvero i campi e il carrello (logica della vecchia applyExtractedOrderObject) */
 function gemCommitOrder(parsed, finalRows, skipped, learned){
+ /* b38.517: صورة منصة والسلة فيها أوردر تاني: يا إما اللي في السلة يتركن في تاب لوحده، يا إما نزوّد عليه والفرق يتحسب على أصناف المنصة بس (قبلها كان بيعمل خصم يخفي الخلط) */
+ let __base0 = 0;
+ if(parsed && parsed.platform && cart.size && !(typeof editingOrderId !== 'undefined' && editingOrderId)){
+  let __mx = parsed.__mix; if(!__mx) __mx = confirm(bpL('Nel carrello c’è già un altro ordine. OK = lo tengo da parte e apro ' + parsed.platform + ' da solo. Annulla = aggiungo tutto allo stesso ordine.', 'السلة فيها أوردر تاني. OK = يتركن على جنب وأوردر ' + parsed.platform + ' يتفتح لوحده. إلغاء = كله يتزوّد على نفس الأوردر.')) ? 'new' : 'add';
+  if(__mx === 'new' && !(window.bpPar && bpPar.free())){ try{ ssToast(bpL('Tutte le schede sono piene: chiudi un ordine e riprova.', 'كل التابات مليانة: خلّص أوردر وجرّب تاني.'), true); }catch(e){} return false; }
+  if(__mx === 'add') try{ __base0 = getGrandTotal(); }catch(e){}
+ }
+ if(parsed && parsed.__gusti){ const __gu = parsed.__gusti; parsed.__gusti = null; __gu.forEach(it => { try{ window.bpGustiFromAI(it); }catch(e){ bpWarn(e); } }); }
  let infoLog = [];
  window.__bpSaid = {t: Date.now(), type: parsed.orderType || '', pay: parsed.paymentMethod || ''}; /* b38.454 */
  if(parsed.customerName){ el('customer').value = String(parsed.customerName).trim(); }
@@ -767,18 +776,20 @@ let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__befo
     try{ el('payment').value = 'Altro'; onPaymentMethodChange(); }catch(_pp){ bpWarn(_pp); }
     if(parsed.platformTotal > 0){
      const ex = el('extraAmountInput'), exr = el('extraReasonInput');
-     if(ex) ex.value = '';
-     try{ const d0 = el('discountAmountInput'); if(d0) d0.value = ''; }catch(_d){}
-     const base = getGrandTotal();
+     const keep0 = __base0 > 0; /* على أوردر موجود: الزيادة والخصم اللي عليه يفضلوا */
+     const x0 = keep0 && ex ? parseFloat(String(ex.value).replace(',', '.')) || 0 : 0, dd0 = el('discountAmountInput'), s0 = keep0 && dd0 ? parseFloat(String(dd0.value).replace(',', '.')) || 0 : 0;
+     if(ex && !keep0) ex.value = '';
+     try{ if(dd0 && !keep0) dd0.value = ''; }catch(_d){}
+     const base = Math.round((getGrandTotal() - __base0) * 100) / 100;
      const diff = Math.round((parsed.platformTotal - base) * 100) / 100;
      if(diff > 0.004 && ex){
-      ex.value = String(diff);
+      ex.value = String(Math.round((diff + x0) * 100) / 100);
       if(exr) exr.value = 'Differenza ' + pn;
       try{ ex.dispatchEvent(new Event('input', {bubbles:true})); }catch(_ev){}
       __platLog = `💶 Totale ${esc(pn)}: <strong>€${parsed.platformTotal.toFixed(2)}</strong> · tuoi prezzi €${base.toFixed(2)} · differenza aggiunta: <strong>+€${diff.toFixed(2)}</strong>`;
      }else if(diff < -0.004){
       const dd = el('discountAmountInput'), ddr = el('discountReasonInput');
-      if(dd){ dd.value = String(Math.abs(diff)); if(ddr) ddr.value = 'Allineato a ' + pn; }
+      if(dd){ dd.value = String(Math.round((Math.abs(diff) + s0) * 100) / 100); if(ddr) ddr.value = 'Allineato a ' + pn; }
       __platLog = `💶 Totale ${esc(pn)} €${parsed.platformTotal.toFixed(2)} · tuoi prezzi €${base.toFixed(2)} (piu' alti): sconto <strong>-€${Math.abs(diff).toFixed(2)}</strong> per allineare il totale.`;
      }else{
       __platLog = `💶 Totale ${esc(pn)} €${parsed.platformTotal.toFixed(2)} = tuoi prezzi: nessuna differenza.`;

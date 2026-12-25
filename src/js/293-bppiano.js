@@ -30,19 +30,29 @@
  }
  /* b38.493 · أفران المحل من إعدادات الفرع (ops.forno في config/tenant.js): سعة الفرن، كام بيتزا في الربع ساعة، وإمتى الفرن التاني يشتغل.
     بتتاخد بس لو جدول الأفران المحفوظ هو الافتراضي اللي ما حدش عدّله (كل الأيام زي بعض ومن غير مواعيد). أول تعديل من الشاشة بيعلّم ovV ومن وقتها كلامك هو اللي يمشي. */
+ function blank(){ var v=localStorage.getItem(CK), C; try{ localStorage.removeItem(CK); C=cfg(); }finally{ if(v!=null) localStorage.setItem(CK,v); } return C; } /* الأرقام الأصلية من غير ما نمسح المحفوظ */
  function shopOv(){ try{ var v=window.TemplateConfig.get('ops.forno',''); return v?(typeof v==='string'?JSON.parse(v):v):null; }catch(e){ return null; } }
  function untouched(r){ if(r.ovV) return false; var L=r.ovensL; if(!L) return true; for(var i=0;i<7;i++){ var a=L[i]; if(!Array.isArray(a)||a.length!==(L[0]||[]).length||a.some(function(o){ return o&&(o.from||o.to); })) return false; } return true; }
  function shopDay(S,d){ var a=[{n:'Forno 1',from:'',to:''}]; if(S.two&&(S.two.days||[]).indexOf(d)>=0) a.push({n:'Forno 2',from:S.two.from||'',to:S.two.to||''}); return a; }
+ /* b38.517 · ناس المحل من ops.staff (config/tenant.js): {"all":[…],"5,6,0":[…]}. بيتاخد لو الجدول المحفوظ لسه الافتراضي (stV = اتعدّل من الشاشة) */
+ function shopStaff(){ try{ var v=window.TemplateConfig.get('ops.staff',''); v=v?(typeof v==='string'?JSON.parse(v):v):null; return v&&Array.isArray(v.all)?v:null; }catch(e){ return null; } }
+ function stUntouched(r){ if(r.stV) return false; if(!r.staff) return true; for(var i=0;i<7;i++) if((r.staff[i]||[]).some(function(p){ return !p||p.d||!/^(cassa|pizzaiolo|aiuto pizzaiolo|kebab \+ fritti|autista( \d)?|titolare|interno \(fa tutto\))$/i.test(String(p.n||'').trim()); })) return false; return true; } /* أسامي الوظايف العامة بس = لسه ما اتكتبش ناس بأساميهم */
+ function isPz(p){ var r=(p&&p.r)||[]; return r.indexOf('pizza')>=0||r.indexOf('forno')>=0; }
+ function has(p,k){ return k==='pizza'?isPz(p):((p&&p.r)||[]).indexOf(k)>=0; }
+ function staffAll(C,t){ return (C.stDay&&C.stDay.d===ymd(t)?C.stDay.l:(C.staff[new Date(t).getDay()]||C.staff[0]))||[]; }
+ function staffOn(C,t){ return staffAll(C,t).filter(function(p){ return !p.off; }); }
  function ymd(t){ var d=new Date(t); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
  function cfg(){
   var d=defaults(), r=jget(CK,{}), S=shopOv(), un=untouched(r);
   if(S){ if(S.q1) d.q1=S.q1; if(S.q2) d.q2=S.q2; if(S.cap){ d.ovenCap=S.cap; if(!r.ovV&&r.ovenCap===6) r.ovenCap=S.cap; } }
   Object.keys(d).forEach(function(k){ if(k==='staff') return; if(typeof d[k]==='number'){ if(typeof r[k]==='number'&&r[k]>=0) d[k]=r[k]; } else if(typeof d[k]==='boolean'){ if(typeof r[k]==='boolean') d[k]=r[k]; } });
   if(r.staff && typeof r.staff==='object'){ Object.keys(r.staff).forEach(function(k){ if(Array.isArray(r.staff[k])) d.staff[k]=r.staff[k]; }); }
-  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)};
+  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)}; if(p&&p.off) q.off=1;
    if(!q.from && !q.to){ var m=/\s*\(\s*(\d{1,2})[:.](\d{2})\s*[-\u2013]\s*(\d{1,2})[:.](\d{2})\s*\)\s*$/.exec(q.n); if(m){ q.from=fixT(m[1]+':'+m[2]); q.to=fixT(m[3]+':'+m[4]); q.n=q.n.replace(m[0],'').trim()||q.n; } }
    return q; }); };
-  Object.keys(d.staff).forEach(function(k){ d.staff[k]=nz(d.staff[k]); });
+  var SS=stUntouched(r)?shopStaff():null; if(SS) for(var s7=0;s7<7;s7++) d.staff[s7]=SS[Object.keys(SS).filter(function(k){ return k.split(',').indexOf(String(s7))>=0; })[0]||'all'];
+  d.stV=r.stV?1:0; Object.keys(d.staff).forEach(function(k){ d.staff[k]=nz(d.staff[k]); });
+  d.stDay=r.stDay&&r.stDay.d===ymd(Date.now())&&Array.isArray(r.stDay.l)?{d:r.stDay.d,l:nz(r.stDay.l)}:null; /* «النهارده بس» */
   var leg=(typeof r.ovens==='number'&&r.ovens>=0)?Math.min(6,Math.round(r.ovens)):d.ovens;
   var mk=function(n){ var a=[]; for(var i=0;i<Math.max(1,n);i++) a.push({n:'Forno '+(i+1),from:'',to:''}); return a; };
   d.ovensL={};
@@ -51,11 +61,12 @@
   d.ovV=r.ovV?1:0; d.ovDay=r.ovDay&&r.ovDay.d===ymd(Date.now())?r.ovDay:null; /* «النهارده بس» */
   return d;
  }
- function save(C){ C.ovV=1; jset(CK,C); try{ localStorage.setItem('bp_plan_cfg_t',String(Date.now())); }catch(e){} pushShared(); }
+ function save(C){ C.ovV=1; if(!C.stV){ C=Object.assign({},C); delete C.staff; } OC=null; OW=null; jset(CK,C); try{ localStorage.setItem('bp_plan_cfg_t',String(Date.now())); }catch(e){} pushShared(); }
  var PK='piano_cfg', pushT=0;
  function sbc(){ try{ return (typeof sb!=='undefined')?sb:null; }catch(e){ return null; } }
+ function shareCfg(){ var C=cfg(); if(!C.stV) delete C.staff; return C; } /* الجدول اللي ما اتعدّلش من الشاشة بييجي من إعدادات الفرع عند كل جهاز */
  function pushShared(){ clearTimeout(pushT); pushT=setTimeout(function(){ var c=sbc(), r=role(); if(!c||(r!=='manager'&&r!=='cashier')) return;
-  try{ Promise.resolve(c.from('bp36_data').upsert({key:PK,data:{cfg:cfg(),t:+localStorage.getItem('bp_plan_cfg_t')||Date.now()},updated_at:new Date().toISOString()})).then(function(x){ if(x&&x.error) console.warn('[bpPiano] impostazioni non condivise',x.error.message); }); }catch(e){} },800); }
+  try{ Promise.resolve(c.from('bp36_data').upsert({key:PK,data:{cfg:shareCfg(),t:+localStorage.getItem('bp_plan_cfg_t')||Date.now()},updated_at:new Date().toISOString()})).then(function(x){ if(x&&x.error) console.warn('[bpPiano] impostazioni non condivise',x.error.message); }); }catch(e){} },800); }
  function pullShared(){ var c=sbc(); if(!c) return;
   try{ Promise.resolve(c.from('bp36_data').select('data').eq('key',PK).maybeSingle()).then(function(x){
    var d=x&&!x.error&&x.data&&x.data.data; if(!d||!d.cfg) return;
@@ -63,12 +74,22 @@
    var lt=+localStorage.getItem('bp_plan_cfg_t')||0;
    if(allowed() && (+d.t||0)>lt){ jset(CK,d.cfg); try{ localStorage.setItem('bp_plan_cfg_t',String(d.t)); }catch(e){} if(openFlag){ var ae=document.activeElement; if(!(ae&&/INPUT/i.test(ae.tagName))) paint(); } }
   }).catch(function(){}); }catch(e){} }
- function todayStaff(C){ return C.staff[new Date().getDay()] || C.staff[0] || []; }
+ function todayStaff(C){ return staffOn(C,Date.now()); }
+ /* b38.517 · مين برّه دلوقتي: الشخص مربوط بلفّته بالاختيار أو بنفس الاسم، وعنده أوردرات «في الطريق». بيرجّع {n, ret} ميعاد الرجوع بالدقايق */
+ var OW=null, OWT=0;
+ function slotOf(p,st){ if(!st||!st.slots) return null; var n=String(p.n||'').trim().toLowerCase(), b=null; st.slots.forEach(function(s){ if(p.d?s.id===p.d:(n&&String(s.name||'').trim().toLowerCase()===n)) b=b||s; }); return b; }
+ function outNow(C){
+  if(OW&&Date.now()-OWT<1500) return OW; var res=[]; OW=res; OWT=Date.now();
+  try{ var st=giriState(); if(!st||!st.slots) return res; var d=new Date(), inf=slotInfo(st,{now:d.getHours()*60+d.getMinutes()},C);
+   staffOn(C,Date.now()).forEach(function(p){ var s=slotOf(p,st), i=s?st.slots.indexOf(s):-1; if(i>=0&&inf[i]&&inf[i].out) res.push({n:p.n,ret:inf[i].ret,p:p}); });
+  }catch(e){} return res;
+ }
+ function away(C,p,t){ if(ymd(t)!==ymd(Date.now())) return false; var d=new Date(t), m=d.getHours()*60+d.getMinutes(); return outNow(C).some(function(x){ return x.n===p.n&&m<x.ret; }); }
  function ovensOn(C,t){ var d=new Date(t), L=(C.ovensL&&(C.ovensL[d.getDay()]||C.ovensL[0]))||[]; if(!C.ovDay||C.ovDay.d!==ymd(t)) return L; var a=[]; for(var i=0;i<C.ovDay.n;i++) a.push({n:(L[i]||{}).n||('Forno '+(i+1)),from:'',to:''}); return a; }
  function todayOvens(C){ return ovensOn(C,Date.now()); }
  /* b38.493 · المصدر الوحيد لسعة الفرن (242 و241 و247 و401 و404 بيقروا من هنا). الفرن التاني من غير حد تاني على البيتزا ما بيزوّدش السعة */
  function ovenAt(t,C){ C=C||cfg(); var d=new Date(t), m=d.getHours()*60+d.getMinutes(), L=ovensOn(C,t), n=L.length?L.filter(function(o){ return inWin(o,m); }).length:1,
-   p=(C.staff[d.getDay()]||[]).filter(function(x){ return (x.r||[]).indexOf('pizza')>=0&&inWin(x,m); }).length, e=n<2?n:Math.min(n,Math.max(1,p));
+   p=staffOn(C,t).filter(function(x){ return isPz(x)&&inWin(x,m)&&!away(C,x,t); }).length, e=n<2?n:Math.min(n,Math.max(1,p));
    return {ovens:n, people:p, use:e, cap:e<=0?0:e===1?C.q1:Math.round(C.q2*e/2), alone:n>1&&e<2}; }
  var OC=null, OT=0; function cq(){ if(!OC||Date.now()-OT>1500){ OC=cfg(); OT=Date.now(); } return OC; }
  window.bpOven={at:function(t){ return ovenAt(t==null?Date.now():t,cq()); }, cap:function(t){ return ovenAt(t==null?Date.now():t,cq()).cap; }, unit:function(size){ var C=cq(); return /maxi|famigl/i.test(String(size||''))?C.ovenCap/Math.max(1,C.famPerOven):1; }};
@@ -123,69 +144,71 @@
  }
 
  /* ---------- calcolo del piano ---------- */
- function outPeople(staff){
-  var res=[]; try{
-   var st=(typeof window.__bpGiriState==='function')?window.__bpGiriState():null; if(!st||!st.slots) return res;
-   var outS={}; ordList().forEach(function(o){ if(stat(o)==='In consegna' && o.route_driver){ outS[String(o.route_driver).toLowerCase()]=1; } });
-   var gone={}; st.slots.forEach(function(sl){ if(sl.email && outS[String(sl.email).toLowerCase()]) gone[sl.id]=1; });
-   staff.forEach(function(p){ if(p.d && gone[p.d]) res.push(p); });
-  }catch(e){} return res;
- }
+/* b38.517 · الحساب من الأول:
+    1) البيتزا خط واحد سرعته من bpOven (كام بيتزا في الربع ساعة)، فالأوردر الكبير بياخد وقته وبيدخل الفرن على دفعات ورا بعض.
+    2) اللي «بيتعمل» دلوقتي محسوب. 3) لو جوه واحد بس (التاني خرج)، البيتزا والكباب ورا بعض مش مع بعض.
+    4) بعد أحسن وقت للبداية (من الميعاد لورا) فيه حساب لقدام: est = هيوصل للزبون إمتى، late = هيتأخر كام دقيقة. */
  function buildPlan(){
-  var C=cfg(), staff=todayStaff(C), ovL=todayOvens(C), now=new Date(), nm=now.getHours()*60+now.getMinutes();
-  var outP=outPeople(staff), act=staff.filter(function(p){ return outP.indexOf(p)<0; });
-   var pzReal=act.filter(function(p){ return (p.r||[]).indexOf('pizza')>=0; }), kbReal=act.filter(function(p){ return (p.r||[]).indexOf('kebab')>=0; });
-  var pzL=pzReal.length?pzReal:[{}], kbL=kbReal.length?kbReal:[{}];
-  var benches=pzL.length, kebabW=kbL.length;
-  function nAt(L,m){ var n=0; L.forEach(function(p){ if(inWin(p,m)) n++; }); return n; }
-  var d0=new Date(); d0.setHours(0,0,0,0); var OA={};
-  function oAt(m){ m=Math.round(m); return OA[m]||(OA[m]=ovenAt(d0.getTime()+m*60000,C)); }
-  function capAt(m){ return oAt(m).use*Math.max(1,C.ovenCap); }
-  var shift=jget(SK,{}), rows=[];
+  var C=cfg(), now=new Date(), nm=now.getHours()*60+now.getMinutes(), d0=new Date(); d0.setHours(0,0,0,0); d0=d0.getTime();
+  var staff=todayStaff(C), ovL=todayOvens(C), out=outNow(C), outP=out.map(function(x){ return x.p; }), OA={}, CAP=Math.max(1,C.ovenCap), FU=C.ovenCap/Math.max(1,C.famPerOven);
+  function inAt(p,m){ return inWin(p,m)&&!out.some(function(x){ return x.n===p.n&&m<x.ret; }); }
+  function ppl(m,k){ return staff.filter(function(p){ return has(p,k)&&inAt(p,m); }); }
+  function solo(m){ var a=ppl(m,'pizza'), b=ppl(m,'kebab').filter(function(p){ return a.indexOf(p)<0; }); return a.length+b.length<=1; }
+  function oAt(m){ m=Math.round(m); return OA[m]||(OA[m]=ovenAt(d0+m*60000,C)); }
+  function capAt(m){ return oAt(m).use*CAP; }
+  function rate(m){ return Math.max(1,oAt(m).cap)/15; }
+  var shift=jget(SK,{}), rows=[], z=window.__pz;
   ordList().forEach(function(o){
    var s=stat(o); if(s!=='Nuovo' && s!=='In preparazione') return;
    var due=dueOf(o,C); if(due==null) return;
-   var a=analyze(o), deliv=isDeliv(o);
-   var travel=deliv?(C.travel+(C.rain?C.rainExtra:0)):0;
-   var target=due-travel-C.readyBefore-C.margin;
-   var bench=0, oven=0;
-   if(a.fam>0){ bench=Math.max(bench,C.benchFam); oven=Math.max(oven,C.ovenFam); }
-   if(a.pz>0){ bench=Math.max(bench,C.benchPizza); oven=Math.max(oven,C.ovenPizza); }
-   var kb=a.pan>0 ? C.panino+C.meat+Math.max(0,a.pan-4)*C.paninoExtra : 0;
-   var fr=a.fr>0 ? C.fritti : 0;
-   var kw=Math.max(1,nAt(kbL,target)); var st= kw>=2 ? Math.max(kb,fr) : kb+fr;
-   var slots=a.pz+a.fam*(C.ovenCap/Math.max(1,C.famPerOven));
-   if(slots>0){ var oq=oAt(target), bn=Math.max(1,Math.min(benches,oq.people||1)); if(oq.cap>0) bench=Math.max(bench,Math.round(slots*15/oq.cap*bn)); } /* الأوردر الكبير بياخد وقته: 15 بيتزا = ربع ساعة بفرن واحد */
-   rows.push({o:o,id:o.id,s:s,due:due,deliv:deliv,a:a,target:target,bench:bench,oven:oven,st:st,slots:slots,ovenIn:null,benchStart:null,stStart:null,start:null,sh:+shift[o.id]||0});
+   var a=analyze(o), deliv=isDeliv(o), travel=deliv?(C.travel+(C.rain?C.rainExtra:0)):0, target=due-travel-C.readyBefore-C.margin;
+   var lat=0, oven=0; if(a.fam>0){ lat=C.benchFam; oven=C.ovenFam; } if(a.pz>0){ lat=Math.max(lat,C.benchPizza); oven=Math.max(oven,C.ovenPizza); }
+   var kb=a.pan>0?C.panino+C.meat+Math.max(0,a.pan-4)*C.paninoExtra:0, fr=a.fr>0?C.fritti:0, kn=Math.max(1,ppl(Math.max(target,nm),'kebab').length);
+   var slots=a.pz+a.fam*FU, occ=slots/rate(Math.max(target,nm));
+   rows.push({o:o,id:o.id,s:s,due:due,deliv:deliv,a:a,travel:travel,target:target,bench:slots>0?Math.max(lat,occ):0,occ:occ,oven:oven,st:kn>=2?Math.max(kb,fr):kb+fr,kn:kn,slots:slots,pend:!!o.online_pending,loads:[],ovenIn:null,benchStart:null,stStart:null,start:null,est:null,late:0,sh:+shift[o.id]||0});
   });
-  /* programmazione all'indietro: forni (capienza) → banchi → postazione kebab/fritti */
-  var cap=capAt(nm), load={}, byT=rows.filter(function(r){ return r.s==='Nuovo'; }).sort(function(x,y){ return y.target-x.target; });
-  var bs=[]; for(var b=0;b<benches;b++) bs.push(1e9);
-  var ks=[]; for(var k=0;k<kebabW;k++) ks.push(1e9);
-  byT.forEach(function(r){
-   var starts=[];
-   if(r.bench>0){
-    var ov=Math.max(1,r.oven), inT=r.target-ov, key0=Math.floor(inT/ov), key=key0, tries=0;
-    while(((load[key]||0)+r.slots>capAt(key*ov)) && tries<12){ key--; tries++; }
-    if(capAt(key*ov)<=0){ key=key0; r.noOven=true; }
-    load[key]=(load[key]||0)+r.slots;
-    r.ovenIn=(key===key0)?inT:((key+1)*ov-1);
-    var bi0=-1; for(var j=0;j<bs.length;j++){ if(!inWin(pzL[j],r.ovenIn)) continue; if(bi0<0||bs[j]>bs[bi0]) bi0=j; } if(bi0<0){ bi0=0; for(var j3=1;j3<bs.length;j3++) if(bs[j3]>bs[bi0]) bi0=j3; }
-    var end=Math.min(r.ovenIn, bs[bi0]); r.benchStart=end-r.bench; bs[bi0]=r.benchStart; starts.push(r.benchStart);
-   }
-   if(r.st>0){
-    var ki=-1; for(var q=0;q<ks.length;q++){ if(!inWin(kbL[q],r.target)) continue; if(ki<0||ks[q]>ks[ki]) ki=q; } if(ki<0){ ki=0; for(var q3=1;q3<ks.length;q3++) if(ks[q3]>ks[ki]) ki=q3; }
-    var e2=Math.min(r.target, ks[ki]); r.stStart=e2-r.st; ks[ki]=r.stStart; starts.push(r.stStart);
-   }
-   r.start=starts.length?Math.min.apply(null,starts):r.target;
+  /* اللي شغالين عليه: الباقي منه بيشغل الخط من دلوقتي */
+  var busy=nm, busyK=nm;
+  rows.forEach(function(r){
+   if(r.s!=='In preparazione') return; var u=r.o.updated_at?new Date(r.o.updated_at):null, m0=u&&!isNaN(u)&&u.getTime()>=d0?(u.getTime()-d0)/60000:nm-60, el=Math.max(0,nm-m0), pd=false, kd=r.o.k_done===true;
+   try{ pd=!!(z&&z.reqKeys(r.o).length&&z.allDone(r.o)); }catch(e){}
+   var rp=pd||!r.slots?0:Math.max(0,r.occ-el), rk=kd?0:Math.max(0,r.st-el); busy+=rp; busyK+=rk/r.kn;
+   r.rdy=Math.max(nm,pd||!r.slots?nm:Math.max(busy,m0+r.bench)+r.oven,kd||!r.st?nm:busyK);
   });
-  rows.forEach(function(r){ if(r.start==null) r.start=r.target; r.start+=r.sh; });
-  rows.sort(function(x,y){ return x.start-y.start; });
+  if(solo(nm)) busy=busyK=nm+(busy-nm)+(busyK-nm);
+  /* من الميعاد لورا: آخر وقت ينفع نبدأ فيه */
+  var fP=1e9, fK=1e9;
+  rows.filter(function(r){ return r.s==='Nuovo'; }).sort(function(x,y){ return y.target-x.target||y.id-x.id; }).forEach(function(r){
+   var so=solo(r.target), S=[]; r.solo=so;
+   if(r.st>0){ var ek=Math.min(r.target,so?Math.min(fP,fK):fK); r.stStart=ek-r.st; fK=ek-r.st/r.kn; if(so) fK=fP=Math.min(fP,r.stStart); S.push(r.stStart); }
+   if(r.slots>0){
+    if(oAt(r.target).cap<=0) r.noOven=true;
+    var e=Math.min(r.target-r.oven,fP), R=rate(r.target), cp=Math.max(CAP,capAt(r.target)), rem=r.slots, m=e, L=[]; r.benchStart=e-r.bench; fP=e-r.occ; if(so) fK=fP;
+    for(var q=[];rem>0.01;){ var tk=Math.min(rem,cp); q.push(tk); rem-=tk; }
+    while(q.length){ var t0=q.pop(); L.unshift({m:m,slots:t0}); m-=t0/R; }
+    r.loads=L; r.ovenIn=L[0].m; S.push(r.benchStart);
+   }
+   r.start=S.length?Math.min.apply(null,S):r.target;
+  });
+  rows.forEach(function(r){ if(r.start==null) r.start=r.target; r.start=Math.floor(r.start+.01)+r.sh; });
+  rows.sort(function(x,y){ return x.start-y.start||x.due-y.due; });
+  /* لقدام: من دلوقتي وبالترتيب ده، كل أوردر هيخلص إمتى */
+  var t=busy, tk=busyK, drv=staff.filter(function(p){ return has(p,'consegne')&&inWin(p,nm); }), dFree=drv.length?Math.min.apply(null,drv.map(function(p){ var x=out.filter(function(y){ return y.n===p.n; })[0]; return x?x.ret:nm; })):nm;
+  rows.forEach(function(r){
+   if(r.s==='Nuovo'){
+    var so=solo(Math.max(t,nm)), pe=nm, ke=nm; if(so) t=tk=Math.max(t,tk);
+    if(r.slots>0){ var fs=Math.max(t,nm,r.benchStart+r.sh); t=fs+r.occ; pe=fs+r.bench+r.oven; r.go=fs; }
+    if(r.st>0){ var ks=Math.max(so?t:tk,nm,r.stStart+r.sh); ke=ks+r.st; tk=ks+r.st/r.kn; if(so) t=tk=ke; r.go=r.go==null?ks:Math.min(r.go,ks); }
+    r.rdy=Math.max(pe,ke);
+   }
+   r.est=r.deliv?Math.max(r.rdy,dFree)+2+r.travel:r.rdy+2; r.late=Math.max(0,Math.round(r.est-r.due));
+  });
   /* infornate */
-  var batches={}; rows.forEach(function(r){ if(r.s==='Nuovo' && r.ovenIn!=null && r.slots>0){ var mm=Math.round(r.ovenIn/ (C.ovenPizza||4))*(C.ovenPizza||4), key=hm(mm); (batches[key]=batches[key]||{t:key,m:mm,slots:0,list:[]}); batches[key].slots+=r.slots; batches[key].list.push(r); } });
-  var bl=Object.keys(batches).map(function(k){ return batches[k]; }).sort(function(x,y){ return x.t<y.t?-1:1; });
+  var batches={}, w=C.ovenPizza||4; rows.forEach(function(r){ if(r.s==='Nuovo') r.loads.forEach(function(l,i){ var mm=Math.round((l.m+r.sh)/w)*w, key=hm(mm), b=batches[key]=batches[key]||{t:key,m:mm,slots:0,list:[],part:{}}; b.slots+=l.slots; b.list.push(r); if(r.loads.length>1) b.part[r.id]=(i+1)+'/'+r.loads.length; }); });
+  var bl=Object.keys(batches).map(function(k){ return batches[k]; }).sort(function(x,y){ return x.m-y.m; });
   bl.forEach(function(b){ b.cap=capAt(b.m); });
-  return {C:C,staff:staff,ovens:ovL,outP:outP,benches:benches,kebabW:kebabW,now:nm,rows:rows,batches:bl,cap:cap,cap15:oAt(nm).cap,alone:oAt(nm).alone,ovNow:oAt(nm).ovens,benchNow:nAt(pzReal,nm),kebabNow:nAt(kbReal,nm),drvNow:nAt(staff.filter(function(p){ return (p.r||[]).indexOf('consegne')>=0; }),nm)};
+  var q0=oAt(nm);
+  return {C:C,staff:staff,ovens:ovL,out:out,outP:outP,solo:solo(nm),benches:Math.max(1,q0.people),kebabW:Math.max(1,ppl(nm,'kebab').length),now:nm,rows:rows,batches:bl,cap:capAt(nm),cap15:q0.cap,alone:q0.alone,ovNow:q0.ovens,benchNow:ppl(nm,'pizza').length,kebabNow:ppl(nm,'kebab').length,drvNow:drv.length,lateN:rows.filter(function(r){ return r.late>2; }).length};
  }
 
  /* ---------- consegne: gruppi da 2-3 e assegnazione ai giri degli autisti ---------- */
@@ -200,7 +223,7 @@
   var items=[];
   ordList().forEach(function(o){
    if(!isDeliv(o)||!o.address) return; var s=stat(o); if(s!=='Nuovo'&&s!=='In preparazione'&&s!=='Pronto') return;
-   try{ if(window.bpGiriOf && window.bpGiriOf(o.id)) return; }catch(e){}
+   if(o.route_driver) return; try{ if(window.bpGiriOf && window.bpGiriOf(o.id)) return; }catch(e){} /* b38.517: أي حد شايله = متوزّع، حتى لو مالوش لفّة */
    var due=dueOf(o,C); if(due==null) return; var g=geoOf(o);
    items.push({id:o.id,o:o,s:s,t:due,lat:g&&g.lat,lng:g&&g.lng,geo:!!g,key:streetKey(o.address)});
   });
@@ -228,13 +251,13 @@
  function orderById(id){ var L=ordList(); for(var i=0;i<L.length;i++) if(String(L[i].id)===String(id)) return L[i]; return null; }
  function stChip(s){ return s==='Pronto'?'<span class="pn-chip g">✔ pronto</span>':(s==='In preparazione'?'<span class="pn-chip b">🔥 forno</span>':(s==='In consegna'?'<span class="pn-chip r">🛵 fuori</span>':'<span class="pn-chip">⏳ nuovo</span>')); }
  function slotInfo(st,P,C){
-  var res=[]; if(!st||!st.slots) return res;
+  var res=[]; if(!st||!st.slots) return res; var dr=staffAll(C,Date.now()).filter(function(p){ return has(p,'consegne')&&slotOf(p,st); }); /* مين من أصحاب اللفّات شغال النهارده */
   st.slots.forEach(function(sl){
    var em=String(sl.email||'').toLowerCase(), outN=0, t0=1e9, n=0, outIds={};
    if(em) ordList().forEach(function(o){ if(String(o.route_driver||'').toLowerCase()===em && stat(o)==='In consegna'){ outN++; outIds[o.id]=1; var u=o.updated_at?new Date(o.updated_at):null; if(u&&!isNaN(u)){ var m=u.getHours()*60+u.getMinutes(); if(m<t0) t0=m; } } });
    (st.routes[sl.id]||[]).forEach(function(id){ if(!outIds[id]) n++; });
    var ret=null; if(outN){ ret=(t0<1e9?t0:P.now)+2*C.travel+4*outN; if(ret<P.now) ret=P.now+3; }
-   res.push({out:outN>0,ret:ret,n:n});
+   res.push({out:outN>0,ret:ret,n:n,off:dr.length>0&&!dr.some(function(p){ return !p.off&&slotOf(p,st)===sl&&inWin(p,P.now); })});
   });
   return res;
  }
@@ -242,6 +265,7 @@
   var why='';
   for(var i=0;i<st.slots.length;i++){
    var f=info[i], nm=st.slots[i].name||('Giro '+(i+1));
+   if(f.off) continue; /* b38.517: مش شغال دلوقتي */
    if(f.n+len>max){ if(i===0) why=nm+' pieno · '+nm+' مليان'; continue; }
    if(!f.out) return {i:i,kind:i===0?'ok':'need',why:why};
    if(f.ret<=leave) return {i:i,kind:'wait',ret:f.ret,why:why};
@@ -291,7 +315,8 @@
   }catch(e){ try{ console.warn('[bpPiano] consegne',e); }catch(_){} return ''; }
  }
  function assignGroup(sid,ids){
-  var done=0;
+  var done=0, mx=Math.max(1,Math.round(cfg().perDriver)||3), st0=giriState(), n0=st0?((st0.routes[sid]||[]).filter(function(i){ var o=orderById(i); return o&&stat(o)!=='In consegna'&&ids.indexOf(i)<0; }).length+ids.length):0;
+  if(n0>mx && !confirm(LS('Così il giro ha '+n0+' ordini (di solito max '+mx+'). Va bene?','كده اللفّة فيها '+n0+' أوردرات (المعتاد '+mx+' بالكتير). ماشي؟'))) return;
   ids.forEach(function(id){
    try{ if(window.bpGiriOf(id)===sid) return; }catch(e){}
    var b=document.createElement('button'); b.setAttribute('data-gi-pick',sid); b.setAttribute('data-gi-oid',String(id)); b.style.display='none'; document.body.appendChild(b);
@@ -348,7 +373,7 @@
  +'#bpPn .pn-row.g{background:var(--bg);border-inline-start:6px solid var(--c);padding-inline-start:8px;border-radius:10px}'
  +'#bpPn .pn-gtag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:900;margin:2px 4px 0 0}'
  +'#bpPn .pn-asg.rec{outline:3px solid #101828;outline-offset:2px}#bpPn .pn-asg.dim{opacity:.55}#bpPn .pn-rec{margin:8px 0 2px;padding:7px 10px;border-radius:10px;font-size:13.5px}#bpPn .pn-rec.ok{background:#d1fadf;color:#05603a}#bpPn .pn-rec.wait{background:#d1e9ff;color:#175cd3}#bpPn .pn-rec.need{background:#fee4e2;color:#b42318;font-weight:700}body.bpPnOpen #bpGuideFab{display:none!important}';
- var ROLES=[['cassa','Cassa','الكاشير'],['pizza','Pizza','البيتزا'],['kebab','Kebab e fritti','الكباب والمقلي'],['consegne','Consegne','التوصيل']];
+ var ROLES=[['cassa','Cassa e telefono','الكاسا والتليفون'],['pizza','Banco pizza','بنك البيتزا'],['forno','Forno','الفرن'],['kebab','Kebab e fritti','الكباب والمقلي'],['consegne','Consegne','التوصيل']];
  var openFlag=false, setOpen=false;
 
  function ensureUI(){
@@ -371,12 +396,10 @@
    if(grid && !$('bpPlanCard')){
     var c=document.createElement('div'); c.className='bp-set-card'; c.id='bpPlanCard'; c.style.borderTopColor='#175cd3';
     c.innerHTML='<div class="bp-set-head"><span class="bp-set-ico" style="background:#eff8ff;color:#175cd3">🧭</span><h3>'+LS('Piano di lavoro','خطة الشغل')+'</h3></div>'
-     +'<p class="bp-set-desc">'+LS('Le stesse impostazioni della schermata Piano: se le cambi qui o là restano uguali.','نفس إعدادات شاشة الخطة: لو غيّرت هنا أو هناك بيتغيّروا مع بعض.')+'</p>'
+     +'<p class="bp-set-desc">'+LS('Chi lavora, quanto ci vuole e quanti forni: da qui il programma calcola quando iniziare e quando uscire.','مين شغال، وكل حاجة بتاخد قد إيه، وكام فرن: من هنا البرنامج بيحسب تبدأ إمتى وتخرج إمتى.')+'</p>'
      +'<button type="button" id="bpPlanOpenPn" style="min-height:44px;font-weight:900;width:100%;margin-bottom:8px">🧭 '+LS('Apri il Piano','افتح الخطة')+'</button>'
-     +'<div id="bpPlanCardBody"></div>';
-    grid.appendChild(c); $('bpPlanOpenPn').onclick=function(){ openPn(); };
-    c.addEventListener('click',onClick); c.addEventListener('change',onChange);
-    paintCard(buildPlan());
+     +'<button type="button" id="bpPlanOpenSet" style="min-height:44px;font-weight:900;width:100%">⚙️ '+LS('Tempi, persone e forni','الأوقات والناس والأفران')+'</button>';
+    grid.appendChild(c); $('bpPlanOpenPn').onclick=function(){ openPn(); }; $('bpPlanOpenSet').onclick=function(){ openPn(true); };
    }
    var pc=$('bpPlanCard'); if(pc) pc.style.display=ok?'':'none';
   }catch(e){ try{ console.warn('[bpPiano] entries',e); }catch(_){} }
@@ -384,8 +407,8 @@
  function role(){ try{ return window.BP_ROLE; }catch(e){ return ''; } }
  function allowed(){ var r=role(); return r==='manager'||r==='cashier'||r==='kitchen'; }
  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && window.__bpPnEsc) window.__bpPnEsc(); });
- function openPn(withSet){ ensureUI(); openFlag=true; document.body.classList.add('bpPnOpen'); $('bpPn').classList.remove('hidden'); paint(); if(withSet===true){ setOpen=true; paint(); } }
- function closePn(){ openFlag=false; setOpen=false; document.body.classList.remove('bpPnOpen'); var e=$('bpPn'); if(e) e.classList.add('hidden'); }
+ function openPn(withSet){ ensureUI(); var was=openFlag; openFlag=true; document.body.classList.add('bpPnOpen'); $('bpPn').classList.remove('hidden'); paint(); if(withSet===true) openSet(!was); }
+ function closePn(){ openFlag=false; dropSet(); document.body.classList.remove('bpPnOpen'); var e=$('bpPn'); if(e) e.classList.add('hidden'); }
  function itemsTxt(r){
   var a=r.a, t=[];
   if(a.pz) t.push('🍕'+a.pz); if(a.fam) t.push('🍕XL'+a.fam); if(a.pan) t.push('🥙'+a.pan); if(a.fr) t.push('🍟'+a.fr);
@@ -403,19 +426,10 @@
   var gi=giIdx(r.id); if(gi>=0) chips+='<span class="pn-gtag">G'+(gi+1)+'</span>';
    return '<div class="pn-row'+(gi>=0?' g':'')+'"'+(gi>=0?' style="'+gstyle(gi)+'"':'')+'>'+left+'<div><b>#'+esc(r.id)+'</b> '+who+'<div>'+chips+'</div></div>'+right+'</div>';
  }
- function paintCard(P){
-  try{
-   var body=$('bpPlanCardBody'); if(!body) return;
-   var ae=document.activeElement; if(ae && body.contains(ae) && /INPUT/i.test(ae.tagName)) return;
-   var d=$('bpPnSetC'), was=!!(d&&d.open);
-   var _h=settingsHtml(P.C,P,'bpPnSetC'); if(body.__last===_h) return; body.__last=_h; body.innerHTML=_h;
-   var n=$('bpPnSetC'); if(n && was) n.open=true;
-  }catch(e){ try{ console.warn('[bpPiano] card',e); }catch(_){} }
- }
  function paint(){
-  var P=buildPlan(); updateBadge(P); paintCard(P);
-  var box=$('bpPn'); if(!box || !openFlag) return;
-  var C=P.C, sc=box.scrollTop, hadSet=($('bpPnSet')&&$('bpPnSet').open);
+  var P=buildPlan(); updateBadge(P);
+  var box=$('bpPn'); if(!box || !openFlag || setOpen) return; /* b38.517: طول ما الإعدادات مفتوحة مفيش رسم من تحتها */
+  var C=P.C, sc=box.scrollTop;
   /* b38.480: الشكل الجديد من 427-bppiano2.js (لو رجّع null = القديم) */
   var nv=null; if(window.bpPnView){ try{ nv=bpPnView(P); }catch(e){ console.warn('[bpPiano] vista',e); } }
   box.classList.toggle('p2',nv!=null);
@@ -446,14 +460,10 @@
   else h+='<div class="pn-sub">Nessuna infornata pianificata.</div>';
   h+='</div>';
     if(nv!=null) h=nv;
-    h+='<div id="bpPnSheet" class="pn-sheet'+(setOpen?' on':'')+'"><div class="pn-sheet-in"><div class="pn-sheet-h"><button class="pn-back" data-a="setclose">'+LS('‹ Indietro','› رجوع')+'</button><b>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</b><button class="pn-x" data-a="setclose">✕</button></div>'+settingsHtml(C,P)+'<div class="pn-sheet-ft"><button class="pn-done" data-a="setclose">✔ '+LS('Fatto','تمام')+'</button></div></div></div>';
   var _key=h.replace(/<span class="pn-clk">[^<]*<\/span>/,'');
   if(box.__key===_key && box.firstChild){ var _c=box.querySelector('.pn-clk'); if(_c) _c.textContent=hm(P.now); return; }
   box.__key=_key;
-  var shIn=box.querySelector('.pn-sheet-in'), ssc=shIn?shIn.scrollTop:0;
   box.innerHTML=h;
-  var sh2=box.querySelector('.pn-sheet-in'); if(sh2) sh2.scrollTop=ssc;
-  if($('bpPnSet')) $('bpPnSet').open=true;
   box.scrollTop=sc;
  }
  /* b38.487 · إعدادات الخطة بالشكل الجديد: مربعات بـ − و +، اختيار اليوم، ونسخ اليوم لباقي الأسبوع. نفس الخانات ونفس الحفظ */
@@ -462,17 +472,41 @@
  function LS(a,b){ return window.bpL?bpL(a,b):a; }
  function num(k,ic,it,ar,C,step,sub){ return '<div class="ps-n"><i>'+ic+'</i><span><b>'+LS(it,ar)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><button type="button" data-a="st" data-d="-'+(step||1)+'" aria-label="−">−</button><input type="text" inputmode="decimal" data-k="'+k+'" value="'+String(C[k]).replace('.',',')+'" aria-label="'+LS(it,ar)+'"><button type="button" data-a="st" data-d="'+(step||1)+'" aria-label="+">+</button></div>'; }
  function tf2(attrs,lab,val){ return '<label class="ps-t"><small>'+lab+'</small><input type="time" '+attrs+' value="'+esc(val||'')+'"></label>'; }
- function settingsHtml(C,P,did){
+ /* b38.517 · الإعدادات مسودة: أي تعديل بيفضل في الشاشة من غير ما الصفحة تترسم، و«احفظ» بيسجّل كله مرة واحدة. اللي ما اتلمسش بيفضل زي ما هو في المحفوظ (حتى لو جهاز تاني غيّره) */
+ var DR=null, DR0='', SFROM=false, ASK=false;
+ function dirty(){ return !!DR && JSON.stringify(DR)!==DR0; }
+ function openSet(from){ if(setOpen) return; SD=-1; SFROM=!!from; DR=cfg(); DR0=JSON.stringify(DR); ASK=false; setOpen=true; drawSet(); }
+ function dropSet(){ setOpen=false; DR=null; ASK=false; var e=$('bpPnSheet'); if(e) e.remove(); }
+ function endSet(){ var f=SFROM; dropSet(); if(f) closePn(); else paint(); }
+ function leaveSet(){ if(!dirty()) return endSet(); ASK=true; footSet(); try{ navigator.vibrate&&navigator.vibrate([30,40,30]); }catch(e){} }
+ function saveSet(){
+  if(!dirty()) return endSet(); var A=JSON.parse(DR0), C=cfg();
+  Object.keys(DR).forEach(function(k){ if(k==='staff'||k==='ovensL'){ for(var i=0;i<7;i++) if(JSON.stringify(DR[k][i])!==JSON.stringify(A[k][i])){ C[k][i]=DR[k][i]; if(k==='staff') C.stV=1; } } else if(k!=='stDay'&&k!=='ovDay'&&k!=='stV'&&JSON.stringify(DR[k])!==JSON.stringify(A[k])) C[k]=DR[k]; });
+  save(C); flash('✅ '+LS('Impostazioni salvate','الإعدادات اتحفظت')); try{ navigator.vibrate&&navigator.vibrate([12,40,18]); }catch(e){} endSet();
+ }
+ function footSet(){ var f=document.querySelector('#bpPnSheet .pn-sheet-ft'); if(!f) return; var d=dirty(); if(!d) ASK=false;
+  f.classList.toggle('ask',ASK); f.innerHTML=ASK?'<p>'+LS('Hai modifiche non salvate.','عندك تعديلات لسه ما اتحفظتش.')+'</p><div><button type="button" class="pn-done" data-a="setsave">✔ '+LS('Salva','احفظ')+'</button><button type="button" class="pn-no" data-a="setdrop">'+LS('Non salvare','ما تحفظش')+'</button><button type="button" class="pn-no" data-a="setstay">'+LS('Continua','كمّل تعديل')+'</button></div>'
+   :'<button type="button" class="pn-done'+(d?'':' z')+'" data-a="setsave">'+(d?'✔ '+LS('Salva tutto','احفظ الكل'):LS('Chiudi','قفل'))+'</button>'; }
+ function drawSet(bot){
+  var box=$('bpPn'), e=$('bpPnSheet'); if(!box||!DR) return; if(!e){ e=document.createElement('div'); e.id='bpPnSheet'; e.className='pn-sheet on'; box.appendChild(e); }
+  var i=e.querySelector('.pn-sheet-in'), y=i?i.scrollTop:0; if(!i){ e.innerHTML='<div class="pn-sheet-in"><div class="pn-sheet-h"><button type="button" class="pn-back" data-a="setclose">'+LS('‹ Indietro','› رجوع')+'</button><b>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</b><button type="button" class="pn-x" data-a="setclose">✕</button></div><div class="pn-sheet-c"></div><div class="pn-sheet-ft"></div></div>'; i=e.querySelector('.pn-sheet-in'); }
+  var c=e.querySelector('.pn-sheet-c'); c.innerHTML=settingsHtml(DR); i.scrollTop=y; footSet();
+  if(bot){ var n=c.querySelectorAll(bot); n=n[n.length-1]; if(n) n.scrollIntoView({block:'center'}); }
+ }
+ function hints(){ var a=$('psH1'), b=$('psH2'), M=LS('min','دقيقة'); if(a) a.innerHTML=hint1(DR,M); if(b) b.innerHTML=hint2(DR); footSet(); }
+ function hint1(C,M){ return '💡 '+LS('Una pizza: ','بيتزا واحدة: ')+'<b>'+(C.benchPizza+C.ovenPizza)+' '+M+'</b> · '+LS('una famiglia: ','عائلية: ')+'<b>'+(C.benchFam+C.ovenFam)+' '+M+'</b>'; }
+ function hint2(C){ return '💡 '+LS('Consegna alle 20:00 con una pizza: si inizia alle ','توصيلة الساعة 20:00 فيها بيتزا: تبدأ الساعة ')+'<b><bdi>'+hm(1200-C.travel-C.readyBefore-C.margin-C.benchPizza-C.ovenPizza)+'</bdi></b>'; }
+ function settingsHtml(C){
   var today=new Date().getDay(), d=sDay(), DN=[['Dom','الأحد'],['Lun','الاتنين'],['Mar','التلات'],['Mer','الأربع'],['Gio','الخميس'],['Ven','الجمعة'],['Sab','السبت']], M=LS('min','دقيقة');
-  var staff=d===today?P.staff:(C.staff[d]||[]), ovens=d===today?(P.ovens||[]):((C.ovensL&&C.ovensL[d])||[]);
-  var s='<details class="pn-sec pn-set ps" id="'+(did||'bpPnSet')+'" data-noar="1"><summary>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</summary>';
+  var staff=C.staff[d]||[], ovens=(C.ovensL&&C.ovensL[d])||[];
+  var s='<details open class="pn-sec pn-set ps" id="bpPnSet" data-noar="1"><summary>⚙️ '+LS('Impostazioni piano','إعدادات الخطة')+'</summary>';
   s+='<div class="ps-d" role="tablist">'+[1,2,3,4,5,6,0].map(function(x){ return '<button type="button" role="tab" aria-selected="'+(x===d)+'" data-a="sday" data-i="'+x+'" class="'+(x===d?'on':'')+'"><b>'+LS(DN[x][0],DN[x][1])+'</b><small>'+(x===today?LS('oggi','النهارده'):((C.staff[x]||[]).length||'·'))+'</small></button>'; }).join('')+'</div>';
-  s+='<section><h4>👥 '+LS('Chi lavora','مين شغال')+'</h4><p>'+LS('Tocca cosa fa ognuno. Orario vuoto = tutto il giorno.','دوس على شغل كل واحد. من غير ميعاد = طول اليوم.')+'</p>';
+  s+='<section><h4>👥 '+LS('Chi lavora','مين شغال')+'</h4><p>'+LS('Tocca cosa fa ognuno. Orario vuoto = tutto il giorno.','دوس على شغل كل واحد. من غير ميعاد = طول اليوم.')+'</p>'+(d===today&&C.stDay?'<p class="ps-e">'+LS('Oggi hai cambiato le persone solo per oggi: questo è lo schema di ogni settimana.','النهارده إنت مغيّر الناس «للنهارده بس». ده الجدول الثابت بتاع كل أسبوع.')+'</p>':'');
   staff.forEach(function(p,i){
    s+='<div class="ps-p"><div class="ps-h"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'" aria-label="'+LS('Nome','الاسم')+'"><button type="button" class="pn-del" data-a="del" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-r">'+
-    ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>';
+    ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',forno:'🔥',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>';
    if((p.r||[]).indexOf('consegne')>=0){ var gs=(typeof window.__bpGiriState==='function')?window.__bpGiriState():null;
-    if(gs&&gs.slots){ s+='<select data-sd="'+i+'"><option value="">🛵 '+LS('Quale giro?','أنهي لفة؟')+'</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
+    if(gs&&gs.slots){ var au=!p.d&&slotOf(p,gs); s+='<select data-sd="'+i+'"><option value="">🛵 '+(au?LS('Giro: ','اللفّة: ')+esc(au.name)+LS(' (stesso nome)',' (نفس الاسم)'):LS('Quale giro?','أنهي لفة؟'))+'</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
    s+='</div>';
   });
   if(!staff.length) s+='<p class="ps-e">'+LS('Nessuno segnato per questo giorno.','مفيش حد متسجّل في اليوم ده.')+'</p>';
@@ -482,10 +516,10 @@
   s+='<button type="button" class="ps-a" data-a="ovadd">＋ '+LS('Aggiungi forno','زوّد فرن')+'</button><button type="button" class="ps-a ps-cp" data-a="copyw">📋 '+LS('Copia questo giorno su tutta la settimana','انسخ اليوم ده لباقي الأسبوع')+'</button></section>';
   s+='<section><h4>🍕 '+LS('Quanto ci vuole','بياخد وقت قد إيه')+'</h4><p>'+LS('In minuti. Il Piano calcola da qui quando iniziare.','بالدقايق. الخطة بتحسب منها إمتى تبدأ.')+'</p>'+
    num('benchPizza','🫓','Pizza sul banco','البيتزا على الرخامة',C)+num('ovenPizza','🔥','Pizza in forno','البيتزا في الفرن',C,.5)+num('benchFam','🫓','Famiglia sul banco','العائلية على الرخامة',C)+num('ovenFam','🔥','Famiglia in forno','العائلية في الفرن',C,.5)+num('panino','🥙','Panino o piadina','سندوتش أو بيادينا',C)+num('meat','🥩','Carne in più','لحمة زيادة',C)+num('paninoExtra','➕','Per ogni panino dopo il 4°','لكل سندوتش بعد الرابع',C)+num('fritti','🍟','Fritti','المقلي',C)+
-   '<div class="ps-x">💡 '+LS('Una pizza: ','بيتزا واحدة: ')+'<b>'+(C.benchPizza+C.ovenPizza)+' '+M+'</b> · '+LS('una famiglia: ','عائلية: ')+'<b>'+(C.benchFam+C.ovenFam)+' '+M+'</b></div></section>';
+   '<div class="ps-x" id="psH1">'+hint1(C,M)+'</div></section>';
   s+='<section><h4>⏱️ '+LS('Anticipo e strada','الاحتياطي والطريق')+'</h4>'+
    num('readyBefore','✅','Pronto prima dell’orario','يجهز قبل الميعاد بـ',C)+num('margin','🛟','Margine di sicurezza','احتياطي أمان',C)+num('travel','🛵','Strada per la consegna','طريق التوصيل',C)+num('rainExtra','🌧','In più se piove','زيادة لو بتمطر',C)+num('asap','⚡','«Subito» vuol dire tra','«حالًا» يعني بعد',C)+
-   '<div class="ps-x">💡 '+LS('Consegna alle 20:00 con una pizza: si inizia alle ','توصيلة الساعة 20:00 فيها بيتزا: تبدأ الساعة ')+'<b><bdi>'+hm(1200-C.travel-C.readyBefore-C.margin-C.benchPizza-C.ovenPizza)+'</bdi></b></div></section>';
+   '<div class="ps-x" id="psH2">'+hint2(C)+'</div></section>';
   s+='<section><h4>📦 '+LS('Quanto ci sta','السعة')+'</h4>'+num('q1','⏱️','Pizze ogni 15 min, 1 forno','بيتزا في الربع ساعة، بفرن واحد',C)+num('q2','⏱️','Pizze ogni 15 min, 2 forni','بيتزا في الربع ساعة، بفرنين',C,1,LS('con due persone alla pizza','لو فيه اتنين على البيتزا'))+num('ovenCap','🍕','Pizze in un forno','بيتزا في الفرن الواحد',C,1)+num('famPerOven','👨‍👩‍👧','Famiglia in un forno','عائلية في الفرن الواحد',C)+num('perDriver','🛵','Ordini per giro','أوردرات في اللفة',C,1,LS('di solito 2 o 3','المعتاد 2 أو 3'))+'</section>';
   s+='<button type="button" class="ps-a ps-rz" data-a="reset">↺ '+LS('Torna ai valori iniziali','رجّع الأرقام الأصلية')+'</button></details>';
   return s;
@@ -496,17 +530,18 @@
   bpW.txt(b,n); bpW.cn(b,'bpPnB'+(n?' hot':''));
  }
 
- function setStaff(fn){ var C=cfg(), d=sDay(); var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; save(C); paint(); }
- function setOvens(fn){ var C=cfg(), d=sDay(); var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; save(C); paint(); }
+ function setStaff(fn){ var C=DR, d=sDay(); if(!C) return; var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; }
+ function setOvens(fn){ var C=DR, d=sDay(); if(!C) return; var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; }
  function onClick(e){
   var t=e.target.closest('button'); if(!t) return; var a=t.getAttribute('data-a'); if(!a) return;
   var id=t.getAttribute('data-id');
   if(a==='close'){ closePn(); return; }
-  if(a==='gear'){ setOpen=true; SD=-1; paint(); return; }
+  if(a==='gear'){ openSet(); return; }
+  if(a==='setsave'){ saveSet(); return; } if(a==='setdrop'){ endSet(); return; } if(a==='setstay'){ ASK=false; footSet(); return; }
   if(a==='st'){ var inp=t.parentNode.querySelector('input'); inp.value=String(Math.max(0,Math.round(((parseFloat(String(inp.value).replace(',','.'))||0)+Number(t.getAttribute('data-d')))*10)/10)); try{ navigator.vibrate&&navigator.vibrate(6); }catch(z){} inp.dispatchEvent(new Event('change',{bubbles:true})); return; }
-  if(a==='sday'){ SD=+t.getAttribute('data-i'); if(SD===new Date().getDay()) SD=-1; paint(); return; }
-  if(a==='copyw'){ if(!confirm(LS('Copiare persone e forni di questo giorno su tutti gli altri?','تنسخ ناس وأفران اليوم ده لكل الأيام التانية؟'))) return; var C9=cfg(), d9=sDay(); if(!C9.ovensL) C9.ovensL={}; for(var q9=0;q9<7;q9++) if(q9!==d9){ C9.staff[q9]=JSON.parse(JSON.stringify(C9.staff[d9]||[])); C9.ovensL[q9]=JSON.parse(JSON.stringify(C9.ovensL[d9]||[])); } save(C9); flash('✅ '+LS('Copiato su tutta la settimana','اتنسخ لكل الأسبوع')); paint(); return; }
-  if(a==='setclose'){ setOpen=false; paint(); return; }
+  if(a==='sday'){ SD=+t.getAttribute('data-i'); if(SD===new Date().getDay()) SD=-1; drawSet(); return; }
+  if(a==='copyw'){ if(!confirm(LS('Copiare persone e forni di questo giorno su tutti gli altri?','تنسخ ناس وأفران اليوم ده لكل الأيام التانية؟'))) return; var C9=DR, d9=sDay(); if(!C9.ovensL) C9.ovensL={}; for(var q9=0;q9<7;q9++) if(q9!==d9){ C9.staff[q9]=JSON.parse(JSON.stringify(C9.staff[d9]||[])); C9.ovensL[q9]=JSON.parse(JSON.stringify(C9.ovensL[d9]||[])); } drawSet(); flash('📋 '+LS('Copiato: ora premi Salva','اتنسخ. دوس «احفظ الكل»')); return; }
+  if(a==='setclose'){ leaveSet(); return; }
   if(a==='help'){ try{ window.bpGuideOpen('piano'); }catch(er){} return; }
   if(a==='assign'){ assignGroup(t.getAttribute('data-s'),String(t.getAttribute('data-ids')||'').split(',').filter(Boolean).map(function(x){ return isNaN(+x)?x:+x; })); return; }
   if(a==='ovday'){ var C8=cfg(), n8=+t.getAttribute('data-n'); C8.ovDay=n8?{d:ymd(Date.now()),n:n8}:null; save(C8); OC=null; try{ navigator.vibrate&&navigator.vibrate(8); }catch(z){} paint(); return; }
@@ -514,24 +549,25 @@
   if(a==='go'){ try{ updateOrderStatus(isNaN(+id)?id:+id,'In preparazione'); }catch(er){ flash('Errore · خطأ',true); } setTimeout(paint,700); return; }
   if(a==='rdy'){ try{ updateOrderStatus(isNaN(+id)?id:+id,'Pronto'); }catch(er){ flash('Errore · خطأ',true); } setTimeout(paint,700); return; }
   if(a==='later'||a==='sooner'){ var sh=jget(SK,{}); sh[id]=(+sh[id]||0)+(a==='later'?5:-5); jset(SK,sh); paint(); return; }
-  if(a==='role'){ var i=+t.getAttribute('data-i'), r=t.getAttribute('data-r'); setStaff(function(L){ var x=L[i]; if(!x) return; var k=x.r.indexOf(r); if(k>=0) x.r.splice(k,1); else x.r.push(r); }); return; }
-  if(a==='del'){ var j=+t.getAttribute('data-i'); setStaff(function(L){ L.splice(j,1); }); return; }
-  if(a==='add'){ setStaff(function(L){ L.push({n:'Persona '+(L.length+1),r:[],d:'',from:'',to:''}); }); return; }
-  if(a==='ovadd'){ setOvens(function(L){ L.push({n:'Forno '+(L.length+1),from:'',to:''}); }); return; }
-  if(a==='ovdel'){ var jo=+t.getAttribute('data-i'); setOvens(function(L){ L.splice(jo,1); }); return; }
-  if(a==='reset'){ if(confirm(LS('Ripristinare tutti i valori del piano?','ترجّع كل الأرقام للأصل؟'))){ try{ localStorage.removeItem(CK); localStorage.removeItem(SK); }catch(er){} paint(); } return; }
+  if(a==='role'){ var i=+t.getAttribute('data-i'), r=t.getAttribute('data-r'); setStaff(function(L){ var x=L[i]; if(!x) return; var k=x.r.indexOf(r); if(k>=0) x.r.splice(k,1); else x.r.push(r); }); drawSet(); return; }
+  if(a==='del'){ var j=+t.getAttribute('data-i'); setStaff(function(L){ L.splice(j,1); }); drawSet(); return; }
+  if(a==='add'){ setStaff(function(L){ L.push({n:LS('Persona ','شخص ')+(L.length+1),r:[],d:'',from:'',to:''}); }); drawSet('[data-sn]'); return; }
+  if(a==='ovadd'){ setOvens(function(L){ L.push({n:'Forno '+(L.length+1),from:'',to:''}); }); drawSet('[data-ovf=n]'); return; }
+  if(a==='ovdel'){ var jo=+t.getAttribute('data-i'); setOvens(function(L){ L.splice(jo,1); }); drawSet(); return; }
+  if(a==='reset'){ if(confirm(LS('Ripristinare tutti i valori del piano?','ترجّع كل الأرقام للأصل؟'))){ var keep=DR; DR=blank(); DR.stDay=keep.stDay; DR.ovDay=keep.ovDay; DR.rain=keep.rain; drawSet(); } return; }
  }
  function onChange(e){
   var t=e.target; var k=t.getAttribute&&t.getAttribute('data-k');
-  if(k){ var C=cfg(), v=parseFloat(String(t.value).replace(',','.')); if(!isFinite(v)||v<0) v=C[k]; C[k]=v; save(C); paint(); return; }
+  if(!DR) return;
+  if(k){ var v=parseFloat(String(t.value).replace(',','.')); if(!isFinite(v)||v<0) v=DR[k]; DR[k]=v; t.value=String(v).replace('.',','); hints(); return; }
   var oi=t.getAttribute&&t.getAttribute('data-ovi');
-  if(oi!=null){ var of0=t.getAttribute('data-ovf'); if(of0==='n'||of0==='from'||of0==='to'){ setOvens(function(L){ if(L[+oi]) L[+oi][of0]= of0==='n'?String(t.value||'').slice(0,40):fixT(t.value); }); } return; }
+  if(oi!=null){ var of0=t.getAttribute('data-ovf'); if(of0==='n'||of0==='from'||of0==='to'){ setOvens(function(L){ if(L[+oi]) L[+oi][of0]= of0==='n'?String(t.value||'').slice(0,40):fixT(t.value); }); hints(); } return; }
   var ti=t.getAttribute&&t.getAttribute('data-sti');
-  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(tf0==='from'||tf0==='to'){ setStaff(function(L){ if(L[+ti]) L[+ti][tf0]=fixT(t.value); }); } return; }
+  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(tf0==='from'||tf0==='to'){ setStaff(function(L){ if(L[+ti]) L[+ti][tf0]=fixT(t.value); }); hints(); } return; }
   var sd=t.getAttribute&&t.getAttribute('data-sd');
-  if(sd!=null){ setStaff(function(L){ if(L[+sd]) L[+sd].d=String(t.value||''); }); return; }
+  if(sd!=null){ setStaff(function(L){ if(L[+sd]) L[+sd].d=String(t.value||''); }); hints(); return; }
   var sn=t.getAttribute&&t.getAttribute('data-sn');
-  if(sn!=null){ setStaff(function(L){ if(L[+sn]) L[+sn].n=String(t.value||'').slice(0,40); }); }
+  if(sn!=null){ setStaff(function(L){ if(L[+sn]) L[+sn].n=String(t.value||'').slice(0,40); }); hints(); }
  }
  function onInput(e){ /* i campi si salvano su "change": niente ridisegno mentre si scrive */ }
 
@@ -550,8 +586,11 @@
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',early); else early();
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
- window.__bpPnEsc=function(){ if(setOpen){ setOpen=false; paint(); } else if(openFlag){ closePn(); } };
+ window.__bpPnEsc=function(){ if(setOpen) leaveSet(); else if(openFlag){ closePn(); } };
  window.bpPiano={open:openPn,close:closePn,plan:buildPlan,cfg:cfg};
- window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; }};
+ window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; },openSet:function(){ openPn(true); },
+  roles:ROLES,hav:has,inWin:inWin,out:function(){ return outNow(cfg()); },slotOf:function(p){ return slotOf(p,giriState()); },
+  day:function(){ var C=cfg(); return {set:!!C.stDay,l:JSON.parse(JSON.stringify(staffAll(C,Date.now())))}; }, week:function(){ return cfg().staff; },
+  setDay:function(l){ var C=cfg(); C.stDay=l?{d:ymd(Date.now()),l:l}:null; save(C); if(openFlag) paint(); }};
 })();
 

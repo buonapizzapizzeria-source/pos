@@ -29,12 +29,16 @@
   ['الحساسية ومن غير جلوتين بيطلعوا فوق في «خلي بالك».','Allergie e senza glutine compaiono in alto in «Attenzione».']]],
  ['piano','🧭','#0f766e',0,'الخطة والفرن','Piano e forno','تبدأ إيه الأول عشان كله يطلع في وقته','Da cosa iniziare perché tutto esca in orario',[
   ['«ابدأ دلوقتي» فوق: اللي لازم يبدأ في اللحظة دي.','«Inizia adesso» in alto: quello che va iniziato in questo momento.'],
-  ['الفرن التاني بيتحسب لوحده في الأيام والساعة اللي إنت محددها في إعدادات الخطة.','Il secondo forno conta da solo nei giorni e nell’ora che hai scelto nelle impostazioni del piano.']]],
+  ['الفرن التاني بيتحسب لوحده في الأيام والساعة اللي إنت محددها في إعدادات الخطة.','Il secondo forno conta da solo nei giorni e nell’ora che hai scelto nelle impostazioni del piano.'],
+  ['👥 «مين شغال»: افتح أو اقفل كل واحد، ودوس على شغله (كاسا، بنك، فرن، كباب، توصيل). للنهارده بس.','👥 «Chi lavora»: accendi o spegni ogni persona e tocca cosa fa (cassa, banco, forno, kebab, consegne). Solo per oggi.'],
+  ['لما اللي بيوصّل يخرج، الخطة بتحسب على اللي فاضل جوه، وبتقولك لو أوردر هيتأخر وكام دقيقة.','Quando chi consegna esce, il piano conta solo chi resta dentro e avvisa se un ordine tarda e di quanto.'],
+  ['إعدادات الخطة: عدّل براحتك، ومفيش حاجة بتتسجل غير لما تدوس «احفظ الكل».','Impostazioni del piano: modifica con calma, si salva solo con «Salva tutto».']]],
  ['giro','🛵','#1a5fb4','orders','قفل الشنطة والجيرو','Chiudi la borsa e giro','من الشنطة لحد باب الزبون، وإنت اللي بتوزّع','Dalla borsa alla porta del cliente: distribuisci tu',[
   ['👜 على التوصيلة: علّم اللي جوه الشنطة، المشروبات بلون. «مقفولة وجاهزة» بتبلّغ باقي الأجهزة.','👜 sulla consegna: segna cosa c’è dentro, le bibite sono colorate. «Chiusa e pronta» avvisa gli altri dispositivi.'],
   ['زرار «الجيرو والخروج»: علّم على التوصيلات واختار مين ياخدها. مفيش توزيع لوحده.','Pulsante «Giro e uscite»: segna le consegne e scegli chi le porta. Niente assegnazioni automatiche.'],
   ['«رتّبهم بجوجل» بيرتب الطريق بمفتاحك، و«افتح على مابس» بيفتح المشوار كله.','«Ordina con Google» sistema il percorso con la tua chiave, «Apri su Maps» apre tutto il giro.'],
-  ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.']],
+  ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.'],
+  ['اللي في الطريق في جزء لوحده، والترتيب والمابس للي لسه جوه بس. لو زوّدت عن العدد المسموح بيسألك.','Le consegne in viaggio stanno a parte: ordine e Maps valgono solo per quelle ancora dentro. Se superi il massimo, chiede conferma.']],
   ['مفتاح جوجل محفوظ على كل جهاز لوحده: التطبيق وكروم كل واحد محتاج يتكتب فيه.','La chiave Google resta su ogni dispositivo: va inserita sia nell’app sia in Chrome.']],
  ['auto','🚗','#14602f',0,'وضع العربية والصوت','Modalità auto e voce','كارت واحد: اعمل ده دلوقتي','Una scheda sola: fai questo adesso',[
   ['الكارت الكبير بالأولوية: مسودة مكالمة، مكالمة فايتة، التوصيلة اللي معاك، وبعدها الجاية.','La scheda grande segue la priorità: bozza da telefonata, chiamata persa, consegna in corso, la prossima.'],
