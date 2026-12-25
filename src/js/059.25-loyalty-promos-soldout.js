@@ -466,7 +466,12 @@ function mkOv(id){
 }
 
 /* ---------- schermata: ingredienti esauriti ---------- */
-var tab = 'ing', pcat = null, pick = null;
+var tab = 'ing', pcat = null, pick = null, rare = false;
+/* b38.514: شكل البرنامج الجديد، صور، ولغتين */
+function L(a, b){ return window.bpL ? bpL(a, b) : a; }
+function PH(n, m){ var h = ''; try{ h = (m && window.bpPicM ? bpPicM(n) : '') || (window.bpPic ? bpPic(n) : ''); }catch(e){} return '<span class="ph">' + (h || '<i>' + X(String(n).trim().charAt(0).toUpperCase()) + '</i>') + '</span>'; }
+function RW(of, attrs, n, sub, m){ return '<button type="button" class="' + (of ? 'off' : '') + '" aria-pressed="' + of + '" ' + attrs + '>' + PH(n, m) + '<span class="tx"><b><bdi>' + X(n) + '</bdi></b><small>' + (of ? L('Finito', 'خلص') : sub || '') + '</small></span><s></s></button>'; }
+var NOING = /^(ben cott[ao]|poco cott[ao]|tagliat[ao]|\d+ pezzi|(panino|piadina|pizza|menu|impasto|bibita)\b.*)$/i;
 function menuCats(){ var seen = {}, a = []; (allMenu || []).forEach(function(p){ var c = p.category; if(c && !seen[c]){ seen[c] = 1; a.push(c); } }); try{ a = bpSortCats(a); }catch(e){} return a; }
 function defCat(){ var a = menuCats(); for(var i = 0; i < a.length; i++){ if(/fritt|bevand|bibit|contorn|dolc|birr|vin|acqua|antipast|snack/i.test(a[i])) return a[i]; } return 'Tutti'; }
 function nProd(){ return Object.keys(OFF).filter(function(k){ return k.indexOf('p:') === 0; }).length; }
@@ -474,12 +479,12 @@ function drawPick(){
  var p = findProd(pick), box = $('#bp58Pick'); if(!p){ pick = null; return; }
  var pkk = pk(p.name), of = !!OFF[pkk], ings = parseIngredients(p.description);
  box.innerHTML = '<div class="bp58-pop"><div class="bp58-phead"><div class="bp58-ptitle">' + X(p.name) + '</div><button type="button" class="bp58-back" data-pback>✕</button></div>' +
- '<button type="button" class="bp58-whole' + (of ? ' off' : '') + '" data-pk="' + X(pkk) + '" data-n="' + X(p.name) + '">' + (of ? '✅ Riattiva «' + X(p.name) + '»' : '🚫 Tutto «' + X(p.name) + '» è esaurito') + '</button>' +
- (ings.length ? '<div class="bp58-sec">Oppure solo un ingrediente (tocca, puoi sceglierne più di uno):</div><div class="bp58-grid bp58-pgrid">' + ings.map(function(i){
+ '<button type="button" class="bp58-whole' + (of ? ' off' : '') + '" data-pk="' + X(pkk) + '" data-n="' + X(p.name) + '">' + (of ? L('Rimettilo disponibile', 'رجّعه متاح') : L('È finito tutto', 'خلص كله')) + '</button>' +
+ (ings.length ? '<div class="bp58-sec">' + L('Oppure manca solo un ingrediente', 'أو ناقص مكوّن واحد بس') + '</div><div class="bp58-grid bp58-pgrid">' + ings.map(function(i){
  var k = canon(i), io = !!OFF[k];
- return '<button type="button" class="' + (io ? 'off' : '') + '" data-k="' + X(k) + '">' + (io ? '⛔ ' : '✅ ') + X(cap(i)) + '</button>';
+ return RW(io, 'data-k="' + X(k) + '"', cap(i));
  }).join('') + '</div>' : '') +
- '<button type="button" class="bp58-done" data-pback>✔ Fatto</button></div>';
+ '<button type="button" class="bp58-done" data-pback>' + L('Fatto', 'تمام') + '</button></div>';
 }
 function drawSheet(){
  var o = $('#bp58Sheet'); if(!o || !o.classList.contains('on')) return;
@@ -488,18 +493,19 @@ function drawSheet(){
  var qEl = $('#bp58Q'), q = qEl ? canon(qEl.value) : '';
  var offs = offList(), np = nProd(), ni = offs.length - np;
  $('#bp58OffChips').innerHTML = offs.length
- ? offs.map(function(x){ return '<button type="button" class="bp58-chip" data-k="' + X(x.k) + '">' + (x.k.indexOf('p:') === 0 ? '🚫 ' : '⛔ ') + X(x.n) + ' ✕</button>'; }).join('')
- : '<span class="bp58-note">Niente di esaurito. 🎉</span>';
- $('#bp58Tabs').innerHTML = '<button type="button" data-tab="ing"' + (tab === 'ing' ? ' class="on"' : '') + '>🧂 Ingredienti' + (ni ? ' (' + ni + ')' : '') + '</button>' +
- '<button type="button" data-tab="prod"' + (tab === 'prod' ? ' class="on"' : '') + '>🍟🥤 Prodotti e altro' + (np ? ' (' + np + ')' : '') + '</button>';
- var inp = $('#bp58New'); if(inp) inp.placeholder = tab === 'ing' ? '➕ Aggiungi ingrediente non in lista...' : '➕ Aggiungi altro (es. Calamari)...';
- $('#bp58Note').textContent = tab === 'ing' ? 'Tocca un ingrediente per segnarlo esaurito. Ogni ordine che lo contiene ti avvisa prima di procedere.' : 'Fritti, bibite, dolci o qualsiasi altro prodotto: tocca per segnarlo esaurito. Se un ordine lo contiene ti avvisa prima di procedere.';
+ ? '<div class="now"><h3><b>' + offs.length + '</b> ' + L(offs.length > 1 ? 'cose finite adesso' : 'cosa finita adesso', 'حاجة خلصانة دلوقتي') + '<button type="button" class="hp" data-all>' + L('Riattiva tutti', 'رجّع الكل') + '</button></h3><div>' + offs.map(function(x){ return '<button type="button" class="bp58-chip" data-k="' + X(x.k) + '">' + PH(x.n, x.k.indexOf('p:') === 0) + '<bdi>' + X(x.n) + '</bdi><u>✕</u></button>'; }).join('') + '</div></div>'
+ : '<div class="now ok">✓ ' + L('C’è tutto, non manca niente', 'كله موجود، مفيش حاجة ناقصة') + '</div>';
+ o.setAttribute('data-noar', '1'); sh.dir = L('ltr', 'rtl'); $('#bp58Ti').textContent = L('Esauriti', 'خلص من عندنا'); $('#bp58Q').placeholder = L('Cerca', 'دوّر'); $('.bp58-add [data-add]', o).textContent = L('Aggiungi', 'ضيف');
+ $('#bp58Tabs').innerHTML = '<button type="button" data-tab="ing"' + (tab === 'ing' ? ' class="on"' : '') + '>' + L('Ingredienti', 'المكونات') + (ni ? ' <b>' + ni + '</b>' : '') + '</button>' +
+ '<button type="button" data-tab="prod"' + (tab === 'prod' ? ' class="on"' : '') + '>' + L('Prodotti', 'الأصناف') + (np ? ' <b>' + np + '</b>' : '') + '</button>';
+ var inp = $('#bp58New'); if(inp) inp.placeholder = L('Non è in lista? Scrivilo', 'مش في القايمة؟ اكتبه');
+ $('#bp58Note').textContent = L('Tocca quello che è finito: ti avviso se qualcuno lo ordina.', 'دوس على اللي خلص، وهنبّهك لو حد طلبه.');
  var cats = $('#bp58Cats');
  if(tab === 'prod'){
  var all = menuCats(); if(!pcat) pcat = defCat();
  cats.style.display = 'flex';
- cats.innerHTML = ['Tutti'].concat(all).map(function(c){ return '<button type="button" data-cat="' + X(c) + '"' + (c === pcat ? ' class="on"' : '') + '>' + X(c) + '</button>'; }).join('');
- $('#bp58Sec2').textContent = 'Prodotti del menu';
+ cats.innerHTML = ['Tutti'].concat(all).map(function(c){ return '<button type="button" data-cat="' + X(c) + '"' + (c === pcat ? ' class="on"' : '') + '>' + (c === 'Tutti' ? L('Tutti', 'الكل') : X(c)) + '</button>'; }).join('');
+ $('#bp58Sec2').textContent = '';
  var seen = {}, items = (allMenu || []).filter(function(p){
  var c = canon(p.name); if(!c || seen[c]) return false; seen[c] = 1;
  return (pcat === 'Tutti' || p.category === pcat) && (!q || c.indexOf(q) >= 0);
@@ -507,35 +513,33 @@ function drawSheet(){
  $('#bp58List').innerHTML = items.length ? items.map(function(p){
  var k = pk(p.name), of = !!OFF[k];
  var pings = parseIngredients(p.description), hasIng = !of && pings.length > 0, nOffI = pings.filter(function(i){ return OFF[canon(i)]; }).length;
- return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '" data-n="' + X(p.name) + '"' + (hasIng ? ' data-pick="' + X(p.name) + '"' : '') + '>' + (of ? '🚫 ' : '✅ ') + X(p.name) + (hasIng ? '<small>' + (nOffI ? '⛔ ' + nOffI + ' ingrediente esaurito' : '👆 tocca per scegliere') + '</small>' : '') + '</button>';
- }).join('') : '<span class="bp58-note">Nessun prodotto. Scrivilo qui sotto e premi Aggiungi.</span>';
+ return RW(of, 'data-k="' + X(k) + '" data-n="' + X(p.name) + '"' + (hasIng ? ' data-pick="' + X(p.name) + '"' : ''), p.name, nOffI ? nOffI + ' ' + L(nOffI > 1 ? 'ingredienti finiti' : 'ingrediente finito', 'مكوّن خلصان') : '', 1);
+ }).join('') : '<span class="bp58-note">' + L('Nessun prodotto. Scrivilo qui sotto.', 'مفيش صنف. اكتبه تحت.') + '</span>';
  } else {
  cats.style.display = 'none';
  var map = allIngs();
- $('#bp58Sec2').textContent = 'Tutti gli ingredienti';
+ $('#bp58Sec2').textContent = '';
  var keys = Object.keys(map).filter(function(k){ return !q || k.indexOf(q) >= 0; }).sort(function(a, b){
  return ((OFF[b] ? 1 : 0) - (OFF[a] ? 1 : 0)) || (map[b].c - map[a].c) || map[a].n.localeCompare(map[b].n);
  });
- $('#bp58List').innerHTML = keys.map(function(k){
- var of = !!OFF[k];
- return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '">' + (of ? '⛔ ' : '✅ ') + X(map[k].n) + (map[k].c ? '<small>🍕 ' + map[k].c + '</small>' : '') + '</button>';
- }).join('');
+ var RR = function(k){ var c = map[k].c; return RW(!!OFF[k], 'data-k="' + X(k) + '"', map[k].n, c ? L('in ' + c + (c > 1 ? ' piatti' : ' piatto'), 'في ' + c + ' صنف') : ''); }, A = keys.filter(function(k){ return OFF[k] || (map[k].c > 1 && !NOING.test(map[k].n)) || q; }), B = keys.filter(function(k){ return A.indexOf(k) < 0; }).sort(function(a, b){ return (NOING.test(map[a].n) ? 1 : 0) - (NOING.test(map[b].n) ? 1 : 0) || map[a].n.localeCompare(map[b].n); });
+ $('#bp58List').innerHTML = A.map(RR).join('') + (B.length ? '<button type="button" class="mo" data-rare aria-expanded="' + rare + '">' + (rare ? '▴ ' : '▾ ') + L('Usati poco', 'بيستعملوا قليل') + ' · ' + B.length + '</button>' + (rare ? B.map(RR).join('') : '') : '');
  }
- $('#bp58Sync').textContent = shared ? 'Salvato su Supabase: vale per tutti i dispositivi.' : 'Salvato solo su questo dispositivo.';
+ $('#bp58Sync').textContent = shared ? L('Vale su tutti i dispositivi.', 'بيبان على كل الأجهزة.') : L('Solo su questo dispositivo: manca la rete.', 'على الجهاز ده بس: مفيش نت.');
 }
 function openSheet(){
  var o = mkOv('bp58Sheet');
  if(!o.firstChild){
- o.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Esauriti</b><button type="button" data-x>✕</button></div>' +
- '<div class="bp58-sec">Esauriti adesso</div><div id="bp58OffChips" class="bp58-chips"></div>' +
+ o.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b id="bp58Ti"></b><button type="button" data-x aria-label="Chiudi">✕</button></div>' +
+ '<div id="bp58OffChips" class="bp58-chips"></div>' +
  '<div id="bp58Pick"></div>' +
- '<div id="bp58Tabs" class="bp58-tabs hp"></div><div id="bp58Note" class="bp58-note hp"></div>' +
- '<div id="bp58Cats" class="bp58-cats hp"></div>' +
- '<input id="bp58Q" class="hp" type="search" placeholder="🔍 Cerca..." autocomplete="off">' +
- '<div id="bp58Sec2" class="bp58-sec hp">Tutti gli ingredienti</div><div id="bp58List" class="bp58-grid hp"></div>' +
+ '<div id="bp58Tabs" class="bp58-tabs hp"></div>' +
+ '<input id="bp58Q" class="hp" type="search" autocomplete="off">' +
+ '<div id="bp58Cats" class="bp58-cats hp"></div><div id="bp58Note" class="bp58-note hp"></div>' +
+ '<div id="bp58Sec2" class="bp58-sec hp"></div><div id="bp58List" class="bp58-grid hp"></div>' +
  '<div class="bp58-add hp"><input id="bp58New" type="text" placeholder="➕ Aggiungi ingrediente non in lista..." autocomplete="off"><button type="button" data-add>Aggiungi</button></div>' +
  '<div id="bp58Sync" class="bp58-note hp"></div>' +
- '<button type="button" class="secondary hp" data-all>🔄 Riattiva tutti</button></div>';
+ '</div>';
  $('#bp58Q', o).oninput = drawSheet;
  o.onclick = function(e){
  var b = e.target.closest('button');
@@ -550,11 +554,12 @@ function openSheet(){
  return;
  }
  if(b.hasAttribute('data-pick')){ pick = b.getAttribute('data-pick'); drawSheet(); return; }
+ if(b.hasAttribute('data-rare')){ rare = !rare; drawSheet(); return; }
  if(b.hasAttribute('data-tab')){ pick = null; tab = b.getAttribute('data-tab'); var qq = $('#bp58Q', o); if(qq) qq.value = ''; drawSheet(); return; }
  if(b.hasAttribute('data-cat')){ pcat = b.getAttribute('data-cat'); drawSheet(); return; }
  if(b.hasAttribute('data-all')){
- var isP = tab === 'prod', ks = Object.keys(OFF).filter(function(k){ return (k.indexOf('p:') === 0) === isP; });
- if(ks.length && confirm(isP ? 'Segnare tutti i prodotti come disponibili?' : 'Segnare tutti gli ingredienti come disponibili?')){ ks.forEach(function(k){ delete OFF[k]; }); push(); refreshAll(); }
+ var ks = Object.keys(OFF);
+ if(ks.length && confirm(L('Segnare tutto come disponibile?', 'ترجّع كل حاجة متاحة؟'))){ ks.forEach(function(k){ delete OFF[k]; }); push(); refreshAll(); }
  return;
  }
  if(b.hasAttribute('data-add')){

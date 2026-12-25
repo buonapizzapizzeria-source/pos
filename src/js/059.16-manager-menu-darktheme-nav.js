@@ -152,7 +152,7 @@
  function vib(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
 
  /* ---------- 1) NAVIGAZIONE A ICONE ---------- */
- var NAV = [['new','🛒','Nuovo'],['orders','📋','Ordini'],['kitchen','<img class="bp-chef" alt="" src="'+BP_IMG.chef+'">','Cucina'],['pizzaiolo','<img class="bp-chef" alt="" src="'+BP_IMG.pizzaiolo+'">','Pizzaiolo'],['plan','🧭','Piano'],['turni','🤝','Consegne'],['cassa','💰','Cassa'],['menu','🍕','Menu'],['all','🕒','Storico'],['credit','💳','Da pagare'],['drivers','🛵','Autisti'],['calls','📞','Chiamate'],['purchases','🧾','Acquisti'],['inventory','📦','Scorte'],['loyalty','👑','Clienti'],['analytics','📊','Report'],['settings','⚙️','Impostazioni']];
+ var NAV = [['new','🛒','Nuovo'],['orders','📋','Ordini'],['kitchen','<img class="bp-chef" alt="" src="'+BP_IMG.chef+'">','Cucina'],['pizzaiolo','<img class="bp-chef" alt="" src="'+BP_IMG.pizzaiolo+'">','Pizzaiolo'],['plan','🧭','Piano'],['turni','🤝','Consegne'],['cassa','💰','Cassa'],['menu','🍕','Menu'],['all','🕒','Storico'],['credit','💳','Da pagare'],['drivers','🛵','Autisti'],['calls','📞','Chiamate'],['purchases','🧾','Acquisti'],['inventory','📦','Scorte'],['loyalty','📒','Rubrica'],['analytics','📊','Report'],['settings','⚙️','Impostazioni']];
  var PRIMARY = {'new':1,'orders':1,'kitchen':1,'pizzaiolo':1,'plan':1};
  var nav = document.createElement('nav'); nav.id = 'bpNav'; nav.className = 'no-print hidden';
  var more = document.createElement('div'); more.id = 'bpMore'; more.className = 'hidden no-print';
@@ -171,14 +171,15 @@
  if(!vis){ more.classList.add('hidden'); return; }
  var h = $('header'); if(h){ var v = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; if(document.documentElement.style.getPropertyValue('--bp-hdr') !== v) document.documentElement.style.setProperty('--bp-hdr', v); }
  var act = $('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- var main = '', sheet = '', secCount = 0, secActive = false;
+ var main = '', sheet = '', secCount = 0, secActive = false, __A = {};
  NAV.forEach(function(n){
  var b = $('.tabs [data-tab="' + n[0] + '"]'); if(!b || b.classList.contains('hidden')) return;
  var bd = badge(n[0]); bd = bd[0] > 0 ? bd : null;
  var on = cur === n[0], sec = !PRIMARY[n[0]];
  main += item(n, on, sec, bd);
- if(sec){ secCount++; if(on) secActive = true; sheet += item(n, on, false, bd); }
+ if(sec){ secCount++; if(on) secActive = true; __A[n[0]] = [on, bd, n[2]]; sheet += item(n, on, false, bd); }
  });
+ if(window.bpMoreHtml) sheet = window.bpMoreHtml(__A); else sheet = '<div class="sheet">' + sheet + '</div>'; /* b38.514 */
  var moreBtn = '<button type="button" class="bpn-more' + (secActive ? ' on' : '') + '" data-more="1" title="Altro"><span class="i">☰</span><span class="l">Altro</span></button>';
  var sig = main + moreBtn + secCount + sheet;
  if(sig === navSig) return;
@@ -188,7 +189,7 @@
  navSig = sig;
  nav.classList.toggle('nosec', !secCount);
  nav.innerHTML = main + moreBtn;
- more.innerHTML = '<div class="sheet">' + sheet + '</div>';
+ more.innerHTML = sheet;
  }
  nav.onclick = function(e){
  window.__bpNavTapAt = Date.now();
