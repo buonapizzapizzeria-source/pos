@@ -21,6 +21,7 @@
   h += '<div class="pk-l">' + R.map(function(r){ var on = ok || S.t[r.k]; return '<button type="button" class="pk-r ' + r.c + (on ? ' on' : '') + '" data-os-a="pk-t" data-v="' + r.k + '" aria-pressed="' + !!on + '"><i>' + (on ? '✓' : '') + '</i><b>' + r.q + '</b><span><strong>' + r.i + ' ' + bd(r.t) + '</strong>' + (r.s ? '<small>' + r.s + '</small>' : '') + (r.m ? '<small class="m">' + r.m + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
   if(R.Z.note) h += '<div class="pk-n">📝 ' + bd(R.Z.note) + '</div>'; var rs = ''; if(k === 'd') try{ rs = bpRestoTx(o); }catch(e){} if(rs) h += '<div class="pk-n g">💶 ' + rs + '</div>';
   var o0 = ok ? [] : open0(o); if(o0.length) h += '<div class="pk-n w">' + o0.join(' ') + ' ' + L('non ancora segnato come finito in cucina', 'لسه ما اتعلّمش إنه خلص في المطبخ') + '</div>';
+  if(W.bpFotoBox && s !== 'Completato') h += bpFotoBox.packH(o, ok); /* b38.538 */
   if(!ok) h += '<button type="button" class="go pk-go" data-os-a="pk-ok"' + (S.b ? ' disabled' : '') + '>✅ ' + L('Chiusa e pronta', 'مقفولة وجاهزة') + (tk && tk < R.length ? ' <small>(' + tk + '/' + R.length + ')</small>' : '') + '</button>';
   else {
    h += '<div class="pk-d">✅ ' + (k === 'd' ? L('Pronta per uscire', 'جاهزة تخرج') : L('Pronta per il cliente', 'جاهزة للزبون')) + '</div>';
@@ -43,7 +44,7 @@
  function open(i){
   var o = by(i); if(!o || !W.bpOrdSheet || !W.bpGruppo) return; if(S.id !== o.id){ S.id = o.id; S.t = {}; } S.b = 0; V = {v: 'x', html: html, tap: function(a, v){
    if(String(a).slice(0, 3) !== 'pk-') return false; var q = by(S.id); if(!q) return; if(a === 'pk-t'){ if(bpBag.ok(q.id)) return; S.t[v] = !S.t[v]; bz(); return draw(); }
-   if(a === 'pk-ok') return void close(q); if(a === 'pk-no') return void reopen(q); if(a === 'pk-w') return void Promise.resolve(bpGiro2.give(q.id, v)).then(draw);
+   if(a === 'pk-fo') return void bpFotoBox.shoot(o.id); if(a === 'pk-fv') return void bpFotoBox.open(o.id); if(a === 'pk-ok') return void close(q); if(a === 'pk-no') return void reopen(q); if(a === 'pk-w') return void Promise.resolve(bpGiro2.give(q.id, v)).then(draw);
   }}; bpOrdSheet.push(V);
  }
  /* شنطة اتقفلت على جهاز تاني */

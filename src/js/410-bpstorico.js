@@ -163,6 +163,7 @@
    b += '<div class="tg">' + (ann ? [W1, call, rp, cu, pr, rc] : done ? [W1, rt, rc, vo, cu, rp, pr, call] : [W1, call, nav, vo, ed, pr, cu, rc, tr]).join('') + '</div>';
    if(!ph) b += '<p class="mu">' + L('Senza numero: WhatsApp, voto e scheda cliente non sono disponibili.', 'الأوردر من غير رقم تليفون، فمفيش واتساب ولا تقييم ولا ملف زبون.') + '</p>';
   }
+  if(S && !ann && W.bpFotoBox && (!done || bpFotoBox.shots(o.id).length)) b += line('foto', '📸', L('Foto prima di chiudere', 'صورة قبل القفل'), bpFotoBox.shots(o.id).length ? '✓ ' + L('c’è', 'موجودة') : L('scatta o guarda', 'صوّر أو شوف'));
   if(S && W.bpOrdX) b += bpOrdX(o); if(W.bpDoor) b += bpDoor.line(o);
   b += '<div class="cd"><h4>' + L('Cosa ha ordinato', 'طلب إيه') + '<span>' + eur(o.total) + '</span></h4>' + (it.length ? it.map(function(i){ var p; try{ p = splitProductAndMods(clean(i.product_name)); }catch(e){ p = {baseName: i.product_name, mods: []}; } return '<div class="it"><b>' + (Number(i.quantity) || 1) + '×</b>' + pm(p.baseName) + '<span>' + bd(p.baseName) + (/^(maxi|baby)$/i.test(i.size || '') ? ' <em>' + esc(i.size) + '</em>' : '') + ((p.mods || []).length ? '<small>' + bd(p.mods.join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') : '<p class="mu">' + L('Nessun articolo caricato', 'الأصناف مش محمّلة') + '</p>') + (nt ? '<p class="nt">📝 ' + bd(nt) + '</p>' : '') + (o.address ? '<p class="nt">📍 ' + bd(o.address) + '</p>' : '') + '</div>';
   b += (S && !ann ? line('pay', PI[payk(o)], pn(payk(o)) + (paid(o) ? ' · ' + L('pagato', 'مدفوع') : ''), k === 'd' && W.bpResto && !done && bpResto(o) ? bpRestoTx(o) : L('Cambia il pagamento', 'غيّر طريقة الدفع')) : '');
@@ -253,6 +254,7 @@
   if(a === 'pay' || a === 'st' || a === 'rate') return open({v: a, id: o.id});
   if(a === 'cust') return open({v: 'cust', phone: o.phone, name: o.customer_name});
   if(a === 'wa') return W.bpWaCompose && bpWaCompose({phone: o.phone, name: o.customer_name || '', orderId: o.id});
+  if(a === 'foto') return bpFotoBox.open(o.id);
   if(a === 'rec') return bpCc.open({order: o, source: 'pos_manual'});
   if(a === 'vou') return bpBuono.open({phone: o.phone || '', name: o.customer_name || '', order_id: o.id, complaint_id: RC[o.id] ? RC[o.id].id : null, live: st(o) !== 'Completato' && st(o) !== 'Annullato'});
   if(a === 'trk') return sendTrackingLink(o);

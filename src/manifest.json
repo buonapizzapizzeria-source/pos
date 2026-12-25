@@ -3100,7 +3100,8 @@
     "css/457-bpallergenicss.css",
     "css/459-bpcarvocecss.css",
     "css/486-bpinsiemecss.css",
-    "css/490-bpfrigocss.css"
+    "css/490-bpfrigocss.css",
+    "css/491-bpfotoboxcss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3261,6 +3262,7 @@
     "js/488-bpsuono.js",
     "js/489-bpfreddo.js",
     "js/490-bpfrigo.js",
+    "js/491-bpfotobox.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],
