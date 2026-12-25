@@ -381,7 +381,7 @@ async function push(){
  S(drawSheet);
 }
 function isOff(name){ return !!OFF[canon(name)]; }
-window.bpProdIsOff = function(n){ return !!prodOffHit(n); }; window.bpIngIsOff = isOff; window.bpOff = {own: function(n){ return !!OFF[pk(n)]; }, set: setProd, open: openSheet}; /* b38.478 */ /* b38.54: usato dal cambio ingrediente gratuito */
+window.bpProdIsOff = function(n){ return !!prodOffHit(n); }; window.bpIngIsOff = isOff; window.bpOff = {own: function(n){ return !!OFF[pk(n)]; }, set: setProd, ing: setOff, open: openSheet}; /* b38.478 */ /* b38.54: usato dal cambio ingrediente gratuito */
 function offList(){ return Object.keys(OFF).map(function(k){ return {k: k, n: OFF[k].n}; }).sort(function(a, b){ return a.n.localeCompare(b.n); }); }
 function setOff(name, val){
  var k = canon(name); if(!k) return false;
