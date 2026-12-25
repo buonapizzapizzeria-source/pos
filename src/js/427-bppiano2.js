@@ -66,7 +66,7 @@
  }
  /* b38.493: كام فرن شغال دلوقتي، وتغيير «النهارده بس» بدوسة */
  function today(P){
-  var C = P.C, d = new Date().getDay(), l = (C.ovensL && C.ovensL[d]) || [], nx = l.filter(function(o){ return o.from; })[0], now = P.ovNow, ov = C.ovDay ? C.ovDay.n : 0, cv = X.can() || W.BP_ROLE === 'manager' || W.BP_ROLE === 'cashier';
+  var C = P.C, d = new Date().getDay(), l = X.ovens ? X.ovens() : (C.ovensL && C.ovensL[d]) || [], nx = l.filter(function(o){ return o.from; })[0], now = P.ovNow, ov = C.ovDay ? C.ovDay.n : 0, cv = X.can() || W.BP_ROLE === 'manager' || W.BP_ROLE === 'cashier';
   function b(n, t){ return '<button type="button" data-a="ovday" data-n="' + n + '" aria-pressed="' + (ov === n) + '" class="' + (ov === n ? 'on' : '') + '">' + t + '</button>'; }
   return '<section class="sc od"><h3>🔥 ' + (now === 1 ? L('1 forno acceso', 'فرن واحد شغال') : now === 2 ? L('2 forni accesi', 'فرنين شغالين') : now ? now + ' ' + L('forni accesi', 'أفران شغالة') : L('Forni spenti', 'الأفران مطفية')) + '<b>' + P.cap15 + ' 🍕 / 15′</b></h3><p class="os">' + (ov ? L('Cambiato solo per oggi.', 'متغيّر للنهارده بس.') : nx && now < l.length ? L('Il secondo si accende alle ', 'التاني يشتغل الساعة ') + '<bdi>' + E(nx.from) + '</bdi>' : L('Come da orario dei forni.', 'زي جدول الأفران.')) + '</p>' + (P.alone ? '<p class="nt">' + L('Due forni ma una sola persona alla pizza: la capacità resta quella di uno.', 'فرنين بس واحد بس على البيتزا: السعة زي فرن واحد.') + '</p>' : '') + (cv ? '<div class="od-b">' + b(0, L('Da orario', 'زي الجدول')) + b(1, L('Oggi 1', 'النهارده واحد')) + b(2, L('Oggi 2', 'النهارده اتنين')) + '</div>' : '') + '</section>';
  }

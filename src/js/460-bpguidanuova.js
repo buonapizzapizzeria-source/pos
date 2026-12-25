@@ -31,7 +31,7 @@
   ['«ابدأ دلوقتي» فوق: اللي لازم يبدأ في اللحظة دي.','«Inizia adesso» in alto: quello che va iniziato in questo momento.'],
   ['الفرن التاني بيتحسب لوحده في الأيام والساعة اللي إنت محددها في إعدادات الخطة.','Il secondo forno conta da solo nei giorni e nell’ora che hai scelto nelle impostazioni del piano.'],
   ['👥 «مين شغال»: افتح أو اقفل كل واحد، ودوس على شغله (كاسا، بنك، فرن، كباب، توصيل). للنهارده بس.','👥 «Chi lavora»: accendi o spegni ogni persona e tocca cosa fa (cassa, banco, forno, kebab, consegne). Solo per oggi.'],
-  ['دوس على الاسم: وقت تاني بعد الراحة، وشغله يروح لمين لما ما يبقاش موجود.','Tocca il nome: secondo orario dopo la pausa e chi fa il suo lavoro quando non c’è.'],
+  ['دوس على الاسم: وقت تاني بعد الراحة، بييجي أنهي أيام، وشغله يروح لمين لما ما يبقاش موجود. اللي شغله الفرن بس بيشغّل الفرن التاني.','Tocca il nome: secondo orario dopo la pausa, i giorni in cui viene e chi fa il suo lavoro quando non c’è. Chi fa solo il forno accende il secondo forno.'],
   ['«قول للزبون» فوق زراير السلة: أول ميعاد يلحق فعلاً. ولو أوردر هيتأخر، «بلّغ الزبون» بتجهّز الرسالة وبتغيّر الميعاد.','«Di’ al cliente» sopra i tasti del carrello: il primo orario possibile davvero. Se un ordine tarda, «Avvisa il cliente» prepara il messaggio e cambia l’orario.'],
   ['لما اللي بيوصّل يخرج، الخطة بتحسب على اللي فاضل جوه، وبتقولك لو أوردر هيتأخر وكام دقيقة.','Quando chi consegna esce, il piano conta solo chi resta dentro e avvisa se un ordine tarda e di quanto.'],
   ['إعدادات الخطة: عدّل براحتك، ومفيش حاجة بتتسجل غير لما تدوس «احفظ الكل».','Impostazioni del piano: modifica con calma, si salva solo con «Salva tutto».']]],
@@ -40,7 +40,8 @@
   ['زرار «الجيرو والخروج»: علّم على التوصيلات واختار مين ياخدها. مفيش توزيع لوحده.','Pulsante «Giro e uscite»: segna le consegne e scegli chi le porta. Niente assegnazioni automatiche.'],
   ['«رتّبهم بجوجل» بيرتب الطريق بمفتاحك، و«افتح على مابس» بيفتح المشوار كله.','«Ordina con Google» sistema il percorso con la tua chiave, «Apri su Maps» apre tutto il giro.'],
   ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.'],
-  ['اللي في الطريق في جزء لوحده، والترتيب والمابس للي لسه جوه بس. لو زوّدت عن العدد المسموح بيسألك.','Le consegne in viaggio stanno a parte: ordine e Maps valgono solo per quelle ancora dentro. Se superi il massimo, chiede conferma.']],
+  ['اللي في الطريق في جزء لوحده، والترتيب والمابس للي لسه جوه بس. لو زوّدت عن العدد المسموح بيسألك.','Le consegne in viaggio stanno a parte: ordine e Maps valgono solo per quelle ancora dentro. Se superi il massimo, chiede conferma.'],
+  ['📋 «رحلات النهارده»: كل خروجة برقمها، خرج إمتى وآخر تسليم إمتى. بتتسجل لوحدها.','📋 «Giri di oggi»: ogni uscita col suo numero, ora di partenza e ultima consegna. Si segna da solo.']],
   ['مفتاح جوجل محفوظ على كل جهاز لوحده: التطبيق وكروم كل واحد محتاج يتكتب فيه.','La chiave Google resta su ogni dispositivo: va inserita sia nell’app sia in Chrome.']],
  ['auto','🚗','#14602f',0,'وضع العربية والصوت','Modalità auto e voce','كارت واحد: اعمل ده دلوقتي','Una scheda sola: fai questo adesso',[
   ['الكارت الكبير بالأولوية: مسودة مكالمة، مكالمة فايتة، التوصيلة اللي معاك، وبعدها الجاية.','La scheda grande segue la priorità: bozza da telefonata, chiamata persa, consegna in corso, la prossima.'],

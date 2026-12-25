@@ -44,19 +44,33 @@
   if(Q.length < l.length) try{ var G = X.giri(), i = G.slots.map(function(s){ return lc(s.email); }).indexOf(e), f = i >= 0 && X.slots(G, P, C)[i]; r += (r ? '<br>' : '') + '🛵 ' + (l.length - Q.length) + ' ' + L('in viaggio', 'في الطريق') + (f && f.ret ? ' · ' + L('torna verso le ', 'راجع حوالي ') + '<bdi>' + X.hm(f.ret) + '</bdi>' : ''); }catch(x){}
   return r ? '<p class="g2-w ' + c + '">' + r + '</p>' : '';
  }
+ /* b38.519 · رحلات النهارده: كل خروجة برقمها عند السواق (trip_no / out_at / done_at بيتملوا في القاعدة) */
+ function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+ function trips(){
+  var m = {}, a = [], d = new Date(), k = {}; d.setHours(d.getHours() - 6); d.setHours(6, 0, 0, 0); try{ (orders || []).forEach(function(o){ if(!o.trip_no || !o.out_at || new Date(o.out_at) < d) return; var t = m[o.trip_no]; if(!t){ t = m[o.trip_no] = {no: o.trip_no, e: own(o) || lc(o.route_driver), out: o.out_at, back: null, l: [], on: 0}; a.push(t); } t.l.push(o); if(o.out_at < t.out) t.out = o.out_at; if(st(o) === 'In consegna') t.on++; else if(o.done_at && (!t.back || o.done_at > t.back)) t.back = o.done_at; }); }catch(e){}
+  a.sort(function(x, y){ return x.no - y.no; }).forEach(function(t){ t.n = k[t.e] = (k[t.e] || 0) + 1; }); return a;
+ }
+ function tOf(l, T){ var o = l.filter(function(x){ return x.trip_no; })[0]; return o ? T.filter(function(t){ return t.no === o.trip_no; })[0] : null; }
+ function tripsHtml(){
+  var T = trips(), by_ = {}, h = ''; T.forEach(function(t){ (by_[t.e] = by_[t.e] || []).push(t); });
+  Object.keys(by_).forEach(function(e){ var l = by_[e], n = l.reduce(function(s, t){ return s + t.l.length; }, 0); h += '<section class="g2-tp"><h4>🛵 ' + bd(dn(e)) + '<small>' + l.length + ' ' + L(l.length === 1 ? 'giro' : 'giri', 'رحلة') + ' · ' + n + ' ' + L(n === 1 ? 'consegna' : 'consegne', 'توصيلة') + '</small></h4>' + l.slice().reverse().map(function(t){ var mi = t.back && !t.on ? Math.max(1, Math.round((new Date(t.back) - new Date(t.out)) / 6e4)) : 0; return '<div><u>' + t.n + '</u><span><b>' + L('esce ', 'خرج ') + '<bdi>' + hm(t.out) + '</bdi>' + (t.on ? ' · ' + L('in viaggio', 'لسه في الطريق') : t.back ? ' · ' + L('ultima consegna ', 'آخر تسليم ') + '<bdi>' + hm(t.back) + '</bdi>' : '') + '</b><small>' + t.l.map(function(o){ return bd(o.customer_name || '#' + o.id); }).join(L(', ', '، ')) + '</small></span>' + (mi ? '<em>' + mi + L('′', ' د') + '</em>' : '') + '</div>'; }).join('') + '</section>'; });
+  return ['<div class="ti0"><b>📋 ' + L('Giri di oggi', 'رحلات النهارده') + '</b><small>' + T.length + '</small></div>', h || '<p class="mu g2-0">' + L('Ancora nessun giro. Si segnano da soli quando parte una consegna.', 'لسه مفيش رحلات. بتتسجل لوحدها أول ما توصيلة تخرج.') + '</p>'];
+ }
+ function tripsBtn(T){ return T.length ? '<button type="button" class="g2-tb" data-os-a="g2-t">📋 ' + L('Giri di oggi', 'رحلات النهارده') + ' · ' + T.length + '</button>' : ''; }
  function html(){
   var C = can(), P = people(C), ids = C.map(function(o){ return o.id; }), F = C.filter(function(o){ return !own(o); }), h = ''; S.pick = S.pick.filter(function(i){ return ids.indexOf(i) >= 0; }); var n = S.pick.length;
-  if(!C.length) return [ti(0), '<p class="mu g2-0">👍 ' + L('Nessuna consegna aperta', 'مفيش توصيلات مفتوحة') + '</p>'];
+  if(!C.length) return [ti(0), '<p class="mu g2-0">👍 ' + L('Nessuna consegna aperta', 'مفيش توصيلات مفتوحة') + '</p>' + tripsBtn(trips())]; var TR = trips();
   var N = {}; C.forEach(function(o){ var s = stt(o); if(s === 'new') s = 'work'; N[s] = (N[s] || 0) + 1; });
   h += '<div class="g2-n">' + ['work', 'bag', 'ok', 'out'].map(function(s){ return '<div class="n-' + s + (N[s] ? '' : ' z') + '"><b>' + (N[s] || 0) + '</b><small>' + SX[s][0] + ' ' + L(SX[s][1], SX[s][2]) + '</small></div>'; }).join('') + '</div>';
   h += '<div class="g2-t' + (n ? ' on' : '') + '"><p>' + (n ? L('Do ' + n + ' a:', n + ' ' + 'هياخدهم مين؟') : L('Scegli le consegne, poi tocca chi le porta', 'علّم على التوصيلات، وبعدين دوس على اللي هياخدهم')) + '</p><div>' + P.map(function(e){ var k = of(e, C).length; return '<button type="button" data-os-a="g2-a" data-v="' + E(e) + '" style="--c:' + col(e, P) + '"' + (n ? '' : ' disabled') + '><b>' + bd(dn(e)) + (e === me() ? '<small>' + L('io', 'أنا') + '</small>' : '') + '</b><u>' + k + '</u></button>'; }).join('') + (n && S.pick.some(function(i){ return own(by(i)); }) ? '<button type="button" class="x" data-os-a="g2-f"><b>↩️ ' + L('Togli dal giro', 'شيلهم من الجيرو') + '</b></button>' : '') + '</div></div>';
   if(F.length) h += '<h4 class="hh4">' + L('Da assegnare', 'لسه من غير حد') + ' · ' + F.length + '</h4>' + F.map(function(o){ return row(o, 0); }).join('');
   P.forEach(function(e){
    var l = of(e, C); if(!l.length) return; var Z = split(l), Q = Z.nx, r = S.r[e], k = Q.map(function(o){ return o.id; }).sort().join(); if(r && r.k !== k) r = null;
-   h += '<section class="g2-s" style="--c:' + col(e, P) + '"><header class="g2-h"><b>🛵 ' + bd(dn(e)) + (e === me() ? ' <small>(' + L('io', 'أنا') + ')</small>' : '') + '</b><u>' + l.length + '</u></header>' + when(e, l) + (Z.out.length ? '<div class="g2-ot"><h5>🛵 ' + L('In viaggio adesso', 'في الطريق دلوقتي') + ' · ' + Z.out.length + '</h5>' + Z.out.map(function(o){ return row(o, 0); }).join('') + '</div>' : '') + (Z.out.length && Q.length ? '<h4 class="hh4">' + L('Prossimo giro', 'الجيرو الجاي') + ' · ' + Q.length + '</h4>' : '') + Q.map(function(o, i){ return row(o, i + 1); }).join('') + (r ? res(r) : '');
+   h += '<section class="g2-s" style="--c:' + col(e, P) + '"><header class="g2-h"><b>🛵 ' + bd(dn(e)) + (e === me() ? ' <small>(' + L('io', 'أنا') + ')</small>' : '') + '</b><u>' + l.length + '</u></header>' + when(e, l) + (Z.out.length ? '<div class="g2-ot"><h5>🛵 ' + (function(t){ return t ? L('Giro ', 'رحلة ') + t.n + ' · ' + L('esce ', 'خرج ') + '<bdi>' + hm(t.out) + '</bdi>' : L('In viaggio adesso', 'في الطريق دلوقتي'); })(tOf(Z.out, TR)) + ' · ' + Z.out.length + '</h5>' + Z.out.map(function(o){ return row(o, 0); }).join('') + '</div>' : '') + (Z.out.length && Q.length ? '<h4 class="hh4">' + L('Prossimo giro', 'الجيرو الجاي') + ' · ' + Q.length + '</h4>' : '') + Q.map(function(o, i){ return row(o, i + 1); }).join('') + (r ? res(r) : '');
    if(W.bpRestoSum) try{ h += bpRestoSum(l); }catch(x){}
    h += '<div class="g2-2">' + (Q.length > 1 ? '<button type="button" class="o" data-os-a="g2-o" data-v="' + E(e) + '"' + (S.b ? ' disabled' : '') + '>' + (S.b === e ? '⏳ ' + L('Calcolo…', 'بيترتبوا…') : '⚡ ' + L('Ordina con Google', 'رتّبهم بجوجل')) + '</button>' : '') + '<button type="button" class="m" data-os-a="g2-g" data-v="' + E(e) + '">🗺️ ' + (Z.out.length && Q.length ? L('Prossimo su Maps', 'الجاي على مابس') : L('Apri su Maps', 'افتح على مابس')) + '</button>' + (Q.length ? '<button type="button" class="v" data-os-a="g2-x" data-v="' + E(e) + '">🛵 ' + (e === me() ? L('Parto con ', 'أنا خارج بـ ') : L('È partito con ', 'خرج بـ ')) + Q.length + '</button>' : '') + '</div></section>';
   });
+  h += tripsBtn(TR);
   return [ti(C.length), h.replace(/<header/g, '<div').replace(/<\/header>/g, '</div>')];
  }
  function ti(n){ return '<div class="ti0"><b>🛵 ' + L('Giro e uscite', 'الجيرو والخروج') + '</b><small>' + (n ? n + ' ' + L('consegne aperte', 'توصيلة مفتوحة') : '') + '</small></div>'; }
@@ -84,12 +98,13 @@
   if(!W.bpOrdSheet) return; S.pick = (ids || []).slice();
   V = {v: 'x', html: html, tap: function(a, v){
    if(String(a).slice(0, 3) !== 'g2-') return false; var o = v && by(v), i;
+   if(a === 'g2-t'){ bz(); return void bpOrdSheet.push({v: 'x', html: tripsHtml, tap: function(){ return false; }}); }
    if(a === 'g2-p'){ i = S.pick.indexOf(o.id); if(i < 0) S.pick.push(o.id); else S.pick.splice(i, 1); bz(); return draw(); }
    if(a === 'g2-u'){ var Zu = split(of(own(o))), bu = base(Zu.out), l = Zu.nx.map(function(x){ return x.id; }); i = l.indexOf(o.id); if(i > 0){ l.splice(i, 1); l.splice(i - 1, 0, o.id); delete S.r[own(o)]; } return void put(l.map(function(x, k){ return {id: x, p: {route_pos: bu + k + 1}}; }).filter(function(x){ return +by(x.id).route_pos !== x.p.route_pos; })); }
    if(a === 'g2-c') return bpPack.open(o.id); if(a === 'g2-a') return void give(v); if(a === 'g2-f') return void give(''); if(a === 'g2-o') return void sort(v); if(a === 'g2-x') return void leave(v);
    if(a === 'g2-g') { var Zg = split(of(v)); return openGoogleMapsMultiRoute((Zg.nx.length ? Zg.nx : Zg.out).map(function(x){ return x.id; })); } if(a === 'g2-k') return void Promise.resolve(bpSetMapsKey()).then(function(){ draw(); });
   }}; bpOrdSheet.push(V);
  }
- W.bpGiro2 = {open: open, can: can, state: S, stt: stt, people: function(){ return people(can()); }, name: dn, me: me, col: function(e){ return col(e, people(can())); }, give: function(i, e){ S.pick = [i]; return give(e); }};
+ W.bpGiro2 = {open: open, trips: trips, can: can, state: S, stt: stt, people: function(){ return people(can()); }, name: dn, me: me, col: function(e){ return col(e, people(can())); }, give: function(i, e){ S.pick = [i]; return give(e); }};
  setInterval(function(){ if(!document.hidden && !S.b) draw(); }, 15000);
 })();

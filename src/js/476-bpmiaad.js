@@ -28,6 +28,19 @@
  try{ var rc = renderCart; if(typeof rc === 'function'){ var w = function(){ var r = rc.apply(this, arguments); soon(); return r; }; W.renderCart = w; try{ renderCart = w; }catch(e){} } }catch(e){}
  D.addEventListener('change', function(e){ if(e.target && /^(deliveryHour|deliveryMinute|type|orderIsScheduled|orderScheduledDate)$/.test(e.target.id)) soon(); }); W.addEventListener('bplang', function(){ last = ''; soon(); }); setInterval(strip, 7000);
 
+ /* ---------- 1ب) نفس الميعاد لصفحة الأونلاين: صف prt_eta (وقت بس). جهاز واحد بيكتب كل دقيقة، والباقي بيسكت لو لقاه جديد ---------- */
+ function etaDoc(){
+  var pz = [{product_name: 'Margherita', quantity: 2}], a = bpPiano.promise({items: pz}), b = bpPiano.promise({items: pz, deliv: true}); if(!a || !b) return null;
+  var f = [], n = new Date(), d0 = new Date(); d0.setHours(0, 0, 0, 0); try{ var m = __ov.load(d0.getTime(), null), t = Math.ceil(n.getTime() / 9e5) * 9e5; for(var i = 0; i < 28; i++, t += 9e5){ var s = __ov.slotOf(t); if(((m[s] || {}).n || 0) + 2 > __ov.cap(s)) f.push(hm(t)); } }catch(e){}
+  /* الأونلاين لسه هيتأكد: أقل حاجة 20 دقيقة للاستلام و25 للتوصيل */
+  var g = function(x, k){ return hm(Math.ceil(Math.max(x.t, n.getTime() + k * 6e4) / 3e5) * 3e5); }; return {pickup: g(a, 20), delivery: g(b, 25), full: f};
+ }
+ async function etaPush(){
+  if(D.hidden || !navigator.onLine || !/^(manager|cashier)$/.test(W.BP_ROLE || '') || typeof sb === 'undefined' || !sb || !W.bpPiano || !W.__ov || (W.bpAperto && !bpAperto.at(Date.now()))) return;
+  try{ var r = await sb.from('bp36_data').select('updated_at').eq('key', 'prt_eta').maybeSingle(); if(r.error || r.data && Date.now() - new Date(r.data.updated_at).getTime() < 50000) return; var x = etaDoc(); if(!x) return; r = await sb.from('bp36_data').upsert({key: 'prt_eta', data: x, updated_at: new Date().toISOString()}); if(r.error) console.warn('[eta]', r.error.message); }catch(e){ console.warn('[eta]', e); }
+ }
+ setTimeout(etaPush, 9000); setInterval(etaPush, 60000 + Math.floor(Math.random() * 4000));
+
  /* ---------- 2) هيتأخر: رسالة وميعاد جديد ---------- */
  var T = null;
  function find(i){ try{ return orders.filter(function(o){ return String(o.id) === String(i); })[0]; }catch(e){ return null; } }
@@ -57,5 +70,5 @@
  }
  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-qc]'); if(!b) return; try{ navigator.vibrate && navigator.vibrate(10); }catch(x){} if(b.getAttribute('data-qc') === 'pg'){ var z = null; try{ z = bpCsState(); }catch(x){} bpPaghe.open(z && z.date); } else { bpCheck.open('pizza', 'dough'); var t = setInterval(function(){ if(!id('bpCk')){ clearInterval(t); C.at = 0; try{ bpCassa2.paint(); }catch(x){} setTimeout(function(){ C.at = 0; fetchC(wDay()); }, 900); } }, 500); } });
  W.bpChiusura = {rows: rows, dirty: function(){ C.at = 0; var z = null; try{ z = bpCsState(); }catch(e){} if(R.classList.contains('bp-ca') && z) fetchC(z.date); }};
- W.bpMiaad = {strip: strip, now: now};
+ W.bpMiaad = {strip: strip, now: now, eta: etaDoc, push: etaPush};
 })();
