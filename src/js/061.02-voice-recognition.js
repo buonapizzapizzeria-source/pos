@@ -196,7 +196,7 @@ try{
  if(s.grace){ clearTimeout(s.sil);
   /* b38.309: se la frase finisce a meta' («una pizza kebab solo», «due», «senza», «poco»...) il microfono aspetta di piu' prima di chiudere */
   var lt = ''; try{ var lr = e.results[e.results.length - 1]; lt = String(lr[0].transcript || ''); }catch(_e){}
-  var more = /(?:^|\s)(?:un|una|uno|due|tre|quattro|cinque|sei|e|ed|con|senza|solo|pi[uù]|poco|poca|doppio|doppia|ben|a|di|il|la|per|al|da|che|i|le|ho|\d+)\s*$/i.test(lt.trim()) ? 1800 : 0;
+  var more = /(?:^|\s)(?:un|una|uno|due|tre|quattro|cinque|sei|e|ed|con|senza|solo|pi[uù]|poco|poca|doppio|doppia|ben|a|di|il|la|per|al|da|che|i|le|ho|\d+)\s*$/i.test(lt.trim()) ? 1800 : 0; if(/(?:^|\s)(?:senza|con|poco|poca|doppio|doppia|pi[uù]|extra|molto|molta|met[aà]|mezza|a\s+parte\s+l[ao]|aggiungi|togli)\s*$/i.test(lt.trim())) more = 3400; /* b38.531: «margherita maxi poco…» il cassiere ci pensa: 5 secondi */
   s.sil = setTimeout(function(){ if(s.active && !s.stopping) self.stop(); }, s.grace + more); }
  var parts = [], res = e.results, last = res[res.length - 1], fin = !!last.isFinal, alts;
  if(res.length > 1){ var t = ''; for(var i = 0; i < res.length; i++){ t += pickAlts(res[i])[0].transcript + ' '; } alts = pickAlts(last); alts[0] = {transcript: t.trim(), confidence: alts[0] ? alts[0].confidence : 0}; }

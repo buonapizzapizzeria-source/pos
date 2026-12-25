@@ -50,7 +50,7 @@
   var d = o.created_at ? new Date(o.created_at) : new Date(); return {m:d.getHours() * 60 + d.getMinutes() + 25, t:'subito'};
  }
  function deliveries(){
-  var a = []; try{ a = (orders || []).filter(function(o){ return isDeliv(o) && o.address && OKST[stOf(o)]; }); }catch(e){}
+  var a = []; try{ a = (orders || []).filter(function(o){ return isDeliv(o) && o.address && OKST[stOf(o)] && !(bpDayTag(o) && stOf(o) !== 'In consegna'); }); }catch(e){}
   return a.map(function(o){ var m = minOf(o); return {o:o, m:m.m, t:m.t}; }).sort(function(x, y){ return x.m - y.m; });
  }
  function mapsUrl(o){ var q = o.address; try{ q = bpNavDest(o).q || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }

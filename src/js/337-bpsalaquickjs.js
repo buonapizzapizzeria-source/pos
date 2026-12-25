@@ -25,7 +25,7 @@
   + '#bpSalaBar select{flex:1;min-width:0}#bpSalaBar .p button{flex:1;min-height:48px;font-size:16px}'
   + '#bpSalaBar .g{background:#067647;color:#fff}#bpSalaBar .b{background:#175cd3;color:#fff}#bpSalaBar .o{background:#e8590c;color:#fff}'
   /* sul telefono la pagina scorre e «Ordine ›» resta incollato in basso: la barra sta sopra di lui */
-  + '@media (orientation:portrait) and (max-width:899px),(orientation:landscape) and (max-height:560px) and (max-width:899px){html.pos64:not(.p64-ticket) body #bpSalaBar:not(.fx){position:sticky!important;bottom:58px;z-index:7;margin-left:14px}}'
+  + '@media (orientation:portrait) and (max-width:899px),(orientation:landscape) and (max-height:560px) and (max-width:899px) and (max-device-height:599px),(orientation:landscape) and (max-height:560px) and (max-width:899px) and (max-device-width:599px){html.pos64:not(.p64-ticket) body #bpSalaBar:not(.fx){position:sticky!important;bottom:58px;z-index:7;margin-left:14px}}'
   + '.bpsq-l{flex:1;overflow:auto;padding:8px}.bpsq-l label{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px;margin-bottom:5px;font-weight:700}.bpsq-l label span{flex:1}'
   + '.bpsq-l input[type=checkbox]{width:22px;height:22px}.bpsq-l input[type=number]{width:76px;padding:7px;border:1px solid #d0d5dd;border-radius:8px;font-size:15px}.bpsq-l input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d0d5dd;border-radius:10px;font-size:16px;margin-bottom:6px}';
  document.head.appendChild(css);

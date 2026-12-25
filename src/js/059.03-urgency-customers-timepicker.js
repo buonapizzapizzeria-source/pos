@@ -1,5 +1,12 @@
 /* ================= CALCOLO URGENZA & ORDINAMENTO AUTOMATICO PER ORARIO DI CONSEGNA ================= */
 function __fmMin(n){ n = Math.abs(n); return n >= 60 ? Math.floor(n / 60) + 'h ' + (n % 60) + 'min' : n + ' min'; }
+/* b38.531: أوردر محجوز ليوم تاني = {g:'SABATO', d:'26/12'}، وإلا null. الورق والجيرو بيسألوا هنا */
+window.bpDayTag = function(o){
+ try{
+  if(!o || !o.is_scheduled || !o.scheduled_at) return null; var d = new Date(o.scheduled_at), n = new Date(); if(isNaN(d.getTime()) || d.toDateString() === n.toDateString() || d.getTime() - n.getTime() < 6 * 36e5) return null;
+  return {g: ['DOMENICA', 'LUNEDÌ', 'MARTEDÌ', 'MERCOLEDÌ', 'GIOVEDÌ', 'VENERDÌ', 'SABATO'][d.getDay()], ar: ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][d.getDay()], d: bpPad2(d.getDate()) + '/' + bpPad2(d.getMonth() + 1)};
+ }catch(e){ return null; }
+};
 function getOrderUrgencyMeta(o){
  var parsed = splitTimeAndNotes(o.notes), tStr = parsed.time || 'Prima possibile';
  var st = normStatus(o.status), isDone = ['Completato','Annullato'].indexOf(st) >= 0;

@@ -21,7 +21,7 @@ html body #pkRoot.pk-tm #pkClose:active{transform:scale(.94);background:#b42318!
  html body #ovPick .ov-row .ov-c:first-child{grid-column:1/-1}
  html body #ovPick .ov-c{min-width:0;padding:9px 6px;font-size:17px}
 }
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:560px) and (max-device-height:599px), (orientation:landscape) and (max-height:560px) and (max-device-width:599px){
  html body #ovPick{margin:4px 8px 6px}
  html body #ovPick .ov-pk-h{padding:5px 10px}
  html body #ovPick .ov-pk-sum{padding:6px 10px 0;font-size:13px}

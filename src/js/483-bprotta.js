@@ -22,7 +22,7 @@
  function K(ids){ return ids.map(String).sort().join(); }
  function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
  /* كل اللي مع الشخص ده: اللي في الطريق الأول وبعده الجاي، كل مجموعة بترتيبها */
- function list(e){ return (orders || []).filter(function(o){ return o.address && !o.online_pending && /consegna|domicilio/i.test(String(o.order_type || '')) && /^(Nuovo|In preparazione|Pronto|In consegna)$/.test(st(o)) && own(o) === e; }).sort(function(a, b){ return (st(a) === 'In consegna' ? 0 : 1) - (st(b) === 'In consegna' ? 0 : 1) || pos(a) - pos(b) || due(a) - due(b); }); }
+ function list(e){ return (orders || []).filter(function(o){ return o.address && !o.online_pending && !(bpDayTag(o) && st(o) !== 'In consegna') && /consegna|domicilio/i.test(String(o.order_type || '')) && /^(Nuovo|In preparazione|Pronto|In consegna)$/.test(st(o)) && own(o) === e; }).sort(function(a, b){ return (st(a) === 'In consegna' ? 0 : 1) - (st(b) === 'In consegna' ? 0 : 1) || pos(a) - pos(b) || due(a) - due(b); }); }
 
  /* ---------- الشكل ---------- */
  function why(m, T){ m = String(m || ''); if(m === 'nokey') return T('la chiave Google non è su questo dispositivo', 'مفتاح جوجل مش محطوط على الجهاز ده'); if(/quota|esaurita/i.test(m)) return T('quota Google di oggi finita', 'حصة جوجل بتاعة النهارده خلصت'); if(/not valid|invalid/i.test(m)) return T('la chiave Google non è valida', 'مفتاح جوجل مش صحيح'); if(/referer/i.test(m)) return T('la chiave non accetta questo sito', 'المفتاح مش قابل الموقع ده'); if(/blocked|permission|denied|not been used|not enabled|disabled|403/i.test(m)) return T('la chiave non è abilitata a «Routes API»', 'المفتاح مش مسموح له بـ«Routes API»'); return m.slice(0, 90); }

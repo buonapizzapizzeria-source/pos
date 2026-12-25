@@ -14,7 +14,7 @@
 #bpPar .par-add{flex:0 0 46px;min-height:48px!important;height:auto!important;padding:0!important;border-radius:14px!important;font-size:22px;font-weight:900;background:#f2f4f7!important;color:#475467!important;border:2px dashed #cbd5e1!important}
 #bpPar.lock .par-t:not(.on){opacity:.55}
 @media (max-width:520px){#bpPar .par-t{padding:4px 6px!important;gap:5px}#bpPar .par-no{width:22px;height:22px;font-size:12px}#bpPar .par-tx b{font-size:12.5px}#bpPar .par-tx small{font-size:10.5px}}
-@media (max-height:520px){#bpPar .par-t,#bpPar .par-add{min-height:38px!important}}
+@media (max-height:520px) and (max-device-height:599px), (max-height:520px) and (max-device-width:599px){#bpPar .par-t,#bpPar .par-add{min-height:38px!important}}
 
 html.bpd-ok #bpmGrid .bpm-tile{touch-action:pan-y}
 html.bpd-drag,html.bpd-drag *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none}

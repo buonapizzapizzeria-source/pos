@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  if(window.bpCartX) return;
- var H = document.documentElement, mq = window.matchMedia('(max-width:899px) and (orientation:portrait),(orientation:landscape) and (max-height:560px)'), mw = window.matchMedia('(min-width:900px) and (orientation:landscape) and (min-height:561px)');
+ var H = document.documentElement, mq = window.matchMedia('(max-width:899px) and (orientation:portrait),(max-width:899px) and (max-device-width:899px) and (min-device-height:600px),(orientation:landscape) and (max-height:560px) and (max-device-height:599px),(orientation:landscape) and (max-height:560px) and (max-device-width:599px)'), mw = window.matchMedia('(min-width:900px) and (orientation:landscape) and (min-height:561px),(min-width:900px) and (orientation:landscape) and (min-device-width:600px) and (min-device-height:600px)');
  function off(){ return false; } /* b38.439: il carrello nuovo e' l'unico */
  function $(s, r){ return (r || document).querySelector(s); }
  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
@@ -41,7 +41,7 @@
   top = document.createElement('div'); top.id = 'cxTop'; top.className = 'no-print'; top.setAttribute('data-noar', '1'); P.insertBefore(top, P.firstChild);
   top.innerHTML = '<button type="button" class="cx-back" data-cx="back">' + I.back + '</button><button type="button" class="cx-t" data-cx="type"></button><button type="button" class="cx-t" data-cx="pay"></button><button type="button" class="cx-t" data-cx="time"></button><button type="button" class="cx-t" data-cx="cust"></button>';
   dock = document.createElement('div'); dock.id = 'cxDock'; dock.className = 'no-print'; dock.setAttribute('data-noar', '1'); foot.appendChild(dock);
-  dock.innerHTML = '<button type="button" class="cx-m" data-cx="more"></button><button type="button" class="cx-tot" data-cx="total"><small></small><b></b></button><button type="button" class="cx-s" data-cx="save"></button><button type="button" class="cx-p" data-cx="print"></button>';
+  dock.innerHTML = '<button type="button" class="cx-m" data-cx="more"></button><button type="button" class="cx-tot" data-cx="total"><small></small><b></b></button><button type="button" class="cx-an" data-cx="annul"></button><button type="button" class="cx-s" data-cx="save"></button><button type="button" class="cx-p" data-cx="print"></button>';
   return true;
  }
  function tile(k, ic, tx, col, cls){ var b = $('[data-cx="' + k + '"]', top); set(b, '<i>' + ic + '</i><b>' + esc(tx) + '</b>'); b.style.setProperty('--k', col); b.className = 'cx-t' + (cls ? ' ' + cls : '') + (tx.length > 9 ? ' long' : ''); }
@@ -57,6 +57,7 @@
   set($('.cx-m', dock), I.more + (dots ? '<em>' + dots + '</em>' : '')); $('.cx-m', dock).setAttribute('aria-label', L('Altre azioni', 'حاجات تانية'));
   var fee = 0; try{ fee = cart.size ? getActiveDeliveryFee() : 0; }catch(e){}
   set($('.cx-tot small', dock), n + ' ' + L('pz', 'قطعة') + (fee > 0 ? ' · 🛵 ' + Number(fee).toFixed(2).replace('.', ',') : '')); var b = $('.cx-tot b', dock), tx = eu(t); if(b.textContent !== tx){ b.textContent = tx; b.classList.toggle('sm', tx.length > 7); if(lastT !== t){ b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } lastT = t; }
+  watch(); set($('.cx-an', dock), '<i>✕</i><span>' + L('Annulla modifica', 'إلغاء التعديل') + '</span>');
   var e0 = editing(), sv = id('saveOrder'), pr = id('savePrintOrderBtn');
   set($('.cx-s', dock), I.save + '<span>' + (e0 ? L('Aggiorna', 'حدّث') : L('Salva', 'احفظ')) + '</span>'); set($('.cx-p', dock), I.print + '<span>' + L('Salva e<br>stampa', 'احفظ<br>واطبع') + '</span>');
   $('.cx-s', dock).disabled = !n || !!(sv && sv.disabled); $('.cx-p', dock).disabled = !n || !!(pr && pr.disabled); H.classList.toggle('bp-cx-edit', e0); H.classList.toggle('bp-cx-empty', !n);
@@ -144,6 +145,15 @@
  }
  function shutShow(){ if(!show) return false; show.remove(); show = null; try{ if(wake) wake.release(); }catch(e){} wake = null; return true; }
 
+ /* b38.531: «Annulla modifica» جنب الحفظ: يخرج والأوردر زي ما هو. لو اتغيّرت حاجة بيسأل مرة واحدة */
+ var ES = null;
+ function esig(){ var a = []; try{ cart.forEach(function(i){ a.push([i.name, i.size, i.qty, i.price, i.menu ? 1 : 0, i.drink || '', (i.removedIngs || []).join(), (i.addedIngs || []).join(), i.itemNote || ''].join('~')); }); }catch(e){} return a.concat(['customer', 'phone', 'address', 'type', 'payment', 'notes', 'deliveryHour', 'cashGivenInput'].map(val)).join('|'); }
+ function eno(){ try{ return editingOrderId; }catch(e){ return null; } }
+ function watch(){ var n = eno(); if(n == null){ ES = null; return; } if(!ES || ES.n !== n) ES = {n: n, t: Date.now(), s: esig(), u: 0}; else if(!ES.u && Date.now() - ES.t < 1500) ES.s = esig(); }
+ ['pointerdown', 'input'].forEach(function(n){ document.addEventListener(n, function(e){ if(ES && !ES.u && Date.now() - ES.t > 350 && !(e.target.closest && e.target.closest('[data-cx=annul]'))) ES.u = 1; }, true); });
+ function annGo(){ var n = eno(); if(n == null) return; ES = null; shut(); cancelEditOrderMode(); H.classList.remove('p64-ticket'); buzz([10, 40, 10]); try{ switchTab('orders'); }catch(e){} try{ bpFlash('↩️ ' + L('Ordine #' + n + ' lasciato com’era', 'الأوردر #' + n + ' زي ما هو، ما اتغيّرش')); }catch(e){} }
+ function annul(){ if(eno() == null) return; if(!ES || ES.n !== eno() || ES.s === esig()) return annGo(); open(L('Buttare le modifiche?', 'ترمي التعديلات؟'), '<p class="cx-anp">' + L('L’ordine #' + eno() + ' resta com’era prima.', 'الأوردر #' + eno() + ' هيفضل زي ما كان قبل التعديل.') + '</p><div class="cx-end"><button type="button" class="red" data-cxg="annok">✕ ' + L('Sì, butta', 'أيوه، ارميها') + '</button><button type="button" class="go" data-cxg="stay">' + L('Continuo a modificare', 'أكمّل التعديل') + '</button></div>'); }
+
  /* ---------- دوسات ---------- */
  document.addEventListener('click', function(e){
   var c = e.target.closest ? e.target : null, b; if(!c || !H.classList.contains('bp-cx')) return;
@@ -151,13 +161,14 @@
    var k = b.getAttribute('data-cx');
    if(k === 'back') click(id('p64Back')); else if(k === 'type') open(L('Tipo di ordine', 'نوع الأوردر'), big('type', TY)); else if(k === 'pay') open(L('Come paga?', 'هيدفع إزاي؟'), big('payment', PY) + (total() ? '<div class="cx-end"><button type="button" data-cxg="buoni">🎫 ' + L('Buoni pasto', 'بونات أكل (Buoni pasto)') + '</button></div>' : '') + (total() ? '<div class="cx-end"><button type="button" data-cxg="cash">💶 ' + L('Calcola il resto', 'احسب الباقي') + '</button><button type="button" data-cxg="paid">✅ ' + L('Già pagato', 'مدفوع') + '</button></div>' : ''));
    else if(k === 'time') win('time'); else if(k === 'cust') win('cust'); else if(k === 'more') more(); else if(k === 'total') totals();
+   else if(k === 'annul') annul();
    else if(k === 'save'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('saveOrder')); } else if(k === 'print'){ buzz([12, 40, 18]); saved = [Date.now(), total()]; click(id('savePrintOrderBtn')); }
    return;
   }
   if((b = c.closest('[data-cxs]'))){ var n = b.getAttribute('data-cxs'), v = b.getAttribute('data-v'); click($$('button', seg(n)).filter(function(x){ return x.getAttribute('data-v') === v; })[0]); buzz(10); shut(); setTimeout(paint, 60); if(n === 'type' && v === 'Consegna' && !val('address')) setTimeout(function(){ if(!sheet && live() && !$('#p64Win[data-open]')) win('cust'); }, 260); return; }
   if((b = c.closest('[data-cxg]'))){
    var g = b.getAttribute('data-cxg'); if(g === 'turn'){ show.classList.toggle('flip'); return; } if(g === 'closeshow'){ shutShow(); return; } shut(); buzz(8);
-   setTimeout(function(){ if(g === 'empty') try{ doClearCart(); }catch(x){} else if(g === 'undoedit') click(id('cancelEditBtn')); else ACT.some(function(a){ if(a[0] === g){ a[4](); return true; } }); setTimeout(paint, 80); }, 60); return;
+   setTimeout(function(){ if(g === 'empty') try{ doClearCart(); }catch(x){} else if(g === 'undoedit') annul(); else if(g === 'annok') annGo(); else ACT.some(function(a){ if(a[0] === g){ a[4](); return true; } }); setTimeout(paint, 80); }, 60); return;
   }
   if((b = c.closest('[data-cxn]'))){ var kk = b.parentNode.getAttribute('data-k'), it = cart.get(kk); if(it){ it.qty = Number(b.getAttribute('data-cxn')); buzz(12); renderCart(); } shut(); return; }
   if((b = c.closest('[data-cxa]'))){ var p = menu().filter(function(x){ return String(x.id) === b.getAttribute('data-cxa'); })[0]; if(p){ buzz(12); addQuick(p, 'Normale'); if(q){ q = ''; var i = $('#cxAdd input'); i.value = ''; res(); } } return; }

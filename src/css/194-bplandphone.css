@@ -1,6 +1,6 @@
 
 
-@media (orientation:landscape) and (max-height:560px) and (max-width:899px){
+@media (orientation:landscape) and (max-height:560px) and (max-width:899px) and (max-device-height:599px), (orientation:landscape) and (max-height:560px) and (max-width:899px) and (max-device-width:599px){
  html.pos64:not(.p64-ticket) body #newTab:not(.hidden){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 8px 8px!important}
  html.pos64:not(.p64-ticket) body #newTab>.grid{display:block!important;position:static!important;height:auto!important;min-height:0!important;flex:none!important;margin:0!important}
  html.pos64:not(.p64-ticket) body #newTab>.grid>section.panel:first-child{position:static!important;display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:4px!important}

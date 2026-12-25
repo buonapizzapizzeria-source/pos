@@ -168,6 +168,7 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  return '<div class="bp-seq-banner" data-oid="' + esc(o.id) + '" data-day="' + dayKey(o.created_at) + '" data-seq="' + n + '" data-copy="' + (cp ? 1 : 0) + '" style="text-align:center;padding:6px 4px 5px;border-bottom:2px solid #000;color:#000;background:#fff">' +
  '<div style="font-size:11px;font-weight:800;letter-spacing:2px">' + (salaNo(o) ? 'NUMERO DI CHIAMATA' : 'N\u00B0 GIORNALIERO') + '</div>' +
  '<div style="font-size:46px;font-weight:950;line-height:1.05;letter-spacing:2px">' + n + '</div>' +
+ (function(y){ return y ? '<div style="' + COPIA_STYLE.replace('letter-spacing:4px', 'letter-spacing:1px') + '"><small style="display:block;font-size:12px">PRENOTATO · DA FARE SOLO</small>' + y.g + ' ' + y.d + '</div>' : ''; })(bpDayTag(o)) +
  (cp ? '<div class="bp-copia" style="' + COPIA_STYLE + '">*** COPIA ***</div>' : '') + '</div>';
  }
  /* intestazione comune (ESC/POS) */
@@ -175,6 +176,7 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var n = bigNo(o);
  d.p(salaNo(o) ? 'NUMERO DI CHIAMATA' : 'N\u00B0 GIORNALIERO', {a: 'c', f: 'B'});
  d.p(n, {a: 'c', b: 1, w: 3, h: 3});
+ var dyT = bpDayTag(o); if(dyT){ d.p('PRENOTATO - DA FARE SOLO', {a: 'c', b: 1}); d.bar(dyT.g + ' ' + dyT.d, '', {c: 1, b: 1, w: 2, h: 3}); }
  if(isCopy(o)) d.bar('*** COPIA ***', '', {c: 1, b: 1, w: 2, h: 2});
  }
  /* ================= FASE 2: intestazioni, linea di taglio, logo raster ================= */

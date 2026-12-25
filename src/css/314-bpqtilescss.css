@@ -29,7 +29,7 @@ html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{m
 @keyframes bpqPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){#voiceOrderBox .voice-actions-bar>.bpq.bpq-live .bpq-ic{animation:none}}
 /* schermi bassi (telefono in orizzontale): icona accanto al testo */
-@media (max-height:520px) and (min-width:600px){
+@media (max-height:520px) and (min-width:600px) and (max-device-height:599px), (max-height:520px) and (min-width:600px) and (max-device-width:599px){
  html body #voiceOrderBox:not(#bpx):not(#bpy) .voice-actions-bar>.voice-btn.bpq{min-height:72px!important;flex-direction:row!important;gap:8px!important}
  #voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic{width:56px;height:56px;border-radius:16px}
  #voiceOrderBox .voice-actions-bar>.voice-btn.bpq .bpq-ic svg{width:44px;height:44px}

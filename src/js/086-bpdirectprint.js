@@ -834,6 +834,7 @@ function bigItem(d, qty, name, price){
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   if(sq) d.p(sq, {a: 'c', b: 1, w: 4, h: 4});
   if(bpPOpt('ordine')) d.p('#' + o.id, {a: 'c', b: 1, h: 2});
+  var dyT = bpDayTag(o); if(dyT){ d.p('PRENOTATO - DA FARE SOLO', {a: 'c', b: 1}); d.bar(dyT.g + ' ' + dyT.d, '', {c: 1, b: 1, w: 2, h: 3}); }
   try{ if(window.bpShop.isCopy(o)) d.p('*** COPIA ***', {a: 'c', b: 1, h: 2}); }catch(e){}
   if(regHM) d.p('reg. ' + regHM, {a: 'c', f: 'B'});
   try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) compactAllergy(d, ALG); }catch(e){}
@@ -1190,6 +1191,7 @@ try{
   B.push({k: 'bar', l: tl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   B.push({k: 'id', id: '#' + o.id, right: [sq ? 'N.' + sq : '', regHM ? 'reg. ' + regHM : ''].filter(Boolean).join(' ')});
+  var dyT = bpDayTag(o); if(dyT) B.push({k: 'center', s: 'PRENOTATO - DA FARE SOLO', sz: 'm'}, {k: 'bar', l: dyT.g, r: dyT.d, sz: 'l'});
   try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
   try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
   var CL = [];
@@ -1260,7 +1262,7 @@ try{
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   B.z = 'numero'; B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
   if(DSG){ B.z = 'data'; B.push({k: 'center', s: 'Registrato ' + fmtWhen(o.created_at)}); }
-  B.z = 'copia'; try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
+  B.z = 'copia'; var dyT = bpDayTag(o); if(dyT) B.push({k: 'center', s: 'PRENOTATO - DA FARE SOLO', sz: 'm'}, {k: 'center', s: '>>> ' + dyT.g + ' ' + dyT.d + ' <<<', sz: 'l'}); try{ if(window.bpShop.isCopy(o)) B.push({k: 'center', s: '*** COPIA ***', sz: 'l'}); }catch(e){}
   B.z = 'allergia'; try{ var ALG = bpAllergyScan(items, notes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
   B.z = 'note'; if(notes) B.push({k: 'box', head: 'NOTE', lines: [{s: notes, sz: 'l'}]});
   var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
@@ -1823,7 +1825,7 @@ try{
  chain = chain.then(function(){
  zMode = z; if(!po && !z) lastShown = snap;
  return buildJob(po, kOnly).then(function(doc){ var b = doc.bytes(); if(!b.length) throw new Error('niente da stampare'); return send(b); }).then(function(){
- try{ if(po && /^\d+$/.test(String(po.id)) && normStatus(po.status) === 'Nuovo'){ updateOrderStatus(po.id, 'In preparazione'); } }catch(e){}
+ try{ if(po && /^\d+$/.test(String(po.id)) && normStatus(po.status) === 'Nuovo' && !bpDayTag(po)){ updateOrderStatus(po.id, 'In preparazione'); } }catch(e){}
  return wait(300);
  });
  }).catch(function(e){

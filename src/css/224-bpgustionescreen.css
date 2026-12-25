@@ -75,7 +75,7 @@
 @media (max-width:359px){#bp36G .bp36-ft{gap:5px}#bp36G .bp36-ft .bp36-qty{gap:2px}#bp36G .bp36-ft .bp36-qty button{flex-basis:38px;width:38px}#bp36G .bp36-ft .bp36-qty b{min-width:20px}#bp36G .bp36-ft .g1-mb{flex-basis:44px}#bp36G .bp36-ft button.green{font-size:14px!important;padding:4px!important}}
 #bp36G .g1-sl:not(.has) .nm{padding-top:14px}
 
-@media (min-width:820px),(orientation:landscape) and (max-height:600px){
+@media (min-width:820px),(orientation:landscape) and (max-height:600px) and (max-device-height:599px),(orientation:landscape) and (max-height:600px) and (max-device-width:599px){
  #bp36G .bp36-sheet{max-width:min(1000px,100vw)!important;width:100%!important}
  #bp36G .bp36-body.g1{flex-direction:row!important;align-items:stretch}
  #bp36G .g1-top{flex:0 0 44%;max-width:44%;overflow-y:auto;padding-bottom:8px}
@@ -83,7 +83,7 @@
  #bp36G .g1-slices.n2,#bp36G .g1-slices.n3{height:150px}
  #bp36G .g1-slices.n4{height:230px}
 }
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-height:600px) and (max-device-height:599px), (orientation:landscape) and (max-height:600px) and (max-device-width:599px){
  #bp36G.bp36-ov{align-items:stretch!important;padding:0!important}
  #bp36G .bp36-sheet{height:100dvh;border-radius:0!important}
  #bp36G .bp36-hd{padding:6px 12px!important}

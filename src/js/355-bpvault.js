@@ -47,7 +47,7 @@
  + '#bpVault .dev{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0ece5}'
  + '#bpVault .vr .vi+.vtt{flex:1 1 0}'
  + '@media (max-width:520px){#bpVault .vf select:last-child{grid-column:1/-1}}'
- + '@media (max-height:480px){#bpVault .vh{padding-top:6px;padding-bottom:6px}#bpVault .vh button{height:34px}#bpVault .vt{padding:5px 12px}#bpVault .vt button{height:34px}#bpVault .lock .big{display:none}#bpVault select{height:38px}}';
+ + '@media (max-height:480px) and (max-device-height:599px), (max-height:480px) and (max-device-width:599px){#bpVault .vh{padding-top:6px;padding-bottom:6px}#bpVault .vh button{height:34px}#bpVault .vt{padding:5px 12px}#bpVault .vt button{height:34px}#bpVault .lock .big{display:none}#bpVault select{height:38px}}';
 
  function h(tag, cls, text){ var x = document.createElement(tag); if(cls) x.className = cls; if(text != null) x.textContent = text; return x; }
  function add(p){ for(var i = 1; i < arguments.length; i++) if(arguments[i]) p.appendChild(arguments[i]); return p; }

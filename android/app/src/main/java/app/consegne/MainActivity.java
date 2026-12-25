@@ -178,6 +178,7 @@ public class MainActivity extends Activity {
         case "paper": paper(o); break;
         case "kiosk": TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) kioskOn(); else if (o.optBoolean("pin")) kioskOff(this::newPin); else kioskOff(null); break;
         case "info": info(); break;
+        case "exit": if (!kiosk()) moveTaskToBack(true); break;
         case "ask": ask(o.optString("what")); break;
         default: break;
       }
@@ -436,7 +437,12 @@ public class MainActivity extends Activity {
 
   @Override public void onBackPressed() {
     if (full != null) { if (fullCb != null) fullCb.onCustomViewHidden(); return; }
-    if (web != null && web.canGoBack()) web.goBack(); else if (!kiosk()) moveTaskToBack(true);
+    if (web == null) { if (!kiosk()) moveTaskToBack(true); return; }
+    if (err != null) { if (!kiosk()) moveTaskToBack(true); return; }
+    web.evaluateJavascript("(function(){try{if(window.bpBack){bpBack();return 1}}catch(e){}return 0})()", r -> {
+      if ("1".equals(r) || web == null) return;
+      if (web.canGoBack()) web.goBack(); else if (!kiosk()) moveTaskToBack(true);
+    });
   }
   @Override protected void onResume() { super.onResume(); front = true; Oven.hush(getApplicationContext()); ovenEvents(); js("window.__bpAppFront&&__bpAppFront()"); awake(); bars(); info(); }
   @Override protected void onPause() { front = false; super.onPause(); }
