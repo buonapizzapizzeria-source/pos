@@ -256,7 +256,7 @@
   if(a === 'rec') return bpCc.open({order: o, source: 'pos_manual'});
   if(a === 'vou') return bpBuono.open({phone: o.phone || '', name: o.customer_name || '', order_id: o.id, complaint_id: RC[o.id] ? RC[o.id].id : null, live: st(o) !== 'Completato' && st(o) !== 'Annullato'});
   if(a === 'trk') return sendTrackingLink(o);
-  if(a === 'print'){ shut(); return showDetails(o); }
+  if(a === 'print'){ if(!W.bpStampa) shut(); return showDetails(o); }
   if(a === 'edit'){ shut(); return startEditOrder(o); }
   if(a === 'rep'){ shut(); repeatOrderIntoCart(o, itemsByOrder.get(o.id) || [], true); try{ switchTab('new'); }catch(z){} return; }
   if(W.bpOrdXTap && bpOrdXTap(a, o)) return;
