@@ -1137,12 +1137,46 @@ window.addEventListener('focus', load);
    +'.rgo{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#c8102e;animation:rgBg 1s steps(2,end) infinite}'
    +'.rgo .bl{font-size:110px;animation:rgSw .5s ease-in-out infinite;transform-origin:50% 8%}.rgo b{font-size:38px;line-height:1.1}.rgo .n{font-size:130px;font-weight:900;line-height:1;background:#fff;color:#c8102e;border-radius:28px;padding:6px 34px}'
    +'.rgo button{margin-top:10px;border:0;border-radius:18px;padding:18px 34px;font-family:inherit;font-weight:900;font-size:21px;background:#fff;color:#111}'
+   +'.rg.dl{padding:14px 16px;background:linear-gradient(135deg,#7a2e0e,#c2410c)}.rg.dl.on{background:linear-gradient(135deg,#1a8a57,#0f6b41)}.rg.dl h2{font-size:19px;margin:0 0 4px}.rg.dl button{padding:13px;font-size:18px}.rgo.dl b{font-size:34px}.rgo.dl span{font-size:18px;font-weight:700}.rgo.dl button{width:min(100%,420px);margin:0;padding:19px 14px}'
    +'@keyframes rgSw{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-18deg)}}@keyframes rgPu{50%{transform:scale(1.035)}}@keyframes rgBg{50%{background:#e8590c}}';
   document.head.appendChild(css);
 
+  /* b38.521: التوصيل: نفس الرنة لما السواق يدوس «أنا تحت» (sql/door_01.sql: bp_door_track / bp_door_reply) */
+  var dl=false, dn=0, said='';
+  var DR=[['scendo','🏃 Scendo subito','Perfetto, il fattorino sa che stai scendendo'],['due','⏱️ 2 minuti','Va bene, il fattorino ti aspetta 2 minuti'],['suona','🔔 Suona il campanello','Ok, il fattorino suona il campanello']];
+  function dpaint(){
+    var h=said?'<span class="bl">🛵</span><h2>'+said+'</h2>':armed
+      ? '<h2>✅ Ti avvisiamo quando è sotto casa</h2><p>'+(pushed?'Puoi usare altre app: <b>ti arriva la notifica</b>. Alza il volume.':'Alza il volume e <b>lascia aperta questa pagina</b>.')+'</p><button type="button">🔊 Prova la suoneria</button>'
+      : '<h2>🛵 Ti squilla il telefono quando arriva</h2><p>Così non perdi il fattorino, anche se il citofono non va.</p><button type="button">📲 AVVISAMI</button>';
+    if(card._h!==h){ card._h=h; card.innerHTML=h; }
+  }
+  function dring(){
+    if(over){ over.remove(); over=null; } clearInterval(tm); ringing=true; said='';
+    if(armed){ clearTimeout(stopTm); if(au){ try{au.currentTime=0}catch(_){} } play(ringWav()); }
+    over=document.createElement('div'); over.className='rgo dl'; over.setAttribute('role','alertdialog'); over.setAttribute('aria-label','Il fattorino è qui sotto');
+    over.innerHTML='<div class="bl">🛵</div><b>Il fattorino è qui sotto!</b><span>Rispondigli con un tocco</span>'+DR.map(function(x){ return '<button type="button" data-r="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+    over.onclick=async function(e){ var b=e.target.closest('button'); if(!b||over._b) return; over._b=1; var x=DR.filter(function(z){ return z[0]===b.getAttribute('data-r'); })[0], ok=false; b.textContent='Invio…';
+      try{ var r=await sb.rpc('bp_door_reply',{p_token:token,p_reply:x[0]}); ok=!r.error&&r.data===true; }catch(_){}
+      if(!ok&&over){ over._b=0; b.textContent=x[1]+' · riprova'; return; }
+      stop(); said=x[2]; paint(); };
+    document.body.appendChild(over);
+    var n=0; buzz([600,200,600]); tm=setInterval(function(){ if(++n>80){ stop(); return; } resume(); if(n%2===0) buzz([600,200,600]); },1100);
+  }
+  async function dpoll(){
+    if(busy||gone) return; if(lastStatus==='Completato'||lastStatus==='Annullato') return end(); if(lastStatus!=='In consegna') return; busy=true;
+    try{ var r=await sb.rpc('bp_door_track',{p_token:token}), d=r&&r.data;
+      if(d&&d.reply){ if(ringing) stop(); dn=d.calls; }
+      else if(d&&d.calls>dn){ dn=d.calls; if(d.ago<600) dring(); }
+    }catch(_){} busy=false;
+  }
+  async function dstart(){
+    var r=await sb.rpc('get_order_tracking',{p_token:token}), o=r&&r.data, t=await sb.rpc('bp_door_track',{p_token:token}); if(t.error||!o||!/consegna/i.test(o.order_type||'')||o.pending||/Completato|Annullato/.test(o.status||'')) return;
+    dl=true; paint(); dpoll(); setInterval(function(){ if(armed||!document.hidden) dpoll(); },3000);
+  }
   function paint(){
     if(!card){ card=document.createElement('div'); root.parentNode.insertBefore(card,root); card.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; if(armed) test(); else arm(); }); }
-    card.className='rg'+(armed?' on':'');
+    card.className='rg'+(dl?' dl':'')+(armed||said?' on':'');
+    if(dl) return dpaint();
     /* b38.120: istruzioni per tutti (su iPhone la pagina deve stare aperta) */
     var tip='<div class="tip">👀 <b>Tieni aperta questa pagina</b>, oppure riaprila ogni tanto, per seguire il tuo ordine.'+(tbl?'':' Guarda anche il tuo numero <b>sulla TV</b>.')+' Quando è pronto ti chiamiamo!</div>';
     card.innerHTML=(armed
@@ -1152,7 +1186,7 @@ window.addEventListener('focus', load);
   function arm(){
     armed=true; play(quietWav()); meta(); wake(); buzz(80); paint();
     subscribe().catch(function(e){ console.warn('[avvisami] push', e); });
-    poll();
+    if(dl) dpoll(); else poll();
   }
   /* notifica dal server: arriva anche con la pagina in secondo piano (sql/sala_06_push.sql) */
   async function subscribe(){
@@ -1198,6 +1232,7 @@ window.addEventListener('focus', load);
   function end(){ gone=true; stop(); if(au) au.pause(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
   var busy=false, lastUp='', lastCall=null, acked=null;
   try{ navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data; if(!m||m.type!=='bp-call'||gone) return;
+    if(dl) return dpoll();
     if(m.c!=null&&m.c===acked) return; /* gia' risposto a questo richiamo */
     lastCall=m.c; rung=true; if(!ringing) ring(); else resume(); }); navigator.serviceWorker.startMessages(); }catch(_){}
   async function poll(){
@@ -1215,12 +1250,12 @@ window.addEventListener('focus', load);
   var tries=0;
   async function start(){
     try{ var r=await sb.rpc('bp_sala_track',{p_token:token}), d=r&&r.data;
-      if(!d||!d.n){ if(++tries<3) setTimeout(start,4000); return; }
+      if(!d||!d.n){ if(!tries) dstart().catch(function(){}); if(++tries<3&&!dl) setTimeout(start,4000); return; }
       num=String(d.n); tbl=d.tbl?String(d.tbl):''; paint(); poll();
       setInterval(function(){ if(armed||!document.hidden) poll(); },4000);
     }catch(_){ if(++tries<3) setTimeout(start,4000); }
   }
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ wake(); if(num) poll(); } });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ wake(); if(dl) dpoll(); else if(num) poll(); } });
   start();
 })();
 </script>

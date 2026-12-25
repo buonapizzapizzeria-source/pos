@@ -57,6 +57,19 @@
   function dirty(cid){ if(!cid) return; var q = qload(); if(q.indexOf(cid) < 0){ q.push(cid); qsave(q); } sched(1500); }
   function sched(ms){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
   function row(x){ return {capture_id: x.capture_id, order_id: x.order_id != null ? String(x.order_id) : null, device: x.device || "", user_email: x.user || "", lang: x.lang || "", entries: x.entries || [], heard_text: x.text || "", parsed: x.parsed || null, final: x.final || null, diff: x.diff || null, ok: x.ok == null ? null : !!x.ok, status: x.status || "open", created_at: x.ts, updated_at: iso()}; }
+  /* b38.521: كل موظف يشوف سجله بس، والمالك يشوف الكل (sql/voicelog_lock_01.sql). سطر اتقال بحساب تاني على نفس الجهاز بيستنى حسابه */
+  function mail(s){ return String(s || "").trim().split(/\s+/)[0].toLowerCase(); }
+  function mine(x){ var m = mail(who()); return !m || !x.user || mail(x.user) === m; }
+  async function privacy(){
+    var m = mail(who()); if(m.indexOf("@") < 0 || typeof sb === "undefined" || !sb || navigator.onLine === false || !/^(manager|cashier)$/.test(String(window.BP_ROLE || ""))) return setTimeout(privacy, 15000);
+    try{
+      var r = await sb.rpc("bp_is_owner"); if(r.error) return; var k = "bp_vl_scope", was = localStorage.getItem(k), now = (r.data === true ? "all:" : "own:") + m; if(was === now && r.data === true) return;
+      if(r.data === true) localStorage.removeItem(PKEY); /* رجع المالك: ينزّل الكل تاني */
+      else { var q = qload(), a = load(), b = a.filter(function(x){ return mine(x) || q.indexOf(x.capture_id) >= 0; }); if(b.length !== a.length) save(b); localStorage.removeItem(KEY + "_bak"); }
+      localStorage.setItem(k, now);
+    }catch(e){}
+  }
+  setTimeout(privacy, 9000);
   async function flush(){
     if(flushing || Date.now() < offUntil || /^(kitchen|driver)$/.test(String(window.BP_ROLE||''))) return;
     var client = null; try{ client = (typeof sb !== "undefined") ? sb : null; }catch(e){}
@@ -64,7 +77,7 @@
     var q = qload(); if(!q.length) return;
     flushing = true;
     try{
-      var a = load(), rows = q.map(function(id){ return a.filter(function(x){ return x.capture_id === id; })[0]; }).filter(Boolean).map(row);
+      var a = load(), rows = q.map(function(id){ return a.filter(function(x){ return x.capture_id === id; })[0]; }).filter(Boolean).filter(mine).map(row);
       if(rows.length){
         var r = await client.from("voice_log").upsert(rows, {onConflict: "capture_id"});
         if(r && r.error){
@@ -74,7 +87,7 @@
           return;
         }
       }
-      var sent = {}; q.forEach(function(id){ sent[id] = 1; }); qsave(qload().filter(function(id){ return !sent[id]; }));
+      var sent = {}; q.forEach(function(id){ var z = a.filter(function(x){ return x.capture_id === id; })[0]; if(!z || mine(z)) sent[id] = 1; }); qsave(qload().filter(function(id){ return !sent[id]; }));
     }catch(e){ offUntil = Date.now() + 60000; }
     finally{ flushing = false; }
     if(qload().length) sched(20000);
