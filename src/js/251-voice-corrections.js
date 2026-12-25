@@ -281,7 +281,7 @@
       var spA = splitFind(tkA, function(w){ return !!PREP_FROM[w]; },
         function(L){ var g = findIngs(L, ingUnique(getAllKnownIngredients()), false); return (g.list.length && g.bad === 0) ? L : null; }, function(R){ return findLine(R); });
       if(spA) return editIngs(t, spA.b, spA.a, "e");
-      if(/^(?:extra|più|piu)\s/.test(s)){ ln = lastLine(); if(ln){ var gA = findIngs(tkA, ingUnique(getAllKnownIngredients()), false); if(gA.list.length && gA.bad === 0) return editIngs(t, ln, tkA, "e"); } }
+      if(/^(?:extra|più|piu)\s/.test(s) || (typeof bpIngWord === "function" && tkA.length && tkA.every(function(w){ return bpIngWord(w) && !/^patat/.test(w); }))){ /* b38.517: «aggiungi brie [e rucola]» = على آخر صنف */ ln = lastLine(); if(ln){ var gA = findIngs(tkA, ingUnique(getAllKnownIngredients()), false); if(gA.list.length && gA.bad === 0) return editIngs(t, ln, tkA, "e"); } }
     }
     if((m = s.match(/^(?:senza|niente|بدون)\s+(.+)$/))){
       tk = toks(m[1]); ln = lastLine();

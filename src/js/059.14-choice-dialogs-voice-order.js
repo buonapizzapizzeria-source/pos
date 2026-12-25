@@ -82,10 +82,11 @@ function bpArParseBase(text){
  if(AR_NORM[w]){ if(cur){ cur.size = "Normale"; last = i + 1; } continue; } if(typeof BP_SIZE_WORD !== "undefined" && BP_SIZE_WORD[w]){ if(cur) last = i + 1; continue; } /* v96-fix3: "piccola"/"lattina" non sono ingredienti */
  if(mode && cur){
  var __pool = mode === "r" ? ingUnique(parseIngredients(cur.p.description)) : all, g = arFindIng(toks, i, __pool, mode === "r");
- if(g && g.len > 1){ var __g1 = arFindIng(toks.slice(0, i + 1), i, __pool, mode === "r"), __g2 = arFindIng(toks, i + 1, __pool, mode === "r"); if(__g1 && __g2 && (__g1.ing === g.ing || bpWStem(ingNorm(__g1.ing)) === bpWStem(toks[i]))) g = __g1; } /* b38.11: «peperoni tonno» = Peperoni + Tonno (non «Peperoncino») */ /* b38.10: «speck brie» = Speck + Brie (non «Speck» che mangia «brie») */
+ if(g && g.len > 1 && ingNorm(g.ing).split(" ").map(bpWStem).indexOf(bpWStem(ingNorm(toks[i + 1] || ""))) < 1){ /* b38.517: «funghi porcini» = واحد */ var __g1 = arFindIng(toks.slice(0, i + 1), i, __pool, mode === "r"), __g2 = arFindIng(toks, i + 1, __pool, mode === "r"); if(__g1 && __g2 && (__g1.ing === g.ing || bpWStem(ingNorm(__g1.ing)) === bpWStem(toks[i]))) g = __g1; } /* b38.11: «peperoni tonno» = Peperoni + Tonno (non «Peperoncino») */ /* b38.10: «speck brie» = Speck + Brie (non «Speck» che mangia «brie») */
  if(g){ var set = mode === "r" ? cur.rem : cur.add; if(set.indexOf(g.ing) < 0 && !(mode === "c" && arBaseHas(cur.p, g.ing))) set.push(g.ing); /* b38.10: «con X» e X c'e' gia' nel prodotto: niente da aggiungere */ i += g.len - 1; last = i + 1; continue; }
  }
  var f = arFindProduct(toks, i);
+ if(f && cur && cur.built && pq == null && (f.len === 1 || bpIngWord(w)) && arFindIng([w], 0, all)) f = null; /* b38.517: بيتزا بالمكونات: الكلمة الجاية مكوّن كمان */
  if(f && f.len === 1 && !AR_HINT && tokSkel(toks[i]) === "kb"){ var __ms = pendMenu || window.bpMenuWordRx.test(toks[i - 1] || ""), __kp = getActiveMenu().filter(function(p){ return /\bke[bp]ab\b/.test(ingNorm(p.name)) && /^men[uù]\b/i.test(p.name) === !!__ms; }); if(__kp.length > 1){ items.push({choice: true, noRem: true, title: __ms ? "Quale menu kebab?" : "Quale kebab?", ing: "Kebab", qty: pq || 1, opts: __kp}); cur = null; pq = null; pendMenu = false; pendSz = null; pendBaby = false; mode = null; last = i + 1; continue; } } /* «kebab» da solo: più prodotti kebab → scegli con i bottoni (mai una pizza a caso) */
  if(AR_IT_GEN[toks[i]] && (!f || f.len === 1 || (ingNorm(f.p.name).indexOf(toks[i]) !== 0 && ingNorm(f.p.name).indexOf(bpWStem(toks[i])) !== 0))) continue; /* b38.10: «piadine tonno» = Piadina Tonno */ /* parola generica ("pizza") non è un prodotto: evita falso match con "Pazza" */
  if(f && cur && !solo && !AR_HINT && !pendMenu && f.len === 1 && arIsPizza(f.p) && ingNorm(f.p.name).split(" ").length > 1){ /* parola singola che è anche un ingrediente ("patatine") dopo una pizza = EXTRA, non un'altra pizza (es. "Wurstel e Patatine") */
@@ -96,14 +97,17 @@ function bpArParseBase(text){
  if(cur && cur.p === f.p && last === i && pq == null){ i += f.len - 1; last = i + 1; continue; }
  var soloRem = [];
  if(solo){ try{ var ihs = arFindIng(toks, i, ingUnique(parseIngredients(f.p.description))); if(ihs) soloRem = window.arAutoRem(f.p, ihs.ing); }catch(e){ bpWarn(e); } solo = false; }
- var __tw = (pendMenu && !arIsPizza(f.p)) ? window.bpMenuTwin(getActiveMenu(), f.p) : null; /* b38.332: le pizze restano col flag +Menù */ if(__tw){ try{ var __tk = parseIngredients(__tw.description).map(ingNorm); if(!parseIngredients(f.p.description).every(function(g){ return __tk.indexOf(ingNorm(g)) >= 0; })) __tw = null; }catch(_e){ __tw = null; } } /* b38.332: il gemello si usa solo se il suo listino contiene gli ingredienti del prodotto (così senza/solo/extra restano applicabili) */ cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
+ var __tw = (pendMenu && !arIsPizza(f.p)) ? window.bpMenuTwin(getActiveMenu(), f.p) : null; /* b38.332: le pizze restano col flag +Menù */ if(__tw){ try{ var __tk = parseIngredients(__tw.description).map(ingNorm); if(!parseIngredients(f.p.description).every(function(g){ var n = ingNorm(g); return __tk.indexOf(n) >= 0 || __tk.indexOf(ingNorm(f.p.name)) >= 0 && ingNorm(f.p.name).split(" ").indexOf(n) >= 0; })) __tw = null; /* b38.517: «Piadina Falafel» جوه المنيو = Falafel موجودة */ }catch(_e){ __tw = null; } } /* b38.332: il gemello si usa solo se il suo listino contiene gli ingredienti del prodotto (così senza/solo/extra restano applicabili) */ cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
  }else if(!mode && !(typeof BP_ORDER_STOP !== "undefined" && BP_ORDER_STOP[w]) && w.length >= 3){ /* v96-fix3: parole d'ordine/articoli non sono ingredienti */
  var ih = arFindIng(toks, i, all);
  if(ih){
- var qn = pq || 1; pq = null;
- if(cur){
+ var qn = pq || 1, __dq = pq != null && /^(integrale|senza glutine)$/i.test(ih.ing) && bpIngWord(w); pq = null;
+ if(cur && !__dq){
  if(!arBaseHas(cur.p, ih.ing) && cur.add.indexOf(ih.ing) < 0) cur.add.push(ih.ing);
  }else{
+ /* b38.517: مكوّنين ورا بعض من غير اسم بيتزا («una pizza ricotta uovo salame»)، أو عجينة لوحدها («una integrale») = Margherita + المكونات، والقاعدة بتاعة «نفس مكونات بيتزا تانية» بتحوّلها لو موجودة */
+ var __mg = (bpIngWord(toks[i + ih.len]) || /^(integrale|senza glutine)$/i.test(ih.ing)) && bpIngWord(w) ? getActiveMenu().filter(function(p){ return ingNorm(p.name).replace(/^pizza /, "") === "margherita"; })[0] : null;
+ if(__mg){ cur = {p: __mg, qty: qn, explicit: true, size: pendSz || "Normale", baby: pendBaby, rem: [], add: [ih.ing], menu: false, built: true}; pendSz = null; pendBaby = false; items.push(cur); i += ih.len - 1; last = i + 1; continue; }
  var cands = arPizzasWith(ih.ing);
  if(cands.length === 1){ cur = {p: cands[0], qty: qn, size: "Normale", rem: arAutoRem(cands[0], ih.ing), add: []}; items.push(cur); }
  else if(cands.length > 1){ items.push({choice: true, ing: ih.ing, qty: qn, opts: cands}); cur = null; }

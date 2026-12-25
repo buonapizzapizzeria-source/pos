@@ -452,6 +452,12 @@
     {id: "da-nove-9", re: /\bda\s+nove\b/gi, to: "da 9", src: "الموبايل: \"da 9\" اتسمعت \"da nove\""},
     {id: "di-avola-diavola", re: /\b(?:di|d['’])\s*avola\b/gi, to: "Diavola", src: "b38.7: «metà di Avola» = metà Diavola"},
     {id: "famiglia-maxi", re: /\bfamiglia\s+(?=maxi)/gi, to: "", cust: true, src: "b38.7: «famiglia maximità» = maxi metà"},
+    {id: "famiglia-a-meta", re: /\bfamiglia\s+(?:a|in)\s+(?=met[aà](?![a-zà-ù]))/gi, to: "maxi ", cust: true, src: "b38.517: «famiglia a metà»"},
+    {id: "brief-brie", re: /\bbrief\b/gi, to: "brie", src: "لوج 24/12 20:36 (gamberetti brief)"},
+    {id: "mezzo-litro", re: /\bmezz(?:o|a)\s+(?:litr\w*|elettr\w*)\b/gi, to: "piccola", src: "لوج 16/12 19:12 (acqua naturale mezzo elettro)"},
+    {id: "litro-e-mezzo", re: /\b(?:(?:da|di)\s+)?(?:un\s+)?litro\s+e\s+mezz[oa]\b/gi, to: "litro", src: "b38.517: 1.5L"},
+    {id: "acqua-grande", re: /\b(acqua(?:\s+(?:naturale|frizzante|gas(?:ata|sata)?))?)\s+grande\b/gi, to: "$1 litro", src: "b38.517: «acqua grande» non aggiunge la Coca grande"},
+    {id: "col-menu", re: /\b(panino|piadina)((?:\s+(?!col\b|con\b|al\b|e\b|un\b|una\b)[a-zà-ù]+){0,2}?)\s+(?:col|con\s+il|con|al)\s+men[uù](?![a-zà-ù])/gi, to: function(m, a, b){ return "menù " + a + (b || " kebab"); }, src: "لوج 24/12 20:38 (un panino col menù)"},
     {id: "famiglia-meta", re: /\bfamiglia\s+(?=met[aà](?![a-zà-ù])|mezz[ae]\b)/gi, to: "maxi ", cust: true, src: "b38.7: «una famiglia metà …» = maxi metà (non è un nome)"},
     {id: "mona-una", re: /\bmona\s+(?=(?:pizza|margherit|marinar|diavol|capriccios|quattro|tonno|wurstel|patatos|napoli|bufal|kebab|panin|piadin|calzon|men[uù]|maxi|regina|ortolan|prosciutt|funghi|bianca|zola)\w*\b)/gi, to: "una ", cust: true, src: "b38.7: «Mona Margherita» = una Margherita"},
     {id: "mia-mi-miami", re: /\b(?:mia\s*mi|miami|maiami|mai\s*ami|ma\s*ami|my\s*ami|meiami)\b(?:\s+(?:beach|bich|bic|bitch|bech|biche|beech))?(?![a-zà-ù])/gi, to: "Miami Beach", src: "b38.7: «una mia mi» = Miami Beach; b38.77: «mia mi beach» / «miami bich» non lasciano «beach» (che diventava Bacio)"},
@@ -488,6 +494,11 @@
     {id: "cifra-quattro-formaggi", re: /\b4\s+formaggi\b/gi, to: "Quattro Formaggi", src: "b38.62 · لوج 3/12 00:33 («4 formaggi» اتقرت كمية 4)"},
     {id: "cifra-quattro-stagioni", re: /\b4\s+stagion[ei]\b/gi, to: "Quattro Stagioni", src: "b38.62 · نفس القاعدة لـ«4 stagioni»"}
   ];
+  /* b38.517: «un quarto X un quarto Y metà Z» = بيتزا واحدة بأربع أرباع (مش «alle otto e un quarto») */
+  function quarters(x){
+    var q = (x.match(/(?:^|[^e]\s)\b(?:un|1)\s+quarto\s+(?=(?:di\s+)?[a-zà-ù]{4,})/gi) || []).length; if(q < 2 && !(q && /\b(?:tre\s+quarti|met[aà])(?![a-zà-ù])/i.test(x))) return x;
+    return x.replace(/\b(?:un|1)\s+quarto\s+(?:di\s+)?(?=[a-zà-ù]{4,})/gi, '1/4 ').replace(/\btre\s+quarti\s+(?:di\s+)?/gi, '3/4 ').replace(/\bmet[aà]\s+(?=[a-zà-ù])/gi, '2/4 ');
+  }
   /* b38.190: «metà senza pomodoro con X e metà con Y» (nessuna pizza nominata) = due metà su base Margherita */
   function halfBase(x){
     var all = x.match(/\bmet[aà](?![a-zà-ù])/gi) || [], bare = /\b(met[aà])\s+(?=(?:senza|con)\b)/gi;
@@ -499,7 +510,7 @@
     var x = String(t || '');
     try{ x = custApply(x); }catch(e){ warn(e); } /* b38.8 */
     (window.BP_ASR_RULES || []).forEach(function(r){ x = x.replace(r.re, r.to); });
-    try{ x = halfBase(x); }catch(e){ warn(e); }
+    try{ x = halfBase(quarters(x)); }catch(e){ warn(e); }
     return x;
   };
   try{

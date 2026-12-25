@@ -518,12 +518,24 @@ function bpTyAdj(p, w, i, toks){
  else if(spk && ps && ps !== spk) adj -= 12;
  return adj - nm.length * 0.01;
 }
+/* b38.517: كلمة هي بالحرف مكوّن معروف (brie, rucola, ricotta, integrale) ما تتلزقش في صنف تاني مالوش دعوة بيها.
+   قبلها كانت المقارنة بالصوت بس: «gamberetti brie» = Gamberetti والـbrie تضيع، «tonno brie» = Chicken Tender، «brie» = Birra، «integrale» = Acqua Naturale. */
+var __bpIX = null, __bpIXm = 0, __bpIY = {}, __bpNW = null;
+function bpIngWord(w){
+ var M = Date.now(); if(!__bpIX || M - __bpIXm > 5000 || M < __bpIXm){ __bpIX = {}; __bpIY = {uov: 1}; __bpNW = new Map(); __bpIXm = M; /* بتتجدد كل 5 ثواني مش مع كل كلمة */ try{ getAllKnownIngredients().forEach(function(g){ var k = ingNorm(g); k.split(/[^a-z]+/).forEach(function(x){ if(x.length >= 4) __bpIY[bpWStem(x)] = 1; }); if(k.length >= 4 && /^[a-z]+$/.test(k)) __bpIX[bpWStem(k)] = g; }); __bpIX.uov = __bpIX.uov || "Uova"; }catch(e){ bpWarn(e); } }
+ w = String(w || ""); return /^[a-zàèéìòù]{4,}$/.test(w) && !BP_SIZE_WORD[w] && !BP_ORDER_STOP[w] ? (__bpIX[bpWStem(ingNorm(w))] || null) : null;
+}
+function bpIngClash(toks, i, len, p){
+ for(var k = 0; k < len; k++){ var w = toks[i + k]; if(!bpIngWord(w)) continue; var nw = __bpNW.get(p); if(!nw){ nw = {}; ingNorm(p.name + " " + (p.description || "")).split(/[^a-z]+/).forEach(function(x){ if(x) nw[bpWStem(x)] = 1; }); __bpNW.set(p, nw); } if(!nw[bpWStem(ingNorm(w))] && !(w.length > 6 && Object.keys(nw).some(function(x){ return x.slice(0, 7) === ingNorm(w).slice(0, 7); }))) return true; }
+ return false;
+}
 /* b38.330: «acqua naturale/frizzante» senza formato = 0.5L (prima prendeva la 1.5L, la prima nel menu); con 1.5 / litro / grande resta la grande */
 function bpWaterPick(best, toks, i){
  if(!best || !best.p) return best;
  var rx05 = /(^|\D)0[.,]?5\s*l/, nm = String(best.p.name || "").toLowerCase();
  if(!/^acqua/.test(nm) || rx05.test(nm)) return best;
  var said = (toks || []).slice(i, i + (best.len || 1) + 3);
+ if(!said.some(function(w){ return /^(mezzo|mezza|mezz['’]?|piccola|piccolo|bottiglietta)$/.test(String(w)); })) /* b38.517: «mezzo litro» = 0.5L */
  if(said.some(function(w){ return /^(1|1[.,]5|uno|litro|litri|grande|maxi|grossa|1,5l|1\.5l|لتر)$/.test(String(w)); })) return best;
  var strip = function(x){ return String(x || "").toLowerCase().replace(/\d+[.,]?\d*\s*l\b/g, "").replace(/\s+/g, " ").trim(); }, base = strip(nm);
  var alt = null; getActiveMenu().forEach(function(q){ if(!alt && q !== best.p && rx05.test(String(q.name || "").toLowerCase()) && strip(q.name) === base) alt = q; });
@@ -532,7 +544,7 @@ function bpWaterPick(best, toks, i){
 function arFindProduct(toks, i){
  var best = null, menuSaid = toks.some(function(w){ return window.bpMenuWordRx.test(w); });
  arWin(toks, i, 6).forEach(function(w){ if(w.len === 1 && BP_SIZE_WORD[toks[i]]) return; if(w.len > 1 && window.bpMenuWordRx.test(toks[i + w.len - 1])) return; /* "menu" in coda appartiene all'articolo dopo */ /* v53: finestra fino a 6 parole, cosi' una pizza dedicata a nome lungo vince sulla pizza base + modifiche */
- getActiveMenu().forEach(function(p){ var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; if(w.len > 1){ for(var __n = 1; __n < w.len; __n++){ var __tn = toks[i + __n]; if((AR_IT_NUM[__tn] != null || AR_NUM[__tn] != null) && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[__tn] || __tn) < 0) return; } } /* b38.10: «margherita due coca»: il numero in mezzo apre un altro articolo */ var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0) ; if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
+ getActiveMenu().forEach(function(p){ if(bpIngClash(toks, i, w.len, p)) return; var lt = toks[i + w.len - 1]; if(w.len > 1){ for(var __k = 0; __k < w.len; __k++){ var __t = toks[i + __k]; if(BP_SIZE_WORD[__t] && (__k === 0 || ingNorm(p.name).indexOf(__t) < 0)) return; } } /* v95-fix1: piccola/lattina = modificatore, non parte del nome */ if(w.len > 1 && AR_IT_NUM[lt] != null && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[lt] || lt) < 0) return; if(w.len > 1){ for(var __n = 1; __n < w.len; __n++){ var __tn = toks[i + __n]; if((AR_IT_NUM[__tn] != null || AR_NUM[__tn] != null) && ingNorm(p.name).split(" ").indexOf(AR_IT_AR[__tn] || __tn) < 0) return; } } /* b38.10: «margherita due coca»: il numero in mezzo apre un altro articolo */ var __adj = bpTyAdj(p, w, i, toks); if(__adj <= -500) return; arKeys(p.name).forEach(function(k){ if(skOk(w.s, k)){ var sc = w.len * 10 + k.length - lev(w.s, k) + __adj + ((AR_HINT && (menuSaid || !/^menu\b/.test(ingNorm(p.name)))) ? (ingNorm(p.name).indexOf(AR_HINT) >= 0 ? 15 : (ingNorm(p.category || "").indexOf(AR_HINT) >= 0 ? 6 : 0)) : 0) - (!menuSaid && /^menu\b/.test(ingNorm(p.name)) ? 6 : 0) ; if(!best || sc > best.sc) best = {p: p, len: w.len, sc: sc}; } }); });
  });
  try{ var __dp = bpDirectProduct(toks, i); if(__dp && (!best || (__dp.full && __dp.len >= best.len && __dp.p !== best.p))) best = __dp; }catch(e){ bpWarn(e); } /* b38.10: nome detto per intero (coca, coca zero, coche) batte lo scheletro fonetico approssimato */
  try{ best = bpWaterPick(best, toks, i); }catch(e){ bpWarn(e); }
@@ -599,6 +611,8 @@ function arFindIng(toks, i, pool, strict){
  arWin(toks, i, 2).forEach(function(w){ if(w.len === 1 && BP_SIZE_WORD[toks[i]]) return;
  pool.forEach(function(ing){ arKeys(ing, 2).forEach(function(k){ var ab = arAbbr(w.s, k); if((strict && Math.max(w.s.length, k.length) <= 3 ? w.s === k : skOk(w.s, k)) || ab){ var sc = w.len * 10 + k.length - (ab ? 3 : lev(w.s, k)); if(!best || sc > best.sc) best = {ing: ing, len: w.len, sc: sc}; } }); });
  });
+ /* b38.517: «uovo salame»، «brie rucola» = مكوّنين ورا بعض، مش واحد بياكل التاني */
+ if(best && best.len === 2 && bpIngWord(toks[i])){ var bw = ingNorm(best.ing).split(" ").map(bpWStem), t2 = bpWStem(ingNorm(toks[i + 1] || "")); if(!(bw.indexOf(bpWStem(ingNorm(toks[i]))) >= 0 && bw.indexOf(t2) >= 0) && __bpIY[t2]){ var one = arFindIng([toks[i]], 0, pool, strict); if(one) best = one; } }
  return best;
 }
 function arMatchProduct(p, q){
@@ -894,6 +908,8 @@ window.bpHalfPre = function(toks, store){
       if(f && f.len === 1 && j + 1 < toks.length){ var __k3 = resolveName(skOf(toks.slice(j, j + 2))); if(__k3 && __k3.exact && __k3.p && arIsPizza(__k3.p) && /\s/.test(String(__k3.p.name).trim())) f = {p: __k3.p, len: 2}; }
       if(f && (!arIsPizza(f.p) || /^\s*men[uù]\b/i.test(f.p.name))) f = null;
       if(f && gus && restDone) break;
+      /* b38.517: «metà prosciutto funghi metà tonno»: لسه فيه «metà» جاية، يبقى دي زيادة على النص الأول مش نص تاني */
+      if(!gus && N === 2 && hw === 1 && parts.length === 1 && !afterHW && pc && !pc.unres && bpIngWord(w) && (function(){ for(var q = j + 1; q < toks.length; q++){ if(HW(toks[q])) return true; if(isMaxi(toks[q]) || cntTok(toks[q])) return false; } return false; })()){ var __gz = bpIngWord(w); if(!arBaseHas(pc.p, __gz) && pc.add.indexOf(__gz) < 0) pc.add.push(__gz); j++; end = j - 1; mode = null; continue; }
       if(f){
         var r = resolveName(skOf(toks.slice(j, j + f.len))) || {p: f.p};
         pc = {p: r.p || PH(), rem: [], add: [], pendRem: [], exact: !!r.exact};

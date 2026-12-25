@@ -49,7 +49,7 @@
     for(i = 1; i <= a.length; i++) for(j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
   function words(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(Boolean); }
   function supported(ing, tw){
-    if(/^prosciutto cotto$/i.test(String(ing).trim()) && tw.indexOf("prosciutto") >= 0 && tw.indexOf("crudo") < 0) return true; /* b38.10: «con prosciutto» = cotto (come nel listino) */
+    if(/^prosciutto cotto$/i.test(String(ing).trim()) && tw.indexOf("prosciutto") >= 0 && tw.indexOf("crudo") < 0) return true; if(/^uov[ao]$/i.test(String(ing).trim())) return tw.some(function(w){ return /^uov[ao]$/.test(w); }); if(/^salame piccante$/i.test(String(ing).trim()) && tw.indexOf("salame") >= 0) return true; /* b38.517: «con uovo» / «con salame» si perdevano */ /* b38.10: «con prosciutto» = cotto (come nel listino) */
     var need = words(ing).filter(function(w){ return w.length >= 3; });
     return need.length > 0 && need.every(function(n){ return tw.some(function(w){ return w === n || (n.length >= 5 && lev1(w, n) <= 1) || (n.length >= 4 && w.length >= 4 && (n.indexOf(w) === 0 || w.indexOf(n) === 0)); }); });
   }
@@ -80,7 +80,7 @@
     text = text.replace(/\bpi[uù]\s*s?ca\s*mor[sz]a\b/gi, "più scamorza"); /* dettatura: «piusca morsa» = «più scamorza» */
     /* v98: «solo carne [e X]» riferito a OGNI prodotto: lo tolgo dal testo (la lettura base lo confondeva) e lo riapplico al prodotto giusto per posizione */
     var __orig = text.toLowerCase(), __solos = [];
-    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bpi[uù]\b|\bcon\b|\bsenza\b|\bqxq\d+n\d+z\b|\btostat[oa]\b|\btagliat[oa]\s+a\s+met|\bdoppi[ao]\b|\bpoc[ao]\b|\bben\s+cott|\bbordo\b|\ba\s+parte\b|\b[a-zàèéìòù]{4,}\s+fuori\b|(?:e\s+)?\b(?:patatin[ei]|maionese|ketchup)\b|\b(?:tavolo|asporto|consegna|ritiro|al\s+banco|portare\s+via|da\s+portare)\b|\be\s+(?!(?:2|due)\s+salse\b)(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
+    text = text.replace(/\bsolo\s+(?:la\s+)?([^,.;]+?)(?=\s*(?:,|\.|;|$|\bmet[aà](?![a-zà-ù])|\bmezz[ao]\b|\bpi[uù]\b|\bcon\b|\bsenza\b|\bqxq\d+n\d+z\b|\btostat[oa]\b|\btagliat[oa]\s+a\s+met|\bdoppi[ao]\b|\bpoc[ao]\b|\bben\s+cott|\bbordo\b|\ba\s+parte\b|\b[a-zàèéìòù]{4,}\s+fuori\b|(?:e\s+)?\b(?:patatin[ei]|maionese|ketchup)\b|\b(?:tavolo|asporto|consegna|ritiro|al\s+banco|portare\s+via|da\s+portare)\b|\be\s+(?!(?:2|due)\s+salse\b)(?:un|una|uno|due|tre|quattro|cinque|sei|\d+|men[uù]|panin\w*|piadin\w*|pizz\w*|coca|fanta|sprite|acqua|birra)\b))/gi, function(m, g, off){ __solos.push({idx: off, txt: g}); return " "; });
     /* b38.309: opzioni rapide a voce (stesse della schermata unificata): «poca mozzarella», «ben cotta», «doppia carne», «senza salse»...
        Si leggono PRIMA e si cancellano dal testo (stessa lunghezza) cosi' la lettura base non le scambia per ingredienti. */
     text = text.replace(/\b(pi[uù]|extra|con|aggiungi)\s+zola\b/gi, "$1 gorgonzola");
@@ -170,7 +170,7 @@
       });
       /* "solo carne" / "solo carne e pomodoro" = tieni solo quelli, togli il resto (per ogni prodotto) */
       __solos.forEach(function(sm){
-        var it2 = ownerIn(sm.idx, PO); if(it2.half) return;
+        var it2 = ownerIn(sm.idx, PO), hp = null; if(it2.half){ hp = (it2.parts || []).filter(function(x){ return x.p && bpIsKebabName(x.p.name); })[0]; if(!hp) return; it2 = {p: hp.p, rem: hp.rem, add: hp.add}; } /* b38.517: نص كباب «solo carne» */
         var keep = sm.txt.split(/\s+e\s+|\s+ed\s+/i).map(function(x){ return words(x).join(" "); }).filter(Boolean);
         keep = keep.reduce(function(a, x){ var m2 = /^(carne|kebab|pollo)\s+(.+)$/.exec(x); if(m2){ a.push(m2[1], m2[2]); } else a.push(x); return a; }, []); /* b38.62: «solo carne salsa bianca» senza «e» = carne + salsa bianca */
         /* b38.309: «solo carne e 2 salse» = carne + le salse; «solo carne e cipolla pomodoro» = ogni parola e' un ingrediente da tenere */
@@ -184,7 +184,7 @@
         if(/^pizz/i.test(String(it2.p.category || ""))) base = base.filter(function(b){ return !/^(?:pom|pomodoro|mozz|mozzarella)$/i.test(String(b).trim()); }); /* b38.331: anche le sigle del listino «pom»/«mozz» */ /* b38.190: «solo carne» su una pizza = la base (pomodoro + mozzarella) resta */
         var hit = function(ing){ try{ if(typeof bpIsMeat === "function" && bpIsMeat(ing)) return true; }catch(_m){} /* b38.331: «solo carne» tiene sempre la carne (Kebab/Carne), anche se nel listino si chiama «kebab» */ var iw = words(ing); return keep.some(function(k){ var kws0 = words(k); if(kws0.length > 1) return kws0.every(function(kw){ return iw.some(function(w){ return w.length >= 3 && (kw === w || kw.indexOf(w) === 0 || (w.indexOf(kw) === 0 && kw.length >= 4)); }); }); return iw.some(function(w){ return w.length >= 3 && words(k).some(function(kw){ return kw === w || kw.indexOf(w) === 0 || w.indexOf(kw) === 0 && kw.length >= 4; }); }); }); };
         it2.add = it2.add.filter(function(a){ return /^(?:poca|doppia|carne ben|tostato|tagliat)/i.test(a) || !hit(a); });
-        base.forEach(function(b){ if(hit(b) || (__keepSauces && /salsa|maionese|ketchup|yogurt/i.test(ingNorm(b))) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); });
+        base.forEach(function(b){ if(hit(b) || (__keepSauces && /salsa|maionese|ketchup|yogurt/i.test(ingNorm(b))) || (isMenu && comps.test(ingNorm(b)))) return; if(it2.rem.indexOf(b) < 0) it2.rem.push(b); }); if(hp) hp.add = it2.add;
       });
       /* extra rapidi sul kebab detti di seguito (patatine, maionese, ketchup, poco piccante) */
       var rxQ = /\b(patatin[ei]|patatine|maionese|ketchup|poco\s+piccante)\b/gi, qm;

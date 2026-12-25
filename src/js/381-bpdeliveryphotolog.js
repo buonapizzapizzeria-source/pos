@@ -39,7 +39,7 @@ try{(function(){
  /* استدعاء من 059.04 بعد قراءة الصورة: payload = {type:'image', base64, mimeType}، parsed = نتيجة الذكاء */
  async function capture(payload, parsed){
   try{
-   if(!payload || payload.type !== 'image' || !payload.base64 || !parsed || !parsed.platform) return;
+   if(!payload || payload.type !== 'image' || !payload.base64 || !parsed) return; /* b38.517: أي صورة أوردر (ورقة، واتساب، معرض) مش المنصات بس */
    if(!(await check())) return;
    var pic = await shrink(payload.base64, payload.mimeType);
    var rnd = Array.from(crypto.getRandomValues(new Uint8Array(6)), function(n){ return ('0' + n.toString(16)).slice(-2); }).join('');
@@ -48,10 +48,10 @@ try{(function(){
    if(up.error) throw up.error;
    var ai = plain(parsed) || {}; delete ai.transcript;
    var row = {device: dev(), user_email: who(), platform: String(parsed.platform || ''), platform_order_no: String(parsed.platformOrderNo || ''),
-    platform_total: parsed.platformTotal > 0 ? parsed.platformTotal : null, image_path: path, ai_result: ai, status: 'analyzed'};
+    platform_total: parsed.platformTotal > 0 ? parsed.platformTotal : null, image_path: path, ai_result: ai, status: parsed.noOrder ? 'empty' : 'analyzed'};
    var ins = await sb.from(TABLE).insert(row).select('id').single();
    if(ins.error){ try{ await sb.storage.from(BUCKET).remove([path]); }catch(_){} throw ins.error; }
-   cur = {id: ins.data.id, t: Date.now()};
+   if(!parsed.noOrder) cur = {id: ins.data.id, t: Date.now()};
   }catch(e){ warn(e); }
  }
  function snapFinal(){
@@ -63,10 +63,11 @@ try{(function(){
  }
  document.addEventListener('click', function(e){
   try{
+   if(cur && e.target && e.target.closest && e.target.closest('#gemCancel')){ cur = null; return; } /* الصورة اتلغت: ما تتربطش بأوردر تاني */
    if(!cur || !e.target || !e.target.closest || !e.target.closest('#saveOrder, #savePrintOrderBtn')) return;
    if(Date.now() - cur.t > 3 * 3600 * 1000){ cur = null; return; }
-   var id = cur.id, fin = snapFinal(); cur = null;
-   sb.from(TABLE).update({final: fin, status: 'saved'}).eq('id', id).then(function(r){ if(r && r.error) warn(r.error); }, warn);
+   var id = cur.id, fin = snapFinal(), c0 = cur, was = window.__lastSavedOrderId || null, n = 0; c0.fin = 1; /* b38.517: مربوط برقم الأوردر أول ما يتحفظ، ولو الحفظ وقف (سؤال أو غلط) السجل يفضل مستني */
+   clearInterval(c0.iv); c0.iv = setInterval(function(){ var o = window.__lastSavedOrderId || null; if(o && o !== was){ clearInterval(c0.iv); if(cur === c0) cur = null; sb.from(TABLE).update({final: fin, status: 'saved', order_id: String(o)}).eq('id', id).then(function(r){ if(r && r.error) warn(r.error); }, warn); } else if(++n > 240) clearInterval(c0.iv); }, 500);
   }catch(er){ warn(er); }
  }, true);
  /* مسح الصور اللي عدّى عليها 7 أيام (مرة كل 12 ساعة من أي جهاز، بصلاحيات الجهاز نفسه) */
