@@ -17,7 +17,7 @@
   ['تحت التوصيلة مكتوب «من 20 ← اديله 6»: ده الباقي اللي ياخده السواق معاه.','Sotto la consegna leggi «da 20 → dai 6»: è il resto che il fattorino porta con sé.'],
   ['🔍 جنب الجرس بيدوّر في كل حاجة: أوردر، زبون، صنف، إعداد.','🔍 accanto alla campanella cerca ovunque: ordini, clienti, prodotti, impostazioni.'],
   ['🔔 فيه المكالمات والمسودات والجاهز والشكاوى. من جواه تختار كل نوع: ساكت، صوت، ولا كلام.','🔔 raccoglie chiamate, bozze, pronti e reclami. Da lì scegli per ogni tipo: muto, suono o voce.'],
-  ['📸 الأوردر الكبير (من 40 €) في شاشة قفل الشنطة فيه «صوّر قبل ما تقفل». مش إجباري، وبتلاقي الصورة جوه الأوردر، وبتتمسح بعد 30 يوم.','📸 Per gli ordini grandi (da 40 €) nella chiusura della borsa c’è «Fotografa prima di chiudere». Non è obbligatorio: la foto resta nell’ordine e si cancella dopo 30 giorni.'],
+  ['📸 الأوردر الكبير (من 80 €) في شاشة قفل الشنطة فيه «صوّر قبل ما تقفل». مش إجباري، وبتلاقي الصورة جوه الأوردر، وبتتمسح بعد 30 يوم.','📸 Per gli ordini grandi (da 80 €) nella chiusura della borsa c’è «Fotografa prima di chiudere». Non è obbligatorio: la foto resta nell’ordine e si cancella dopo 30 giorni.'],
   ['♨️ الأوردر الجاهز مكتوب عليه بقاله كام دقيقة. لو عدّى 12 دقيقة ينادي. تغيّر الرقم من 🔔.','♨️ Sull’ordine pronto leggi da quanti minuti aspetta. Oltre 12 minuti avvisa. Il numero si cambia da 🔔.'],
   ['⭐ تقييم أقل من 4 نجوم بيطلع للمدير على الشاشة أول ما ييجي: «افتح» أو «كلّمه».','⭐ Un voto sotto le 4 stelle appare subito al responsabile: «Apri» o «Scrivigli».']]],
  ['gruppo','👨‍🍳','#a85a00','orders','الدفعة','Il gruppo','تعلّم على اللي هيطلع دلوقتي، والبرنامج يقولك تقول إيه لمين','Scegli gli ordini che escono adesso e il programma ti dice cosa dire a chi',[
