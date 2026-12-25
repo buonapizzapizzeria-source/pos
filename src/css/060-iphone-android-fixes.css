@@ -184,7 +184,7 @@ html.pos64 #saveOrder,html.pos64 #savePrintOrderBtn{flex:1 1 120px!important;min
  .bpm-zoom b{min-width:36px}
  html.pos64 #newTab:not(.hidden){padding:4px}
 }
-@media(max-height:520px){
+@media(max-height:520px) and (max-device-height:599px),(max-height:520px) and (max-device-width:599px){
  html.pos64 .bpm-search{min-height:40px!important}
  html.pos64 .bpm-ib{height:40px!important}
  html.pos64 .bpm-chip{min-height:36px!important;padding:4px 12px!important}

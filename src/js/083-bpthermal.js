@@ -300,7 +300,7 @@
  busy = true;
  var po = null; try{ po = currentPrintedOrder; }catch(e){}
  return thermalPrint().then(function(){
- try{ if(po && /^\d+$/.test(String(po.id)) && normStatus(po.status) === 'Nuovo'){ updateOrderStatus(po.id, 'In preparazione'); } }catch(e){}
+ try{ if(po && /^\d+$/.test(String(po.id)) && normStatus(po.status) === 'Nuovo' && !bpDayTag(po)){ updateOrderStatus(po.id, 'In preparazione'); } }catch(e){}
  return wait(900);
  }).catch(function(e){
  console.warn('[bp] thermal', e);

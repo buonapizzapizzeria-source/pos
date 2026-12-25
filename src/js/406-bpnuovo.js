@@ -329,7 +329,7 @@
  /* «poco/poca/pochi/poche» concordati col nome */
  var GEN = {grana: 'o', gorgonzola: 'o', zola: 'o', uova: 'e', olive: 'e', patatine: 'e', acciughe: 'e', cipolle: 'e', zucchine: 'e', melanzane: 'e', verdure: 'e', noci: 'e', cozze: 'e', vongole: 'e', carne: 'a', maionese: 'a', bbq: 'a', salsa: 'a'};
  function qual(m, y){ var w = nz(y).split(' ')[0], g = GEN[w] || (/a$/.test(w) ? 'a' : /i$/.test(w) ? 'i' : 'o'), r = String(y).trim(); r = r.charAt(0).toLowerCase() + r.slice(1); return (m === 'p' ? {o: 'Poco ', a: 'Poca ', i: 'Pochi ', e: 'Poche '} : {o: 'Doppio ', a: 'Doppia ', i: 'Doppi ', e: 'Doppie '})[g] + r; }
- function kindOf(y, x){ var n = nz(y); if(/^(poco|ben) cott/.test(n) || /impasto|bordo/.test(n)) return 'c'; if(/ fuori cottura$/.test(n)) return 'f'; if(/ in cottura$/.test(n)) return 'b'; if(/^poc(o|a|hi|he) /.test(n)) return 'p'; if(/^doppi[oaei]? /.test(n)) return 'd'; return qlist(x.p).some(function(q){ return nz(q[0]) === n; }) ? 'c' : 'a'; }
+ function kindOf(y, x){ var n = nz(y); if(/^(poco|ben) cott/.test(n) || /impasto|bordo/.test(n)) return 'c'; if(/ fuori cottura$/.test(n)) return 'f'; if(/ in cottura$/.test(n)) return 'b'; if(/ a parte$/.test(n)) return 'o'; if(/^poc(o|a|hi|he) /.test(n)) return 'p'; if(/^doppi[oaei]? /.test(n)) return 'd'; return qlist(x.p).some(function(q){ return nz(q[0]) === n; }) ? 'c' : 'a'; }
  /* doppio di un ingrediente = il prezzo di quell'extra (se la lista rapida non dice altro) */
  try{ var _ipr = ingPrice; ingPrice = function(i){ var v = _ipr.apply(this, arguments), m, l; if(v || !(m = /^\s*doppi[oaei]?\s+(.+)$/i.exec(String(i)))) return v; try{ l = [].concat(bpNoteList('pizza'), bpNoteList('kebab:panino'), bpNoteList('piadina')); if(l.some(function(q){ return nz(q[0]) === nz(i); })) return v; }catch(e){} return _ipr.call(this, m[1]); }; }catch(e){}
  function sauces(x){ return base(x.p).filter(function(y){ return /salsa|maionese|ketchup|yogurt|harissa|barbecue|bbq|^piccante$/i.test(y) && !sauce(y); }); }
@@ -340,9 +340,9 @@
   if(n === 'solo carne e 2 salse'){ x.rem = on ? [] : base(x.p).filter(function(y){ return !/carne|kebab|falafel|pollo|burger/i.test(y) && sc.slice(0, 2).indexOf(y) < 0; }); return; }
   if(on) x.add = dropN(x.add, v); else addX(x, v);
  }
- var VB = {s: ['🚫', 'Senza', 'من غير'], p: ['🤏', 'Poco', 'قليل'], d: ['✌️', 'Doppio', 'دوبل'], a: ['➕', 'Aggiungi', 'زوّد'], f: ['🌿', 'Dopo forno', 'بعد الفرن'], b: ['🔥', 'Prima forno', 'قبل الفرن'], c: ['🔥', 'Cottura', 'التسوية']};
+ var VB = {s: ['🚫', 'Senza', 'من غير'], p: ['🤏', 'Poco', 'قليل'], d: ['✌️', 'Doppio', 'دوبل'], a: ['➕', 'Aggiungi', 'زوّد'], f: ['🌿', 'Dopo forno', 'بعد الفرن'], b: ['🔥', 'Prima forno', 'قبل الفرن'], o: ['🥣', 'A parte', 'على جنب'], c: ['🔥', 'Cottura', 'التسوية']};
  var WHOLE = /^(tagliata|non tagliata|a quadretti|bordo sottile)$/;
- function vbs(x){ var k = kind(x.p), b0 = base(x.p).length, pz = pzOk(x.p) || k === 'calzone'; return k === 'bibita' ? [] : ['s', 'p', 'd', 'a'].filter(function(v){ return v === 'a' || b0; }).concat(pz ? ['b', 'f'] : [], qlist(x.p).length ? ['c'] : []); }
+ function vbs(x){ var k = kind(x.p), b0 = base(x.p).length, pz = pzOk(x.p) || k === 'calzone'; return k === 'bibita' ? [] : ['s', 'o', 'p', 'd', 'a'].filter(function(v){ return v === 'a' || b0; }).concat(pz ? ['b', 'f'] : [], qlist(x.p).length ? ['c'] : []); }
  function vn(v, x){ return v === 'c' && !(pzOk(x.p) || kind(x.p) === 'calzone') ? L('Opzioni', 'اختيارات') : L(VB[v][1], VB[v][1] === 'Dopo forno' || v === 'c' || v === 'a' ? VB[v][2] : VB[v][1]); }
  function cnt(x, v){ return v === 's' ? x.rem.length : x.add.filter(function(y){ return !isDg(y) && kindOf(y, x) === v; }).length; }
   function verbs(x, s){ var l = vbs(x).filter(function(v){ return v !== 'f' && v !== 'b'; }); if(!l.length) return ''; return '<button type="button" class="nv-cus" data-vb="a"><i>➕</i><b>' + L('Aggiungi', 'زوّد') + '</b><small>' + L('Formaggi, salumi, cottura, salse…', 'جبن، سالومي، تسوية، صوص…') + '</small></button><div class="nv-vb">' + l.filter(function(v){ return v !== 'a'; }).map(function(v){ var n = cnt(x, v) + (v === 'c' ? cnt(x, 'f') + cnt(x, 'b') : 0); return '<button type="button" class="k-' + v + (n ? ' has' : '') + '" data-vb="' + v + '"><i>' + VB[v][0] + '</i><b>' + vn(v, x) + '</b>' + (n ? '<u>' + n + '</u>' : '') + '</button>'; }).join('') + '<button type="button" class="k-n' + (s.note ? ' has' : '') + '" data-nota="1"><i>✎</i><b>' + L('Nota', 'ملاحظة') + '</b></button></div>'; }
@@ -381,8 +381,8 @@
     Sopra il modo (Aggiungi / Senza / Poco / Doppio / Dopo forno), poi come la vuole (cottura, impasto, salse… con foto), quello che c'e' dentro, i piu' usati e tutte le sezioni.
     Stessi dati e stesse regole di sempre: rem / add con «Poca …», «Doppia …», «… fuori cottura». */
  var GREENS = /insalata|pomodor|cipoll|cetriol|carot|cavol|verdur|mais|peperon|zucchin|melanzan|rucola/i;
- function stat(x, y){ if(hasN(x.rem, y)) return 's'; if(hasN(x.add, qual('d', y))) return 'd'; if(hasN(x.add, qual('p', y))) return 'p'; if(hasN(x.add, y + ' fuori cottura')) return 'f'; if(hasN(x.add, y + ' in cottura')) return 'b'; return hasN(x.add, y) ? 'a' : ''; }
- function wipe(x, y){ x.rem = dropN(x.rem, y); x.add = dropN(dropN(dropN(dropN(x.add, qual('d', y)), qual('p', y)), y + ' fuori cottura'), y + ' in cottura'); }
+ function stat(x, y){ if(hasN(x.rem, y)) return 's'; if(hasN(x.add, qual('d', y))) return 'd'; if(hasN(x.add, qual('p', y))) return 'p'; if(hasN(x.add, y + ' fuori cottura')) return 'f'; if(hasN(x.add, y + ' in cottura')) return 'b'; if(hasN(x.add, y + ' a parte')) return 'o'; return hasN(x.add, y) ? 'a' : ''; }
+ function wipe(x, y){ x.rem = dropN(x.rem, y); x.add = dropN(dropN(dropN(dropN(dropN(x.add, qual('d', y)), qual('p', y)), y + ' fuori cottura'), y + ' in cottura'), y + ' a parte'); }
  function greens(x){ return base(x.p).filter(function(y){ return GREENS.test(y); }); }
  /* foto delle opzioni: la tua se l'hai messa, poi la pizza stessa (piu' scura = ben cotta…), poi l'ingrediente, poi il simbolo */
  var PLT = null;
@@ -398,6 +398,8 @@
   var ing = base(x.p), l = qlist(x.p).filter(function(q){ return !/^(fuori cottura|senza salse)$/.test(nz(q[0])) && (!/2 salse$/.test(nz(q[0])) || sauces(x).length > 1); }), k = kind(x.p), out = [], meat = ing.some(function(y){ return /carne|kebab|falafel|pollo/i.test(y); });
   if(meat && !pzOk(x.p)){ out.push(['Completo', '🥙']); if(greens(x).length) out.push(['Senza verdure', '🥬']); }
   if(sauces(x).length) out.push(['Senza salse', '🥫']);
+  /* b38.531: كل صوص جوّاها ليه «a parte» جاهز، حتى على البيتزا */
+  var sc9 = sauces(x), hs = function(v){ return l.concat(out).some(function(q){ return nz(q[0]) === nz(v); }); }; sc9.forEach(function(y){ if(!hs(y + ' a parte')) out.push([y + ' a parte', /picc/i.test(y) ? '🌶️' : '🥛']); }); if(sc9.length > 1 && !hs('Salse a parte')) out.push(['Salse a parte', '🥫']);
   return out.concat(l);
  }
  function optOn(x, s, v){ var n = nz(v); if(n === 'completo') return !x.rem.length && !x.add.some(function(y){ return /^(poc|doppi)/.test(nz(y)); }); if(n === 'senza verdure'){ var g = greens(x); return g.length > 0 && g.every(function(y){ return hasN(x.rem, y); }); } if(n === 'solo carne' && !hasN(x.add, v)){ var o = base(x.p).filter(function(y){ return !/carne|kebab|falafel|pollo|burger/i.test(y); }); return o.length > 0 && o.every(function(y){ return hasN(x.rem, y); }); } return WHOLE.test(n) ? s.parts.every(function(y){ return hasN(y.add, v); }) : qOn(x, v); }
@@ -408,10 +410,11 @@
    if(n === 'solo carne'){ x.add = dropN(x.add, y); x.rem = on ? [] : base(x.p).filter(function(z){ return !/carne|kebab|falafel|pollo|burger/i.test(z) && !(kind(x.p) === 'menu' && /^(bibita|patatine)$/i.test(z)); }); return; }
    if(WHOLE.test(n)){ s.parts.forEach(function(z){ if(on) z.add = dropN(z.add, y); else addX(z, y); }); return; }
    if(!on){ if(n === 'ben cotta') s.parts.length === 1 && (x.add = dropN(x.add, 'Poco cotta')); if(n === 'poco cotta') s.parts.length === 1 && (x.add = dropN(x.add, 'Ben cotta')); }
+   if(!on && / a parte$/.test(n)){ var z0 = y.replace(/ a parte$/i, ''), w0 = n === 'salse a parte' ? sauces(x) : base(x.p).filter(function(q){ return nz(q) === nz(z0); }); w0.forEach(function(q){ wipe(x, q); }); if(!hasN(x.add, y)) addX(x, y); return; }
    qTap(x, y);
   }, {still: true});
  }
- var MD = [['a', '＋', 'Aggiungi', 'زوّد'], ['s', '✕', 'Senza', 'Senza'], ['p', '−', 'Poco', 'Poco'], ['d', '×2', 'Doppio', 'Doppio'], ['b', '🔥', 'Prima forno', 'قبل الفرن'], ['f', '🌿', 'Dopo forno', 'بعد الفرن']];
+ var MD = [['a', '＋', 'Aggiungi', 'زوّد'], ['s', '✕', 'Senza', 'Senza'], ['o', '🥣', 'A parte', 'على جنب'], ['p', '−', 'Poco', 'Poco'], ['d', '×2', 'Doppio', 'Doppio'], ['b', '🔥', 'Prima forno', 'قبل الفرن'], ['f', '🌿', 'Dopo forno', 'بعد الفرن']];
  function sheet(s){
   var b0 = $1('.nv-sht'), v = S.sh, was = b0.hidden; if(v && (!s || S.need || S.swap != null)) v = S.sh = ''; if(!v){ if(!was){ b0.hidden = true; b0.innerHTML = ''; b0.__h = ''; S.shf = false; S.shq = ''; } return; }
   if(S.side >= s.parts.length) S.side = 0; var x = s.parts[S.side], n = s.parts.length, fr = {2: '½ ', 3: '⅓ ', 4: '¼ '}[n] || '', V = vbs(x), jump = -1; if(!V.length){ b0.hidden = true; S.sh = ''; return; }
@@ -424,7 +427,7 @@
    var hit = every(x).concat(ing).filter(function(y, i, a){ return a.map(nz).indexOf(nz(y)) === i && (nz(y).indexOf(q0) >= 0 || (typeof ssIngQMatch === 'function' && ssIngQMatch(y, S.shq))); }), ho = opts(x, s).filter(function(q){ return nz(q[0]).indexOf(q0) >= 0; });
    h = ho.map(function(q){ return OT(q); }).join('') + hit.map(T).join('') + (hit.some(function(y){ return nz(y) === q0; }) ? '' : '<button type="button" class="nv-ti fr" data-free="1"><i>✏️</i><b>' + L('Scrivi così: ', 'اكتبها كده: ') + bd(S.shq) + '</b></button>');
   } else {
-   var O = opts(x, s), k = 0, act = {a: L('un tocco = senza', 'دوسة = من غير'), s: L('un tocco = senza', 'دوسة = من غير'), p: L('un tocco = poco', 'دوسة = قليل'), d: L('un tocco = doppio', 'دوسة = دوبل'), f: L('un tocco = dopo il forno', 'دوسة = بعد الفرن'), b: L('un tocco = dentro il forno', 'دوسة = تدخل الفرن')}[v];
+   var O = opts(x, s), k = 0, act = {a: L('un tocco = senza', 'دوسة = من غير'), s: L('un tocco = senza', 'دوسة = من غير'), p: L('un tocco = poco', 'دوسة = قليل'), d: L('un tocco = doppio', 'دوسة = دوبل'), f: L('un tocco = dopo il forno', 'دوسة = بعد الفرن'), b: L('un tocco = dentro il forno', 'دوسة = تدخل الفرن'), o: L('un tocco = a parte, non dentro', 'دوسة = على جنب، مش جوّاها')}[v];
    h += HD(k++, pz ? '🔥 ' + L('Cottura', 'التسوية') : '🥙 ' + L('Come lo vuole', 'عايزه إزاي'), '', pen('data-qedit="' + esc(/kebab|carne/i.test(x.p.name) ? 'kebab' : getProductKind(x.p) === 'piadina' ? 'piadina' : 'pizza') + '"')) + O.map(OT).join('');
    if(pz && round(x.p)) h += DG.map(function(d){ var on = s.parts[0].add.some(function(y){ return d[1].test(y); }), nm = {i: 'Integrale', g: 'Senza glutine', l: 'Senza lattosio'}[d[0]], u = photo(x.p); return '<button type="button" class="nv-ti op1' + (on ? ' on k-c' : '') + '" data-dg="' + d[0] + '" aria-pressed="' + on + '">' + (u ? '<span class="op dg' + d[0] + '"><img alt="" src="' + esc(u) + '"></span>' : '<i>🌾</i>') + '<b>' + nm + '</b></button>'; }).join('');
    if(ing.length) h += HD(k++, '📋 ' + L('Dentro', 'جوّاها'), act) + ing.map(T).join('');
@@ -449,14 +452,14 @@
   if(v === 's' && !inb && !stat(x0, y)){ buzz([30, 40, 30]); try{ bpFlash(L('Non c’è già dentro', 'مش موجود فيها أصلًا'), true); }catch(e){} return; }
   edit(function(s){ var x = s.parts[S.side], st = stat(x, y), on = hasN(x.add, y);
    if(v === 'a' || v === 's'){ var m = inb ? 's' : 'a'; wipe(x, y); x.add = dropN(x.add, y); if(!st && !(v === 's' && !inb)) (m === 's' ? x.rem : x.add).push(y); else if(v === 's' && inb && st !== 's') x.rem.push(y); return; }
-   wipe(x, y); if(!inb && !on) x.add.push(y); if(st === v) return; if(v === 'f') x.add.push(y + ' fuori cottura'); else if(v === 'b') x.add.push(y + ' in cottura'); else addX(x, qual(v, y));
+   wipe(x, y); if(!inb && !on) x.add.push(y); if(st === v) return; if(v === 'f') x.add.push(y + ' fuori cottura'); else if(v === 'b') x.add.push(y + ' in cottura'); else if(v === 'o') x.add.push(y + ' a parte'); else addX(x, qual(v, y));
   });
  }
  /* testo libero o voce: «senza olive, più bufala, poca cipolla» si divide da solo; il resto resta scritto cosi' com'e' */
  function freeAdd(){
   var t = String(S.shq || '').trim(); if(!t) return; var K = null; S.shq = ''; S.shf = false; var i9 = $1('.nv-shq'); if(i9){ i9.value = ''; i9.blur(); }
   edit(function(s){ var x = s.parts[S.side], all = every(x).concat(base(x.p)), find = function(w){ var n = nz(w); return all.filter(function(y){ return nz(y) === n; })[0] || all.filter(function(y){ return typeof ssIngQMatch === 'function' && ssIngQMatch(y, w); })[0]; };
-   t.split(/\s*[,;،]\s*|\s+(?=(?:senza|pi[uù]|con|poc[oahi]+e?|doppi[oaie]?|extra)\s)/i).forEach(function(w){ w = w.replace(/^e\s+/i, '').trim(); if(!w) return; var m = /^(senza|no|pi[uù]|con|extra|\+|poc[oahi]+e?|doppi[oaie]?)\s+(.+)$/i.exec(w), y = find(m ? m[2] : w), c = m ? m[1].toLowerCase() : '';
+   t.split(/\s*[,;،]\s*|\s+(?=(?:senza|pi[uù]|con|poc[oahi]+e?|doppi[oaie]?|extra)\s)/i).forEach(function(w){ w = w.replace(/^e\s+/i, '').trim(); if(!w) return; var pa = /^(?:con\s+)?(.+?)\s+a\s*parte$/i.exec(w); if(pa){ var y9 = base(x.p).filter(function(z){ return nz(z) === nz(pa[1]) || (nz(pa[1]) === 'piccante' && nz(z) === 'salsa piccante'); })[0] || find(pa[1]) || pa[1]; wipe(x, y9); addX(x, y9.charAt(0).toUpperCase() + y9.slice(1) + ' a parte'); return; } var m = /^(senza|no|pi[uù]|con|extra|\+|poc[oahi]+e?|doppi[oaie]?)\s+(.+)$/i.exec(w), y = find(m ? m[2] : w), c = m ? m[1].toLowerCase() : '';
     if(/^(senza|no)$/.test(c)){ var yb = base(x.p).filter(function(z){ return nz(z) === nz(y || m[2]) || (typeof ssIngQMatch === 'function' && ssIngQMatch(z, m[2])); })[0]; if(yb){ wipe(x, yb); x.rem.push(yb); return; } x.add.push(w.charAt(0).toUpperCase() + w.slice(1)); return; }
     if(y && /^(poc|doppi)/.test(c)){ wipe(x, y); if(!hasN(base(x.p), y) && !hasN(x.add, y)) x.add.push(y); addX(x, qual(c[0] === 'p' ? 'p' : 'd', y)); return; }
     var z = y || (m && !/^(poc|doppi)/.test(c) ? m[2] : w); z = z.charAt(0).toUpperCase() + z.slice(1); if(hasN(base(x.p), z)) wipe(x, z); else if(!hasN(x.add, z)) addX(x, z); }); });

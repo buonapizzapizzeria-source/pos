@@ -14,7 +14,7 @@
  function due(o){ try{ return getOrderUrgencyMeta(o); }catch(e){ return {sortMinutes: 0, timeLabel: ''}; } }
  function own(o){ try{ return lc(bpWho(o)); }catch(e){ return lc(o.route_driver); } }
  function me(){ try{ return lc(bpDrv.me()); }catch(e){ return ''; } }
- function can(){ try{ return (orders || []).filter(function(o){ return o.address && !o.online_pending && /consegna|domicilio/i.test(String(o.order_type || '')) && /^(Nuovo|In preparazione|Pronto|In consegna)$/.test(st(o)); }).sort(function(a, b){ return due(a).sortMinutes - due(b).sortMinutes; }); }catch(e){ return []; } }
+ function can(){ try{ return (orders || []).filter(function(o){ return o.address && !o.online_pending && !(bpDayTag(o) && st(o) !== 'In consegna') && /consegna|domicilio/i.test(String(o.order_type || '')) && /^(Nuovo|In preparazione|Pronto|In consegna)$/.test(st(o)); }).sort(function(a, b){ return due(a).sortMinutes - due(b).sortMinutes; }); }catch(e){ return []; } }
  function pos(o){ return o.route_pos == null ? 999 : +o.route_pos; }
  function of(e, C){ return (C || can()).filter(function(o){ return own(o) === e; }).sort(function(a, b){ return pos(a) - pos(b) || due(a).sortMinutes - due(b).sortMinutes; }); }
  /* b38.517: الجيرو اللي في الطريق لوحده، والجاي لوحده. اللي خرج ما بيترتبش تاني ولا بيتبعت لمابس مع الجاي، ومكانه (route_pos) بيفضل زي ما هو والجاي بيكمّل بعده */

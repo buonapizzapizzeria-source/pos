@@ -29,7 +29,7 @@ html.bp-dark #bpGuide,body.dark-mode #bpGuide{--g-head:#0e0805;--g-head2:#170e08
 #bpGuide .g-box.nav-open .g-secbtn{background:var(--g-hink);color:var(--g-head)}
 #bpGuide .g-q{flex:1 1 auto;min-width:0;width:auto;min-height:44px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.08);color:var(--g-hink);font-size:15px;font-family:inherit}
 #bpGuide .g-q::placeholder{color:var(--g-hmute)}
-@media (max-height:520px) and (orientation:landscape){
+@media (max-height:520px) and (orientation:landscape) and (max-device-height:599px), (max-height:520px) and (orientation:landscape) and (max-device-width:599px){
  #bpGuide .g-top{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:8px;gap:8px}
  #bpGuide .g-tools{order:1;flex:1 1 300px}
  #bpGuide .g-ver{display:none}

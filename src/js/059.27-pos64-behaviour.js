@@ -5,7 +5,7 @@
  var root=document.documentElement;
  function safe(f){try{f()}catch(e){console.warn('[pos64]',e)}}
  function mobile(){return window.innerWidth<900}
- function phone(){return mobile()||window.innerHeight<=560} /* b38.471: تليفون بالعرض أعرض من 900 وكانت السلة ما بتفتحش */
+ function phone(){return mobile()||(window.innerHeight<=560&&!(window.bpTabDev&&bpTabDev()))} /* b38.471: تليفون بالعرض أعرض من 900 وكانت السلة ما بتفتحش */
  root.classList.add('pos64'); /* b38.41: le piastrelle sono l'unica interfaccia (pos64_off ignorato) */
  try{ localStorage.removeItem('pos64_off'); }catch(e){}
 

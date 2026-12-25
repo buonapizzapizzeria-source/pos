@@ -10,6 +10,8 @@
   try{ if(localStorage.getItem(KEY)==='1') return false; }catch(e){}
   try{ return Math.min(screen.width,screen.height)>=600; }catch(e){ return false; }
  }
+ /* b38.531: الكيبورد بيقصّر الشاشة على التابلت، فكان بيتحسب «تليفون بالعرض» والخانة تختفي والكيبورد يقفل ويفتح. القياس بقى بمقاس الجهاز نفسه */
+ window.bpTabDev=function(){ try{ return Math.min(screen.width,screen.height)>=600; }catch(e){ return false; } };
  window.bpVpNormal=function(){ return isTablet()?LOCK:FREE; };
  function meta(){ return document.querySelector('meta[name="viewport"]'); }
  function put(){ var m=meta(); if(m && m.getAttribute('content')!==window.bpVpNormal()) m.setAttribute('content',window.bpVpNormal()); }

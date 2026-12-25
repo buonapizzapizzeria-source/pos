@@ -61,7 +61,7 @@ html.bp-os body :is(#bpCtr,#bpCallDot,#bpCarBtn,#bpCdPill,#bpCtPill,#bpQk,#bpEdg
 html.bp-sx #bpPendStrip.zero{display:none!important}
 html body .ocf-l3 .sx-dt:not(#_){min-width:44px;font-weight:900;font-size:18px!important;padding:0 8px!important}
 @media (min-width:700px) and (min-height:561px){#bpOs{align-items:stretch;justify-content:flex-end}#bpOs .bx{max-width:480px;max-height:none;border-radius:0;animation:osr .22s cubic-bezier(.2,.9,.3,1)}#bpOs .gr{display:none}#bpOs .hd{padding-top:14px}@keyframes osr{from{transform:translateX(40%)}}#bpSx .sx-cal{max-width:560px}}
-@media (orientation:landscape) and (max-height:560px){#bpOs .bx{max-width:860px;max-height:96%}#bpOs .tg{grid-template-columns:repeat(8,minmax(0,1fr))}html body #bpOs .ti:not(#_){height:74px}html body #bpSx #storBar .sd:not(#_){min-height:38px!important}#bpSx .sx-cal{max-width:640px}}
+@media (orientation:landscape) and (max-height:560px) and (max-device-height:599px), (orientation:landscape) and (max-height:560px) and (max-device-width:599px){#bpOs .bx{max-width:860px;max-height:96%}#bpOs .tg{grid-template-columns:repeat(8,minmax(0,1fr))}html body #bpOs .ti:not(#_){height:74px}html body #bpSx #storBar .sd:not(#_){min-height:38px!important}#bpSx .sx-cal{max-width:640px}}
 @media print{#bpOs,#bpSx{display:none!important}}
 /* IVA della fattura */
 html body .bp36-line.bp36-iva:not(#_){display:grid!important;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:center;background:#fff6df!important;border-color:#e2c07a!important;color:#21140a}.bp36-iva div{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bp36-iva div button{min-height:42px;padding:0}.bp36-iva small{grid-column:1/-1;font-weight:650;color:#6b5232}

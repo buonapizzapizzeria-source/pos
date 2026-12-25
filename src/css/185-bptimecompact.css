@@ -46,7 +46,7 @@ html body #pkRoot.pk-tm .pk-mprev{order:5!important;font-size:11px!important;mar
 html body #pkRoot.pk-tm .pk-foot{padding:8px 12px!important;flex-wrap:nowrap!important;gap:10px!important;border-top:1px solid #eaecf0!important;background:#fff}
 html body #pkRoot.pk-tm .pk-foot button{min-height:48px!important;height:48px;flex:1 1 auto;min-width:0!important;font-size:17px!important;border-radius:13px!important;background:linear-gradient(180deg,#1a8a56,#16794b)!important;color:#fff!important}
 html body #pkRoot.pk-tm .pk-sum{font-size:15px;white-space:nowrap;color:#1d2939}
-@media (max-height:640px){
+@media (max-height:640px) and (max-device-height:599px), (max-height:640px) and (max-device-width:599px){
 html body #pkRoot.pk-tm .pk-head{padding:6px 12px 5px!important}
 html body #pkRoot.pk-tm .bp-tmic,html body #pkRoot.pk-tm .bp-vl{min-height:32px!important;height:32px!important}
 html body #pkRoot.pk-tm .pk-hours .pk-tab{height:31px}

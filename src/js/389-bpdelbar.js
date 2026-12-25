@@ -8,15 +8,15 @@
  function find(id){ try{ return (orders || []).find(function(x){ return String(x.id) === String(id); }); }catch(e){ return null; } }
  function nid(id){ return /^\d+$/.test(String(id)) ? Number(id) : id; }
  var st = document.createElement('style');
- st.textContent = '.bpd-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.bpd-bar button{border:1px solid #cfd6e4;background:#fff;color:#1f2328;border-radius:12px;padding:12px 8px;font:800 14px inherit;font-family:inherit;cursor:pointer}.bpd-bar button.ok{background:#2f7d4f;color:#fff;border-color:#2f7d4f;grid-column:1/-1}'
+ st.textContent = '.bpd-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.bpd-bar button{border:1px solid #cfd6e4;background:#fff;color:#1f2328;border-radius:12px;padding:12px 8px;font:800 14px inherit;font-family:inherit;cursor:pointer}.bpd-bar button small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}.bpd-bar button.ok{background:#2f7d4f;color:#fff;border-color:#2f7d4f;grid-column:1/-1}'
   + 'html.bp-dark .bpd-bar button,body.dark-mode .bpd-bar button{background:#1b2236;color:#f2f4f7;border-color:#334}html.bp-dark .bpd-bar button.ok,body.dark-mode .bpd-bar button.ok{background:#2f7d4f;color:#fff}'
   + '.bpd-bag{border:2px solid #d9a21b;border-radius:12px;padding:8px 10px;margin:8px 0;cursor:pointer;background:#fff8e1;color:#3a2a00}.bpd-bag.ok{border-color:#2f7d4f;background:#e8f6ee;color:#12361f}.bpd-bag b{display:block;font-size:13px}.bpd-bag span{display:block;font-size:15px;font-weight:800;margin-top:2px}'
   + '.bpd-card{border:1px solid #d6dbe8;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff}html.bp-dark .bpd-card,body.dark-mode .bpd-card{background:#141a2b;border-color:#2a3350;color:#f2f4f7}.bpd-t{display:flex;justify-content:space-between;gap:8px;font-size:16px}.bpd-a{margin:4px 0;font-size:14px;opacity:.85}.bpd-q{display:flex;gap:8px;margin-top:6px}.bpd-q a,.bpd-q button{flex:1;text-align:center;text-decoration:none;border:1px solid #cfd6e4;background:#fff;color:#1f2328;border-radius:12px;padding:10px 6px;font:800 14px inherit;font-family:inherit;cursor:pointer}'
   + '.bpd-h{font:900 16px inherit;margin:14px 0 4px}';
  document.head.appendChild(st);
  window.bpDelBar = function(o, op){
-  var x = X(); if(!x || !o) return ''; var T = x.T, id = esc(o.id);
-  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">' + T('way') + '</button><button type="button" data-bpd="here">' + T('here') + '</button><button type="button" data-bpd="honk">📣 ' + (x.lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button><button type="button" data-bpd="pin">📌 ' + (o.dest_lat != null ? '✅' : (x.lang() === 'it' ? 'Posizione' : 'الموقع')) + '</button>' + (window.bpBuono ? bpBuono.btn(o) : '') + (op && op.nodone ? '' : '<button type="button" class="ok" data-bpd="done">' + T('done') + '</button>') + '</div>';
+  var x = X(); if(!x || !o) return ''; var T = x.T, id = esc(o.id), I = function(a, b){ return x.lang() === 'it' ? a : b; }, wa = x.ch() === 'sms' ? 'SMS' : 'WhatsApp';
+  return '<div class="bpd-bar" data-bpd-o="' + id + '"><button type="button" data-bpd="way">🛵 ' + I('Sto arrivando', 'في الطريق') + '<small>' + I(wa + ' con il link', wa + ' باللينك') + '</small></button><button type="button" data-bpd="here">🔔 ' + I('Sono qui', 'أنا تحت') + '<small>' + I('gli squilla il telefono', 'تليفونه يرن') + '</small></button><button type="button" data-bpd="honk">📣 ' + I('Clacson', 'كلاكس') + '<small>' + I('se ha la pagina aperta', 'لو فاتح الصفحة') + '</small></button><button type="button" data-bpd="pin">📌 ' + I('Posizione', 'الموقع') + (o.dest_lat != null ? ' ✅' : '') + '<small>' + I('la porta esatta', 'الباب بالظبط') + '</small></button>' + (window.bpBuono ? bpBuono.btn(o) : '') + (op && op.nodone ? '' : '<button type="button" class="ok" data-bpd="done">' + T('done') + '</button>') + '</div>';
  };
  window.bpDelBag = function(o){
   var x = X(); if(!x || !o) return ''; var g = x.bagLine(o); if(!g) return '';
@@ -49,6 +49,7 @@
   if(k === 'pin') return window.bpPinDest && bpPinDest(oid);
   if(k === 'here') return openMsg(x.smsUrl(o, 'here'));
   if(k === 'way'){
+   var y9 = window.bpDayTag && bpDayTag(o); if(y9 && !confirm(x.lang() === 'it' ? '📅 È prenotato per ' + y9.g + ' ' + y9.d + '. Mandare «sto arrivando» adesso?' : '📅 ده محجوز ليوم ' + y9.ar + ' ' + y9.d + '. تبعت «في الطريق» دلوقتي؟')) return;
    if(window.bpBag && !bpBag.ok(oid) && x.bagLine(o)){ if(!confirm(x.T('bagask'))) return; bpBag.set(oid, true); }
    openMsg(x.smsUrl(o, 'way'));
    try{ var s = x.stOf(o); if(s !== 'In consegna' && s !== 'Completato'){ await updateOrderStatus(nid(oid), 'In consegna'); } }catch(err){ console.warn('[bpdelbar]', err); }

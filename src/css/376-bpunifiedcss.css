@@ -76,7 +76,7 @@ html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink::after,html.p
 
 /* b38.343 · Personalizza (pk-sheet) su telefono/tablet verticale: tutto scorre insieme (nome, SOLO CARNE, Rapidi, categorie, ingredienti);
    restano fissi solo il titolo in alto e «Fatto» in basso. Prima la parte alta era bloccata e lasciava poco spazio agli ingredienti. */
-@media not all and (orientation:landscape) and (max-height:560px){
+@media not all and (orientation:landscape) and (max-height:560px), all and (min-device-width:600px) and (min-device-height:600px){
  .pk .pk-sheet{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch}
  .pk .pk-sheet .pk-head,.pk .pk-sheet .pk-strip,.pk .pk-sheet .pk-quick,.pk .pk-sheet .pk-top,.pk .pk-sheet .pk-msg,.pk .pk-sheet .pk-body,.pk .pk-sheet .pk-selbar,.pk .pk-sheet .pk-foot{flex-shrink:0!important}
  .pk .pk-sheet .pk-body{flex:none!important;overflow:visible!important;max-height:none!important}

@@ -549,7 +549,7 @@ function bpPrintReceiptWindowBase(format){
  }
  window.print();
  // dopo la stampa un ordine "Nuovo" passa a "In preparazione"
- if(currentPrintedOrder && /^\d+$/.test(String(currentPrintedOrder.id)) && normStatus(currentPrintedOrder.status) === 'Nuovo'){
+ if(currentPrintedOrder && /^\d+$/.test(String(currentPrintedOrder.id)) && normStatus(currentPrintedOrder.status) === 'Nuovo' && !bpDayTag(currentPrintedOrder)){ /* b38.531: محجوز ليوم تاني يفضل «Nuovo» لحد يومه */
  updateOrderStatus(currentPrintedOrder.id, 'In preparazione');
  }
 }

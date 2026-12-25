@@ -5,7 +5,7 @@
 (function(){
  'use strict';
  var D = document, W = window; if(W.__bpBk || !W.__bpBack || !W.history || !history.pushState) return; W.__bpBk = 1;
- var H = history, P = H.pushState.bind(H), R = H.replaceState.bind(H), MAX = 14, cur = 0, out = 0, warn = 0, dlg = null;
+ var outAt = 0, H = history, P = H.pushState.bind(H), R = H.replaceState.bind(H), MAX = 14, cur = 0, out = 0, warn = 0, dlg = null;
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function mine(s){ return s && typeof s === 'object' && ('rd' in s || 'bpTab' in s || 'bpVoice' in s); }
  H.pushState = function(s, t, u){ if(mine(s) && u == null) return; return P(s, t, u); };
@@ -51,7 +51,7 @@
   dlg.innerHTML = '<div role="dialog" aria-modal="true"><i>🚪</i><b>' + L('Vuoi uscire dal programma?', 'عايز تخرج من البرنامج؟') + '</b><p>' + (n ? '⚠️ ' + L('C’è un ordine aperto non salvato.', 'فيه أوردر مفتوح لسه ما اتحفظش.') : L('Gli avvisi non suonano quando è chiuso.', 'وهو مقفول التنبيهات مش هترن.')) + '</p><button type="button">' + L('Resto qui', 'خليني هنا') + '</button><button type="button" class="go">' + L('Esci', 'اخرج') + '</button></div>';
   dlg.addEventListener('click', function(e){ var b = e.target.closest('button'); if(b && b.classList.contains('go')) leave(); else if(b || e.target === dlg) stay(); }); D.body.appendChild(dlg);
  }
- function leave(){ stay(); out = 1; try{ W.close(); }catch(e){} setTimeout(function(){ var s = H.state, n = s && s.bpD || 0; if(n > 0) H.go(-n); cur = 0; tip(L('Premi ancora indietro per chiudere', 'دوس رجوع مرة كمان وهيقفل')); }, 200); setTimeout(function(){ out = 0; }, 7000); }
+ function leave(){ stay(); out = 1; outAt = Date.now(); drop(); if(W.bpApp && bpApp.v >= 105){ bpApp.send({t: 'exit'}); setTimeout(function(){ out = 0; }, 1500); return; } try{ W.close(); }catch(e){} setTimeout(function(){ var s = H.state, n = s && s.bpD || 0; if(n > 0) H.go(-n); cur = 0; tip(L('Premi ancora indietro per chiudere', 'دوس رجوع مرة كمان وهيقفل')); }, 200); setTimeout(function(){ out = 0; if(!D.hidden) guard(); }, 7000); }
  function none(){ try{ navigator.vibrate && navigator.vibrate(20); }catch(e){} if(Date.now() - warn < 2600){ warn = 0; ask(); } else { warn = Date.now(); tip(L('Premi ancora per uscire', 'دوس رجوع تاني لو عايز تخرج')); } }
  /* أول مستمع popstate في الصفحة (001) بيمشي على __bpBack من الآخر للأول: إحنا أول واحد = آخر حد يتسأل، ودايماً بنرد «تمام» فمفيش مستمع قديم بيشتغل بعدنا */
  function here(){ var s = H.state; return s && s.bpD != null ? s.bpD : null; }
@@ -60,5 +60,12 @@
  /* العايم (الجرس، العربية، 🎧) ما يغطيش عنوان أي شاشة مفتوحة */
  function mark(){ try{ D.documentElement.classList.toggle('bp-ovr', !!top()); }catch(e){} }
  css(); setInterval(function(){ if(!D.hidden) mark(); }, 700); D.addEventListener('click', function(){ setTimeout(mark, 60); setTimeout(mark, 350); }, true);
- W.bpBack = function(){ if(!one()) none(); };
+ W.bpBack = function(){ if(!one()) none(); mark(); };
+ /* b38.531: كروم بيتجاهل كل الخطوات المحجوزة لو الصفحة لسه مفتوحة أو اتحدّثت وما اتلمستش، فأول رجوع كان بيخرج على طول.
+    CloseWatcher بيمسك زرار الرجوع نفسه ومن غير لمسة. أندرويد بس (على الكمبيوتر بيتعلق بزرار Esc). تليفون قديم = الطريقة الأولى زي ما هي */
+ var cw = null, AND = /android/i.test(navigator.userAgent) || (navigator.userAgentData && /android/i.test(navigator.userAgentData.platform || ''));
+ function drop(){ if(cw){ var x = cw; cw = null; try{ x.destroy(); }catch(e){} } }
+ function guard(){ if(cw || out || !AND || typeof W.CloseWatcher !== 'function') return; try{ var x = new CloseWatcher(); cw = x; x.onclose = function(){ if(cw !== x) return; cw = null; if(out) return; guard(); W.bpBack(); }; }catch(e){ cw = null; } }
+ guard(); D.addEventListener('visibilitychange', function(){ if(!D.hidden){ if(out && Date.now() - outAt > 1500) out = 0; guard(); if(!out) setTimeout(fill, 0); } }); setInterval(guard, 3000);
+ W.bpBackGuard = function(){ return !!cw; };
 })();

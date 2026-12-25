@@ -133,7 +133,7 @@ try{
  '#bpAct .ext{background:#175cd3;color:#fff}#bpAct .sv{background:#16794b;color:#fff}' +
  'body.bp-v40 .mobile-cart-bar{display:none!important}' +
  '@media(min-width:900px){#bpAct{display:none!important}body.bp-v40 .mobile-cart-bar{display:none!important}}' +
- '@media(max-width:899px) and (max-height:500px){#bpAct{bottom:calc(52px + env(safe-area-inset-bottom))}}' +
+ '@media(max-width:899px) and (max-height:500px) and (max-device-height:599px),(max-width:899px) and (max-height:500px) and (max-device-width:599px){#bpAct{bottom:calc(52px + env(safe-area-inset-bottom))}}' +
  'body.dark-mode #bpQuick .bpq{background:#1e293b;border-color:#334155}body.dark-mode #bpQuick .bpq.on{background:#12372a}' +
  'body.dark-mode #bpQuick .bpq-side button{background:#334155;color:#f8fafc}body.dark-mode #bpLast{background:#1e293b;border-color:#334155}';
  document.head.appendChild(css);

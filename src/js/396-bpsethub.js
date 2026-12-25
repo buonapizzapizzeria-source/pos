@@ -88,5 +88,5 @@
   cards().forEach(function(c){ var i = info(c); if(!dup(c) && tx(i).indexOf(q) >= 0) r.push({ic: i.ic, t: i.t, a: i.a, d: i.d, da: i.da, run: function(){ switchTab('settings'); mount(); open(c); }}); });
   var dz = {ic: '🎨', t: 'Disegna lo scontrino', a: 'صمّم الوصل', d: 'Quanti fogli, cosa c’è in ognuno, caratteri', da: 'كام ورقة، وإيه في كل ورقة، والخطوط'}; if(window.bpRcStudio && document.body.getAttribute('data-role') === 'manager' && tx(dz).indexOf(q) >= 0){ dz.run = function(){ (window.bpUno || bpRcStudio).open(); }; r.push(dz); }
   xs().forEach(function(x){ if(tx(x).indexOf(q) >= 0) r.push({ic: x.ic, t: x.t, a: x.a, d: x.d, da: x.da, run: x.run}); }); return r;
- }, extra: function(a){ XT = a; if(ui && !cur) list(1); }, open: function(id){ var c = document.getElementById(id); mount(); if(c) open(c); }, close: shut};
+ }, now: function(){ return cur ? info(cur).t : ''; }, openBy: function(t){ mount(); var c = cards().filter(function(x){ return info(x).t === t; })[0]; if(c && cur !== c) open(c); }, extra: function(a){ XT = a; if(ui && !cur) list(1); }, open: function(id){ var c = document.getElementById(id); mount(); if(c) open(c); }, close: shut};
 })();

@@ -60,6 +60,8 @@
    var said = function(t){ var k = fold(t).replace(/^patatine fritte$/, 'patatine').replace(/ (fuori cottura|in cottura|fuori)$/, ''); return P.indexOf(k) >= 0; };
    add = add.filter(function(t){ return !said(t); }); oth = oth.filter(function(t){ return !(/cottura$|fuori$/i.test(t) && said(t)); }); x.fr = w.fries || 0; x.kp = w.kebabPizza;
   } else if(w.k === 'panino'){ x.dentro = add.some(function(t){ return key(t) === 'patatine'; }) || (!mu && x.ing.indexOf('Patatine') >= 0); }
+  /* b38.531: «Salsa piccante a parte» = مش جوّه: ما تتكتبش مع المكونات ولا كإضافة */
+  var asd = oth.concat(add).map(function(t){ var q = /^(.+) a parte$/i.exec(String(t).trim()); return q && fold(q[1]); }).filter(Boolean); if(asd.length){ var isA = function(z){ var f9 = fold(z); return asd.indexOf(f9) >= 0 || (asd.indexOf('salse') >= 0 && /^(salsa|maionese|ketchup)/.test(f9)); }; x.ing = x.ing.filter(function(z){ return !isA(z); }); (x.parts || []).forEach(function(q){ q.ing = q.ing.filter(function(z){ return !isA(z); }); }); add = add.filter(function(t){ return !isA(t); }); x.full = false; }
   x.plus = uniq(add, fold).map(function(t){ return w.k === 'panino' && key(t) === 'patatine' ? 'Patatine dentro' : cap(t); }); x.note = uniq(oth, fold).map(low);
   return x;
  }
@@ -76,7 +78,7 @@
  }
  function bag(X, F){
   var o = [], put = function(n, a, b){ if(n) o.push([n, n === 1 ? a : b]); }, c = {pz: 0, mx: 0, bb: 0, cz: 0, pia: 0, pan: 0, va: 0, bx: 0}, by = {}, ord = [], nm = function(t, q){ var k = fold(t); if(!by[k]){ by[k] = [0, t]; ord.push(by[k]); } by[k][0] += q; };
-  X.forEach(function(x){ var q = x.q;
+  X.forEach(function(x){ var q = x.q; (x.note || []).concat.apply(x.note || [], (x.parts || []).map(function(p){ return p.note || []; })).forEach(function(t){ if(/ a parte$/i.test(t)) nm(cap(t), q); }); /* b38.531: الصوص اللي على جنب يتراجع في الشنطة */
    if(x.k === 'pizza'){ if(/calzon/i.test(x.t)) c.cz += q; else if(x.tags.indexOf('MAXI') >= 0) c.mx += q; else if(x.tags.indexOf('BABY') >= 0) c.bb += q; else c.pz += q; }
    else if(x.k === 'panino'){ if(x.box){ if(/box/i.test(x.t)) c.bx += q; else c.va += q; } else if(/piadin|durum/i.test(x.t)) c.pia += q; else c.pan += q; }
    else if(x.k !== 'bevanda' && x.k !== 'fritto' && x.k !== 'servizio') nm(cap(x.t.replace(/\s*\(.*$/, '')), q);
@@ -101,7 +103,7 @@
   try{ if(W.bpCc && bpCc.isPrio(o)) fl.push('PRIORITÀ'); }catch(e){} try{ if(W.bpIsOnlineOrder && bpIsOnlineOrder(o)) fl.push('ONLINE'); }catch(e){} try{ if(bpShop.isCopy(o)) fl.push('COPIA'); }catch(e){} try{ var ev = W.bpSala && bpSala.tag(o); if(ev) fl.push(String(ev)); }catch(e){} try{ bpPromoNames(items).forEach(function(p){ fl.push(p); }); }catch(e){}
   var out = ''; if(hm && (con || C.forR && !tb)){ try{ out = bpPiano.oven(o, items, +hm[1] * 60 + +hm[2]) || ''; }catch(e){ try{ bpWarn(e); }catch(z){} } if(!out && con){ var mm = (+hm[1] * 60 + +hm[2] - 15 + 1440) % 1440; out = ('0' + Math.floor(mm / 60)).slice(-2) + ':' + ('0' + mm % 60).slice(-2); } } /* b38.525: نفس حساب «الخطة» (293)؛ الربع ساعة احتياطي بس */
   var net = bpNet(o), paid = !!pn.paid, pos = false, tx = ''; try{ pos = bpPosDue(o); }catch(e){} try{ tx = bpPayTx(o); }catch(e){} var g = /(\d+(?:[.,]\d+)?)/.exec(String(pn.cashInfo || '')); g = g ? Number(g[1].replace(',', '.')) : 0;
-  return {o: o, C: C, X: X, F: fries(X), dr: drinks(X), pz: X.filter(function(x){ return x.k === 'pizza'; }), ku: X.filter(function(x){ return x.k === 'panino'; }), kp: X.filter(function(x){ return x.kp; }), rest: X.filter(function(x){ return x.k !== 'pizza' && x.k !== 'panino' && x.k !== 'fritto'; }),
+  return {o: o, C: C, day: W.bpDayTag ? bpDayTag(o) : null, X: X, F: fries(X), dr: drinks(X), pz: X.filter(function(x){ return x.k === 'pizza'; }), ku: X.filter(function(x){ return x.k === 'panino'; }), kp: X.filter(function(x){ return x.kp; }), rest: X.filter(function(x){ return x.k !== 'pizza' && x.k !== 'panino' && x.k !== 'fritto'; }),
    time: hm ? hm[0] : tm && !/prima possibile|subito/i.test(tm) ? tm : 'SUBITO', out: out, ty: tb ? 'TAVOLO ' + tb : con ? 'CONSEGNA' : /tavolo/i.test(ty) ? 'TAVOLO' : 'RITIRO', con: con, tb: tb, num: sq ? 'N. ' + sq : '#' + o.id, id: sq ? '#' + o.id : '', fl: fl, al: A.a, nt: A.n, who: /^\s*(\u{1F37D}️?\s*)?tavolo\s*\d*\s*$/iu.test(o.customer_name || '') ? '' : String(o.customer_name || '').trim(), sv: bpSvcSplit(items), tot: Number(o.total) || 0, net: net, paid: paid, pos: pos, tx: tx, give: g, app: /^altro$/i.test(String(o.payment_method || '').trim())};
  }
 
@@ -127,6 +129,8 @@
   var px = small ? 92 : 112, bn = P.big === 'n', t = bn ? m.num.replace(/^N\. /, 'N.') : m.time, un = bn ? m.time : m.num, st = m.fl; while(P.mw(t, FN, px) > 350 && px > 40) px -= 4;
   if(st.length){ var X = P.M; st.forEach(function(s){ var w = P.mw(s, FN, 26) + 22; if(X + w > P.R){ X = P.M; P.gap(42); } P.pill(s, X, P.y, 26); X += w + 8; }); P.gap(46); }
   P.gap(px * .76); P.tx(t, P.M - 3, P.y, FN, px); var tp = 34; while(P.mw(m.ty, FN, tp) > P.R - P.M - P.mw(t, FN, px) - 14 && tp > 20) tp -= 1; P.tx(m.ty, P.R, P.y - 34, FN, tp, {a: 'right'}); P.tx(un, P.R, P.y, FN, bn ? 34 : 29, {a: 'right'}); P.gap(16); P.end();
+  /* b38.531: محجوز ليوم تاني: برواز أسود باليوم والتاريخ على كل ورقة. مكتوب اليوم نفسه مش «بكرة»، عشان الورقة تفضل صح يومها */
+  if(m.day){ var dt = m.day.g + ' ' + m.day.d, dp = 74; while(P.mw(dt, FN, dp) > P.R - P.M - 32 && dp > 30) dp -= 2; var dh = 58 + Math.round(dp * .98); P.box(P.M, P.y, P.R - P.M, dh, 16, 1); P.tx('PRENOTATO · DA FARE SOLO', (P.M + P.R) / 2, P.y + 37, FN, 25, {a: 'center', w: 1}); P.tx(dt, (P.M + P.R) / 2, P.y + 46 + Math.round(dp * .78), FN, dp, {a: 'center', w: 1}); P.gap(dh + 10); P.end(); }
  }
  function alert1(P, m){ if(!m.al) return; var L1 = P.wrap(m.al.toUpperCase(), P.R - P.M - 120, FN, 40), h = 48 + L1.length * 44; P.gap(4); P.box(P.M, P.y, P.R - P.M, h, 20, 1); var x = P.x, X = P.M + 20, Y = P.y + h / 2 - 28; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(X + 30, Y); x.lineTo(X + 62, Y + 56); x.lineTo(X - 2, Y + 56); x.closePath(); x.fill(); x.fillStyle = '#000'; x.fillRect(X + 27, Y + 19, 7, 19); x.fillRect(X + 27, Y + 43, 7, 7); P.tx('ALLERGIA', P.M + 98, P.y + 32, FT, 23, {w: 1}); L1.forEach(function(t, i){ P.tx(t, P.M + 98, P.y + 72 + i * 44, FN, 40, {w: 1}); }); P.gap(h + 10); P.end(); }
  function noteBox(P, s, big){ if(!s) return; var f = hand(P), px = big ? 38 : 36, l = P.wrap(s, P.R - P.M - 40, f, px), h = l.length * (px + 4) + 20; P.gap(4); P.box(P.M + 2, P.y + 2, P.R - P.M - 4, h, 18); l.forEach(function(t, i){ P.tx(t, P.M + 20, P.y + px + 4 + i * (px + 4), f, px); }); P.gap(h + 10); P.end(); }
