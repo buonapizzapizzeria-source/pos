@@ -23,9 +23,11 @@
   function esc2(s){ try{ return esc(s); }catch(e){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); } }
   var lastKey='', root=null;
   function close(){ if(root) root.style.display='none'; }
+  /* b38.529: «Gian C (Deliveroo)» كان بيتطابق مع «Andrea M (Deliveroo)» بسبب كلمة Deliveroo نفسها، فالاسم والرقم بيتبدّلوا */
+  function isApp(s){ return /\b(deliveroo|glovo|just\s*eat)\b/i.test(s||''); }
   function candidates(name){
     var addr=norm((document.getElementById('address')||{}).value);
-    var out=[]; try{ (customerDirectory||[]).forEach(function(c){ if(!c||!c.name) return; var sc=score(name,c.name); if(sc>=55){ if(addr&&c.address&&norm(c.address).indexOf(addr.split(' ').slice(0,3).join(' '))>=0) sc+=15; out.push({p:c,sc:sc}); } }); }catch(e){}
+    var out=[]; try{ (customerDirectory||[]).forEach(function(c){ if(!c||!c.name||isApp(c.name)) return; var sc=score(name,c.name); if(sc>=55){ if(addr&&c.address&&norm(c.address).indexOf(addr.split(' ').slice(0,3).join(' '))>=0) sc+=15; out.push({p:c,sc:sc}); } }); }catch(e){}
     out.sort(function(a,b){ return b.sc-a.sc || (b.p.ordersCount||0)-(a.p.ordersCount||0); });
     return out.slice(0,8);
   }
@@ -77,7 +79,7 @@
   function check(){
     try{
       var nm=((document.getElementById('customer')||{}).value||'').trim();
-      if(!nm){ lastKey=''; return; }
+      if(!nm||isApp(nm)){ lastKey=''; return; }
       if(root&&root.style.display==='flex') return;
       var addr=((document.getElementById('address')||{}).value||'').trim();
       var key=norm(nm)+'|'+toks(addr).join(' ');

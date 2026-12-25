@@ -664,8 +664,7 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  el('address').value = String(parsed.address).trim();
  }
 
- enrichFieldsFromCustomerDirectory();
- checkAndShowLastOrderBanner();
+ if(!parsed.platform){ enrichFieldsFromCustomerDirectory(); checkAndShowLastOrderBanner(); } /* b38.529: il cliente dell'app non si completa dalla rubrica */
 
  if(el('customer').value) infoLog.push(`👤 <strong>${esc(el('customer').value)}</strong>`);
  if(el('phone').value) infoLog.push(`📞 ${esc(el('phone').value)}`);
@@ -773,8 +772,8 @@ let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__befo
       __platLog += (__platLog ? '<br>' : '') + bits.map(esc).join(' · ');
      }
     }catch(_ph){ bpWarn(_ph); }
-    /* ordine da app: gia' pagato alla piattaforma -> metodo "App Delivery" (non entra come contanti in cassa) */
-    try{ el('payment').value = 'Altro'; onPaymentMethodChange(); }catch(_pp){ bpWarn(_pp); }
+    /* ordine da app: gia' pagato alla piattaforma -> "App Delivery" (non entra in cassa). b38.529: se lo scontrino dice che si paga qui (contanti dal rider/cliente) -> Contanti, importo giusto; la cassa lo cambia in Carta se serve */
+    try{ const __qui = parsed.paymentMethod === 'Contanti'; el('payment').value = __qui ? 'Contanti' : 'Altro'; if(__qui && !(Number(parsed.cashGiven) > 0)) el('cashGivenInput').value = '0'; onPaymentMethodChange(); }catch(_pp){ bpWarn(_pp); }
     if(parsed.platformTotal > 0){
      const ex = el('extraAmountInput'), exr = el('extraReasonInput');
      const keep0 = __base0 > 0; /* على أوردر موجود: الزيادة والخصم اللي عليه يفضلوا */
