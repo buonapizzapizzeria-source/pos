@@ -31,7 +31,7 @@
  var SAD = /dispiace|scusiamo|ci scusi|mi scuso|reclamo|rimediare|inconveniente|ritardo|annullat/i;
  function bare(s){ return s.replace(/[^\wàèéìòù ]+/gi, '').trim(); }
  function add(t, sms){ var l = line(), b = bare(l); if(!l || !t || SAD.test(t) || (b && bare(t).indexOf(b) >= 0)) return t; return sms ? t.replace(/\s+$/, '') + ' ' + b + '!' : t.replace(/\s+$/, '') + '\n\n' + l; }
- function url(u){
+ function url(u){ if(String(u).indexOf('text=%F0%9F%9B%B5%20*GIRO') > 0) return u; /* b38.530: رسالة للسواق مش لزبون */
   try{ var s = String(u || ''), m = /^(https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/\+?\d{6,}[^?]*\?(?:[^#]*&)?text=)([^&#]*)(.*)$/i.exec(s); if(m) return m[1] + encodeURIComponent(add(decodeURIComponent(m[2].replace(/\+/g, ' ')))) + m[3];
    m = /^(sms:\+?\d{6,}[^?&]*[?&]body=)([^&]*)(.*)$/i.exec(s); if(m) return m[1] + encodeURIComponent(add(decodeURIComponent(m[2]), true)) + m[3]; }catch(e){ console.warn('[auguri]', e); }
   return u;

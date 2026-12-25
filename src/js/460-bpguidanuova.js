@@ -43,7 +43,11 @@
  ['giro','🛵','#1a5fb4','orders','قفل الشنطة والجيرو','Chiudi la borsa e giro','من الشنطة لحد باب الزبون، وإنت اللي بتوزّع','Dalla borsa alla porta del cliente: distribuisci tu',[
   ['👜 على التوصيلة: علّم اللي جوه الشنطة، المشروبات بلون. «مقفولة وجاهزة» بتبلّغ باقي الأجهزة.','👜 sulla consegna: segna cosa c’è dentro, le bibite sono colorate. «Chiusa e pronta» avvisa gli altri dispositivi.'],
   ['زرار «الجيرو والخروج»: علّم على التوصيلات واختار مين ياخدها. مفيش توزيع لوحده.','Pulsante «Giro e uscite»: segna le consegne e scegli chi le porta. Niente assegnazioni automatiche.'],
-  ['«رتّبهم بجوجل» بيرتب الطريق بمفتاحك، و«افتح على مابس» بيفتح المشوار كله.','«Ordina con Google» sistema il percorso con la tua chiave, «Apri su Maps» apre tutto il giro.'],
+  ['«رتّب المشوار»: Google بمفتاحك، أو البرنامج من غير مفتاح على الشوارع والاتجاه الواحد. موجود في الجيرو والسواقين ووضع العربية، وعند السواق كمان.','«Ordina le tappe»: Google con la tua chiave, oppure il programma senza chiave, su strade e sensi unici veri. È in Giro, Autisti e modalità auto, anche per l’autista.'],
+  ['اللي في الطريق بيترتب من مكان السواق دلوقتي، وجنب كل زبون وقت الوصول المتوقع.','Chi è già in viaggio viene ordinato da dove si trova, con l’ora prevista per ogni cliente.'],
+  ['«ابعته واتساب» بيبعت الجيرو كله لرقم السواق، و«انقله لحد تاني» بينقل الجيرو بدوستين وفيه زرار رجوع.','«Manda su WhatsApp» invia tutto il giro all’autista, «Passa a un altro» lo sposta in due tocchi e si può annullare.'],
+  ['«مين موجود؟»: افتح السواقين اللي معاك النهارده بس.','«Chi c’è?»: accendi solo gli autisti di oggi.'],
+  ['في خريطة السواقين دوس على اسم تتابعه لوحده بطريقه ومحطاته، أو «الكل».','Nella mappa autisti tocca un nome per seguirlo con strada e tappe, oppure «Tutti».'],
   ['«خرج بـ» لما السواق يطلع. اللوحة بتقولك اللي اتأخر وراجع حوالي امتى.','«È partito con» quando il fattorino esce. Il pannello mostra i ritardi e l’ora di rientro prevista.'],
   ['اللي في الطريق في جزء لوحده، والترتيب والمابس للي لسه جوه بس. لو زوّدت عن العدد المسموح بيسألك.','Le consegne in viaggio stanno a parte: ordine e Maps valgono solo per quelle ancora dentro. Se superi il massimo, chiede conferma.'],
   ['🔔 «أنا تحت»: وإنت عند الباب، دوسة تبلّغ الزبون على صفحة التتبع. هو يرد: نازل، دقيقتين، أو رن الجرس.','🔔 «Sono qui»: quando arrivi, un tocco avvisa il cliente sulla pagina di tracciamento. Lui risponde: scendo, due minuti o suona.'],

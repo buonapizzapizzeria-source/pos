@@ -47,7 +47,7 @@
  function view(v){
   var e = v.e, c = carry(e), a = acc(e), d = pos(e), ph = PH[e] || '', T = function(x, i, t, cl){ return '<button type="button" class="ti ' + (cl || '') + '" data-os-a="' + x + '"><i>' + i + '</i><b>' + t + '</b></button>'; };
   var h = e === '—' ? '' : '<div class="tg">' + (ph ? '<a class="ti g" href="tel:' + E(ph) + '"><i>📞</i><b>' + L('Chiama', 'اتصل') + '</b></a>' : T('dqp', '📞', L('Metti numero', 'حط رقمه'))) + (d ? '<a class="ti" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + d.lat + ',' + d.lng + '"><i>📍</i><b>' + L('Dov’è', 'هو فين') + '</b></a>' : '') + T('dqn', '✏️', L('Nome', 'الاسم')) + (ph ? T('dqp', '🔢', L('Cambia numero', 'غيّر الرقم')) : '') + '</div>';
-  h += '<h4 class="hh4">🛵 ' + L('Con sé adesso', 'معاه دلوقتي') + ' (' + c.length + ')</h4>' + (c.length ? c.map(oRow).join('') + (W.bpRestoSum ? bpRestoSum(c) : '') : '<p class="mu">' + L('Nessuna consegna.', 'مفيش توصيلات.') + '</p>');
+  h += '<h4 class="hh4">🛵 ' + L('Con sé adesso', 'معاه دلوقتي') + ' (' + c.length + ')</h4>' + (c.length ? c.map(oRow).join('') + (W.bpRestoSum ? bpRestoSum(c) : '') + (W.bpRotta && e !== '—' ? bpRotta.bar(c.map(function(o){ return o.id; }), {who: e}) + '<div class="tg">' + T('dqw', '💬', L('Giro su WhatsApp', 'الجيرو واتساب')) + T('dqg', '🔄', L('Sposta consegne', 'انقل التوصيلات')) + '</div>' : '') : '<p class="mu">' + L('Nessuna consegna.', 'مفيش توصيلات.') + '</p>');
   if(!A) return [hd(bd(name(e)), e === '—' ? '' : live(e).t), h + '<p class="mu">' + (aErr ? '⚠️ ' + L('Conto non caricato: controlla la rete.', 'الحساب ما اتحمّلش: اتأكد من النت.') : L('Carico il conto…', 'بجيب حسابه…')) + '</p>'];
   a = a || {p: {n: 0, cash: 0, card: 0, app: 0, dueN: 0, due: 0, open: 0, cashOpen: 0}, h: [], rec: 0, left: 0};
   h += '<h4 class="hh4">🧾 ' + L('Conto di oggi', 'حساب النهارده') + '</h4><div class="kp"><div><b>' + a.p.n + '</b><small>' + L('consegnate', 'وصّلهم') + '</small></div><div><b>' + eur(a.p.cash) + '</b><small>' + L('contanti presi', 'كاش قبضه') + '</small></div><div><b>' + eur(a.rec) + '</b><small>' + L('già dati', 'سلّمهم') + '</small></div></div>' +
@@ -64,6 +64,8 @@
   else if(a === 'dqd'){ if(confirm(L('Annullare questa consegna di contanti?', 'تلغي استلام المبلغ ده؟'))) act(bpDrvAcc.del(x), b, L('Annullato', 'اتلغى')); }
   else if(a === 'dqn'){ bpScrivi({t: L('Nome da mostrare', 'الاسم اللي يظهر'), v: api().dn(e)}).then(function(m){ if(m != null){ api().dnSet(e, m); bpOrdSheet.draw(); paint(); } }); }
   else if(a === 'dqp') phone(e);
+  else if(a === 'dqw') bpRotta.wa(e);
+  else if(a === 'dqg') bpGiro2.open();
   else if(a === 'dqo'){ bpOrdSheet.close(); var q = id('bpDsDet'); if(q){ q.open = true; q.scrollIntoView({behavior: 'smooth', block: 'start'}); } }
   else return false;
  }

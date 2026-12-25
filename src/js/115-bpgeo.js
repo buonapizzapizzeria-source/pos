@@ -12,7 +12,10 @@
  var learned = []; try{ learned = JSON.parse(localStorage.getItem(SK) || '[]') || []; }catch(e){}
  var home = null;
  function $(id){ return document.getElementById(id); }
- function key(){ try{ return (localStorage.getItem(LS) || '').trim(); }catch(e){ return ''; } }
+ /* b38.530: لكل حساب مفتاحه على الجهاز (LS@email)، ولو مالوش يبقى مفتاح الجهاز */
+ function acc(){ try{ return String(localStorage.getItem('bp_drv_me') || '').trim().toLowerCase(); }catch(e){ return ''; } }
+ function key(){ try{ var m = acc(); return ((m && localStorage.getItem(LS + '@' + m)) || localStorage.getItem(LS) || '').trim(); }catch(e){ return ''; } }
+ window.bpGKey = {has: function(){ return !!key(); }, own: function(){ var m = acc(); return !!(m && localStorage.getItem(LS + '@' + m)); }, set: function(k){ var m = acc(); try{ if(k) localStorage.setItem(m ? LS + '@' + m : LS, k); else if(m) localStorage.removeItem(LS + '@' + m); }catch(e){} }};
  function setKey(){
   var k = prompt('Incolla la chiave API di Google Maps.\nServono abilitate: Geocoding API, Places API (New), Routes API.\n\nالصق مفتاح Google Maps.\nيجب تفعيل: Geocoding API و Places API (New) و Routes API.', key());
   if(k !== null){ try{ localStorage.setItem(LS, k.trim()); }catch(e){} }
@@ -468,17 +471,21 @@ function matchIn(q, names, aliases){
  }
  function llw(p){ return {location: {latLng: {latitude: p.lat, longitude: p.lng}}}; }
  /* A) Google computeRoutes con optimizeWaypointOrder: Google risolve il TSP sulle strade reali */
- async function routesOpt(h, pts){
+ async function routesOpt(h, pts, s){
   var j = await jfetch('https://routes.googleapis.com/directions/v2:computeRoutes', {method: 'POST',
-   headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': key(), 'X-Goog-FieldMask': 'routes.optimizedIntermediateWaypointIndex,routes.distanceMeters,routes.duration'},
-   body: JSON.stringify({origin: llw(h), destination: llw(h), intermediates: pts.map(llw), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', optimizeWaypointOrder: true, languageCode: 'it', units: 'METRIC'})});
+   headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': key(), 'X-Goog-FieldMask': 'routes.optimizedIntermediateWaypointIndex,routes.distanceMeters,routes.duration,routes.legs.duration'},
+   body: JSON.stringify({origin: llw(s || h), destination: llw(h), intermediates: pts.map(llw), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', optimizeWaypointOrder: true, languageCode: 'it', units: 'METRIC'})});
   var rt = j && j.routes && j.routes[0];
   if(!rt || !rt.optimizedIntermediateWaypointIndex) throw new Error('risposta senza ordine ottimizzato');
-  return {order: rt.optimizedIntermediateWaypointIndex, km: (rt.distanceMeters || 0) / 1000, min: parseInt(rt.duration || '0', 10) / 60};
+  var cu = 0, at = (rt.legs || []).map(function(l){ return cu += parseInt(l.duration || '0', 10) / 60; });
+  return {order: rt.optimizedIntermediateWaypointIndex, km: (rt.distanceMeters || 0) / 1000, min: parseInt(rt.duration || '0', 10) / 60, at: at};
  }
  /* B) Matrice distanze/tempi reali (computeRouteMatrix) + tutte le permutazioni in locale */
- async function matrixOpt(h, pts){
-  var wps = [h].concat(pts).map(llw), n = wps.length;
+ /* b38.530: لو السواق في الشارع، الحساب بيبدأ من مكانه ويخلص عند المحل: صف البداية = مكانه، وعمود الرجوع = المحل */
+ function fromS(M, s){ if(!s) return M; var n = M.length - 1, Z = M.slice(0, n).map(function(r){ return r.slice(0, n); }); Z[0] = M[n].slice(0, n); Z[0][0] = 0; return Z; }
+ function legsAt(D, ord){ var l = 0, c = 0; return ord.concat([-1]).map(function(x){ c += D[l][x + 1]; l = x + 1; return c / 60; }); }
+ async function matrixOpt(h, pts, s){
+  var wps = [h].concat(pts, s ? [s] : []).map(llw), n = wps.length;
   var j = await jfetch('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {method: 'POST',
    headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': key(), 'X-Goog-FieldMask': 'originIndex,destinationIndex,duration,distanceMeters,condition'},
    body: JSON.stringify({origins: wps.map(function(w){ return {waypoint: w}; }), destinations: wps.map(function(w){ return {waypoint: w}; }), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE'})});
@@ -486,21 +493,24 @@ function matchIn(q, names, aliases){
   var Du = [], Di = [], a, b2;
   for(a = 0; a < n; a++){ Du.push(new Array(n).fill(1e7)); Di.push(new Array(n).fill(1e7)); Du[a][a] = 0; Di[a][a] = 0; }
   j.forEach(function(e){ if(e.originIndex == null || e.destinationIndex == null || e.originIndex === e.destinationIndex) return; if(e.condition && e.condition !== 'ROUTE_EXISTS') return; Du[e.originIndex][e.destinationIndex] = parseInt(e.duration || '0', 10); Di[e.originIndex][e.destinationIndex] = e.distanceMeters || 0; });
+  Du = fromS(Du, s); Di = fromS(Di, s);
   var cost = Du.map(function(row, r){ return row.map(function(v, c){ return v + Di[r][c] * 0.001; }); }); /* tempo reale; a parità, meno metri */
   var ord = tspM(cost), tu = 0, td = 0, last = 0;
   ord.forEach(function(x){ tu += Du[last][x + 1]; td += Di[last][x + 1]; last = x + 1; }); tu += Du[last][0]; td += Di[last][0];
-  return {order: ord, km: td / 1000, min: tu / 60};
+  return {order: ord, km: td / 1000, min: tu / 60, at: legsAt(Du, ord)};
  }
  /* C) senza Google: matrice Mapbox (token gia' in uso per la mappa) oppure OSRM; stesso calcolo in locale */
- async function freeOpt(h, pts){
-  var co = [h].concat(pts).map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';'), t = '', U = [], err; try{ t = TemplateConfig.get('maps.mapboxToken', '') || localStorage.getItem('bp_mapbox_token') || ''; }catch(e){}
-  if(/^pk\./.test(t) && pts.length < 25) U.push('https://api.mapbox.com/directions-matrix/v1/mapbox/driving/' + co + '?annotations=duration,distance&access_token=' + encodeURIComponent(t));
+ async function freeOpt(h, pts, s){
+  var co = [h].concat(pts, s ? [s] : []).map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';'), t = '', U = [], err; try{ t = TemplateConfig.get('maps.mapboxToken', '') || localStorage.getItem('bp_mapbox_token') || ''; }catch(e){}
+  /* b38.530: الأول بالزحمة الحقيقية (لحد 10 نقط)، وبعدها من غيرها */
+  if(/^pk\./.test(t) && pts.length < 9) U.push('https://api.mapbox.com/directions-matrix/v1/mapbox/driving-traffic/' + co + '?annotations=duration,distance&access_token=' + encodeURIComponent(t));
+  if(/^pk\./.test(t) && pts.length < 24) U.push('https://api.mapbox.com/directions-matrix/v1/mapbox/driving/' + co + '?annotations=duration,distance&access_token=' + encodeURIComponent(t));
   U.push('https://router.project-osrm.org/table/v1/driving/' + co + '?annotations=duration,distance');
   for(var u = 0; u < U.length; u++) try{
    var r = await bpFetchT(U[u]), j = JSON.parse(r.bpText); if(!r.ok || j.code !== 'Ok' || !j.durations || !j.distances) throw new Error(j.message || j.code || 'HTTP ' + r.status);
-   var big = function(m){ return m.map(function(row){ return row.map(function(v){ return v == null ? 1e7 : v; }); }); }, Du = big(j.durations), Di = big(j.distances), ord = tspM(Du.map(function(row, a){ return row.map(function(v, b){ return v + Di[a][b] * 0.001; }); })), tu = 0, td = 0, last = 0;
+   var big = function(m){ return m.map(function(row){ return row.map(function(v){ return v == null ? 1e7 : v; }); }); }, Du = fromS(big(j.durations), s), Di = fromS(big(j.distances), s), ord = tspM(Du.map(function(row, a){ return row.map(function(v, b){ return v + Di[a][b] * 0.001; }); })), tu = 0, td = 0, last = 0;
    ord.concat([-1]).forEach(function(x){ tu += Du[last][x + 1]; td += Di[last][x + 1]; last = x + 1; }); if(tu >= 1e7) throw new Error('nessuna strada');
-   return {order: ord, km: td / 1000, min: tu / 60};
+   return {order: ord, km: td / 1000, min: tu / 60, at: legsAt(Du, ord), traffic: U[u].indexOf('driving-traffic') > 0};
   }catch(e){ err = e; console.warn('[bp] matrice libera', e); }
   throw err;
  }
@@ -513,8 +523,9 @@ function matchIn(q, names, aliases){
  function say0(kind, html){ var i = info(); if(!i) return; var c = {ok: ['#ecfdf3', '#067647'], warn: ['#fffaeb', '#b54708'], info: ['#eff8ff', '#175cd3']}[kind]; i.style.display = 'block'; i.style.background = c[0]; i.style.color = c[1]; i.innerHTML = html; }
  var optRunning = false;
  /* b38.497: optimize([ids]) = نفس الحساب من غير ما يلمس جيرو الشاشة القديمة، وبيرجّع {ids, km, min, how, howAr, warn, missing, err} (452-bpgiro2) */
- async function optimize(own){
-  if(!Array.isArray(own)) own = null; var out = null, say = own ? function(k, t){ out = {ids: own, warn: k === 'warn', msg: t}; } : say0;
+ /* b38.530: o = {mode: 'g' جوجل | 'p' البرنامج, start: {lat,lng} مكان السواق} */
+ async function optimize(own, o){
+  o = o || {}; var S0 = o.start || null; if(!Array.isArray(own)) own = null; var out = null, say = own ? function(k, t){ out = {ids: own, warn: k === 'warn', msg: t}; } : say0;
   if(optRunning) return;
   optRunning = true;
   try{
@@ -527,27 +538,27 @@ function matchIn(q, names, aliases){
    for(var i = 0; i < stops.length; i++){
     /* b38.457: il punto gia' salvato sull'ordine (lo stesso che vede il cliente) vince su tutto */
     var sLa = Number(stops[i].dest_lat), sLn = Number(stops[i].dest_lng), nd0 = null; try{ nd0 = bpNavDest(stops[i]); }catch(e){} if((!nd0 || !nd0.bad) && sLa && sLn){ pts.push({lat: sLa, lng: sLn, o: stops[i]}); continue; }
-    var r; try{ r = await geocode(stops[i].address); }catch(eq){ ge = String(eq && eq.message || eq); console.warn('[bp] giro geocode', eq); missing.push(stops[i]); continue; }
+    var r; try{ r = await geocode(stops[i].address); }catch(eq){ ge = String(eq && eq.message || eq); console.warn('[bp] giro geocode', eq); var sd = null; try{ sd = window.bpAddrInfo && await window.bpAddrInfo(stops[i].address); }catch(x){} if(sd && sd.found) pts.push({lat: Number(sd.lat), lng: Number(sd.lng), o: stops[i]}); else missing.push(stops[i]); continue; }
     var g = r.filter(function(x){ return x.street; })[0] || r[0];
     if(g) pts.push({lat: g.lat, lng: g.lng, o: stops[i]}); else missing.push(stops[i]);
    }
    if(pts.length < 2){ say('warn', window.bpGq.blocked() ? bi('🔒 ' + window.bpGq.MSG + ': non riesco a localizzare gli indirizzi non ancora in memoria.', '🔒 انتهت حصة جوجل اليوم: لا أستطيع تحديد العناوين غير المحفوظة مسبقاً.') : bi('Non trovo la posizione di: ' + missing.map(function(o){ return '#' + o.id; }).join(', ') + (ge ? ' (' + esc2(ge) + ')' : ''), 'مش لاقي مكان: ' + missing.map(function(o){ return '#' + o.id; }).join(', ') + (ge ? ' (' + esc2(ge) + ')' : ''))); return; }
    var res, how, howAr, err1 = '', free = 0;
-   try{ if(!key()) throw new Error('nokey'); res = await routesOpt(h, pts); how = '🛣️ strade reali e sensi unici (Google Routes)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (Google Routes)'; }
+   try{ if(o.mode === 'p') throw new Error('noG'); if(!key()) throw new Error('nokey'); res = await routesOpt(h, pts, S0); how = '🛣️ strade reali e sensi unici (Google Routes)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (Google Routes)'; }
    catch(e1){
     err1 = String(e1 && e1.message || e1); console.warn('[bp] computeRoutes', e1);
-    try{ if(!key()) throw new Error('nokey'); res = await matrixOpt(h, pts); how = '🛣️ strade reali e sensi unici (matrice Google + tutte le combinazioni)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (مصفوفة Google)'; }
+    try{ if(o.mode === 'p') throw new Error('noG'); if(!key()) throw new Error('nokey'); res = await matrixOpt(h, pts, S0); how = '🛣️ strade reali e sensi unici (matrice Google + tutte le combinazioni)'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة (مصفوفة Google)'; }
     catch(e2){
      console.warn('[bp] computeRouteMatrix', e2);
-     try{ res = await freeOpt(h, pts); how = '🛣️ strade reali e sensi unici'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة'; free = 1; }catch(e3){
-     var ord = tsp(h, pts), tot = 0, last = h; ord.forEach(function(ix){ tot += hav(last, pts[ix]); last = pts[ix]; }); tot += hav(last, h);
+     try{ res = await freeOpt(h, pts, S0); how = '🛣️ strade reali e sensi unici'; howAr = '🛣️ الطرق الفعلية والاتجاهات الواحدة'; free = 1; }catch(e3){
+     var A0 = [h].concat(pts, S0 ? [S0] : []), D0 = fromS(A0.map(function(a){ return A0.map(function(b){ return hav(a, b); }); }), S0), ord = tspM(D0), tot = 0, last = S0 || h; ord.forEach(function(ix){ tot += hav(last, pts[ix]); last = pts[ix]; }); tot += hav(last, h);
      res = {order: ord, km: tot * 1.3, min: tot * 1.3 / 30 * 60}; how = '⚠️ stima in linea d\'aria (Routes API non risponde: ' + esc2(err1) + ')'; howAr = '⚠️ تقدير بخط مستقيم (Routes API لا تستجيب: ' + esc2(err1) + ')';
      if(own) res.err = err1; err1 = ''; }
     }
    }
    if(!own && selectedRouteOrderIds.slice().sort().join(',') !== startKey){ say('info', bi('Il giro è cambiato durante il calcolo: tocca di nuovo «Ottimizza».', 'الخط اتغير أثناء الحساب: دوس «ترتيب» تاني.')); return; }
    var newIds = res.order.map(function(ix){ return pts[ix].o.id; }).concat(missing.map(function(o){ return o.id; }), noAddr);
-   if(own) return {ids: newIds, km: res.km, min: res.min, how: how, howAr: howAr, warn: how.indexOf('⚠️') === 0, free: free, err: err1 || res.err || '', missing: missing.map(function(o){ return o.id; }).concat(noAddr)};
+   if(own) return {ids: newIds, km: res.km, min: res.min, how: how, howAr: howAr, warn: how.indexOf('⚠️') === 0, free: free, traffic: !!res.traffic, at: res.at || null, pos: res.order.map(function(ix){ return pts[ix].o.id; }), err: err1 || res.err || '', missing: missing.map(function(o){ return o.id; }).concat(noAddr)};
    selectedRouteOrderIds = newIds;
    try{ renderOrders(); }catch(e){}
    say(how.indexOf('⚠️') === 0 ? 'warn' : 'ok', bi('⚡ Giro ottimizzato: <b>' + res.km.toFixed(1).replace('.', ',') + ' km</b> · circa <b>' + Math.round(res.min) + ' min</b> (andata e ritorno, senza soste) · ' + how, '⚡ تم ترتيب الجولة: <b>' + res.km.toFixed(1).replace('.', ',') + ' كم</b> · حوالي <b>' + Math.round(res.min) + ' دقيقة</b> (ذهاب وعودة بدون توقف) · ' + howAr)
