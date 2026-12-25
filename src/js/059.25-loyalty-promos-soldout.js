@@ -374,10 +374,11 @@ async function pull(){
  } else shared = false;
  }catch(e){ shared = false; }
 }
-async function push(){
+async function push(k){
  saveLocal();
  if(!haveSb()) return;
- try{ var r = await sb.from('bp36_data').upsert({key: KEY_OFF, data: {off: OFF}, updated_at: new Date().toISOString()}); shared = !(r && r.error); }catch(e){ shared = false; }
+ try{ var g = await sb.from('bp36_data').select('data').eq('key', KEY_OFF).maybeSingle(); if(g && !g.error && g.data && g.data.data && g.data.data.off){ var z = Object.assign({}, g.data.data.off); [].concat(k || []).forEach(function(x){ if(OFF[x]) z[x] = OFF[x]; else delete z[x]; }); OFF = z; saveLocal(); }
+ var r = await sb.from('bp36_data').upsert({key: KEY_OFF, data: {off: OFF}, updated_at: new Date().toISOString()}); shared = !(r && r.error); }catch(e){ shared = false; }
  S(drawSheet);
 }
 function isOff(name){ return !!OFF[canon(name)]; }
@@ -387,7 +388,7 @@ function setOff(name, val){
  var k = canon(name); if(!k) return false;
  if(val){ if(OFF[k]) return false; OFF[k] = {n: cap(name), t: Date.now()}; }
  else { if(!OFF[k]) return false; delete OFF[k]; }
- push(); refreshAll(); return true;
+ push(k); refreshAll(); return true;
 }
 function usedIn(key){
  var out = [];
@@ -400,7 +401,7 @@ function setProd(name, val){
  var k = pk(name); if(k === 'p:') return false;
  if(val){ if(OFF[k]) return false; OFF[k] = {n: cap(name), t: Date.now(), p: 1}; }
  else { if(!OFF[k]) return false; delete OFF[k]; }
- push(); refreshAll(); return true;
+ push(k); refreshAll(); return true;
 }
 function prodOffHit(name){
  var b = ' ' + canon(name) + ' '; if(b.trim() === '') return null;
@@ -559,7 +560,7 @@ function openSheet(){
  if(b.hasAttribute('data-cat')){ pcat = b.getAttribute('data-cat'); drawSheet(); return; }
  if(b.hasAttribute('data-all')){
  var ks = Object.keys(OFF);
- if(ks.length && confirm(L('Segnare tutto come disponibile?', 'ترجّع كل حاجة متاحة؟'))){ ks.forEach(function(k){ delete OFF[k]; }); push(); refreshAll(); }
+ if(ks.length && confirm(L('Segnare tutto come disponibile?', 'ترجّع كل حاجة متاحة؟'))){ ks.forEach(function(k){ delete OFF[k]; }); push(ks); refreshAll(); }
  return;
  }
  if(b.hasAttribute('data-add')){

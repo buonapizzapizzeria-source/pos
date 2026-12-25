@@ -3102,7 +3102,9 @@
     "css/486-bpinsiemecss.css",
     "css/490-bpfrigocss.css",
     "css/491-bpfotoboxcss.css",
-    "css/492-bpprepcss.css"
+    "css/492-bpprepcss.css",
+    "css/493-bpguardiacss.css",
+    "css/494-bpsalamodicss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3265,6 +3267,8 @@
     "js/490-bpfrigo.js",
     "js/491-bpfotobox.js",
     "js/492-bpprep.js",
+    "js/493-bpguardia.js",
+    "js/494-bpsalamodi.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

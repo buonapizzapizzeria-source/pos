@@ -292,7 +292,7 @@ function bpShopInfo(){
    if(!(la&&ln)) return null;
    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
   }catch(e){ return null; } }
-function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b530'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b541'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
 function bpShopMarker(map){
   try{
     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -1130,10 +1130,17 @@ window.addEventListener('focus', load);
     s(0,'RIFF');b.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*2,true);
     for(var i=0;i<n;i++)b.setInt16(44+i*2,fn(i/sr,i),true);
     return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'})); }
-  function ringWav(){ return urls.r||(urls.r=wav(2.2,function(t){ var on=(t<0.5)||(t>0.7&&t<1.2); if(!on)return 0; var f=(Math.floor(t*22)%2)?1319:1047; return Math.round(Math.sin(2*Math.PI*f*t)>0?22000:-22000); })); }
-  function quietWav(){ return urls.q||(urls.q=wav(10,function(t,i){ return i%2?2:-2; })); }
-  function play(src){ if(!au){ au=new Audio(); au.loop=true; au.setAttribute('playsinline',''); } if(au.getAttribute('src')!==src) au.src=src; var p=au.play(); if(p&&p.catch)p.catch(function(){}); }
-  function meta(){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:(tbl?'Tavolo '+tbl:'Numero '+num)+' · ti avvisiamo noi',artist:'Lascia questa pagina aperta'}); }catch(_){} }
+  /* b38.541: un solo file sempre in riproduzione: 60 s quasi muti + squillo. Per suonare si salta allo squillo, senza un nuovo play():
+     il telefono lo permette anche senza altri tocchi (iPhone compreso) e con la pagina in secondo piano. */
+  var mode='', Q=60, R0=Q+.02, R1=Q+6.5;
+  function longWav(){ return urls.l||(urls.l=wav(Q+6.6,function(t,i){ if(t<Q) return i%2?14:-14; t=(t-Q)%2.2; var on=(t<0.5)||(t>0.7&&t<1.2); if(!on)return 0; var f=(Math.floor(t*22)%2)?1319:1047; return Math.sin(2*Math.PI*f*t)>0?24000:-24000; })); }
+  function step(){ if(!au||!mode) return; var c=au.currentTime; try{ if(mode==='r'){ if(c<Q||c>R1) au.currentTime=R0; } else if(c>45) au.currentTime=0; }catch(_){} }
+  function snd(m){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){}
+    if(!au){ au=new Audio(longWav()); au.loop=true; au.preload='auto'; au.setAttribute('playsinline',''); au.addEventListener('timeupdate',step); setInterval(step,400); }
+    mode=m; step(); if(au.paused){ var p=au.play(); if(p&&p.catch)p.catch(function(){}); }
+  }
+  function meta(){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:dl?'Il tuo ordine · ti avvisiamo noi':(tbl?'Tavolo '+tbl:'Numero '+num)+' · ti avvisiamo noi',artist:'Lascia questa pagina aperta'}); }catch(_){} }
   function wake(){ try{ if(armed&&!document.hidden&&navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){lock=l},function(){}); }catch(_){} }
   function buzz(p){ try{ if(navigator.vibrate)navigator.vibrate(p); }catch(_){} }
 
@@ -1148,6 +1155,7 @@ window.addEventListener('focus', load);
    +'.rgo .bl{font-size:110px;animation:rgSw .5s ease-in-out infinite;transform-origin:50% 8%}.rgo b{font-size:38px;line-height:1.1}.rgo .n{font-size:130px;font-weight:900;line-height:1;background:#fff;color:#c8102e;border-radius:28px;padding:6px 34px}'
    +'.rgo button{margin-top:10px;border:0;border-radius:18px;padding:18px 34px;font-family:inherit;font-weight:900;font-size:21px;background:#fff;color:#111}'
    +'.rg.dl{padding:14px 16px;background:linear-gradient(135deg,#7a2e0e,#c2410c)}.rg.dl.on{background:linear-gradient(135deg,#1a8a57,#0f6b41)}.rg.dl h2{font-size:19px;margin:0 0 4px}.rg.dl button{padding:13px;font-size:18px}.rgo.dl b{font-size:34px}.rgo.dl span{font-size:18px;font-weight:700}.rgo.dl button{width:min(100%,420px);margin:0;padding:19px 14px}'
+   +'.wl{position:fixed;inset:0;z-index:99990;background:rgba(20,12,6,.72);display:flex;align-items:flex-end;justify-content:center}.wl>div{width:100%;max-width:520px;box-sizing:border-box;background:#fffdf7;color:#21140a;border-radius:30px 30px 0 0;padding:24px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;max-height:94vh;overflow:auto}.wl i{font-style:normal;font-size:58px;line-height:1}.wl h2{margin:8px 0 6px;font-size:25px;line-height:1.2;color:#21140a}.wl p{margin:0 0 12px;font-size:17px;line-height:1.4}.wl ul{list-style:none;margin:0 0 16px;padding:0;text-align:left}.wl li{padding:10px 14px;margin-bottom:7px;border-radius:16px;background:#f4ecdb;font-size:16.5px}.wl button{display:block;width:100%;border:0;font-family:inherit;cursor:pointer}.wl .b{border-radius:20px;padding:19px 12px;font-weight:900;font-size:21px;background:#1a8a57;color:#fff}.wl .b:disabled{opacity:.7}.wl .s{margin-top:8px;padding:14px;background:none;color:#5b4522;font-weight:700;font-size:16px}@media(min-width:700px){.wl{align-items:center}.wl>div{border-radius:30px}}'
    +'@keyframes rgSw{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-18deg)}}@keyframes rgPu{50%{transform:scale(1.035)}}@keyframes rgBg{50%{background:#e8590c}}';
   document.head.appendChild(css);
 
@@ -1161,8 +1169,8 @@ window.addEventListener('focus', load);
     if(card._h!==h){ card._h=h; card.innerHTML=h; }
   }
   function dring(){
-    if(over){ over.remove(); over=null; } clearInterval(tm); ringing=true; said='';
-    if(armed){ clearTimeout(stopTm); if(au){ try{au.currentTime=0}catch(_){} } play(ringWav()); }
+    if(over){ over.remove(); over=null; } clearInterval(tm); ringing=true; said=''; try{ bpHorn(true); }catch(_){}
+    if(armed||prim){ clearTimeout(stopTm); snd('r'); }
     over=document.createElement('div'); over.className='rgo dl'; over.setAttribute('role','alertdialog'); over.setAttribute('aria-label','Il fattorino è qui sotto');
     over.innerHTML='<div class="bl">🛵</div><b>Il fattorino è qui sotto!</b><span>Rispondigli con un tocco</span>'+DR.map(function(x){ return '<button type="button" data-r="'+x[0]+'">'+x[1]+'</button>'; }).join('');
     over.onclick=async function(e){ var b=e.target.closest('button'); if(!b||over._b) return; over._b=1; var x=DR.filter(function(z){ return z[0]===b.getAttribute('data-r'); })[0], ok=false; b.textContent='Invio…';
@@ -1180,9 +1188,30 @@ window.addEventListener('focus', load);
       else if(d&&d.calls>dn){ dn=d.calls; if(d.ago<600) dring(); }
     }catch(_){} busy=false;
   }
+  /* b38.541: un tocco qualsiasi sulla pagina abilita la suoneria (senza tocchi il browser vieta ogni suono) */
+  var prim=false, wl=null;
+  function prime(){ if(prim||gone||!dl) return; prim=true; snd('q'); meta(); }
+  ['touchend','click'].forEach(function(ev){ document.addEventListener(ev,prime,{passive:true,capture:true}); });
+  /* prima schermata: un solo tocco per suoneria + notifica, poi la posizione */
+  function sheet(h){ if(!wl){ wl=document.createElement('div'); wl.className='wl'; wl.setAttribute('role','dialog'); document.body.appendChild(wl); } wl.innerHTML='<div>'+h+'</div>'; }
+  function wclose(){ if(wl){ wl.remove(); wl=null; } }
+  function welcome(o){
+    if(armed||gone||/Completato|Annullato/.test(o.status||'')) return; var again=false; try{ again=localStorage.getItem('bp_tk_on')===token; }catch(_){}
+    sheet('<i>🛵</i><h2>'+(again?'Bentornato!':'Segui il tuo ordine dal vivo')+'</h2><p>'+(again?'Tocca per riaccendere la suoneria.':'Un tocco e pensiamo a tutto noi:')+'</p>'+(again?'':'<ul><li>🔔 <b>Il telefono squilla</b> quando il fattorino è sotto casa</li><li>📩 <b>Notifica</b> anche se cambi pagina</li><li>📍 <b>Ti trova subito</b>, se vuoi</li></ul>')+'<button type="button" class="b" data-w="on">'+(again?'🔔 RIACCENDI':'✅ ATTIVA TUTTO')+'</button><button type="button" class="s" data-w="no">Guarda solo l’ordine</button>');
+    wl.onclick=async function(e){ var b=e.target.closest('button'); if(!b) return; var k=b.getAttribute('data-w');
+      if(k==='no'||k==='end') return wclose();
+      if(k==='on'){ var p=arm(); b.disabled=true; b.textContent='🔔 Attivata…'; await Promise.race([Promise.resolve(p),new Promise(function(z){ setTimeout(z,9000); })]); var g=''; try{ g=localStorage.getItem('bp_tk_pos'); }catch(_){}
+        if(!wl) return; if(again||g===token||!navigator.geolocation) return wclose();
+        return sheet('<i>📍</i><h2>Sei già all’indirizzo di consegna?</h2><p>Se sei a casa, mandaci la posizione: il fattorino arriva alla porta giusta.</p><button type="button" class="b" data-w="pos">📍 SÌ, MANDA LA POSIZIONE</button><button type="button" class="s" data-w="end">No, usate l’indirizzo dell’ordine</button>'); }
+      if(k==='pos'){ b.disabled=true; b.textContent='⏳ Consenti la posizione…'; navigator.geolocation.getCurrentPosition(async function(q){ var ok=false; try{ var r=await sb.rpc('set_order_dest',{p_token:token,p_lat:q.coords.latitude,p_lng:q.coords.longitude}); ok=!r.error&&r.data!==false; }catch(_){}
+          if(!wl) return; if(ok){ try{ localStorage.setItem('bp_tk_pos',token); }catch(_){} sheet('<i>✅</i><h2>Tutto pronto!</h2><p>Lascia il volume alto. Ti facciamo squillare noi.</p>'); setTimeout(wclose,1800); } else { b.disabled=false; b.textContent='Non inviata: riprova'; } },
+        function(er){ if(!wl) return; sheet('<i>📍</i><h2>'+(er&&er.code===1?'Posizione non consentita':'Posizione non trovata')+'</h2><p>Nessun problema: usiamo l’indirizzo dell’ordine. La suoneria è attiva.</p><button type="button" class="b" data-w="end">OK</button>'); },{enableHighAccuracy:true,timeout:12000,maximumAge:15000}); } };
+  }
+  /* risposta toccata nella notifica */
+  async function quick(r){ r=r||(new URLSearchParams(location.search)).get('r'); if(r!=='scendo'&&r!=='due') return; try{ var z=await sb.rpc('bp_door_reply',{p_token:token,p_reply:r}); if(!z.error&&z.data===true){ if(ringing) stop(); said=DR.filter(function(x){ return x[0]===r; })[0][2]; wclose(); paint(); } }catch(_){} }
   async function dstart(){
     var r=await sb.rpc('get_order_tracking',{p_token:token}), o=r&&r.data, t=await sb.rpc('bp_door_track',{p_token:token}); if(t.error||!o||!/consegna/i.test(o.order_type||'')||o.pending||/Completato|Annullato/.test(o.status||'')) return;
-    dl=true; paint(); dpoll(); setInterval(function(){ if(armed||!document.hidden) dpoll(); },3000);
+    dl=true; paint(); quick(); welcome(o); dpoll(); setInterval(function(){ if(armed||prim||!document.hidden) dpoll(); },3000);
   }
   function paint(){
     if(!card){ card=document.createElement('div'); root.parentNode.insertBefore(card,root); card.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; if(armed) test(); else arm(); }); }
@@ -1195,9 +1224,10 @@ window.addEventListener('focus', load);
       : '<span class="bl">🔔</span><h2>Il tuo telefono squilla quando è pronto!</h2><p>Rilassati: niente occhi fissi sullo schermo.</p><button type="button">📲 AVVISAMI</button>')+tip;
   }
   function arm(){
-    armed=true; play(quietWav()); meta(); wake(); buzz(80); paint();
-    subscribe().catch(function(e){ console.warn('[avvisami] push', e); });
+    armed=true; prim=true; snd('q'); meta(); wake(); buzz(80); paint(); try{ localStorage.setItem('bp_tk_on',token); }catch(_){}
+    var sb9=subscribe().catch(function(e){ console.warn('[avvisami] push', e); });
     if(dl) dpoll(); else poll();
+    return sb9;
   }
   /* notifica dal server: arriva anche con la pagina in secondo piano (sql/sala_06_push.sql) */
   async function subscribe(){
@@ -1216,7 +1246,7 @@ window.addEventListener('focus', load);
     var r=await sb.rpc('bp_push_sub',{p_token:token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
     if(r&&r.data===true){ pushed=true; paint(); }
   }
-  function test(){ if(ringing)return; play(ringWav()); buzz([300,150,300]); clearTimeout(stopTm); stopTm=setTimeout(function(){ if(!ringing&&armed) play(quietWav()); },2200); }
+  function test(){ if(ringing)return; snd('r'); buzz([300,150,300]); clearTimeout(stopTm); stopTm=setTimeout(function(){ if(!ringing&&armed) snd('q'); },2200); }
   function notify(){
     if(pushed) return; /* la manda gia' il server */
     try{ if(reg&&window.Notification&&Notification.permission==='granted') reg.showNotification('🔔 È PRONTO! '+(tbl?'Tavolo '+tbl:'Numero '+num),{body:tbl?'Sta arrivando al tavolo':'Ritira al banco',tag:'bp-pronto',renotify:true,requireInteraction:true,vibrate:[500,200,500,200,800],data:{url:location.href}}).catch(function(){}); }catch(_){}
@@ -1224,13 +1254,13 @@ window.addEventListener('focus', load);
   function stop(){
     ringing=false; clearTimeout(stopTm); clearInterval(tm); tm=null; buzz(0);
     /* resta il sottofondo quasi muto: cosi' la pagina e' viva per il prossimo «Richiama» */
-    if(au){ if(armed&&!gone) play(quietWav()); else au.pause(); }
+    if(au){ if((armed||prim)&&!gone) snd('q'); else { mode=''; au.pause(); } }
     if(over){ over.remove(); over=null; }
     try{ if(reg) reg.getNotifications().then(function(l){l.forEach(function(n){n.close()})}); }catch(_){}
   }
   function ring(){
     if(over){ over.remove(); over=null; } clearInterval(tm);
-    ringing=true; if(armed){ clearTimeout(stopTm); if(au){ try{au.currentTime=0}catch(_){} } play(ringWav()); }
+    ringing=true; if(armed||prim){ clearTimeout(stopTm); snd('r'); }
     notify();
     over=document.createElement('div'); over.className='rgo'; over.setAttribute('role','alertdialog');
     over.innerHTML='<div class="bl">🔔</div><b>È PRONTO!</b><div class="n">'+esc(tbl||num)+'</div><b style="font-size:22px">'+(tbl?'Sta arrivando al tuo tavolo':'Ritira al banco')+'</b><button type="button">👍 HO CAPITO</button>';
@@ -1239,10 +1269,10 @@ window.addEventListener('focus', load);
     var n=0; buzz([600,200,600]); tm=setInterval(function(){ if(++n>80){ stop(); return; } resume(); if(n%2===0) buzz([600,200,600]); },1100);
   }
   /* il suono della notifica puo' mettere in pausa la suoneria: la facciamo ripartire */
-  function resume(){ if(ringing&&armed&&au&&au.paused){ var p=au.play(); if(p&&p.catch)p.catch(function(){}); } }
-  function end(){ gone=true; stop(); if(au) au.pause(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
+  function resume(){ if(ringing&&(armed||prim)&&au&&au.paused){ var p=au.play(); if(p&&p.catch)p.catch(function(){}); } }
+  function end(){ gone=true; if(wl){ wl.remove(); wl=null; } stop(); if(au) au.pause(); if(card){ card.remove(); card=null; } try{ if(lock) lock.release(); }catch(_){} }
   var busy=false, lastUp='', lastCall=null, acked=null;
-  try{ navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data; if(!m||m.type!=='bp-call'||gone) return;
+  try{ navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data; if(m&&m.type==='bp-door') return void quick(m.r); if(!m||m.type!=='bp-call'||gone) return;
     if(dl) return dpoll();
     if(m.c!=null&&m.c===acked) return; /* gia' risposto a questo richiamo */
     lastCall=m.c; rung=true; if(!ringing) ring(); else resume(); }); navigator.serviceWorker.startMessages(); }catch(_){}
@@ -1254,7 +1284,7 @@ window.addEventListener('focus', load);
         else if(!pushed&&lastUp&&up&&up!==lastUp) ring(); /* senza notifiche (iPhone): «Richiama» si vede da updated_at */
         lastUp=up; }
       else if(st==='Completato'||st==='Annullato') end();
-      else if(st){ if(rung) { rung=false; stop(); if(armed) play(quietWav()); } }
+      else if(st){ if(rung) { rung=false; stop(); if(armed) snd('q'); } }
     }catch(_){}
     busy=false;
   }
