@@ -265,7 +265,7 @@ function bpCompletoLabel(i){ /* '' | 'Completo' (m.: panino, falafel) | 'Complet
  /* v96: Completo/Completa SOLO se non manca NESSUN ingrediente: qualsiasi "senza/no/niente/meno/poco/solo" (anche dentro una Nota) lo toglie */
  if(mods.some(function(m){ var t = String(m || '').replace(/^\s*\+\s*/, '').replace(/^\s*nota\s*:\s*/i, '').trim(); return /^(senza|no|non|niente|meno|poc[oaie]|pochi|poche|sin|togli|tolto|tolta|zero|solo)\b/i.test(t) || /\bsenza\b|\bniente\b|\bsolo\b|بدون|من غير|بلا/i.test(t) || /(^|\s)[-−–]\s*[a-zà-ùA-Z]/.test(t); })) return false;
  try{ if(bpSoloOf(pa)) return false; }catch(e){}
- var fem = (w.k === 'pizza') || /pizz|piadin|vaschett/.test(raw.toLowerCase());
+ var fem = /pizz|piadin|vaschett/.test(raw.toLowerCase()) || (!/calzon|panin|box|burger|durum/.test(raw.toLowerCase()) && (w.k === 'pizza' || /pizz|piadin/.test(low))); /* b38.534: الكالزوني مذكر */
  return fem ? 'Completa' : 'Completo';
  }catch(e){ return ''; }
 }
