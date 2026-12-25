@@ -95,11 +95,11 @@
   t.appendChild(c);
   var box = c.querySelector('#bpDsBox');
   c.querySelector('#bpDsDay').onchange = function(){ if(this.value){ day = this.value; load(box); } };
-  c.onclick = function(e){
+  c.onclick = async function(e){
    var b = e.target.closest && e.target.closest('button'); if(!b) return;
    if(b.hasAttribute('data-ds')){
-    var k = b.getAttribute('data-ds'), v = prompt(LL('Contanti ricevuti da ', 'استلمت كاش كام من ') + (nm(k)) + ' (€):', Number(b.getAttribute('data-v')).toFixed(2).replace('.', ','));
-    if(v == null) return; var n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; if(!isFinite(n) || n <= 0) return alert(LL('Importo non valido', 'المبلغ مش مظبوط'));
+    var k = b.getAttribute('data-ds'), n = await bpSoldi({t: LL('Contanti ricevuti', 'استلمت كاش كام؟'), s: nm(k), v: b.getAttribute('data-v')});
+    if(!(n > 0)) return;
     b.disabled = true;
     Promise.resolve(sb.from('driver_handovers').insert({day: day, driver: k === '—' ? '' : k, amount: n})).then(function(r){ if(r && r.error) alert(LL('Errore: ', 'حصل خطأ: ') + (r.error.message || r.error)); load(box); });
    }

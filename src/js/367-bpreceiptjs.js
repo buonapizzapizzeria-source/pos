@@ -87,39 +87,40 @@
   return {u: 'pz', q: x.q, need: false};
  }
  function opts(x){
-  var h = '<option value="">— non collegare —</option>';
+  var h = '<option value="">— ' + bpL('non collegare', 'من غير ربط') + ' —</option>';
   inv().slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'it'); }).forEach(function(i){ h += '<option value="' + X(String(i.id)) + '"' + (String(x.inv) === String(i.id) ? ' selected' : '') + '>' + (String(x.inv) === String(i.id) ? '⭐ ' : '') + X(i.name) + ' (' + X(i.unit) + ')</option>'; });
-  return h + '<option value="new"' + (x.inv === 'new' ? ' selected' : '') + '>＋ Crea nuovo articolo «' + X(x.n) + '»</option>';
+  return h + '<option value="new"' + (x.inv === 'new' ? ' selected' : '') + '>＋ ' + bpL('Crea nuovo articolo', 'صنف جديد') + ' «' + X(x.n) + '»</option>';
  }
  function cats(){ var set = {Bevande: 1}; try{ allMenu.forEach(function(m){ if(m.category && !/^(menu combo|bustine)$/i.test(m.category)) set[m.category] = 1; }); }catch(e){} return Object.keys(set); }
  function menuBlock(x){
   if(x.inv !== 'new' || num(x.g) > 0) return '';
-  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi anche al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
-  if(x.menu) h += '<div class="sc-g2"><label>Prezzo di vendita €<input data-f="mprice" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-f="mcat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
+  var h = '<label class="sc-mk"><input type="checkbox" data-f="mon"' + (x.menu ? ' checked' : '') + '> 🛒 ' + bpL('Si vende: aggiungi anche al menu', 'بيتباع: ضيفه للمنيو كمان') + '</label>';
+  if(x.menu) h += '<div class="sc-g2"><label>' + bpL('Prezzo di vendita €', 'سعر البيع €') + '<input data-f="mprice" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>' + bpL('Categoria', 'القسم') + '<select data-f="mcat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
   return h;
  }
  var MODE = '', PAY = 'cassa';
  function sum(){ return R.rows.filter(function(x){ return x.keep; }).reduce(function(s, x){ return s + x.tot; }, 0); }
  function paint(){
   var o = document.getElementById(ID); if(!o) return; var bd = o.querySelector('.sc-bd'), top = bd.scrollTop, h = '';
-  h += '<div class="sc-top"><b>' + X(R.store || 'Scontrino') + '</b><span>' + X(R.date || '') + '</span><span>Totale letto: <b>' + eur(num(R.total)) + '</b></span></div>';
+  h += '<div class="sc-top"><b>' + X(R.store || bpL('Scontrino', 'فاتورة')) + '</b><span class="t" dir="ltr">' + eur(num(R.total)) + '</span><span>' + X(R.date ? R.date.split('-').reverse().join('/') : '') + (R.date ? ' · ' : '') + R.rows.filter(function(x){ return x.keep; }).length + ' ' + bpL('righe', 'سطر') + '</span></div>';
   R.rows.forEach(function(x, i){
-   if(!x.keep) return;
+   if(!x.keep) return; if(x.open == null) x.open = !x.iva && needsInfo(x); /* b38.516: الواضح سطر واحد، واللي ناقصه حاجة مفتوح */
+   if(!x.open){ var c0 = rowCalc(x), i0 = !x.iva && x.inv && x.inv !== 'new' ? invById(x.inv) : null; h += '<button type="button" class="sc-ok" data-op="' + i + '"><i>✓</i><span><b><bdi>' + X(x.n) + '</bdi></b><small>' + (x.iva ? bpL('Non entra in magazzino', 'مش بتدخل المخزون') : (i0 && nrm(i0.name) !== nrm(x.n) ? '→ <bdi>' + X(i0.name) + '</bdi> · ' : '') + '<bdi>' + String(c0.q).replace('.', ',') + ' ' + c0.u + (c0.q > 0 ? ' · ' + eur(x.tot / c0.q) + '/' + c0.u : '') + '</bdi>') + '</small></span><u><bdi dir="ltr">' + eur(x.tot) + '</bdi></u></button>'; return; }
    if(x.iva){ h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><b style="flex:1">🧾 IVA</b><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div><div class="sc-g3"><label>€<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div><div class="sc-s">' + bpL('Si somma al totale, non entra in magazzino', 'بتتجمع على الإجمالي ومش بتدخل المخزون') + '</div></div>'; return; }
    var c = rowCalc(x), it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' && num(x.g) > 0 ? 'kg' : 'pz'), pp = c.q > 0 ? x.tot / c.q : 0;
-   h += '<div class="sc-c" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
-    '<div class="sc-g3"><label>Qtà<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>Totale riga €<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
-    (k !== 'pz' || x.inv === 'new' ? '<label>g/ml per confezione<input data-f="g" type="number" inputmode="decimal" step="any" placeholder="es. 160" value="' + X(x.g) + '"></label>' : '<span></span>') + '</div>' +
-    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) + '<button type="button" class="sc-cmp" data-cmp="' + i + '">🧮 Completa · calcolatrice' + (needsInfo(x) ? ' ⚠️' : '') + '</button>' +
-    '<div class="sc-s ' + (c.need ? 'bad' : '') + '">' + (c.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(c.q).replace('.', ',') + ' ' + c.u + (pp ? ' · ' + eur(pp) + '/' + c.u : '')) + '</div></div>';
+   h += '<div class="sc-c' + (needsInfo(x) ? ' nd' : '') + '" data-i="' + i + '"><div class="sc-r1"><input data-f="n" value="' + X(x.n) + '"><button type="button" class="sc-x" data-del="' + i + '" aria-label="Elimina">✕</button></div>' +
+    '<div class="sc-g3"><label>' + bpL('Qtà', 'الكمية') + '<input data-f="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label><label>' + bpL('Totale riga €', 'إجمالي السطر €') + '<input data-f="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label>' +
+    (k !== 'pz' || x.inv === 'new' ? '<label>' + bpL('g/ml per confezione', 'جرام/مل للعبوة') + '<input data-f="g" type="number" inputmode="decimal" step="any" placeholder="es. 160" value="' + X(x.g) + '"></label>' : '<span></span>') + '</div>' +
+    '<select data-f="inv">' + opts(x) + '</select>' + menuBlock(x) + '<button type="button" class="sc-cmp" data-cmp="' + i + '">🧮 ' + bpL('Completa · calcolatrice', 'كمّل البيانات · حاسبة') + (needsInfo(x) ? ' ⚠️' : '') + '</button>' +
+    '<div class="sc-s ' + (c.need ? 'bad' : '') + '">' + (c.need ? '⚖️ ' + bpL('Scrivi quanti grammi pesa una confezione', 'اكتب العبوة وزنها كام جرام') : '= ' + String(c.q).replace('.', ',') + ' ' + c.u + (pp ? ' · ' + eur(pp) + '/' + c.u : '')) + '</div></div>';
   });
   var tot = sum(), diff = num(R.total) > 0 ? Math.abs(tot - num(R.total)) : 0;
-  h += '<div class="sc-sum ' + (diff > 0.05 ? 'warn' : 'ok') + '">Somma righe: <b>' + eur(tot) + '</b>' + (diff > 0.05 ? ' · diverso dallo scontrino (' + eur(num(R.total)) + '): controlla righe e sconti' : ' ✅') + '</div>';
+  h += '<div class="sc-sum ' + (diff > 0.05 ? 'warn' : 'ok') + '">' + bpL('Somma righe: ', 'مجموع السطور: ') + '<b>' + eur(tot) + '</b>' + (diff > 0.05 ? ' · ' + bpL('diverso dallo scontrino: controlla righe e sconti', 'مختلف عن الفاتورة: راجع السطور والخصم') : ' ✅') + '</div>';
   var gap = r(num(R.total) - tot, 2); if(gap > 0.05) h += '<button type="button" class="sc-cmp" data-gap="' + gap + '">🧾 ' + bpL('La differenza è IVA: aggiungi ', 'الفرق ده IVA: ضيفه ') + eur(gap) + '</button>';
   if(MODE === 'cash'){
-   h += '<div class="sc-pay"><b>Come l’hai pagato?</b><div>' + [['cassa', '💵 Dalla cassa'], ['carta', '💳 Carta'], ['tasca', '👤 Dalla tasca'], ['credito', '🕓 Da pagare']].map(function(p){ return '<button type="button" data-pay="' + p[0] + '" class="' + (PAY === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
-   h += '<button type="button" class="sc-go" data-go="1">✅ Salva acquisto e registra</button><p class="sc-hint">Aggiorna il magazzino e, se paghi dalla cassa, registra l’uscita in cassa. Gli acquisti si vedono anche nella scheda Acquisti.</p>';
-  } else h += '<button type="button" class="sc-go" data-go="1">✅ Porta nel modulo acquisto</button><p class="sc-hint">Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.</p>';
+   h += '<div class="sc-pay"><b>' + bpL('Come l’hai pagato?', 'دفعتها منين؟') + '</b><div>' + [['cassa', '💵 ' + bpL('Dalla cassa', 'من الكاسا')], ['carta', '💳 ' + bpL('Carta', 'بطاقة')], ['tasca', '👤 ' + bpL('Dalla tasca', 'من جيبي')], ['credito', '🕓 ' + bpL('Da pagare', 'لسه ما اتدفعتش')]].map(function(p){ return '<button type="button" data-pay="' + p[0] + '" class="' + (PAY === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+   h += '<button type="button" class="sc-go" data-go="1">✅ ' + bpL('Salva acquisto', 'احفظ المشتريات') + '</button><p class="sc-hint">' + bpL('Aggiorna il magazzino e, se paghi dalla cassa, segna l’uscita in cassa.', 'بيزوّد المخزون، ولو دفعت من الكاسا بيسجّلها خارج منها.') + '</p>';
+  } else h += '<button type="button" class="sc-go" data-go="1">✅ ' + bpL('Porta nel modulo acquisto', 'انقلها لصفحة المشتريات') + '</button><p class="sc-hint">' + bpL('Dopo, controlla e premi «Salva acquisto»: solo allora il magazzino cambia.', 'بعدها راجع ودوس «احفظ»، وساعتها بس المخزون يتغيّر.') + '</p>';
   bd.innerHTML = h; bd.scrollTop = top;
  }
 
@@ -134,28 +135,28 @@
  function sheet(x, idx, total){
   return new Promise(function(res){
    var old = document.getElementById('bpScanSheet'); if(old) old.remove();
-   var el = document.createElement('div'); el.id = 'bpScanSheet'; el.className = 'no-print'; el;
+   var el = document.createElement('div'); el.id = 'bpScanSheet'; el.className = 'no-print'; el.setAttribute('data-noar', '1'); el.dir = bpL('ltr', 'rtl');
    document.body.appendChild(el);
    function calcTxt(){
     var c = rowCalc(x), pp = c.q > 0 ? x.tot / c.q : 0;
-    return c.need ? '⚖️ Scrivi quanti grammi/ml pesa una confezione' : '= <b>' + String(c.q).replace('.', ',') + ' ' + c.u + '</b>' + (pp ? ' · ' + eur(pp) + ' / ' + c.u : '');
+    return c.need ? '⚖️ ' + bpL('Scrivi quanti grammi/ml pesa una confezione', 'اكتب العبوة وزنها كام جرام أو مل') : '= <b>' + String(c.q).replace('.', ',') + ' ' + c.u + '</b>' + (pp ? ' · ' + eur(pp) + ' / ' + c.u : '');
    }
    function draw(){
     var it = x.inv && x.inv !== 'new' ? invById(x.inv) : null, k = it ? ukey(it.unit) : (x.inv === 'new' ? (num(x.g) > 0 || x.asW ? 'kg' : 'pz') : 'pz');
     var weight = k !== 'pz' || x.inv === 'new' && x.asW;
     var h = '<div class="ss-box"><div class="ss-hd"><b>🧮 ' + X(x.n || 'Articolo') + '</b><small>' + (idx + 1) + ' / ' + total + '</small></div>' +
-     '<label>Nome<input data-s="n" value="' + X(x.n) + '"></label>' +
-     '<label>Collega a<select data-s="inv">' + opts(x) + '</select></label>';
-    if(x.inv === 'new') h += '<div class="ss-u"><button type="button" data-w="0" class="' + (weight ? '' : 'on') + '">🔢 A pezzi</button><button type="button" data-w="1" class="' + (weight ? 'on' : '') + '">⚖️ A peso / litri</button></div>';
-    h += '<div class="ss-g">' + '<label>' + (weight ? 'N° confezioni' : 'Quantità') + '<input data-s="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label>' +
-     (weight ? '<label>g / ml per confezione<input data-s="g" type="number" inputmode="decimal" step="any" placeholder="es. 750" value="' + X(x.g) + '"></label>' : '') +
-     '<label>Prezzo totale €<input data-s="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div>' +
+     '<label>' + bpL('Nome', 'الاسم') + '<input data-s="n" value="' + X(x.n) + '"></label>' +
+     '<label>' + bpL('Collega a', 'اربطه بـ') + '<select data-s="inv">' + opts(x) + '</select></label>';
+    if(x.inv === 'new') h += '<div class="ss-u"><button type="button" data-w="0" class="' + (weight ? '' : 'on') + '">🔢 ' + bpL('A pezzi', 'بالقطعة') + '</button><button type="button" data-w="1" class="' + (weight ? 'on' : '') + '">⚖️ ' + bpL('A peso / litri', 'بالوزن / اللتر') + '</button></div>';
+    h += '<div class="ss-g">' + '<label>' + (weight ? bpL('N° confezioni', 'عدد العبوات') : bpL('Quantità', 'الكمية')) + '<input data-s="q" type="number" inputmode="decimal" step="any" value="' + X(x.q) + '"></label>' +
+     (weight ? '<label>' + bpL('g / ml per confezione', 'جرام / مل للعبوة') + '<input data-s="g" type="number" inputmode="decimal" step="any" placeholder="es. 750" value="' + X(x.g) + '"></label>' : '') +
+     '<label>' + bpL('Prezzo totale €', 'السعر كله €') + '<input data-s="tot" type="number" inputmode="decimal" step="0.01" value="' + X(x.tot) + '"></label></div>' +
      '<div class="ss-r" id="ssR">' + (weight || it ? calcTxt() : (x.q > 0 ? '= ' + String(x.q).replace('.', ',') + ' pz · ' + eur(x.tot / x.q) + ' / pz' : '')) + '</div>';
     if(x.inv === 'new' && !weight){
-     h += '<label class="ss-mk"><input type="checkbox" data-s="mon"' + (x.menu ? ' checked' : '') + '> 🛒 Si vende: aggiungi al menu <small class="bp-arh">(المخزون بينقص مع كل بيع)</small></label>';
-     if(x.menu) h += '<div class="ss-g"><label>Prezzo di vendita €<input data-s="price" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>Categoria<select data-s="cat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
+     h += '<label class="ss-mk"><input type="checkbox" data-s="mon"' + (x.menu ? ' checked' : '') + '> 🛒 ' + bpL('Si vende: aggiungi al menu', 'بيتباع: ضيفه للمنيو') + '</label>';
+     if(x.menu) h += '<div class="ss-g"><label>' + bpL('Prezzo di vendita €', 'سعر البيع €') + '<input data-s="price" type="number" inputmode="decimal" step="0.01" value="' + X(x.price) + '"></label><label>' + bpL('Categoria', 'القسم') + '<select data-s="cat">' + cats().map(function(c){ return '<option' + (c === x.cat ? ' selected' : '') + '>' + X(c) + '</option>'; }).join('') + '</select></label></div>';
     }
-    h += '<button type="button" class="ss-ok" data-ok="1">✅ Fatto · avanti</button><button type="button" class="ss-no" data-skip="1">Salta (lascia com’è)</button></div>';
+    h += '<button type="button" class="ss-ok" data-ok="1">✅ ' + bpL('Fatto, avanti', 'تمام، اللي بعده') + '</button><button type="button" class="ss-no" data-skip="1">' + bpL('Salta', 'عدّيه زي ما هو') + '</button></div>';
     el.innerHTML = h;
    }
    draw();
@@ -178,7 +179,7 @@
  }
  async function apply(btn){
   try{ await completeAll(); }catch(e){ console.warn('[bp] sheet', e); }
-  btn.disabled = true; btn.textContent = 'Preparo…';
+  btn.disabled = true; btn.textContent = bpL('Preparo…', 'بجهّز…');
   try{
    var api = window.bpInvApi, lines = [], madeMenu = 0;
    for(var i = 0; i < R.rows.length; i++){
@@ -205,18 +206,19 @@
    }
    if(!bp36.fillScan({date: R.date, supplier: R.store, lines: lines})) throw new Error('Modulo acquisto non disponibile');
    close(); try{ bp36.flash('📷 Righe importate' + (madeMenu ? ' · ' + madeMenu + ' prodotti nuovi nel menu' : '') + ': controlla e salva'); }catch(e){}
-  }catch(e){ btn.disabled = false; btn.textContent = '✅ Porta nel modulo acquisto'; alert('Errore: ' + (e && e.message || e)); }
+  }catch(e){ btn.disabled = false; btn.textContent = '✅ ' + bpL('Riprova', 'جرّب تاني'); alert('Errore: ' + (e && e.message || e)); }
  }
  /* ---------- interfaccia ---------- */
  function close(){ var o = document.getElementById(ID); if(o) o.remove(); document.body.style.overflow = ''; busy = false; }
  function shell(title){
-  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o;
+  close(); var o = document.createElement('div'); o.id = ID; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.dir = bpL('ltr', 'rtl');
   o.innerHTML = '<div class="sc-box"><div class="sc-hd"><b>' + title + '</b><button type="button" class="sc-x2" data-close="1" aria-label="Chiudi">✕</button></div><div class="sc-bd"></div></div>';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
   o.addEventListener('click', function(e){
    if(e.target === o || e.target.closest('[data-close]')){ close(); return; }
    var cb = e.target.closest('[data-cmp]'); if(cb && R){ completeAll(Number(cb.getAttribute('data-cmp'))); return; }
    var gp = e.target.closest('[data-gap]'); if(gp && R){ R.rows.push(mkRow({name: 'IVA', line_total: gp.getAttribute('data-gap')})); paint(); return; }
+   var op = e.target.closest('[data-op]'); if(op && R){ R.rows[Number(op.getAttribute('data-op'))].open = true; paint(); return; }
    var d = e.target.closest('[data-del]'); if(d && R){ R.rows[Number(d.getAttribute('data-del'))].keep = false; paint(); return; }
    var pb = e.target.closest('[data-pay]'); if(pb){ PAY = pb.getAttribute('data-pay'); paint(); return; }
    var g = e.target.closest('[data-go]'); if(g && R){ apply(g); }
@@ -224,20 +226,20 @@
   o.addEventListener('input', function(e){
    var t = e.target, c = t.closest && t.closest('[data-i]'); if(!c || !R) return; var x = R.rows[Number(c.getAttribute('data-i'))], f = t.getAttribute('data-f');
    if(f === 'n') x.n = t.value; else if(f === 'q') x.q = num(t.value); else if(f === 'tot') x.tot = num(t.value); else if(f === 'g') x.g = t.value; else if(f === 'mprice') x.price = t.value;
-   if(f !== 'n' && f !== 'mprice'){ var cc = rowCalc(x), s = c.querySelector('.sc-s'), pp = cc.q > 0 ? x.tot / cc.q : 0; if(s){ s.className = 'sc-s ' + (cc.need ? 'bad' : ''); s.textContent = cc.need ? '⚖️ Scrivi quanti grammi pesa una confezione' : '= ' + String(cc.q).replace('.', ',') + ' ' + cc.u + (pp ? ' · ' + eur(pp) + '/' + cc.u : ''); } var sm = o.querySelector('.sc-sum b'); if(sm) sm.textContent = eur(sum()); }
+   if(f !== 'n' && f !== 'mprice'){ var cc = rowCalc(x), s = c.querySelector('.sc-s'), pp = cc.q > 0 ? x.tot / cc.q : 0; if(s){ s.className = 'sc-s ' + (cc.need ? 'bad' : ''); s.textContent = cc.need ? '⚖️ ' + bpL('Scrivi quanti grammi pesa una confezione', 'اكتب العبوة وزنها كام جرام') : '= ' + String(cc.q).replace('.', ',') + ' ' + cc.u + (pp ? ' · ' + eur(pp) + '/' + cc.u : ''); } var sm = o.querySelector('.sc-sum b'); if(sm) sm.textContent = eur(sum()); }
   });
   o.addEventListener('change', function(e){ var t = e.target, c = t.closest && t.closest('[data-i]'); if(!c || !R) return; var x = R.rows[Number(c.getAttribute('data-i'))], f = t.getAttribute('data-f'); if(f === 'inv'){ x.inv = t.value; paint(); } else if(f === 'mon'){ x.menu = t.checked; paint(); } else if(f === 'mcat'){ x.cat = t.value; } });
   return o;
  }
  async function run(file){
   if(busy) return; busy = true;
-  var o = shell('📷 Scontrino'), bd = o.querySelector('.sc-bd');
-  bd.innerHTML = '<div class="sc-wait"><div class="sc-spin"></div>Leggo lo scontrino…<br><small>qualche secondo</small></div>';
+  var o = shell('📷 ' + bpL('Scontrino', 'الفاتورة')), bd = o.querySelector('.sc-bd');
+  bd.innerHTML = '<div class="sc-wait"><div class="sc-spin"></div>' + bpL('Leggo lo scontrino…', 'بقرا الفاتورة…') + '<br><small>' + bpL('qualche secondo', 'ثواني') + '</small></div>';
   try{
    var im = await compress(file), j = await ask(im.b64);
    try{ window.bpInvApi && await window.bpInvApi.reload(); }catch(e){}
    R = {store: String(j.store || '').trim(), date: /^\d{4}-\d{2}-\d{2}$/.test(String(j.date || '')) ? j.date : '', total: num(j.total), rows: (j.lines || []).filter(function(l){ return l && l.name; }).map(mkRow)};
-   if(!R.rows.length) throw new Error('Non ho trovato righe leggibili: riprova con una foto più dritta e luminosa.');
+   if(!R.rows.length) throw new Error(bpL('Non ho trovato righe leggibili: riprova con una foto più dritta e luminosa.', 'ما لقيتش سطور مقروءة: صوّرها تاني معدولة وفي نور.'));
    busy = false; paint();
   }catch(e){ busy = false; bd.innerHTML = '<div class="sc-wait">⚠️ ' + X(e && e.message || e) + '</div><button type="button" class="sc-go" data-close="1">Chiudi</button>'; }
  }
@@ -263,10 +265,10 @@
  }
  function mount(){
   if(ls('bp_receipt') === '0' || !isMgr()) return;
-  var t = document.getElementById('purchasesTab'); if(t && !t.classList.contains('hidden') && !t.querySelector('#bpScanBtn')){ var b = document.createElement('button'); b.type = 'button'; b.id = 'bpScanBtn'; b.className = 'secondary'; b.innerHTML = '📷 Scansiona scontrino'; b.onclick = pick; t.insertBefore(b, t.firstChild); }
-  var cm = document.getElementById('csMovesPanel'); if(cm && cm.offsetParent !== null && !cm.querySelector('#bpScanBtn3')){ var d3 = document.createElement('button'); d3.type = 'button'; d3.id = 'bpScanBtn3'; d3.className = 'bp-scan-cash'; d3.innerHTML = '📷 Scansiona scontrino <small class="bp-arh">· يربط الأصناف ويسجّل الشراء والمصروف</small>'; d3.onclick = function(){ pick('cash'); }; var sg = cm.querySelector('.ux-seg'); if(sg) sg.after(d3); else cm.insertBefore(d3, cm.firstChild); }
-  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 Scansiona scontrino<span class="bp-arh"> · مسح فاتورة</span>'; c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
+  var t = document.getElementById('purchasesTab'); if(t && !t.classList.contains('hidden') && !t.querySelector('#bpScanBtn')){ var b = document.createElement('button'); b.type = 'button'; b.id = 'bpScanBtn'; b.className = 'secondary'; b.innerHTML = '📷 ' + bpL('Scansiona scontrino', 'صوّر الفاتورة'); b.onclick = pick; t.insertBefore(b, t.firstChild); }
+  var cm = document.getElementById('csMovesPanel'); if(cm && cm.offsetParent !== null && !cm.querySelector('#bpScanBtn3')){ var d3 = document.createElement('button'); d3.type = 'button'; d3.id = 'bpScanBtn3'; d3.className = 'bp-scan-cash'; d3.innerHTML = '📷 ' + bpL('Scansiona scontrino', 'صوّر الفاتورة'); d3.onclick = function(){ pick('cash'); }; var sg = cm.querySelector('.ux-seg'); if(sg) sg.after(d3); else cm.insertBefore(d3, cm.firstChild); }
+  var o = document.getElementById('bp36P'); if(o && !o.classList.contains('hidden')){ var bd = o.querySelector('.bp36-body'); if(bd && !bd.querySelector('#bpScanBtn2')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'bpScanBtn2'; c.className = 'secondary'; c.innerHTML = '📷 ' + bpL('Scansiona scontrino', 'صوّر الفاتورة'); c.onclick = pick; bd.insertBefore(c, bd.firstChild); } }
  }
  setInterval(function(){ try{ mount(); }catch(e){ console.warn('[bp] receipt', e); } }, 1200);
- window.bpReceipt = {pick: pick, match: match, run: run};
+ window.bpReceipt = {show: function(j, mode){ MODE = mode || ''; shell('📷 ' + bpL('Scontrino', 'الفاتورة')); R = {store: j.store || '', date: j.date || '', total: num(j.total), rows: j.lines.map(mkRow)}; paint(); }, pick: pick, match: match, run: run};
 })();

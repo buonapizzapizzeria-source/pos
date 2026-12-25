@@ -55,6 +55,7 @@
   ['المصاريف بلوحة أرقام، والعدّ بالورق والفكة.','Le spese si scrivono col tastierino, il conteggio è per banconote e monete.'],
   ['🎫 Buoni pasto بتتكتب مع الدفع، والباقي كاش أو بطاقة بيتحسب لوحده.','🎫 I buoni pasto si segnano al pagamento: il resto in contanti o carta si calcola da solo.']]],
  ['magazzino','📦','#1c6b45','inventory','المخزون والمشتريات','Magazzino e acquisti','ناقص إيه النهارده، وتشتري منين','Cosa manca oggi e dove comprarlo',[
+  ['صوّر الفاتورة: السطور الواضحة بتبقى سطر واحد بعلامة ✓، واللي ناقصه وزن أو ربط بيفتح لوحده باللون الأصفر.','Fotografa lo scontrino: le righe chiare restano chiuse con ✓, quelle a cui manca qualcosa si aprono in giallo.'],
   ['دوس على الصنف: الرصيد، آخر سعر شرا، المورد، وفي أنهي وصفات.','Tocca l’articolo: giacenza, ultimo prezzo, fornitore e ricette che lo usano.'],
   ['«محتاج جرد» معناها الرصيد نزل تحت الصفر: عدّه واكتب الحقيقي.','«Da contare» vuol dire che la giacenza è andata sotto zero: conta e scrivi il numero vero.'],
   ['الإضافات والشيل («+ Brie»، «senza Cipolla»، «Doppia») بيتحسبوا في المخزون، وفي النص ونص بنص الكمية.','Aggiunte e senza («+ Brie», «senza Cipolla», «Doppia») contano nel magazzino; su una metà, mezza quantità.']]],
