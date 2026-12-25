@@ -3108,7 +3108,8 @@
     "css/495-bpsquillocss.css",
     "css/496-bpminicss.css",
     "css/497-bpcasstatcss.css",
-    "css/498-bpscontocss.css"
+    "css/498-bpscontocss.css",
+    "css/499-bphaccpcss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3277,6 +3278,7 @@
     "js/496-bpmini.js",
     "js/497-bpcasstat.js",
     "js/498-bpsconto.js",
+    "js/499-bphaccp.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],
