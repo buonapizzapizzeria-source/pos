@@ -31,6 +31,8 @@
   ['«ابدأ دلوقتي» فوق: اللي لازم يبدأ في اللحظة دي.','«Inizia adesso» in alto: quello che va iniziato in questo momento.'],
   ['الفرن التاني بيتحسب لوحده في الأيام والساعة اللي إنت محددها في إعدادات الخطة.','Il secondo forno conta da solo nei giorni e nell’ora che hai scelto nelle impostazioni del piano.'],
   ['👥 «مين شغال»: افتح أو اقفل كل واحد، ودوس على شغله (كاسا، بنك، فرن، كباب، توصيل). للنهارده بس.','👥 «Chi lavora»: accendi o spegni ogni persona e tocca cosa fa (cassa, banco, forno, kebab, consegne). Solo per oggi.'],
+  ['دوس على الاسم: وقت تاني بعد الراحة، وشغله يروح لمين لما ما يبقاش موجود.','Tocca il nome: secondo orario dopo la pausa e chi fa il suo lavoro quando non c’è.'],
+  ['«قول للزبون» فوق زراير السلة: أول ميعاد يلحق فعلاً. ولو أوردر هيتأخر، «بلّغ الزبون» بتجهّز الرسالة وبتغيّر الميعاد.','«Di’ al cliente» sopra i tasti del carrello: il primo orario possibile davvero. Se un ordine tarda, «Avvisa il cliente» prepara il messaggio e cambia l’orario.'],
   ['لما اللي بيوصّل يخرج، الخطة بتحسب على اللي فاضل جوه، وبتقولك لو أوردر هيتأخر وكام دقيقة.','Quando chi consegna esce, il piano conta solo chi resta dentro e avvisa se un ordine tarda e di quanto.'],
   ['إعدادات الخطة: عدّل براحتك، ومفيش حاجة بتتسجل غير لما تدوس «احفظ الكل».','Impostazioni del piano: modifica con calma, si salva solo con «Salva tutto».']]],
  ['giro','🛵','#1a5fb4','orders','قفل الشنطة والجيرو','Chiudi la borsa e giro','من الشنطة لحد باب الزبون، وإنت اللي بتوزّع','Dalla borsa alla porta del cliente: distribuisci tu',[
@@ -57,7 +59,9 @@
   ['الفكة بتيجي من آخر قفلة. عدّل لو غلط.','Il fondo arriva dall’ultima chiusura. Correggilo se è sbagliato.'],
   ['كل رقم بتدوس عليه بيفتح الأوردرات اللي عاملاه.','Ogni numero che tocchi apre gli ordini che lo compongono.'],
   ['المصاريف بلوحة أرقام، والعدّ بالورق والفكة.','Le spese si scrivono col tastierino, il conteggio è per banconote e monete.'],
-  ['🎫 Buoni pasto بتتكتب مع الدفع، والباقي كاش أو بطاقة بيتحسب لوحده.','🎫 I buoni pasto si segnano al pagamento: il resto in contanti o carta si calcola da solo.']]],
+  ['🎫 Buoni pasto بتتكتب مع الدفع، والباقي كاش أو بطاقة بيتحسب لوحده.','🎫 I buoni pasto si segnano al pagamento: il resto in contanti o carta si calcola da solo.'],
+  ['في خطوة «قفل»: «قبل ما تقفل» فيها اليوميات والعجين بدوسة.','Nel passo «Chiudi»: «Prima di chiudere» apre paghe e impasto con un tocco.'],
+  ['👷 اليوميات: اللي باليومية افتح مفتاحه، واللي بالساعة اختار كام ساعة. «ياخد من الدرج» بيسجل السحب.','👷 Paghe: chi è a giornata si accende, per chi è a ore scegli quante ore. «Prende dal cassetto» registra il prelievo.']]],
  ['magazzino','📦','#1c6b45','inventory','المخزون والمشتريات','Magazzino e acquisti','ناقص إيه النهارده، وتشتري منين','Cosa manca oggi e dove comprarlo',[
   ['صوّر الفاتورة: السطور الواضحة بتبقى سطر واحد بعلامة ✓، واللي ناقصه وزن أو ربط بيفتح لوحده باللون الأصفر.','Fotografa lo scontrino: le righe chiare restano chiuse con ✓, quelle a cui manca qualcosa si aprono in giallo.'],
   ['دوس على الصنف: الرصيد، آخر سعر شرا، المورد، وفي أنهي وصفات.','Tocca l’articolo: giacenza, ultimo prezzo, fornitore e ricette che lo usano.'],

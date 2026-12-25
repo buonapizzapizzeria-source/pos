@@ -3,7 +3,7 @@
    الجدول الثابت بتاع كل يوم في إعدادات الخطة. مفيش حساب هنا: الناس من bpPnApi.day/setDay (293)، ومنها بيقرا الفرن والخطة والجيرو. */
 (function(){
  'use strict';
- var W = window; if(W.bpChi) return; var V = null, O = -1, N = false;
+ var W = window; if(W.bpChi) return; var V = null, O = -1, N = false, T2 = -1;
  function X(){ return W.bpPnApi; }
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -18,14 +18,22 @@
   var w = []; if(!P.benchNow) w.push(L('Nessuno alla pizza.', 'مفيش حد على البيتزا.')); if(!P.kebabNow) w.push(P.benchNow ? L('Al kebab nessuno: lo fa chi è alla pizza.', 'مفيش حد على الكباب: اللي على البيتزا هيعمله.') : ''); if(!P.drvNow) w.push(L('Nessuno per le consegne.', 'مفيش حد للتوصيل.')); if(P.alone) w.push(L('Due forni ma una sola persona alla pizza.', 'فرنين بس واحد بس على البيتزا.'));
   return '<div class="ch-s">' + t.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>' + w.filter(Boolean).map(function(x){ return '<p class="ch-w">⚠️ ' + x + '</p>'; }).join('');
  }
+ function mm(s){ var x = /^(\d\d):(\d\d)/.exec(s || ''); return x ? x[1] * 60 + +x[2] : null; }
+ function win(a, b){ return a && !b ? L('dalle ', 'من ') + '<bdi>' + a + '</bdi>' : '<bdi dir="ltr" class="nw">' + (a || '…') + '–' + (b || L('chiusura', 'القفل')) + '</bdi>'; }
+ /* «10:00 – 03:00» غالبًا يقصد 15:00 */
+ function pm(a, b){ var x = mm(a), y = mm(b); return x != null && y != null && x < 720 && y >= 60 && y <= 420 && y < x ? ('0' + (Math.floor(y / 60) + 12)).slice(-2) + ':' + ('0' + y % 60).slice(-2) : ''; }
  function html(){
   var D = X().day(), P = bpPiano.plan(), m = now(), h = sum(P);
   h += D.l.map(function(p, i){
-   var on = !p.off, w = X().inWin(p, m), ou = P.out.filter(function(x){ return x.n === p.n; })[0], op = O === i, tm = p.from || p.to ? '<bdi>' + (p.from || '…') + ' – ' + (p.to || L('chiusura', 'القفل')) + '</bdi>' : L('tutto il giorno', 'طول اليوم');
-   var st = !on ? L('non c’è oggi', 'مش موجود النهارده') : ou ? '🛵 ' + L('fuori, torna verso le ', 'برّه، راجع حوالي ') + '<bdi>' + X().hm(ou.ret) + '</bdi>' : w ? '🟢 ' + L('al lavoro', 'شغال') : '🕒 ' + L('non è il suo orario', 'مش في ميعاده دلوقتي');
+   var on = !p.off, w = X().inWin(p, m), ou = P.out.filter(function(x){ return x.n === p.n; })[0], op = O === i, tm = p.from || p.to ? win(p.from, p.to) + (p.from2 || p.to2 ? L(' e ', ' و ') + win(p.from2, p.to2) : '') : L('tutto il giorno', 'طول اليوم'), br = !w && p.from2 && mm(p.to) != null && m >= mm(p.to) && m < mm(p.from2), cv = D.l.filter(function(q){ return q.sub === p.n && q !== p && (q.off || !X().inWin(q, m) || P.out.some(function(x){ return x.n === q.n; })); }).map(function(q){ return q.n; });
+   var st = !on ? L('non c’è oggi', 'مش موجود النهارده') : ou ? '🛵 ' + L('fuori, torna verso le ', 'برّه، راجع حوالي ') + '<bdi>' + X().hm(ou.ret) + '</bdi>' : w ? '🟢 ' + L('al lavoro', 'شغال') : '' + (br ? '☕ ' + L('in pausa fino alle ', 'في الراحة لحد ') + '<bdi>' + p.from2 + '</bdi>' : '🕒 ' + L('non è il suo orario', 'مش في ميعاده دلوقتي'));
+   if((!on || !w || ou) && p.sub) st += ' · ' + L('lo copre ', 'شغله عند ') + bd(p.sub); if(cv.length && on && w && !ou) st += ' · ' + L('copre ', 'ماسك مكان ') + bd(cv.join(', '));
    return '<section class="ch-p' + (on ? '' : ' no') + (ou ? ' ou' : '') + '"><div class="ch-h"><button type="button" class="ch-n" data-os-a="ch-o" data-v="' + i + '" aria-expanded="' + op + '"><b>' + bd(p.n) + '</b><small>' + st + ' · ' + tm + '</small></button><button type="button" class="ch-t' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + E(p.n) + '" data-os-a="ch-t" data-v="' + i + '"><i></i></button></div>'
     + (on ? '<div class="ch-r">' + X().roles.map(function(R){ var y = (p.r || []).indexOf(R[0]) >= 0; return '<button type="button" class="' + (y ? 'on' : '') + '" aria-pressed="' + y + '" data-os-a="ch-r" data-v="' + i + '|' + R[0] + '"><i>' + IC[R[0]] + '</i>' + L(SH[R[0]][0], SH[R[0]][1]) + '</button>'; }).join('') + '</div>' : '')
-    + (op ? '<div class="ch-e"><label><small>' + L('Dalle', 'من') + '</small><input type="time" data-ch="' + i + '|from" value="' + E(p.from) + '"></label><label><small>' + L('Alle', 'لحد') + '</small><input type="time" data-ch="' + i + '|to" value="' + E(p.to) + '"></label><button type="button" class="ch-x" data-os-a="ch-d" data-v="' + i + '">🗑 ' + L('Togli da oggi', 'شيله من النهارده') + '</button></div>' : '') + '</section>';
+    + (op ? '<div class="ch-e"><label><small>' + L('Dalle', 'من') + '</small><input type="time" data-ch="' + i + '|from" value="' + E(p.from) + '"></label><label><small>' + L('Alle', 'لحد') + '</small><input type="time" data-ch="' + i + '|to" value="' + E(p.to) + '"></label>'
+     + (pm(p.from, p.to) ? '<button type="button" class="ch-b l ch-1" data-os-a="ch-pm" data-v="' + i + '">🤔 ' + L('Volevi dire le ', 'تقصد الساعة ') + '<bdi>' + pm(p.from, p.to) + '</bdi>' + L('? Tocca per correggere', '؟ دوس وصلّحها') + '</button>' : '')
+     + (p.from2 || p.to2 || T2 === i ? '<label><small>' + L('Poi dalle', 'وبعد الراحة من') + '</small><input type="time" data-ch="' + i + '|from2" value="' + E(p.from2) + '"></label><label><small>' + L('Alle', 'لحد') + '</small><input type="time" data-ch="' + i + '|to2" value="' + E(p.to2) + '"></label>' : '<button type="button" class="ch-b l ch-1" data-os-a="ch-2" data-v="' + i + '">＋ ' + L('Secondo orario (dopo la pausa)', 'وقت تاني (بعد الراحة)') + '</button>')
+     + (D.l.length > 1 ? '<div class="ch-1 ch-u"><small>' + L('Quando non c’è, il suo lavoro lo fa', 'لما ما يبقاش موجود، شغله يروح لـ') + '</small><div class="ch-q">' + D.l.map(function(q, j){ return j === i ? '' : '<button type="button" class="' + (p.sub === q.n ? 'on' : '') + '" aria-pressed="' + (p.sub === q.n) + '" data-os-a="ch-u" data-v="' + i + '|' + j + '">' + bd(q.n) + '</button>'; }).join('') + '</div></div>' : '') + '<button type="button" class="ch-x" data-os-a="ch-d" data-v="' + i + '">🗑 ' + L('Togli da oggi', 'شيله من النهارده') + '</button></div>' : '') + '</section>';
   }).join('');
   var q = names(D.l); h += N ? '<section class="ch-p"><div class="ch-q">' + q.map(function(p){ return '<button type="button" data-os-a="ch-a" data-v="' + E(p.n) + '">＋ ' + bd(p.n) + '</button>'; }).join('') + '</div><div class="ch-f"><input id="chNew" type="text" autocomplete="off" maxlength="30" placeholder="' + L('Un altro nome', 'اسم تاني') + '"><button type="button" data-os-a="ch-a" data-v="">' + L('Aggiungi', 'زوّد') + '</button></div></section>' : '<button type="button" class="ch-b" data-os-a="ch-n">＋ ' + L('Aggiungi una persona', 'زوّد شخص') + '</button>';
   if(D.set) h += '<button type="button" class="ch-b l" data-os-a="ch-z">↺ ' + L('Torna allo schema di sempre', 'رجّع الجدول الثابت') + '</button>';
@@ -35,10 +43,11 @@
  function draw(){ if(!V || bpOrdSheet.top() !== V) return; var b = document.querySelector('#bpOs .bd'), y = b ? b.scrollTop : 0; bpOrdSheet.draw(); b = document.querySelector('#bpOs .bd'); if(b) b.scrollTop = y; }
  function set(fn){ var l = X().day().l; fn(l); X().setDay(l); try{ navigator.vibrate && navigator.vibrate(10); }catch(e){} draw(); }
  function open(){
-  if(!W.bpOrdSheet || !X()) return; O = -1; N = false;
+  if(!W.bpOrdSheet || !X()) return; O = -1; N = false; T2 = -1;
   V = {v: 'x', html: html, tap: function(a, v){
    if(String(a).slice(0, 3) !== 'ch-') return false; var k = String(v || '').split('|'), i = +k[0];
    if(a === 'ch-o'){ O = O === i ? -1 : i; return draw(); } if(a === 'ch-n'){ N = true; return draw(); }
+   if(a === 'ch-2'){ T2 = i; return draw(); } if(a === 'ch-pm') return set(function(l){ l[i].to = pm(l[i].from, l[i].to) || l[i].to; }); if(a === 'ch-u') return set(function(l){ var n = l[+k[1]].n; l[i].sub = l[i].sub === n ? '' : n; });
    if(a === 'ch-t') return set(function(l){ if(l[i].off) delete l[i].off; else l[i].off = 1; });
    if(a === 'ch-r') return set(function(l){ var r = l[i].r = l[i].r || [], j = r.indexOf(k[1]); if(j >= 0) r.splice(j, 1); else r.push(k[1]); });
    if(a === 'ch-d'){ O = -1; return set(function(l){ l.splice(i, 1); }); }

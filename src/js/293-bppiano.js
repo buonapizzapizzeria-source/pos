@@ -39,6 +39,8 @@
  function stUntouched(r){ if(r.stV) return false; if(!r.staff) return true; for(var i=0;i<7;i++) if((r.staff[i]||[]).some(function(p){ return !p||p.d||!/^(cassa|pizzaiolo|aiuto pizzaiolo|kebab \+ fritti|autista( \d)?|titolare|interno \(fa tutto\))$/i.test(String(p.n||'').trim()); })) return false; return true; } /* أسامي الوظايف العامة بس = لسه ما اتكتبش ناس بأساميهم */
  function isPz(p){ var r=(p&&p.r)||[]; return r.indexOf('pizza')>=0||r.indexOf('forno')>=0; }
  function has(p,k){ return k==='pizza'?isPz(p):((p&&p.r)||[]).indexOf(k)>=0; }
+ /* b38.518 · «شغله يروح لمين»: لما q مش موجود (راحة، برّه، أو مش جاي) اللي متحدد في q.sub بياخد أدواره. here(q) = موجود جوه دلوقتي؟ */
+ function duty(p,k,L,here){ return has(p,k)||(L||[]).some(function(q){ return q.sub&&q.n!==p.n&&q.sub.toLowerCase()===String(p.n).toLowerCase()&&has(q,k)&&!here(q); }); }
  function staffAll(C,t){ return (C.stDay&&C.stDay.d===ymd(t)?C.stDay.l:(C.staff[new Date(t).getDay()]||C.staff[0]))||[]; }
  function staffOn(C,t){ return staffAll(C,t).filter(function(p){ return !p.off; }); }
  function ymd(t){ var d=new Date(t); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -47,7 +49,7 @@
   if(S){ if(S.q1) d.q1=S.q1; if(S.q2) d.q2=S.q2; if(S.cap){ d.ovenCap=S.cap; if(!r.ovV&&r.ovenCap===6) r.ovenCap=S.cap; } }
   Object.keys(d).forEach(function(k){ if(k==='staff') return; if(typeof d[k]==='number'){ if(typeof r[k]==='number'&&r[k]>=0) d[k]=r[k]; } else if(typeof d[k]==='boolean'){ if(typeof r[k]==='boolean') d[k]=r[k]; } });
   if(r.staff && typeof r.staff==='object'){ Object.keys(r.staff).forEach(function(k){ if(Array.isArray(r.staff[k])) d.staff[k]=r.staff[k]; }); }
-  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)}; if(p&&p.off) q.off=1;
+  var nz=function(L){ return (L||[]).map(function(p){ var q={n:String((p&&p.n)||''),r:Array.isArray(p&&p.r)?p.r.slice():[],d:String((p&&p.d)||''),from:fixT(p&&p.from),to:fixT(p&&p.to)}; if(p&&p.off) q.off=1; if(p&&(p.from2||p.to2)){ q.from2=fixT(p.from2); q.to2=fixT(p.to2); } if(p&&p.sub) q.sub=String(p.sub);
    if(!q.from && !q.to){ var m=/\s*\(\s*(\d{1,2})[:.](\d{2})\s*[-\u2013]\s*(\d{1,2})[:.](\d{2})\s*\)\s*$/.exec(q.n); if(m){ q.from=fixT(m[1]+':'+m[2]); q.to=fixT(m[3]+':'+m[4]); q.n=q.n.replace(m[0],'').trim()||q.n; } }
    return q; }); };
   var SS=stUntouched(r)?shopStaff():null; if(SS) for(var s7=0;s7<7;s7++) d.staff[s7]=SS[Object.keys(SS).filter(function(k){ return k.split(',').indexOf(String(s7))>=0; })[0]||'all'];
@@ -89,7 +91,7 @@
  function todayOvens(C){ return ovensOn(C,Date.now()); }
  /* b38.493 · المصدر الوحيد لسعة الفرن (242 و241 و247 و401 و404 بيقروا من هنا). الفرن التاني من غير حد تاني على البيتزا ما بيزوّدش السعة */
  function ovenAt(t,C){ C=C||cfg(); var d=new Date(t), m=d.getHours()*60+d.getMinutes(), L=ovensOn(C,t), n=L.length?L.filter(function(o){ return inWin(o,m); }).length:1,
-   p=staffOn(C,t).filter(function(x){ return isPz(x)&&inWin(x,m)&&!away(C,x,t); }).length, e=n<2?n:Math.min(n,Math.max(1,p));
+   AL=staffAll(C,t), hr=function(x){ return !x.off&&inWin(x,m)&&!away(C,x,t); }, p=AL.filter(function(x){ return hr(x)&&duty(x,'pizza',AL,hr); }).length, e=n<2?n:Math.min(n,Math.max(1,p));
    return {ovens:n, people:p, use:e, cap:e<=0?0:e===1?C.q1:Math.round(C.q2*e/2), alone:n>1&&e<2}; }
  var OC=null, OT=0; function cq(){ if(!OC||Date.now()-OT>1500){ OC=cfg(); OT=Date.now(); } return OC; }
  window.bpOven={at:function(t){ return ovenAt(t==null?Date.now():t,cq()); }, cap:function(t){ return ovenAt(t==null?Date.now():t,cq()).cap; }, unit:function(size){ var C=cq(); return /maxi|famigl/i.test(String(size||''))?C.ovenCap/Math.max(1,C.famPerOven):1; }};
@@ -103,12 +105,13 @@
  function fixT(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); if(!m) return ''; var h=+m[1], mi=+m[2]; if(h>23||mi>59) return ''; return pad(h)+':'+pad(mi); }
  function t2m(v){ var m=/^(\d{1,2})[:.](\d{2})/.exec(String(v||'')); return m?(+m[1])*60+(+m[2]):null; }
  /* persona/forno attivo al minuto m (vuoto = tutto il giorno; fine < inizio = oltre la mezzanotte) */
- function inWin(p,m){ var a=t2m(p&&p.from), b=t2m(p&&p.to); if(a==null&&b==null) return true; if(a==null) a=0; if(b==null) b=1439; if(b<a) b+=1440; m=((Math.round(m)%1440)+1440)%1440; return (m>=a&&m<=b)||(m+1440>=a&&m+1440<=b); }
+ function inWin(p,m){ return inW1(p,m)||!!(p&&(p.from2||p.to2)&&(p.from||p.to)&&inW1({from:p.from2,to:p.to2},m)); } /* b38.518: وقتين في اليوم (قبل الراحة وبعدها) */
+ function inW1(p,m){ var a=t2m(p&&p.from), b=t2m(p&&p.to); if(a==null&&b==null) return true; if(a==null) a=0; if(b==null) b=1439; if(b<a) b+=1440; m=((Math.round(m)%1440)+1440)%1440; return (m>=a&&m<=b)||(m+1440>=a&&m+1440<=b); }
  function tfield(attrs,lab,val){ return '<span class="pn-tf"><span>'+lab+'</span><input type="time" '+attrs+' value="'+esc(val||'')+'"></span>'; }
 
  /* ---------- lettura ordini ---------- */
  function ordList(){ try{ return (typeof orders!=='undefined' && orders) ? orders : []; }catch(e){ return []; } }
- function itemsOf(o){ try{ return itemsByOrder.get(o.id)||[]; }catch(e){ return []; } }
+ function itemsOf(o){ if(o.__its) return o.__its; try{ return itemsByOrder.get(o.id)||[]; }catch(e){ return []; } }
  function stat(o){ try{ return normStatus(o.status); }catch(e){ return String(o.status||''); } }
  function isToday(d){ var n=new Date(); return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate(); }
  function isDeliv(o){ return /consegna|domicilio/i.test(String(o.order_type||'')); }
@@ -148,20 +151,21 @@
     1) البيتزا خط واحد سرعته من bpOven (كام بيتزا في الربع ساعة)، فالأوردر الكبير بياخد وقته وبيدخل الفرن على دفعات ورا بعض.
     2) اللي «بيتعمل» دلوقتي محسوب. 3) لو جوه واحد بس (التاني خرج)، البيتزا والكباب ورا بعض مش مع بعض.
     4) بعد أحسن وقت للبداية (من الميعاد لورا) فيه حساب لقدام: est = هيوصل للزبون إمتى، late = هيتأخر كام دقيقة. */
- function buildPlan(){
+ function buildPlan(V, skip){
   var C=cfg(), now=new Date(), nm=now.getHours()*60+now.getMinutes(), d0=new Date(); d0.setHours(0,0,0,0); d0=d0.getTime();
   var staff=todayStaff(C), ovL=todayOvens(C), out=outNow(C), outP=out.map(function(x){ return x.p; }), OA={}, CAP=Math.max(1,C.ovenCap), FU=C.ovenCap/Math.max(1,C.famPerOven);
   function inAt(p,m){ return inWin(p,m)&&!out.some(function(x){ return x.n===p.n&&m<x.ret; }); }
-  function ppl(m,k){ return staff.filter(function(p){ return has(p,k)&&inAt(p,m); }); }
+  var AL=staffAll(C,Date.now());
+  function ppl(m,k){ var hr=function(q){ return !q.off&&inAt(q,m); }; return staff.filter(function(p){ return inAt(p,m)&&duty(p,k,AL,hr); }); }
   function solo(m){ var a=ppl(m,'pizza'), b=ppl(m,'kebab').filter(function(p){ return a.indexOf(p)<0; }); return a.length+b.length<=1; }
   function oAt(m){ m=Math.round(m); return OA[m]||(OA[m]=ovenAt(d0+m*60000,C)); }
   function capAt(m){ return oAt(m).use*CAP; }
   function rate(m){ return Math.max(1,oAt(m).cap)/15; }
   var shift=jget(SK,{}), rows=[], z=window.__pz;
-  ordList().forEach(function(o){
-   var s=stat(o); if(s!=='Nuovo' && s!=='In preparazione') return;
-   var due=dueOf(o,C); if(due==null) return;
-   var a=analyze(o), deliv=isDeliv(o), travel=deliv?(C.travel+(C.rain?C.rainExtra:0)):0, target=due-travel-C.readyBefore-C.margin;
+  (V?ordList().concat([V]):ordList()).forEach(function(o){
+   var s=stat(o); if(s!=='Nuovo' && s!=='In preparazione') return; if(skip!=null&&String(o.id)===String(skip)) return;
+   var due=o===V?V.__due:dueOf(o,C); if(due==null) return;
+   var a=o.__an||analyze(o), deliv=isDeliv(o), travel=deliv?(C.travel+(C.rain?C.rainExtra:0)):0, target=due-travel-C.readyBefore-C.margin;
    var lat=0, oven=0; if(a.fam>0){ lat=C.benchFam; oven=C.ovenFam; } if(a.pz>0){ lat=Math.max(lat,C.benchPizza); oven=Math.max(oven,C.ovenPizza); }
    var kb=a.pan>0?C.panino+C.meat+Math.max(0,a.pan-4)*C.paninoExtra:0, fr=a.fr>0?C.fritti:0, kn=Math.max(1,ppl(Math.max(target,nm),'kebab').length);
    var slots=a.pz+a.fam*FU, occ=slots/rate(Math.max(target,nm));
@@ -209,6 +213,21 @@
   bl.forEach(function(b){ b.cap=capAt(b.m); });
   var q0=oAt(nm);
   return {C:C,staff:staff,ovens:ovL,out:out,outP:outP,solo:solo(nm),benches:Math.max(1,q0.people),kebabW:Math.max(1,ppl(nm,'kebab').length),now:nm,rows:rows,batches:bl,cap:capAt(nm),cap15:q0.cap,alone:q0.alone,ovNow:q0.ovens,benchNow:ppl(nm,'pizza').length,kebabNow:ppl(nm,'kebab').length,drvNow:drv.length,lateN:rows.filter(function(r){ return r.late>2; }).length};
+ }
+
+ /* b38.518 · «قول للزبون»: أول ميعاد الأوردر ده يخلص فيه فعلاً ومن غير ما يأخّر حد وعدناه. نفس حساب الخطة (الفرن، اللي بيتعمل، مين جوه ومين برّه).
+    q = {items:[{product_name,size,quantity}], deliv, skip}. بيرجّع {m, t, hh, min, solo, own} أو null. own=true يعني الوقت بتاع الأوردر نفسه، مش زحمة */
+ var PC={};
+ function promise(q){
+  var now=new Date(), nm=now.getHours()*60+now.getMinutes(); if(!q||!q.items||!q.items.length) return null;
+  var V={id:-1,status:'Nuovo',order_type:q.deliv?'Consegna':'Asporto',__its:q.items}, a=V.__an=analyze(V); if(!(a.pz+a.fam+a.pan+a.fr)) return null;
+  var key=[nm,q.deliv?1:0,q.skip||'',JSON.stringify(a),localStorage.getItem('bp_plan_cfg_t'),ordList().map(function(o){ var s=stat(o); return s==='Completato'||s==='Annullato'?'':o.id+s+(o.notes||'').slice(0,12)+(o.k_done?1:0); }).join('')].join('|'); if(PC.k===key) return PC.v;
+  var B={}, P0=buildPlan(null,q.skip); P0.rows.forEach(function(r){ B[r.id]=r.late; });
+  function test(due){ V.__due=due; var P=buildPlan(V,q.skip), me=null, w=0; P.rows.forEach(function(r){ if(r.id===-1) me=r; else w=Math.max(w,r.late-(B[r.id]||0)); }); return {me:me,w:w}; }
+  var x=test(nm), f=x.me?x.me.est:nm+20, m=Math.max(nm+5,Math.ceil(f/5)*5), first=m, ok=false;
+  for(var i=0;i<36;i++){ x=test(m); if(x.me&&!x.me.noOven&&x.me.est<=m+1&&x.w<=2){ ok=true; break; } m+=5; }
+  if(!ok) m=first;
+  var d=new Date(); d.setHours(0,0,0,0); PC={k:key,v:{m:m,t:d.getTime()+m*60000,hh:hm(m),min:m-nm,solo:P0.solo,ahead:P0.rows.length,own:m===first&&!P0.rows.length}}; return PC.v;
  }
 
  /* ---------- consegne: gruppi da 2-3 e assegnazione ai giri degli autisti ---------- */
@@ -475,7 +494,7 @@
  /* b38.517 · الإعدادات مسودة: أي تعديل بيفضل في الشاشة من غير ما الصفحة تترسم، و«احفظ» بيسجّل كله مرة واحدة. اللي ما اتلمسش بيفضل زي ما هو في المحفوظ (حتى لو جهاز تاني غيّره) */
  var DR=null, DR0='', SFROM=false, ASK=false;
  function dirty(){ return !!DR && JSON.stringify(DR)!==DR0; }
- function openSet(from){ if(setOpen) return; SD=-1; SFROM=!!from; DR=cfg(); DR0=JSON.stringify(DR); ASK=false; setOpen=true; drawSet(); }
+ function openSet(from){ if(setOpen) return; W2=-1; SD=-1; SFROM=!!from; DR=cfg(); DR0=JSON.stringify(DR); ASK=false; setOpen=true; drawSet(); }
  function dropSet(){ setOpen=false; DR=null; ASK=false; var e=$('bpPnSheet'); if(e) e.remove(); }
  function endSet(){ var f=SFROM; dropSet(); if(f) closePn(); else paint(); }
  function leaveSet(){ if(!dirty()) return endSet(); ASK=true; footSet(); try{ navigator.vibrate&&navigator.vibrate([30,40,30]); }catch(e){} }
@@ -504,7 +523,9 @@
   s+='<section><h4>👥 '+LS('Chi lavora','مين شغال')+'</h4><p>'+LS('Tocca cosa fa ognuno. Orario vuoto = tutto il giorno.','دوس على شغل كل واحد. من غير ميعاد = طول اليوم.')+'</p>'+(d===today&&C.stDay?'<p class="ps-e">'+LS('Oggi hai cambiato le persone solo per oggi: questo è lo schema di ogni settimana.','النهارده إنت مغيّر الناس «للنهارده بس». ده الجدول الثابت بتاع كل أسبوع.')+'</p>':'');
   staff.forEach(function(p,i){
    s+='<div class="ps-p"><div class="ps-h"><input type="text" data-sn="'+i+'" value="'+esc(p.n)+'" aria-label="'+LS('Nome','الاسم')+'"><button type="button" class="pn-del" data-a="del" data-i="'+i+'" aria-label="'+LS('Togli','شيل')+'">🗑</button></div><div class="ps-r">'+
-    ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',forno:'🔥',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>';
+    ROLES.map(function(R){ var on=(p.r||[]).indexOf(R[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="role" data-i="'+i+'" data-r="'+R[0]+'"><i>'+({cassa:'💶',pizza:'🍕',forno:'🔥',kebab:'🥙',consegne:'🛵'})[R[0]]+'</i>'+LS(R[1],R[2])+'</button>'; }).join('')+'</div><div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from"',LS('Dalle','من'),p.from)+tf2('data-sti="'+i+'" data-stf="to"',LS('Alle','لحد'),p.to)+'</div>'+
+    (p.from2||p.to2||W2===i?'<div class="ps-w">'+tf2('data-sti="'+i+'" data-stf="from2"',LS('Poi dalle','وبعد الراحة من'),p.from2)+tf2('data-sti="'+i+'" data-stf="to2"',LS('Alle','لحد'),p.to2)+'</div>':'<button type="button" class="ps-a ps-2" data-a="w2" data-i="'+i+'">＋ '+LS('Secondo orario (dopo la pausa)','وقت تاني (بعد الراحة)')+'</button>')+
+    (staff.length>1?'<label class="ps-t ps-u"><small>'+LS('Quando non c’è, il suo lavoro lo fa','لما ما يبقاش موجود، شغله يروح لـ')+'</small><select data-ssu="'+i+'"><option value="">'+LS('chi è presente','اللي موجود')+'</option>'+staff.filter(function(q,j){ return j!==i; }).map(function(q){ return '<option'+(p.sub===q.n?' selected':'')+'>'+esc(q.n)+'</option>'; }).join('')+'</select></label>':'');
    if((p.r||[]).indexOf('consegne')>=0){ var gs=(typeof window.__bpGiriState==='function')?window.__bpGiriState():null;
     if(gs&&gs.slots){ var au=!p.d&&slotOf(p,gs); s+='<select data-sd="'+i+'"><option value="">🛵 '+(au?LS('Giro: ','اللفّة: ')+esc(au.name)+LS(' (stesso nome)',' (نفس الاسم)'):LS('Quale giro?','أنهي لفة؟'))+'</option>'+gs.slots.map(function(sl,j){ return '<option value="'+esc(sl.id)+'"'+(p.d===sl.id?' selected':'')+'>'+esc(slotLabel(sl,j))+'</option>'; }).join('')+'</select>'; } }
    s+='</div>';
@@ -530,7 +551,8 @@
   bpW.txt(b,n); bpW.cn(b,'bpPnB'+(n?' hot':''));
  }
 
- function setStaff(fn){ var C=DR, d=sDay(); if(!C) return; var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||''}; }); fn(L); C.staff[d]=L; }
+ var W2=-1;
+ function setStaff(fn){ var C=DR, d=sDay(); if(!C) return; var L=(C.staff[d]||[]).map(function(p){ return {n:p.n,r:(p.r||[]).slice(),d:p.d||'',from:p.from||'',to:p.to||'',from2:p.from2||'',to2:p.to2||'',sub:p.sub||''}; }); fn(L); C.staff[d]=L; }
  function setOvens(fn){ var C=DR, d=sDay(); if(!C) return; var L=((C.ovensL&&C.ovensL[d])||[]).map(function(o){ return {n:o.n,from:o.from||'',to:o.to||''}; }); fn(L); if(!C.ovensL) C.ovensL={}; C.ovensL[d]=L; }
  function onClick(e){
   var t=e.target.closest('button'); if(!t) return; var a=t.getAttribute('data-a'); if(!a) return;
@@ -551,6 +573,7 @@
   if(a==='later'||a==='sooner'){ var sh=jget(SK,{}); sh[id]=(+sh[id]||0)+(a==='later'?5:-5); jset(SK,sh); paint(); return; }
   if(a==='role'){ var i=+t.getAttribute('data-i'), r=t.getAttribute('data-r'); setStaff(function(L){ var x=L[i]; if(!x) return; var k=x.r.indexOf(r); if(k>=0) x.r.splice(k,1); else x.r.push(r); }); drawSet(); return; }
   if(a==='del'){ var j=+t.getAttribute('data-i'); setStaff(function(L){ L.splice(j,1); }); drawSet(); return; }
+  if(a==='w2'){ W2=+t.getAttribute('data-i'); drawSet(); return; }
   if(a==='add'){ setStaff(function(L){ L.push({n:LS('Persona ','شخص ')+(L.length+1),r:[],d:'',from:'',to:''}); }); drawSet('[data-sn]'); return; }
   if(a==='ovadd'){ setOvens(function(L){ L.push({n:'Forno '+(L.length+1),from:'',to:''}); }); drawSet('[data-ovf=n]'); return; }
   if(a==='ovdel'){ var jo=+t.getAttribute('data-i'); setOvens(function(L){ L.splice(jo,1); }); drawSet(); return; }
@@ -563,11 +586,12 @@
   var oi=t.getAttribute&&t.getAttribute('data-ovi');
   if(oi!=null){ var of0=t.getAttribute('data-ovf'); if(of0==='n'||of0==='from'||of0==='to'){ setOvens(function(L){ if(L[+oi]) L[+oi][of0]= of0==='n'?String(t.value||'').slice(0,40):fixT(t.value); }); hints(); } return; }
   var ti=t.getAttribute&&t.getAttribute('data-sti');
-  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(tf0==='from'||tf0==='to'){ setStaff(function(L){ if(L[+ti]) L[+ti][tf0]=fixT(t.value); }); hints(); } return; }
+  if(ti!=null){ var tf0=t.getAttribute('data-stf'); if(/^(from|to)2?$/.test(tf0)){ setStaff(function(L){ if(L[+ti]) L[+ti][tf0]=fixT(t.value); }); hints(); } return; }
+  var su=t.getAttribute&&t.getAttribute('data-ssu'); if(su!=null){ setStaff(function(L){ if(L[+su]) L[+su].sub=String(t.value||''); }); hints(); return; }
   var sd=t.getAttribute&&t.getAttribute('data-sd');
   if(sd!=null){ setStaff(function(L){ if(L[+sd]) L[+sd].d=String(t.value||''); }); hints(); return; }
   var sn=t.getAttribute&&t.getAttribute('data-sn');
-  if(sn!=null){ setStaff(function(L){ if(L[+sn]) L[+sn].n=String(t.value||'').slice(0,40); }); hints(); }
+  if(sn!=null){ setStaff(function(L){ var o=L[+sn]; if(!o) return; var n0=o.n; o.n=String(t.value||'').slice(0,40); L.forEach(function(q){ if(q.sub===n0) q.sub=o.n; }); }); hints(); }
  }
  function onInput(e){ /* i campi si salvano su "change": niente ridisegno mentre si scrive */ }
 
@@ -587,7 +611,7 @@
  setInterval(tick,5000); setTimeout(tick,1500); setInterval(pullShared,60000); setTimeout(pullShared,2500); setInterval(mountEntries,1200);
  window.bpPlanDue=function(){ try{ var P=buildPlan(); return P.rows.filter(function(r){ return r.s==='Nuovo' && r.start<=P.now+1; }).length; }catch(e){ return 0; } };
  window.__bpPnEsc=function(){ if(setOpen) leaveSet(); else if(openFlag){ closePn(); } };
- window.bpPiano={open:openPn,close:closePn,plan:buildPlan,cfg:cfg};
+ window.bpPiano={open:openPn,close:closePn,plan:function(){ return buildPlan(); },cfg:cfg,promise:promise};
  window.bpPnApi={assign:assignGroup,hm:hm,groups:delivGroups,giri:giriState,slots:slotInfo,rec:recommend,col:gcol,byId:orderById,due:dueOf,can:canAssign,gi:giIdx,stat:stat,paint:paint,isOpen:function(){ return openFlag; },setOpen:function(){ return setOpen; },openSet:function(){ openPn(true); },
   roles:ROLES,hav:has,inWin:inWin,out:function(){ return outNow(cfg()); },slotOf:function(p){ return slotOf(p,giriState()); },
   day:function(){ var C=cfg(); return {set:!!C.stDay,l:JSON.parse(JSON.stringify(staffAll(C,Date.now())))}; }, week:function(){ return cfg().staff; },
