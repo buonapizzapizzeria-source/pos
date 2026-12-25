@@ -351,7 +351,34 @@ try{
     gemini-3.5-transcribe-live عن طريق WebSocket بمفتاح الجهاز نفسه (bp_gemini_key، زي باقي الذكاء الصناعي). مقفول افتراضيًا (bp_live).
     أي عطل قبل أو أثناء الكلام: بيكمّل بالمايك القديم لوحده، وما يجرّبش اللايف تاني 10 دقايق. */
  var LV = {cool: 0, vc: null, vt: 0, log: []}, LURL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
- function liveCan(){ return !!(window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext) && key() && key() !== 'proxy'); }
+ /* b38.546 · المفتاح من السيرفر: دالة live-token بتدّي تصريح لمرة واحدة، فأي جهاز يشتغل من غير مفتاح عليه.
+    بيتجهّز تصريح قبل الكلام عشان الفتح يبقى فوري. لو الدالة مش موجودة أو جوجل رفض: مفتاح الجهاز زي الأول. */
+ var TURL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
+ function liveKey(){ var k = key(); return k && k !== 'proxy' ? k : ''; }
+ function tkOk(){ return LV.tk && LV.tk.until > Date.now() + 4000; }
+ function tkGet(){
+  if(tkOk()) return Promise.resolve(LV.tk); if(LV.tf) return LV.tf; if(Date.now() < (LV.no || 0) || typeof sb === 'undefined' || !/^(manager|cashier)$/.test(window.BP_ROLE || '')) return Promise.reject(new Error('no token'));
+  var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if(ac) ac.abort(); }, 3500);
+  return LV.tf = sb.auth.getSession().then(function(x){ var t = x && x.data && x.data.session && x.data.session.access_token; if(!t) throw new Error('no session'); return fetch(String(sb.supabaseUrl).replace(/\/$/, '') + '/functions/v1/live-token', {method: 'POST', signal: ac ? ac.signal : undefined, headers: {'Content-Type': 'application/json', apikey: sb.supabaseKey, Authorization: 'Bearer ' + t}, body: '{}'}); })
+   .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok || !j.name) throw new Error('live-token ' + r.status + ' ' + (j.message || j.error || '')); LV.srv = true; return LV.tk = {name: j.name, until: Date.now() + (Number(j.ttl) || 60000)}; }); })
+   .catch(function(e){ LV.nw = String(e && e.message || e); LV.no = Date.now() + (/^live-token/.test(LV.nw) ? 6e5 : /no session/.test(LV.nw) ? 3000 : 30000); LV.srv = false; throw e; }).finally(function(){ clearTimeout(to); LV.tf = null; });
+ }
+ function warm(){ return tkGet().then(function(){ return true; }, function(){ return false; }); }
+ /* بيرجّع عنوان الخط: تصريح السيرفر الأول، وبعده مفتاح الجهاز */
+ function dial(skip){ return (skip ? Promise.reject() : tkGet()).then(function(t){ LV.tk = null; setTimeout(warm, 1200); return {u: TURL + encodeURIComponent(t.name), tk: true}; }, function(){ var k = liveKey(); if(!k) throw new Error(LV.nw || 'no key'); return {u: LURL + encodeURIComponent(k), tk: false}; }); }
+ function setup(){ return JSON.stringify({setup: {model: 'models/gemini-3.5-transcribe-live', generationConfig: {responseModalities: ['TEXT']}, inputAudioTranscription: {languageCodes: ['it-IT', 'ar-EG'], customVocabulary: liveWords()}}}); }
+ function rd(e, f){ var d = e.data; if(d && d.text) d.text().then(g); else g(d); function g(t){ var j; try{ j = JSON.parse(t); }catch(x){ return; } f(j); } }
+ /* نص لايف من صوت بيتسجّل أصلًا (وضع الزبون): push(عينات 16k) والكلام بيرجع في cb(ثابت، مؤقت). لو وقع بيسكت، والتسجيل مكمّل */
+ function feed(cb){
+  var w = null, up = false, dead = false, q = [], txt = '', cur = '', z = {via: '', words: 0, push: function(a){ if(dead) return; var i16 = new Int16Array(a.length), i, x = ''; for(i = 0; i < a.length; i++) i16[i] = Math.max(-32768, Math.min(32767, a[i] * 32767)); var u = new Uint8Array(i16.buffer); for(i = 0; i < u.length; i++) x += String.fromCharCode(u[i]); x = btoa(x); if(up) tx(x); else if(q.length < 90) q.push(x); }, close: function(){ dead = true; try{ w && w.close(); }catch(e){} }};
+  function tx(b){ try{ w.send(JSON.stringify({realtimeInput: {audio: {data: b, mimeType: 'audio/pcm;rate=16000'}}})); }catch(e){} }
+  function join(p, x){ return p && x.length < p.length * .6 && p.toLowerCase().indexOf(x.toLowerCase().slice(0, 6)) !== 0 ? p + ' ' + x : x; }
+  function go(skip){ dial(skip).then(function(d){ if(dead) return; z.via = d.tk ? 'srv' : 'key'; var me = w = new WebSocket(d.u); me.onopen = function(){ me.send(setup()); };
+    me.onmessage = function(e){ rd(e, function(j){ if(dead || me !== w) return; if(j.setupComplete){ up = true; q.splice(0).forEach(tx); return; } var c = j.serverContent || {}, a = c.interimInputTranscription && c.interimInputTranscription.text, b = c.inputTranscription && c.inputTranscription.text; if(a) cur = join(cur, String(a).trim()); if(b){ txt = (txt + ' ' + String(b).trim()).trim(); cur = ''; z.words++; } if(a || b) cb(txt, cur); }); };
+    me.onerror = me.onclose = function(e){ if(dead || me !== w) return; if(!up && d.tk && liveKey()){ LV.no = Date.now() + 6e5; w = null; return go(true); } dead = true; z.err = (e && e.reason) || 'close'; }; }, function(e){ dead = true; z.err = String(e && e.message || e); }); }
+  go(false); return z;
+ }
+ function liveCan(){ return !!(window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext) && (liveKey() || tkOk() || LV.srv)); }
  function liveOn(){ try{ return localStorage.getItem('bp_live') === '1' && navigator.onLine && Date.now() > LV.cool && liveCan(); }catch(e){ return false; } }
  /* قايمة الكلمات: أسماء المنيو الأول، وبعدها المكونات. الخدمة بتقول أحسن نتيجة بحوالي 100 كلمة */
  function liveWords(){
@@ -365,19 +392,23 @@ try{
  LiveRec.prototype = Object.create(Base.prototype); LiveRec.prototype.constructor = LiveRec;
  LiveRec.prototype.start = function(){
   var self = this, s = this._s; if(s.active) throw new Error('InvalidStateError'); if(CUR && CUR !== this){ try{ CUR.abort(); }catch(e){} }
-  CUR = this; s.active = true; s.stopping = false; s.fin = []; s.cur = null; s.q = []; s.ready = false; s.heard = false; s.sentEnd = false; s.t0 = Date.now(); s.last = Date.now(); s.voice = 0; s.sil = 0; s.grace = Math.max(0, Number(this.bpSilenceMs) || 0); s.m = {t0: Date.now()};
+  CUR = this; s.active = true; s.stopping = false; s.fin = []; s.cur = null; s.q = []; s.ready = false; s.heard = false; s.sentEnd = false; s.noTk = false; s.closing = false; s.t0 = Date.now(); s.last = Date.now(); s.voice = 0; s.sil = 0; s.grace = Math.max(0, Number(this.bpSilenceMs) || 0); s.m = {t0: Date.now()};
   UI.show(); wlOn(); try{ var AC = window.AudioContext || window.webkitAudioContext; try{ s.ac = new AC({sampleRate: 16000}); }catch(e){ s.ac = new AC(); } if(s.ac.state === 'suspended') s.ac.resume(); }catch(e){}
   this._sock(); s.wd = setTimeout(function(){ if(s.active && !s.ready) self._fall('timeout'); }, 5000);
   getMic().then(function(st){ if(!s.active || s.dele){ if(!isIOS) st.getTracks().forEach(function(t){ t.stop(); }); return; } s.stream = st; self._tap(st); self._emit('start'); UI.set('listen', '', ''); }).catch(function(err){ var c = (err && /denied|permission|notallowed/i.test(err.name + err.message)) ? 'not-allowed' : 'audio-capture'; UI.note(MSG[c], 3600); self._emit('error', {error: c}); self._end(); });
   s.idle = setInterval(function(){ var n = Date.now(); if(s.active && !s.stopping && !s.dele && (n - s.last > 25000 || n - s.t0 > 180000)) self.stop(); }, 1500);
  };
  LiveRec.prototype._sock = function(){
-  var self = this, s = this._s, w; try{ w = s.ws = new WebSocket(LURL + encodeURIComponent(key())); }catch(e){ return this._fall('ws'); }
-  w.onopen = function(){ w.send(JSON.stringify({setup: {model: 'models/gemini-3.5-transcribe-live', generationConfig: {responseModalities: ['TEXT']}, inputAudioTranscription: {languageCodes: ['it-IT', 'ar-EG'], customVocabulary: liveWords()}}})); };
+  var self = this, s = this._s; dial(s.noTk).then(function(d){ if(!s.active || s.dele) return; s.tk = d.tk; try{ self._open(d.u); }catch(e){ self._fall('ws'); } }, function(e){ self._fall(e && e.message); });
+ };
+ LiveRec.prototype._open = function(u){
+  var self = this, s = this._s, w = s.ws = new WebSocket(u);
+  function bad(why){ if(s.ws !== w || !s.active || s.closing) return; if(!s.ready && s.tk && liveKey()){ LV.no = Date.now() + 6e5; LV.nw = why; s.noTk = true; s.ws = null; return self._sock(); } self._fall(why); }
+  w.onopen = function(){ w.send(setup()); };
   w.onmessage = function(e){ var d = e.data; if(d && d.text) d.text().then(got); else got(d); };
-  function got(t){ var j; try{ j = JSON.parse(t); }catch(e){ return; } if(s.ws !== w || !s.active) return; if(j.error) return self._fall(j.error.message); if(j.setupComplete){ s.ready = true; clearTimeout(s.wd); s.m.up = Date.now(); s.q.splice(0).forEach(function(b){ self._tx(b); }); if(s.stopping) self._flush(); return; }
+  function got(t){ var j; try{ j = JSON.parse(t); }catch(e){ return; } if(s.ws !== w || !s.active) return; if(j.error) return bad(j.error.message); if(j.setupComplete){ s.ready = true; clearTimeout(s.wd); s.m.up = Date.now(); s.q.splice(0).forEach(function(b){ self._tx(b); }); if(s.stopping) self._flush(); return; }
    var c = j.serverContent || {}; if(c.interimInputTranscription && c.interimInputTranscription.text) self._part(c.interimInputTranscription.text); if(c.inputTranscription && c.inputTranscription.text) self._fin(c.inputTranscription.text); }
-  w.onerror = function(){ if(s.ws === w && s.active) self._fall('network'); }; w.onclose = function(e){ if(s.ws === w && s.active && !s.closing) self._fall((e && e.reason) || 'close ' + (e && e.code)); };
+  w.onclose = function(e){ bad((e && e.reason) || 'close ' + (e && e.code)); }; w.onerror = function(){ setTimeout(function(){ bad('network'); }, 60); }; /* السبب الحقيقي بييجي في onclose بعدها على طول */
  };
  LiveRec.prototype._tx = function(b64){ var s = this._s; try{ s.ws.send(JSON.stringify({realtimeInput: {audio: {data: b64, mimeType: 'audio/pcm;rate=16000'}}})); }catch(e){} };
  /* الصوت من المايك: 16 كيلو، قطع 100 مللي. اللي اتقال قبل ما الخط يفتح بيستنى في طابور ومش بيضيع */
@@ -391,7 +422,7 @@ try{
   if(s.grace && s.heard && q > Math.max(700, s.grace) + (s.cur ? 900 : 0)) this.stop(); };
  LiveRec.prototype._part = function(t){ var s = this._s, x = clean(t); if(!x) return; if(!s.m.p) s.m.p = Date.now(); s.heard = true; s.last = Date.now(); clearTimeout(s.ct); /* لو الخدمة بتبعت حتت مش الجملة كلها، بنركّبها */
   var p = s.cur ? s.cur[0].transcript : ''; if(p && x.length < p.length * .6 && p.toLowerCase().indexOf(x.toLowerCase().slice(0, 6)) !== 0) x = p + ' ' + x; s.cur = [{transcript: x, confidence: .6}]; s.m.li = Date.now(); UI.talk(); UI.set('listen', this._text(), x); if(this.interimResults) this._emit('result', this._compose(s.cur)); };
- LiveRec.prototype._fin = function(t){ var s = this._s, x = clean(t); s.cur = null; if(!x) return; s.heard = true; s.last = Date.now(); s.m.f = Date.now(); if(s.voice) LV.log.push({first: s.m.p && s.m.v ? s.m.p - s.m.v : null, last: Date.now() - s.voice, up: s.m.up - s.m.t0, x: x}); if(LV.log.length > 40) LV.log.shift(); s.m = {t0: s.m.t0, up: s.m.up};
+ LiveRec.prototype._fin = function(t){ var s = this._s, x = clean(t); s.cur = null; if(!x) return; s.heard = true; s.last = Date.now(); s.m.f = Date.now(); if(s.voice) LV.log.push({first: s.m.p && s.m.v ? s.m.p - s.m.v : null, last: Date.now() - s.voice, up: s.m.up - s.m.t0, via: s.tk ? 'srv' : 'key', x: x}); if(LV.log.length > 40) LV.log.shift(); s.m = {t0: s.m.t0, up: s.m.up};
   this._pushFinal([{transcript: x, confidence: .95}]); if(!this.continuous && !s.grace && !s.stopping) this.stop(); else if(s.stopping) this._end(); };
  LiveRec.prototype._flush = function(){ var self = this, s = this._s; try{ s.ws.send(JSON.stringify({realtimeInput: {audioStreamEnd: true}})); }catch(e){} clearTimeout(s.fs); s.fs = setTimeout(function(){ if(!s.active) return; if(s.cur){ var a = s.cur; s.cur = null; self._pushFinal(a); } self._end(); }, s.cur ? 1500 : 900); };
  LiveRec.prototype._mic0 = function(){ var s = this._s; clearInterval(s.idle); clearTimeout(s.wd); try{ if(s.node){ s.node.onaudioprocess = null; s.node.disconnect(); } }catch(e){} try{ s.ac && s.ac.close(); }catch(e){} s.ac = null; try{ if(s.stream && s.stream !== window.__bpMic) s.stream.getTracks().forEach(function(t){ t.stop(); }); else if(s.stream){ clearTimeout(window.__bpMicT); window.__bpMicT = setTimeout(function(){ try{ window.__bpMic.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} window.__bpMic = null; }, 20000); } }catch(e){} s.stream = null; };
@@ -407,7 +438,9 @@ try{
   d.onresult = function(e){ self._emit('result', e); }; d.onerror = function(e){ self._emit('error', e); }; d.onend = function(){ s.active = false; self._emit('end'); }; try{ ssToast(isAr() ? 'رجعنا للمايك العادي' : L2('Ascolto live non disponibile: uso il microfono normale', 'السمع اللايف وقف: رجعنا للمايك العادي')); }catch(e){} try{ d.start(); }catch(e){ s.active = false; self._emit('end'); }
  };
  function L2(a, b){ return window.bpL ? bpL(a, b) : a; }
- window.bpLiveMic = {can: liveCan, on: function(){ try{ return localStorage.getItem('bp_live') === '1'; }catch(e){ return false; } }, set: function(v){ try{ localStorage.setItem('bp_live', v ? '1' : '0'); }catch(e){} LV.cool = 0; }, log: function(){ return LV.log; }, why: function(){ return LV.why || ''; }, words: liveWords, Rec: LiveRec, hasKey: function(){ return !!key() && key() !== 'proxy'; }};
+ window.bpLiveMic = {can: liveCan, on: function(){ try{ return localStorage.getItem('bp_live') === '1'; }catch(e){ return false; } }, set: function(v){ try{ localStorage.setItem('bp_live', v ? '1' : '0'); }catch(e){} LV.cool = 0; if(v) warm(); }, log: function(){ return LV.log; }, why: function(){ return LV.why || ''; }, words: liveWords, Rec: LiveRec, warm: warm, feed: feed, srv: function(){ return !!LV.srv; }, hasKey: function(){ return !!liveKey(); }};
+ /* تصريح جاهز من أول ما الحساب يفتح، على الأجهزة اللي مشغّلة اللايف بس */
+ (function(){ var n = 0, t = setInterval(function(){ if(++n > 40 || !window.bpLiveMic.on()) return clearInterval(t); if(/^(manager|cashier)$/.test(window.BP_ROLE || '')){ clearInterval(t); warm(); } }, 1500); })();
 
  /* ---------- تركيب الغلاف مكان SpeechRecognition ---------- */
  function pick(){
