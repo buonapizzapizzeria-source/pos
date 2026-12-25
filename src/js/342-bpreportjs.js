@@ -308,7 +308,7 @@
    if(R.pur.length) s3.autoFilter = 'A5:E' + purLast;
   }
 
-  var state = function(v, e){ var d = split(v, e.adv, rateOf(e.name), !rtl); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
+  var state = function(v, e){ var d = split(v, e.adv, rateOf(e.name), !rtl, hrOf(e.name)); return (v > 0 ? T_.sPlus : v < 0 ? T_.sMinus : T_.sZero) + (d ? ' (' + d + ')' : ''); };
   if(has('staff')){
    var s4 = sheet(T_.staff, [22,15,14,14,15,15,52], C.red);
    banner(s4, 7, T_.staff, period, C.red);
@@ -521,18 +521,36 @@
 
  /* ---------- اليوميات (الحضور) ---------- */
  async function loadAtt(day){
+  if(newUi()){ var md = $('bpRepModal'); if(md) md.remove(); return void bpPaghe.open(day); } /* b38.518: شاشة اليوميات الجديدة (475) */
   att.day = day; var b = $('bpRepBody'); if(b) b.innerHTML = '<p>⏳</p>';
-  try{
-   await meta();
+  try{ await attData(day); paint(); }catch(e){ if(b) b.innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; }
+ }
+ function newUi(){ try{ return !!(window.bpPaghe && window.bpOrdSheet) && localStorage.getItem('bp_pg_ui') !== '0'; }catch(e){ return !!window.bpPaghe; } }
+ async function attData(day){
+   att.day = day;
+   if(!META) await meta();
    var led = await paged(function(){ return sb.from('staff_ledger').select('*').order('day').order('worker'); });
    var from = META.cutoff || '0000-00-00';
    var cash = await paged(function(){ return sb.from('cash_days').select('day,data').gte('day', from).order('day'); });
    att.rows = led.filter(function(r){ return r.day === day; }); att.moves = {}; att.bal = {}; att.adv = {};
    led.forEach(function(r){ att.adv[r.worker] = r2((att.adv[r.worker] || 0) + +r.paid); att.bal[r.worker] = r2((att.bal[r.worker] || 0) + +r.earned - r.withdrawn + +r.paid); });
    cash.forEach(function(row){ if(!META.cutoff || row.day < META.cutoff) return; ((row.data || {}).moves || []).forEach(function(m){ if(m.reason !== WAGE) return; var w = whoIs(m.note); att.bal[w] = r2((att.bal[w] || 0) - m.amount); if(row.day === day) att.moves[w] = r2((att.moves[w] || 0) + +m.amount); }); });
-   paint();
-  }catch(e){ if(b) b.innerHTML = '<p>⚠️ ' + esc(e.message || e) + '</p>'; }
+   att.led = led; return att;
  }
+ /* b38.518 · باليوم أو بالساعة: علامة @ora في aliases (جدول العمال نفسه، بنفس صلاحياته)، وrate ساعتها = سعر الساعة. الساعات بتتكتب في note: «5h × 8» */
+ var ORA = '@ora', HRX = /^\s*(\d+(?:[.,]\d+)?)h × (\d+(?:[.,]\d+)?)\s*(?:· )?/;
+ function isHr(w){ return !!w && (',' + String(w.aliases || '').replace(/\s/g, '') + ',').indexOf(',' + ORA + ',') >= 0; }
+ function hrOf(n){ return isHr(META && META.workers.filter(function(x){ return x.name === n; })[0]); }
+ function hoursOf(r){ var m = HRX.exec(r && r.note || ''); return m ? parseFloat(m[1].replace(',', '.')) : 0; }
+ function noteH(old, h, rate){ var rest = String(old || '').replace(HRX, ''); return (h ? h + 'h × ' + rate + (rest ? ' · ' + rest : '') : rest) || null; }
+ window.bpAttApi = {
+  data: async function(day){ await meta(); await attData(day); return {day: day, workers: META.workers, rows: att.rows, led: att.led, bal: att.bal, adv: att.adv, moves: att.moves, unk: att.moves[UNK] || 0}; },
+  isHr: isHr, hours: hoursOf, noteH: noteH, split: function(n, bal, adv, it){ var w = META.workers.filter(function(x){ return x.name === n; })[0]; return split(bal, adv, w ? +w.rate : 0, it, isHr(w)); },
+  save: async function(row, had){ row.updated_at = new Date().toISOString(); if(row.earned || row.paid || row.withdrawn || row.note) must(await sb.from('staff_ledger').upsert([row], {onConflict:'day,worker'})); else if(had) must(await sb.from('staff_ledger').delete().eq('day', row.day).eq('worker', row.worker)); },
+  worker: async function(n, d){ if('hr' in d){ var w = META.workers.filter(function(x){ return x.name === n; })[0], a = String(w && w.aliases || '').split(',').map(function(x){ return x.trim(); }).filter(function(x){ return x && x !== ORA; }); if(d.hr) a.push(ORA); d = Object.assign({}, d, {aliases: a.join(',')}); delete d.hr; } var r = must(await sb.from('staff_workers').update(d).eq('name', n).select('name')); if(!r.length) throw new Error(LW('non hai il permesso', 'مفيش صلاحية')); if(window.bpWagesRefresh) window.bpWagesRefresh(); },
+  add: async function(n, rate, hr){ must(await sb.from('staff_workers').insert({name: n, rate: rate, sort: META.workers.length, aliases: hr ? ORA : ''})); if(window.bpWagesRefresh) window.bpWagesRefresh(); },
+  can: canWk, canSee: function(){ return (window.bpCan || function(a, b, d){ return d; })('staff', 'edit', role() === 'manager'); }
+ };
  function paintAtt(b){
   var h = '<div class="g"><h4>' + LW('📆 Giorno</h4>', '📆 اليوم</h4>') + '<input type="date" id="bpAttDay" value="' + esc(att.day) + '"></div><small>' + LW('Segna chi è venuto: la paga si scrive da sola. I prelievi dal cassetto si registrano dalla Cassa, come sempre.', 'علّم على اللي حضر، واليومية بتتكتب لوحدها. السحب من الدرج بيتسجل من الكاسا زي ما انت متعود.') + '</small>';
   h += META.workers.filter(function(w){ return w.active; }).map(function(w){
@@ -597,7 +615,8 @@
  }
 
  /* ---------- b38.187 · اليومية من سحب الدرج: يومية النهارده + من القديم + الباقي ---------- */
- function daysTxt(v, rate, it){
+ function daysTxt(v, rate, it, hr){
+  if(hr && rate > 0 && v > 0){ var hh = r2(v / rate); return hh + (it ? (hh === 1 ? ' ora' : ' ore') : ' ساعة'); }
   if(!(rate > 0) || !(v > 0)) return '';
   var n = Math.floor(v / rate + 1e-9), r = r2(v - n * rate), p = [];
   if(n) p.push(it ? n + (n === 1 ? ' giornata' : ' giornate') : (n === 1 ? 'يومية' : n === 2 ? 'يوميتين' : n + (n <= 10 ? ' يوميات' : ' يومية')));
@@ -605,8 +624,8 @@
   return p.join(' + ');
  }
  /* b38.188: «دفع / أخدت» = سلفة/حساب تاني، مش أيام شغل: الأيام = الرصيد من غيرها */
- function split(total, adv, rate, it){
-  var days = r2(total - adv), p = [], d = daysTxt(Math.abs(days), rate, it);
+ function split(total, adv, rate, it, hr){
+  var days = r2(total - adv), p = [], d = daysTxt(Math.abs(days), rate, it, hr);
   if(days) p.push((days < 0 ? (it ? 'anticipate ' : 'مأخوذ مقدم ') : '') + (d || Math.abs(days) + ' €') + (days > 0 && d ? ' = ' + days + ' €' : ''));
   if(adv) p.push((it ? (adv > 0 ? 'anticipo dato ' : 'anticipo preso ') : (adv > 0 ? 'سلفة له ' : 'سلفة عليه ')) + Math.abs(adv) + ' €');
   return p.join(' + ');
@@ -622,7 +641,7 @@
   var taken = sum(cur.moves.filter(mine), function(m){ return m.amount; }), drawn = taken;
   cash.forEach(function(row){ if(row.day === cur.day || !META.cutoff) return; drawn = r2(drawn + sum(((row.data || {}).moves || []).filter(mine), function(m){ return m.amount; })); });
   var row = led.filter(function(r){ return r.day === cur.day; })[0];
-  return {name:name, day:cur.day, rate:rateOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
+  return {name:name, day:cur.day, rate:rateOf(name), hr:hrOf(name), has:!!(row && +row.earned), earned:row ? +row.earned : 0, taken:r2(taken + (row ? +row.withdrawn : 0)),
    bal:r2(sum(led, function(r){ return +r.earned - r.withdrawn + +r.paid; }) - drawn), adv:sum(led, function(r){ return r.paid; })};
  }
  function LW(a, b){ return window.BPAR && BPAR.isOn() ? b : a; }
@@ -632,7 +651,7 @@
    var o = document.createElement('div'); o.id = 'bpWage'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', LW('ltr', 'rtl'));
    o.innerHTML = '<div class="in"><h3>👷 ' + esc(I.name) + ' <small>' + esc(I.day.slice(8) + '/' + I.day.slice(5, 7)) + '</small></h3>' +
     (I.has ? '<p class="ok">✅ ' + LW('Giornata già segnata: ', 'يومية اليوم ده متسجلة: ') + I.earned + ' €' + (I.taken ? LW(' · già presi ', ' · أخد منها قبل كده ') + I.taken + ' €' : '') + '</p>'
-           : '<label class="row"><span><input type="checkbox" data-on checked> ' + LW('Giornata di oggi', 'يومية النهارده') + '</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
+           : '<label class="row"><span><input type="checkbox" data-on' + (I.hr && !hourly ? '' : ' checked') + '> ' + LW('Giornata di oggi', 'يومية النهارده') + '</span><input type="number" inputmode="decimal" step="any" data-e value="' + rate + '"> €</label>') +
     '<label class="row"><span>' + LW('Prende adesso', 'بياخد دلوقتي') + '</span><input type="number" inputmode="decimal" step="any" data-a value="' + amt + '"> €</label>' +
     '<div class="sum" data-s></div><div class="bt"><button type="button" data-no>' + LW('Annulla', 'إلغاء') + '</button><button type="button" data-yes>✔ ' + LW('Conferma', 'تأكيد السحب') + '</button></div></div>';
    document.body.appendChild(o);
@@ -646,7 +665,7 @@
     var h = '<div><span>' + LW('Dalla giornata di oggi', 'من يومية النهارده') + '</span><b>' + Math.min(v.amt, due) + ' €</b></div>';
     if(old) h += '<div><span>' + LW('Dai giorni passati', 'من الأيام القديمة') + '</span><b>' + old + ' €</b></div>';
     if(rest) h += '<div><span>' + LW('Resta di oggi', 'فاضل من النهارده') + '</span><b>' + rest + ' €</b></div>';
-    var days = r2(after - I.adv), d = daysTxt(Math.abs(days), I.rate, LW(true, false));
+    var days = r2(after - I.adv), d = daysTxt(Math.abs(days), I.rate, LW(true, false), I.hr);
     h += '<div class="tot"><span>' + (days < 0 ? '🔴 ' + LW('Ha preso in anticipo', 'أخد مقدم') : '🟢 ' + LW('Giorni ancora da avere', 'أيام باقية له')) + '</span><b>' + (d || '0') + '<small>' + Math.abs(days) + ' €</small></b></div>';
     if(I.adv) h += '<div><span>' + (I.adv > 0 ? LW('Prestito da ridargli', 'سلفة له (لوحدها)') : LW('Prestito da restituire', 'سلفة عليه (لوحدها)')) + '</span><b>' + Math.abs(I.adv) + ' €</b></div><div><span>' + LW('Totale', 'الإجمالي') + '</span><b>' + (after < 0 ? LW('deve ', 'عليه ') : LW('ha da avere ', 'له ')) + Math.abs(after) + ' €</b></div>';
     q('[data-s]').innerHTML = h;
@@ -701,7 +720,7 @@
   var can = window.bpCan || function(a, b, d){ return d; }, tot = !document.documentElement.classList.contains('bp-nototals'), att = can('staff','view', role() === 'manager');
   if(!tot){ if(!att) return; if(which !== 'workers') which = 'att'; }
   else if(role() !== 'manager' && !att) return;
-  var m = $('bpRepModal'); if(m) m.remove();
+  var m = $('bpRepModal'); if(m) m.remove(); if((which === 'att' || which === 'workers') && newUi()) return void bpPaghe.open();
   m = document.createElement('div'); m.id = 'bpRepModal'; m.setAttribute('data-noar', '1'); m.setAttribute('dir', LW('ltr', 'rtl'));
   m.innerHTML = '<div class="in"><div class="top"><button type="button" data-tabr="build">' + LW('🎛️ Componi il report', '🎛️ صمّم تقريرك') + '</button><button type="button" data-tabr="att">' + LW('👷 Presenze', '👷 اليوميات') + '</button><button type="button" data-act="close">✕</button></div><div id="bpRepBody"><p>⏳</p></div></div>';
   m.addEventListener('click', onClick); m.addEventListener('input', onInput); m.addEventListener('change', onInput);

@@ -8,12 +8,14 @@
  var WDB = 'bp_quick_wages_db', WDEF = []; try{ WDEF = JSON.parse(localStorage.getItem(WDB) || '[]') || []; }catch(e){ WDEF = []; }
  var wAt = 0; async function wLoad(){
   if(Date.now() - wAt < 6e5) return; wAt = Date.now();
-  try{ var r = await sb.from('staff_workers').select('name,rate,active,sort').order('sort').order('name'); if(r.error || !r.data || !r.data.length) return;
-   WDEF = r.data.filter(function(x){ return x.active !== false && x.name; }).map(function(x){ return {e: '👤', n: x.name, a: Number(x.rate) || 0}; }); localStorage.setItem(WDB, JSON.stringify(WDEF)); if(g('cfW')) fill();
+  try{ var r = await sb.from('staff_workers').select('name,rate,active,sort,aliases').order('sort').order('name'); if(r.error || !r.data || !r.data.length) return;
+   WDEF = r.data.filter(function(x){ return x.active !== false && x.name; }).map(function(x){ var o = {e: '👤', n: x.name, a: Number(x.rate) || 0}; if(/@ora/.test(x.aliases || '')) o.h = 1; return o; }); localStorage.setItem(WDB, JSON.stringify(WDEF)); if(g('cfW')) fill();
   }catch(e){ wAt = Date.now() - 54e4; }
  }
  window.bpWagesRefresh = function(){ wAt = 0; return wLoad(); };
- function wList(){ try{ var a = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(Array.isArray(a)) return a.filter(function(x){ return x && x.n; }); }catch(e){} return JSON.parse(JSON.stringify(WDEF)); }
+ /* b38.518: قايمة واحدة: العمال من staff_workers (باليوم أو بالساعة)، ومعاهم أي اسم متكتب على الجهاز ده ومش فيهم */
+ function one(){ return !!(WDEF.length && window.bpPaghe && window.bpAttApi && bpAttApi.canSee()); }
+ function wList(){ if(one()){ var ex = []; try{ ex = (JSON.parse(localStorage.getItem(WKEY) || 'null') || []).filter(function(x){ return x && x.n && !WDEF.some(function(w){ return w.n.toLowerCase() === String(x.n).toLowerCase(); }); }); }catch(e){} return WDEF.concat(ex); } try{ var a = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(Array.isArray(a)) return a.filter(function(x){ return x && x.n; }); }catch(e){} return JSON.parse(JSON.stringify(WDEF)); }
  function wSave(a){ try{ localStorage.setItem(WKEY, JSON.stringify(a)); }catch(e){} }
  var HIDE_KEY = 'bp_cash_hide_cards';
  function g(id){ return document.getElementById(id); }
@@ -43,6 +45,7 @@
   if((await window.csAddMove()) === false) return; /* b38.187: annullato nella scheda giornata */
   try{ rdToast('✅ Stipendio registrato', name + ' · ' + eur(amt)); }catch(e){}
  }
+ window.bpWagePay = addWage; /* b38.518: السحب من الدرج من شاشة اليوميات (475) = نفس الطريق ده */
  function hourly(x){
   var h = prompt(x.n + ': quante ore ha lavorato? (' + eur(x.a) + ' all\'ora)', '2'); if(h === null) return;
   h = parseFloat(String(h).replace(',', '.')); if(!(h > 0)) return alert('Ore non valide.');
@@ -55,7 +58,7 @@
    b.className = x.h ? 'hh' : 'dd'; b.textContent = (x.e ? x.e + ' ' : '') + x.n + (x.h ? ' · ⏱ ' + eur(x.a) + '/h' : ' · ' + eur(x.a));
    b.onclick = function(){ if(x.h) hourly(x); else addWage(x.n, x.a); }; w.appendChild(b);
   });
-  var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'cf-edit'; eb.textContent = '✏️ Modifica'; eb.onclick = editWages; w.appendChild(eb);
+  var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'cf-edit'; eb.textContent = '✏️ Modifica'; eb.onclick = function(){ if(one()){ var c = null; try{ c = csCurDrawer(); }catch(e){} bpPaghe.open(c && c.day); } else editWages(); }; w.appendChild(eb);
   upd();
  }
  function cfCss(){
