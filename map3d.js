@@ -92,18 +92,20 @@
   addLayer:function(){},
   remove:function(){ Object.keys(this.src).forEach(function(k){ this.src[k].off(); },this); if(this.box.parentNode) this.box.parentNode.removeChild(this.box); }
  };
+ /* b38.523: il segno si sposta con transform su un livello suo (niente ricalcolo della pagina a ogni fotogramma) e solo se cambia davvero */
  function GMarker(o){ this.el=o.element; this.anchor=o.anchor||'center'; this.off=o.offset||[0,0]; this.p={lat:0,lng:0}; this.ov=null; }
  GMarker.prototype={
-  setLngLat:function(c){ this.p=ll(c); if(this.ov) this.ov.draw(); return this; },
+  setLngLat:function(c){ this.p=ll(c); if(this.ov&&!S.batch) this.ov.draw(); return this; },
+  flush:function(){ if(this.ov) this.ov.draw(); },
   getLngLat:function(){ return this.p; },
   getElement:function(){ return this.el; },
   setRotation:function(d){ this.rot=d; this.turn(); return this; },
-  turn:function(){ if(this.rot==null) return; var h=0; try{ h=(this.m&&this.m.vec()&&this.m.g.getHeading())||0; }catch(e){} this.el.style.transform='rotate('+(this.rot-h)+'deg)'; },
+  turn:function(){ if(this.rot==null) return; var h=0; try{ h=(this.m&&this.m.vec()&&this.m.g.getHeading())||0; }catch(e){} var a=Math.round((this.rot-h)*10)/10; if(a===this._a) return; this._a=a; this.el.style.transform='rotate('+a+'deg)'; },
   addTo:function(m){
-   this.m=m; var me=this, ov=new google.maps.OverlayView(), w=document.createElement('div'); w.style.position='absolute'; w.appendChild(this.el);
+   this.m=m; var me=this, ov=new google.maps.OverlayView(), w=document.createElement('div'); w.style.cssText='position:absolute;left:0;top:0;will-change:transform;contain:layout style'; w.appendChild(this.el); var W='';
    ov.onAdd=function(){ ov.getPanes().overlayMouseTarget.appendChild(w); };
    ov.draw=function(){ me.turn(); var pr=ov.getProjection(); if(!pr) return; var q=pr.fromLatLngToDivPixel(new google.maps.LatLng(me.p.lat,me.p.lng)); if(!q) return;
-    w.style.left=(q.x+me.off[0])+'px'; w.style.top=(q.y+me.off[1])+'px'; w.style.transform='translate(-50%,'+(me.anchor==='bottom'?'-100%':'-50%')+')'; };
+    var t='translate3d('+(q.x+me.off[0]).toFixed(1)+'px,'+(q.y+me.off[1]).toFixed(1)+'px,0) translate(-50%,'+(me.anchor==='bottom'?'-100%':'-50%')+')'; if(t!==W){ W=t; w.style.transform=t; } };
    ov.onRemove=function(){ if(w.parentNode) w.parentNode.removeChild(w); };
    ov.setMap(m.g); this.ov=ov; return this;
   },
@@ -227,7 +229,7 @@
     var lb=new (G()).Marker({element:labelEl(d.name),anchor:'bottom',offset:[0,-52]}).setLngLat(to).addTo(mm);
     m=new (G()).Marker({element:pinEl(),rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(to).addTo(mm);
     S.mk[d.id]=m; S.lb[d.id]=lb;
-   } else { S.lb[d.id].getElement().textContent=d.name; if(!d.live) glide(d.id,m,S.lb[d.id],to); }
+   } else { var le=S.lb[d.id].getElement(); if(le.textContent!==d.name) le.textContent=d.name; if(!d.live) glide(d.id,m,S.lb[d.id],to); }
    if(h!=null){ if(i===0){ var p=S.ang; while(h-p>180) h-=360; while(h-p<-180) h+=360; S.ang=h; } try{ m.setRotation(h); }catch(e){} }
   });
   Object.keys(S.mk).forEach(function(k){ if(!seen[k]){ S.mk[k].remove(); S.lb[k].remove(); delete S.mk[k]; delete S.lb[k]; } });
@@ -241,7 +243,8 @@
  /* un fotogramma (60/s) con la posizione gia' interpolata: marker + camera si muovono insieme, senza easeTo che riparte a ogni dato */
  function frame(d){
   var mm=S.map, m=S.mk[d.id]; if(!mm||!m) return;
-  var to=[d.ll[1],d.ll[0]]; S.at=to; m.setLngLat(to); if(S.lb[d.id]) S.lb[d.id].setLngLat(to);
+  /* b38.523: prima la camera, poi il segno, nello stesso fotogramma: il motorino non trema piu' rispetto alla strada */
+  var to=[d.ll[1],d.ll[0]], gg=S.prov==='google'; S.at=to; if(gg) S.batch=1; m.setLngLat(to); if(S.lb[d.id]) S.lb[d.id].setLngLat(to);
   var h=(d.heading==null||isNaN(d.heading))?null:Number(d.heading);
   if(h!=null){
    /* b38.460: molla smorzata nel tempo (non per fotogramma): la rotazione parte e si ferma dolcemente, uguale a 60 e 120 Hz */
@@ -250,6 +253,7 @@
   }
   if(!S.cam){ try{ mm.jumpTo({center:to,zoom:17.6,pitch:52,bearing:brg()}); S.cam=true; }catch(e){} }
   if(!S.free){ var cc=camC(to), bb=brg(), z0=S.c0; if(!z0||S.cm!==mm||Math.abs(z0[0]-cc[0])+Math.abs(z0[1]-cc[1])>2e-8||Math.abs(z0[2]-bb)>.02||z0[3]!==mm.getZoom()){ S.c0=[cc[0],cc[1],bb,mm.getZoom()]; S.cm=mm; mm.jumpTo({center:cc,bearing:bb}); } } else S.c0=null; /* fermo = la mappa non si ridisegna */
+  if(gg){ S.batch=0; m.flush(); if(S.lb[d.id]) S.lb[d.id].flush(); }
   cpPaint();
  }
  function close(){
