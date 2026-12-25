@@ -250,7 +250,7 @@
   function mount(){
     var ta = document.getElementById("voiceSmartInput"); if(!ta || document.getElementById("bpVlogBtn")) return;
     var w = document.createElement("div"); w.style.cssText = "display:flex;gap:6px;margin:6px 0;flex-wrap:wrap";
-    var b = document.createElement("button"); b.type = "button"; b.id = "bpVlogBtn"; b.className = "secondary"; b.onclick = exportLog;
+    var b = document.createElement("button"); b.type = "button"; b.id = "bpVlogBtn"; b.className = "secondary"; b.onclick = function(){ if(window.bpImpara && window.bpOrdSheet) bpImpara.open("all"); else exportLog(); }; /* b38.520 */
     var q = document.createElement("button"); q.type = "button"; q.className = "secondary"; q.textContent = "📋 SQL"; q.title = "Copia lo script SQL per creare la tabella voice_log su Supabase";
     q.onclick = function(){ try{ navigator.clipboard.writeText(SQL); alert("Script SQL copiato. Incollalo nello SQL Editor di Supabase ed eseguilo (una volta sola)."); }catch(e){ prompt("Copia questo SQL:", SQL); } };
     var c = document.createElement("button"); c.type = "button"; c.className = "secondary bp-vlog-del"; c.textContent = "❌ Svuota log voce"; c.title = "Svuota il registro voce (non tocca il testo né l'ordine)"; /* b38.10: 🗑️ ora e' «Cancella tutto» (testo); il log usa ❌ */

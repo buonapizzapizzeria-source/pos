@@ -175,7 +175,7 @@
   function solo(m){ var a=ppl(m,'pizza'), b=ppl(m,'kebab').filter(function(p){ return a.indexOf(p)<0; }); return a.length+b.length<=1; }
   function oAt(m){ m=Math.round(m); return OA[m]||(OA[m]=ovenAt(d0+m*60000,C)); }
   function capAt(m){ return oAt(m).use*CAP; }
-  function rate(m){ return Math.max(1,oAt(m).cap)/15; }
+  function rate(m){ return Math.max(1,oAt(m).cap||C.q1)/15; /* b38.520: الفرن مقفول والأوردر بدأ فعلاً: سرعة فرن واحد، مش بيتزا كل ربع ساعة */ }
   var shift=jget(SK,{}), rows=[], z=window.__pz;
   (V?ordList().concat([V]):ordList()).forEach(function(o){
    var s=stat(o); if(s!=='Nuovo' && s!=='In preparazione') return; if(skip!=null&&String(o.id)===String(skip)) return;
