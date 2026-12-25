@@ -211,5 +211,5 @@ try{(function(){
   if(a==='phkill'){kill(c,done,toast);return true}
   return false;
  }
- window.bpCcPhoto={check:check,widget:widget,commitRemove:remove,cardThumb:cardThumb,cardButtons:cardButtons,thumbs:thumbs,click:click,compress:compress};
+ window.bpCcPhoto={view:view,check:check,widget:widget,commitRemove:remove,cardThumb:cardThumb,cardButtons:cardButtons,thumbs:thumbs,click:click,compress:compress};
 })()}catch(e){console.error('[ccph]',e)}
