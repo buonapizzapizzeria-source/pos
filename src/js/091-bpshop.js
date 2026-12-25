@@ -303,7 +303,7 @@ var FIELDS = ['name', 'address', 'phone', 'wa', 'piva', 'hours', 'footer', 'name
  var id = b.getAttribute('data-oid'), day = b.getAttribute('data-day'), j = JOB[id];
  if(fresh(j) && j.auto){ j.auto = false; } /* stampa automatica: gia' autorizzata */
  else if(isPrinted(id)){
- if(!window.confirm('\u26A0\uFE0F Ordine N\u00B0 ' + b.getAttribute('data-seq') + ' gi\u00E0 stampato.\n\nVuoi stamparne una COPIA?')) return;
+ if(window.__bpCopyOk !== id && !window.confirm('\u26A0\uFE0F Ordine N\u00B0 ' + b.getAttribute('data-seq') + ' gi\u00E0 stampato.\n\nVuoi stamparne una COPIA?')) return;
  JOB[id] = {copy: true, t: Date.now()}; patchCopy();
  } else { JOB[id] = {copy: false, t: Date.now()}; }
  var kr = false; try{ kr = localStorage.getItem('bp_print_role') === 'kit'; }catch(e){}
