@@ -66,9 +66,9 @@ public class Oven extends BroadcastReceiver {
     loud(c);
     PendingIntent full = PendingIntent.getActivity(c, code(id), new Intent(c, OvenActivity.class).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     Notification n = new Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_stat).setColor(0xFFC0392B).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true)
-        .setContentTitle("🔥 " + (ar ? "طلّعه من الفرن!" : "Togli dal forno!")).setContentText(o.optString("name")).setContentIntent(full).setFullScreenIntent(full, true)
-        .addAction(new Notification.Action.Builder(null, "✓ " + (ar ? "طلّعته" : "L'ho tolto"), pi(c, DONE, id)).build())
-        .addAction(new Notification.Action.Builder(null, ar ? "+1 دقيقة" : "+1 min", pi(c, PLUS, id)).build()).build();
+        .setContentTitle((o.optBoolean("call") ? "📣 " : "🔥 ") + o.optString("title", ar ? "طلّعه من الفرن!" : "Togli dal forno!")).setContentText(o.optString("name")).setContentIntent(full).setFullScreenIntent(full, true)
+        .addAction(new Notification.Action.Builder(null, "✓ " + o.optString("ok", ar ? "طلّعته" : "L'ho tolto"), pi(c, DONE, id)).build())
+        .addAction(new Notification.Action.Builder(null, o.optBoolean("call") ? (ar ? "دقيقتين" : "2 minuti") : ar ? "+1 دقيقة" : "+1 min", pi(c, PLUS, id)).build()).build();
     n.flags |= Notification.FLAG_INSISTENT; nm(c).notify("forno", code(id), n);
   }
 

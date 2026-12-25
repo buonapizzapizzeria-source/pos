@@ -3104,7 +3104,11 @@
     "css/491-bpfotoboxcss.css",
     "css/492-bpprepcss.css",
     "css/493-bpguardiacss.css",
-    "css/494-bpsalamodicss.css"
+    "css/494-bpsalamodicss.css",
+    "css/495-bpsquillocss.css",
+    "css/496-bpminicss.css",
+    "css/497-bpcasstatcss.css",
+    "css/498-bpscontocss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3269,6 +3273,10 @@
     "js/492-bpprep.js",
     "js/493-bpguardia.js",
     "js/494-bpsalamodi.js",
+    "js/495-bpsquillo.js",
+    "js/496-bpmini.js",
+    "js/497-bpcasstat.js",
+    "js/498-bpsconto.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

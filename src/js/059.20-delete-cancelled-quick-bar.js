@@ -54,7 +54,7 @@
  var b = document.createElement('button'); b.type = 'button'; b.className = 'btn-sm'; b.setAttribute('data-del-canc', '1');
  b.style.cssText = 'background:#b42318;color:#fff;font-weight:850;width:100%';
  b.textContent = '🗑️ Elimina · احذف الطلب';
- b.onclick = function(){ run([o.id], 'Eliminare definitivamente l’ordine annullato #' + o.id + ' (' + (o.customer_name || 'Cliente') + ')?\nNon si può annullare.'); };
+ b.onclick = function(){ run([o.id], 'Eliminare definitivamente l’ordine annullato #' + o.id + ' (' + (bpNm(o)) + ')?\nNon si può annullare.'); };
  right.appendChild(b);
  });
  }

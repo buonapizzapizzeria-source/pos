@@ -28,7 +28,7 @@
    if(k === 'd' && s !== 'In consegna' && W.bpGiro2 && W.BP_ROLE !== 'kitchen'){ var w = ''; try{ w = String(bpWho(o) || '').toLowerCase(); }catch(e){} h += '<h4 class="hh4">' + L('Chi la porta?', 'مين هياخدها؟') + '</h4><div class="g2-t on pk-w"><div>' + bpGiro2.people().map(function(e){ return '<button type="button" data-os-a="pk-w" data-v="' + E(e) + '" class="' + (w === e ? 'sel' : '') + '" style="--c:' + bpGiro2.col(e) + '"><b>' + bd(bpGiro2.name(e)) + '</b><u>' + (w === e ? '✓' : '') + '</u></button>'; }).join('') + '</div></div>'; }
    if(s !== 'In consegna') h += '<button type="button" class="li" data-os-a="pk-no"><i>↩️</i><span><b>' + L('Riapri la borsa', 'افتح الشنطة تاني') + '</b><small>' + L('mancava qualcosa', 'كان ناقص حاجة') + '</small></span></button>';
   }
-  return ['<div class="ti0"><b>👜 ' + bd(o.customer_name || L('Cliente', 'زبون')) + '</b><small>#' + E(o.id) + ' · ' + (ok ? L('borsa chiusa', 'الشنطة مقفولة') : L('cosa va in borsa', 'اللي يدخل الشنطة')) + '</small></div>', h];
+  return ['<div class="ti0"><b>👜 ' + bd(bpNm(o)) + '</b><small>#' + E(o.id) + ' · ' + (ok ? L('borsa chiusa', 'الشنطة مقفولة') : L('cosa va in borsa', 'اللي يدخل الشنطة')) + '</small></div>', h];
  }
  function draw(){ if(!V || bpOrdSheet.top() !== V) return; var b = document.querySelector('#bpOs .bd'), y = b ? b.scrollTop : 0; bpOrdSheet.draw(); b = document.querySelector('#bpOs .bd'); if(b) b.scrollTop = y; }
  function bz(p){ try{ navigator.vibrate && navigator.vibrate(p || 10); }catch(e){} }

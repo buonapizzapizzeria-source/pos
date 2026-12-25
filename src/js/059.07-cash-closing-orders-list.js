@@ -562,7 +562,7 @@ function renderRouteBuilder(){
  row.className = 'route-stop-item';
  row.innerHTML = `
  <div class="rs-main"><div class="rs-head" data-rs-toggle><span class="route-stop-num">${idx+1}</span>
- <strong>#${o.id} · ${esc(o.customer_name||'Cliente')}</strong>
+ <strong>#${o.id} · ${esc(bpNm(o))}</strong>
  <span class="rs-tot">${euro(o.total)}</span><span class="rs-caret">▾</span>
  </div>
  <div class="rs-mini"><div class="rs-info" data-rs-toggle>
@@ -597,7 +597,7 @@ function renderRouteBuilder(){
 async function bpGiroDeliver(o, btn){
  /* b38.327: contanti/carta -> stessa schermata di «Come ha pagato?» della modalita' auto (livello 25 di updateOrderStatus); gia' pagato -> conferma semplice */
  var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
- var name = '#' + o.id + ' · ' + (o.customer_name || 'Cliente');
+ var name = '#' + o.id + ' · ' + (bpNm(o));
  if(!((k === 'cash' || k === 'card') && !paid) && !confirm('✅ Consegnato?\nتم التسليم؟\n\n' + name)) return;
  try{
   if(btn) btn.disabled = true;
@@ -965,7 +965,7 @@ function bpOrderListCore(id, list, isOpenTab=false){
  d.innerHTML=`
  <div>
  <h3>
- Ordine #${o.id} · ${esc(o.customer_name||'Cliente')}
+ Ordine #${o.id} · ${esc(bpNm(o))}
  ${window.bpDayNoHtml ? window.bpDayNoHtml(o) : ''}
  ${/^\d{1,2}:\d{2}$/.test(String(u.timeLabel||'')) ? '<span class="bp-ora-big" title="Ora consegna / ritiro">🕒 '+esc(u.timeLabel)+'</span>' : ''}
  <span class="pill ${stCls}">${esc(bpStLabel(o,st).lab)}</span>

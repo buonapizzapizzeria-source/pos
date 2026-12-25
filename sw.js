@@ -251,8 +251,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v828';
-const BUILD = 'voice-v2026-12-22-b38.541'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v829';
+const BUILD = 'voice-v2026-12-22-b38.542'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
@@ -398,7 +398,7 @@ self.addEventListener('fetch', (e) => {
 // ---- Push notifiche nuovi ordini ----
 self.addEventListener('push', function(e){
   var d = {}; try{ d = e.data ? e.data.json() : {}; }catch(_){ d = {body: e.data && e.data.text()}; }
-  e.waitUntil(caches.open('bp-dnd').then(function(c){ return c.match('bp-dnd-flag'); }).then(function(r){ return r && r.json(); }).catch(function(){ return null; }).then(function(st){
+  e.waitUntil(caches.open('bp-dnd').then(function(c){ return c.match('bp-dnd-flag'); }).then(function(r){ return r && r.json(); }).catch(function(){ return null; }).then(async function(st){
     var dnd = false;
     if(st){
       var mm = function(h){ var p = String(h || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
@@ -409,6 +409,8 @@ self.addEventListener('push', function(e){
       icon: 'apple-touch-icon.png', badge: 'apple-touch-icon.png', data: {url: d.url || './'} };
     if(dnd && st.ex && st.ex.web) dnd = false; /* b38.487: الأوردر الأونلاين مستثنى */
     if(dnd) o.silent = true; else o.vibrate = [300,150,300,150,300];  /* «Non disturbare»: la notifica arriva muta */
+    var vis = await clients.matchAll({type: 'window', includeUncontrolled: true}).catch(function(){ return []; });
+    if(vis.some(function(w){ return w.visibilityState === 'visible'; })){ o.requireInteraction = false; o.renotify = false; o.silent = true; delete o.vibrate; } /* b38.542 */
     return self.registration.showNotification(d.title || '🍕 Nuovo ordine', o);
   }));
 });

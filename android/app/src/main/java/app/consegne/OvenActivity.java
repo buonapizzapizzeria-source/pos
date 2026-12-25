@@ -32,10 +32,10 @@ public class OvenActivity extends Activity {
     id = String.valueOf(i.getStringExtra("id")); JSONObject o = Oven.find(this, id); if (o == null) { finishAndRemoveTask(); return; }
     boolean ar = "ar".equals(Oven.lang(this)); float d = getResources().getDisplayMetrics().density;
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(0xFFC0392B); int p = (int) (24 * d); l.setPadding(p, p, p, p);
-    text(l, o.optString("icon", "🔥"), 76, 0); text(l, ar ? "طلّعه من الفرن!" : "Togli dal forno!", 30, 6); text(l, o.optString("name"), 42, 4);
-    button(l, "✓ " + (ar ? "طلّعته" : "L'ho tolto"), 28, 84, 0xFFFFFFFF, 0xFFC0392B, d, v -> Oven.act(getApplicationContext(), id, 0));
+    text(l, o.optString("icon", "🔥"), 76, 0); text(l, o.optString("title", ar ? "طلّعه من الفرن!" : "Togli dal forno!"), 30, 6); String nm = o.optString("name"); text(l, nm, nm.length() > 60 ? 26 : nm.length() > 24 ? 32 : 42, 4);
+    button(l, "✓ " + o.optString("ok", ar ? "طلّعته" : "L'ho tolto"), 28, 84, 0xFFFFFFFF, 0xFFC0392B, d, v -> Oven.act(getApplicationContext(), id, 0));
     LinearLayout r = new LinearLayout(this); r.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); l.addView(r, new LinearLayout.LayoutParams(-1, -2));
-    for (int m = 1; m <= 2; m++) { final int n = m; button(r, "+" + m + (ar ? " دقيقة" : " min"), 20, 62, 0x33FFFFFF, 0xFFFFFFFF, d, v -> Oven.act(getApplicationContext(), id, n)); }
+    for (int m = o.optBoolean("call") ? 2 : 1; m <= 2; m++) { final int n = m; button(r, (o.optBoolean("call") ? "" : "+") + m + (ar ? " دقيقة" : " min"), 20, 62, 0x33FFFFFF, 0xFFFFFFFF, d, v -> Oven.act(getApplicationContext(), id, n)); }
     setContentView(l);
   }
   private void text(LinearLayout l, String s, int sp, int top) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(0xFFFFFFFF); t.setGravity(Gravity.CENTER); t.setTypeface(null, 1); t.setPadding(0, top * 3, 0, 0); l.addView(t); }

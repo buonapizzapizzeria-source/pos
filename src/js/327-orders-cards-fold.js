@@ -76,7 +76,7 @@
   var sig=[o.dest_lat,o.dest_lng,o.customer_name,i.st,i.u.timeLabel,d.t,pay(o,p),pieces(o),o.total,o.order_type,o.source,bpTableNo(o),o.scheduled_at,fx,o.address,o.phone,o.notes,o.payment_method,note,bag,!!payOpen[id],JSON.stringify(c),!!doneArm[id]].join('|');
   if(sum.getAttribute('data-sig')!==sig){
    sum.setAttribute('data-sig',sig);sum.textContent='';
-   var who=String(o.customer_name||'Cliente'),pm=who.match(/\s*(?:\(|·\s*🛵\s*)(Deliveroo|Glovo|Just Eat)\)?\s*$/i);if(pm){var w=who.slice(0,pm.index).split(/\s+/);who=w.length>1?w[0]+' '+w[1].charAt(0):w[0]}
+   var who=String(bpNm(o, true)),pm=who.match(/\s*(?:\(|·\s*🛵\s*)(Deliveroo|Glovo|Just Eat)\)?\s*$/i);if(pm){var w=who.slice(0,pm.index).split(/\s+/);who=w.length>1?w[0]+' '+w[1].charAt(0):w[0]}
    var nm=span('ocf-name','#'+id+' · '+who);nm.setAttribute('data-noar','1');
    var src=pm?span('ocf-src','('+pm[1]+')'):(o.source==='online'?span('ocf-src','🌐 Online'):null);if(src)src.setAttribute('data-noar','1');
    var when=/^\d{1,2}:\d{2}$/.test(String(i.u.timeLabel))?i.u.timeLabel:'Subito';

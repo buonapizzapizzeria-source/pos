@@ -120,7 +120,7 @@
  function sum(l){ return l.reduce(function(a, o){ return a + Number(o.total || 0); }, 0); }
  function oRow(o, dated){
   var h = H(), k = kindT(o.order_type), x = !ok(o), w = new Date(bpEffTs(o)), t = w.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}), pk = payOf(o);
-  return '<button type="button" class="sx-r k-' + k + (x ? ' x' : '') + '" data-os-a="go" data-v="' + E(o.id) + '"><span class="t"><b>' + t + '</b><small>' + (dated ? w.toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) : '#' + E(o.id)) + '</small></span><span class="m"><b>' + bd(o.customer_name || L('Cliente', 'زبون')) + '</b><small>' + h.KI[k] + ' ' + (k === 'd' && o.address ? bd(String(o.address).split(',')[0]) : h.kn(k)) + '</small></span><span class="e"><b>' + eur(o.total) + '</b><small>' + PAY[pk][0] + '</small></span></button>';
+  return '<button type="button" class="sx-r k-' + k + (x ? ' x' : '') + '" data-os-a="go" data-v="' + E(o.id) + '"><span class="t"><b>' + t + '</b><small>' + (dated ? w.toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit'}) : '#' + E(o.id)) + '</small></span><span class="m"><b>' + bd(bpNm(o)) + '</b><small>' + h.KI[k] + ' ' + (k === 'd' && o.address ? bd(String(o.address).split(',')[0]) : h.kn(k)) + '</small></span><span class="e"><b>' + eur(o.total) + '</b><small>' + PAY[pk][0] + '</small></span></button>';
  }
  /* t عنوان، f فلتر، extra سطور فوق القايمة، big الأكبر الأول */
  function list(t, f, extra, big){

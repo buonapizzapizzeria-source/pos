@@ -113,7 +113,7 @@ function checkUrgentOrdersAlert(openList){
  playOrderChime(false);
  let first = newlyCritical[0];
  el('toastTitle').textContent = `⏰ Ordine #${first.order.id} in scadenza (${first.meta.timeLabel})!`;
- el('toastSub').textContent = `${first.order.customer_name||'Cliente'} · ${first.meta.badgeText}`;
+ el('toastSub').textContent = `${bpNm(first.order)} · ${first.meta.badgeText}`;
  el('liveOrderToast').classList.remove('hidden');
  setTimeout(()=>{el('liveOrderToast').classList.add('hidden');}, 8000);
  }
@@ -124,7 +124,7 @@ function checkUrgentOrdersAlert(openList){
  playOrderChime(false);
  let fb = newBook[0], fbt = new Date(fb.scheduled_at);
  el('toastTitle').textContent = `📅 Prenotazione di oggi: ordine #${fb.id} (${bpPad2(fbt.getHours())}:${bpPad2(fbt.getMinutes())})`;
- el('toastSub').textContent = `${fb.customer_name||'Cliente'} · da avviare`;
+ el('toastSub').textContent = `${bpNm(fb)} · da avviare`;
  el('liveOrderToast').classList.remove('hidden');
  setTimeout(()=>{el('liveOrderToast').classList.add('hidden');}, 8000);
  }

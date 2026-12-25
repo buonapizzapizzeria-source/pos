@@ -377,7 +377,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  var o = DT.o, b = $('.bp36-body', ov), ft = $('.bp36-ft', ov), old = new Date(o.created_at), nw = new Date(DT.val), valid = !isNaN(nw.getTime()), h = '';
  $('.bp36-tabs', ov).innerHTML = '';
  if(DT.step === 1){
- h += '<div class="bp36-note"><b>Ordine #' + E(o.id) + '</b> · ' + E(o.customer_name || 'Cliente') + ' · ' + eur(o.total) + '<br>Data attuale: <b>' + E(fmtFull(old)) + '</b></div>';
+ h += '<div class="bp36-note"><b>Ordine #' + E(o.id) + '</b> · ' + E(bpNm(o)) + ' · ' + eur(o.total) + '<br>Data attuale: <b>' + E(fmtFull(old)) + '</b></div>';
  h += '<div class="bp36-lb">Nuova data e ora · التاريخ الجديد</div><input class="bp36-in" type="datetime-local" data-dt value="' + E(DT.val) + '" style="font-size:18px;font-weight:800">';
  h += '<div class="bp36-chips" style="flex-wrap:wrap;overflow:visible;margin-top:8px"><button type="button" class="bp36-chip" data-dshift="-1">◀ −1 giorno</button><button type="button" class="bp36-chip" data-dshift="1">+1 giorno ▶</button><button type="button" class="bp36-chip" data-dshift="-7">−7 giorni</button></div>';
  h += '<label class="bp36-note" style="margin-top:8px">📝 Motivo (facoltativo)<input class="bp36-in" data-dreason maxlength="80" placeholder="Es. registrato dopo la mezzanotte" value="' + E(DT.reason) + '"></label>';
@@ -387,7 +387,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  var sameDay = old.toDateString() === nw.toDateString();
  h += '<div class="bp37-warn">⚠️ Stai per modificare la data di un ordine già completato.' + (sameDay ? '' : '<br>Gli incassi e i report passeranno dal giorno <b>' + E(old.toLocaleDateString('it-IT')) + '</b> al giorno <b>' + E(nw.toLocaleDateString('it-IT')) + '</b>.') + '<br>Se la cassa di uno dei due giorni è già chiusa, ricontrollala.</div>';
  h += '<div class="bp37-diff"><span>' + E(fmtFull(old)) + '</span><b>➜</b><span style="background:#d1fadf">' + E(fmtFull(nw)) + '</span></div>';
- h += '<div class="bp36-note">Ordine #' + E(o.id) + ' · ' + E(o.customer_name || 'Cliente') + ' · ' + eur(o.total) + (DT.reason ? '<br>📝 ' + E(DT.reason) : '') + '<br>👤 Modifica registrata a nome di chi sta usando questo account.</div>';
+ h += '<div class="bp36-note">Ordine #' + E(o.id) + ' · ' + E(bpNm(o)) + ' · ' + eur(o.total) + (DT.reason ? '<br>📝 ' + E(DT.reason) : '') + '<br>👤 Modifica registrata a nome di chi sta usando questo account.</div>';
  ft.innerHTML = '<button type="button" class="secondary" data-dback>◀ Indietro</button><button type="button" class="red" data-dgo style="background:#b42318!important;color:#fff!important">✅ Sì, cambia la data</button>';
  }
  h += '<details class="bp36-card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">🛠️ SQL per Supabase (una volta sola)</summary><div class="bp36-note">Crea la funzione sicura (solo manager) e il registro delle modifiche. Senza SQL l\'app prova comunque l\'aggiornamento diretto, se i permessi lo consentono.</div><button type="button" class="blue btn-sm" data-b37sql>📋 Copia SQL</button></details>';

@@ -155,7 +155,7 @@ function bpOnlineAlert(ord){
  S.tm = setInterval(()=>{ if(++S.n > 6){ clearInterval(S.tm); S.tm = null; return; } playOnlineBell(); setTimeout(bpOnlineSpeak, 1500); try{ if(navigator.vibrate) navigator.vibrate([400, 150, 400]); }catch(e){} }, 9000);
  const t = el('liveOrderToast');
  el('toastTitle').textContent = `🌐 ORDINE ONLINE #${ord.order_number || ord.id}!`;
- el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total != null ? ord.total : ord.total_amount)} — tocca per fermare`;
+ el('toastSub').textContent = `${bpNm(ord)} · ${ord.order_type||'Ordine'} · ${euro(ord.total != null ? ord.total : ord.total_amount)} — tocca per fermare`;
  t.classList.remove('hidden'); t.classList.add('bp-onl');
  if(!t.__onl){ t.__onl = 1; t.addEventListener('click', bpOnlineStop); }
  if(!document.getElementById('bpOnlCss')){ const st = document.createElement('style'); st.id = 'bpOnlCss';
@@ -173,7 +173,7 @@ function triggerNewOrderNotification(ord){
  if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
  if(!__q){ try{ window.bpDnd && bpDnd.pass && bpDnd.pass('neu'); }catch(e){} playOrderChime(false); }
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
- el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
+ el('toastSub').textContent = `${bpNm(ord)} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
  el('liveOrderToast').classList.remove('hidden');
  setTimeout(()=>{el('liveOrderToast').classList.add('hidden');}, 9000);
 }
