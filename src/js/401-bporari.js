@@ -65,8 +65,8 @@
   else if(a === 'd'){ day = Number(v); cur = null; buzz(8); paint(); sh.querySelector('.or-b').scrollTop = 0; } else if(a === 'ok'){ if(cur) use(cur.fine || cur.t); else close(); } else if(a === 'mic') mic();
   else if(a === 'more'){ more = !more; paint(); var m = sh.querySelector('.or-mo'); if(m) m.scrollIntoView({block: 'center', behavior: 'smooth'}); } else if(a === 'cap'){ close(); if(window.bpPiano) bpPiano.open(true); } else if(a === 'old'){ ls('bp_or_old', '1'); close(); openTimePicker(); }
  }
- function open(p){
-  if(sh || !O() || !Z()) return; pick = p !== false; var n = d0(Date.now()), sd = pick ? O().selDay() : n, s = pick ? O().selTime() : ''; day = sd >= n ? sd : n; cur = null; more = false; if(/^\d\d:\d\d$/.test(s)){ var t = day + (+s.slice(0, 2)) * 36e5 + (+s.slice(3)) * 6e4; if(t > Date.now()) cur = {t: Math.floor(t / SL) * SL, fine: t}; }
+ function open(p, dd){
+  if(sh || !O() || !Z()) return; pick = p !== false; var n = d0(Date.now()), sd = pick ? O().selDay() : n, s = pick ? O().selTime() : ''; day = dd || (sd >= n ? sd : n); cur = null; more = false; if(/^\d\d:\d\d$/.test(s)){ var t = day + (+s.slice(0, 2)) * 36e5 + (+s.slice(3)) * 6e4; if(t > Date.now()) cur = {t: Math.floor(t / SL) * SL, fine: t}; }
   sh = D.createElement('div'); sh.id = 'bpOr'; sh.className = 'no-print'; sh.setAttribute('data-noar', '1'); D.body.appendChild(sh); D.documentElement.classList.add('bp-or-on'); paint(); requestAnimationFrame(function(){ if(sh) sh.classList.add('in'); }); buzz(6); if(cur) setTimeout(function(){ var e = sh && sh.querySelector('.or-c.on'); if(e) e.scrollIntoView({block: 'center'}); }, 30);
   sh.addEventListener('click', function(e){ if(e.target === sh){ close(); return; } var b = e.target.closest('[data-or]'); if(b){ e.stopPropagation(); act(b.getAttribute('data-or'), b.getAttribute('data-v')); } });
   sh.addEventListener('change', function(e){ if(e.target.type === 'date' && e.target.value){ var x = e.target.value.split('-'); day = Math.max(n, new Date(+x[0], x[1] - 1, +x[2]).getTime()); cur = null; paint(); } });
@@ -79,5 +79,5 @@
  function want(){ return true; }
  function wrap(){ var o = window.openTimePicker; if(typeof o !== 'function' || o.__or) return; var w = function(){ if(want() && O() && Z()){ open(true); return; } var r = o.apply(this, arguments); try{ var h = id('pkRoot'), b = id('bpOrNew'); if(h && !b){ b = D.createElement('button'); b.type = 'button'; b.id = 'bpOrNew'; b.textContent = '✨ ' + L('Torna alla schermata nuova', 'ارجع للشاشة الجديدة'); b.onclick = function(){ ls('bp_or_old', '0'); b.remove(); pkClose(); open(true); }; var t = id('pkTop'); t.parentNode.insertBefore(b, t); } }catch(e){} return r; }; w.__or = 1; window.openTimePicker = w; try{ openTimePicker = w; }catch(e){} }
  wrap(); setTimeout(wrap, 1500); setInterval(function(){ var b = id('bpOrNew'), r = id('pkRoot'); if(b && r && !r.classList.contains('pk-tm')) b.remove(); }, 1500);
- window.bpOrari = {open: open, close: close, want: want};
+ window.bpOrari = {when: function(t){ close(); pick = true; day = d0(t); use(t); }, open: open, close: close, want: want};
 })();

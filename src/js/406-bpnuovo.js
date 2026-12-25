@@ -631,6 +631,6 @@
   var sY = null; D.addEventListener('touchstart', function(e){ var t = e.target; sY = t.closest && t.closest('#bpNv .nv-sht .bx') && (!t.closest('.gd') || $1('.nv-sht .gd').scrollTop <= 0) ? e.touches[0].clientY : null; }, {passive: true}); D.addEventListener('touchend', function(e){ if(sY != null && e.changedTouches[0].clientY - sY > 90){ S.sh = ''; hand({}); } sY = null; }, {passive: true});
   draw({still: true}); setTimeout(function(){ ['pasta.jpg', 'salsa.webp', 'mozz.webp', 'crosta.webp', 'macchia.webp', 'mano.webp', 'mestolo.webp', 'pezzi.webp', 'ingr.webp', 'bianca.webp', 'crostab.webp'].forEach(function(f){ var i = new Image(); i.src = 'img/nv/' + f; if(i.decode) i.decode().catch(function(){}); }); }, 1500);
  }
- window.bpNuovo = {state: S, spec: spec, draw: draw, tap: tap, save: save, cancel: cancel, undo: undo};
+ window.bpNuovo = {icon: icon, state: S, spec: spec, draw: draw, tap: tap, save: save, cancel: cancel, undo: undo};
  start();
 })();
