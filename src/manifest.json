@@ -3085,6 +3085,7 @@
     "css/480-bpsala2css.css",
     "css/481-bpserviziocss.css",
     "css/482-bpstampacss.css",
+    "css/483-bprottacss.css",
     "css/433-bppnsetcss.css",
     "css/434-bpspesecss.css",
     "css/435-bpsetpagcss.css",
@@ -3250,6 +3251,7 @@
     "js/480-bpsala2.js",
     "js/481-bpservizio.js",
     "js/482-bpstampa.js",
+    "js/483-bprotta.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

@@ -391,5 +391,7 @@
   window.toggleOrderInRoute(o.id);
  }, true);
  window.__bpGiriSwitch = switchTo;
- window.__bpGiriState = function(){ return {slots: slots, active: active, routes: routes, savedMap: savedMap, pending: pending, noPos: noPos}; };
+ /* b38.530: حساب سواق جديد ياخد مكان في الجيرو من غير شاشة الإعدادات القديمة */
+ window.__bpGiriAdd = function(email, name){ email = lc(email); var s = slots.filter(function(x){ return x.email === email; })[0]; if(s) return s; s = slots.filter(function(x){ return !x.email; })[0]; if(!s){ if(slots.length >= MAXS) return null; var n = 1; while(slotIdx('g' + n) >= 0) n++; s = {id: 'g' + n, name: '', email: ''}; slots.push(s); routes[s.id] = []; } s.email = email; s.name = name || email.split('@')[0]; pushCfg(); paint(true); return s; };
+ window.__bpGiriState = function(){ return {slots: slots, drivers: drivers || [], active: active, routes: routes, savedMap: savedMap, pending: pending, noPos: noPos}; };
 })();

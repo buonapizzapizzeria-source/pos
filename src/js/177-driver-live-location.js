@@ -49,7 +49,7 @@
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b523'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b530'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -67,7 +67,27 @@
  /* tema mappa (stessa chiave della pagina di tracking del cliente) */
  function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
  var lastList=[];
- function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; BPMap3D.update({drivers:(list||lastList).map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),live:1,ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
+ /* ---------- b38.530: أتابع مين؟ ---------- */
+ var FO='', whoSig='', PATH={};
+ function giro(em,n){ var l=[]; try{ l=(orders||[]).filter(function(o){ return o.address&&normStatus(o.status)==='In consegna'&&((window.bpDrvOwner?bpDrvOwner(o):String(o.route_driver||'').toLowerCase())===String(em).toLowerCase()||(!o.route_driver&&n===1&&!(window.bpDrvOwner&&bpDrvOwner(o)))); }); }catch(e){} return l.sort(function(a,b){ return (a.route_pos==null?999:+a.route_pos)-(b.route_pos==null?999:+b.route_pos); }); }
+ function hue(em){ try{ return bpGiro2.col(String(em).toLowerCase()); }catch(e){ return '#a93226'; } }
+ function foc(list){ return list.length===1?list[0].email:list.some(function(d){ return d.email===FO; })?FO:''; }
+ function first(o){ return String(o.customer_name||'#'+o.id).trim().split(/\s+/)[0]; }
+ function state(d,l){ var z=Date.now()-new Date(d.updated_at).getTime(); if(z>STALE) return LL('visto '+ago(z)+' fa','آخر ظهور من '+ago(z)); var k=Math.round((d.speed||0)*3.6); return (l.length?LL('→ ','← ')+'\u2068'+first(l[0])+'\u2069'+(l.length>1?' (+'+(l.length-1)+')':''):LL('nessuna consegna','مفيش معاه حاجة'))+(k>4?' · \u2066'+k+' km/h\u2069':''); }
+ function who(list){
+  var mb=$('drMap'); if(!mb) return; var b=mb.querySelector('.dr-who'); if(list.length<2){ if(b){ b.remove(); whoSig=''; } return; } if(!b){ b=document.createElement('div'); b.className='dr-who'; b.setAttribute('data-noar','1'); mb.appendChild(b); whoSig=''; b.addEventListener('click',function(e){ var x=e.target.closest('button'); if(!x) return; e.stopPropagation(); pick(x.getAttribute('data-em')); }); }
+  var f=foc(list), h='<button type="button" data-em="" class="'+(f?'':'on')+'" aria-pressed="'+!f+'"><i style="--c:#c9a24a"></i><span><b>'+LL('Tutti','الكل')+'</b><small>'+list.length+' '+LL('in giro','برّه')+'</small></span></button>'+list.map(function(d){ return '<button type="button" data-em="'+esc(d.email)+'" class="'+(f===d.email?'on':'')+'" aria-pressed="'+(f===d.email)+'"><i style="--c:'+hue(d.email)+'"></i><span><b><bdi>'+esc(dn(d.email))+'</bdi></b><small>'+esc(state(d,giro(d.email,list.length)))+'</small></span></button>'; }).join('');
+  b.dir=LL('ltr','rtl'); if(h!==whoSig){ whoSig=h; var x0=b.scrollLeft; b.innerHTML=h; b.scrollLeft=x0; }
+ }
+ function pick(em){ FO=em||''; try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){} who(lastList); send3d(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.focus(foc(lastList)); else if(map){ clearTimeout(freeT); free=false; if(FO&&markers[FO]) map.flyTo(markers[FO].getLatLng(),16,{duration:.7}); else recenter(); } }
+ /* الطريق كله للسواق اللي بتابعه: من مكانه، على المحطات بالترتيب، لحد المحل */
+ async function path(d,l){
+  var pt=l.filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null; }).map(function(o){ return [Number(o.dest_lat),Number(o.dest_lng)]; }), k=pt.join(';'), P=PATH[d.email]=PATH[d.email]||{}; if(!pt.length){ P.ll=null; P.k=''; return; }
+  if(P.busy||Date.now()-(P.t||0)<12000||(P.k===k&&P.from&&mdist(P.from,[d.lat,d.lng])<250)) return; P.busy=1; P.t=Date.now();
+  try{ var sh=bpShopInfo(), C=[[d.lat,d.lng]].concat(pt,sh?[sh.ll]:[]).map(function(p){ return p[1]+','+p[0]; }).join(';'), j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+C+'?overview=full&geometries=geojson')).json(), r=j&&j.routes&&j.routes[0]; if(r){ P.ll=r.geometry.coordinates.map(function(c){ return [c[1],c[0]]; }); P.k=k; P.from=[d.lat,d.lng]; send3d(); } }catch(e){} P.busy=0;
+ }
+ function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; var LS9=list||lastList, f=foc(LS9), ST=[], rt=[]; LS9.forEach(function(d){ if(f&&f!==d.email) return; var g=giro(d.email,LS9.length); g.forEach(function(o,i){ if(o.dest_lat!=null&&o.dest_lng!=null) ST.push({id:String(o.id),ll:[Number(o.dest_lat),Number(o.dest_lng)],n:i+1,name:first(o),color:hue(d.email)}); }); if(f){ path(d,g); var P=PATH[d.email]; if(P&&P.ll) rt=P.ll; } }); if(BPMap3D.focused&&BPMap3D.focused()!==f) BPMap3D.focus(f);
+  BPMap3D.update({stops:ST,route:rt,drivers:LS9.map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),sub:LS9.length>1&&f&&f!==d.email?'':state(d,giro(d.email,LS9.length)),color:LS9.length>1?hue(d.email):'',live:1,ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
  function toggle3d(){
   var b=$('drThree'), dg=$('drDiag');
   if(window.BPMap3D&&BPMap3D.isOpen()){ BPMap3D.close(); return; }
@@ -582,7 +602,7 @@
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
   list.forEach(function(d){ roadFor(markers[d.email],d,list.length); });
-  send3d(list); auto3d(); updProv();
+  who(list); send3d(list); auto3d(); updProv();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
  var drOrdSig='';
@@ -596,7 +616,7 @@
   var lb=$('drList');
   if(!list.length){
    lb.innerHTML='<div class="dr-empty">'+LL('Nessuno condivide la posizione adesso.','محدش مشارك مكانه دلوقتي.')+'</div>';
-  }else{
+  }else if(lb.offsetParent!==null||!lb.innerHTML){ /* b38.530: القايمة القديمة مخفية عند المدير: ما تترسمش كل ثانية */
    lb.innerHTML=list.map(function(d){
     var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=dn(d.email);
     return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?LL('⚠️ segnale vecchio · ','⚠️ إشارة قديمة · '):'🟢 ')+LL(ago(age)+' fa','من '+ago(age))+'</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
@@ -606,7 +626,7 @@
   loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">'+LL('Mappa non disponibile: controlla la rete','الخريطة مش متاحة: اتأكد من النت')+'</div>'; } });
  }
  /* b38.477 · 424-bpautisti.js */
- window.bpDrApi={dn:dn,dnSet:dnSet,ago:ago,data:function(){ return DATA; },stale:STALE,load:function(){ load(true); },focus:function(em){ var m=markers[em]; if(!m||!map) return; setFree(); endFree(); map.flyTo(m.getLatLng(),16,{duration:.6}); }};
+ window.bpDrApi={dn:dn,dnSet:dnSet,ago:ago,data:function(){ return DATA; },stale:STALE,load:function(){ load(true); },focus:function(em){ if(lastList.some(function(d){ return d.email===em; })&&lastList.length>1) return pick(em); var m=markers[em]; if(!m||!map) return; setFree(); endFree(); map.flyTo(m.getLatLng(),16,{duration:.6}); }};
  async function load(showErr){
   if(loading) return; loading=true;
   try{
