@@ -83,8 +83,10 @@ function bpAskPayment(o){
   var cur = bpPayKind(o.payment_method), L = function(it, ar){ try{ return bpL(it, ar); }catch(e){ return it; } };
   var w = document.createElement('div'); w.id = 'bpPayAsk'; w.setAttribute('data-noar', '1');
   function btn(m, kind, ic){ return '<button type="button" data-m="' + m + '" class="m ' + kind + (cur === kind ? ' on' : '') + '"><b>' + ic + ' ' + (kind === 'card' ? L('CARTA', 'بطاقة') : L('CONTANTI', 'كاش')) + '</b><small>' + (cur === kind ? L('✓ registrato così', '✓ المتسجّل دلوقتي') : L('cambia', 'غيّر')) + '</small></button>'; }
+  /* b38.515: الباقي في نفس الشاشة (حساب للعين بس، ما بيتحفظش) */
+  function rest(){ var n = Number(bpNet(o)) || 0, l = [5, 10, 15, 20, 30, 40, 50, 100].filter(function(x){ return x > n + .001; }).slice(0, 4); return l.length && n > 0 ? '<div class="rs"><p><span>' + L('Ti dà / resto', 'هيديك / الباقي') + '</span><b dir="ltr"></b></p><div>' + l.map(function(x){ return '<button type="button" data-rs="' + x + '">' + x + ' €</button>'; }).join('') + '</div></div>' : ''; }
   w.innerHTML = '<div class="box"><div class="hd"><span>#' + esc(String(o.id)) + ' · ' + esc(o.customer_name || '') + '</span><strong>' + euro(bpNet(o)) + '</strong></div>' + (bpBn(o) ? '<div class="bn">🎫 ' + L('Buoni pasto già segnati: ', 'بونات متسجّلة: ') + '<bdi>' + bpBnTx(bpBn(o)) + '</bdi> · ' + L('qui sopra resta da pagare', 'اللي فوق ده الباقي بس') + '</div>' : '')
-   + '<div class="q">' + L('Come ha pagato?', 'الزبون دفع إزاي؟') + '</div><div class="r">' + btn('Contanti', 'cash', '💶') + btn('Carta', 'card', '💳') + '</div>' + (window.bpBuoni && !bpBn(o) ? '<button type="button" class="bnb" data-bn="1">🎫 ' + L('Buoni pasto', 'بونات أكل (Buoni pasto)') + '</button>' : '')
+   + '<div class="q">' + L('Come ha pagato?', 'الزبون دفع إزاي؟') + '</div><div class="r">' + btn('Contanti', 'cash', '💶') + btn('Carta', 'card', '💳') + '</div>' + (cur === 'cash' ? rest() : '') + (window.bpBuoni && !bpBn(o) ? '<button type="button" class="bnb" data-bn="1">🎫 ' + L('Buoni pasto', 'بونات أكل (Buoni pasto)') + '</button>' : '')
    + '<button type="button" class="no">' + L('Annulla (non completare)', 'إلغاء (ما تقفلش الأوردر)') + '</button></div>';
   w.__close = function(v){ w.remove(); done(v); };
   var t0 = Date.now();
@@ -92,6 +94,7 @@ function bpAskPayment(o){
    e.stopPropagation();
    if(Date.now() - t0 < 300) return; /* il doppio tocco su «Completato» non sceglie da solo */
    var b = e.target.closest('button');
+   if(b && b.hasAttribute('data-rs')){ w.querySelector('.rs p b').textContent = euro(Number(b.getAttribute('data-rs')) - bpNet(o)); [].forEach.call(w.querySelectorAll('.rs button'), function(x){ x.classList.toggle('on', x === b); }); return; }
    if(b && b.hasAttribute('data-bn')){ bpBuoni.order(o, function(m){ w.__close(m); }); return; }
    if(b) w.__close(b.getAttribute('data-m')); else if(e.target === w) w.__close(null);
   });

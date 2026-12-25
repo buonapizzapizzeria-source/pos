@@ -12,6 +12,7 @@
   ['🛒 تحت: السلة. وهي فاضية بيبقى زرار صغير على التليفون.','🛒 in basso: il carrello. Se è vuoto, sul telefono è un pulsante piccolo.'],
   ['قبل الحفظ بتطلع شاشة مراجعة. دوس «تأكيد».','Prima di salvare c’è il controllo finale. Premi «Conferma».']]],
  ['ordini','📋','#175cd3','orders','الطلبات وشاشة الأوردر','Ordini e scheda ordine','كل أوردر سطر، والدوسة تفتح كل حاجة عنه','Ogni ordine è una riga: toccala e c’è tutto',[
+  ['وقت ما تقفل أوردر كاش، دوس على الورقة اللي الزبون هيديهالك (20، 50…) والباقي يبان قدامك على طول.','Quando chiudi un ordine in contanti, tocca la banconota che ti dà (20, 50…) e vedi subito il resto.'],
   ['دوس على الأوردر: الحالة، الزبون، السواق، الطباعة، كود خصم، شكوى. الرجوع بيرجّعك خطوة.','Tocca l’ordine: stato, cliente, fattorino, stampa, codice sconto, reclamo. Indietro torna di un passo.'],
   ['تحت التوصيلة مكتوب «من 20 ← اديله 6»: ده الباقي اللي ياخده السواق معاه.','Sotto la consegna leggi «da 20 → dai 6»: è il resto che il fattorino porta con sé.'],
   ['🔍 جنب الجرس بيدوّر في كل حاجة: أوردر، زبون، صنف، إعداد.','🔍 accanto alla campanella cerca ovunque: ordini, clienti, prodotti, impostazioni.'],
