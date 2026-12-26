@@ -202,6 +202,7 @@
   }
   function apply(){ var c = cols(); if(c) c.style.zoom = String(st.z); label(); }
   function fit(){
+    var hc = document.documentElement.classList; if(hc.contains('bp-bk-on') || (hc.contains('bp-bk-new') && window.BP_ROLE !== 'driver')) return; /* b38.569: الشاشة القديمة ورا الجديدة، مفيش داعي تتقاس */
     var c = cols(); if(!visible(c)) return; var sg = function(){ var q = c.getBoundingClientRect(); return [q.height, q.top + window.scrollY, window.innerWidth, window.innerHeight, c.style.zoom].map(function(v){ return Math.round(v) || v; }).join(); }; if(sg() === fit.s) return; /* b38.460: niente e' cambiato = niente ricalcolo */
     var reserve = window.innerWidth < 900 ? 92 : 20, z = MAX;
     c.style.zoom = String(z);

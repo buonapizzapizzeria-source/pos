@@ -386,7 +386,9 @@ function bpKnownIngRun(){
  function from(k){ return function(){ return k < 0 ? bpGetAllKnownIngredientsBase() : ls[k].fn(from(k - 1)); }; }
  return from(ls.length - 1)();
 }
-function getAllKnownIngredients(){ return bpKnownIngRun(); }
+/* b38.569: نفس القايمة كانت بتتحسب مئات المرات في اللفة الواحدة. بتتحفظ لحد آخر اللفة بس، وكل واحد بياخد نسخته */
+var __kiC = null;
+function getAllKnownIngredients(){ if(!__kiC){ __kiC = bpKnownIngRun(); Promise.resolve().then(function(){ __kiC = null; }); } return __kiC.slice(); }
 function bpGetAllKnownIngredientsBase(){
  let set = new Set(COMMON_INGREDIENTS);
  allMenu.forEach(p => {

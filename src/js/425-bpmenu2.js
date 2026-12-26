@@ -31,6 +31,7 @@
  function pic(p){ var u = ''; try{ u = bpPhotoSrc(p); }catch(e){} return u ? '<img alt="" loading="lazy" decoding="async" src="' + E(u) + '">' : '<u>🍽️</u>'; }
  function food(p){ return !/bevand|bibit|bustin/i.test(p.category || ''); }
  function rec(p, s){ try{ return mgr() ? bpV38.recipe(p, s) : null; }catch(e){ return null; } }
+ W.bpMeOld = function(){ return !!S.old; }; /* b38.569 */
  function shown(){ var t = id('menuTab'); return !!t && !t.classList.contains('hidden'); }
 
  /* ---------- القايمة ---------- */

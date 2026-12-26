@@ -207,6 +207,7 @@ function renderAdminMenu(){
  let cmp=so==='price'?(a,b)=>(a.price_normal||0)-(b.price_normal||0):(a,b)=>String(a.name).localeCompare(String(b.name),'it');
  if(so!=='cat')list.sort(cmp);
  let listEl=el('adminMenuList');listEl.innerHTML='';bpBulkBar();
+ {let nw=1;try{nw=localStorage.getItem('bp_me_ui')!=='0'&&!(window.bpMeOld&&bpMeOld());}catch(e){}if(nw)return;} /* b38.569: مع الشكل الجديد القايمة القديمة مخفية: ما نبنيش 19 ألف عنصر محدش شايفهم */
  if(!list.length){listEl.innerHTML='<div class="panel muted">Nessun prodotto trovato con questi filtri.</div>';return;}
  let ingOpts=getAllKnownIngredients().map(i=>`<option value="${esc(i)}">+ ${esc(i)}</option>`).join('');
  let lastCat=null;

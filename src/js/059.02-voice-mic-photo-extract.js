@@ -414,7 +414,9 @@ function rdTimerInfo(o){
 }
 function rdTickTimers(){
  var list = (typeof orders !== "undefined" && orders) ? orders : [];
+ var hid = document.documentElement.classList.contains('bp-tl'); /* b38.569: كروت الشكل القديم المخفية ما تتحدّثش كل ثانية */
  document.querySelectorAll(".rd-timer").forEach(function(t){
+ if(hid && t.closest('#openOrders')) return;
  var id = t.getAttribute("data-id"), o = list.filter(function(x){ return String(x.id) === id; })[0];
  if(!o) return;
  var info = rdTimerInfo(o), cls = "rd-timer " + info.cls;
