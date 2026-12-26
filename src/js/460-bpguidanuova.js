@@ -6,6 +6,7 @@
  var G = window.BP_GUIDE_DATA; if(!G || G.nuova) return; G.nuova = 1;
  var N = [
  ['nuovo','🛒','#b42318','new','أوردر جديد','Nuovo ordine','من أول الصنف لحد الحفظ','Dal prodotto al salvataggio',[
+  ['اكتب الأوردر كله مختصر في خانة البحث: 2 mar 1 dia maxi senza cip 2 coca، وبعدها Enter. الأصفر ⇄ يعني فيه أكتر من صنف: دوس عليه يتغيّر، وهيفتكر اختيارك.','Scrivi tutto l’ordine abbreviato nella ricerca: 2 mar 1 dia maxi senza cip 2 coca, poi Invio. Il giallo ⇄ ha più prodotti possibili: toccalo per cambiare, e se lo ricorda.'],
   ['دوس على صورة الصنف يفتح ملفه: شيل مكوّن، زوّد، اكتب ملاحظة. مش بينزل السلة غير لما تدوس «ضيف».','Tocca la foto: si apre la scheda. Togli, aggiungi, scrivi una nota. Va nel carrello solo quando premi «Aggiungi».'],
   ['＋ على الصورة = يتضاف على طول من غير ما يفتح.','＋ sulla foto = lo aggiunge subito, senza aprire.'],
   ['🎧 = زبون قدامك أو على التليفون: البرنامج يسمع ويكتب الأوردر، وإنت تراجعه.','🎧 = cliente al banco o al telefono: il programma ascolta e scrive l’ordine, tu controlli.'],

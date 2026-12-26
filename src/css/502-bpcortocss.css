@@ -1,0 +1,15 @@
+/* b38.549 · الكتابة المختصرة */
+html body #bpNv .nv-ty{display:flex;align-items:stretch;gap:8px;margin:0 0 8px;padding:8px;border-radius:16px;background:#fffdf7;box-shadow:0 1px 0 #e6dcc4,0 6px 18px rgba(60,40,10,.10)}
+html body #bpNv .nv-ty[hidden]{display:none}
+html body #bpNv .nv-ty .c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;max-height:128px;overflow:auto;overscroll-behavior:contain}
+html body #bpNv .nv-ty button.r:not(#_){display:inline-flex;align-items:center;gap:6px;min-height:40px!important;height:auto!important;padding:4px 10px!important;border:0!important;border-radius:12px!important;background:#e4efe6!important;color:#1c4a2c!important;font:700 15px/1.2 system-ui!important;text-align:start;width:auto!important;margin:0!important;box-shadow:none!important}
+html body #bpNv .nv-ty button.r.q:not(#_){background:#fdeccb!important;color:#6b4300!important}
+html body #bpNv .nv-ty button.r.of:not(#_){background:#f7d9d4!important;color:#8c2316!important;text-decoration:line-through}
+html body #bpNv .nv-ty button.r b{font-weight:800}
+html body #bpNv .nv-ty button.r small{display:block;font-size:12.5px;font-weight:600;opacity:.85}
+html body #bpNv .nv-ty .u{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:12px;border:1.5px dashed #c9553f;color:#a5341f;font:700 14px system-ui}
+html body #bpNv .nv-ty button.ok:not(#_){flex:none;align-self:center;display:grid;place-content:center;justify-items:center;min-width:92px;min-height:52px!important;height:auto!important;padding:6px 14px!important;border:0!important;border-radius:14px!important;background:#1f6b45!important;color:#fff!important;font:800 16px/1.15 system-ui!important;margin:0!important;width:auto!important}
+html body #bpNv .nv-ty button.ok small{font-size:13px;font-weight:700;opacity:.9}
+html body #bpNv .nv-ty button:active{transform:scale(.97)}
+@media (max-width:560px){html body #bpNv .nv-ty{flex-direction:column;gap:6px;padding:7px}html body #bpNv .nv-ty .c{max-height:122px;flex:none}html body #bpNv .nv-ty button.r:not(#_){min-height:36px!important;padding:3px 9px!important;font-size:14px!important}html body #bpNv .nv-ty button.ok:not(#_){align-self:stretch;display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px!important}html body #bpNv .nv-ty button.ok small{font-size:15px}}
+@media (max-height:480px){html body #bpNv .nv-ty .c{max-height:84px}}

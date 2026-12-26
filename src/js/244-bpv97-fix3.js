@@ -66,12 +66,14 @@
         [/(?!)/, "@qta"]
       ];
   /* b38.548: «doppio porcini», «poca zola», «doppie patatine»: أي مكوّن معروف، مش القايمة الثابتة بس */
+  function qnm(q, g){ var w = words(g)[0] || '', e = /^(?:cipoll|mozzarell|rucol|insalat|pann|ricott|provol|scamorz|trevisan|maiones|nutell)/.test(w) ? 'a' : /^(?:oliv|melanzan|zucchin|patatin|patat|acciug|cozz|vongol)/.test(w) ? 'e' : /i$/.test(w) ? 'i' : /a$/.test(w) && !/^(?:zola|grana|gorgonzola)$/.test(w) ? 'a' : 'o'; return (/^d/i.test(q) ? {o: 'Doppio ', a: 'Doppia ', i: 'Doppi ', e: 'Doppie '} : {o: 'Poco ', a: 'Poca ', i: 'Pochi ', e: 'Poche '})[e] + g.toLowerCase(); }
+  window.bpQtaName = qnm;
   function qta(text){
     var kn = null; return text.replace(/(^|[^a-zà-ù])(doppi[oaie]?|poc(?:o|a|hi|he))\s+(?:di\s+)?([a-zàèéìòù]{4,})(?:\s+([a-zàèéìòù]{4,}))?(?![a-zà-ù])/gi, function(all, pre, q, a, b){
       if(/^(?:cott|carn|kebab|pollo|sals[ae](?![a-z])|piccant|impast|sale|porzion|hamburg|burger|condit|tostat|maxi|baby)/i.test(a)) return all;
       if(!kn) try{ kn = ingUnique(getAllKnownIngredients()); }catch(e){ kn = []; } var S = function(x){ return words(x).map(bpWStem); }, sa = S(a)[0], sb = b ? S(b)[0] : '', g = b && kn.filter(function(k){ return S(k).join(' ') === sa + ' ' + sb; })[0], two = !!g;
       if(!g) g = kn.filter(function(k){ return S(k).join(' ') === sa; })[0]; if(!g){ var c = kn.filter(function(k){ return S(k).indexOf(sa) >= 0; }); if(c.length === 1) g = c[0]; } if(!g) return all;
-      var w = words(g)[0], e = /^(?:cipoll|mozzarell|rucol|insalat|pann|ricott|provol|scamorz|trevisan|maiones|nutell)/.test(w) ? 'a' : /^(?:oliv|melanzan|zucchin|patatin|patat|acciug|cozz|vongol)/.test(w) ? 'e' : /i$/.test(w) ? 'i' : /a$/.test(w) && !/^(?:zola|grana|gorgonzola)$/.test(w) ? 'a' : 'o', nm = (/^d/i.test(q) ? {o: 'Doppio ', a: 'Doppia ', i: 'Doppi ', e: 'Doppie '} : {o: 'Poco ', a: 'Poca ', i: 'Pochi ', e: 'Poche '})[e] + g.toLowerCase();
+      var nm = qnm(q, g);
       window.__bpQPcap.push([all, nm]); return pre + ' qxq' + (QP.length - 1) + 'n' + (window.__bpQPcap.length - 1) + 'z ' + (b && !two ? b : '');
     });
   }
