@@ -3281,7 +3281,7 @@
     "js/498-bpsconto.js",
     "js/499-bphaccp.js",
     "js/500-bplive.js",
-    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js", "js/505-bpvocemia.js", "js/506-bpimpasto.js", "js/507-bpfascicolo.js",
+    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js", "js/505-bpvocemia.js", "js/506-bpimpasto.js", "js/507-bpfascicolo.js", "js/508-bpvocecfg.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

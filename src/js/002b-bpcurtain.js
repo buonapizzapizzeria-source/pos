@@ -9,8 +9,10 @@
   var d = document.documentElement, ls = null;
   try { ls = window.localStorage; } catch(e){}
   function g(k){ try { return ls ? ls.getItem(k) : null; } catch(e){ return null; } }
+  /* b38.555: الشاشات القديمة ما بتفتحش غير بمفتاح «الشاشات القديمة» في الإعدادات. أي علامة قديمة على الجهاز بتتمسح قبل ما أي حاجة ترسم */
+  if (g('bp_old_ui') === '1') d.classList.add('bp-old-ui'); else try { ['bp_old_grid', 'bp_nv_old', 'bp_or_old', 'bp_bk_old', 'bp_lp_legacy'].forEach(function(k){ if(ls.getItem(k) != null) ls.removeItem(k); }); if(ls.getItem('bp_cartpro') === '0') ls.removeItem('bp_cartpro'); } catch(e){}
   if (g('bp_curtain') === '0') return;
-  var MAX = Math.max(600, Math.min(15000, parseInt(g('bp_curtain_max'), 10) || 12000)), QUIET = 220;
+  var MAX = Math.max(600, Math.min(30000, parseInt(g('bp_curtain_max'), 10) || 30000)), QUIET = 220;
   var now = function(){ return (window.performance && performance.now) ? performance.now() : Date.now(); };
   var done = false, lastMut = now(), mo = null, dcl = 0, nReal = 0, lastAt = 0, lastWho = '';
   if (g('bp_dark_mode') === '1') d.classList.add('bp-dark-pre');
@@ -61,9 +63,11 @@
   function shown(id){ var e = document.getElementById(id); return !!(e && !e.classList.contains('hidden')); }
   /* b38.495: الستارة ما بتتشالش غير لما الواجهة الجديدة تكون مرسومة فعلاً (كانت بتتشال بعد 3.5 ث على أي حال، فالقديمة كانت بتبان لحظة على الموبايل).
      صفحة «جديد»: البلاطات الجديدة + شريط الأوردرات + السلة الجديدة على الشاشة العريضة. باقي التابات والدخول زي ما هي. */
-  var okAt = 0;
+  var okAt = 0, kAt = 0;
   function ready(){
     if (!shown('app')) return shown('loginScreen');
+    if (window.__bpTabPend) return false; /* b38.555: لسه هيروح لشاشته */
+    if (shown('kitchenTab') && window.bpBanco && !bpBanco.isOpen()) { if (!kAt) kAt = now(); if (now() - kAt < 2500) return false; }
     var t = document.getElementById('newTab'); if (!t || t.classList.contains('hidden')) return true;
     if (!window.bpNuovo) return dcl > 0; /* لو الموديول مش موجود ما نستناش */
     try { if (window.bpPar && bpPar.build) bpPar.build(); if (window.bpCartX && !d.classList.contains('bp-cx-on') && d.classList.contains('bp-cx-w')) bpCartX.mode(); } catch(e){}
