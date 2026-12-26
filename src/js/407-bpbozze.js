@@ -31,12 +31,14 @@
  }
  function live(r){ var o = null; try{ o = A().live(r.phone); }catch(e){} if(!o) return ''; var s = {'Nuovo': L('nuovo', 'جديد'), 'In preparazione': L('in preparazione', 'بيتحضّر'), 'Pronto': L('pronto', 'جاهز'), 'In consegna': L('in consegna', 'في الطريق')}[String(o.status)] || o.status; return '<div class="lv">🍕 ' + L('Ha già un ordine: ', 'عنده أوردر: ') + '<b>' + E(s) + '</b> · ' + when(new Date(o.created_at).getTime()) + '</div>'; }
  function said(r){ var t = String((r.draft || {}).transcript || '').trim(); return t && t !== '...' ? '<details><summary>🎙️ ' + L('Cosa ha detto', 'قال إيه') + '</summary><p dir="auto">' + E(t) + '</p></details>' : ''; }
+ /* b38.554: «فهمك صح؟» بيتكتب في سجل الصوت عشان نصلّح أول بأول */
+ function vote(r){ var d = r.draft || {}; if(!d.vl) return ''; return '<div class="vd"><span>' + (d.vt == null ? L('Ha capito bene?', 'فهمك صح؟') : d.vt ? '✅ ' + L('Segnato, grazie', 'اتسجّل، تسلم') : '📝 ' + L('Segnato: lo sistemiamo', 'اتسجّل، هنصلّحه')) + '</span>' + (d.vt == null || d.vt ? '<button type="button" class="' + (d.vt ? 'on' : '') + '" data-a="vy" aria-label="' + L('Sì', 'صح') + '">👍</button>' : '') + (d.vt == null || !d.vt ? '<button type="button" class="' + (d.vt === 0 ? 'on' : '') + '" data-a="vn" aria-label="' + L('No', 'غلط') + '">👎</button>' : '') + (d.vt === 0 ? '<input data-vsay maxlength="300" value="' + E(d.say || '') + '" placeholder="' + L('Cosa doveva essere?', 'كان المفروض يبقى إيه؟') + '">' : '') + '</div>'; }
  function card(r){
   var b = A().build(r), p = b.parsed, ok = b.lvl === 'g', ty = TY[p.orderType] || TY.Asporto, tot = b.rows.reduce(function(n, x){ return n + price(x); }, 0), eta = null, sure = V.sure === String(r.id), cs = p.orderType === 'Consegna'; try{ eta = A().eta(b); }catch(e){}
   return '<article class="l-' + b.lvl + '" data-id="' + E(r.id) + '"><div class="hh"><span class="lv0">' + (banco(r) ? '🎧' : '📞') + '</span><div><b>' + bd(who(r, b)) + '</b><small>' + (r.phone && who(r, b) !== ph(r.phone) ? bd(ph(r.phone)) + ' · ' : '') + '<bdi>' + when(T(r)) + '</bdi>' + '</small></div><strong>' + eu(tot) + '</strong></div>' + live(r) +
    '<div class="ch"><span>' + ty[0] + ' ' + L(ty[1], ty[2]) + (p.orderType === 'Tavolo' ? ' ' + E(p.tableNo || '?') : '') + '</span><span>⏰ ' + (p.deliveryTime ? E(p.deliveryTime) : L('Subito', 'حالاً')) + '</span>' + (p.paymentMethod ? '<span>' + (p.paymentMethod === 'Carta' ? '💳 ' + L('Carta', 'كارت') : '💶 ' + L('Contanti', 'كاش')) + '</span>' : '') + (cs ? (p.address ? '<span class="w">📍 ' + bd(p.address) + '</span>' : '<span class="w miss">📍 ' + L('Manca l’indirizzo', 'العنوان ناقص') + '</span>') : '') + '</div>' +
    '<div class="its">' + items(b) + '</div>' + (p.notes ? '<p class="nt">📝 ' + bd(p.notes) + '</p>' : '') +
-   (b.why.length && !ok ? '<p class="wy">' + (b.lvl === 'r' ? '⚠️ ' : '👀 ') + b.why.map(E).join(' · ') + '</p>' : '') + (eta ? '<p class="et">⏱️ ' + L('Pronto verso le ', 'هيجهز حوالي ') + '<b>' + eta.hh + '</b>' + (eta.orders ? ' · ' + eta.orders + L(eta.orders > 1 ? ' ordini prima' : ' ordine prima', ' أوردر قبله') : '') + (eta.warn ? ' · <u>' + L('chiesto prima', 'الزبون عايزه أبدر') + '</u>' : '') + '</p>' : '') + said(r) +
+   (b.why.length && !ok ? '<p class="wy">' + (b.lvl === 'r' ? '⚠️ ' : '👀 ') + b.why.map(E).join(' · ') + '</p>' : '') + (eta ? '<p class="et">⏱️ ' + L('Pronto verso le ', 'هيجهز حوالي ') + '<b>' + eta.hh + '</b>' + (eta.orders ? ' · ' + eta.orders + L(eta.orders > 1 ? ' ordini prima' : ' ordine prima', ' أوردر قبله') : '') + (eta.warn ? ' · <u>' + L('chiesto prima', 'الزبون عايزه أبدر') + '</u>' : '') + '</p>' : '') + said(r) + vote(r) +
    '<button type="button" class="go" data-a="cart">' + (ok ? '✓ ' + L('Metti nell’ordine', 'حطّه في السلة') : '👀 ' + L('Controlla e metti nell’ordine', 'راجعه وحطّه في السلة')) + '</button>' +
    '<div class="ac">' + (ok ? '<button type="button" class="sv' + (sure ? ' on' : '') + '" data-a="save">' + (sure ? '✓ ' + L('Sicuro? Salva', 'متأكد؟ احفظ') : '⚡ ' + L('Salva subito', 'احفظ على طول')) + '</button>' : '') + (r.file_path ? '<button type="button" data-a="play">▶ ' + L('Ascolta', 'اسمع') + '</button>' : '') + (r.phone && !banco(r) ? '<a href="tel:' + E(String(r.phone).replace(/[^\d+]/g, '')) + '">📞 ' + L('Chiama', 'كلّمه') + '</a>' : '') + '<button type="button" class="rm" data-a="no">✕ ' + L('Ignora', 'تجاهل') + '</button></div></article>';
  }
@@ -79,7 +81,7 @@
   if(!box){
    box = D.createElement('div'); box.id = 'bpBz'; box.className = 'no-print'; box.setAttribute('data-noar', '1');
    box.innerHTML = '<div class="bk"></div><section role="dialog"><i class="gr"></i><div class="hd"><b>📞 ' + L('Chiamate', 'المكالمات') + '</b><div class="tb"></div><button type="button" class="x" data-t="x" aria-label="' + L('Chiudi', 'اقفل') + '">✕</button></div><div class="fl" hidden><label><i>🔍</i><input type="search" autocomplete="off" placeholder="' + L('Nome, numero o prodotto', 'اسم أو رقم أو صنف') + '"></label><div class="fc"></div></div><div class="bd"></div><div class="pl" hidden></div><div class="un" hidden></div></section>';
-   D.body.appendChild(box); box.addEventListener('click', click); box.addEventListener('input', function(e){ if(e.target.type === 'search'){ V.q = e.target.value.trim(); draw(); } });
+   D.body.appendChild(box); box.addEventListener('click', click); box.addEventListener('input', function(e){ if(e.target.hasAttribute('data-vsay')){ var vr = find(e.target.closest('article').dataset.id); if(vr){ vr.draft.say = e.target.value; clearTimeout(vr.vT); vr.vT = setTimeout(function(){ bpVoiceLogSet(vr.draft.vl, {say: vr.draft.say}); }, 900); } return; } if(e.target.type === 'search'){ V.q = e.target.value.trim(); draw(); } });
    var y0 = null; box.addEventListener('touchstart', function(e){ var t = e.target; y0 = t.closest('.hd,.gr') || (t.closest('.bd') && $('.bd').scrollTop <= 0) ? e.touches[0].clientY : null; }, {passive: true}); box.addEventListener('touchend', function(e){ if(y0 != null && e.changedTouches[0].clientY - y0 > 110) shut(); y0 = null; }, {passive: true});
    try{ if(!(history.state && history.state.rd)) history.pushState({rd: 1}, ''); }catch(e){}
   }
@@ -100,6 +102,7 @@
   if(d.f){ V.f = d.f; buzz(8); $('.bd').scrollTop = 0; return draw(); }
   var c = b.closest('article'), i = c && c.dataset.id, r = i && find(i); if(!r) return; var a = d.a;
   if(a === 'open'){ V.op[i] = !V.op[i]; buzz(6); return draw(); } if(a === 'play'){ buzz(8); return play(r); }
+  if(a === 'vy' || a === 'vn'){ var dv = r.draft; dv.vt = a === 'vy' ? 1 : 0; buzz(12); try{ bpVoiceLogSet(dv.vl, {ok: !!dv.vt}); }catch(x){} draw(); if(!dv.vt){ var iv = $('article[data-id="' + i + '"] [data-vsay]'); if(iv) iv.focus(); } return; }
   if(a === 'cart'){ buzz([12, 40, 18]); b.disabled = true; shut(); return A().toCart(A().build(r)); }
   if(a === 'save'){ if(V.sure !== i){ V.sure = i; buzz(20); draw(); setTimeout(function(){ if(V.sure === i){ V.sure = ''; draw(); } }, 3500); return; } V.sure = ''; buzz([12, 40, 18]); shut(); return A().confirm(A().build(r)); }
   if(a === 'no'){ buzz(16); undoBar(r); await A().dismiss({r: r}); V.at = 0; return draw(); }
@@ -108,6 +111,6 @@
   if(a === 'redo') return A().redo(i, b);
  }
  window.__bpBack && window.__bpBack.push(function(){ if(!box) return false; shut(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
- setInterval(function(){ if(box && !D.hidden && !box.querySelector('button:disabled')) draw(); }, 5000);
+ setInterval(function(){ if(box && !D.hidden && !box.querySelector('button:disabled') && !(D.activeElement && D.activeElement.hasAttribute('data-vsay'))) draw(); }, 5000);
  window.bpBozze = {open: open, close: shut, draw: draw, isOpen: function(){ return !!box; }, reload: function(){ V.at = 0; if(box) fetchLog(); }};
 })();

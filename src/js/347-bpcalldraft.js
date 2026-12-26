@@ -167,7 +167,7 @@
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
-  var d = r.draft || {}; if(window.bpAParte && d.items){ d = JSON.parse(JSON.stringify(d)); if(window.bpAliasFix) bpAliasFix(d); bpAParte(d, r.transcript || d.transcript); if(window.bpBiancaFix) bpBiancaFix(d, r.transcript || d.transcript); } if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
+  var d = r.draft || {}; if(window.bpAParte && d.items){ d = JSON.parse(JSON.stringify(d)); if(window.bpAliasFix) bpAliasFix(d); bpAParte(d, r.transcript || d.transcript); if(window.bpBiancaFix) bpBiancaFix(d, r.transcript || d.transcript); if(window.bpImpFix) bpImpFix(d, r.transcript || d.transcript); } if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
   its.forEach(function(it){
    if(!it || !String(it.name || '').trim()) return;
    if(it.gusti){ var gz = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale', gq = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), so = it.gusti.map(function(g){ return g.p; }).filter(function(p){ try{ return bpIsSoldOut(p); }catch(e){ return false; } }); so.forEach(function(p){ offs.push(p.name); });
@@ -630,13 +630,13 @@
  if(typeof bpAddSaveLayer === 'function') bpAddSaveLayer(96, async function(next){
   var id = LOADED, phone = '', wasEdit = editingOrderId;
   try{ phone = key(($('phone') || {}).value); }catch(e){}
-  var res = await next();
+  var vS = null; try{ vS = window.bpVoiceLogSnap && bpVoiceLogSnap(); }catch(e){} var res = await next();
   try{
    var r = every().filter(function(x){ return String(x.id) === id; })[0], bn = r && !key(r.phone) && /^banco/.test(String(r.caller_label || '')); /* b38.461: زبون الكاونتر من غير رقم: المسودة تتقفل بالأوردر بتاعها */
    var oid = window.__lastSavedOrderId;
    if(r && !wasEdit && oid && cart.size === 0 && (bn || phone && phone === key(r.phone))){
     LOADED = '';
-    dbSet(r.id, {status:'confirmed', order_id:oid});
+    dbSet(r.id, {status:'confirmed', order_id:oid}); try{ if(r.draft && r.draft.vl && vS) bpVoiceLogSet(r.draft.vl, {final: vS, order_id: oid}); }catch(e){} /* b38.554: السجل بيقارن اللي اتفهم باللي اتحفظ */
    }
   }catch(e){ console.warn('[calldraft]', e); }
   return res;
