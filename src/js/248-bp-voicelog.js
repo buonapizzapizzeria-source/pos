@@ -131,6 +131,9 @@
       a.push(x); save(a); dirty(x.capture_id); return x.capture_id;
     }catch(e){ return null; }
   };
+  /* b38.554: نتيجة تجربة أو أوردر على سجل معروف رقمه. p = {ok, say} من 👍👎، أو {final, order_id} لما الأوردر يتحفظ */
+  window.bpVoiceLogSnap = snap;
+  window.bpVoiceLogSet = function(cid, p){ try{ var a = load(), x = a.filter(function(z){ return z.capture_id === cid; })[0]; if(!x) return false; if(p.final){ x.final = p.final; x.order_id = p.order_id; x.diff = diff(Object.assign({}, p.final, {items: (x.parsed || {}).items || []}), p.final); if(!x.voted) x.ok = !x.diff.length; x.status = "saved"; } if('ok' in p){ x.ok = p.ok; x.voted = 1; } if(p.say != null && x.entries[0]) x.entries[0].say = String(p.say).slice(0, 300); x.updated = iso(); save(a); dirty(cid); return true; }catch(e){ return false; } };
   /* b38.214 · إضافة زمن معالجة البرنامج (proc) لآخر جملة اتسجّلت، من ميكروفون الإضافة بالصوت */
   window.bpVoiceLogMic = function(p){ try{ var a = load(), x = cur(a); if(!x) return; var le = x.entries[x.entries.length - 1]; if(!le) return; le.mic = Object.assign(le.mic || {}, p); save(a); dirty(x.capture_id); }catch(e){} };
   /* b38.532: التصليح بالإيد بين جملة وجملة كان بيضيع والتسجيل يتكتب «صح». دلوقتي بيتسجل */

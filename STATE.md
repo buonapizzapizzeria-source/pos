@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-22-b38.553` (نداء الفرن بصوتك على كل أجهزة المطبخ، وزرار التجربة اتصلّح) |
-| الكاش | `sw.js` = `bp-pos-v840` · `sw-order.js` = `bp-order-v576` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-22-b38.554` (الحساسية اتملت، قراية الملصقات، ملف التفتيش HACCP، و«senza glutine» بالصوت) |
+| الكاش | `sw.js` = `bp-pos-v841` · `sw-order.js` = `bp-order-v577` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
