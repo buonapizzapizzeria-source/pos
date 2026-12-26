@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-22-b38.549` (الكتابة المختصرة في «جديد»: «2 mar 1 dia maxi senza cip» وبعدها Enter) |
-| الكاش | `sw.js` = `bp-pos-v836` · `sw-order.js` = `bp-order-v572` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-22-b38.550` (الخريطة: «الشارع ده غلط»، والخط الأصفر بيلف بعيد عن الاتجاه الواحد والمقفول عند كل السواقين) |
+| الكاش | `sw.js` = `bp-pos-v837` · `sw-order.js` = `bp-order-v573` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |
