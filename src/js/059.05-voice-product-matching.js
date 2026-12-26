@@ -707,6 +707,7 @@ function gemCommitOrder(parsed, finalRows, skipped, learned){
  let rem = (Array.isArray(r.rem) ? r.rem : []).map(cleanIng).filter(Boolean);
  let add = (Array.isArray(r.add) ? r.add : []).map(cleanIng).filter(Boolean);
  try{ if(window.bpSmartExtras){ let __rr = window.bpSmartExtras([...rem.map(x => 'senza ' + x), ...add].join(' '), prod, rem, add); rem = __rr.removed; add = __rr.added; } }catch(_e){}
+ { /* b38.547: «salsa piccante a parte» = على جنب بس، من غير ما تتزوّد جوّه كمان */ const __ap = add.filter(x => / a parte$/i.test(x)).map(x => ingNorm(x).replace(/ a parte$/, '')); if(__ap.length){ const __in = x => { const n = ingNorm(x); return / a parte$/.test(n) || !(__ap.indexOf(n) >= 0 || (__ap.indexOf('salse') >= 0 && /^sals[ae] /.test(n)) || (n === 'piccante' && __ap.indexOf('salsa piccante') >= 0)); }; add = add.filter(__in).map(x => / a parte$/i.test(x) ? x.charAt(0).toUpperCase() + x.slice(1) : x); rem = rem.filter(__in); } }
  add = gemDedupeBaseExtras(prod.name, add);
  try{ const __rs = window.bpRecipeFit && window.bpRecipeFit(prod, isMaxi ? 'Maxi' : 'Normale', rem, add); if(__rs && !/baby/i.test(String(r.size || ''))){ prod = __rs.p; rem = __rs.rem; add = __rs.add; price = isMaxi ? Number(prod.price_maxi) : Number(prod.price_normal || 0); } }catch(_e){} /* b38.75: ricetta uguale a un'altra pizza = quella pizza */
  const __before = new Map(); cart.forEach((v, k) => __before.set(k, v.qty));

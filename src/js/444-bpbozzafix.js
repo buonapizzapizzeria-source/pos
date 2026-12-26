@@ -112,3 +112,20 @@
  W.bpBozzaHalf = function(x){ var P = x.gusti.slice(); P.size = x.size; if(x.note) P.extraNote = x.note; if(!W.bpSplitAdd(P, x.qty, x.size)) W.bpSplitFallback(P, x.qty, x.size); try{ renderCart(); }catch(e){} };
  W.bpBozzaVocab = function(){ var v = vocab('pizza'); return Object.keys(v).map(function(k){ return v[k]; }); };
 })();
+
+/* b38.547 · «piccante a parte» في وضع الزبون والمكالمات: الذكاء كان بيسمعها ويسيبها. بتتحط على الصنف اللي اتقالت بعده، ومن غير ما تتشال الصوص */
+(function(){
+ 'use strict'; if(window.bpAParte) return;
+ var RX = /(salsa\s+(?:bianca|piccante|yogurt)|olio\s+piccante|maionese|ketchup|piccante|bianca|salse|salsa)\s+a\s*parte/i, FD = /kebab|kebap|panin|piadin|falafel|burger|hot ?dog|vaschett|carne|pizz|menu/i;
+ function lab(m){ m = m.toLowerCase().replace(/\s+/g, ' '); if(m === 'piccante' || m === 'bianca') m = 'salsa ' + m; return m.charAt(0).toUpperCase() + m.slice(1) + ' a parte'; }
+ function has(i, l){ return (i.added || []).some(function(a){ return String(a).toLowerCase() === l.toLowerCase(); }); }
+ function put(i, l){ var k = /piccante/i.test(l) ? /piccante/i : /bianca/i.test(l) ? /bianca/i : null, o = function(a){ return !(k && k.test(a) && !/salame|olio/i.test(a)) && !(/^Salse /.test(l) && /^sals/i.test(a)); }; i.removed = (i.removed || []).filter(o); i.added = (i.added || []).filter(function(a){ return / a parte$/i.test(a) || o(a); }); if(!has(i, l)) i.added.push(l); }
+ window.bpAParte = function(d, tx){
+  try{
+   var its = (d && d.items || []).filter(function(i){ return i && i.name; }), t = String(tx || '').toLowerCase(), g = new RegExp(RX.source, 'gi'), m, hit = 0;
+   its.forEach(function(i){ ['added', 'removed'].forEach(function(f){ (i[f] || []).slice().forEach(function(a){ var q = RX.exec(String(a)); if(q){ i[f] = i[f].filter(function(z){ return z !== a; }); put(i, lab(q[1])); hit = 1; } }); }); var n = RX.exec(String(i.note || '')); if(n){ i.note = i.note.replace(RX, '').replace(/^[\s,;]+|[\s,;]+$/g, ''); put(i, lab(n[1])); hit = 1; } });
+   while((m = g.exec(t))){ var l = lab(m[1]), c = its.filter(function(i){ return FD.test(i.name); }), b = null, bp = -1; if(its.some(function(i){ return has(i, l); })) continue; if(c.length === 1) b = c[0]; else c.forEach(function(i){ var w = String(i.name).toLowerCase().replace(/^menu\s+(pizza\s+)?/, '').split(/\s+/)[0], x = w.length > 2 ? t.lastIndexOf(w, m.index) : -1; if(x > bp){ bp = x; b = i; } else if(x === bp) b = null; }); if(b){ put(b, l); hit = 1; } }
+   if(hit && Array.isArray(d.uncertain)) d.uncertain = d.uncertain.filter(function(u){ return !/a\s*parte/i.test(u); });
+  }catch(e){ console.warn('[aparte]', e); } return d;
+ };
+})();
