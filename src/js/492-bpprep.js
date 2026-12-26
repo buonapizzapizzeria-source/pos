@@ -122,5 +122,7 @@
  }, true);
  D.addEventListener('change', function(e){ var s = e.target; if(!s.matches || !s.matches('#bpCk [data-pradd]') || !s.value || !mgr()) return; var i = inv().filter(function(z){ return String(z.id) === s.value; })[0]; s.blur(); if(!i) return; var stn = 'pc'; edit(function(d){ d.add = d.add || []; if(!d.add.some(function(z){ return String(z.inv) === String(i.id); })) d.add.push({inv: i.id, n: i.name, u: i.unit, s: stn}); }); });
  setInterval(function(){ if(D.hidden || !D.querySelector('#bpCk [data-prp]')) return; link(); if(Date.now() - at > 60000) pull(); }, 3000);
- W.bpPrep = {html: html, pull: function(){ link(); pull(); }, reset: function(){ ed = false; gd = false; tb = ''; }, left: function(st){ var d = done(); return list(st).filter(function(x){ return !d[x.k]; }).length; }, list: list, qty: qty, calc: calc, fm: fm, day: function(){ return wday().getDay(); }};
+ /* b38.551: لشاشة «واحدة واحدة» */
+ function markK(k){ var who = me(), t = Date.now(), dy = ymd(wday()); edit(function(d){ var o = {}, s = d.days || {}; Object.keys(s).sort().slice(-3).forEach(function(z){ o[z] = s[z]; }); o[dy] = o[dy] || {}; o[dy][k] = {by: who, at: t}; d.days = o; }); }
+ W.bpPrep = {mark: markK, todo: function(st){ var d = done(); return list(st).filter(function(x){ return !d[x.k]; }); }, html: html, pull: function(){ link(); pull(); }, reset: function(){ ed = false; gd = false; tb = ''; }, left: function(st){ var d = done(); return list(st).filter(function(x){ return !d[x.k]; }).length; }, list: list, qty: qty, calc: calc, fm: fm, day: function(){ return wday().getDay(); }};
 })();

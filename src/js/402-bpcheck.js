@@ -120,5 +120,11 @@
  setInterval(function(){ if(!D.hidden) card(); }, 1200); setInterval(function(){ if(!D.hidden) reps(); }, 90000); setTimeout(reps, 9000);
  /* للقفلة المسائية: العجين اللي البيتسايولو كتبه */
  async function doughFor(d){ var x = await get(d, 'pizza'), o = {}; if(x && x.dough) Object.keys(x.dough).forEach(function(k){ o[k] = Number(x.dough[k].n) || 0; }); return o; }
- window.bpCheck = {paint: paint, open: open, close: close, doughFor: doughFor, pending: function(s){ var d = work(), h = new Date().getHours(), sh = h >= 16 || h < 6 ? 'e' : 'm'; try{ var x = JSON.parse(localStorage.getItem('bp_chk_' + key(d, s)) || 'null'); return !(x && x[sh] && x[sh].done); }catch(e){ return true; } }, items: items, tomorrow: tomorrow};
+ /* b38.551: التشيك قسم بقسم من غير ما الشاشة تفتح (504) */
+ var quick = {
+  load: async function(s){ if(box) return; stn = s === 'cucina' ? 'cucina' : 'pizza'; var h = new Date().getHours(); shift = h >= 16 || h < 6 ? 'e' : 'm'; DOC = {}; cn = {}; tc = {}; await load(); },
+  cats: function(){ var its = items(stn), S = st(); return ORD[stn].map(function(c){ var a = its.filter(function(i){ return i.c === c; }), C = CAT[c]; return {k: c, i: C[0], it: C[1], ar: C[2], l: a.map(function(i){ return {k: i.k, n: i.n}; }), left: a.filter(function(i){ return !(S[i.k] && S[i.k].v); }).length}; }).filter(function(c){ return c.left; }); },
+  set: function(c, outs){ var S = st(); items(stn).forEach(function(i){ if(i.c !== c) return; if(outs.indexOf(i.k) >= 0) S[i.k] = {v: 'out', n: i.n, u: i.u, inv: i.inv, q: need(i)}; else if(!(S[i.k] && S[i.k].v)) S[i.k] = {v: 'ok', n: i.n, u: i.u, inv: i.inv, q: 0}; }); if(!quick.cats().length) DOC[shift].done = Date.now(), DOC[shift].by = me(); save(true); }
+ };
+ window.bpCheck = {quick: quick, paint: paint, open: open, close: close, doughFor: doughFor, pending: function(s){ var d = work(), h = new Date().getHours(), sh = h >= 16 || h < 6 ? 'e' : 'm'; try{ var x = JSON.parse(localStorage.getItem('bp_chk_' + key(d, s)) || 'null'); return !(x && x[sh] && x[sh].done); }catch(e){ return true; } }, items: items, tomorrow: tomorrow};
 })();
