@@ -3110,7 +3110,7 @@
     "css/497-bpcasstatcss.css",
     "css/498-bpscontocss.css",
     "css/499-bphaccpcss.css",
-    "css/500-bplivecss.css", "css/502-bpcortocss.css", "css/503-bpstradecss.css", "css/504-bpdomandecss.css", "css/505-bpvocemiacss.css", "css/507-bpfascicolocss.css", "css/509-bpmeteocss.css", "css/511-bpfotocss.css"
+    "css/500-bplivecss.css", "css/502-bpcortocss.css", "css/503-bpstradecss.css", "css/504-bpdomandecss.css", "css/505-bpvocemiacss.css", "css/507-bpfascicolocss.css", "css/509-bpmeteocss.css", "css/511-bpfotocss.css", "css/512-bpscacciacss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3281,7 +3281,7 @@
     "js/498-bpsconto.js",
     "js/499-bphaccp.js",
     "js/500-bplive.js",
-    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js", "js/505-bpvocemia.js", "js/506-bpimpasto.js", "js/507-bpfascicolo.js", "js/508-bpvocecfg.js", "js/509-bpmeteo.js", "js/510-bpwidget.js",
+    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js", "js/505-bpvocemia.js", "js/506-bpimpasto.js", "js/507-bpfascicolo.js", "js/508-bpvocecfg.js", "js/509-bpmeteo.js", "js/510-bpwidget.js", "js/512-bpscaccia.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],

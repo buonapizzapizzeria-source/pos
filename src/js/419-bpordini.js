@@ -119,6 +119,7 @@
   if(!back && r !== false && (now === to || now !== from)){ U = {id: o.id, from: from, to: to, n: o.customer_name || '#' + o.id, i: X.next({status: from, order_type: o.order_type, notes: o.notes})[1], way: to === 'In consegna' && o.phone}; uT = setTimeout(function(){ U = null; paint(); }, to === 'In consegna' ? 14000 : 8000); } else U = null;
   paint();
  }
+ window.bpTlUoff = function(){ clearTimeout(uT); U = null; undoBar(); }; /* b38.567: السحب يقفل شريط «تراجع» بس */
  function undo(){ var u = U; if(!u) return; U = null; var o = byId(u.id) || {id: u.id, status: u.to}; go(o, u.from, 1); }
  function tap(e){
   if(e.target.closest('[data-bpd]')){ setTimeout(function(){ U = null; paint(); }, 1500); return; }
