@@ -7,7 +7,7 @@
  function L(it, ar){ return W.bpL ? bpL(it, ar) : it; }
  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
  function eur(n){ return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
- function key(p){ return String(p || '').replace(/\D+/g, '').replace(/^(00)?39(\d{9,10})$/, '$2'); }
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return ''; return String(p || '').replace(/\D+/g, '').replace(/^(00)?39(\d{9,10})$/, '$2'); }
  function toast(t, bad){ try{ bpFlash(t, bad); }catch(e){} }
  function boss(){ return W.BP_ROLE === 'manager' || W.BP_ROLE === 'cashier'; }
  function reader(){ return boss() || W.BP_ROLE === 'driver'; }

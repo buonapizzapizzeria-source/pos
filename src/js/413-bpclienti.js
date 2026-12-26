@@ -9,7 +9,7 @@
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
  function bd(s){ return '<bdi>' + E(s) + '</bdi>'; }
- function key(p){ return String(p || '').replace(/\D+/g, '').replace(/^(00)?39(\d{9,10})$/, '$2'); }
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return ''; return String(p || '').replace(/\D+/g, '').replace(/^(00)?39(\d{9,10})$/, '$2'); }
  function n0(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
  function eur(n){ return (Number(n) || 0).toFixed(2).replace('.', ',').replace(',00', '') + ' €'; }
  function set(el, h){ if(el && el.__h !== h){ el.__h = h; el.innerHTML = h; } }

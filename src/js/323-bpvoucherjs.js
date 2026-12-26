@@ -51,7 +51,7 @@ try{(function(){
  function L(it,ar){return window.bpL?window.bpL(it,ar):it}
  function $(i){return document.getElementById(i)}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function key(p){return String(p||'').replace(/\D+/g,'').replace(/^(00)?39(\d{9,10})$/,'$2')}
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return '';return String(p||'').replace(/\D+/g,'').replace(/^(00)?39(\d{9,10})$/,'$2')}
  function allowed(){return (window.BP_ROLE==='manager'||window.BP_ROLE==='cashier')&&typeof sb!=='undefined'&&!!sb}
  function num(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n}
  function r2(n){return Math.round(n*100)/100}

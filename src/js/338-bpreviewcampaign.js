@@ -18,7 +18,7 @@ try{(function(){
  function load(){try{var c=JSON.parse(localStorage.getItem(LS)||'null')||{};if(c.msg&&/\{link[245]\}/.test(c.msg))c.msg=PRESETS[0].t; /* b38.125: i 3 link lunghi lasciano il posto alla scheda */var o={};Object.keys(DEF).forEach(function(k){o[k]=(k in c)?c[k]:DEF[k]});return o}catch(e){return JSON.parse(JSON.stringify(DEF))}}
  function save(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
  function allowed(){return (window.BP_ROLE==='manager'||window.BP_ROLE==='cashier')&&typeof sb!=='undefined'&&!!sb}
- function key(p){var d=String(p||'').replace(/\D+/g,'');return d.replace(/^(00)?39(\d{9,10})$/,'$2')}
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return '';var d=String(p||'').replace(/\D+/g,'');return d.replace(/^(00)?39(\d{9,10})$/,'$2')}
  function brand(){try{return window.bpBrandName()}catch(e){return 'Pizzeria'}}
  function sentSet(){try{return JSON.parse(localStorage.getItem(SENTK)||'[]')}catch(e){return[]}}
  function markSent(id){var a=sentSet();if(a.indexOf(String(id))<0){a.push(String(id));try{localStorage.setItem(SENTK,JSON.stringify(a.slice(-600)))}catch(e){}}}

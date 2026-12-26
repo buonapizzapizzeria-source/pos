@@ -755,8 +755,13 @@ let __realKey = null; cart.forEach((v, k) => { if(__realKey === null && (!__befo
   try{
    if(parsed.platform){
     const pn = parsed.platform;
-    let nm = String(el('customer').value || parsed.customerName || '').replace(/\s*·\s*🛵\s*(Deliveroo|Glovo|Just Eat)\s*$/i, '').replace(/\s*\((Deliveroo|Glovo|Just Eat)\)\s*$/i, '').trim();
+    let nm = String(el('customer').value || parsed.customerName || '').replace(/\s*·\s*🛵\s*(Deliveroo|Glovo|Just Eat)\s*$/i, '').replace(/\s*\((Deliveroo|Glovo|Just Eat)\)\s*$/i, '').replace(/^#[\d-]+\s*/, '').trim();
+    /* b38.576: l'ordine dell'app si riconosce dal suo numero, non dal nome (nomi uguali fra app diverse) */
+    if(/@/.test(nm)) nm = ''; const __no = String(parsed.platformOrderNo || '').replace(/\s+/g, '').replace(/^#/, ''); if(__no) nm = '#' + __no + (nm ? ' ' + nm : '');
     el('customer').value = (nm ? nm + ' ' : '') + '(' + pn + ')';
+    if(parsed.platformPhone) try{ bpPlatPhone(parsed.platformPhone, true); }catch(_l){}
+    /* Just Eat con indirizzo sullo scontrino = lo consegniamo noi: tipo e indirizzo di QUESTO scontrino, mai dalla rubrica */
+    if(pn === 'Just Eat' && String(parsed.platformAddress || '').trim().length > 5 && !(typeof editingOrderId !== 'undefined' && editingOrderId)){ let __ja = String(parsed.platformAddress).trim(); try{ __ja = gemCleanAddress(__ja) || __ja; }catch(_c){} el('type').value = 'Consegna'; toggleAddress(); el('address').value = __ja.replace(/,?\s*\b\d{5}\s+/, ', ').trim(); }
     const tag = pn + (parsed.platformOrderNo ? ' #' + parsed.platformOrderNo : '');
     const cur = String(el('notes').value || '').trim();
     if(cur.indexOf(tag) < 0) el('notes').value = (cur ? cur + ' · ' : '') + tag;

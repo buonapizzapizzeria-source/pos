@@ -9,7 +9,7 @@ try{(function(){
  function E(i){return document.getElementById(i)}
  function L(it,ar){return window.bpL?window.bpL(it,ar):it}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function key(p){var d=String(p||'').replace(/[^0-9]/g,'').replace(/^0039/,'');return d.slice(0,2)==='39'&&d.length>=11&&d.length<=12?d.slice(2):d}
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return '';var d=String(p||'').replace(/[^0-9]/g,'').replace(/^0039/,'');return d.slice(0,2)==='39'&&d.length>=11&&d.length<=12?d.slice(2):d}
  function city(){try{return window.bpCity()||''}catch(e){return ''}}
  function normName(s){var a='àáâèéêìíîòóôùúû',b='aaaeeeiiiooouuu';return String(s||'').toLowerCase().replace(/[àáâèéêìíîòóôùúû]/g,function(c){return b[a.indexOf(c)]}).replace(/[^a-z0-9ء-ي]/g,'')}
  function normAddr(s){
