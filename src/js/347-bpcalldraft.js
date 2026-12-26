@@ -167,7 +167,7 @@
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
-  var d = r.draft || {}; if(window.bpAParte && d.items){ d = JSON.parse(JSON.stringify(d)); if(window.bpAliasFix) bpAliasFix(d); bpAParte(d, r.transcript || d.transcript); if(window.bpBiancaFix) bpBiancaFix(d, r.transcript || d.transcript); if(window.bpImpFix) bpImpFix(d, r.transcript || d.transcript); } if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
+  var d = r.draft || {}; if(window.bpAParte && d.items){ d = JSON.parse(JSON.stringify(d)); if(window.bpAliasFix) bpAliasFix(d); bpAParte(d, r.transcript || d.transcript); if(window.bpBiancaFix) bpBiancaFix(d, r.transcript || d.transcript); if(window.bpImpFix) bpImpFix(d, r.transcript || d.transcript); } if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var ora7 = ''; try{ d = Object.assign({}, d); ora7 = oraFix(d, r); }catch(e){} var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
   its.forEach(function(it){
    if(!it || !String(it.name || '').trim()) return;
    if(it.gusti){ var gz = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale', gq = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), so = it.gusti.map(function(g){ return g.p; }).filter(function(p){ try{ return bpIsSoldOut(p); }catch(e){ return false; } }); so.forEach(function(p){ offs.push(p.name); });
@@ -184,7 +184,7 @@
   });
   var type = /^(Consegna|Asporto|Tavolo)$/.test(String(d.type || '')) ? d.type : '';
   var pay = /cont/i.test(d.payment || '') ? 'Contanti' : /cart|pos|bancomat/i.test(d.payment || '') ? 'Carta' : '';
-  var conf = Number(r.confidence) || 0, unc = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : [];
+  var conf = Number(r.confidence) || 0, unc = (Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : []).concat(ora7 || []);
   var spoken = String(d.address || '').trim(), addr = spoken, addrAuto = false;
   if(!addr && type === 'Consegna'){ addr = addrFor(r.phone); addrAuto = !!addr; }
   var tno = '', tAuto = false; if(type === 'Tavolo'){ tno = Number(d.table) > 0 ? Number(d.table) : ''; if(!tno){ tno = freeTable(); tAuto = !!tno; } }
@@ -210,6 +210,27 @@
  }
 
  /* b38.243 · «alle 5» معناها 17:00: المحل مش بيستلم طلبات من 1 لـ8 الصبح */
+ /* b38.574: l'AI a volte lascia vuota l'ora («Per le sette? Va bene» = Subito). Se manca, si legge dalla trascrizione: vale l'ultima ora detta; se ne sono state dette di diverse, o e' per domani, lo si segnala */
+ var ORE = {una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12, mezzogiorno: 12, diciotto: 18, diciannove: 19, venti: 20, ventuno: 21, ventidue: 22}, MIN = {'un quarto': 15, mezza: 30, mezzo: 30, 'tre quarti': 45, dieci: 10, quindici: 15, venti: 20, trenta: 30, quaranta: 40, quarantacinque: 45};
+ function oraDetta(tx, at){
+  tx = String(tx || '').toLowerCase().replace(/[’`]/g, "'"); var W = Object.keys(ORE).join('|'), M = Object.keys(MIN).join('|'), late = !at || new Date(at).getHours() >= 14 || new Date(at).getHours() < 4, out = [], m,
+   re = new RegExp("(?:^|[^a-zà-ÿ])(per\\s+le|per\\s+l'|alle|all'|verso\\s+le|verso\\s+l'|verso|entro\\s+le|dopo\\s+le|per|le)\\s*(?:ore\\s+)?(?:(\\d{1,2})[:.](\\d{2})|(\\d{1,2})|(" + W + "))(?![a-zà-ÿ0-9:]|[.,]\\d)(?:\\s+(e|meno)\\s+(" + M + "|\\d{2})(?![a-zà-ÿ0-9]))?", 'g');
+  while((m = re.exec(tx))){
+   var c = m[1].replace(/\s+/g, ' '), h = m[2] ? +m[2] : m[4] ? +m[4] : ORE[m[5]], n = m[3] ? +m[3] : 0, a = tx.slice(re.lastIndex, re.lastIndex + 14), b = tx.slice(Math.max(0, m.index - 14), m.index + 1);
+   if((c === 'per' || c === 'verso' || c === 'le') && !m[2] && !(m[5] === 'mezzogiorno' && c !== 'le')) continue;
+   if(/sono\s*$/.test(b) || /^\s*(euro|€|pizz|persone|margherit|patatin|birr|coc|lattin|formagg|stagion|minut)/.test(a)) continue;
+   if(h >= 1 && h <= 8 || late && h >= 9 && h <= 11) h += 12;
+   if(m[6]){ var q = MIN[m[7]] != null ? MIN[m[7]] : +m[7]; if(m[6] === 'meno'){ h--; n = 60 - q; } else n = q; }
+   if(h > 23 || n > 59) continue;
+   if(h < 11 || h > 23) continue; out.push({t: h + ':' + ('0' + n).slice(-2), dom: /domani/.test(tx.slice(Math.max(0, m.index - 20), re.lastIndex + 20))});
+  }
+  return out;
+ }
+ function oraFix(d, r){
+  if(dayTime(d.time)) return ''; var a = oraDetta(r.transcript || d.transcript, r.called_at || r.created_at); if(!a.length) return ''; var z = a[a.length - 1]; if(a.some(function(x){ return x.dom; })) return L('Forse è per domani: ', 'ممكن يكون لبكرة: ') + z.t;
+  d.time = z.t; var u = a.map(function(x){ return x.t; }).filter(function(x, i, y){ return y.indexOf(x) === i; }); return u.length > 1 ? L('Ore dette: ', 'اتقال أكتر من ميعاد: ') + u.join(' · ') : '';
+ }
+ window.bpOraDetta = oraDetta;
  function dayTime(v){
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '')); if(!m) return '';
   var h = +m[1]; return (h >= 1 && h <= 8) ? (h + 12) + ':' + m[2] : v;
