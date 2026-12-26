@@ -8,7 +8,7 @@
  var D = document, W = window, R = D.documentElement; if(W.bpStrum) return;
  try{ if(localStorage.getItem('bp_tl_ui') === '0') return; }catch(e){}
  /* b38.559: اسم البرنامج نفسه (اختيار صاحبه 26/12)، غير اسم المحل */
- W.bpProdotto = W.bpProdotto || {name: function(){ return L('Fornissimo', 'فورنيسيمو'); }, sub: function(){ return L('', '(الفرن على أصوله)'); }};
+ W.bpProdotto = W.bpProdotto || {name: function(){ return L('Fornissimo', 'فورنيسيمو'); }, sub: function(){ return L('', '(الفرن على أصوله)'); }, own: 'Bahyeldin Ahmed Hamdy'};
  function id(x){ return D.getElementById(x); }
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -48,11 +48,17 @@
   if(!p){ p = D.createElement('div'); p.id = 'bpTl2'; p.setAttribute('data-noar', '1'); p.addEventListener('click', tap); u.parentNode.insertBefore(p, u.nextSibling); p.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.hasAttribute('data-tl2')){ e.preventDefault(); e.target.click(); } }); }
   var st = hasSet(), h = '<div class="g">' + A.filter(function(a){ return (!a[6] || !st) && vis(q(a[1])); }).map(tile).join('');
   [].forEach.call(u.children, function(b, i){ if(b.tagName === 'BUTTON' && !b.matches(KN) && vis(b)) h += '<span role="button" tabindex="0" data-tl2="n:' + i + '" data-f="' + E(b.id) + '"><i>' + ico(b) + '</i><b>' + E(name(b)) + '</b></span>'; });
+  if(st) h += '<span role="button" tabindex="0" data-tl2="set"><i></i><b>' + L('Impostazioni', 'الإعدادات') + '</b></span>';
   h += '</div>'; var v = id('bpVerBtn'), lo = q('[onclick*="doLogout"]'), ex = id('pkExitBtn'), ch = q('[onclick*="playOrderChime"]'), m = id('userEmail'), old = v && !/✓/.test(v.title);
-  h += '<div class="f">' + (st ? '<span role="button" tabindex="0" class="s" data-tl2="set">' + L('Impostazioni', 'الإعدادات') + '</span>' : '') + (ch ? '<span role="button" tabindex="0" data-tl2="chm">' + L('Prova', 'جرّب الصوت') + '</span>' : '') + (vis(lo) ? '<span role="button" tabindex="0" data-tl2="usr">' + L('Cambia utente', 'غيّر المستخدم') + '</span>' : '') + (vis(ex) ? '<span role="button" tabindex="0" class="x" data-tl2="exi">' + L('Esci', 'خروج') + '</span>' : '') + '</div>';
-  h += '<div class="fz"><i>🔥</i><b>' + W.bpProdotto.name() + '</b>' + (W.bpProdotto.sub() ? '<small>' + W.bpProdotto.sub() + '</small>' : '') + '</div>';
-  h += '<div class="v"><span><bdi>' + E(String(m && (m.getAttribute('data-base') || m.textContent) || '').split(' · ')[0]) + '</bdi></span>' + (v ? '<span role="button" tabindex="0" data-tl2="ver" class="' + (old ? 'up' : '') + '"><bdi>' + E(v.textContent.trim()) + '</bdi> ' + (old ? '⬆️ ' + L('Aggiorna', 'حدّث') : '✓') + '</span>' : '') + '</div>';
+  h += '<div class="f">' + (ch ? '<span role="button" tabindex="0" data-tl2="chm">' + L('Prova', 'جرّب الصوت') + '</span>' : '') + (vis(lo) ? '<span role="button" tabindex="0" data-tl2="usr">' + L('Cambia utente', 'غيّر المستخدم') + '</span>' : '') + (vis(ex) ? '<span role="button" tabindex="0" class="x" data-tl2="exi">' + L('Esci', 'خروج') + '</span>' : '') + '</div>';
+  /* b38.564: كارت واحد: المحل والحساب، وتحتهم اسم البرنامج وتوقيع صاحبه */
+  var sn = '', lg = '', ap = null; try{ sn = String(TemplateConfig.get('restaurant.name', '') || ''); lg = String(TemplateConfig.get('restaurant.logoUrl', '') || ''); }catch(e){} try{ ap = W.bpApp && bpApp.info; if(W.bpApp && !ap && !p.__ai && bpApp.v >= 106){ p.__ai = 1; bpApp.send({t: 'info'}); } }catch(e){}
+  h += '<div class="id"><div class="v">' + (lg ? '<img alt="" src="' + E(lg) + '">' : '') + '<span class="sh"><b><bdi>' + E(sn) + '</bdi></b><small><bdi>' + E(String(m && (m.getAttribute('data-base') || m.textContent) || '').split(' · ')[0]) + '</bdi></small></span>' + (v ? '<span role="button" tabindex="0" data-tl2="ver" class="' + (old ? 'up' : '') + '"><bdi>' + E(v.textContent.trim()) + '</bdi> ' + (old ? '⬆️ ' + L('Aggiorna', 'حدّث') : '✓') + '</span>' : '') + '</div>';
+  h += '<div class="fz"><i>🔥</i><b>' + W.bpProdotto.name() + '</b>' + (W.bpProdotto.sub() ? '<small>' + W.bpProdotto.sub() + '</small>' : '') + '<em>' + L('Ideato e realizzato da', 'فكرة وتنفيذ') + ' <bdi>' + E(W.bpProdotto.own) + '</bdi>' + (ap && ap.mail ? ' · <bdi>' + E(ap.mail) + '</bdi>' : '') + '</em></div></div>';
   var dr = L('ltr', 'rtl'); if(p.dir !== dr) p.dir = dr; if(p.__h !== h){ p.__h = h; p.innerHTML = h; }
+  /* الصفحة كلها في شاشة واحدة: الارتفاع = من مكان اللوحة لآخر الشاشة، والصفوف بتتقسم عليه */
+  var ng = p.querySelectorAll('.g>[data-tl2]').length, y = Math.max(0, Math.round(p.getBoundingClientRect().top + (W.scrollY || 0))), hh = y + '|' + W.innerHeight + '|' + ng;
+  if(y < 200 && p.__y !== hh){ p.__y = hh; p.style.setProperty('--ty', y + 'px'); p.style.setProperty('--n3', Math.ceil(ng / 3)); p.style.setProperty('--n6', Math.ceil(ng / 6)); }
  }
  function shut(){ var c = id('bpCollapseBtn'); if(c && open()) c.click(); }
  function tap(e){
