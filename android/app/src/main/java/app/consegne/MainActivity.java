@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
   private View full;
   private WebChromeClient.CustomViewCallback fullCb;
   private boolean keep = false;
+  private String go; /* tasto del widget da aprire appena il gestionale è pronto */
 
   /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
   static class Page extends WebView {
@@ -93,8 +94,13 @@ public class MainActivity extends Activity {
       @Override public void onDone(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'end')"); }
       @Override public void onError(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); }
     });
-    page();
+    wants(getIntent()); page();
   }
+
+  /** Solo chiavi conosciute: la pagina decide poi con i permessi della persona. */
+  private void wants(Intent i) { String k = i == null ? null : i.getStringExtra("go"); if (k != null && Widget.find(k) >= 0) { go = k; i.removeExtra("go"); } }
+  private void goNow() { if (go == null || web == null) return; String k = go; web.evaluateJavascript("window.__bpGo?(__bpGo('" + k + "'),1):0", x -> { if ("1".equals(x) && k.equals(go)) go = null; }); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); goNow(); }
 
   @SuppressLint("SetJavaScriptEnabled")
   private void page() {
@@ -178,6 +184,8 @@ public class MainActivity extends Activity {
         case "paper": paper(o); break;
         case "kiosk": TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) kioskOn(); else if (o.optBoolean("pin")) kioskOff(this::newPin); else kioskOff(null); break;
         case "info": info(); break;
+        case "widget": Widget.stat(getApplicationContext(), o); break;
+        case "goready": goNow(); break;
         case "exit": if (!kiosk()) moveTaskToBack(true); break;
         case "ask": ask(o.optString("what")); break;
         default: break;

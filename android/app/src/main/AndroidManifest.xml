@@ -38,6 +38,19 @@
     </activity>
     <activity android:name=".OvenActivity" android:exported="false" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:showOnLockScreen="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
     <receiver android:name=".Oven" android:exported="false"/>
+    <receiver android:name=".Widget" android:exported="false" android:label="@string/w_grid">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_grid"/>
+    </receiver>
+    <receiver android:name=".Widget$One" android:exported="false" android:label="@string/w_one">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_one"/>
+    </receiver>
+    <receiver android:name=".Widget$Car" android:exported="false" android:label="@string/w_car">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_car"/>
+    </receiver>
+    <activity android:name=".WidgetConfig" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter></activity>
     <service android:name=".TrackService" android:exported="false" android:foregroundServiceType="location" android:stopWithTask="false"/>
     <service android:name=".AlertService" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="false">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Avvisi dei nuovi ordini del ristorante con lo schermo spento"/>
