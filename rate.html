@@ -43,6 +43,9 @@ textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:1
 @media(prefers-color-scheme:dark){:root{--bg:#1d1510;--card:#2a2019;--ink:#fbf1e2;--mut:#cbb698;--line:#4a3a2c;--soft:#3a2c21;--red:#e0584a}.ss button{color:#574534}.fc .on{color:#24170c}textarea{background:#1d1510}.th{background:#1d3d2a;color:#cdeed7}.th.lo{background:#4a2c12;color:#ffdcb8}.np .on{background:#fbf1e2;color:#24170c}.sv span{background:#fbf1e2;color:#24170c}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .q .mt{font-weight:650;opacity:.7;font-size:.86em;display:block}
+/* b38.562: copertina e reparti con foto */
+.cv{padding-top:0;overflow:hidden}.hi{margin:0 -18px;padding:92px 18px 14px;color:#fff;background:linear-gradient(0deg,rgba(20,9,2,.9),rgba(20,9,2,.35) 55%,rgba(20,9,2,.05)),url(img/wg/oven.webp) center/cover #2a1a0f}.hi h1,.hi p{color:#fff;margin:0;text-shadow:0 1px 6px rgba(0,0,0,.7)}.hi p{font-size:16px;font-weight:650;margin-top:4px}
+.fc b{font-size:12.5px;letter-spacing:-.2px}.sc .im{width:84px;height:84px;border-radius:22px;background:#2a1a0f}
 </style>
 </head>
 <body><main class="w"><div class="br"><img src="config/brand/logo.png" alt="" onerror="this.remove()"><span data-tpl="restaurant.name"></span></div><div id="c"><div class="card"><p class="mut">Caricamento…</p></div></div><div class="ft">🔒 Il tuo voto arriva direttamente a noi</div></main><div class="sv" role="status" aria-live="polite"><span id="sv"></span></div>
@@ -56,17 +59,17 @@ var Q=new URLSearchParams(location.search),token=Q.get('t')||'',C=document.getEl
 var name='',L=[],cur=null,v2=false,more=false,canPhoto=false,probed=false,tm=0,saving=null;
 /* reparto: [chiave, icona, titolo, foto, cosa è piaciuto, cosa no, prefissi dei motivi di reclamo] */
 var S=[
- ['pizza','🍕','Pizza','img/cc-pizza.jpg',['Impasto','Condimento','Ben cotta','Bella calda'],['Fredda','Cruda o molle','Bruciata','Poco condita'],/^(pizza_|cold$|burnt_raw$)/],
- ['maxi','👨‍👩‍👧','Pizza Maxi','img/cc-pizza.jpg',['Grande davvero','Condimento','Ben cotta','Bella calda'],['Fredda','Cruda o molle','Bruciata','Poco condita'],/^(pizza_|cold$|burnt_raw$)/],
- ['calzoni','🥟','Calzoni','',['Ripieno','Ben cotto','Bello caldo'],['Freddo','Crudo o molle','Poco ripieno'],/^pizza_(impasto|fondo|bordo|ingr|altro|tiepida)/],
- ['kebab','🥙','Kebab, panini e piadine','img/cc-kebab.jpg',['Carne','Pane','Salse','Verdure fresche'],['Freddo','Poca carne','Carne secca','Salsa sbagliata'],/^(kebab_|panino_|piadina_)/],
- ['fritti','🍟','Patatine e fritti','img/cc-fritti.jpg',['Croccanti','Caldi','Porzione'],['Freddi','Mollicci','Troppo unti','Pochi'],/^fritti_/],
- ['dolci','🍰','Dolci','',['Buoni','Freschi','Porzione'],['Non freschi','Troppo dolci'],null],
- ['bibite','🥤','Bibite','',['Fresche','Scelta'],['Calde','Sbagliate','Mancanti'],/^missing_item$/],
- ['consegna','🛵','Consegna e confezione','img/cc-box.jpg',['Puntuale','Rider gentile','Ben confezionato','Arrivato caldo'],['In ritardo','Cartone rovinato','Mancava qualcosa'],/^(late$|box_|damaged_box$|missing_item$|wrong_order$)/],
- ['servizio','😊','Servizio al banco','',['Gentili','Veloci','Accoglienti'],['Attesa lunga','Poco gentili','Ordine sbagliato'],/^(misunderstanding$|wrong_order$)/],
- ['menu','📱','Menu e ordine','',['Chiaro','Facile da usare'],['Confuso','Mancavano piatti'],null],
- ['prezzo','💶','Prezzo','',['Giusto','Conveniente'],['Un po’ caro'],null]
+ ['pizza','🍕','Pizza','img/tl/pizza.webp',['Impasto','Condimento','Ben cotta','Bella calda'],['Fredda','Cruda o molle','Bruciata','Poco condita'],/^(pizza_|cold$|burnt_raw$)/],
+ ['maxi','👨‍👩‍👧','Pizza Maxi','img/tl/marg.webp',['Grande davvero','Condimento','Ben cotta','Bella calda'],['Fredda','Cruda o molle','Bruciata','Poco condita'],/^(pizza_|cold$|burnt_raw$)/],
+ ['calzoni','🥟','Calzoni','img/tl/calz.webp',['Ripieno','Ben cotto','Bello caldo'],['Freddo','Crudo o molle','Poco ripieno'],/^pizza_(impasto|fondo|bordo|ingr|altro|tiepida)/],
+ ['kebab','🥙','Kebab, panini e piadine','img/tl/panino.webp',['Carne','Pane','Salse','Verdure fresche'],['Freddo','Poca carne','Carne secca','Salsa sbagliata'],/^(kebab_|panino_|piadina_)/],
+ ['fritti','🍟','Patatine e fritti','img/tl/fries.webp',['Croccanti','Caldi','Porzione'],['Freddi','Mollicci','Troppo unti','Pochi'],/^fritti_/],
+ ['dolci','🍰','Dolci','img/tl/tira.webp',['Buoni','Freschi','Porzione'],['Non freschi','Troppo dolci'],null],
+ ['bibite','🥤','Bibite','img/tl/cola.webp',['Fresche','Scelta'],['Calde','Sbagliate','Mancanti'],/^missing_item$/],
+ ['consegna','🛵','Consegna e confezione','img/tl/scooter.webp',['Puntuale','Rider gentile','Ben confezionato','Arrivato caldo'],['In ritardo','Cartone rovinato','Mancava qualcosa'],/^(late$|box_|damaged_box$|missing_item$|wrong_order$)/],
+ ['servizio','😊','Servizio al banco','img/tl/bell.webp',['Gentili','Veloci','Accoglienti'],['Attesa lunga','Poco gentili','Ordine sbagliato'],/^(misunderstanding$|wrong_order$)/],
+ ['menu','📱','Menu e ordine','img/tl/phone.webp',['Chiaro','Facile da usare'],['Confuso','Mancavano piatti'],null],
+ ['prezzo','💶','Prezzo','img/tl/money.webp',['Giusto','Conveniente'],['Un po’ caro'],null]
 ];
 var F=[['😞','Male'],['😕','Insomma'],['😐','Ok'],['😊','Bene'],['😍','Top!']];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
@@ -113,7 +116,7 @@ function draw(){
   document.body.dataset.r=cur.r||'';
   var h='';
   if(L.length>1)h+='<div class="od" role="tablist" aria-label="I tuoi ordini">'+L.map(function(o,i){return'<button type="button" role="tab" aria-selected="'+(o===cur)+'" data-o="'+i+'" class="'+(o===cur?'on':'')+'"><b>'+when(o.at)+(o.r?' · '+o.r+'★':'')+'</b><small>'+esc(names(o)||'Ordine')+'</small></button>'}).join('')+'</div>';
-  h+='<div class="card in"><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Tocca una faccina. Si salva da solo.</p>'+(L.length<2&&names(cur)?'<p class="its" style="margin:10px 0 0">'+esc(names(cur))+'</p>':'')+'<div class="fc'+(cur.r?' sel':'')+'" id="fc">'+F.map(function(f,i){return'<button type="button" data-r="'+(i+1)+'" class="'+(cur.r===i+1?'on':'')+'" aria-label="'+f[1]+'" aria-pressed="'+(cur.r===i+1)+'"><span>'+f[0]+'</span><b>'+f[1]+'</b></button>'}).join('')+'</div><div id="th">'+thanks()+'</div></div><div id="rest">'+(cur.r||cur.prob?rest():(can()?'<button type="button" class="mo" data-a="prob">⚠️ Ho avuto un problema con l’ordine</button>':''))+'</div>';
+  h+='<div class="card in cv"><div class="hi"><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p>Tocca una faccina. Si salva da solo.</p></div>'+(L.length<2&&names(cur)?'<p class="its" style="margin:10px 0 0">'+esc(names(cur))+'</p>':'')+'<div class="fc'+(cur.r?' sel':'')+'" id="fc">'+F.map(function(f,i){return'<button type="button" data-r="'+(i+1)+'" class="'+(cur.r===i+1?'on':'')+'" aria-label="'+f[1]+'" aria-pressed="'+(cur.r===i+1)+'"><span>'+f[0]+'</span><b>'+f[1]+'</b></button>'}).join('')+'</div><div id="th">'+thanks()+'</div></div><div id="rest">'+(cur.r||cur.prob?rest():(can()?'<button type="button" class="mo" data-a="prob">⚠️ Ho avuto un problema con l’ordine</button>':''))+'</div>';
   C.innerHTML=h;ph();
 }
 function rest(){

@@ -547,7 +547,7 @@ body.sc{padding:1.8vh 1.2vw}body.sc .last b{font-size:calc(17vh * var(--z))}body
   try{ var c = await sb.rpc('bp_sala_cfg'); if(!c.error && c.data){ RAWC = c.data; clock(); } }catch(e){} eta().then(look);
   if(!MENU.length && !kitchen){ try{ var r = await sb.rpc('get_online_menu'); if(r.data && r.data.menu) MENU = r.data.menu; }catch(e){} }
  }
- if(!kitchen){ var ps = document.createElement('script'); ps.src = 'img/foto-menu.js?v=b38.83'; document.body.appendChild(ps); }
+ if(!kitchen){ var ps = document.createElement('script'); ps.src = 'img/foto-menu.js?v=b38.562'; document.body.appendChild(ps); }
  slow(); setInterval(slow, 15000); if(!kitchen){ setTimeout(next, 8000); setInterval(ticker, 3000); setInterval(music, 3000); }
 })();
 </script>

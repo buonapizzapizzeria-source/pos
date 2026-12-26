@@ -366,6 +366,10 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 #swp{padding-right:66px;scroll-margin-top:10px}#sadd{white-space:nowrap;padding:12px 8px}#cele{width:max-content}#sq:focus-visible{outline:0!important}
 #list .pt-st button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1c6fd0;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* b38.562: categorie con foto */
+.chips button .cph{display:block;flex:none;width:42px;height:42px;border-radius:12px;background:#2a1a0f center/cover}.chips button:has(.cph){padding:3px 14px 3px 4px;min-height:48px;gap:9px}.catall{height:48px}
+.hero{background:linear-gradient(90deg,#a3201599,#a3201566 45%,#8e1a1233),linear-gradient(90deg,#b3261b 20%,#b3261b00 85%),url(img/wg/oven.webp) right 38%/auto 330% no-repeat #b3261b;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+#catGrid .cph{display:block;flex:none;width:58px;height:58px;border-radius:14px;margin:0;background:#2a1a0f center/cover}#catGrid button:has(.cph){display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:5px 10px 5px 5px;min-height:70px;text-align:left}
 </style>
 </head>
 <body>
@@ -431,6 +435,7 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\
 function rank(c){var s=String(c||'').toLowerCase();
   var R=[/pizz/,/calzon/,/panin|kebab|burger/,/piadin/,/^\s*men[uù]/,/fritt|antipast|patatin/,/insalat/,/dolc|dessert/,/bibit|bevand|drink|birra|vin/],rk=[0,1,2,3,4,5,6,8,9];
   for(var i=0;i<R.length;i++){if(R[i].test(s))return rk[i]}return 7}
+function cfo(c){return /burger/i.test(c)?'burger':/bustin|sals/i.test(c)?'sauce':/snack/i.test(c)?'rings':/vaschet|box/i.test(c)?'box':['pizza','calz','panino','piad','combo','fries','salad','table2','tira','cola'][rank(c)]||'table2'}
 function cico(c){return ["🍕","🥟","🥙","🫓","🍱","🍟","🥗","🍽️","🍰","🥤"][rank(c)]||"🍽️"}
 /* foto prodotti (img/foto-menu.js, copiate dal programma principale; se il menu ha image_url si usa quello) */
 function pname(p){return String(p.name||'').toLowerCase().replace(/\s+/g,' ').trim()}
@@ -521,8 +526,8 @@ async function loadAlg(){try{var r=await sb.from('extras_config').select('data')
 async function loadNotes(){loadAlg();try{var r=await sb.from('extras_config').select('data').eq('id',4).maybeSingle();var d=r&&r.data&&r.data.data;if(d&&d.notes){var j=JSON.stringify(d.notes);if(j!==_nj){_nj=j;NOTES=d.notes;return true}}}catch(_){}return false}
 function buildCats(){var seen=[];M.menu.forEach(function(p){var c=p.category||'Altro';if(seen.indexOf(c)<0)seen.push(c)});
   CATS=seen.slice().sort(function(a,b){return rank(a)-rank(b)||String(a).localeCompare(String(b),'it')});
-  var hhChip=(canOrder&&TPL.feature('splitPizza')&&M.menu.filter(hhOkP).length>1)?'<button data-c="__hh" class="hhc"><span>🍕</span>Metà e metà</button>':'';
-  $('chips').innerHTML=hhChip+CATS.map(function(c){return '<button data-c="'+esc(c)+'"><span>'+cico(c)+'</span>'+esc(c)+'</button>'}).join('')}
+  var hhChip=(canOrder&&TPL.feature('splitPizza')&&M.menu.filter(hhOkP).length>1)?'<button data-c="__hh" class="hhc"><span class="cph" style="background-image:url(img/tl/half.webp)"></span>Metà e metà</button>':'';
+  $('chips').innerHTML=hhChip+CATS.map(function(c){return '<button data-c="'+esc(c)+'"><span class="cph" style="background-image:url(img/tl/'+cfo(c)+'.webp)"></span>'+esc(c)+'</button>'}).join('')}
 function sigOf(rem,add,nt){return rem.slice().sort().join(',')+'#'+add.slice().sort().join(',')+'~'+(nt||[]).slice().sort().join(',')}
 
 function menuSig(){return JSON.stringify([M.menu,M.extras,M.fee,M.free_from,NOTES])}
@@ -1706,7 +1711,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
  mount();
 })();
 </script>
-<script async src="img/foto-menu.js?v=b38.453"></script>
+<script async src="img/foto-menu.js?v=b38.562"></script>
 <script async src="img/foto-extra.js?v=b38.305"></script>
 <script src="img/sug-photos.js?v=b38.306"></script>
 <script>/* b38.357: tasto «indietro» del telefono = chiude la finestra aperta (riepilogo, personalizzazione, guida, prenotazione) invece di uscire dalla pagina */
