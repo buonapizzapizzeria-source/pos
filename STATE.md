@@ -5,8 +5,8 @@
 ## الحالة الحالية (`main`)
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-22-b38.547` (الصوت: «senza peperoni» ما بتشيلش حاجة غيرها، و«piccante a parte» في وضع الزبون والمكالمات، واللايف بيقفل الجملة أسرع) |
-| الكاش | `sw.js` = `bp-pos-v834` · `sw-order.js` = `bp-order-v570` (صور: `bpimg-v1`) |
+| البيلد | `voice-v2026-12-22-b38.548` (وضع الزبون أسرع (بيبعت الكلام مكتوب بدل الصوت)، والكارت مقفول على الجنب، و«margherita bianca» = من غير بومودورو) |
+| الكاش | `sw.js` = `bp-pos-v835` · `sw-order.js` = `bp-order-v571` (صور: `bpimg-v1`) |
 | نسخة الرجوع المعتمدة القديمة | b38.15 (`3e6e701`) |
 | المصدر | GitHub `buonapizzapizzeria-source/pos` (**عام**) |
 | القاعدة | Supabase `jfgizazsjjgzyhqfngnl` |

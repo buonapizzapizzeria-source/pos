@@ -205,6 +205,17 @@ function gemLearnIng(orig, fin, learned){
  if(!(gemLev(a, b) / Math.max(a.length, b.length) <= 0.5 || a.includes(b) || b.includes(a))) return;
  if(gemAliasSet(o[0], 'ing:' + f[0])) learned.push('«' + o[0] + '» → ' + f[0]);
 }
+/* b38.548: اسم متعلَّم كله مكوّنات («salame piccante» = Diavola، «ricotta e spinaci» = Margherita).
+   بيرجّع null لو مش كله مكوّنات، وإلا المكوّنات اللي الصنف مش بيشملها (لو فيه = التعويض بيضيّعها) */
+function gemAliasIng(k, p){
+ try{
+  const kn = getAllKnownIngredients(), nw = s => ingNorm(s).split(/[^a-z]+/).filter(w => w.length > 3).map(bpWStem), all = {}; kn.forEach(g => nw(g).forEach(w => { all[w] = 1; }));
+  const ks = nw(k); if(!ks.length || !ks.every(w => all[w])) return null; const has = nw((p && p.name || '') + ' ' + (p && p.description || '')), mis = ks.filter(w => has.indexOf(w) < 0);
+  return ingUnique(mis.map(w => kn.filter(g => nw(g)[0] === w && nw(g).length === 1)[0] || kn.filter(g => nw(g).indexOf(w) >= 0)[0]).filter(Boolean));
+ }catch(e){ return null; }
+}
+/* «Ricotta e Spinaci» من الذكاء ← Margherita + Ricotta + Spinaci (كانت بتبقى Margherita سادة) */
+window.bpAliasFix = function(d){ try{ const A = gemAliasLoad(), mn = getActiveMenu(); (d && d.items || []).forEach(i => { if(!i || i.gusti) return; const id = A[gemNorm(i.name || '')], p = id != null && mn.find(x => String(x.id) === String(id)); if(!p) return; const m = gemAliasIng(i.name, p); if(m && m.length){ i.name = p.name; i.added = (i.added || []).concat(m.filter(g => !(i.added || []).some(a => ingNorm(a) === ingNorm(g)))); } }); }catch(e){} return d; };
 /* sostituisce nel testo parlato i nomi appresi con il nome vero (prodotto o ingrediente): ogni lettore locale poi lo capisce */
 function gemAliasRewrite(text){
  try{
@@ -213,13 +224,13 @@ function gemAliasRewrite(text){
   if(typeof bpFeat === 'function' && !bpFeat('aliases')) return t0;
   const ents = gemAliasEntries();
   if(!ents.length) return t0;
-  const menu = getActiveMenu(), map = {}; let maxW = 1;
+  const menu = getActiveMenu(), map = {}, ingK = {}; let maxW = 1;
   ents.forEach(e => {
    const ws = e.k.split(' ').filter(Boolean);
    if(!ws.some(w => w.length >= 3 && !GEM_STOP.has(w))) return; // mai chiavi fatte solo di parole generiche
    let canon;
    if(e.p.indexOf('ing:') === 0 || e.p.indexOf('txt:') === 0) canon = e.p.slice(4);
-   else { const pr = menu.find(x => String(x.id) === e.p); if(!pr) return; canon = pr.name; }
+   else { const pr = menu.find(x => String(x.id) === e.p); if(!pr) return; canon = pr.name; const mi = gemAliasIng(e.k, pr); if(mi){ if(mi.length) return; ingK[e.k] = 1; } }
    if(gemNorm(canon) === e.k) return;
    try{ if(typeof bpProdKey === 'function'){ const __k = bpProdKey(e.k); if(menu.some(x => bpProdKey(x.name) === __k && gemNorm(x.name) !== gemNorm(canon))) return; } }catch(_e){} /* b38.8: il nome di un prodotto vero vince sul nome appreso */
    map[e.k] = canon; if(ws.length > maxW) maxW = ws.length;
@@ -234,6 +245,7 @@ function gemAliasRewrite(text){
     const win = toks.slice(i, i + len);
     if(win.some(x => !x.n || x.n.indexOf(' ') >= 0)) continue;
     const key = win.map(x => x.n).join(' ');
+    if(ingK[key] && i && /^(?:senza|con|piu|extra|aggiungi|aggiunta|doppi[oaei]?|poc[oahie]+|togli|niente|no|di|col)$/.test(toks[i - 1].n)) continue; /* b38.548 */
     if(map[key]) hit = { len, canon: map[key] };
    }
    if(hit){ out += t0.slice(pos, toks[i].s) + hit.canon; pos = toks[i + hit.len - 1].e; i += hit.len; }
