@@ -139,7 +139,12 @@
  /* b38.551 · الوضع السهل: أوردر واحد على الشاشة، والتجهيز والتشيك سؤال بسؤال. على الجهاز ده بس (bp_bk_ez) */
  function ez(){ return ls('bp_bk_ez') === '1'; }
  function k0(){ return Math.max(.7, Math.min(1.6, parseFloat(ls('bp_bk_fs')) || 1)); }
- function fit(box, el, w, max, min, ex){ var W = box.clientWidth - 20, Hh = box.clientHeight - 10 - (ex || 0), f, k = k0(); for(f = max; f > min; f -= .1){ if(w * f * k > W && f > 1.05) continue; el.style.setProperty('--f', (f * k).toFixed(2)); el.style.columnCount = String(Math.max(1, Math.min(el.__n || 9, Math.floor(W / (w * f * k))))); if(el.scrollHeight <= Hh) return true; } el.style.setProperty('--f', (min * k).toFixed(2)); el.style.columnCount = String(Math.max(1, Math.floor(W / (w * min * k)))); return el.scrollHeight <= Hh; }
+ function fit(box, el, w, max, min, ex, q){ var W = box.clientWidth - 20, Hh = box.clientHeight - 10 - (ex || 0), f, k = k0(), F = [], lo, hi, mid, best = -1;
+  /* b38.569: كان بيجرّب 12 مقاس واحد واحد لكل محاولة. دلوقتي: لو أصغر مقاس مش سايع يطلع على طول، وإلا بحث بالنص (4 تجارب) */
+  el.style.setProperty('--f', (min * k).toFixed(2)); el.style.columnCount = String(Math.max(1, Math.floor(W / (w * min * k)))); if(el.scrollHeight > Hh) return false; if(q) return true;
+  function tr(f){ el.style.setProperty('--f', (f * k).toFixed(2)); el.style.columnCount = String(Math.max(1, Math.min(el.__n || 9, Math.floor(W / (w * f * k))))); return el.scrollHeight <= Hh; }
+  for(f = max; f > min; f -= .1) if(!(w * f * k > W && f > 1.05)) F.push(f); lo = 0; hi = F.length - 1; while(lo <= hi){ mid = (lo + hi) >> 1; if(tr(F[mid])){ best = mid; hi = mid - 1; } else lo = mid + 1; }
+  if(best >= 0) tr(F[best]); else { el.style.setProperty('--f', (min * k).toFixed(2)); el.style.columnCount = String(Math.max(1, Math.floor(W / (w * min * k)))); } return true; }
  var ezSaid = '';
  function paint(){
   if(!bk) return; var all = list(), top = bk.querySelector('.bk-top'), so = solo();
@@ -155,8 +160,8 @@
   if(!a.length){ var RD = ''; try{ RD = window.bpRadar ? bpRadar.big(stn) : ''; }catch(e){ console.warn('[radar]', e); }
    G.innerHTML = '<div class="' + (RD ? 'bk-rdw' : 'bk-em') + '">' + (RD ? '<div class="rd-now">✓ ' + L('Adesso niente da fare: ecco cosa arriva', 'مفيش حاجة تتعمل دلوقتي، ده اللي جاي') + '</div>' + RD : '<i>' + (stn === 'pizza' ? '🍕' : '🥙') + '</i><b>' + L('Tutto fatto!', 'كله خلص!') + '</b><small>' + L('I nuovi ordini arrivano qui da soli', 'الأوردرات الجديدة هتظهر هنا لوحدها') + '</small>') + (ez() && window.bpDomande ? '<button type="button" class="bk-ezq" data-b="dmd">🙋 ' + L('Prepariamo, una cosa alla volta', 'نجهّز الحاجة، واحدة واحدة') + '</button>' : window.bpCheck ? '<button type="button" class="bk-cb" data-b="chk">📋 ' + (stn === 'pizza' ? L('Impasto e controllo della roba', 'العجين وتشيك الحاجة') : L('Controllo della roba', 'تشيك الحاجة')) + '</button>' : '') + '</div>'; G.style.columnCount = '1'; }
   else {
-   var ph = innerWidth < 620, mn = ph ? .95 : .9, n = a.length; function put(m){ G.__n = m; G.innerHTML = a.slice(0, m).map(card).join(''); M.innerHTML = a.slice(m).map(mini).join(''); return fit(B, G, 290, 2, mn, m < a.length ? M.offsetHeight + 4 : 0); }
-   if(!put(n) && !sel && n > 2){ var lo = 1, hi = n - 1; while(lo < hi){ var mid = Math.ceil((lo + hi) / 2); if(put(mid)) lo = mid; else hi = mid - 1; } put(Math.max(lo, 1)); }
+   var ph = innerWidth < 620, mn = ph ? .95 : .9, n = a.length, CC = a.map(card); var MM = a.map(mini), cs9 = null; function put(m, q){ if(!cs9){ G.innerHTML = CC.join(''); cs9 = [].slice.call(G.children); if(cs9.length !== n) cs9 = 0; } G.__n = m; if(cs9) cs9.forEach(function(c, i){ if(i < m){ if(!c.isConnected) G.appendChild(c); } else if(c.isConnected) c.remove(); }); else G.innerHTML = CC.slice(0, m).join(''); M.innerHTML = MM.slice(m).join(''); return fit(B, G, 290, 2, mn, m < a.length ? M.offsetHeight + 4 : 0, q); }
+   if(!put(n) && !sel && n > 2){ /* b38.569: تقدير من الارتفاع، وبعده خطوة أو اتنين، بدل ما نرسم الكروت كلها 6 مرات */ var g = Math.max(1, Math.min(n - 1, Math.floor(n * B.clientHeight / Math.max(1, G.scrollHeight)))); if(put(g, 1)){ while(g < n - 1 && put(g + 1, 1)) g++; } else while(g > 1 && !put(--g, 1)); put(g); }
   }
   B.scrollTop = sc; if(ez()){ if(!all.length){ var F0 = bk.querySelector('.bk-fo'); if(F0) F0.remove(); foc = null; } else if(!foc || !all.some(function(A){ return A.id === foc; })){ foc = all[0].id; if(ls('bp_bk_voice') === '1' && !dlg && foc !== ezSaid){ var fz = foc; setTimeout(function(){ if(foc === fz) say(fz); }, 400); } ezSaid = foc; if(!all[0].ok && !dlg) setTimeout(function(){ var A = list()[0]; if(A && !A.ok && !dlg && bk) ask(A); }, 0); } try{ bpForno.strip(); }catch(e){} } if(foc) focus(true); sett(); try{ bpForno.strip(); }catch(e){}
  }

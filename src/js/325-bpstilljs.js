@@ -4,7 +4,7 @@
 try{(function(){
  if(window.__bpStill)return; window.__bpStill=1;
  var SEL='.order,.route-stop-item', anchors=[], release=0, touching=false, queued=0;
- function tab(){var a=['ordersTab','allTab'];for(var i=0;i<a.length;i++){var t=document.getElementById(a[i]);if(t&&!t.classList.contains('hidden')&&t.offsetHeight)return t}return null}
+ function tab(){var a=['ordersTab','allTab'];for(var i=document.documentElement.classList.contains('bp-tl')?1:0;i<a.length;i++){var t=document.getElementById(a[i]);if(t&&!t.classList.contains('hidden')&&t.offsetHeight)return t}return null}
  function keyOf(el){var h=el.querySelector('h3')||el,m=/#(\d+)/.exec(h.textContent||'');return m?(el.classList.contains('route-stop-item')?'r':'o')+m[1]:null}
  function scroller(el){var n=el.parentElement;while(n&&n!==document.body&&n!==document.documentElement){var o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+2)return n;n=n.parentElement}return null}
  function topLine(){var h=document.querySelector('header'),b=h?h.getBoundingClientRect().bottom:0;return Math.max(0,Math.min(b,innerHeight/2))+4}
