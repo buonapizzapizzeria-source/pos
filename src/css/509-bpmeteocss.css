@@ -1,0 +1,10 @@
+/* b38.557 · الجو (509) والويدجتس (510) */
+.bp-mt{margin:0 0 10px}
+html body .bp-mt .mt-b:not(#_){display:flex!important;align-items:center;gap:10px;width:100%!important;min-height:52px!important;margin:0!important;padding:6px 14px!important;border:1px solid #e6dccb!important;border-radius:16px!important;background:#fffaf1!important;color:#2b2119!important;box-shadow:none!important;text-align:start!important;font:600 15px/1.35 system-ui!important}
+html body .bp-mt .mt-b.w:not(#_){background:#e8f1fb!important;border-color:#b9d3ee!important}
+html body .bp-mt .mt-b.x:not(#_){background:#fdeceb!important;border-color:#f0b9b4!important;color:#7a1b12!important}
+.bp-mt .mt-b i{font-style:normal;font-size:26px}.bp-mt .mt-b b{font-size:22px;font-weight:800}.bp-mt .mt-b span{flex:1;min-width:0;overflow-wrap:anywhere}.bp-mt .mt-b em{font-style:normal;opacity:.6}
+.bp-mt .mt-h{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px}
+.bp-mt .mt-h div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fffaf1;border:1px solid #eee3d1;color:#2b2119}
+.bp-mt .mt-h i{font-style:normal;font-size:20px}.bp-mt .mt-h small{font-size:12px;color:#5f5040}.bp-mt p{margin:6px 2px 0;font-size:12px;color:#6d5a3a}.bp-mt p a{color:inherit}
+html.bp-dark .bp-mt .mt-b:not(#_),html.bp-dark .bp-mt .mt-h div{background:#221d18!important;border-color:#3b332a!important;color:#f3eadd!important}html.bp-dark .bp-mt .mt-b.x:not(#_){background:#3c1814!important;color:#ffd9d4!important}html.bp-dark .bp-mt .mt-h small,html.bp-dark .bp-mt p{color:#c9bba6}

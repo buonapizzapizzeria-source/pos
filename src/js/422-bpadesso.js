@@ -10,7 +10,7 @@
  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
  function bd(s){ return '<bdi>' + E(s) + '</bdi>'; }
  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
- function auto(){ return ls('bp_ad_auto') !== '0'; }
+ function auto(){ return ls('bp_ad_auto') === '1'; /* b38.557: أي كارت بيغطي الشغل بيبدأ مقفول، وهو يفتحه */ }
  function sumq(l){ return l.reduce(function(a, x){ return a + x.q; }, 0); }
  function G(){ return W.bpGruppo && bpGruppo.ui; }
 
@@ -87,7 +87,7 @@
  }
  function tap(e){
   var b = e.target.closest('[data-ad]'); e.stopPropagation(); if(!b){ if(e.target === el && open){ open = false; paint(); } return; } var a = b.getAttribute('data-ad'); try{ navigator.vibrate && navigator.vibrate(9); }catch(z){}
-  if(a === 'open') open = true; else if(a === 'x'){ open = false; try{ bpLettura.stop(); }catch(z){} } else if(a === 'ft'){ var g = BT[Number(b.getAttribute('data-i'))]; if(g){ if(g.t) bpForno.open(); else bpBanco.runT(g.l); } } else if(a === 'auto') ls('bp_ad_auto', auto() ? '0' : '1'); else if(a === 'say') return speak(); paint();
+  if(a === 'open') open = true; else if(a === 'x'){ open = false; try{ bpLettura.stop(); }catch(z){} } else if(a === 'ft'){ var g = BT[Number(b.getAttribute('data-i'))]; if(g){ if(g.t) bpForno.pop(g.t.id); else bpBanco.runT(g.l); } } else if(a === 'auto') ls('bp_ad_auto', auto() ? '0' : '1'); else if(a === 'say') return speak(); paint();
  }
  W.__bpBack && W.__bpBack.push(function(){ if(!open || !el || !el.isConnected || D.getElementById('bpOs')) return false; open = false; paint(); return true; });
  setInterval(function(){ if(D.hidden) return; try{ paint(); }catch(e){ console.warn('[adesso]', e); } }, 1000);
