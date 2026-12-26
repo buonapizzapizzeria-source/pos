@@ -88,8 +88,9 @@
   var pt=l.filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null; }).map(function(o){ return [Number(o.dest_lat),Number(o.dest_lng)]; }), G=pt.length?null:goalOf(d), k=pt.length?pt.join(';'):G?'g'+G.join(','):'', P=PATH[d.email]=PATH[d.email]||{}; if(!k){ P.ll=null; P.k=''; return; } /* b38.544: من غير توصيلات الخط بيكمّل لحد المحل أو الوجهة */
   var off=P.ll&&P.k===k?offLine(P.ll,[d.lat,d.lng]):1e9;
   if(P.busy||Date.now()-(P.t||0)<(off>45?4000:12000)||(off<=45&&P.from&&mdist(P.from,[d.lat,d.lng])<250)) return; /* طلع برّه الخط = خط جديد من مكانه على طول */ if(P.k!==k) P.ll=null; P.busy=1; P.t=Date.now();
-  try{ var sh=bpShopInfo(), CC=[[d.lat,d.lng]].concat(G?[G]:pt.concat(sh?[sh.ll]:[])), C=CC.map(function(p){ return p[1]+','+p[0]; }).join(';'), U='https://router.project-osrm.org/route/v1/driving/'+C+'?overview=full&geometries=geojson', hh=d.heading!=null&&d.speed>1.5?'&bearings='+Math.round((d.heading%360+360)%360)+',70'+CC.slice(1).map(function(){ return '%3B'; }).join(''):'', j=await (await fetch(U+hh)).json(), r=j&&j.routes&&j.routes[0]; if(!r&&hh){ j=await (await fetch(U)).json(); r=j&&j.routes&&j.routes[0]; } if(r){ P.ll=r.geometry.coordinates.map(function(c){ return [c[1],c[0]]; }); P.k=k; P.from=[d.lat,d.lng]; send3d(); } }catch(e){} P.busy=0;
+  try{ var sh=bpShopInfo(), CC=[[d.lat,d.lng]].concat(G?[G]:pt.concat(sh?[sh.ll]:[])), G0=P.g, r=await bpStrade.route(CC,d.heading!=null&&d.speed>1.5?[d.heading,70]:null); if(r&&P.g===G0){ P.ll=r; P.k=k; P.from=[d.lat,d.lng]; send3d(); } }catch(e){} P.busy=0;
  }
+ window.bpPathReset=function(){ Object.keys(PATH).forEach(function(e){ PATH[e]={g:(PATH[e].g||0)+1}; }); Object.keys(markers).forEach(function(e){ markers[e]._rk=''; markers[e]._rAt=0; }); send3d(); }; /* b38.550 */
  function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; var LS9=list||lastList, f=foc(LS9), ST=[], rt=[]; LS9.forEach(function(d){ if(f&&f!==d.email) return; var g=giro(d.email,LS9.length); g.forEach(function(o,i){ if(o.dest_lat!=null&&o.dest_lng!=null) ST.push({id:String(o.id),ll:[Number(o.dest_lat),Number(o.dest_lng)],n:i+1,name:first(o),color:hue(d.email)}); }); if(f){ path(d,g); var P=PATH[d.email]; if(P&&P.ll) rt=P.ll; } }); if(BPMap3D.focused&&BPMap3D.focused()!==f) BPMap3D.focus(f);
   BPMap3D.update({stops:ST,route:rt,drivers:LS9.map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),sub:LS9.length>1&&f&&f!==d.email?'':state(d,giro(d.email,LS9.length)),color:LS9.length>1?hue(d.email):'',live:1,ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
  function toggle3d(){
@@ -592,9 +593,8 @@
   if(mk._rBusy||Date.now()-(mk._rAt||0)<4000||mdist([d.lat,d.lng],to)<25) return;
   mk._rBusy=1; mk._rAt=Date.now();
   try{
-   var b=mk._ang!=null&&d.speed>1.5?'&bearings='+Math.round((mk._ang%360+360)%360)+',60%3B':'';
-   var j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+d.lng+','+d.lat+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson'+b)).json(), r=j&&j.routes&&j.routes[0];
-   if(r&&mk._live){ mk._live.setRoute(r.geometry.coordinates.map(function(c){ return [c[1],c[0]]; })); mk._rk=k; }
+   var r=await bpStrade.route([[d.lat,d.lng],to],mk._ang!=null&&d.speed>1.5?[mk._ang,60]:null);
+   if(r&&mk._live){ mk._live.setRoute(r); mk._rk=k; }
   }catch(e){}
   mk._rBusy=0;
  }
