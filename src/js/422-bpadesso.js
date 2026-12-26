@@ -40,7 +40,7 @@
   var pz = stn === 'pizza', l = pz ? R.p : R.k.concat(R.keb), h = '', sg = by(R.alg, function(a){ return [a.t]; });
   sg.forEach(function(g){ h += warn('⚠️', bd(g.k), tags(g.l.map(function(a){ return a.x; }), 1), 'x'); });
   if(pz) h += warn('⚪', L('Bianca, senza pomodoro', 'بيانكا، من غير صلصة'), tags(l.filter(bianca), 1));
-  by(l, function(x){ return x.rem.filter(function(r){ return !/glutin|lattos/i.test(r) && !(pz && /^pomodoro$/i.test(r)); }); }).forEach(function(g){ h += warn('✕', L('Senza ', 'من غير ') + bd(g.k), tags(g.l)); });
+  by(l, function(x){ return x.solo ? [] : x.rem.filter(function(r){ return !/glutin|lattos/i.test(r) && !(pz && /^pomodoro$/i.test(r)); }); }).forEach(function(g){ h += warn('✕', L('Senza ', 'من غير ') + bd(g.k), tags(g.l)); });
   if(!pz) h += warn('🥩', L('Solo carne', 'لحمة بس'), tags(l.filter(function(x){ return x.solo; })));
   h += warn('📝', L('Note', 'ملاحظات'), R.notes.map(function(n){ return '<em>' + bd(n.t) + ' <small>' + bd(G().num(n.o)) + '</small></em>'; }).concat(l.filter(function(x){ return x.note.length; }).map(function(x){ return '<em>' + bd(x.t + ': ' + x.note.join(', ')) + ' <small>' + bd(G().num(x.o)) + '</small></em>'; })));
   return h ? '<section class="ad-w"><h3>' + L('Attenzione', 'خلي بالك') + '</h3>' + h + '</section>' : '';
@@ -75,7 +75,7 @@
   if(!v.t) open = false; el.hidden = !v.t; el.classList.toggle('o', open); bk.classList.toggle('ad-on', !!v.t && !open);
   var fresh = ids.filter(function(i){ return nw[i] && Date.now() - nw[i] < 20000; }).length, h = !v.t ? '' : !open ? pill(v) : '<div class="ad-x" role="dialog" aria-label="' + L('Da fare adesso', 'اللي يتعمل دلوقتي') + '"><header class="ad-h"><button type="button" data-ad="x" aria-label="' + L('Riduci', 'صغّر') + '">✕</button><div><b>' + L('Da fare adesso', 'اعمل دلوقتي') + '</b><span>' + ids.length + ' ' + L(ids.length === 1 ? 'ordine' : 'ordini', 'أوردر') + (function(n){ return n ? ' · 👨‍🍳 ' + n + ' ' + L('del gruppo', 'من الدفعة') : ''; })(ids.filter(function(i){ return W.bpGruppo && bpGruppo.has && bpGruppo.has(i); }).length) + (fresh && fresh < ids.length ? ' · <em>＋' + fresh + ' ' + L('nuovi', 'جديد') + '</em>' : '') + '</span></div><button type="button" data-ad="say" aria-label="' + L('Leggi', 'اقرا') + '">🔊</button></header><div class="ad-m"><div class="ad-g">' + v.n + '</div>' + v.w + '<div class="ad-c">' + v.b + '</div><button type="button" class="ad-a" data-ad="auto" aria-pressed="' + auto() + '"><i>' + (auto() ? '✓' : '') + '</i>' + L('Si apre da sola quando tocca a un ordine', 'تفتح لوحدها لما ييجي وقت أوردر') + '</button></div></div>';
   h = h.replace(/<header/g, '<div').replace(/<\/header>/g, '</div>');
-  if(h !== last){ var m = el.querySelector('.ad-m'), y = m ? m.scrollTop : 0; last = h; el.dir = L('ltr', 'rtl'); el.innerHTML = h; m = el.querySelector('.ad-m'); if(m) m.scrollTop = y; var hd = el.querySelector('.ad-h'); if(hd && W.bpForno){ var tb = D.createElement('div'); tb.className = 'bk-tm'; hd.after(tb); bpForno.strip(); } /* b38.532: التايمرات باينة هنا كمان */ }
+  if(h !== last){ var m = el.querySelector('.ad-m'), y = m ? m.scrollTop : 0; last = h; el.dir = L('ltr', 'rtl'); el.innerHTML = h; m = el.querySelector('.ad-m'); if(m) m.scrollTop = y; var hd = el.querySelector('.ad-m'); if(hd && W.bpForno){ var tb = D.createElement('div'); tb.className = 'bk-tm'; hd.after(tb); bpForno.strip(); } /* b38.532: التايمرات باينة هنا كمان */ }
  }
  /* نفس صوت «القراية» ولغتها: الأرقام الأول وبعدها خلي بالك */
  function speak(){

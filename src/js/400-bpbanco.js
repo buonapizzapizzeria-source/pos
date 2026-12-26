@@ -63,7 +63,7 @@
    if(pre.length) c.push(chip('pre', '🔥', L('PRIMA: ', 'قبل: ') + pre.join(', '))); if(post.length) c.push(chip('post', '🌿', L('DOPO: ', 'بعد: ') + post.map(function(m){ return r.add.map(up).indexOf(up(m)) >= 0 ? '➕' + up(m) : m; }).join(', ')));
    var tf = 0; if(x.kind === 'pz') try{ tf = krTopFries(i); }catch(e){} if(tf) c.push(chip('fr', '🍟', L('PATATINE SOPRA', 'بطاطس فوقها') + ' ×' + tf));
    r.notes.concat(r.other).forEach(function(m){ if(!/glutin|lattos/i.test(m)) c.push(chip('nt', '📝', String(m).replace(/^nota:\s*/i, ''))); });
-   ing = ki ? ki.ing.join(' · ') : r.base && r.base.length && !r.gusti ? r.base.join(' · ') : '';
+   ing = ki ? ki.ing.join(' · ') : r.base && r.base.length && !r.gusti ? r.base.join(' · ') : ''; if(ing && ing.toLowerCase().trim() === String(r.title || '').toLowerCase().trim()) ing = ''; /* نفس الاسم مرتين */
   }
   var tb = ''; return ('<div role="button" class="bk-l' + (x.d ? ' dn' : '') + '" data-b="ln" data-o="' + E(A.id) + '" data-k="' + E(x.k) + '"><em>' + n + '</em><span><b>' + t + (cp ? ' <span class="bk-cp">(' + cp + ')</span>' : '') + '</b>' + (c.length ? '<span class="bk-cs">' + c.join('') + '</span>' : '') + (ing && (ki || full || ls('bp_bk_ing') === '1') ? '<small class="bk-i">' + E(ing) + '</small>' : '') + '</span>' + (tb = tbtn(A, x)) + '<i class="bk-ck">✓</i></div>').replace('class="bk-l', 'class="bk-l' + (tb ? ' tb' : ''));
  }
@@ -150,7 +150,8 @@
   try{ window.bpRadar && bpRadar.paint(bk, stn, !!a.length); }catch(e){ console.warn('[radar]', e); } /* b38.496 */
   var tr = bk.querySelector('.bk-tr'); tr.innerHTML = (a.length ? tray(a) : '') + (window.bpScorte ? bpScorte.pill(stn) : ''); tr.classList.toggle('big', !!sel);
   try{ ovBar(); }catch(e){ console.warn('[forno] barra', e); }
-  var B = bk.querySelector('.bk-bd'), G = B.querySelector('.bk-gr'), M = B.querySelector('.bk-ms'), sc = B.scrollTop; M.innerHTML = '';
+  var B = bk.querySelector('.bk-bd'); try{ var sm = innerWidth < 620 || innerHeight < 500, rd = bk.querySelector('#bpRd'); if(sm !== (tr.parentNode === B)) sm ? B.appendChild(tr) : bk.insertBefore(tr, B); if(rd && sm !== (rd.parentNode === B)) sm ? B.appendChild(rd) : bk.querySelector('.bk-top').after(rd); }catch(e){} /* b38.560: على التليفون الأوردرات الأول، والملخص والرادار تحتهم */
+  var G = B.querySelector('.bk-gr'), M = B.querySelector('.bk-ms'), sc = B.scrollTop; M.innerHTML = '';
   if(!a.length){ var RD = ''; try{ RD = window.bpRadar ? bpRadar.big(stn) : ''; }catch(e){ console.warn('[radar]', e); }
    G.innerHTML = '<div class="' + (RD ? 'bk-rdw' : 'bk-em') + '">' + (RD ? '<div class="rd-now">✓ ' + L('Adesso niente da fare: ecco cosa arriva', 'مفيش حاجة تتعمل دلوقتي، ده اللي جاي') + '</div>' + RD : '<i>' + (stn === 'pizza' ? '🍕' : '🥙') + '</i><b>' + L('Tutto fatto!', 'كله خلص!') + '</b><small>' + L('I nuovi ordini arrivano qui da soli', 'الأوردرات الجديدة هتظهر هنا لوحدها') + '</small>') + (ez() && window.bpDomande ? '<button type="button" class="bk-ezq" data-b="dmd">🙋 ' + L('Prepariamo, una cosa alla volta', 'نجهّز الحاجة، واحدة واحدة') + '</button>' : window.bpCheck ? '<button type="button" class="bk-cb" data-b="chk">📋 ' + (stn === 'pizza' ? L('Impasto e controllo della roba', 'العجين وتشيك الحاجة') : L('Controllo della roba', 'تشيك الحاجة')) + '</button>' : '') + '</div>'; G.style.columnCount = '1'; }
   else {
