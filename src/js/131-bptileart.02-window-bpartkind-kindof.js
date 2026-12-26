@@ -125,6 +125,8 @@ E["salsiccia cipolla rossa"]=d_salscip;
 (function(){var N=window.__BPN||{};for(var k in N){var u=window.__BPI[N[k]];if(u)window.BP_EMB[k]=u;}})();
 /* b38.453: foto giusta della Siciliana (senza mozzarella: acciughe, olive, capperi) */
 window.BP_EMB['siciliana']=window.BP_EMB['pizza siciliana']='img/nv/siciliana.webp';
+/* b38.563: صور بمكوناتها الحقيقية؛ لازم هنا قبل EMBU */
+window.BP_EMB['bomba atomica']='img/pz-bomba.jpg';window.BP_EMB['nany']='img/pz-nany.jpg';window.BP_EMB['sama']='img/pz-sama.jpg';window.BP_EMB['calzopizza']='img/pz-calzopizza.jpg';
 var EMBU={};function embSrc(p){var n=String((p&&p.name)||"").toLowerCase().replace(/\s+/g," ").trim();if(EMBU[n])return EMBU[n];var u=window.BP_EMB[n];if(!u)return "";if(u.slice(0,5)!=="data:")return EMBU[n]=u;try{var b=atob(u.slice(u.indexOf(",")+1)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);EMBU[n]=URL.createObjectURL(new Blob([a],{type:"image/jpeg"}));}catch(e){EMBU[n]=u;}return EMBU[n];}
 function photoSrc(p){var c=CUS[String(p.id)];if(c)return c;c=embSrc(p);if(c)return c;if(okUrl(p.image_url)){if(URLC[p.image_url])return URLC[p.image_url];cacheUrl(p.image_url);return p.image_url;}return '';}
 /* ---- 3) البلاطة: الصورة تملا البلاطة ---- */
