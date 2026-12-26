@@ -52,7 +52,7 @@ import java.util.Set;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5, RQ_ALERT = 6, RQ_MIC = 7, RQ_OVEN = 8;
+  private static final int RQ_TRACK = 1, RQ_WEB = 2, RQ_FILE = 3, RQ_GEO = 4, RQ_BT = 5, RQ_ALERT = 6, RQ_MIC = 7, RQ_OVEN = 8, RQ_CALLS = 9;
   static volatile boolean front = false;
   private static WeakReference<MainActivity> self = new WeakReference<>(null);
   private final Handler h = new Handler(Looper.getMainLooper());
@@ -188,11 +188,39 @@ public class MainActivity extends Activity {
         case "goready": goNow(); break;
         case "meteo": Rain.setup(getApplicationContext(), o); break;
         case "wpin": if (!Live.pin(this, o.optString("w"))) js("window.__bpPinKo&&__bpPinKo()"); break;
+        case "calls": callsMsg(o); break;
         case "exit": if (!kiosk()) moveTaskToBack(true); break;
         case "ask": ask(o.optString("what")); break;
         default: break;
       }
     } catch (Exception ignored) { }
+  }
+
+  /* ---------- chiamate (1.8) ---------- */
+  static void calls() { MainActivity a = self.get(); if (a != null) a.callsInfo(); }
+  private void callsInfo() { Context c = getApplicationContext(); Calls.X.execute(() -> { try { js("window.__bpCalls&&__bpCalls(" + Calls.info(c) + ")"); } catch (Exception ignored) { } }); }
+  private void callsMsg(JSONObject o) {
+    Context c = getApplicationContext();
+    switch (o.optString("do")) {
+      case "set": TrackService.lang = o.optString("lang", "it"); Calls.set(c, o); callsInfo(); if (o.optBoolean("on")) callsPerm(); break;
+      case "perm": callsPerm(); break;
+      case "secret": callsSecret(); break;
+      case "test": Calls.test(c); break;
+      case "flush": Calls.X.execute(() -> { if (!Calls.flush(c)) Calls.later(c); calls(); }); break;
+      default: callsInfo();
+    }
+  }
+  private void callsPerm() {
+    List<String> p = new ArrayList<>(); for (String x : new String[]{Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Calls.audioPerm()}) if (!granted(x)) p.add(x);
+    if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) p.add(Manifest.permission.POST_NOTIFICATIONS);
+    if (p.isEmpty()) { battery(); return; } requestPermissions(p.toArray(new String[0]), RQ_CALLS);
+  }
+  /** La chiave si scrive qui, in una finestra dell'app: la pagina non la vede mai. */
+  private void callsSecret() {
+    android.widget.EditText e = new android.widget.EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setGravity(Gravity.CENTER);
+    AlertDialog d = new AlertDialog.Builder(this).setTitle(TrackService.tr("Chiave delle chiamate", "مفتاح المكالمات")).setMessage(TrackService.tr("La stessa «x-call-secret» che hai in MacroDroid. Incollala qui: resta cifrata su questo telefono.", "نفس «x-call-secret» اللي عندك في MacroDroid. الزقه هنا، وبيتحفظ مشفّر على التليفون ده بس."))
+        .setView(e).setPositiveButton("OK", (x, w) -> { String v = e.getText().toString().trim(); if (v.length() < 20) { Toast.makeText(this, TrackService.tr("Chiave troppo corta", "المفتاح ناقص"), Toast.LENGTH_LONG).show(); return; } try { Calls.secret(getApplicationContext(), v); Calls.test(getApplicationContext()); } catch (Exception z) { Toast.makeText(this, String.valueOf(z.getMessage()), Toast.LENGTH_LONG).show(); } })
+        .setNegativeButton(TrackService.tr("Annulla", "إلغاء"), null).create(); d.show();
   }
 
   /* ---------- dettatura ---------- */
@@ -404,6 +432,7 @@ public class MainActivity extends Activity {
         if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
     }
     else if (rq == RQ_MIC && micAsk != null) { JSONObject o = micAsk; micAsk = null; if (ok) speech.start(o); else { String i = String.valueOf(o.optInt("id")); js("window.__bpSr&&(__bpSr(" + i + ",'error','not-allowed'),__bpSr(" + i + ",'end',null))"); } }
+    else if (rq == RQ_CALLS) { callsInfo(); if (granted(Manifest.permission.READ_PHONE_STATE)) battery(); else if (!shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
     else if (rq == 0) info();
     else if (rq == RQ_BT) btList();
     else if (rq == RQ_GEO && geoAsk != null) { geoAsk.invoke(origin, ok, false); geoAsk = null; }

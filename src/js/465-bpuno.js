@@ -230,11 +230,13 @@
  function toDoc(p){
   var d = DP.newDoc(), dots = Number(DP.cfg.dots) || WD, c = p.c, h = p.h, cuts = p.cuts, s = dots / WD; if(dots !== WD){ c = D.createElement('canvas'); c.width = dots; c.height = Math.ceil(h * s); var q = c.getContext('2d', {willReadFrequently: true}); q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high'; q.drawImage(p.c, 0, 0, WD, h, 0, 0, dots, h * s); cuts = cuts.map(function(y){ return Math.round(y * s); }); h = Math.round(h * s); }
   var bpr = dots >> 3, x = c.getContext('2d', {willReadFrequently: true}); d.st({a: 'l'}); d.raw([0x1B, 0x33, 0]);
-  /* b38.568: من التطبيق: شرايح صغيرة (64 سطر)، وبعد كل شريحة سؤال حالة (DLE EOT). رد الطابعة بيخلّي التطبيق يفضل ماسك الخط لحد ما تستلم الورقة كلها، بدل ما يقفل بعد ثانية ونص والورقة في النص */
-  var app = DP.cfg.transport === 'app', BH = app ? 64 : 232;
-  for(var i = 0; i + 1 < cuts.length; i++) for(var y0 = cuts[i]; y0 < cuts[i + 1]; y0 += BH){
-   var n = Math.min(BH, cuts[i + 1] - y0), a = x.getImageData(0, y0, dots, n).data, B = new Uint8Array(bpr * n), mx = 0, y, b, k; for(y = 0; y < n; y++) for(b = 0; b < bpr; b++){ var v = 0; for(k = 0; k < 8; k++) if(a[(y * dots + b * 8 + k) * 4] < 145) v |= 128 >> k; if(v){ B[y * bpr + b] = v; if(b > mx) mx = b; } }
-   var w = mx + 1, out = [0x1D, 0x76, 0x30, 0, w & 255, w >> 8, n & 255, n >> 8]; for(y = 0; y < n; y++) for(b = 0; b < w; b++) out.push(B[y * bpr + b]); if(app) out.push(0x10, 0x04, 0x01); for(k = 0; k < out.length; k += 8000) d.raw(out.slice(k, k + 8000)); }
+/* b38.570: نفس الصورة بالظبط بأقل بيانات (حوالي التلت أقل): كل مجموعة سطور عرضها قد آخر نقطة فيها، والتقسيم محسوب عشان المجموع يبقى أصغر حاجة. الشريحة 64 سطر بالكتير */
+  for(var i = 0; i + 1 < cuts.length; i++){
+   var y1 = cuts[i], n = cuts[i + 1] - y1; if(n <= 0) continue; var a = x.getImageData(0, y1, dots, n).data, B = new Uint8Array(bpr * n), W9 = new Uint8Array(n), y, b, k, v;
+   for(y = 0; y < n; y++){ W9[y] = 1; for(b = 0; b < bpr; b++){ v = 0; for(k = 0; k < 8; k++) if(a[(y * dots + b * 8 + k) * 4] < 145) v |= 128 >> k; if(v){ B[y * bpr + b] = v; W9[y] = b + 1; } } }
+   var best = new Float64Array(n + 1), from = new Int32Array(n + 1), j, q, m, c9; for(j = 1; j <= n; j++){ best[j] = 1e12; m = 0; for(q = j - 1; q >= 0 && q >= j - 64; q--){ if(W9[q] > m) m = W9[q]; c9 = best[q] + 24 + m * (j - q); if(c9 < best[j]){ best[j] = c9; from[j] = q; } } }
+   var seg = []; for(j = n; j > 0; j = from[j]) seg.push([from[j], j]); seg.reverse().forEach(function(z){ var w = 1, t, h9 = z[1] - z[0], out, o9 = 8; for(t = z[0]; t < z[1]; t++) if(W9[t] > w) w = W9[t]; out = new Array(8 + w * h9); [0x1D, 0x76, 0x30, 0, w, 0, h9, 0].forEach(function(g, gi){ out[gi] = g; }); for(t = z[0]; t < z[1]; t++) for(var e = 0; e < w; e++) out[o9++] = B[t * bpr + e]; d.raw(out); });
+  }
   d.raw([0x1B, 0x32]); d.unoK = p.k; return d;
  }
  var FONTS = [FN, FT, FP], RD = 0; function fontsOf(C){ var l = FONTS.slice(); [1, 2, 3, 4].forEach(function(n){ C.pl[n].forEach(function(x){ l = l.concat(need(x)); }); }); return uniq(l, function(f){ return f; }); } function load(C){ return Promise.all(fontsOf(C || cfg()).map(E.load)).then(function(){ RD = FONTS.every(function(f){ return !!E.fam(f); }) ? 1 : 0; return RD; }); }
