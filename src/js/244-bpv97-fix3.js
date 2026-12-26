@@ -61,9 +61,20 @@
         [/\bpoco\s+cott[aoe]\b/i, "Poco cotta"], [/\bbordo\s+sottile\b/i, "Bordo sottile"], [/\bdoppio\s+impasto\b/i, "Doppio impasto"],
         [/\bpoc[ao]\s+mozzarella\b/i, "Poca mozzarella"], [/\bdoppia\s+mozzarella\b/i, "Doppia mozzarella"], [/\bpoco\s+pomodoro\b/i, "Poco pomodoro"], [/\bdoppio\s+pomodoro\b/i, "Doppio pomodoro"],
         [/\ba\s+quadretti\b/i, "A quadretti"], [/\btostat[oa]\b/i, "Tostato"], [/\btagliat[oa]\s+a\s+met[aà]/i, "@meta"],
-        [/\bsenza\s+salse\b/i, "@nosauce"], [/(?<!salsa\s)(?<!e\s)\bbianca\b/i, "@bianca"], [/\brossa\b/i, "@rossa"],
-        [/\b([a-zàèéìòù]{4,})\s+fuori\s+cottura\b/i, "@fuori"]
+        [/\bsenza\s+salse\b/i, "@nosauce"], [/(?<!salsa\s)(?<!e\s)(?<!\b(?:una|pizza|maxi)\s)\bbianca\b/i, "@bianca"], [/\brossa\b/i, "@rossa"],
+        [/\b([a-zàèéìòù]{4,})\s+fuori\s+cottura\b/i, "@fuori"],
+        [/(?!)/, "@qta"]
       ];
+  /* b38.548: «doppio porcini», «poca zola», «doppie patatine»: أي مكوّن معروف، مش القايمة الثابتة بس */
+  function qta(text){
+    var kn = null; return text.replace(/(^|[^a-zà-ù])(doppi[oaie]?|poc(?:o|a|hi|he))\s+(?:di\s+)?([a-zàèéìòù]{4,})(?:\s+([a-zàèéìòù]{4,}))?(?![a-zà-ù])/gi, function(all, pre, q, a, b){
+      if(/^(?:cott|carn|kebab|pollo|sals[ae](?![a-z])|piccant|impast|sale|porzion|hamburg|burger|condit|tostat|maxi|baby)/i.test(a)) return all;
+      if(!kn) try{ kn = ingUnique(getAllKnownIngredients()); }catch(e){ kn = []; } var S = function(x){ return words(x).map(bpWStem); }, sa = S(a)[0], sb = b ? S(b)[0] : '', g = b && kn.filter(function(k){ return S(k).join(' ') === sa + ' ' + sb; })[0], two = !!g;
+      if(!g) g = kn.filter(function(k){ return S(k).join(' ') === sa; })[0]; if(!g){ var c = kn.filter(function(k){ return S(k).indexOf(sa) >= 0; }); if(c.length === 1) g = c[0]; } if(!g) return all;
+      var w = words(g)[0], e = /^(?:cipoll|mozzarell|rucol|insalat|pann|ricott|provol|scamorz|trevisan|maiones|nutell)/.test(w) ? 'a' : /^(?:oliv|melanzan|zucchin|patatin|patat|acciug|cozz|vongol)/.test(w) ? 'e' : /i$/.test(w) ? 'i' : /a$/.test(w) && !/^(?:zola|grana|gorgonzola)$/.test(w) ? 'a' : 'o', nm = (/^d/i.test(q) ? {o: 'Doppio ', a: 'Doppia ', i: 'Doppi ', e: 'Doppie '} : {o: 'Poco ', a: 'Poca ', i: 'Pochi ', e: 'Poche '})[e] + g.toLowerCase();
+      window.__bpQPcap.push([all, nm]); return pre + ' qxq' + (QP.length - 1) + 'n' + (window.__bpQPcap.length - 1) + 'z ' + (b && !two ? b : '');
+    });
+  }
   /* b38.309: livello esterno (50): protegge le opzioni rapide («poco pomodoro», «ben cotta»...) dalle correzioni apprese (es. «prosciutto poco» -> «prosciutto cotto») sostituendole con un gettone */
   if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(50, function(text, next){
     text = String(text == null ? "" : text); window.__bpQPcap = window.__bpQPcap || [];
@@ -71,6 +82,7 @@
       var rx = new RegExp(q[0].source, "gi");
       text = text.replace(rx, function(){ var m = Array.prototype.slice.call(arguments, 0, -2); window.__bpQPcap.push(m); return " qxq" + qi + "n" + (window.__bpQPcap.length - 1) + "z "; });
     });
+    try{ text = qta(text); }catch(_e){}
     return next(text);
   });
   if(typeof bpAddArParseLayer === 'function') bpAddArParseLayer(10, function(text, next){
@@ -148,6 +160,7 @@
         var nm = q.name, SAUCE = /salsa|maionese|ketchup|yogurt|senape|harissa|bbq|barbecue|pesto/i;
         it.add = it.add || []; it.rem = it.rem || [];
         if(nm === "@meta"){ nm = isPia ? "Tagliata a metà" : "Tagliato a metà"; }
+        else if(nm === "@qta"){ nm = q.m[1]; }
         else if(nm === "@bianca"){ if(!isPizza) return; nm = "Bianca"; }
         else if(nm === "@rossa"){ if(!isPizza) return; nm = "Rossa"; }
         else if(nm === "@nosauce"){
