@@ -3110,7 +3110,7 @@
     "css/497-bpcasstatcss.css",
     "css/498-bpscontocss.css",
     "css/499-bphaccpcss.css",
-    "css/500-bplivecss.css", "css/502-bpcortocss.css", "css/503-bpstradecss.css", "css/504-bpdomandecss.css"
+    "css/500-bplivecss.css", "css/502-bpcortocss.css", "css/503-bpstradecss.css", "css/504-bpdomandecss.css", "css/505-bpvocemiacss.css"
    ],
    "open": "<style id=\"bpUnifiedCss\">",
    "tail": "</style>\n"
@@ -3281,7 +3281,7 @@
     "js/498-bpsconto.js",
     "js/499-bphaccp.js",
     "js/500-bplive.js",
-    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js",
+    "js/501-bpmeta.js", "js/502-bpcorto.js", "js/503-bpstrade.js", "js/504-bpdomande.js", "js/505-bpvocemia.js",
     "js/416-bpback.js",
     "js/387-bpdestcoord.js"
    ],
