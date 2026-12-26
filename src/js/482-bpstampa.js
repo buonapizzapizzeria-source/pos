@@ -41,11 +41,12 @@
     if(v.n !== v.n0 && mgr()) h += '<button type="button" class="sp-tip b" data-os-a="sp-df">📌 ' + L('Sempre ' + nF(v.n) + ' per ' + kn(v.k), 'خلّي ' + kn(v.k) + ' دايمًا ' + nF(v.n)) + '</button>';
    }
    if(ks.length > 2) h += '<h4>' + L('Cosa stampo', 'أطبع إيه') + '</h4><div class="sp-sg">' + ks.map(function(k){ return sg('sp-w', k[0], v.w, k[1]); }).join('') + '</div>';
+   if(bpDirectPrint.speed && bpDirectPrint.speed.ok()) h += '<h4>⚡ ' + L('Velocità della stampante', 'سرعة الطابعة') + '</h4><div class="sp-sg nn">' + [1, 2, 3, 4].map(function(n){ return sg('sp-lv', n, bpDirectPrint.speed.get(), n === 1 ? L('1 sicura', '1 أمان') : String(n)); }).join('') + '</div>';
    h += '<h4>' + L('Solo per questa stampa', 'للطباعة دي بس') + '</h4><div class="sp-o">' + sw('sp-ing', v.ing, L('Ingredienti', 'المكوّنات')) + sw('sp-pr', v.pr, L('Prezzi dei piatti', 'أسعار الأصناف')) + '<div class="sp-c"><span>' + L('Copie', 'كام نسخة') + '</span><button type="button" data-os-a="sp-c" data-v="-1"' + (v.c < 2 ? ' disabled' : '') + ' aria-label="' + L('Una in meno', 'أقل') + '">−</button><b>' + v.c + '</b><button type="button" data-os-a="sp-c" data-v="1"' + (v.c > 4 ? ' disabled' : '') + ' aria-label="' + L('Una in più', 'أكتر') + '">＋</button></div></div>';
   } else h += (W.bpUno && bpUno.on() ? '<p class="sp-w">📱 ' + L('Da qui stampi con RawBT, che esce con la grafica semplice. Per il tuo scontrino apri la nostra app.', 'من هنا بتطبع بـRawBT فالورقة بتطلع بالشكل البسيط. عشان تصميمك افتح التطبيق بتاعنا.') + '</p>' : '') + '<div class="sp-old">' + v.old + '</div>';
   h += '<h4>' + L('Altro', 'حاجات تانية') + '</h4><div class="sp-x">' + [['sp-ord', '📋', L('Ordine', 'الأوردر')], ['sp-wa', '💬', 'WhatsApp'], ['sp-a4', '📄', 'A4 / PDF']].concat(v.u ? [] : bpHasKitchenItems(its(o)) ? [['sp-kit', '👨‍🍳', L('Solo cucina', 'المطبخ بس')]] : [], [['sp-rec', '⚠️', L('Reclamo', 'شكوى')]], mgr() && W.bpUno ? [['sp-des', '🎨', L('Aspetto', 'شكل الوصل')]] : [], [['sp-set', '🔌', L('Stampante', 'الطابعة')]]).map(function(x){ return '<button type="button" data-os-a="' + x[0] + '"><i>' + x[1] + '</i>' + x[2] + '</button>'; }).join('') + '</div>';
   var n = v.u ? sel(v).length * v.c : 0;
-  h += '</div><div class="sp-go"><small class="' + (pr.ok ? 'ok' : '') + '"><i></i><bdi>' + E(pr.t) + '</bdi></small><button type="button" data-os-a="sp-go"' + (v.busy || v.u && !n ? ' disabled' : '') + '>' + (v.busy ? '<s></s>' + L('Stampo…', 'بيطبع…') : v.ok ? '✅ ' + L('Inviato · stampa ancora', 'اتبعت · اطبع تاني') : '🖨️ ' + (dn ? L('Stampa una copia', 'اطبع نسخة') : L('Stampa', 'اطبع')) + (n > 1 ? ' · ' + nF(n) : '')) + '</button></div>';
+  h += '</div><div class="sp-go"><small class="' + (pr.ok ? 'ok' : '') + '"><i></i><bdi>' + E(pr.t) + '</bdi></small>' + (window.bpPrStat && bpPrStat !== 'ok' ? '<small class="st" dir="ltr">⏱ ' + E(bpPrStat) + '</small>' : '') + '<button type="button" data-os-a="sp-go"' + (v.busy || v.u && !n ? ' disabled' : '') + '>' + (v.busy ? '<s></s>' + L('Stampo…', 'بيطبع…') : v.ok ? '✅ ' + L('Inviato · stampa ancora', 'اتبعت · اطبع تاني') : '🖨️ ' + (dn ? L('Stampa una copia', 'اطبع نسخة') : L('Stampa', 'اطبع')) + (n > 1 ? ' · ' + nF(n) : '')) + '</button></div>';
   return [ti, h];
  }
  function draw(){ if(V && bpOrdSheet.top() === V) bpOrdSheet.draw(); }
@@ -62,7 +63,7 @@
  function tap(a, x, b, v){
   if(String(a).slice(0, 3) !== 'sp-') return false; a = a.slice(3); var o = v.o;
   if(a === 'z') return; if(a === 'pg'){ v.off[x] = !v.off[x]; v.ok = 0; return draw(); }
-  if(a === 'w'){ v.w = x; v.off = {}; return re(v); } if(a === 'n'){ v.n = +x; v.off = {}; return re(v); }
+  if(a === 'lv'){ bpDirectPrint.speed.set(x); v.ok = 0; return draw(); } if(a === 'w'){ v.w = x; v.off = {}; return re(v); } if(a === 'n'){ v.n = +x; v.off = {}; return re(v); }
   if(a === 'ing'){ v.ing = !v.ing; v.ing2 = 1; return re(v); } if(a === 'pr'){ v.pr = !v.pr; return re(v); } if(a === 'c'){ v.c = Math.max(1, Math.min(5, v.c + +x)); v.ok = 0; return draw(); }
   if(a === 'df'){ if(bpUno.setKind(v.k, v.n)){ v.n0 = v.n; try{ bpFlash('📌 ' + L('Fatto', 'تمام')); }catch(e){} } return draw(); }
   if(a === 'go') return void print(v, '80mm'); if(a === 'kit') return void print(v, '80mm', 1); if(a === 'a4') return void print(v, 'A4');
