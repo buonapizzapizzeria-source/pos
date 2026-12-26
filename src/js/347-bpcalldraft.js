@@ -19,7 +19,7 @@
  function freeTable(){ try{ var t = window.OpsEngine && OpsEngine._t, occ = t.occupiedTables(), n = t.tableCount(); for(var i = 1; i <= n; i++){ if(!occ[String(i)]) return i; } }catch(e){} return ''; }
  function tableBusy(n){ try{ return !!(window.OpsEngine && OpsEngine._t.occupiedTables()[String(n)]); }catch(e){ return false; } }
  function L(a, b){ return window.bpL ? bpL(a, b) : b; }
- function key(p){ return String(p || '').replace(/\D/g, '').slice(-9); }
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return ''; return String(p || '').replace(/\D/g, '').slice(-9); }
  function hidden(){ try{ return JSON.parse(ls(HIDE) || '{}') || {}; }catch(e){ return {}; } }
  function forced(){ try{ return JSON.parse(ls('bp_cd_force') || '{}') || {}; }catch(e){ return {}; } }
  function forceId(id){ var f = forced(); f[id] = Date.now(); Object.keys(f).forEach(function(k){ if(f[k] < Date.now() - 6048e5) delete f[k]; }); ls('bp_cd_force', JSON.stringify(f)); }

@@ -7,7 +7,7 @@ try{(function(){
  function L(it,ar){return window.bpL?window.bpL(it,ar):it}
  function $(i){return document.getElementById(i)}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function key(p){return String(p||'').replace(/\D+/g,'').replace(/^39(\d{9,10})$/,'$1')}
+ function key(p){if(window.bpPlatPhone&&bpPlatPhone(p))return '';return String(p||'').replace(/\D+/g,'').replace(/^39(\d{9,10})$/,'$1')}
  function allowed(){return (window.BP_ROLE==='manager'||window.BP_ROLE==='cashier') && typeof sb!=='undefined' && !!sb}
  function money(n){return Number(n||0).toFixed(2).replace('.',',')+' €'}
  function date(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}

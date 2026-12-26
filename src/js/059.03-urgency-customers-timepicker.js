@@ -160,7 +160,15 @@ function updateCrmCountBadge(){
  if(b) b.textContent = customerDirectory.length;
 }
 
+/* b38.576: il numero sullo scontrino delle app (Just Eat 02 9475 7275) e' del centralino, uguale per tutti: non e' un cliente. Resta sull'ordine per chiamare, ma non cerca, non completa e non salva nessuno in rubrica */
+var BP_PLAT_TAG = /(?:\(|🛵\s*)(?:Deliveroo|Glovo|Just Eat)\)?\s*$/i;
+window.bpPlatPhone = function(p, learn){
+ var k = String(p||'').replace(/\D+/g,'').replace(/^(?:00)?39(\d{9,10})$/,'$1'); if(k.length < 6) return false; if(k === '0294757275') return true;
+ var a = []; try{ a = JSON.parse(localStorage.getItem('bp_plat_ph') || '[]'); }catch(e){} if(a.indexOf(k) >= 0) return true;
+ if(learn && /^[08]/.test(k)){ a.push(k); try{ localStorage.setItem('bp_plat_ph', JSON.stringify(a.slice(-20))); }catch(e){} return true; } return false;
+};
 function normalizePhoneKey(p){
+ if(window.bpPlatPhone && bpPlatPhone(p)) return '';
  return String(p||'').replace(/\D+/g,'').replace(/^39(\d{9,10})$/,'$1');
 }
 
@@ -184,6 +192,7 @@ function upsertCustomerProfile(name, phone, address, incrementCount=false, lastO
  if(baseSt.length > 5) knownStreets.add(baseSt + ', ' + TPL_CITY);
  }
 
+ if(BP_PLAT_TAG.test(cName) || (cPhone && bpPlatPhone(cPhone))) return; /* ordine di un'app: la via si impara, il cliente no */
  let phoneKey = normalizePhoneKey(cPhone);
  let nameKey = cName.toLowerCase();
  let addrKey = cAddr.toLowerCase();
@@ -220,6 +229,7 @@ function upsertCustomerProfile(name, phone, address, incrementCount=false, lastO
 }
 
 function rebuildCustomerDirectoryFromOrders(ordersList){
+ for(let i = customerDirectory.length - 1; i >= 0; i--){ const c = customerDirectory[i]; if(c && (BP_PLAT_TAG.test(String(c.name||'').trim()) || (c.phone && bpPlatPhone(c.phone)))) customerDirectory.splice(i, 1); }
  customerDirectory.forEach(function(c){c.ordersCount = 0;});
  let chronological = [...(ordersList||[])].reverse();
  chronological.forEach(o => {
@@ -519,6 +529,7 @@ document.addEventListener('click', (e) => {
 });
 
 function enrichFieldsFromCustomerDirectory(){
+ if(BP_PLAT_TAG.test(el('customer').value.trim()) || bpPlatPhone(el('phone').value)) return;
  let curName = el('customer').value.trim();
  let curPhone = normalizePhoneKey(el('phone').value);
  let curAddr = el('address').value.trim();
