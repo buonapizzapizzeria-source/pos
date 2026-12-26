@@ -1,0 +1,14 @@
+/* b38.552 · التسجيل بصوتك */
+#bpDmd.vm{z-index:2147482800}
+#bpDmd.vm h2{font-size:clamp(44px,14vw,84px)}
+html body #bpDmd.vm .vm-r:not(#_){display:flex;align-items:center;justify-content:center;gap:12px;min-width:230px;width:auto!important;height:88px!important;min-height:0!important;margin:6px 0 0!important;padding:0 28px!important;border:0!important;border-radius:44px!important;background:#b3261e!important;color:#fff!important;font:900 26px system-ui!important}
+#bpDmd.vm .vm-r i{width:20px;height:20px;border-radius:50%;background:#fff}
+html body #bpDmd.vm .vm-r.go:not(#_){background:#7a1610!important;box-shadow:0 0 0 calc(4px + var(--v,0)*26px) rgba(179,38,30,.28)!important}
+html body #bpDmd.vm .vm-p:not(#_){height:52px!important;min-height:0!important;width:auto!important;margin:0!important;padding:0 20px!important;border:0!important;border-radius:26px!important;background:#e4efe6!important;color:#1c4a2c!important;font:800 18px system-ui!important}
+#bpDmd.vm .vm-m{font-size:18px!important;min-height:26px}
+#bpDmd.vm .vm-l{display:flex;gap:8px;overflow-x:auto;padding:4px 12px;flex:none;scrollbar-width:none}
+html body #bpDmd.vm .vm-l button:not(#_){flex:none;width:auto!important;height:46px!important;min-height:0!important;margin:0!important;padding:0 14px!important;border:2px solid #eadfc6!important;border-radius:15px!important;background:#fffdf7!important;color:#5b4522!important;font:700 16px system-ui!important}
+html body #bpDmd.vm .vm-l button.ok:not(#_){background:#e4efe6!important;color:#1c4a2c!important;border-color:#bcd9c4!important}html body #bpDmd.vm .vm-l button.on:not(#_){border-color:#22160c!important;color:#22160c!important}
+html body #bpDmd.vm .dm-f button:not(#_){height:70px!important;font-size:22px!important}html body #bpDmd.vm .dm-h button:disabled{opacity:.3}
+html body #bpOs .sq-x:not(#_){display:block;width:100%;box-sizing:border-box;height:52px;margin:8px 0;padding:0 14px;border:2px solid #eadfc6;border-radius:16px;background:#fffdf7;color:#22160c;font:700 17px system-ui}
+@media (orientation:landscape) and (max-height:560px){#bpDmd.vm h2{font-size:46px}html body #bpDmd.vm .vm-r:not(#_){height:60px!important;margin:0!important}html body #bpDmd.vm .dm-f button:not(#_){height:52px!important}}
