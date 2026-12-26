@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
   private View full;
   private WebChromeClient.CustomViewCallback fullCb;
   private boolean keep = false;
+  private String go; /* tasto del widget da aprire appena il gestionale è pronto */
 
   /** Durante le consegne la pagina resta «visibile» anche con Google Maps davanti: avvisi e voce continuano. */
   static class Page extends WebView {
@@ -93,8 +94,13 @@ public class MainActivity extends Activity {
       @Override public void onDone(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'end')"); }
       @Override public void onError(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); }
     });
-    page();
+    wants(getIntent()); page();
   }
+
+  /** Solo chiavi conosciute: la pagina decide poi con i permessi della persona. */
+  private void wants(Intent i) { String k = i == null ? null : i.getStringExtra("go"); if (k != null && Widget.find(k) >= 0) { go = k; i.removeExtra("go"); } }
+  private void goNow() { if (go == null || web == null) return; String k = go; web.evaluateJavascript("window.__bpGo?(__bpGo('" + k + "'),1):0", x -> { if ("1".equals(x) && k.equals(go)) go = null; }); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); goNow(); }
 
   @SuppressLint("SetJavaScriptEnabled")
   private void page() {
@@ -161,7 +167,7 @@ public class MainActivity extends Activity {
       switch (o.optString("t")) {
         case "track": if (o.optBoolean("on")) { take(o); beginTrack(); } else endTrack(); break;
         case "token": TrackService.token = o.optString("token"); TrackService.exp = o.optLong("exp"); break;
-        case "next": TrackService.next = o; TrackService.lang = o.optString("lang", "it"); if (TrackService.running) TrackService.refresh(this, false); break;
+        case "next": Live.next(getApplicationContext(), o); TrackService.next = o; TrackService.lang = o.optString("lang", "it"); if (TrackService.running) TrackService.refresh(this, false); break;
         case "alerts": AlertService.lang = TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) beginAlerts(); else { if (AlertService.running) startService(new Intent(this, AlertService.class).setAction("stop")); alerts(false, ""); } break;
         case "notify": if (!AlertService.show(getApplicationContext(), o)) alerts(false, "blocked"); break;
         case "say": say(o); break;
@@ -178,6 +184,10 @@ public class MainActivity extends Activity {
         case "paper": paper(o); break;
         case "kiosk": TrackService.lang = o.optString("lang", "it"); if (o.optBoolean("on")) kioskOn(); else if (o.optBoolean("pin")) kioskOff(this::newPin); else kioskOff(null); break;
         case "info": info(); break;
+        case "widget": Widget.stat(getApplicationContext(), o); break;
+        case "goready": goNow(); break;
+        case "meteo": Rain.setup(getApplicationContext(), o); break;
+        case "wpin": if (!Live.pin(this, o.optString("w"))) js("window.__bpPinKo&&__bpPinKo()"); break;
         case "exit": if (!kiosk()) moveTaskToBack(true); break;
         case "ask": ask(o.optString("what")); break;
         default: break;
@@ -272,7 +282,7 @@ public class MainActivity extends Activity {
   private void info() {
     try {
       PowerManager p = (PowerManager) getSystemService(POWER_SERVICE); android.app.NotificationManager m = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-      js("window.__bpAppInfo&&__bpAppInfo(" + new JSONObject().put("v", BuildConfig.VERSION_NAME).put("mic", granted(Manifest.permission.RECORD_AUDIO)).put("sr", Speech.available(this)).put("notif", m.areNotificationsEnabled())
+      js("window.__bpAppInfo&&__bpAppInfo(" + new JSONObject().put("v", BuildConfig.VERSION_NAME).put("own", BuildConfig.OWNER).put("mail", BuildConfig.OWNER_MAIL).put("mic", granted(Manifest.permission.RECORD_AUDIO)).put("sr", Speech.available(this)).put("notif", m.areNotificationsEnabled())
           .put("exact", Oven.exact(this)).put("full", Oven.full(this)).put("batt", p.isIgnoringBatteryOptimizations(getPackageName())).put("cam", granted(Manifest.permission.CAMERA)).put("kiosk", kiosk()).put("pinned", pinned()) + ")");
     } catch (Exception ignored) { }
   }

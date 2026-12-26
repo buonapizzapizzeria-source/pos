@@ -31,6 +31,7 @@
   </queries>
   <application android:label="@string/app_name" android:icon="@drawable/ic_launcher_app" android:roundIcon="@drawable/ic_launcher_app"
       android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
+    <meta-data android:name="app.consegne.copyright" android:value="@string/copyright"/>
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
         android:windowSoftInputMode="adjustResize">
@@ -38,6 +39,25 @@
     </activity>
     <activity android:name=".OvenActivity" android:exported="false" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:showOnLockScreen="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
     <receiver android:name=".Oven" android:exported="false"/>
+    <receiver android:name=".Widget" android:exported="false" android:label="@string/w_grid">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_grid"/>
+    </receiver>
+    <receiver android:name=".Widget$One" android:exported="false" android:label="@string/w_one">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_one"/>
+    </receiver>
+    <receiver android:name=".Widget$Car" android:exported="false" android:label="@string/w_car">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_car"/>
+    </receiver>
+    <receiver android:name=".Live$OvenW" android:exported="false" android:label="@string/l_oven"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/l_oven"/></receiver>
+    <receiver android:name=".Live$NextW" android:exported="false" android:label="@string/l_next"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/l_next"/></receiver>
+    <receiver android:name=".Live$MeteoW" android:exported="false" android:label="@string/l_meteo"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/l_meteo"/></receiver>
+    <receiver android:name=".Live$StatW" android:exported="false" android:label="@string/l_stat"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/l_stat"/></receiver>
+    <service android:name=".Rain" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <service android:name=".VoiceTile" android:exported="true" android:label="@string/l_tile" android:icon="@drawable/ic_mic" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+    <activity android:name=".WidgetConfig" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter></activity>
     <service android:name=".TrackService" android:exported="false" android:foregroundServiceType="location" android:stopWithTask="false"/>
     <service android:name=".AlertService" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="false">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Avvisi dei nuovi ordini del ristorante con lo schermo spento"/>

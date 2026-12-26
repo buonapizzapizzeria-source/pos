@@ -30,10 +30,15 @@
  W.__bpGoKeys = Object.keys(G);
  if(!W.bpApp || bpApp.v < 106) return;
  function stat(){
-  var o = {t: 'widget', lang: L('it', 'ar'), n: -1, late: 0, met: ''};
-  try{ if(typeof BP_ROLE !== 'undefined' && BP_ROLE && W.bpBanco){ var l = bpBanco.list(); o.n = l.length; o.late = l.filter(function(A){ return A.min < 0; }).length; } }catch(e){}
+  var o = {t: 'widget', lang: L('it', 'ar'), n: -1, late: 0, out: 0, call: 0, met: ''};
+  try{ if(W.BP_ROLE && W.__pz){ var H = __pz.h, z = Date.now(), n = 0; H.allOrders().forEach(function(x){ var s = H.stOf(x); if(s === 'In consegna') o.out++; if(!/^(Nuovo|In preparazione|Pronto)$/.test(s)) return; try{ if(getOrderUrgencyMeta(x).type === 'future') return; }catch(e){} n++; var t = H.targetMs(x).ms; if(t && t < z) o.late++; }); o.n = n; } }catch(e){}
+  try{ var A = W.__bpCdApi; o.call = A && A.open ? A.open().length : 0; }catch(e){}
   try{ var m = W.bpMeteo && bpMeteo.now(); if(m) o.met = m.i + ' ' + m.c + '°' + (m.k === 'x' ? ' ' + m.t : ''); }catch(e){}
   var s = JSON.stringify(o); if(s !== last || Date.now() - at > 3e5){ last = s; at = Date.now(); bpApp.send(o); }
  }
+ /* الجو والتنبيه قبل المطر بيشتغلوا جوه التطبيق حتى وهو مقفول. المكان = مكان المحل بس */
+ function rain(v){ try{ if(v != null) localStorage.setItem('bp_rain', v ? '1' : '0'); var x = localStorage.getItem('bp_rain'); return x == null ? /^(manager|driver)$/.test(W.BP_ROLE || '') : x === '1'; }catch(e){ return false; } }
+ function met(){ try{ var a = Number(TemplateConfig.get('restaurant.shopLat', 0)), b = Number(TemplateConfig.get('restaurant.shopLng', 0)); if(a && b && W.BP_ROLE) bpApp.send({t: 'meteo', lat: a, lon: b, on: rain()}); }catch(e){} }
+ W.bpRain = {on: rain, set: function(v){ rain(v); met(); }}; setTimeout(met, 9000); setInterval(met, 18e5);
  setInterval(stat, 15000); setTimeout(stat, 4000); bpApp.send({t: 'goready'});
 })();

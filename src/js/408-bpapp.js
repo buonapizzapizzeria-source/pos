@@ -10,6 +10,12 @@
  window.__bpAppFront = function(){ if(P) info(); };
 
  function row(k, ic, t, s, ok, b){ return '<div class="ap-r"><i>' + ic + '</i><span><b>' + t + '</b><small>' + s + '</small></span>' + (ok ? '<em>✓</em>' : '<button type="button" data-ap="' + k + '">' + (b || L('Attiva', 'شغّل')) + '</button>') + '</div>'; }
+ /* b38.558: توقيع صاحب البرنامج. الاسم والإيميل جايين من التطبيق نفسه (brand.properties)، مش من الصفحة */
+ function firma(o){ if(!o.own) return ''; var w = String(o.own).trim().split(/\s+/), k = (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); return '<section class="ap-f"><div class="mk" aria-hidden="true">' + E(k) + '</div><small>' + L('Ideato e realizzato da', 'فكرة وتنفيذ') + '</small><b class="nm"><bdi>' + E(o.own) + '</bdi></b><hr>' + (o.mail ? '<a href="mailto:' + E(o.mail) + '">✉️ <bdi>' + E(o.mail) + '</bdi></a>' : '') + '<p>© 2026 · ' + L('Tutti i diritti riservati', 'كل الحقوق محفوظة') + '</p></section>'; }
+ /* b38.558: ويدجت بدوسة: أندرويد بيسأل «تضيفه؟» وبيحطه على الشاشة الرئيسية */
+ var WG = [['oven', '🔥', 'Timer forno', 'عدّاد الفرن'], ['next', '🛵', 'Prossima consegna', 'التوصيلة الجاية'], ['meteo', '🌦️', 'Meteo', 'الجو برّه'], ['stat', '📊', 'Il locale adesso', 'المحل دلوقتي'], ['grid', '🧩', 'I miei tasti', 'زرايري'], ['car', '🚗', 'Auto', 'العربية'], ['one', '🎟️', 'Un tasto', 'زرار واحد']];
+ function wid(){ if(bpApp.v < 106) return ''; var r = window.bpRain && bpRain.on(); return '<h4>📲 ' + L('Widget sulla schermata Home', 'ويدجتس على الشاشة الرئيسية') + '</h4><div class="ap-g w">' + WG.map(function(w){ return '<button type="button" data-ap="w:' + w[0] + '"><i>' + w[1] + '</i>' + L(w[2], w[3]) + '</button>'; }).join('') + '</div><button type="button" class="ap-rn' + (r ? ' on' : '') + '" data-ap="rain" role="switch" aria-checked="' + !!r + '"><i>🌧️</i><span><b>' + L('Avvisami prima della pioggia', 'نبّهني قبل المطر') + '</b><small>' + L('Anche con l’app chiusa, su questo telefono', 'حتى والتطبيق مقفول، على التليفون ده') + '</small></span><em>' + (r ? L('Acceso', 'شغال') : L('Spento', 'مقفول')) + '</em></button>'; }
+ window.__bpPinKo = function(){ say('📲 ' + L('Tieni premuto sulla schermata Home › Widget › scegli l’app', 'دوس مطوّل على الشاشة الرئيسية ← Widget ← اختار التطبيق')); };
  function draw(){
   if(!P) return; var o = I || {}, k = o.kiosk; P.dir = L('ltr', 'rtl');
   P.innerHTML = '<div class="ap-b"><div class="ap-h"><b>📱 ' + L('L’app', 'التطبيق') + '</b><small>v' + E(o.v || '') + '</small><button type="button" data-ap="x" aria-label="' + L('Chiudi', 'اقفل') + '">✕</button></div>' +
@@ -21,7 +27,8 @@
    row(o.exact === false ? 'exact' : 'full', '⏰', L('Sveglia a schermo bloccato', 'المنبه والشاشة مقفولة'), L('Il forno suona sempre', 'الفرن يرن في كل الأحوال'), o.exact && o.full) +
    row('batt', '🔋', L('Batteria senza limiti', 'البطارية من غير حدود'), L('Il telefono non chiude l’app', 'الموبايل ما يقفلش التطبيق'), o.batt) +
    row('cam', '📷', L('Fotocamera', 'الكاميرا'), L('Foto di bolle e ordini', 'تصوير الفواتير والأوردرات'), o.cam) +
-   '<h4>' + L('Prova', 'جرّب') + '</h4><div class="ap-g">' + (o.sr === false ? '' : '<button type="button" data-ap="tmic"><i>🎤</i>' + L('Dettatura', 'الإملاء') + '</button>') + '<button type="button" data-ap="toven"><i>🔥</i>' + L('Sveglia forno', 'منبه الفرن') + '</button><button type="button" data-ap="tfile"><i>📄</i>' + L('Scarica un file', 'تنزيل ملف') + '</button></div><p class="ap-o"></p></div>';
+   wid() +
+   '<h4>' + L('Prova', 'جرّب') + '</h4><div class="ap-g">' + (o.sr === false ? '' : '<button type="button" data-ap="tmic"><i>🎤</i>' + L('Dettatura', 'الإملاء') + '</button>') + '<button type="button" data-ap="toven"><i>🔥</i>' + L('Sveglia forno', 'منبه الفرن') + '</button><button type="button" data-ap="tfile"><i>📄</i>' + L('Scarica un file', 'تنزيل ملف') + '</button></div><p class="ap-o"></p>' + firma(o) + '</div>';
  }
  function say(t){ var e = P && P.querySelector('.ap-o'); if(e) e.textContent = t; }
  function tmic(){
@@ -31,6 +38,7 @@
  }
  function onClick(e){
   if(e.target === P) return close(); var b = e.target.closest('[data-ap]'); if(!b) return; var a = b.getAttribute('data-ap'), lg = L('it', 'ar');
+  if(/^w:/.test(a)){ bpApp.send({t: 'wpin', w: a.slice(2)}); return; } if(a === 'rain'){ var z = P.querySelector('.ap-b'), y = z.scrollTop; bpRain.set(!bpRain.on()); draw(); P.querySelector('.ap-b').scrollTop = y; if(bpRain.on() && I && !I.notif) bpApp.send({t: 'ask', what: 'notif'}); return; }
   if(a === 'x') close(); else if(a === 'kon') bpApp.send({t: 'kiosk', on: true, lang: lg}); else if(a === 'koff') bpApp.send({t: 'kiosk', on: false, lang: lg}); else if(a === 'npin') bpApp.send({t: 'kiosk', on: false, pin: true, lang: lg});
   else if(a === 'tmic') tmic(); else if(a === 'toven'){ if(bpForno.list().some(function(t){ return t.nm === L('Prova', 'تجربة'); })) return; bpForno.start('alt', L('Prova', 'تجربة'), 15); say('🔥 ' + L('Spegni lo schermo: tra 15 secondi suona', 'اقفل الشاشة: هيرن بعد 15 ثانية')); }
   else if(a === 'tfile') bpApp.save(new Blob(['Prova dell’app · ' + new Date().toLocaleString('it-IT') + '\n'], {type: 'text/plain'}), 'prova-app.txt'); else bpApp.send({t: 'ask', what: a});
