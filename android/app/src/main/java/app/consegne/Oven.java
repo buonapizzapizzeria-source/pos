@@ -25,6 +25,7 @@ public class Oven extends BroadcastReceiver {
   private static JSONArray arr(Context c, String k) { try { return new JSONArray(sp(c).getString(k, "[]")); } catch (Exception e) { return new JSONArray(); } }
   private static NotificationManager nm(Context c) { return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); }
   private static int code(String id) { return id.hashCode() & 0xfffffff; }
+  static JSONArray list(Context c) { return arr(c, "l"); }
   static JSONObject find(Context c, String id) { JSONArray a = arr(c, "l"); for (int i = 0; i < a.length(); i++) if (id.equals(a.optJSONObject(i).optString("id"))) return a.optJSONObject(i); return null; }
 
   private static PendingIntent pi(Context c, String act, String id) {
@@ -42,6 +43,7 @@ public class Oven extends BroadcastReceiver {
     }
     sp(c).edit().putString("l", n.toString()).putString("lang", lang).commit();
     for (int k = 0; k < n.length(); k++) set(c, m, n.optJSONObject(k));
+    Live.draw(c, Live.OvenW.class);
   }
 
   private static void set(Context c, AlarmManager m, JSONObject o) {
@@ -58,7 +60,7 @@ public class Oven extends BroadcastReceiver {
   }
 
   private static void ring(Context c, String id) {
-    JSONObject o = find(c, id); if (o == null || MainActivity.front) return;
+    Live.draw(c, Live.OvenW.class); JSONObject o = find(c, id); if (o == null || MainActivity.front) return;
     String lg = sp(c).getString("lang", "it"); boolean ar = "ar".equals(lg);
     NotificationChannel ch = new NotificationChannel(CH, ar ? "منبه الفرن" : "Sveglia del forno", NotificationManager.IMPORTANCE_HIGH);
     ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
@@ -92,7 +94,7 @@ public class Oven extends BroadcastReceiver {
     } catch (Exception ignored) { }
     if (min == 0) m.cancel(pi(c, RING, id));
     sp(c).edit().putString("l", b.toString()).putString("ev", ev.toString()).commit();
-    quiet(c, id); MainActivity.ovenEvents();
+    quiet(c, id); Live.draw(c, Live.OvenW.class); MainActivity.ovenEvents();
   }
   static synchronized String events(Context c) { String e = sp(c).getString("ev", "[]"); if (!"[]".equals(e)) sp(c).edit().remove("ev").commit(); return e; }
   /** Il gestionale e' tornato davanti: suona lui. */

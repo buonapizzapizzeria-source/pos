@@ -1,0 +1,7 @@
+<resources>
+  <string name="l_oven">Timer del forno · عدّاد الفرن</string>
+  <string name="l_next">Prossima consegna · التوصيلة الجاية</string>
+  <string name="l_meteo">Meteo fuori · الجو برّه</string>
+  <string name="l_stat">Il locale adesso · المحل دلوقتي</string>
+  <string name="l_tile">Ordine a voce</string>
+</resources>

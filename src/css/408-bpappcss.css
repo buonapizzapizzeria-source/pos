@@ -19,3 +19,13 @@
 #bpAppBtn::before{content:'📱'}#bpAppBtn.lk::before{content:'🔒'}
 #userBar #bpAppBtn{--t1:#caa56a;--t2:#8a5a1e;--tc:#fff}html.pos64:not(.bp-shut) header #userBar #bpAppBtn::after{content:"App"}
 html.bp-dark #bpAp .ap-b{background:#241a12;color:#f6ead8}html.bp-dark #bpAp .ap-r{border-color:#3b2c1f}html.bp-dark #bpAp .ap-k:not(.on),html.bp-dark #bpAp .ap-g button{background:#3b2c1f;color:#f6ead8}html.bp-dark #bpAp h4,html.bp-dark #bpAp .ap-h small{color:#c9b59b}
+
+/* b38.558: la firma dell'autore */
+#bpAp .ap-f{position:relative;overflow:hidden;margin-top:22px;padding:24px 20px 18px;border-radius:24px;background:radial-gradient(120% 90% at 50% 0,#4a2e1a 0,#26170d 58%,#1a0f08 100%);color:#fbf1df;text-align:center;border:1px solid #8a6a35;box-shadow:inset 0 0 0 4px #1f130a,inset 0 0 0 5px #6d5229}
+#bpAp .ap-f .mk{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 12px;border-radius:50%;border:2px solid #d9b56a;box-shadow:0 0 0 5px rgba(217,181,106,.16);color:#f0cf8a;font:italic 700 30px/1 Georgia,"Noto Serif",serif;letter-spacing:.02em}
+#bpAp .ap-f small{display:block;font-size:13px;color:#d8c4a0}
+#bpAp .ap-f .nm{display:block;margin:5px 0 0;font:700 26px/1.25 Georgia,"Noto Serif",serif;color:#fff7e6;text-wrap:balance}
+#bpAp .ap-f hr{width:92px;height:1px;margin:14px auto;border:0;background:linear-gradient(90deg,transparent,#d9b56a,transparent)}
+#bpAp .ap-f a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;max-width:100%;box-sizing:border-box;padding:0 16px;border-radius:24px;background:rgba(240,207,138,.13);border:1px solid rgba(217,181,106,.45);color:#fbe3b0;font-size:15.5px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#bpAp .ap-f p{margin:14px 0 0;font-size:13.5px;line-height:1.5;color:#e3d2b3}
+#bpAp .ap-g.w{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}#bpAp .ap-rn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:18px;background:#f3e6d0;color:#2b2119;text-align:start}#bpAp .ap-rn.on{background:#dcebfb}#bpAp .ap-rn i{font-style:normal;font-size:27px}#bpAp .ap-rn span{flex:1;min-width:0}#bpAp .ap-rn b,#bpAp .ap-rn small{display:block}#bpAp .ap-rn small{font-weight:600;font-size:13px;color:#5f5040;margin-top:3px}#bpAp .ap-rn em{font-style:normal;font-size:14px}#bpAp:has(.ap-b[data-up]) .ap-b{animation:none}
