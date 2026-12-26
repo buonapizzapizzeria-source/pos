@@ -1,5 +1,5 @@
 <resources>
-  <string name="w_grid">I tasti che usi di più · أكتر زراير بتستعملها</string>
-  <string name="w_one">Un solo tasto · زرار واحد</string>
-  <string name="w_car">Tasti per l’auto · زراير العربية</string>
+  <string name="w_grid">🧩 I miei tasti</string><string name="w_grid_d">Scegli tu quali · زرايرك اللي بتختارها</string>
+  <string name="w_one">🎟️ Un solo tasto</string><string name="w_one_d">Apre subito la sua schermata · زرار يفتح شاشته على طول</string>
+  <string name="w_car">🚗 In auto</string><string name="w_car_d">Tasti grandi per la guida · زراير كبيرة للعربية</string>
 </resources>

@@ -126,9 +126,9 @@ public class MainActivity extends Activity {
         if (inside(r.getUrl())) return false;
         link(r.getUrl().toString()); return true;
       }
-      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; offline(true); } }
+      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; why = e.getDescription() + " (" + e.getErrorCode() + ")"; again(); } }
       @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap f) { failed = false; if (inside(Uri.parse(u)) && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(Tts.JS, null); }
-      @Override public void onPageFinished(WebView v, String u) { if (!failed) offline(false); if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); }
+      @Override public void onPageFinished(WebView v, String u) { if (!failed) { tries = 0; offline(false); } if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { h.post(MainActivity.this::page); return true; }
     });
     web.setWebChromeClient(new WebChromeClient() {
@@ -436,12 +436,24 @@ public class MainActivity extends Activity {
   }
 
   /* ---------- senza rete ---------- */
+  /** Appena installata o con il Wi-Fi che si sta collegando il primo caricamento può fallire: riprova da sola prima di dire «nessuna connessione». */
+  private int tries = 0; private String why = "";
+  private void again() {
+    if (tries < 4) { int n = ++tries; if (err == null && n == 1) splash(); h.postDelayed(() -> { if (failed && web != null) web.loadUrl(BuildConfig.START_URL); }, 500L * n * n); return; }
+    if (err != null) { root.removeView(err); err = null; } offline(true); h.postDelayed(() -> { if (failed && err != null && web != null) { tries = 3; web.loadUrl(BuildConfig.START_URL); } }, 8000);
+  }
+  private void splash() {
+    LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(getColor(R.color.brand));
+    android.widget.ProgressBar p = new android.widget.ProgressBar(this); p.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF)); l.addView(p); TextView t = new TextView(this); t.setText("\nApro il gestionale…\nبيفتح…"); t.setTextSize(19); t.setTextColor(0xFFFFFFFF); t.setGravity(Gravity.CENTER); l.addView(t);
+    err = l; root.addView(l, new FrameLayout.LayoutParams(-1, -1));
+  }
+
   private void offline(boolean on) {
     if (!on) { if (err != null) { root.removeView(err); err = null; } return; }
     if (err != null) return;
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(getColor(R.color.brand)); l.setPadding(60, 60, 60, 60);
-    TextView t = new TextView(this); t.setText("📡\n\nNessuna connessione\nمفيش نت"); t.setTextSize(22); t.setTextColor(0xFFFFFFFF); t.setGravity(Gravity.CENTER); l.addView(t);
-    Button b = new Button(this); b.setText("Riprova · جرّب تاني"); b.setOnClickListener(v -> web.loadUrl(BuildConfig.START_URL)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = 60; l.addView(b, lp);
+    TextView t = new TextView(this); t.setText("📡\n\nNessuna connessione\nمفيش نت\n\nRiprovo da sola…\nبجرّب لوحدي كل شوية\n\n" + why); t.setTextSize(22); t.setTextColor(0xFFFFFFFF); t.setGravity(Gravity.CENTER); l.addView(t);
+    Button b = new Button(this); b.setText("Riprova · جرّب تاني"); b.setOnClickListener(v -> { tries = 0; web.loadUrl(BuildConfig.START_URL); }); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = 60; l.addView(b, lp);
     err = l; root.addView(l, new FrameLayout.LayoutParams(-1, -1));
   }
 

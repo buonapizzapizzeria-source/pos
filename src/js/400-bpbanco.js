@@ -56,7 +56,7 @@
    if(tag) c.push(chip('tg', '', tag)); var sg = r.add.concat(r.rem, r.other, r.notes).filter(function(m){ return /glutin|lattos/i.test(m); });
    if(r.solo) c.push(chip('no', '🥩', L('SOLO CARNE', 'لحمة بس') + (r.soloKeep && r.soloKeep.length ? ' + ' + up(r.soloKeep.join(', ')) : '')));
    alg([i]).forEach(function(m){ c.push(chip('al', '⚠️', m)); });
-   if(!r.solo) r.rem.forEach(function(m){ if(!/glutin|lattos/i.test(m)) c.push(chip('no', '🚫', L('SENZA ', 'من غير ') + up(m))); });
+   var sz = r.solo ? [] : r.rem.filter(function(m){ return !/glutin|lattos/i.test(m); }); if(sz.length) c.push(chip('no', '🚫', L('SENZA ', 'من غير ') + sz.map(up).join(' · ')));
    if(r.gusti) r.gusti.parts.forEach(function(g, k){ c.push('<span class="bk-g"><b>' + (k + 1) + '</b> ' + E(g.name) + (full && g.ing ? '<small>' + E(g.ing) + '</small>' : '') + (g.mods || []).map(function(m){ return /^senza/i.test(m) ? chip('no', '🚫', up(m)) : chip('ex', '➕', up(String(m).replace(/^\+\s*/, ''))); }).join('') + '</span>'); });
    var pre = [], post = []; if(x.kind === 'pz') try{ pre = bpPreFo.ofOrderItem(i); post = bpPB.ofOrderItem(i); }catch(e){} var po = post.map(up);
    r.add.forEach(function(m){ if(!/glutin|lattos/i.test(m) && po.indexOf(up(m)) < 0) c.push(chip('ex', '➕', up(m))); });

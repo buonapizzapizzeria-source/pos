@@ -89,16 +89,16 @@ public class Widget extends AppWidgetProvider {
     AppWidgetManager m = AppWidgetManager.getInstance(c); Bundle o = m.getAppWidgetOptions(id); boolean land = c.getResources().getConfiguration().orientation == 2;
     int w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
     if (w <= 0) w = 250; if (h <= 0) h = 110;
-    m.updateAppWidget(id, make(c, w, h, keys(c, id)));
+    m.updateAppWidget(id, make(c, w, h, keys(c, id), def(c, id).startsWith("car")));
   }
   static List<Integer> idx(String s) { List<Integer> l = new ArrayList<>(); for (String k : s.split(",")) { int i = find(k); if (i >= 0) l.add(i); } return l; }
-  static RemoteViews make(Context c, int w, int h, List<Integer> l) {
+  static RemoteViews make(Context c, int w, int h, List<Integer> l, boolean car) {
     boolean ar = ar(c), one = l.size() == 1 || (w < 110 && h < 110); String t = one || h < 105 ? "" : top(c, ar);
     int cols = Math.max(1, Math.min(l.size(), (w - 16) / 62)), can = Math.max(1, (h - 16 - (t.isEmpty() ? 0 : 24)) / 54), rows = Math.min(can, (l.size() + cols - 1) / cols), n = Math.min(l.size(), rows * cols);
     if (rows > 1 && n < rows * cols) cols = (n + rows - 1) / rows;
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget); v.removeAllViews(R.id.w_rows);
     v.setInt(android.R.id.background, "setLayoutDirection", ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-    if (one) { v.setInt(android.R.id.background, "setBackgroundColor", 0); v.setViewPadding(android.R.id.background, 0, 0, 0, 0); }
+    if (one) { v.setInt(android.R.id.background, "setBackgroundColor", 0); v.setViewPadding(R.id.body, 0, 0, 0, 0); v.setViewVisibility(R.id.scrim, View.GONE); } else Live.photo(v, car ? R.drawable.ph_car : R.drawable.ph_grid);
     v.setViewVisibility(R.id.w_top, t.isEmpty() ? View.GONE : View.VISIBLE); v.setTextViewText(R.id.w_top, t); v.setOnClickPendingIntent(R.id.w_top, go(c, "ord"));
     for (int r = 0; r < rows; r++) {
       RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_row);

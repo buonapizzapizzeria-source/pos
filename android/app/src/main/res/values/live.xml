@@ -1,7 +1,7 @@
 <resources>
-  <string name="l_oven">Timer del forno · عدّاد الفرن</string>
-  <string name="l_next">Prossima consegna · التوصيلة الجاية</string>
-  <string name="l_meteo">Meteo fuori · الجو برّه</string>
-  <string name="l_stat">Il locale adesso · المحل دلوقتي</string>
+  <string name="l_oven">🔥 Timer del forno</string><string name="l_oven_d">Quanto manca a ogni pizza · فاضل كام لكل بيتزا</string>
+  <string name="l_next">🛵 Prossima consegna</string><string name="l_next_d">Indirizzo, navigazione e chiamata · العنوان والطريق والاتصال</string>
+  <string name="l_meteo">🌦️ Meteo fuori</string><string name="l_meteo_d">Ora per ora, per chi consegna · الجو ساعة بساعة للسواق</string>
+  <string name="l_stat">📊 Il locale adesso</string><string name="l_stat_d">Ordini, ritardi, in giro e bozze · أرقام المحل دلوقتي</string>
   <string name="l_tile">Ordine a voce</string>
 </resources>
