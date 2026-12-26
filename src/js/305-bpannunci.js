@@ -178,6 +178,7 @@
  }
  var NAMES = {p: 'Annunci Pizza', k: 'Annunci Kebab', c: 'Annunci Consegna'};
  function paintFab(){
+  if(document.documentElement.classList.contains('bp-curtain')) return;
   var x = curSt(), f = document.getElementById('bpAnnFab'), g = document.getElementById('bpAnnCfgBtn');
   if(!x){ if(f) f.hidden = true; if(g) g.hidden = true; return; }
   if(!f){ f = document.createElement('button'); f.type = 'button'; f.id = 'bpAnnFab';

@@ -112,7 +112,7 @@
  function hit(a, b){ return a.l < b.r - 2 && a.r > b.l + 2 && a.t < b.b + 6 && a.b > b.t - 6; }
  var busy = false;
  function untangle(){
-  if(busy || D || land()) return; busy = true;
+  if(document.documentElement.classList.contains('bp-curtain') || busy || D || land()) return; busy = true;
   try{
    var mov = [], placed = [], vh = window.innerHeight;
    OBST.forEach(function(id){

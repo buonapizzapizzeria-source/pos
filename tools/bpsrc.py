@@ -7,6 +7,8 @@
   python3 tools/bpsrc.py check    # esce con errore se index.html != build(src)
 Le parti sono file di testo: si leggono e si modificano singolarmente. L'ordine e le etichette stanno in src/manifest.json."""
 import json, os, re, sys, hashlib, difflib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cssfast
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src'); IDX = os.path.join(ROOT, 'index.html'); MAN = os.path.join(SRC, 'manifest.json')
 
@@ -86,7 +88,8 @@ def do_build():
         body = ''.join(rd(os.path.join(SRC, f)) for f in e['files'])
         if e['type'] == 'html': out.append(body)
         else: out.append(e['open'] + body + e.get('tail', ''))
-    return ''.join(out)
+    # b38.571: selettori «:is(a,b)» finali resi veloci solo nel file costruito (tools/cssfast.py): stesso risultato
+    return cssfast.html(''.join(out))[0]
 
 
 def version_json():
@@ -126,6 +129,7 @@ def do_chunk(target=40000, minsize=60000):
 
 def do_resplit():
     """index.html modificato a mano -> riporta le modifiche nelle parti di src/ (stessa struttura di script/style). Se la struttura cambia: errore."""
+    print('resplit non e\' piu\' disponibile: index.html e\' costruito e ottimizzato. Modificare src/ e poi build.'); return False
     h = rd(IDX); segs = tokenize(h); man = json.load(open(MAN, encoding='utf8')); parts = man['parts']
     merged = merge_segs(segs)
     if len(merged) != len(parts) or any((a[0], a[1], a[3]) != (b['type'], b.get('open', ''), b.get('tail', '')) for a, b in zip(merged, parts)):

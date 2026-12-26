@@ -22,16 +22,16 @@
  D.addEventListener('pointerdown', function(e){ var t = e.isPrimary !== false && e.target.closest && e.target.closest(SEL); g = t ? {t: t, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, at: e.timeStamp, w: t.offsetWidth || 300, on: 0, b: !!e.target.closest('button,a,input,.q')} : null; }, {capture: true, passive: true});
  D.addEventListener('pointermove', function(e){
   if(!g || e.pointerId !== g.id) return; var dx = e.clientX - g.x, dy = e.clientY - g.y;
-  if(!g.on){ if(Math.abs(dx) < 7) return void(Math.abs(dy) > 14 && (g = null)); if(Math.abs(dy) > Math.abs(dx) * 1.2) return void(g = null); g.on = 1; g.t.style.transition = 'none'; }
+  if(!g.on){ if(Math.abs(dx) < 4) return void(Math.abs(dy) > 14 && (g = null)); if(Math.abs(dy) > Math.abs(dx) * 1.2) return void(g = null); g.on = 1; g.t.style.transition = 'none'; }
   g.dx = dx; if(!g.f){ var q = g; q.f = requestAnimationFrame(function(){ q.f = 0; if(g === q) put(q, q.dx); }); }
  }, {capture: true, passive: true});
  function up(e){
   if(!g || e.pointerId !== g.id) return; var q = g; g = null; if(q.f) cancelAnimationFrame(q.f);
   if(!q.on){ if(e.type === 'pointerup' && !q.b && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < 8) tap(q.t); return; }
-  eat = e.timeStamp; var v = Math.abs(q.dx) / Math.max(1, e.timeStamp - q.at), go = Math.abs(q.dx) > Math.min(90, q.w * .28) || (Math.abs(q.dx) > 18 && v > .35); q.t.style.transition = '';
+  eat = e.timeStamp; var v = Math.abs(q.dx) / Math.max(1, e.timeStamp - q.at), go = Math.abs(q.dx) > Math.min(56, q.w * .2) || (Math.abs(q.dx) > 12 && v > .22); q.t.style.transition = '';
   if(!go || e.type === 'pointercancel' && Math.abs(q.dx) < 40) return back(q);
   var t = q.t, y = t.__up || 0, end = function(){ if(!t.__go) return; t.__go = 0; shut(t); if(a) a.cancel(); rest(t); }; t.__go = 1; put(q, q.dx);
-  var a = t.animate && t.animate([{translate: q.dx + 'px ' + y + 'px'}, {translate: (q.dx > 0 ? 1 : -1) * (W.innerWidth) + 'px ' + y + 'px', opacity: 0}], {duration: 120, easing: 'ease-in', fill: 'forwards'}); if(a) a.onfinish = end; setTimeout(end, a ? 170 : 0);
+  var a = t.animate && t.animate([{translate: q.dx + 'px ' + y + 'px'}, {translate: (q.dx > 0 ? 1 : -1) * (W.innerWidth) + 'px ' + y + 'px', opacity: 0}], {duration: 80, easing: 'linear', fill: 'forwards'}); if(a) a.onfinish = end; setTimeout(end, a ? 110 : 0);
  }
  D.addEventListener('pointerup', up, true); D.addEventListener('pointercancel', up, true);
  /* بعد السحب: الدوسة اللي المتصفح بيبعتها ما توصلش لأي زرار */
@@ -52,7 +52,9 @@
   });
  }
  function ask(){ if(!q1){ q1 = 1; Promise.resolve().then(lay); } }
- function boot(){ mo = new MutationObserver(ask); mo.observe(D.body, {childList: true}); var w = setInterval(function(){ var u = D.querySelector('#bpTl .tl-u'); if(u){ clearInterval(w); mo.observe(u, {childList: true}); } }, 1500); ask(); }
+ /* b38.571: بنقيس بس لما شريط فعلاً يظهر، مش مع كل حاجة بتتزوّد في الصفحة، ومش وقت الفتح */
+ var ours = null; function mine(l){ for(var i = 0; i < l.length; i++){ var m = l[i]; if(m.target !== D.body) return true; for(var k = 0; k < m.addedNodes.length; k++){ var n = m.addedNodes[k]; if(n.nodeType === 1 && (OFF[n.id] || n.id === 'auStack' || n.classList.contains('bp-mt'))) return true; } } return false; }
+ function boot(){ if(D.documentElement.classList.contains('bp-curtain')) return void setTimeout(boot, 400); mo = new MutationObserver(function(l){ if(mine(l)) ask(); }); mo.observe(D.body, {childList: true}); var w = setInterval(function(){ var u = D.querySelector('#bpTl .tl-u'); if(u){ clearInterval(w); mo.observe(u, {childList: true}); } }, 1500); ask(); }
  if(D.body) boot(); else D.addEventListener('DOMContentLoaded', boot);
  W.bpScaccia = {sel: SEL, lay: lay};
 })();

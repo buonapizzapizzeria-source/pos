@@ -139,7 +139,7 @@
   if(a.width<150||b.width<150||R.offsetParent===null)return false;
   return a.left>=b.right-4||a.right<=b.left+4;   /* affiancati: menu e carrello visibili insieme */
  }
- function syncFlag(){document.documentElement.classList.toggle('bpd-ok',enabled());}
+ function syncFlag(){if(document.documentElement.classList.contains('bp-curtain'))return;document.documentElement.classList.toggle('bpd-ok',enabled());}
  setInterval(syncFlag,800);window.addEventListener('resize',syncFlag);window.addEventListener('orientationchange',function(){setTimeout(syncFlag,300);});
 
  function ensureDz(){
