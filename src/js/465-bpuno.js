@@ -230,13 +230,11 @@
  function toDoc(p){
   var d = DP.newDoc(), dots = Number(DP.cfg.dots) || WD, c = p.c, h = p.h, cuts = p.cuts, s = dots / WD; if(dots !== WD){ c = D.createElement('canvas'); c.width = dots; c.height = Math.ceil(h * s); var q = c.getContext('2d', {willReadFrequently: true}); q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high'; q.drawImage(p.c, 0, 0, WD, h, 0, 0, dots, h * s); cuts = cuts.map(function(y){ return Math.round(y * s); }); h = Math.round(h * s); }
   var bpr = dots >> 3, x = c.getContext('2d', {willReadFrequently: true}); d.st({a: 'l'}); d.raw([0x1B, 0x33, 0]);
-  for(var i = 0; i + 1 < cuts.length; i++) for(var y0 = cuts[i]; y0 < cuts[i + 1]; y0 += 232){
-   var n = Math.min(232, cuts[i + 1] - y0), a = x.getImageData(0, y0, dots, n).data, B = new Uint8Array(bpr * n), mx = 0, y, b, k; for(y = 0; y < n; y++) for(b = 0; b < bpr; b++){ var v = 0; for(k = 0; k < 8; k++) if(a[(y * dots + b * 8 + k) * 4] < 145) v |= 128 >> k; if(v){ B[y * bpr + b] = v; if(b > mx) mx = b; } }
-   /* b38.566: le strisce bianche (da 10 punti in su) non si mandano come immagine: solo avanzamento carta (ESC J), un quarto di dati e di tempo in meno */
-   var ink = []; for(y = 0; y < n; y++){ v = 0; for(b = 0; b <= mx && !v; b++) v = B[y * bpr + b]; ink.push(v ? 1 : 0); }
-   for(y = 0; y < n;){ var e = y, z; if(!ink[y]){ while(e < n && !ink[e]) e++; if(e - y >= 10 || e === n){ d.raw([0x1B, 0x4A, e - y]); y = e; continue; } } z = 0; for(e = y; e < n; e++){ z = ink[e] ? 0 : z + 1; if(z >= 10) break; } e = z >= 10 ? e - z + 1 : e;
-    for(var wm = 0, r = y; r < e; r++) for(b = bpr - 1; b > wm; b--) if(B[r * bpr + b]){ wm = b; break; }
-    var w = wm + 1, m1 = e - y, out = [0x1D, 0x76, 0x30, 0, w & 255, w >> 8, m1 & 255, m1 >> 8]; for(r = y; r < e; r++) for(b = 0; b < w; b++) out.push(B[r * bpr + b]); for(k = 0; k < out.length; k += 8000) d.raw(out.slice(k, k + 8000)); y = e; } }
+  /* b38.568: من التطبيق: شرايح صغيرة (64 سطر)، وبعد كل شريحة سؤال حالة (DLE EOT). رد الطابعة بيخلّي التطبيق يفضل ماسك الخط لحد ما تستلم الورقة كلها، بدل ما يقفل بعد ثانية ونص والورقة في النص */
+  var app = DP.cfg.transport === 'app', BH = app ? 64 : 232;
+  for(var i = 0; i + 1 < cuts.length; i++) for(var y0 = cuts[i]; y0 < cuts[i + 1]; y0 += BH){
+   var n = Math.min(BH, cuts[i + 1] - y0), a = x.getImageData(0, y0, dots, n).data, B = new Uint8Array(bpr * n), mx = 0, y, b, k; for(y = 0; y < n; y++) for(b = 0; b < bpr; b++){ var v = 0; for(k = 0; k < 8; k++) if(a[(y * dots + b * 8 + k) * 4] < 145) v |= 128 >> k; if(v){ B[y * bpr + b] = v; if(b > mx) mx = b; } }
+   var w = mx + 1, out = [0x1D, 0x76, 0x30, 0, w & 255, w >> 8, n & 255, n >> 8]; for(y = 0; y < n; y++) for(b = 0; b < w; b++) out.push(B[y * bpr + b]); if(app) out.push(0x10, 0x04, 0x01); for(k = 0; k < out.length; k += 8000) d.raw(out.slice(k, k + 8000)); }
   d.raw([0x1B, 0x32]); d.unoK = p.k; return d;
  }
  var FONTS = [FN, FT, FP], RD = 0; function fontsOf(C){ var l = FONTS.slice(); [1, 2, 3, 4].forEach(function(n){ C.pl[n].forEach(function(x){ l = l.concat(need(x)); }); }); return uniq(l, function(f){ return f; }); } function load(C){ return Promise.all(fontsOf(C || cfg()).map(E.load)).then(function(){ RD = FONTS.every(function(f){ return !!E.fam(f); }) ? 1 : 0; return RD; }); }
