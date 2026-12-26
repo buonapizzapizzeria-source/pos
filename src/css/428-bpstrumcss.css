@@ -1,6 +1,6 @@
 /* ===== b38.481 · الأدوات ===== */
 #bpTl2{display:none}
-html.pos64.bp-tl2:not(.bp-shut) header #bpHdrR:has(#bpTl2)>*:not(#bpTl2):not(#_){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important}
+html.pos64:not(.bp-old-ui):not(.bp-shut) header #bpHdrR>*:not(#bpTl2):not(#_),html.pos64.bp-tl2:not(.bp-shut) header #bpHdrR:has(#bpTl2)>*:not(#bpTl2):not(#_){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important}
 html.pos64.bp-tl2:not(.bp-shut) header #bpTl2:not(#_){display:block!important;max-width:860px;margin:0 auto;padding:2px 0 4px;color:#21140a;font-family:system-ui,Roboto,sans-serif}
 #bpTl2 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #bpTl2 [data-tl2]:not(#_){box-sizing:border-box;cursor:pointer;color:#21140a;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .13s cubic-bezier(.3,.1,.2,1)}#bpTl2 [data-tl2]:active:not(#_){transform:scale(.96)}#bpTl2 [data-tl2]:focus-visible:not(#_){outline:3px solid #21140a;outline-offset:2px}

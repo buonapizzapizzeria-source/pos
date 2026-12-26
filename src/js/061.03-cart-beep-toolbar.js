@@ -57,7 +57,7 @@ try{
  function shutNow(instant){var h=H();if(!h||shut)return;shut=true;
  if(instant){h.style.transition='none';root.classList.add('bp-shut');h.style.height='var(--bp-shut-h)';void h.offsetHeight;h.style.transition='';root.classList.remove('bp-boot');run(80);return}
  var h0=h.offsetHeight;h.style.height=h0+'px';void h.offsetHeight;root.classList.add('bp-shut');h.style.height='var(--bp-shut-h)';run(520)}
- function openNow(){var h=H();if(!h||!shut)return;shut=false;openedAt=Date.now();clearTimeout(tm);h.style.transition='none';root.classList.remove('bp-shut');h.style.height='auto';var th=h.offsetHeight;h.style.height='var(--bp-shut-h)';void h.offsetHeight;h.style.transition='';h.style.height=th+'px';run(520);
+ function openNow(){var h=H();if(!h||!shut)return;shut=false;openedAt=Date.now();clearTimeout(tm);h.style.transition='none';root.classList.remove('bp-shut');try{window.bpStrum&&bpStrum.paint()}catch(e){}/* b38.556: اللوحة الجديدة بتترسم في نفس اللحظة، قبل ما أي حاجة تبان */h.style.height='auto';var th=h.offsetHeight;h.style.height='var(--bp-shut-h)';void h.offsetHeight;h.style.transition='';h.style.height=th+'px';run(520);
  setTimeout(function(){if(!shut)h.style.height=''},560)}
  function mount(){var h=H();if(!h||document.getElementById('bp93Strip'))return;var s=document.createElement('div');s.id='bp93Strip';s.setAttribute('role','button');s.setAttribute('aria-label','Apri barra strumenti');
  s.innerHTML='<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>Strumenti</span>';
