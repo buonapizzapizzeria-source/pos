@@ -1741,8 +1741,16 @@ try{
   return Uint8Array.from(o);
  }
  window.bpRcLines = appLines;
+ /* b38.565: la stampante accetta un secondo lavoro mentre stampa ancora il primo e li mescola (foglio con simboli). Prima di ogni lavoro si aspetta che il precedente, anche di un altro dispositivo, sia davvero uscito */
+ var freeAt = 0, prCh = null;
+ function prMs(u){ var i = 0, n = 0; while(i < u.length){ if(u[i] === 0x1D && u[i + 1] === 0x76){ var h = u[i + 6] + u[i + 7] * 256; n += h; i += 8 + (u[i + 4] + u[i + 5] * 256) * h; } else if(u[i] === 0x1B && u[i + 1] === 0x4A){ n += u[i + 2]; i += 3; } else { if(u[i] === 0x0A) n += 34; i++; } } return Math.min(15000, 500 + Math.round(n / 0.44)); }
+ function prNet(){ if(prCh || typeof sb === 'undefined' || !sb || !sb.channel || !enabled()) return; try{ prCh = sb.channel('bp-printer', {config: {broadcast: {self: false}}}).on('broadcast', {event: 'busy'}, function(m){ var ms = Number(m && m.payload && m.payload.ms) || 0; if(ms > 0) freeAt = Math.max(freeAt, Date.now() + Math.min(15000, ms)); }); prCh.subscribe(); }catch(e){ prCh = null; } }
+ setTimeout(prNet, 6000); setTimeout(prNet, 20000);
+ function prGate(){ var w = Math.min(15000, freeAt - Date.now()); return w > 0 ? wait(w).then(prGate) : Promise.resolve(); }
+ function prBusy(u){ var ms = prMs(u); freeAt = Date.now() + ms; prNet(); try{ if(prCh && prCh.state === 'joined') prCh.send({type: 'broadcast', event: 'busy', payload: {ms: ms}}); }catch(e){} }
+ window.bpPrBusy = {ms: prMs, left: function(){ return Math.max(0, freeAt - Date.now()); }};
  async function doSend(u8){
- if(cfg.transport === 'app'){ await ensureConn(); try{ u8 = appImg() ? window.bpRcImage(u8) : appLines(u8); }catch(e){ try{ bpWarn(e); }catch(x){} } await appPrint(u8); paint(); return; }
+ if(cfg.transport === 'app'){ await ensureConn(); try{ u8 = appImg() ? window.bpRcImage(u8) : appLines(u8); }catch(e){ try{ bpWarn(e); }catch(x){} } await prGate(); prBusy(u8); try{ await appPrint(u8); }catch(e){ freeAt = 0; throw e; } paint(); return; }
  if(cfg.transport === 'rawbt'){ /* RawBT TESTO: prima WebSocket in background, poi intent come fallback */
  await window.bpRawbtDeliver(u8);
  return;
@@ -1957,7 +1965,7 @@ try{
  var p = chain.then(function(){ return window.bpCc ? window.bpCc.load(o) : null; }).then(function(){
  var od = orderDoc(o, items, !!kitchenOnly);
  /* compatto: ricevuta e comanda = due lavori separati (un guasto non rovina l'altro, taglio pulito in mezzo) */
- if(receiptStyle() !== 'legacy'){
+ if(receiptStyle() !== 'legacy' && cfg.transport !== 'app'){ /* b38.565: dall'app tutto l'ordine in un lavoro solo, come la stampa a mano (i tagli sono gia' dentro) */
  var pr = od.parts().filter(function(x){ return x.length; });
  if(!pr.length) throw new Error('niente da stampare');
  return pr.reduce(function(pp, part, k){ return pp.then(function(){ return k ? new Promise(function(r){ setTimeout(r, 700); }) : null; }).then(function(){ return send(part); }); }, Promise.resolve());
