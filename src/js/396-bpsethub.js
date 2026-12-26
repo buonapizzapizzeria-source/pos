@@ -54,7 +54,7 @@
   var i = c.querySelector('.bp-set-ico'), em = (h.match(/^\p{Extended_Pictographic}/u) || [''])[0], p = h.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').split(' · '), ar = p.filter(function(x){ return /[\u0600-\u06FF]/.test(x); })[0], it = p.filter(function(x){ return !/[\u0600-\u06FF]/.test(x); })[0];
   return c.__sh = {g: 'alt', ic: i ? i.textContent.trim() : (em || '🔧'), k: '#6d5a3a', t: (it || ar || '').slice(0, 44), a: (ar || it || '').slice(0, 44), d: '', da: ''};
  }
- function rowH(n, i){ return '<button type="button" class="sh-r" data-sh="' + n + '"><span class="sh-i" style="--k:' + i.k + '">' + esc(i.ic) + '</span><span class="sh-t"><b>' + esc(L(i.t, i.a)) + '</b>' + (i.d ? '<small>' + esc(L(i.d, i.da)) + '</small>' : '') + '</span>' + (i.st ? '<em>' + esc(i.st()) + '</em>' : '') + '<i aria-hidden="true">›</i></button>'; }
+ function rowH(n, i){ return '<button type="button" class="sh-r" data-sh="' + n + '"><span class="sh-i" data-f="' + esc(i.t) + '" style="--k:' + i.k + '">' + esc(i.ic) + '</span><span class="sh-t"><b>' + esc(L(i.t, i.a)) + '</b>' + (i.d ? '<small>' + esc(L(i.d, i.da)) + '</small>' : '') + '</span>' + (i.st ? '<em>' + esc(i.st()) + '</em>' : '') + '<i aria-hidden="true">›</i></button>'; }
  function list(force){
   var C = cards(), q = (ui.querySelector('input').value || '').trim().toLowerCase(), s = C.map(function(c){ return c.id || head(c).slice(0, 12); }).join('|') + '|' + q + '|' + L('i', 'a') + xs().map(function(x){ return x.id + (x.st ? x.st() : ''); }).join() + (window.bpRcStudio ? 1 : 0); if(!force && s === sig) return; sig = s;
   C.forEach(function(c){ if(!c.__shS){ c.__shS = 1; c.scrollIntoView = function(o){ var t = T(); if(t && t.classList.contains('sh') && cur !== c) open(c); return Element.prototype.scrollIntoView.call(c, o); }; } });
@@ -66,7 +66,7 @@
  function ord(c){ var h = head(c), i = 0; for(; i < MAP.length; i++) if(typeof MAP[i][0] === 'string' ? MAP[i][0] === c.id : MAP[i][0].test(h)) return i; return 99; }
  function open(c){
   var t = T(), i = info(c); if(cur) cur.classList.remove('sh-cur'); else y0 = window.pageYOffset; cur = c; c.classList.add('sh-cur'); t.classList.add('sh-in'); var d = c.tagName === 'DETAILS' ? c : null; if(d) d.open = true;
-  ui.querySelector('.sh-b').innerHTML = '<span class="sh-i" style="--k:' + i.k + '">' + esc(i.ic) + '</span><b>' + esc(L(i.t, i.a)) + '</b>'; window.scrollTo(0, 0);
+  ui.querySelector('.sh-b').innerHTML = '<span class="sh-i" data-f="' + esc(i.t) + '" style="--k:' + i.k + '">' + esc(i.ic) + '</span><b>' + esc(L(i.t, i.a)) + '</b>'; window.scrollTo(0, 0);
  }
  function shut(){ if(!cur) return; cur.classList.remove('sh-cur'); cur = null; T().classList.remove('sh-in'); list(1); window.scrollTo(0, y0); }
  /* زرار الرجوع: يقفل القسم ويفضل في الإعدادات (قبل معالج الرجوع العام) */

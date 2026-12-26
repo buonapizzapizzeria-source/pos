@@ -31,3 +31,5 @@ window.bpRealIngImg=function(name){var k=window.bpRealIngKey(name),u=k&&P[k];ret
 })();
 if(window.__ph)window.__ph();
 ;if(window.BP_PHOTOS)BP_PHOTOS['siciliana']='img/nv/siciliana.webp'; /* b38.453 */
+
+;if(window.BP_PHOTOS)Object.assign(BP_PHOTOS,{'bomba atomica': 'img/pz-bomba.jpg', 'nany': 'img/pz-nany.jpg', 'sama': 'img/pz-sama.jpg', 'calzopizza': 'img/pz-calzopizza.jpg'}); /* b38.562 */
