@@ -1672,7 +1672,7 @@ try{
  function appName(){ var a = appCfg(); return a.kind === 'lan' ? a.ip : (a.kind === 'bt' ? (a.name || 'Bluetooth') : 'USB'); }
  window.__bpPrn = function(id, ok, msg){ var w = appWait[id]; if(!w) return; delete appWait[id]; clearTimeout(w.t); ok ? w.ok(msg) : w.ko(new Error(msg || 'errore stampante')); };
  function appAsk(o, ms){ return new Promise(function(ok, ko){ if(!appCan()) return ko(new Error("serve l'app 1.1 o successiva")); var id = ++appN; appWait[id] = {ok: ok, ko: ko, t: setTimeout(function(){ window.__bpPrn(id, false, 'la stampante non risponde'); }, ms || 45000)}; o.id = id; window.BPNative.postMessage(JSON.stringify(o)); }); }
- function appPrint(u8, a){ a = a || appCfg(); var s = '', i; for(i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return appAsk({t: 'print', kind: a.kind, ip: a.ip, port: a.port, addr: a.addr, win: Number(cfg.appWin) || 12288, rate: Number(cfg.appRate) || 40000, data: btoa(s)}, app18() ? 75000 : 0); }
+ function appPrint(u8, a){ a = a || appCfg(); var s = '', i; for(i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return appAsk({t: 'print', kind: a.kind, ip: a.ip, port: a.port, addr: a.addr, win: Math.round((Number(cfg.appWin) || 12288) * prK), rate: Math.round((Number(cfg.appRate) || 40000) * prK), data: btoa(s)}, app18() ? 75000 : 0); }
  function appSet(a){ cfg.app = a; cfg.transport = 'app'; save(); C = {type: 'app', name: appName()}; setEnabled(true); paint(); }
  async function openWifi(ip, port, secure){
  port = port || 9100;
@@ -1743,8 +1743,8 @@ try{
  window.bpRcLines = appLines;
  /* b38.565: la stampante accetta un secondo lavoro mentre stampa ancora il primo e li mescola (foglio con simboli). Prima di ogni lavoro si aspetta che il precedente, anche di un altro dispositivo, sia davvero uscito */
  var freeAt = 0, prCh = null, prMine = 0;
- /* b38.572: 12 KB e 40 KB/s sono i valori provati sulla stampante del locale: 20/60 (b38.571) la bloccavano. Se si ferma lo stesso, questo dispositivo rallenta da solo dal foglio dopo */
- function prSlow(){ cfg.appWin = Math.max(4096, Math.round((Number(cfg.appWin) || 12288) * .6)); cfg.appRate = Math.max(15000, Math.round((Number(cfg.appRate) || 40000) * .6)); save(); }
+ /* b38.573: 12 KB e 40 KB/s sono i valori provati sulla stampante del locale. Se si ferma davvero, rallenta solo il foglio dopo; niente resta salvato (nella 572 bastava una risposta mancante e restava lenta) */
+ var prK = 1; if(Number(cfg.appWin) < 12288 || Number(cfg.appRate) < 40000){ delete cfg.appWin; delete cfg.appRate; save(); }
  function app18(){ var m = navigator.userAgent.match(/BPApp\/(\d+)\.(\d+)/); return !!m && (Number(m[1]) > 1 || Number(m[2]) >= 8); }
  function prMs(u){ var i = 0, n = 0; while(i < u.length){ if(u[i] === 0x1D && u[i + 1] === 0x76){ var h = u[i + 6] + u[i + 7] * 256; n += h; i += 8 + (u[i + 4] + u[i + 5] * 256) * h; } else if(u[i] === 0x1B && u[i + 1] === 0x4A){ n += u[i + 2]; i += 3; } else { if(u[i] === 0x0A) n += 34; i++; } } return Math.min(15000, 500 + Math.round(n / 0.44)); }
  function prNet(){ if(prCh || typeof sb === 'undefined' || !sb || !sb.channel || !enabled()) return; try{ prCh = sb.channel('bp-printer', {config: {broadcast: {self: false}}}).on('broadcast', {event: 'busy'}, function(m){ var ms = Number(m && m.payload && m.payload.ms) || 0; if(m && m.payload && m.payload.free) freeAt = Date.now(); else if(ms > 0){ prMine = 0; freeAt = Math.max(freeAt, Date.now() + Math.min(15000, ms)); } }); prCh.subscribe(); }catch(e){ prCh = null; } }
@@ -1755,7 +1755,7 @@ try{
  function prBusy(u){ var ms = prMs(u); freeAt = Date.now() + ms; prNet(); try{ if(prCh && prCh.state === 'joined') prCh.send({type: 'broadcast', event: 'busy', payload: {ms: ms}}); }catch(e){} }
  window.bpPrBusy = {ms: prMs, left: function(){ return Math.max(0, freeAt - Date.now()); }};
  async function doSend(u8){
- if(cfg.transport === 'app'){ await ensureConn(); try{ u8 = appImg() ? window.bpRcImage(u8) : appLines(u8); }catch(e){ try{ bpWarn(e); }catch(x){} } /* b38.570: من تطبيق 1.8 الطباعة ماشية بخطوة الطابعة وعلى خط واحد بالترتيب: مفيش انتظار بين ورقنا، بس بنستنى لو جهاز تاني بيطبع */ var a18 = app18(); if(!(a18 && prMine)) await prGate(); prBusy(u8); prMine = 1; try{ var am = await appPrint(prSafe(u8)); if(a18){ freeAt = Date.now(); window.bpPrStat = am; if(/senza risposta/.test(String(am))) prSlow(); prNet(); try{ if(prCh && prCh.state === 'joined') prCh.send({type: 'broadcast', event: 'busy', payload: {ms: 1, free: 1}}); }catch(x){} } }catch(e){ freeAt = 0; if(a18){ window.bpPrStat = '⚠️ ' + (e && e.message || e); if(/fermata|chiuso/.test(window.bpPrStat)) prSlow(); } throw e; } paint(); return; }
+ if(cfg.transport === 'app'){ await ensureConn(); try{ u8 = appImg() ? window.bpRcImage(u8) : appLines(u8); }catch(e){ try{ bpWarn(e); }catch(x){} } /* b38.570: من تطبيق 1.8 الطباعة ماشية بخطوة الطابعة وعلى خط واحد بالترتيب: مفيش انتظار بين ورقنا، بس بنستنى لو جهاز تاني بيطبع */ var a18 = app18(); if(!(a18 && prMine)) await prGate(); prBusy(u8); prMine = 1; try{ var am = await appPrint(prSafe(u8)); if(a18){ freeAt = Date.now(); window.bpPrStat = am; prK = 1; prNet(); try{ if(prCh && prCh.state === 'joined') prCh.send({type: 'broadcast', event: 'busy', payload: {ms: 1, free: 1}}); }catch(x){} } }catch(e){ freeAt = 0; if(a18){ window.bpPrStat = '⚠️ ' + (e && e.message || e); if(/fermata|chiuso/.test(window.bpPrStat)) prK = .6; } throw e; } paint(); return; }
  if(cfg.transport === 'rawbt'){ /* RawBT TESTO: prima WebSocket in background, poi intent come fallback */
  await window.bpRawbtDeliver(u8);
  return;
