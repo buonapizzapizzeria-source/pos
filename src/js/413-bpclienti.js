@@ -115,6 +115,7 @@
  var old = W.bpRubrica; W.bpRubrica = open;
  function tab(){ var t = id('loyaltyTab'), b = id('bpCl'); if(!t || t.classList.contains('hidden') || !staff() || !W.bpOrdSheet) return; if(!b){ b = D.createElement('div'); b.id = 'bpCl'; b.className = 'no-print'; t.insertBefore(b, t.firstChild); t.classList.add('cl-on'); host(b); } else { load(); paintAll(); } }
  W.__bpBack && W.__bpBack.push(function(){ if(!ov || id('bpOs') || D.querySelector('.bpcu-ov')) return false; shut(); try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(141, function(t, next){ var r = next(t); if(t === 'loyalty') try{ tab(); }catch(e){} return r; }); /* b38.556: من غير ما القديمة تبان لحظة */
  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-tab],#bpNav')) setTimeout(tab, 40); }); setInterval(function(){ if(!D.hidden) tab(); }, 1500);
  W.bpClienti = {open: open, edit: edit, order: order, fee: fee, feeToggle: feeToggle, reload: function(){ return load(true); }};
 })();
