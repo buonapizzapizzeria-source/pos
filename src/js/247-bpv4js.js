@@ -195,7 +195,7 @@
   try{ var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && typeof s.z === 'number'){ st.z = Math.min(MAX, Math.max(MIN, s.z)); st.auto = s.auto !== false; } }catch(e){}
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
   function cols(){ return document.getElementById('kitchenCols'); }
-  function visible(c){ return !!(c && c.offsetParent !== null); }
+  function visible(c){ var h = document.documentElement.classList; return !!c && !(h.contains('bp-bk-new') && window.BP_ROLE !== 'driver') && c.offsetParent !== null; }
   function label(){
     var v = document.getElementById('bpKzV'); if(v) v.textContent = Math.round(st.z * 100) + '%';
     var a = document.querySelector('#bpKzBar [data-kz="auto"]'); if(a) a.classList.toggle('on', st.auto);

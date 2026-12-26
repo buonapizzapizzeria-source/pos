@@ -49,25 +49,27 @@ final class Audio {
       MediaFormat g = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, RATE, 1); g.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC); g.setInteger(MediaFormat.KEY_BIT_RATE, BPS); g.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 65536);
       e = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC); e.configure(g, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE); e.start(); m = new MediaMuxer(out.getPath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
       int rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE), ch = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT), tr = -1; Down w = null; long sent = 0; boolean inEnd = false, decEnd = false, encIn = false; MediaCodec.BufferInfo b = new MediaCodec.BufferInfo();
-      java.io.ByteArrayOutputStream z = new java.io.ByteArrayOutputStream(1 << 17); byte[] pcm = new byte[0]; int off = 0; ByteBuffer o = ByteBuffer.allocate(1 << 18).order(ByteOrder.nativeOrder());
+      ByteBuffer o = ByteBuffer.allocate(1 << 19).order(ByteOrder.nativeOrder()); int i;
       while (true) {
-        if (SystemClock.elapsedRealtime() > end) return false;
-        if (!inEnd) { int i = d.dequeueInputBuffer(0); if (i >= 0) { int n = x.readSampleData(d.getInputBuffer(i), 0); if (n < 0) { d.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; } else { d.queueInputBuffer(i, 0, n, x.getSampleTime(), 0); x.advance(); } } }
-        if (!decEnd && off >= pcm.length) {
-          int i = d.dequeueOutputBuffer(b, 2000);
+        if (SystemClock.elapsedRealtime() > end) return false; boolean moved = false;
+        while (!inEnd && (i = d.dequeueInputBuffer(0)) >= 0) { moved = true; int n = x.readSampleData(d.getInputBuffer(i), 0); if (n < 0) { d.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; } else { d.queueInputBuffer(i, 0, n, x.getSampleTime(), 0); x.advance(); } }
+        while (!decEnd && o.position() < 65536 && (i = d.dequeueOutputBuffer(b, 0)) != MediaCodec.INFO_TRY_AGAIN_LATER) {
+          moved = true;
           if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { MediaFormat q = d.getOutputFormat(); rate = q.getInteger(MediaFormat.KEY_SAMPLE_RATE); ch = q.getInteger(MediaFormat.KEY_CHANNEL_COUNT); if (q.containsKey(MediaFormat.KEY_PCM_ENCODING) && q.getInteger(MediaFormat.KEY_PCM_ENCODING) != AudioFormat.ENCODING_PCM_16BIT) return false; w = null; }
           else if (i >= 0) {
-            if (b.size > 0) { if (w == null) w = new Down(rate, ch); ByteBuffer s = d.getOutputBuffer(i); s.position(b.offset); s.limit(b.offset + b.size); o.clear(); w.feed(s.slice(), b.size, o); z.reset(); z.write(o.array(), 0, o.position()); pcm = z.toByteArray(); off = 0; }
+            if (b.size > 0) { if (w == null) w = new Down(rate, ch); ByteBuffer s = d.getOutputBuffer(i); s.position(b.offset); s.limit(b.offset + b.size); w.feed(s.slice(), b.size, o); }
             if ((b.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) decEnd = true; d.releaseOutputBuffer(i, false);
           }
         }
-        if (!encIn && (off < pcm.length || decEnd)) {
-          int i = e.dequeueInputBuffer(0);
-          if (i >= 0) { ByteBuffer s = e.getInputBuffer(i); s.clear(); int n = Math.min(s.remaining() & ~1, pcm.length - off); long us = sent * 1000000L / RATE; if (n > 0) { s.put(pcm, off, n); off += n; sent += n / 2; } boolean fin = decEnd && off >= pcm.length; e.queueInputBuffer(i, 0, Math.max(0, n), us, fin ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0); encIn = fin; }
+        /* all'encoder pezzi grandi (almeno 8 KB): molti meno passaggi */
+        while (!encIn && (o.position() >= 8192 || decEnd) && (i = e.dequeueInputBuffer(0)) >= 0) {
+          moved = true; ByteBuffer s = e.getInputBuffer(i); s.clear(); o.flip(); int n = Math.min(s.remaining() & ~1, o.remaining()); int lim = o.limit(); o.limit(o.position() + n); s.put(o); o.limit(lim); long us = sent * 1000000L / RATE; sent += n / 2; o.compact();
+          boolean fin = decEnd && o.position() == 0; e.queueInputBuffer(i, 0, n, us, fin ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0); encIn = fin;
         }
-        int i = e.dequeueOutputBuffer(b, 0);
-        if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { tr = m.addTrack(e.getOutputFormat()); m.start(); started = true; }
-        else if (i >= 0) { if ((b.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && b.size > 0 && started) m.writeSampleData(tr, e.getOutputBuffer(i), b); boolean fin = (b.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0; e.releaseOutputBuffer(i, false); if (fin) { ok = sent > RATE; return ok; } }
+        while ((i = e.dequeueOutputBuffer(b, moved ? 0 : 1000)) != MediaCodec.INFO_TRY_AGAIN_LATER) {
+          moved = true; if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { tr = m.addTrack(e.getOutputFormat()); m.start(); started = true; }
+          else if (i >= 0) { if ((b.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && b.size > 0 && started) m.writeSampleData(tr, e.getOutputBuffer(i), b); boolean fin = (b.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0; e.releaseOutputBuffer(i, false); if (fin) { ok = sent > RATE; return ok; } }
+        }
       }
     } catch (Exception er) { ok = false; return false; }
     finally {

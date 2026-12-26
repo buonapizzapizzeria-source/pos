@@ -1,4 +1,4 @@
 /* ===== b38.567 · سحب الإشعارات: المتصفح يسيب الحركة بالعرض لينا ===== */
-:is(#bpFlash,#bpQuietNote,#bpGqToast,#bpcpUndo,#bpCcChip,#bpSqP,#liveOrderToast,#bpCcToast,#bpVToast,#pzToast,#bpPs,#bpNumQ,#bpApF,#bpwToast,#auStack .au-t,.bp-mt,#bpTl .tl-u>div),:is(#bpFlash,#bpQuietNote,#bpGqToast,#bpcpUndo,#bpCcChip,#bpSqP,#liveOrderToast,#bpCcToast,#bpVToast,#pzToast,#bpPs,#bpNumQ,#bpApF,#bpwToast,#auStack .au-t,.bp-mt,#bpTl .tl-u>div) *{touch-action:pan-y!important;-webkit-user-select:none;user-select:none}
+:is(#bpFlash,#bpQuietNote,#bpGqToast,#bpcpUndo,#bpCcChip,#bpSqP,#liveOrderToast,#bpCcToast,#bpVToast,#pzToast,#bpPs,#bpNumQ,#bpApF,#bpwToast,#auStack .au-t,.bp-mt,#bpTl .tl-u>div){touch-action:pan-y!important;-webkit-user-select:none;user-select:none;will-change:translate}
 /* الشريط اللي فوق ينزل تحت صف الأدوات بدل ما يستخبى تحت الجرس والبحث */
 html.pos64 body #bpFlash:not(#_){top:calc(max(env(safe-area-inset-top,0px),var(--bp-safe-top,0px)) + 66px)!important}

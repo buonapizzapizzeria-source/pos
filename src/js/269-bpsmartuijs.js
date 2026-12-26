@@ -24,6 +24,7 @@
   vb.parentNode.insertBefore(bd, vb);
  }
  function syncBackdrop(){
+  if(document.documentElement.classList.contains('bp-curtain')) return void setTimeout(syncBackdrop, 900); /* b38.571 */
   var vb = $('voiceOrderBox'), bd = $('bpSmBackdrop'); if(!vb || !bd) return;
   try{ var z = parseInt(getComputedStyle(vb).zIndex, 10); bd.style.zIndex = String(Math.max(1, (isNaN(z) ? 30 : z) - 1)); }catch(e){}
  }

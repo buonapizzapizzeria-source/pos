@@ -2,7 +2,7 @@
   <ImageView android:id="@+id/ph" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no"/>
   <ImageView android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/lv_scrim" android:importantForAccessibility="no"/>
   <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
-    <TextView android:id="@+id/l_t" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFF7E6" android:singleLine="true" android:ellipsize="end"/>
+    <TextView android:shadowColor="#E6000000" android:shadowRadius="5" android:shadowDx="0" android:shadowDy="1" android:id="@+id/l_t" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFF7E6" android:singleLine="true" android:ellipsize="end"/>
     <LinearLayout android:id="@+id/l_b" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
     <LinearLayout android:id="@+id/l_h" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"/>
   </LinearLayout>

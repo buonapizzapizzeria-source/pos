@@ -99,7 +99,7 @@ public final class Calls extends BroadcastReceiver {
     Future<?> up = null;
     if (send) { X.execute(() -> warm(c)); final String fn = num; up = X.submit(() -> record(c, fn, t0, off, now)); }
     if (in && talk && !num.isEmpty()) row(c, num, "answered", dur);
-    else if (!in && !num.isEmpty()) row(c, num, "outgoing", dur);
+    /* le chiamate fatte da noi non hanno una riga: il registro del gestionale tiene solo quelle in arrivo */
     /* il registro del telefono dice con certezza chi e' rimasto senza risposta (anche la seconda chiamata arrivata mentre si parlava) */
     if (in && (!talk || rung.indexOf('|', 1) > 0)) missed(c, in && talk ? num : "", num, t0);
     if (up != null) try { up.get(); } catch (Exception ignored) { }
@@ -123,6 +123,7 @@ public final class Calls extends BroadcastReceiver {
 
   /** Una riga in incoming_calls: 3 tentativi veloci. */
   static void row(Context c, String num, String status, int dur) {
+    if (num.length() < 5 || num.length() > 20) return;
     X.execute(() -> {
       try {
         JSONObject o = new JSONObject().put("phone", num).put("status", status); if (dur >= 0) o.put("duration_sec", dur); byte[] b = o.toString().getBytes(StandardCharsets.UTF_8); int code = 0;
@@ -148,8 +149,10 @@ public final class Calls extends BroadcastReceiver {
   static String name(String num, long t0, String ext) {
     SimpleDateFormat f = new SimpleDateFormat("yyMMdd_HHmmss", Locale.ROOT); f.setTimeZone(TimeZone.getTimeZone("Europe/Rome")); String d = num.replaceAll("\\D", "");
     if (d.length() == 10 && d.startsWith("3") || d.startsWith("0") && !d.startsWith("00")) d = "39" + d; else if (d.startsWith("00")) d = d.substring(2);
-    return "Registrazione_chiamata_" + (d.length() >= 9 ? "_" + d : "") + "_" + f.format(new Date(t0)) + "." + ext;
+    String w = f.format(new Date(t0)); /* prima l'ora: il server legge il primo gruppo «6 cifre_6 cifre» come data, e il numero attaccato alla data lo confondeva */
+    return "Registrazione_chiamata_" + w + (d.length() >= 9 ? "__" + d + "_" + w : "") + "." + ext;
   }
+  private static volatile long find = 0, ready = 0, sent = 0;
   static File box(Context c) { File d = new File(c.getFilesDir(), "chiamate"); d.mkdirs(); return d; }
 
   /** Il telefono chiude il file circa mezzo secondo dopo la fine: si parte appena e' completo, senza attese fisse. */
@@ -161,13 +164,16 @@ public final class Calls extends BroadcastReceiver {
       SystemClock.sleep(150);
     }
     if (f == null || !Audio.ready(f)) { note(c, "", 0, f == null ? -10 : -11, 0, 0); return; }
-    sp(c).edit().putString("lastFile", f.getPath()).commit(); long raw = f.length(); String x = f.getName().substring(f.getName().lastIndexOf('.') + 1).toLowerCase(Locale.ROOT); File out = null;
+    long found = SystemClock.elapsedRealtime() - s0; sp(c).edit().putString("lastFile", f.getPath()).commit(); long raw = f.length(); String x = f.getName().substring(f.getName().lastIndexOf('.') + 1).toLowerCase(Locale.ROOT); File out = null;
     File tmp = new File(c.getCacheDir(), "c" + now + ".m4a");
     try {
-      if (raw > 350_000 && Audio.shrink(f, tmp, 2500 + raw / 400) && tmp.length() > 2000 && tmp.length() < raw * .8) { out = new File(box(c), name(num, t0, "m4a")); Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+      /* si alleggerisce solo se cosi' arriva prima: velocita' della linea e del telefono misurate sulle chiamate precedenti (byte al ms, ms per MB) */
+      float net = sp(c).getFloat("net", 600), cpu = sp(c).getFloat("cpu", 900); double plain = raw / net, light = raw / 1048576.0 * cpu + raw * .3 / net; boolean small = false;
+      if (raw > 250_000 && light < plain * .9) { long q = SystemClock.elapsedRealtime(); small = Audio.shrink(f, tmp, (long) (600 + plain)); float took = (SystemClock.elapsedRealtime() - q) * 1048576f / raw; sp(c).edit().putFloat("cpu", small ? cpu * .4f + took * .6f : Math.max(cpu * 1.6f, took * 1.3f)).apply(); }
+      if (small && tmp.length() > 2000 && tmp.length() < raw * .8) { out = new File(box(c), name(num, t0, "m4a")); Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING); }
       else { out = new File(box(c), name(num, t0, x)); Files.copy(f.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING); }
     } catch (IOException e) { note(c, "", 0, -12, raw, 0); return; } finally { tmp.delete(); }
-    if (!upload(c, out, raw, s0)) later(c);
+    ready = SystemClock.elapsedRealtime() - s0 - found; find = found; if (!upload(c, out, raw, s0)) later(c);
   }
 
   /** true = finito (arrivato o inutile riprovare). Il file resta in coda finche' il server non risponde. */
@@ -175,7 +181,9 @@ public final class Calls extends BroadcastReceiver {
     if (!busy.add(f.getName())) return true;
     try {
       if (!f.exists()) return true; long kb = f.length(); int code = 0; boolean m4a = f.getName().endsWith(".m4a") || f.getName().endsWith(".mp4");
-      for (int k = 0; k < 2; k++) { code = post(c, "/functions/v1/call-draft", null, f, m4a ? "audio/mp4" : "application/octet-stream", f.getName()); if (code > 0 && code < 500 && code != 429) break; SystemClock.sleep(700); }
+      long u0 = SystemClock.elapsedRealtime();
+      for (int k = 0; k < 2; k++) { u0 = SystemClock.elapsedRealtime(); code = post(c, "/functions/v1/call-draft", null, f, m4a ? "audio/mp4" : "application/octet-stream", f.getName()); if (code > 0 && code < 500 && code != 429) break; SystemClock.sleep(700); }
+      sent = SystemClock.elapsedRealtime() - u0; if (code >= 200 && code < 300 && kb > 60_000) { float v = kb / (float) Math.max(1, sent); sp(c).edit().putFloat("net", sp(c).getFloat("net", v) * .4f + v * .6f).apply(); }
       note(c, f.getName(), s0 > 0 ? SystemClock.elapsedRealtime() - s0 : 0, code, raw, kb);
       boolean end = code >= 200 && code < 300 || code == 409 || code == 400 || code == 413; if (end) f.delete();
       return end || code == 401; /* chiave sbagliata: il file aspetta, si rimanda quando la chiave e' corretta */
@@ -232,7 +240,7 @@ public final class Calls extends BroadcastReceiver {
   /* ---------- cosa vede il titolare nella schermata «App» ---------- */
   private static synchronized void note(Context c, String name, long ms, int code, long raw, long kb) {
     try {
-      JSONArray a = new JSONArray(sp(c).getString("log", "[]")), b = new JSONArray(); b.put(new JSONObject().put("t", System.currentTimeMillis()).put("ms", ms).put("code", code).put("raw", raw).put("size", kb));
+      JSONArray a = new JSONArray(sp(c).getString("log", "[]")), b = new JSONArray(); b.put(new JSONObject().put("t", System.currentTimeMillis()).put("ms", ms).put("code", code).put("raw", raw).put("size", kb).put("find", find).put("comp", ready).put("send", sent));
       for (int i = 0; i < a.length() && i < 7; i++) b.put(a.get(i)); sp(c).edit().putString("log", b.toString()).commit();
     } catch (Exception ignored) { }
     MainActivity.calls();

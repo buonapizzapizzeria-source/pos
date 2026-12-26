@@ -1672,7 +1672,7 @@ try{
  function appName(){ var a = appCfg(); return a.kind === 'lan' ? a.ip : (a.kind === 'bt' ? (a.name || 'Bluetooth') : 'USB'); }
  window.__bpPrn = function(id, ok, msg){ var w = appWait[id]; if(!w) return; delete appWait[id]; clearTimeout(w.t); ok ? w.ok(msg) : w.ko(new Error(msg || 'errore stampante')); };
  function appAsk(o, ms){ return new Promise(function(ok, ko){ if(!appCan()) return ko(new Error("serve l'app 1.1 o successiva")); var id = ++appN; appWait[id] = {ok: ok, ko: ko, t: setTimeout(function(){ window.__bpPrn(id, false, 'la stampante non risponde'); }, ms || 45000)}; o.id = id; window.BPNative.postMessage(JSON.stringify(o)); }); }
- function appPrint(u8, a){ a = a || appCfg(); var s = '', i; for(i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return appAsk({t: 'print', kind: a.kind, ip: a.ip, port: a.port, addr: a.addr, win: Number(cfg.appWin) || 12288, rate: Number(cfg.appRate) || 40000, data: btoa(s)}, app18() ? 75000 : 0); }
+ function appPrint(u8, a){ a = a || appCfg(); var s = '', i; for(i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return appAsk({t: 'print', kind: a.kind, ip: a.ip, port: a.port, addr: a.addr, win: Number(cfg.appWin) || 20480, rate: Number(cfg.appRate) || 60000, data: btoa(s)}, app18() ? 75000 : 0); }
  function appSet(a){ cfg.app = a; cfg.transport = 'app'; save(); C = {type: 'app', name: appName()}; setEnabled(true); paint(); }
  async function openWifi(ip, port, secure){
  port = port || 9100;

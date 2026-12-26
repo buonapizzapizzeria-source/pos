@@ -21,7 +21,7 @@
    try{ if(window.__bpLastSync){ var d = new Date(window.__bpLastSync); s.querySelector('small').textContent = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); } }catch(e){}
   }
   /* colonne bilanciate: 15 icone = 8 + 7, mai una icona orfana */
-  var ub = document.getElementById('userBar'); if(!ub) return;
+  var ub = document.getElementById('userBar'); if(!ub || document.documentElement.classList.contains('bp-tl2')) return; /* b38.571: مخفي مع الأدوات الجديدة */
   var n = 0; [].forEach.call(ub.children, function(x){ if(x.tagName === 'BUTTON' && x.offsetParent !== null) n++; });
   if(!n) return;
   var rows = Math.ceil(n / 8), cols = Math.max(4, Math.ceil(n / rows));

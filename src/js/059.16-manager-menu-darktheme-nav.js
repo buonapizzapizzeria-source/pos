@@ -165,11 +165,13 @@
  return '<button type="button" class="bpn-item' + (on ? ' on' : '') + (sec ? ' sec' : '') + '" data-go="' + n[0] + '" title="' + n[2] + '"><span class="i">' + n[1] + '</span><span class="l">' + n[2] + '</span>' + b + '</button>';
  }
  var navSig = '';
+ /* b38.571: ارتفاع الشريط اللي فوق بيتقاس لما يتغيّر بس (كان مع كل تغيير في التابات) */
+ var hRO = null, hNew = true, hAt = 0; function hdrDue(h){ if(!hRO && window.ResizeObserver){ hRO = new ResizeObserver(function(){ hNew = true; }); hRO.observe(h); } if(hNew || Date.now() - hAt > 5000){ hNew = false; hAt = Date.now(); return true; } return !hRO; }
  function syncNav(){
  var app = $('#app'), vis = app && !app.classList.contains('hidden');
  nav.classList.toggle('hidden', !vis);
  if(!vis){ more.classList.add('hidden'); return; }
- var h = $('header'); if(h){ var v = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; if(document.documentElement.style.getPropertyValue('--bp-hdr') !== v) document.documentElement.style.setProperty('--bp-hdr', v); }
+ var h = $('header'); if(h && hdrDue(h)){ var v = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; if(document.documentElement.style.getPropertyValue('--bp-hdr') !== v) document.documentElement.style.setProperty('--bp-hdr', v); }
  var act = $('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
  var main = '', sheet = '', secCount = 0, secActive = false, __A = {};
  NAV.forEach(function(n){
