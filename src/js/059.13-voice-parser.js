@@ -608,6 +608,8 @@ function bpDirectProduct(toks, i){
 function arAbbr(s, k){ return !!s && !!k && k.length >= 2 && k.length < s.length && k.length >= s.length * 0.4 && s.indexOf(k) === 0; }
 function arFindIng(toks, i, pool, strict){
  var best = null;
+ /* b38.547: كلمة معروفة إنها مكوّن ما تتقراش مكوّن تاني شبهها («senza peperoni» كانت بتشيل Funghi porcini) */
+ var kw = bpIngWord(toks[i]) ? bpWStem(ingNorm(toks[i])) : ''; if(kw) pool = pool.filter(function(g){ var n = ingNorm(g), ws = n.split(/[^a-z]+/).map(bpWStem); if(ws.indexOf(kw) >= 0) return true; var sk = tokSkel(toks[i]); return !ws.some(function(x){ return __bpIY[x]; }) || arKeys(g, 2).indexOf(sk) >= 0; });
  arWin(toks, i, 2).forEach(function(w){ if(w.len === 1 && BP_SIZE_WORD[toks[i]]) return;
  pool.forEach(function(ing){ arKeys(ing, 2).forEach(function(k){ var ab = arAbbr(w.s, k); if((strict && Math.max(w.s.length, k.length) <= 3 ? w.s === k : skOk(w.s, k)) || ab){ var sc = w.len * 10 + k.length - (ab ? 3 : lev(w.s, k)); if(!best || sc > best.sc) best = {ing: ing, len: w.len, sc: sc}; } }); });
  });

@@ -167,7 +167,7 @@
 
  /* ---------- تحويل المسودة لطلب + تقييم الثقة ---------- */
  function build(r){
-  var d = r.draft || {}; if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
+  var d = r.draft || {}; if(window.bpAParte && d.items){ d = JSON.parse(JSON.stringify(d)); bpAParte(d, r.transcript || d.transcript); } if(window.bpBozzaFix) d = bpBozzaFix(d); /* b38.493: 444 */ var m = menu(), its = Array.isArray(d.items) ? d.items : [], unm = 0, fuzzy = 0, rows = [], lines = [], offs = [], xn = [];
   its.forEach(function(it){
    if(!it || !String(it.name || '').trim()) return;
    if(it.gusti){ var gz = /maxi/i.test(String(it.size || '')) ? 'Maxi' : 'Normale', gq = Math.min(Math.max(parseInt(it.qty, 10) || 1, 1), 50), so = it.gusti.map(function(g){ return g.p; }).filter(function(p){ try{ return bpIsSoldOut(p); }catch(e){ return false; } }); so.forEach(function(p){ offs.push(p.name); });

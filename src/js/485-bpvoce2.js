@@ -11,7 +11,12 @@
  var W = window, IN = 0, P = null, H = null;
  function L(a, b){ return W.bpL ? bpL(a, b) : a; }
  function say(t){ try{ bpFlash(t); }catch(e){} }
- var FIX = [[/\bmaximit[aà](?![a-zà-ù])/gi, 'maxi metà'], [/\bmaxim[ao]\b/gi, 'maxi'], [/\bprosciutto\s+i\s+funghi\b/gi, 'prosciutto e funghi'], [/\bcotto\s+wurstel\b/gi, 'prosciutto wurstel'], [/\b(pi[uù]|con)\s+(?:isola|zona)\b/gi, '$1 zola'], [/\b(un[ao]?\s+|ho\s+una\s+|due\s+|tre\s+)patatina(?!\s+fritt)(?![a-z])/gi, '$1patatine fritte'], [/(^|(?!salsa|olio)\b[a-zà-ù]+\s+)piccante\s+a\s+parte\b/gi, function(m, a){ return /(salsa|olio|salame)\s*$/i.test(a) ? m : a + 'salsa piccante a parte'; }]];
+ var FIX = [[/\bmaximit[aà](?![a-zà-ù])/gi, 'maxi metà'], [/\bmaxim[ao]\b/gi, 'maxi'], [/\bprosciutto\s+i\s+funghi\b/gi, 'prosciutto e funghi'], [/\bcotto\s+wurstel\b/gi, 'prosciutto wurstel'], [/\b(pi[uù]|con)\s+(?:isola|zona)\b/gi, '$1 zola'], [/\b(un[ao]?\s+|ho\s+una\s+|due\s+|tre\s+)patatina(?!\s+fritt)(?![a-z])/gi, '$1patatine fritte'], [/(^|(?!salsa|olio)\b[a-zà-ù]+\s+)piccante\s+a\s+parte\b/gi, function(m, a){ return /(salsa|olio|salame)\s*$/i.test(a) ? m : a + 'salsa piccante a parte'; }],
+  /* b38.547: «senza piccante, con il piccante a parte» = على جنب بس. و«kebab completo» مش اسم صنف تاني */
+  [/\bsenza\s+(?:la\s+|il\s+)?(?:salsa\s+)?(piccante|bianca)\s*,?\s+(?:(?:e|ma|per[oò])\s+)?(?:con\s+)?(?:(?:il|la|lo)\s+)?salsa\s+\1\s+a\s+parte\b/gi, 'salsa $1 a parte'], [/\b(con|pi[uù])\s+(?:il|la|lo)\s+(?=salsa\s+(?:piccante|bianca)\s+a\s+parte\b)/gi, '$1 '], [/\b(kebab|kebap|falafel|hot\s*dog)\s+complet[oaie](?![a-z])/gi, '$1']];
+ function fix(t){ FIX.forEach(function(f){ t = t.replace(f[0], f[1]); }); return t; }
+ /* «senza peperoni» على بيتزا مفيهاش: بنقولها بدل ما تعدّي في السكوت */
+ function miss(t){ try{ var a = []; (arParseOrder(t) || []).forEach(function(x){ if(x.miss && x.p) a.push(x.p.name + ': ' + x.miss.join(', ')); }); if(a.length) setTimeout(function(){ say('⚠️ ' + a.join(' · ') + ' — ' + L('non c’è già di suo', 'مش موجود فيها أصلًا')); }, 700); }catch(e){} }
  function sig(){ var a = []; cart.forEach(function(v, k){ a.push(k + '~' + v.qty + '~' + v.size + '~' + (v.addedIngs || []) + '~' + (v.removedIngs || [])); }); return a.join('|'); }
  function dump(){ var a = []; cart.forEach(function(v, k){ a.push([k, JSON.parse(JSON.stringify(v))]); }); return a; }
  function load(a){ cart.clear(); a.forEach(function(x){ cart.set(x[0], x[1]); }); }
@@ -60,7 +65,7 @@
   if(IN) return next(t); var q = null, r, m, s, t0 = String(t || '').trim(), fr = !cart.size; t = t0; W.__vlFull = t0; try{ W.bpVoiceLogPre(); }catch(e){} if(typeof bpVoiceLang === 'function' && /^ar/.test(bpVoiceLang())) return next(t);
   try{
    if(H && Date.now() - H.at < 25000 && !/^(?:una?|uno|due|tre|quattro|\d)/i.test(t)){ if(!new RegExp('^' + H.w + '\\b', 'i').test(t) && !/^(?:poc|doppi|senza|con|pi)/i.test(t)) t = H.w + ' ' + t; } H = null;
-   FIX.forEach(function(f){ t = t.replace(f[0], f[1]); });
+   t = fix(t); if(/\bsenza\b/i.test(t)) miss(t);
    if((m = HANG.exec(t))){ H = {w: m[1], at: Date.now()}; t = t.replace(HANG, '').trim(); setTimeout(function(){ say('🎤 «' + m[1] + '…» ' + L('cosa? Dillo ancora', 'إيه؟ قول الكلمة تاني')); }, 500); }
    if((q = when(t))) t = q.t || t;
    if(q && !q.t){ book(q); return 'add'; }
@@ -73,5 +78,5 @@
   }catch(e){ console.warn('[voce2]', e); return next(t); }
   function done(x){ if(q) book(q); return x; }
  });
- W.bpVoce2 = {split: split, when: when};
+ W.bpVoce2 = {fix: fix, split: split, when: when};
 })();
