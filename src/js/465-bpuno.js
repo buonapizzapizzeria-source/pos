@@ -128,7 +128,9 @@
  function head(P, m, small){
   var px = small ? 92 : 112, bn = P.big === 'n', t = bn ? m.num.replace(/^N\. /, 'N.') : m.time, un = bn ? m.time : m.num, st = m.fl; while(P.mw(t, FN, px) > 350 && px > 40) px -= 4;
   if(st.length){ var X = P.M; st.forEach(function(s){ var w = P.mw(s, FN, 26) + 22; if(X + w > P.R){ X = P.M; P.gap(42); } P.pill(s, X, P.y, 26); X += w + 8; }); P.gap(46); }
-  P.gap(px * .76); P.tx(t, P.M - 3, P.y, FN, px); var tp = 34; while(P.mw(m.ty, FN, tp) > P.R - P.M - P.mw(t, FN, px) - 14 && tp > 20) tp -= 1; P.tx(m.ty, P.R, P.y - 34, FN, tp, {a: 'right'}); P.tx(un, P.R, P.y, FN, bn ? 34 : 29, {a: 'right'}); P.gap(16); P.end();
+  /* b38.566 (طلب أحمد): كلمة CONSEGNA والساعة كبار ومالين نص الورقة */
+  if(bn){ while(P.mw(t, FN, px) > 262 && px > 40) px -= 2; } var rw = P.R - P.M - P.mw(t, FN, px) - 18, fit = function(s, mx){ var z = mx; while(P.mw(s, FN, z) > rw && z > 20) z -= 1; return z; }, tp = fit(m.ty, 50), up = fit(un, bn ? 92 : 44), hh = Math.max(px * .76, tp * .76 + 14 + up * .76);
+  P.gap(hh); P.tx(t, P.M - 3, P.y - (bn ? (hh - px * .76) / 2 : 0), FN, px); P.tx(m.ty, P.R, P.y - up * .76 - 14, FN, tp, {a: 'right'}); P.tx(un, P.R, P.y, FN, up, {a: 'right'}); P.gap(16); P.end();
   /* b38.531: محجوز ليوم تاني: برواز أسود باليوم والتاريخ على كل ورقة. مكتوب اليوم نفسه مش «بكرة»، عشان الورقة تفضل صح يومها */
   if(m.day){ var dt = m.day.g + ' ' + m.day.d, dp = 74; while(P.mw(dt, FN, dp) > P.R - P.M - 32 && dp > 30) dp -= 2; var dh = 58 + Math.round(dp * .98); P.box(P.M, P.y, P.R - P.M, dh, 16, 1); P.tx('PRENOTATO · DA FARE SOLO', (P.M + P.R) / 2, P.y + 37, FN, 25, {a: 'center', w: 1}); P.tx(dt, (P.M + P.R) / 2, P.y + 46 + Math.round(dp * .78), FN, dp, {a: 'center', w: 1}); P.gap(dh + 10); P.end(); }
  }
@@ -230,7 +232,11 @@
   var bpr = dots >> 3, x = c.getContext('2d', {willReadFrequently: true}); d.st({a: 'l'}); d.raw([0x1B, 0x33, 0]);
   for(var i = 0; i + 1 < cuts.length; i++) for(var y0 = cuts[i]; y0 < cuts[i + 1]; y0 += 232){
    var n = Math.min(232, cuts[i + 1] - y0), a = x.getImageData(0, y0, dots, n).data, B = new Uint8Array(bpr * n), mx = 0, y, b, k; for(y = 0; y < n; y++) for(b = 0; b < bpr; b++){ var v = 0; for(k = 0; k < 8; k++) if(a[(y * dots + b * 8 + k) * 4] < 145) v |= 128 >> k; if(v){ B[y * bpr + b] = v; if(b > mx) mx = b; } }
-   var w = mx + 1, out = [0x1D, 0x76, 0x30, 0, w & 255, w >> 8, n & 255, n >> 8]; for(y = 0; y < n; y++) for(b = 0; b < w; b++) out.push(B[y * bpr + b]); for(k = 0; k < out.length; k += 8000) d.raw(out.slice(k, k + 8000)); }
+   /* b38.566: le strisce bianche (da 10 punti in su) non si mandano come immagine: solo avanzamento carta (ESC J), un quarto di dati e di tempo in meno */
+   var ink = []; for(y = 0; y < n; y++){ v = 0; for(b = 0; b <= mx && !v; b++) v = B[y * bpr + b]; ink.push(v ? 1 : 0); }
+   for(y = 0; y < n;){ var e = y, z; if(!ink[y]){ while(e < n && !ink[e]) e++; if(e - y >= 10 || e === n){ d.raw([0x1B, 0x4A, e - y]); y = e; continue; } } z = 0; for(e = y; e < n; e++){ z = ink[e] ? 0 : z + 1; if(z >= 10) break; } e = z >= 10 ? e - z + 1 : e;
+    for(var wm = 0, r = y; r < e; r++) for(b = bpr - 1; b > wm; b--) if(B[r * bpr + b]){ wm = b; break; }
+    var w = wm + 1, m1 = e - y, out = [0x1D, 0x76, 0x30, 0, w & 255, w >> 8, m1 & 255, m1 >> 8]; for(r = y; r < e; r++) for(b = 0; b < w; b++) out.push(B[r * bpr + b]); for(k = 0; k < out.length; k += 8000) d.raw(out.slice(k, k + 8000)); y = e; } }
   d.raw([0x1B, 0x32]); d.unoK = p.k; return d;
  }
  var FONTS = [FN, FT, FP], RD = 0; function fontsOf(C){ var l = FONTS.slice(); [1, 2, 3, 4].forEach(function(n){ C.pl[n].forEach(function(x){ l = l.concat(need(x)); }); }); return uniq(l, function(f){ return f; }); } function load(C){ return Promise.all(fontsOf(C || cfg()).map(E.load)).then(function(){ RD = FONTS.every(function(f){ return !!E.fam(f); }) ? 1 : 0; return RD; }); }
