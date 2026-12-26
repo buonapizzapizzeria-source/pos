@@ -60,7 +60,7 @@
   its.forEach(function(i){
    var w; try{ if(bpIsSvc(i.product_name)) return; w = bpWorkCat(i); }catch(e){ return; } if(w.k === 'servizio') return;
    var q = Number(i.quantity || 1), f = info(i), fd = {}; try{ fd = bpItemFD(i); }catch(e){}
-   var x = {id: i.id, base: f.gusti ? [] : (f.base || []).concat(), q: q, t: String(f.title || '').replace(/^men[uù]\s+/i, ''), tag: f.tag || '', rem: f.rem.map(cap), add: [], note: (f.notes || []).concat(f.other || []).map(cap), solo: f.solo, menu: w.menu > 0 || fd.menu > 0, o: o, sau: []};
+   var x = {id: i.id, base: f.gusti ? [] : (f.base || []).concat(), q: q, t: String(f.title || '').replace(/^men[uù]\s+/i, ''), tag: f.tag || '', rem: f.rem.map(cap), add: [], note: (f.notes || []).concat(f.other || []).map(cap), solo: f.solo, keep: f.soloKeep || [], menu: w.menu > 0 || fd.menu > 0, o: o, sau: []};
    try{ var ki = bpKebInfo(i); if(ki){ x.cp = ki.cp; x.ing = ki.ing; } }catch(e){}
    (f.add || []).map(cap).forEach(function(a){ if(DOUGH.test(a)) x.tag = (x.tag + ' ' + a.toUpperCase()).trim(); else x.add.push(a); });
    if(f.gusti) f.gusti.parts.forEach(function(g){ (g.mods || []).forEach(function(m){ x.note.push(g.name + ': ' + cap(m)); }); });
@@ -101,7 +101,7 @@
  function md(x){ return x.rem.length + x.add.length + x.note.length + (x.solo ? 1 : 0); }
  function kin(x){ return x.ing && x.ing.length ? '<span class="kg">' + bd(x.ing.join(' · ')) + '</span>' : ''; }
  function kcp(x){ return x.cp ? ' <span class="kc">(' + x.cp + ')</span>' : ''; }
- function chips(x){ return (x.solo ? '<em class="a">' + L('solo carne', 'لحمة بس') + '</em>' : '') + x.rem.map(function(r){ return '<em class="r">✕ ' + (W.bpL && bpL('i', 'a') === 'a' ? 'من غير ' : 'senza ') + bd(r) + '</em>'; }).join('') + x.add.map(function(r){ return '<em class="g">＋ ' + bd(r) + '</em>'; }).join('') + x.note.map(function(r){ return '<em class="a">📝 ' + bd(r) + '</em>'; }).join(''); }
+ function chips(x){ return (x.solo ? '<em class="a">' + '🥩 ' + L('solo carne', 'لحمة بس') + (x.keep && x.keep.length ? ' + ' + bd(x.keep.join(', ')) : '') + '</em>' : '') + (x.solo ? [] : x.rem).map(function(r){ return '<em class="r">✕ ' + (W.bpL && bpL('i', 'a') === 'a' ? 'من غير ' : 'senza ') + bd(r) + '</em>'; }).join('') + x.add.map(function(r){ return '<em class="g">＋ ' + bd(r) + '</em>'; }).join('') + x.note.map(function(r){ return '<em class="a">📝 ' + bd(r) + '</em>'; }).join(''); }
  function line(x, k){
   var y = (x.tag ? '<em class="' + (/GLUTIN|LATTOSIO/i.test(x.tag) ? 'r f' : 'v') + '">' + bd(x.tag) + '</em>' : '') + (x.fries ? '<em class="y">🍟 ' + L('sopra', 'عليها بطاطس') + '</em>' : '') + (k === 'k' ? (x.sau.length ? '<em class="y">🥣 ' + bd(x.sau.join(' + ')) + '</em>' : !x.noS ? '' : '<em class="r">🥣 ' + L('senza salse', 'من غير صوص') + '</em>') : '') + chips(x);
   return '<div class="gp-l' + (md(x) ? ' md' : '') + '"><b class="q">' + x.q + '</b><div><b class="nm">' + bd(x.t) + (k !== 'p' ? kcp(x) : '') + '</b>' + (y ? '<div class="h">' + y + '</div>' : '') + (k !== 'p' ? kin(x) : '') + '</div><small>' + x.os.map(num).join(' ') + '</small></div>';

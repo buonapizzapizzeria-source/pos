@@ -70,3 +70,6 @@ html body .bp36-line.bp36-iva>button:not(.x):not(#_){display:none!important}html
 #bpOs .bu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body #bpOs .bu-t:not(#_){height:118px;gap:2px}#bpOs .bu-t em{font-style:normal;font-size:22px;font-weight:800;color:#a93226;line-height:1.1}#bpOs .bu-t.wait{opacity:.45}
 #bpOs .bu-v{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}html body #bpOs .bu-v button:not(#_){height:46px;min-height:0;padding:0!important;border:1.5px solid #eadfc6!important;border-radius:13px!important;background:#fff!important;color:#21140a!important;font-size:15.5px!important;font-weight:800}
 #bpOs .bu-c{width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:16px;box-shadow:0 8px 24px #0003}#bpOs .big s{font-size:20px;color:#8d7f6b}
+
+/* b38.560: التليفون بالطول: الورقة تاخد الشاشة كلها تقريبًا ورأسها قصير */
+@media (max-width:619px) and (orientation:portrait){#bpOs .bx{max-height:calc(100% - 6px - max(env(safe-area-inset-top,0px),var(--bp-safe-top,0px)))}#bpOs .hd{padding:0 12px 6px}html body #bpOs .hd button.x:not(#_){width:42px;height:42px}}

@@ -48,3 +48,12 @@ html.bp-bk-new :is(#bpPZ,#bpZen){visibility:hidden!important}html.bp-bk-new #kit
 #bpBk.s-cucina .bk-l .bk-i{font-size:.66em;line-height:1.35;margin-top:.42em}
 #bpBk .bk-r u{text-decoration:none;font-weight:800;opacity:.75;margin-inline-end:6px}#bpBk .bk-r small i{font-style:normal;font-weight:850;padding:.05em .4em;border-radius:.4em;unicode-bidi:isolate}#bpBk .bk-r small .no{background:#fbd9d5;color:#9b1409}#bpBk .bk-r small .ex{background:#d5efdb;color:#0d4f27}#bpBk[data-th=dark] .bk-r small .no{background:#7d1a10;color:#fff}#bpBk[data-th=dark] .bk-r small .ex{background:#1f6b43;color:#fff}
 #bpBk.s-cucina .bk-l :is(.no,.ex,.al){animation:none!important;opacity:1!important;transform:none!important}
+
+/* b38.560: التليفون: مساحة الشغل الأول */
+.bk-bd>.bk-tr{padding:10px 0 8px}html body #bpBk .bk-bd>#bpRd:not(#_){margin:2px 0 8px!important;width:100%!important;box-sizing:border-box}
+@media (max-width:619px),(max-height:499px){
+html body #bpBk .bk-t:not(#_){flex-direction:row!important;gap:7px;height:44px!important;min-width:0!important;padding:0 13px!important;border-radius:15px!important}#bpBk .bk-t b{font-size:18px}#bpBk .bk-ts{padding-bottom:6px}
+#bpBk .bk-tm{padding-bottom:6px}html body #bpBk .bk-tm button:not(#_){height:44px!important}html body #bpBk .bk-tm .ft-q .ft-im{width:32px;height:32px}
+#bpBk.ez .bk-tm .tq{display:none}#bpBk.ez .bk-tm:not(:has(.tt)){display:none}#bpBk.ez .bk-tm .tt{max-width:none;flex:1}
+#bpBk .bk-tr.big .bk-b{height:46px}#bpBk .bk-tr.big .bk-b b{font-size:27px}}
+#bpAd .bk-tm{padding:8px 10px}
