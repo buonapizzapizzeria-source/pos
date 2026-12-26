@@ -39,10 +39,8 @@
  function attention(R){
   var pz = stn === 'pizza', l = pz ? R.p : R.k.concat(R.keb), h = '', sg = by(R.alg, function(a){ return [a.t]; });
   sg.forEach(function(g){ h += warn('⚠️', bd(g.k), tags(g.l.map(function(a){ return a.x; }), 1), 'x'); });
-  if(pz) h += warn('⚪', L('Bianca, senza pomodoro', 'بيانكا، من غير صلصة'), tags(l.filter(bianca), 1));
-  by(l, function(x){ return x.solo ? [] : x.rem.filter(function(r){ return !/glutin|lattos/i.test(r) && !(pz && /^pomodoro$/i.test(r)); }); }).forEach(function(g){ h += warn('✕', L('Senza ', 'من غير ') + bd(g.k), tags(g.l)); });
-  if(!pz) h += warn('🥩', L('Solo carne', 'لحمة بس'), tags(l.filter(function(x){ return x.solo; })));
-  h += warn('📝', L('Note', 'ملاحظات'), R.notes.map(function(n){ return '<em>' + bd(n.t) + ' <small>' + bd(G().num(n.o)) + '</small></em>'; }).concat(l.filter(function(x){ return x.note.length; }).map(function(x){ return '<em>' + bd(x.t + ': ' + x.note.join(', ')) + ' <small>' + bd(G().num(x.o)) + '</small></em>'; })));
+  /* b38.561: كل بيتزا بتيجي مرة واحدة بس تحت، وجنبها كل اللي اتشال واللي زاد. هنا الحساسية وملاحظة الأوردر بس */
+  h += warn('📝', L('Note', 'ملاحظات'), R.notes.map(function(n){ return '<em>' + bd(n.t) + ' <small>' + bd(G().num(n.o)) + '</small></em>'; }));
   return h ? '<section class="ad-w"><h3>' + L('Attenzione', 'خلي بالك') + '</h3>' + h + '</section>' : '';
  }
  function rows(l, k){ return G().order1(l).map(function(x){ return G().line(x, k); }).join(''); }

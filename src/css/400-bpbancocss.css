@@ -57,3 +57,6 @@ html body #bpBk .bk-t:not(#_){flex-direction:row!important;gap:7px;height:44px!i
 #bpBk.ez .bk-tm .tq{display:none}#bpBk.ez .bk-tm:not(:has(.tt)){display:none}#bpBk.ez .bk-tm .tt{max-width:none;flex:1}
 #bpBk .bk-tr.big .bk-b{height:46px}#bpBk .bk-tr.big .bk-b b{font-size:27px}}
 #bpAd .bk-tm{padding:8px 10px}
+
+/* b38.561 */
+#bpAd .gp-l em.sz{font-size:17px;line-height:1.35;font-weight:850}#bpAd .bk-tm:not(:has(.ft-s)){display:none}

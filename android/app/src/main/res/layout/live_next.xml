@@ -1,8 +1,12 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/lv_dark">
-  <TextView android:id="@+id/n_t" android:textDirection="locale" android:textAlignment="viewStart" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#F0CF8A" android:singleLine="true" android:ellipsize="end"/>
-  <TextView android:id="@+id/n_a" android:textDirection="locale" android:textAlignment="viewStart" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textSize="19sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="2" android:ellipsize="end"/>
-  <LinearLayout android:id="@+id/n_r" android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal">
-    <TextView android:id="@+id/n_go" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:gravity="center" android:textSize="17sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/lv_go"/>
-    <TextView android:id="@+id/n_tel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center" android:textSize="17sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/lv_call"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/lv_dark" android:clipToOutline="true">
+  <ImageView android:id="@+id/ph" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+  <ImageView android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/lv_scrim" android:importantForAccessibility="no"/>
+  <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/n_t" android:textDirection="locale" android:textAlignment="viewStart" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#F0CF8A" android:singleLine="true" android:ellipsize="end"/>
+    <TextView android:id="@+id/n_a" android:textDirection="locale" android:textAlignment="viewStart" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textSize="19sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="2" android:ellipsize="end"/>
+    <LinearLayout android:id="@+id/n_r" android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal">
+      <TextView android:id="@+id/n_go" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:gravity="center" android:textSize="17sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/lv_go"/>
+      <TextView android:id="@+id/n_tel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center" android:textSize="17sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/lv_call"/>
+    </LinearLayout>
   </LinearLayout>
-</LinearLayout>
+</FrameLayout>
