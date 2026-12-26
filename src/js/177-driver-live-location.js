@@ -670,12 +670,15 @@
  var K='bp_last_tab', saved=null; try{ saved=sessionStorage.getItem(K)||localStorage.getItem(K); }catch(e){}
  if(typeof bpAddTabLayer==='function') bpAddTabLayer(5,function(name,next){ try{ if(name){ sessionStorage.setItem(K,name); localStorage.setItem(K,name); } }catch(e){} return next(name); });
  if(saved && saved!=='new'){
-  var n=0, iv=setInterval(function(){ n++;
-   var app=document.getElementById('app');
-   if(app && !app.classList.contains('hidden') && document.querySelector('[data-tab]') && typeof switchTab==='function'){
-    clearInterval(iv); setTimeout(function(){ try{ switchTab(saved); }catch(e){} },900);
-   } else if(n>80) clearInterval(iv);
-  },500);
+  /* b38.555: الشاشة بتتغيّر والستارة لسه نازلة (002b بيستنى __bpTabPend). كان بيفتح «جديد» الأول وبعد ثانية ينط */
+  window.__bpTabPend=saved; var n=0, tch=false; addEventListener('pointerdown',function(){ tch=true; },{once:true,capture:true});
+  var cur=function(){ var e=document.getElementById(saved+'Tab'); return !!e && !e.classList.contains('hidden'); };
+  var go=function(){ n++; var app=document.getElementById('app');
+   if(app && !app.classList.contains('hidden') && document.readyState!=='loading' && document.querySelector('[data-tab]') && typeof switchTab==='function'){
+    try{ switchTab(saved); }catch(e){} setTimeout(function(){ window.__bpTabPend=''; },0);
+    [250,900,1600].forEach(function(t){ setTimeout(function(){ if(!tch && !cur() && document.getElementById(saved+'Tab')) try{ switchTab(saved); }catch(e){} },t); });
+   } else if(n<700) setTimeout(go,60); else window.__bpTabPend='';
+  }; go();
  }
 })();
 
